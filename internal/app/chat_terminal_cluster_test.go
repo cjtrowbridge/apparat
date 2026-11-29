@@ -3,6 +3,7 @@
 package app
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -173,7 +174,50 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 			t.Fatal("denial reply missing from the continuing conversation")
 		}
 
-		_, e = n.DeliverChatOutput(ctx, a, s.Turns[0].PendingJob(), domain.ChatOutput{Finish: "stop", Text: "Verified."})
+		interrupted := s.Turns[0].PendingJob()
+		_, e = n.DeliverChatOutput(ctx, a, interrupted, domain.ChatOutput{Finish: "indeterminate"})
+		mustInference(t, e)
+		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+		mustInference(t, e)
+		step := s.Turns[0].Steps[3]
+		if s.Pending() != a.Turn || step.Job != interrupted || step.RetryAfter <= 0 {
+			t.Fatal("interrupted step did not wait for automatic recovery")
+		}
+		// Simulate restart at the end of backoff, or an upgrade from the old stop record.
+		_, e = n.withChat(ctx, a.Project, a.Session, nil, func(stored *domain.ChatSession) (bool, error) {
+			stored.Turns[0].Steps[3].RetryAfter = 0
+			if global {
+				stored.Turns[0].Stopped = domain.InterruptedChatStop
+			}
+			return true, nil
+		})
+		mustInference(t, e)
+		work, e := n.database.ChatWork(ctx)
+		mustInference(t, e)
+		for _, item := range work {
+			if item.ChatAddress == a {
+				n.reconcileChatWork(ctx, item)
+			}
+		}
+		s, e = n.Chat(ctx, a.Project, a.Session)
+		mustInference(t, e)
+		resumed := s.Turns[0].PendingJob()
+		if resumed == "" || resumed == interrupted || len(s.Turns[0].Steps) != 4 || s.Turns[0].Steps[3].Retries != 1 || !reflect.DeepEqual(chatMessages(s.Turns[0]), messages) {
+			t.Fatal("lost the pending turn or replayed a tool during recovery")
+		}
+		before, _, e := n.database.BoundPacket(ctx, interrupted, roster.Revision())
+		mustInference(t, e)
+		after, _, e := n.database.BoundPacket(ctx, resumed, roster.Revision())
+		mustInference(t, e)
+		before.Job = resumed
+		if !reflect.DeepEqual(before, after) {
+			t.Fatal("resumed packet changed")
+		}
+		_, e = n.DeliverChatOutput(ctx, a, interrupted, output)
+		if e == nil {
+			t.Fatal("accepted a stale tool call after recovery")
+		}
+		_, e = n.DeliverChatOutput(ctx, a, resumed, domain.ChatOutput{Finish: "stop", Text: "Verified."})
 		mustInference(t, e)
 		_, e = n.SubmitChatTurn(ctx, a.Project, a.Session, id(), "A later question")
 		mustInference(t, e)

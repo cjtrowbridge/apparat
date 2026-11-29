@@ -190,3 +190,35 @@ func TestGlobalLegacyModelBinding(t *testing.T) {
 		}
 	}
 }
+
+func TestInterruptedWorkUpgrade(t *testing.T) {
+	ctx := t.Context()
+	db, err := Open(ctx, t.TempDir()+"/chat.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	err = db.ApplyMigrations(ctx, migrations[:36])
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.sql.ExecContext(ctx, `
+		INSERT INTO chat_packets(job,body) VALUES('lost','{"Project":"global/u","Session":"s","Turn":"t"}'),('done','{"Project":"p","Session":"other","Turn":"other"}');
+		INSERT INTO inference_jobs(id,digest,body,state,output) VALUES
+		('lost','d','{"User":"u","Pool":"Chat Pool"}','finished','{"finish":"indeterminate"}'),
+		('replica','d','{"User":"u","Pool":"Chat Pool"}','finished','{"finish":"indeterminate"}'),
+		('done','d','{"User":"u","Pool":"Project Pool"}','finished','{"finish":"stop"}');`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		err = db.Migrate(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		work, err := db.ChatWork(ctx)
+		if err != nil || len(work) != 1 || work[0].User != "u" || work[0].Project != "global/u" || work[0].Session != "s" || work[0].Turn != "t" || work[0].Pool != "Chat Pool" {
+			t.Fatal("upgrade restored incorrect work", work, err)
+		}
+	}
+}

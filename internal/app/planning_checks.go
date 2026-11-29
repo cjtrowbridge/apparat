@@ -37,10 +37,25 @@ func (n *Runtime) planningChecks(ctx context.Context, user string, v *domain.Pla
 				if t.ID != c.Turn {
 					continue
 				}
+				matched := false
+				replaced := false
 				for _, step := range t.Steps {
-					if step.Job == c.Job && (step.Output != nil || c.Task == "claim" && step.Job == v.Progress.Job && v.Progress.Phase >= domain.PlanningClaimed) {
+					if step.Retries > 0 && step.Job > c.Job {
+						replaced = true
+					}
+					if step.Job != c.Job {
+						continue
+					}
+					matched = true
+					if step.Output != nil && step.Output.Finish == "indeterminate" && c.Task == "report" {
+						c.State = "failed"
+					} else if step.Output != nil || c.Task == "claim" && step.Job == v.Progress.Job && v.Progress.Phase >= domain.PlanningClaimed {
 						c.State = "done"
 					}
+				}
+				// The owner replaces only a sealed, interrupted job within a step.
+				if replaced && !matched && c.State == "active" && c.Job != "" {
+					c.State = "failed"
 				}
 				if t.Stopped != "" && c.State == "active" {
 					c.State = "failed"

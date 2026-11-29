@@ -63,6 +63,7 @@ ALTER TABLE claimed_workers ADD COLUMN hardware BLOB;`},
 	{Version: 34, Name: "executor_model", SQL: "ALTER TABLE inference_jobs ADD COLUMN served_model BLOB"},
 	{Version: 35, Name: "session_titles", SQL: sessionTitleSchema},
 	{Version: 36, Name: "planning_host_checks", SQL: planningChecksSchema},
+	{Version: 37, Name: "restore_interrupted_chat_work", SQL: restoreInterruptedChatWork},
 }
 
 func (db *DB) Migrate(ctx context.Context) error {

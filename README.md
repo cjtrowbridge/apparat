@@ -67,7 +67,7 @@ Terminal approvals appear beneath the tool request as right-aligned decision car
 
 The [rotating Apparat gear](./wait.svg) represents a session waiting for a reply. The gears keep turning across the cluster while an individual session waits its turn. Pair the gear with the owner’s recorded status so the user can distinguish queued work from generation in progress.
 
-Pool priority determines which eligible job starts next. Elapsed time alone never fails, cancels, duplicates or reroutes a session inference job. Transport requests can reconnect and worker leases can renew independently of token delivery. After an interruption, reconcile the existing job before considering another provider attempt. Surface an indeterminate provider outcome when it cannot be recovered. The operator can inspect or explicitly cancel pending work.
+Pool priority determines which eligible job starts next. Elapsed time alone never fails, cancels, duplicates or reroutes a session inference job. Transport requests can reconnect and worker leases can renew independently of token delivery. After an interruption, reconcile the existing job before considering another provider attempt. If the executor records an unknown outcome after losing the model connection, the chat owner automatically retries that step from its saved request. The same turn keeps its completed tool results and approval decisions. Repeated interruptions increase the retry delay up to 256 seconds. The progress view shows recovery while a worker becomes available. The operator can inspect or explicitly cancel pending work.
 
 ## MVP
 

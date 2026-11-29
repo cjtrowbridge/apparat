@@ -69,7 +69,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 
 - `inference_jobs.go`: stores the agreed inference roster, immutable job inputs, exclusive ownership receipts, dispatch intent and terminal output. A conflicting roster or attempt is rejected. An interrupted dispatch requires reconciliation.
 
-- `chat_work.go`: Durable owner outbox and immutable model packets.
+- `chat_work.go`: Durable owner outbox and immutable model packets. Migration 37 restores owner work for previously interrupted inference receipts so current turns can resume.
 
 - `global_artifact.go`: Revisioned private global transcript replicas and publication receipts.
 

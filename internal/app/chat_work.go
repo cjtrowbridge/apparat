@@ -89,6 +89,27 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 	if err != nil || len(s.Turns) == 0 {
 		return
 	}
+	tail := s.Turns[len(s.Turns)-1]
+	if tail.ID == w.Turn && tail.Stopped == domain.InterruptedChatStop {
+		s, err = n.withChat(ctx, w.Project, w.Session, nil, func(current *domain.ChatSession) (bool, error) {
+			if len(current.Turns) == 0 {
+				return false, nil
+			}
+			t := &current.Turns[len(current.Turns)-1]
+			if t.ID != w.Turn || t.Stopped != domain.InterruptedChatStop || t.Reply != "" || len(t.Steps) == 0 {
+				return false, nil
+			}
+			last := t.Steps[len(t.Steps)-1]
+			if last.Route != "cluster" || last.Output == nil || last.Output.Finish != "indeterminate" || last.Wait != nil {
+				return false, nil
+			}
+			t.Stopped = ""
+			return true, nil
+		})
+		if err != nil {
+			return
+		}
+	}
 	if s.Pending() != w.Turn {
 		for _, t := range s.Turns {
 			if t.ID == w.Turn {
@@ -167,9 +188,6 @@ func (n *Runtime) clusterChatOutput(ctx context.Context, w persistence.ChatWork,
 			}
 			if e == nil {
 				accepted++
-				if admitted {
-					break
-				}
 			}
 		}
 		if !admitted && accepted == len(roster.Peers) {

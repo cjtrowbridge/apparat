@@ -13,6 +13,16 @@ const chatWorkSchema = `
 CREATE TABLE chat_work(project TEXT,session TEXT,turn TEXT,user TEXT NOT NULL,pool TEXT NOT NULL,PRIMARY KEY(project,session,turn));
 CREATE TABLE chat_packets(job TEXT PRIMARY KEY,body BLOB NOT NULL,revision TEXT NOT NULL DEFAULT '');`
 
+// Only the transcript owner freezes packets. Replicas hold inference_jobs alone.
+// Reconciliation verifies the latest turn and stop reason before reopening any turn.
+const restoreInterruptedChatWork = `
+INSERT OR IGNORE INTO chat_work(project,session,turn,user,pool)
+SELECT json_extract(p.body,'$.Project'), json_extract(p.body,'$.Session'), json_extract(p.body,'$.Turn'),
+       json_extract(j.body,'$.User'), json_extract(j.body,'$.Pool')
+FROM chat_packets p JOIN inference_jobs j ON j.id=p.job
+WHERE j.state='finished' AND json_extract(j.output,'$.finish')='indeterminate'
+AND json_extract(j.body,'$.Pool') IN ('Chat Pool','Project Pool');`
+
 type ChatWork struct {
 	domain.ChatAddress
 	User, Pool string
@@ -51,6 +61,12 @@ func (db *DB) CompleteChatWork(ctx context.Context, w ChatWork) error {
 func (db *DB) FreezeChatPacket(ctx context.Context, job string, body []byte) error {
 	_, err := db.sql.ExecContext(ctx, "INSERT INTO chat_packets(job,body) VALUES(?,?)", job, body)
 	return err
+}
+
+func (db *DB) FrozenChatPacket(ctx context.Context, job string) ([]byte, error) {
+	var body []byte
+	err := db.sql.QueryRowContext(ctx, "SELECT body FROM chat_packets WHERE job=?", job).Scan(&body)
+	return body, err
 }
 
 func (db *DB) BoundPacket(ctx context.Context, job, revision string) (q domain.ChatRequest, bound string, err error) {

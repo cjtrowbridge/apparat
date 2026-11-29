@@ -134,6 +134,12 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			if len(t.Steps) > 0 {
 
 				label = "Waiting for a worker · Project Pool"
+				step := t.Steps[len(t.Steps)-1]
+				if step.Output != nil && step.Output.Finish == "indeterminate" {
+					label = "Reconnecting after an interrupted model call · automatic retry pending"
+				} else if step.Retries > 0 {
+					label = "Resuming the saved model request · Project Pool"
+				}
 			}
 			v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Detail: string(metrics), Job: job, Label: label, State: "pending"})
 		}

@@ -36,6 +36,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 				return false, nil
 			}
 			t := &s.Turns[len(s.Turns)-1]
+			retry := false
 			if len(t.Steps) > 0 {
 				last := t.Steps[len(t.Steps)-1]
 				if last.Wait != nil {
@@ -56,8 +57,12 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 				if last.Output == nil {
 					return false, nil
 				}
+				retry = route == "cluster" && last.Output.Finish == "indeterminate"
+				if retry && time.Now().UnixMilli() < last.RetryAfter {
+					return false, nil
+				}
 			}
-			if len(t.Steps) >= maxChatSteps {
+			if !retry && len(t.Steps) >= maxChatSteps {
 				t.Stopped = "Tool step budget exhausted"
 				return true, nil
 			}
@@ -65,7 +70,21 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			if err != nil {
 				return false, err
 			}
-			request, err = n.chatPacket(ctx, a, route, job, *s, false)
+			var retries int
+			if retry {
+				last := t.Steps[len(t.Steps)-1]
+				raw, e := n.database.FrozenChatPacket(ctx, last.Job)
+				if e != nil {
+					return false, e
+				}
+				if projectgit.Digest(string(raw)) != last.Digest || json.Unmarshal(raw, &request) != nil || request.ChatAddress != a || request.Job != last.Job || request.Route != route {
+					return false, errors.New("invalid saved chat packet")
+				}
+				request.Job = job
+				retries = last.Retries + 1
+			} else {
+				request, err = n.chatPacket(ctx, a, route, job, *s, false)
+			}
 			if err != nil {
 				return false, err
 			}
@@ -79,7 +98,12 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 					return false, err
 				}
 			}
-			t.Steps = append(t.Steps, domain.ChatStep{Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data))})
+			step := domain.ChatStep{Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data)), Retries: retries}
+			if retry {
+				t.Steps[len(t.Steps)-1] = step
+			} else {
+				t.Steps = append(t.Steps, step)
+			}
 			return true, nil
 		})
 		if err != nil || request.Job == "" {
@@ -143,7 +167,11 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 					}
 					step.Results = results
 				case "indeterminate":
-					t.Stopped = "Provider outcome unknown after interruption. This attempt will not be repeated."
+					if step.Route == "cluster" {
+						step.RetryAfter = time.Now().Add(time.Second * (2 << min(7, max(0, step.Retries)))).UnixMilli()
+					} else {
+						t.Stopped = domain.InterruptedChatStop
+					}
 				case "length", "error", "cancelled":
 					t.Stopped = "Provider finished: " + out.Finish
 				default:

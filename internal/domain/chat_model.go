@@ -34,15 +34,19 @@ type ChatOutput struct {
 	Calls   []ToolCall         `json:"calls,omitempty"`
 }
 
+const InterruptedChatStop = "Provider outcome unknown after interruption. This attempt will not be repeated."
+
 type ChatStep struct {
-	Decision *TerminalDecision `json:"decision,omitempty"`
-	Wait     *ChatTerminalWait `json:"terminalWait,omitempty"`
-	Primed   bool              `json:"primed,omitempty"`
-	Job      string            `json:"job"`
-	Route    string            `json:"route"`
-	Digest   string            `json:"packet"`
-	Output   *ChatOutput       `json:"output,omitempty"`
-	Results  []ToolResult      `json:"results,omitempty"`
+	Retries    int               `json:"retries,omitempty"`
+	RetryAfter int64             `json:"retryAfter,omitempty"`
+	Decision   *TerminalDecision `json:"decision,omitempty"`
+	Wait       *ChatTerminalWait `json:"terminalWait,omitempty"`
+	Primed     bool              `json:"primed,omitempty"`
+	Job        string            `json:"job"`
+	Route      string            `json:"route"`
+	Digest     string            `json:"packet"`
+	Output     *ChatOutput       `json:"output,omitempty"`
+	Results    []ToolResult      `json:"results,omitempty"`
 }
 
 type ChatMessage struct {

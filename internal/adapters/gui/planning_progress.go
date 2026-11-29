@@ -22,8 +22,8 @@ func stoppedReason(t domain.ChatTurn) string {
 		return "The model service cancelled the request. Send a new message to continue."
 	case "Cancelled by user":
 		return "You cancelled the request. Send a new message to continue."
-	case "Provider outcome unknown after interruption. This attempt will not be repeated.":
-		return "Apparat lost contact during the model call and stopped to avoid sending it twice. Review the conversation before sending again."
+	case domain.InterruptedChatStop:
+		return "The model connection was interrupted before a reply was saved. Updating the session owner can resume its latest interrupted turn."
 	case "Tool step budget exhausted":
 		return "The assistant reached its tool-call limit. Send a follow-up to continue."
 	}
@@ -67,6 +67,15 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 	var last domain.ChatStep
 	if len(t.Steps) > 0 {
 		last = t.Steps[len(t.Steps)-1]
+	}
+	if t.Stopped == "" && last.Output != nil && last.Output.Finish == "indeterminate" {
+		return append(rows, sendRow{"active", "Reconnecting after the model call was interrupted. Apparat will retry this step automatically."})
+	}
+	if last.Retries > 0 {
+		rows = append(rows, sendRow{"done", fmt.Sprintf("Resumed the saved model request (retry %d).", last.Retries)})
+		if progress.Job != last.Job && live == "" {
+			phase = 0
+		}
 	}
 	if last.Output != nil || t.Reply != "" {
 		phase = domain.PlanningFinished
@@ -148,6 +157,9 @@ func hostChecklistRows(rows []sendRow, t domain.ChatTurn, checks []domain.Planni
 			if c.Task != "connect" {
 				parent = 3
 				if len(t.Steps) > 1 {
+					parent++
+				}
+				if len(t.Steps) > 0 && t.Steps[len(t.Steps)-1].Retries > 0 {
 					parent++
 				}
 				if c.Task == "report" {
