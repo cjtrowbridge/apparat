@@ -222,6 +222,9 @@ func (g *Game) planningChatBody() *widget.Container {
 	}
 	g.globalField = surface.TextInput
 	p.send = send
+	g.bindComposer(a, send, &g.globalDraft, func() bool {
+		return !s.loading && g.chatModelReady()
+	}, surface.submit)
 	g.chatComposerButtons(form, a, t)
 	g.updatePlanningControls()
 	header := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))

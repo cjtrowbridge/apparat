@@ -26,6 +26,7 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	contextUsed                                  int
 	historyCursor                                string
 	readingChat                                  string
 	readIssue                                    string
@@ -239,6 +240,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.mode = "conversation"
 		w.choices = v.Choices
 	case "agent-chat", "agent-rename", "agent-post":
+		w.contextUsed = v.ContextUsed
 		w.terminalWait = v.TerminalWait
 		w.mode = "conversation"
 		w.choices = v.Choices

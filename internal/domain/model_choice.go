@@ -50,9 +50,10 @@ func (m ModelRef) MatchRank(candidate ModelRef) int {
 var ErrModelConflict = errors.New("the default changed on another device; review the new default and retry")
 
 type ModelOption struct {
-	Model ModelRef
-	Nodes []string
-	Fresh bool
+	ContextTokens int `json:",omitempty"`
+	Model         ModelRef
+	Nodes         []string
+	Fresh         bool
 }
 type ModelDefault struct {
 	Proof     string `json:",omitempty"`
@@ -94,6 +95,9 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 			}
 			option := groups[ref]
 			option.Model = ref
+			if fresh && m.ContextTokens > 0 && (option.ContextTokens == 0 || m.ContextTokens < option.ContextTokens) {
+				option.ContextTokens = m.ContextTokens
+			}
 			option.Fresh = option.Fresh || fresh
 			nodes := option.Nodes
 			found := false

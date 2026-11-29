@@ -308,3 +308,14 @@ func (db *DB) PendingInferenceResults(ctx context.Context, self, after string) (
 	}
 	return page, rows.Err()
 }
+
+func (db *DB) CancelGeneration(ctx context.Context, owner, user, job string) error {
+	_, err := db.sql.ExecContext(ctx, "INSERT OR IGNORE INTO generation_cancel(owner,user,job) VALUES(?,?,?)", owner, user, job)
+	return err
+}
+
+func (db *DB) GenerationCancelled(ctx context.Context, j domain.InferenceJob) (bool, error) {
+	var cancelled bool
+	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM generation_cancel WHERE owner=? AND user=? AND job=?)", j.Owner, j.User, j.Packet.Job).Scan(&cancelled)
+	return cancelled, err
+}

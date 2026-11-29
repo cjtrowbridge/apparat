@@ -1779,6 +1779,10 @@ Startup identity setup supports recovering the prior signing key, explicitly con
 - [ ] In Cluster, let admins review authenticated users, approve/block access, grant/revoke admin, and close/reopen new registrations. Existing users retain their access state. Test independent public provider endpoints separately from Apparat-mediated service calls.
 - [ ] Integrate the shipped host-local owner confirmation into additional setup interfaces. Test that another user arriving first cannot take its place.
 
+- [x] Provide a workstation installer for supported Linux amd64 targets over trusted SSH. It verifies the release, reserves the installing identity and checks the worker service. The operator can then verify the fingerprint and claim the worker in Cluster. [Installer](scripts/install_worker.py) · [Onboarding handbook](internal/app/knowledge.md)
+- [ ] Enable a global chat to complete onboarding on a named host through an authorized admin workstation. Resolve the execution host, verify prerequisites and permissions, run the installer, and carry the verified worker identity into the claim flow. Preserve required operator approvals and resume from the last confirmed step.
+- [ ] Prove onboarding from a fresh global chat against a new supported host. Record service installation, verified fingerprint and admission separately. For an inference role, also record the configured model, actual executor and successful test result. For multiple targets, report each host’s outcome and any remaining blocker independently.
+
 See the [implementation sequence and two-client acceptance tests](plans/current/2026-11-22-12-00-00_node-identity-and-rest.md#claim-a-node-and-admit-users-planned).
 
 ### Personal cluster governance and queue sync
@@ -1923,7 +1927,7 @@ The real primary Pixel and Steam Machine have authenticated as the same owner on
 
 [Execution plan](plans/current/2026-11-23-14-00-00_owner-workspaces.md) · [Operator guide](docs/workspaces.md)
 
-- [x] Use owner-qualified project labels and expose Chat, Files, Editor, Terminal and Tasks destinations. Keep remote Chat reserved.
+- [x] Use owner-qualified project labels and expose Chat, Files, Editor, Terminal and Tasks destinations.
 - [x] Gate worker directory, file, conditional save, built-in task and isolated terminal operations on device-bound sessions and project-specific grants.
 - [x] Page project registrations per host, directory entries, terminal sessions, task choices and run history. Bound text reads and retained terminal output. Keep editable drafts on the client and save receipts on the owner.
 - [x] Coalesce foreground filesystem changes on an authenticated WebSocket. Refresh from a snapshot after reconnect.
@@ -1935,7 +1939,7 @@ The real primary Pixel and Steam Machine have authenticated as the same owner on
 
 **Dependencies:** Phase 9A commands, Phase 10 trusted REST and Phase 11 owner discovery. Phase 11A supplies the mixed-catalog regression baseline.
 
-- [ ] Integrate per-chat terminals, session permissions and bounded command waits in project and global chats. [Execution plan](plans/current/2026-11-25-13-35-07_chat-terminals.md)
+- [x] Bind project and global chat terminals to their selected host. Support read-only observation, indefinite waits for approval, exact-command grants and bounded waits for command execution. Persist approve, deny and deny-with-reply decisions. Let the agent inspect the terminal and reopen an ended isolated shell on the same host. [Execution plan](plans/current/2026-11-25-13-35-07_chat-terminals.md)
 - [x] Render CommonMark and GitHub Flavored Markdown in global and project bubbles and streaming previews, preserving original source for copy.
 - [ ] Persist every project chat as a version-controlled Markdown transcript on its owner, including existing local conversations. Generate the chat index from YAML descriptions. Verify that simultaneous sessions keep distinct files and that a fresh clone supports finding an earlier decision without the owner's database.
 - [ ] Serve bounded file reads, Git operations, chat, draft transactions, Task summaries and manual runs through the owner’s authenticated API. Reuse the local commands and enforce separate discovery, read, Git, mutation, invocation, chat, artifact and secret permissions.
@@ -1947,7 +1951,19 @@ The real primary Pixel and Steam Machine have authenticated as the same owner on
 - [ ] From a second device, including the Steam Deck controller surface, operate a real project through its owner. Verify the edit, commit, manual run and artifact on the owner and verify a discovery-only client cannot perform those actions.
 - [ ] Interrupt a transfer, resume and verify the digest. Exercise an owner-side conflict, duplicate request and revocation. Preserve the local and mixed-catalog workflows proved in 9A and 11A.
 
-The shared runtime now drives owner-local model turns with durable job IDs and read-only tools. The terminal client exercises this interface through a configurable Chat Completions endpoint. Live cluster routing and remote chat interfaces remain future work.
+### Global and project agent chats
+
+Verified through Apparat 0.1.143. [Chat and terminal history](journal/2026-11-28.md) · [Knowledge, chat UI and inference verification](journal/2026-11-29.md)
+
+- [x] Show the session list, conversation and corresponding terminal in three adjustable desktop global-chat columns, initially equal in width. Preserve session selection, drafts and the mobile navigation.
+- [x] Show session status icons, update times and labeled notices. Group current request status, per-host attempts and recovery explanations. Render decoded tool calls and durable approval decisions, provide a jump-to-bottom arrow, size the model selector to its contents and keep PTT at the lower right.
+- [x] Teach the main agent the GUI, worker, inference executor and terminal-host roles. Direct node setup requests to `knowledge/apparat/nodes/how-to-add-a-node`. Global and project agents can always read the knowledge tool, including in Read-Only mode.
+- [x] Link handbook articles through parent, child and related paths with summaries. Expose scoped project registrations, saved node observations and the sending HUD’s available actions. A live replay selected the onboarding article. A local regression reproduced its six steps verbatim.
+- [ ] Extend knowledge reads to authorized project repository contents, node configurations and database records. Show the source, scope, freshness and any partial coverage so the agent can tell what was actually inspected.
+- [ ] Expose relevant user action history and let agents invoke supported user operations through the existing handlers, permissions and confirmation rules. The shipped action directory describes available controls.
+- [x] Add a context meter beside the permissions selector showing capacity, used context, estimated draft cost and response reserve. Indicate when the next prompt would require compaction.
+- [ ] Implement context compaction separately. Verify that the agent can recover the original assignment, tool result, exact excerpts and parent assessment after compaction.
+- [x] During inference, change Send to Stop for an empty draft and Steer for a populated draft. Verify cancellation and steering in the active global or project session.
 
 The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent-harness.md) connects repository chat and owner access in Phase 11C to inference, queue durability, deterministic Tasks and global PTT in Phases 12–16.
 
@@ -2194,6 +2210,13 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
   - [ ] Fallback order and transition reason.
 
 ### First real inference slice
+
+The global and project chat pools already dispatch real model calls. The broader profile, workload and fallback milestones below remain open.
+
+- [x] Recover an interrupted cluster chat call from its saved request with a new job ID and backoff. Show the known interruption and retry count, preserve tool receipts and reject late results from the superseded job.
+- [x] Run a scoped child workflow for each completed tool result. The child selects verbatim lines through the excerpt tool and answers the parent’s assignment. The main chat receives the saved result, answer, evidence references and assessment. Both chat views expose private attempt transcripts. Operational telemetry records correlation, timing, validation and grade.
+- [x] Exercise procedure extraction, missing information, a fabricated child answer and a denied command. The live cases produced the expected grades across successive runs, including a separate denial replay after its fix. [Verification journal](journal/2026-11-29.md)
+- [ ] Decide whether grading must finish before the main conversation continues. The shipped workflow waits for excerpt selection, the child answer and parent assessment for each result in sequence. Compare time to continuation and availability of the eventual assessment before changing that behavior.
 
 - [ ] Submit a real OpenAI-compatible text-generation job from a Project/chat/Task through an explicit profile.
 - [ ] Route through an owner-authoritative direct or pool queue.

@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
@@ -57,6 +58,19 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 				s.Bindings.Mode = domain.ChatShellMode(q.Bindings.Mode)
 			}
 			return finished, nil
+		}
+		if q.Action == "agent-control" {
+			if s.Pending() == q.Base {
+				owns, err := n.database.OwnsChatWork(ctx, user, domain.ChatAddress{Project: q.ProjectID, Session: id, Turn: q.Base})
+				if err != nil || !owns {
+					return false, errors.New("turn belongs to another user")
+				}
+			}
+			changed, err := s.ControlTurn(q.Base, q.ID, q.Argument)
+			if err == nil && q.ID != "" && s.Pending() == q.ID {
+				err = n.database.AddChatWork(ctx, persistence.ChatWork{ChatAddress: domain.ChatAddress{Project: q.ProjectID, Session: id, Turn: q.ID}, User: user, Pool: "Project Pool"})
+			}
+			return changed, err
 		}
 		if q.Action == "agent-rename" {
 			title := strings.TrimSpace(q.Argument)
@@ -109,6 +123,8 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			v.TerminalWait = s.TerminalWait()
 		}
 	}
+	policy, _ := readChatInstructions(location)
+	v.ContextUsed = estimateChatUsage(s, q.ProjectID, policy)
 	v.Detail = s.Description
 	v.Base = s.ID
 	// Keep the rendered page bounded independently of the full repository transcript.

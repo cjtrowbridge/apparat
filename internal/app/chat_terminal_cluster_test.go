@@ -3,6 +3,7 @@
 package app
 
 import (
+	"context"
 	"encoding/json"
 	"reflect"
 	"strings"
@@ -12,6 +13,14 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
+
+type blockingProvider chan struct{}
+
+func (p blockingProvider) Dispatch(ctx context.Context, _ domain.ChatRequest) (*domain.ChatOutput, error) {
+	close(p)
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
 
 func finishToolReview(t *testing.T, n *Runtime, a domain.ChatAddress, s domain.ChatSession, body string) domain.ChatSession {
 	t.Helper()
@@ -269,7 +278,14 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 		_, e = n.DeliverChatOutput(ctx, a, resumed, domain.ChatOutput{Finish: "stop", Text: "Verified."})
 		mustInference(t, e)
-		_, e = n.SubmitChatTurn(ctx, a.Project, a.Session, id(), "A later question")
+		later := id()
+		g.Turn, g.Input = later, "A later question"
+		q.Action, q.ID, q.Argument = "agent-post", later, g.Input
+		if global {
+			_, e = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-post", Global: g})
+		} else {
+			_, e = w.c.Workspace(ctx, q)
+		}
 		mustInference(t, e)
 		first := id()
 		for i, dest := range []string{first, first, id()} {
@@ -292,6 +308,73 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 				_, e = n.SubmitChatTurn(ctx, a.Project, dest, id(), "Continue independently")
 				mustInference(t, e)
 			}
+		}
+
+		active := a
+		active.Turn = later
+		s, e = n.DriveChat(ctx, active, "cluster", queuedProvider{})
+		mustInference(t, e)
+		job = s.Turns[len(s.Turns)-1].PendingJob()
+		replacement := id()
+		control := func(target, next, guidance string) error {
+			if global {
+				_, err := w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: target, Destination: next, Input: guidance}})
+				return err
+			}
+			_, err := w.c.Workspace(ctx, domain.WorkspaceRequest{ProjectID: a.Project, Path: ".", Action: "agent-control", Thread: a.Session, Base: target, ID: next, Argument: guidance})
+			return err
+		}
+		started := make(chan struct{})
+		completed := make(chan bool, 1)
+		worker := nodes[0].p
+		record := domain.InferenceRecord{Job: domain.InferenceJob{User: user.Fingerprint(), Owner: w.p.self, Packet: domain.ChatRequest{Job: job}}}
+		go func() {
+			out, err := worker.dispatchCancellable(ctx, record, blockingProvider(started))
+			completed <- err == nil && out != nil && out.Finish == "cancelled"
+		}()
+		<-started
+
+		for range 2 {
+			mustInference(t, control(later, replacement, "Focus on inventory"))
+		}
+		s, e = n.Chat(ctx, a.Project, a.Session)
+		mustInference(t, e)
+		if len(s.Turns) != 3 || s.Pending() != replacement || s.Turns[1].Stopped != domain.UserSteered || s.Turns[2].Input != "Focus on inventory" {
+			t.Fatal("steering lost or duplicated a turn")
+		}
+		_, e = n.DeliverChatOutput(ctx, active, job, output)
+		if e == nil {
+			t.Fatal("accepted superseded tool calls")
+		}
+		work, e = n.database.ChatWork(ctx)
+		mustInference(t, e)
+		for _, item := range work {
+			if item.ChatAddress == active {
+				n.reconcileChatWork(ctx, item)
+			}
+		}
+		select {
+		case cancelled := <-completed:
+			if !cancelled {
+				t.Fatal("running provider did not report cancellation")
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("running provider did not release its slot")
+		}
+		for _, node := range nodes {
+			cancelled, e := node.p.db.GenerationCancelled(ctx, domain.InferenceJob{User: user.Fingerprint(), Owner: w.p.self, Packet: domain.ChatRequest{Job: job}})
+			mustInference(t, e)
+			if !cancelled {
+				t.Fatal("generation cancellation missing on executor")
+			}
+		}
+		for range 2 {
+			mustInference(t, control(replacement, "", ""))
+		}
+		s, e = n.Chat(ctx, a.Project, a.Session)
+		mustInference(t, e)
+		if s.Pending() != "" || s.Turns[2].Stopped != domain.UserStopped {
+			t.Fatal("stop left a pending turn")
 		}
 
 	}

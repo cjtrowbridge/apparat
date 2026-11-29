@@ -28,6 +28,11 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	control                    composerControl
+	refreshComposer            func()
+	composerButton             *widget.Button
+	composerAction             func() catalogAction
+	meter                      *contextMeter
 	resultActions              []catalogAction
 	expandedTool               string
 	historyDivider             *widget.Widget
@@ -154,6 +159,12 @@ func (g *Game) enterPlanningVoice() {
 
 func (g *Game) submitPlanning() {
 	s := g.planning.current
+	if s != nil && g.controlPendingChat(modelAddress{session: s.ID}) {
+		return
+	}
+	if g.contextMeterOverflow() {
+		return
+	}
 	if s == nil || s.loading || !g.chatModelReady() || s.Pending() != "" || strings.TrimSpace(g.globalDraft) == "" {
 		return
 	}
@@ -263,13 +274,15 @@ func (game *Game) handleDeviceBack(clusterOpen, peerOpen bool) {
 }
 
 func (g *Game) updatePlanningControls() {
+	g.pollComposerControl()
+	if g.planning.refreshComposer != nil {
+		g.planning.refreshComposer()
+	}
 	p := &g.planning
 	if g.shell.Snapshot().ActiveTab().ID() != hud.TabGlobalSession || g.actions.mode != "" {
 		return
 	}
-	if p.send != nil {
-		p.send.GetWidget().Disabled = p.current.loading || !g.chatModelReady() || strings.TrimSpace(g.globalDraft) == "" || p.current.Pending() != ""
-	}
+
 	if p.saveTitle != nil {
 		title := strings.TrimSpace(p.title)
 		p.saveTitle.GetWidget().Disabled = title == "" || len(title) > 512 || strings.ContainsAny(title, "\r\n")

@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"os"
 	"strings"
 
@@ -159,24 +160,9 @@ func (n *Runtime) ForkChat(ctx context.Context, a domain.ChatAddress, id string)
 		return h, e
 	}
 	user := n.PlanningUser()
-	source, err := n.database.GlobalArtifact(ctx, user, a.Session)
+	c, err := n.globalWriterClient(ctx, user, a.Session)
 	if err != nil {
 		return h, err
-	}
-	roster, clients, reason := n.planningClients(ctx, user)
-	home := source.Session.Home
-	if home == "" {
-		home, _ = n.database.SessionHome(ctx, user, a.Session, "")
-		if home == "" {
-			home = roster.GlobalWriter(user, a.Session)
-		}
-	}
-	c := clients[home]
-	if c == nil {
-		return h, fmt.Errorf("session writer unavailable: %s", reason)
-	}
-	if c.Access.User != user {
-		return h, errors.New("session identity changed")
 	}
 	v, err := c.Inference(ctx, domain.InferenceCommand{Operation: "global-fork", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: id}})
 	if err != nil {
@@ -187,4 +173,49 @@ func (n *Runtime) ForkChat(ctx context.Context, a domain.ChatAddress, id string)
 	}
 	_, err = n.database.SessionHome(ctx, user, id, v.Headers[0].Home)
 	return v.Headers[0], err
+}
+
+func (n *Runtime) globalWriterClient(ctx context.Context, user, session string) (*httpapi.WorkerClient, error) {
+	source, err := n.database.GlobalArtifact(ctx, user, session)
+	if err != nil {
+		return nil, err
+	}
+	roster, clients, reason := n.planningClients(ctx, user)
+	home := source.Session.Home
+	if home == "" {
+		home, _ = n.database.SessionHome(ctx, user, session, "")
+		if home == "" {
+			home = roster.GlobalWriter(user, session)
+		}
+	}
+	c := clients[home]
+	if c == nil {
+		return nil, fmt.Errorf("session writer unavailable: %s", reason)
+	}
+	if c.Access.User != user {
+		return nil, errors.New("session identity changed")
+	}
+	return c, nil
+}
+
+// ControlChat addresses the turn observed by the initiating client, including on remote checkouts.
+func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, guidance string) error {
+	if a.Project != "" {
+		_, err := n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-control", Path: ".", Thread: a.Session, ProjectID: a.Project, Base: a.Turn, ID: next, Argument: guidance})
+		return err
+	}
+	user := n.PlanningUser()
+	c, err := n.globalWriterClient(ctx, user, a.Session)
+	if err != nil {
+		return err
+	}
+	v, err := c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: next, Input: guidance}})
+	if err != nil {
+		return err
+	}
+	if v.Artifact == nil || v.Artifact.User != user || v.Artifact.Session.ID != a.Session {
+		return errors.New("missing chat control acknowledgement")
+	}
+	// The acknowledgement is header-only. The normal read fetches the versioned transcript.
+	return nil
 }

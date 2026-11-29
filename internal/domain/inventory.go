@@ -27,10 +27,11 @@ type NodeResources struct {
 	Disks, GPUs       []Capacity
 }
 type InventoryModel struct {
-	Name, Digest string
-	Size         int64
-	Loaded       bool
-	Text         bool
+	ContextTokens int `json:",omitempty"`
+	Name, Digest  string
+	Size          int64
+	Loaded        bool
+	Text          bool
 }
 type DeviceUsage struct {
 	Tokens, Prompts uint64

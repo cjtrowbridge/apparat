@@ -17,7 +17,7 @@ type Monitor struct {
 	run      sync.Mutex
 	mu       sync.RWMutex
 	view     domain.WorkerInventory
-	cache    map[string]bool
+	cache    map[string]modelMetadata
 	port     int
 	save     func(context.Context, int) error
 	baseline func(context.Context, func() float64) (float64, error)
@@ -28,7 +28,7 @@ func New(port int, save func(context.Context, int) error, baseline func(context.
 	if !configured {
 		port = DefaultPort
 	}
-	return &Monitor{port: port, save: save, baseline: baseline, view: domain.WorkerInventory{Port: port, Configured: configured}, cache: map[string]bool{}}
+	return &Monitor{port: port, save: save, baseline: baseline, view: domain.WorkerInventory{Port: port, Configured: configured}, cache: map[string]modelMetadata{}}
 }
 func (m *Monitor) Snapshot() domain.WorkerInventory {
 	m.mu.RLock()

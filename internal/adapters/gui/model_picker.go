@@ -228,6 +228,9 @@ func (g *Game) addModelButton(c *widget.Container, permission bool) {
 	}
 	// Reserve the circular PTT slot and the model button's padding and margins.
 	width -= 2*pttRadius + 48
+	if !g.inWorkspace() || g.projects.workspace.agentThread {
+		width -= 110
+	}
 	if permission {
 		width -= 52
 	}

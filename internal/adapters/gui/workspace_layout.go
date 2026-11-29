@@ -92,6 +92,9 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		return g.projects.pending == nil && g.chatModelReady() && !(w.agentThread && len(w.choices) > 0 && w.choices[len(w.choices)-1].State == "pending")
 	}
 	field.submit = func() {
+		if w.agentThread && (g.controlPendingChat(a) || g.contextMeterOverflow()) {
+			return
+		}
 		if !canSend() || strings.TrimSpace(w.message) == "" {
 			return
 		}
@@ -104,6 +107,9 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	}
 	left := g.chatComposerButtons(c, a, t)
 	post.GetWidget().Disabled = !canSend()
+	if w.agentThread {
+		g.bindComposer(a, post, &w.message, canSend, field.submit)
+	}
 	g.projectButton(left, "Attach a run", func() {
 		g.workspaceGo("attachments", "runs")
 	})

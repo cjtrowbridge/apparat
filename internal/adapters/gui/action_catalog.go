@@ -25,6 +25,9 @@ type registerAction func(kind, owner, id, name, path string, open func())
 
 func (g *Game) actionCatalog() []catalogAction {
 	actions := append(g.terminalClipboardActions(), g.planning.resultActions...)
+	if g.planning.composerAction != nil && !g.planning.composerButton.GetWidget().Disabled {
+		actions = append(actions, g.planning.composerAction())
+	}
 	add := func(kind, owner, id, name, path string, open func()) {
 		key := hud.ActionAddress{Operation: "open", Kind: kind, Owner: owner, Target: id}
 		actions = append(actions, catalogAction{hud.Destination{Address: key, Name: name, Path: path}, open})

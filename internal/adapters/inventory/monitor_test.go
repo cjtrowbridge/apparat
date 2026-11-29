@@ -24,7 +24,7 @@ func TestOllamaInventory(t *testing.T) {
 		case "/api/tags":
 			fmt.Fprint(w, `{"models":[{"name":"test-model","size":100,"digest":"123"},{"name":"embed","size":45,"digest":"456"}]}`)
 		case "/api/ps":
-			fmt.Fprint(w, `{"models":[{"name":"test-model"}]}`)
+			fmt.Fprint(w, `{"models":[{"name":"test-model","context_length":32768}]}`)
 		case "/api/show":
 			shows.Add(1)
 			if r.Method != "POST" {
@@ -33,7 +33,7 @@ func TestOllamaInventory(t *testing.T) {
 			var b [128]byte
 			n, _ := r.Body.Read(b[:])
 			if strings.Contains(string(b[:n]), "embed") {
-				fmt.Fprint(w, `{"capabilities":["embedding"]}`)
+				fmt.Fprint(w, `{"capabilities":["embedding"],"parameters":"num_ctx 8192"}`)
 			} else {
 				fmt.Fprint(w, `{"capabilities":["completion"]}`)
 			}
@@ -56,7 +56,7 @@ func TestOllamaInventory(t *testing.T) {
 	// First discovery at the fallback port must persist it even without a port change.
 	m.port = port
 	v, err := m.Refresh(t.Context(), 0)
-	if err != nil || saved != port || !v.HasText(time.Now()) || v.HasText(time.Now().Add(3*time.Minute)) || len(v.Models) != 2 || v.Models[0].Text || !v.Models[1].Loaded || shows.Load() != 2 {
+	if err != nil || saved != port || !v.HasText(time.Now()) || v.HasText(time.Now().Add(3*time.Minute)) || len(v.Models) != 2 || v.Models[0].Text || !v.Models[1].Loaded || v.Models[1].ContextTokens != 32768 || v.Models[0].ContextTokens != 8192 || shows.Load() != 2 {
 		t.Fatal(v, err)
 	}
 	v, err = m.Refresh(t.Context(), 0)

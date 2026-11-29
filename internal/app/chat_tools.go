@@ -56,7 +56,7 @@ func (t chatTool) declaration() domain.ChatTool {
 const maxChatPacketBytes = 128 * 1024
 
 func chatPacket(a domain.ChatAddress, route, job string, s domain.ChatSession, policy string, legacy bool) (domain.ChatRequest, error) {
-	p := domain.ChatRequest{ChatAddress: a, Job: job, Route: route, MaxOutputTokens: 4096}
+	p := domain.ChatRequest{ChatAddress: a, Job: job, Route: route, MaxOutputTokens: domain.ChatReplyReserve}
 	if len(s.Turns) > 0 {
 		p.Model = s.Turns[len(s.Turns)-1].Model
 	}

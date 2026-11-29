@@ -158,3 +158,6 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `chat_knowledge_test.go`: verifies graph, tool dispatch and prompt citations. Set APPARAT_KNOWLEDGE_TEST_ENDPOINT and APPARAT_KNOWLEDGE_TEST_MODEL for a synthetic two-host live routing replay.
 - `tool_fork.go`: per-result child excerpt dispatch, answer and parent assessment. Private receipts retain attempts, model output, metrics, source ranges, timestamps, validation failures and packet/output digests; operational telemetry uses stage and job metadata. The child sees complete numbered lines within a 24,000-byte display budget. A truncation marker scopes any absence claim to those lines.
 - `tool_fork_test.go`: excerpt integrity cases and a local onboarding-page regression and optional live short procedure, absent-evidence, false-answer and denial evaluations. Set APPARAT_FORK_TEST_MODEL and APPARAT_FORK_TEST_ENDPOINT for TestLiveToolFork.
+
+- `chat_context.go`: estimates prompt usage from the system instructions, declared tools and replayed messages, including project policy and tool receipts.
+- `inference_cancel.go`: propagates owner-scoped cancellation and interrupts the matching provider context. Reconciliation retains outstanding cancellation work across disconnection.

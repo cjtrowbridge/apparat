@@ -243,7 +243,7 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	defer p.observer.slot(false)
 	// Translate only the transport copy, after confirming the immutable job.
 	r.Job.Packet.Model = served
-	output, err := p.dispatchPreview(ctx, r, provider)
+	output, err := p.dispatchCancellable(ctx, r, provider)
 	if err != nil || output == nil {
 		var cause domain.ModelInterruption
 		errors.As(err, &cause)

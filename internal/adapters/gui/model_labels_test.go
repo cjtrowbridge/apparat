@@ -97,3 +97,38 @@ func TestGlobalSavedModelAvailability(t *testing.T) {
 		t.Fatal("unrelated model marked available")
 	}
 }
+
+func TestChatComposerPendingControlsAndContext(t *testing.T) {
+	for _, width := range []int{390, 1440} {
+		g := horizontalGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		s := g.planning.current
+		model := domain.ModelRef{Provider: "ollama", Name: "test", Digest: "test"}
+		g.planning.picker.settings.Session = model
+		g.planning.picker.options = []domain.ModelOption{{Model: model, ContextTokens: 8192}}
+		s.Turns = []domain.ChatTurn{{ID: "pending", Input: "First question", Model: model}}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		button := g.planning.composerButton
+		m := g.planning.meter
+		if button.Text().Label != "Stop" || button.GetWidget().Disabled || m.capacity != 8192 || m.GetWidget().Rect.Empty() {
+			t.Fatal("pending chat lost controls", width)
+		}
+		m.used = 4095
+		g.globalDraft = "1234"
+		g.updatePlanningControls()
+		if button.Text().Label != "Steer" || m.overflow() || m.total() != 8192 {
+			t.Fatal("draft or reserve counted incorrectly")
+		}
+		g.globalDraft += "5"
+		if !m.overflow() || !strings.Contains(m.details(), "Compaction required") {
+			t.Fatal("overflow hidden")
+		}
+		s.Turns[0].Stopped = domain.UserStopped
+		g.updatePlanningControls()
+		if button.Text().Label != "Send" || g.globalDraft != "12345" {
+			t.Fatal("completion lost composer draft")
+		}
+	}
+}

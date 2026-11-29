@@ -52,6 +52,7 @@ type WorkspaceChange struct {
 	Directory                  bool `json:",omitempty"`
 }
 type WorkspaceView struct {
+	ContextUsed                              int               `json:",omitempty"`
 	TerminalWait                             *ChatTerminalWait `json:",omitempty"`
 	ReadOnly, Unchanged                      bool
 	Changes                                  []WorkspaceChange

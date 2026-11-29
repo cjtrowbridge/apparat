@@ -262,3 +262,5 @@ Phase 11C global chat desktop layout: keep session history, the selected convers
 Phase 11C/14: run an isolated child for each completed tool receipt, dispatch its excerpt-only operation against saved bytes, return answer and ranges together, and have the parent model assess each result. Persist private per-attempt transcripts and safe stage telemetry. Exercise invalid selections, failure and recovery, and live parent/child exchanges before publication.
 
 Phase 11C/14 recovery: consume an already-finished empty final receipt, surface the cause and resume the same saved inference step with backoff. Check duplicate delivery, preserved tool history and completion on the replacement job.
+
+Phase 11C/14: surface model context use, draft estimate and response reservation beside permissions in both chat composers. During a pending turn route Stop or Steer to the owning session, fencing superseded work and preserving the transcript. Verify narrow and wide layouts, normal sending, late callbacks and context overflow.

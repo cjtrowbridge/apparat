@@ -52,3 +52,5 @@ The canonical delivery allocates the number in release.txt before compilation. R
 
 - `chat_knowledge.go`: bounded sending-device observations recorded on the admitted chat turn.
 - `tool_fork.go`: durable child attempts, parent judgments and verbatim line-range materialization.
+
+- `chat_control.go`: fences stop and steering requests to a specific pending turn. Duplicate steering delivery preserves the same replacement turn and history.

@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"sync"
 	"time"
@@ -106,4 +107,62 @@ func (p *inferencePool) deliverReceipt(ctx context.Context, roster domain.Infere
 		return false
 	}
 	return p.db.InferenceDelivered(ctx, r.Claim) == nil
+}
+
+// Each request is authenticated independently. A missing peer leaves the job pending.
+func (p *inferencePool) fanout(ctx context.Context, r domain.InferenceRoster, q domain.InferenceCommand) map[string]domain.InferenceReply {
+	start := time.Now()
+	var mu sync.Mutex
+	var group sync.WaitGroup
+	replies := map[string]domain.InferenceReply{}
+	if q.Operation == "confirm" {
+		p.observer.beginConfirmation(r.Peers)
+	}
+	for _, peer := range r.Peers {
+		group.Go(func() {
+			sent := time.Now()
+			if q.Operation == "confirm" {
+				defer p.observer.endConfirmation(peer.ID)
+			}
+			var v domain.InferenceReply
+			var e error
+			if peer.ID == p.self {
+				v, e = p.InferencePeer(ctx, p.self, q)
+			} else {
+				var client *httpapi.InferenceClient
+				client, e = p.peerClient(peer)
+				if e == nil {
+					v, e = client.Call(ctx, q)
+				}
+			}
+			if q.Operation == "confirm" || q.Operation == "own" || q.Operation == "finish" {
+				p.observer.round(peer.ID, e == nil, time.Since(sent))
+			}
+			if e == nil {
+				mu.Lock()
+				replies[peer.ID] = v
+				mu.Unlock()
+			}
+		})
+	}
+	group.Wait()
+	if q.Operation == "replicate" {
+		complete := len(replies) == len(r.Peers)
+		p.timing.Observe(true, complete, p.observer.propagationTime("admit/"+q.Job.Packet.Job, start, complete))
+	}
+	if q.Operation == "confirm" || q.Operation == "own" || q.Operation == "finish" {
+		expected := map[string]string{"confirm": "reserved", "own": "owned", "finish": "finished"}[q.Operation]
+		complete := len(replies) == len(r.Peers)
+		for _, v := range replies {
+			agreed := v.Answer.State == expected || q.Operation == "confirm" && v.Answer.State == "owned"
+			complete = complete && v.Answer.Holder == q.Claim && agreed
+		}
+		elapsed := time.Since(start)
+		if q.Operation != "confirm" {
+			elapsed = p.observer.propagationTime(q.Operation+"/"+q.Claim.Job, start, complete)
+		}
+		p.timing.Observe(q.Operation != "confirm", complete, elapsed)
+		p.observer.pulse()
+	}
+	return replies
 }

@@ -6,6 +6,8 @@ This is the target input contract. The live HUD implements directional navigatio
 
 The canonical top-level tab order is Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings. Routing and Tasks are details within Cluster, not top-level tabs.
 
+In agent chats, the focused Send button becomes Stop while a turn is pending. Typing guidance changes the same button to Steer. Activate it using touch, click, Enter or controller A. The focusable context meter beside the permissions selector opens its token breakdown.
+
 ## Steam Deck
 
 - `L1`: previous top-level tab.

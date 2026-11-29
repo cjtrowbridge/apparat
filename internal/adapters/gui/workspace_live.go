@@ -137,7 +137,8 @@ func (g *Game) pollProjectConversation() {
 				}
 				return
 			}
-			if r.err == nil && (!reflect.DeepEqual(r.view.Choices, w.choices) || r.view.Detail != w.threadTitle || !reflect.DeepEqual(r.view.TerminalWait, w.terminalWait)) {
+			if r.err == nil && (r.view.ContextUsed != w.contextUsed || !reflect.DeepEqual(r.view.Choices, w.choices) || r.view.Detail != w.threadTitle || !reflect.DeepEqual(r.view.TerminalWait, w.terminalWait)) {
+				w.contextUsed = r.view.ContextUsed
 				w.terminalWait = r.view.TerminalWait
 				w.choices = r.view.Choices
 				w.threadTitle = r.view.Detail

@@ -55,6 +55,14 @@ type message struct {
 }
 
 func (p *Completions) Dispatch(ctx context.Context, r domain.ChatRequest) (*domain.ChatOutput, error) {
+	// Older saved continuations end in an assistant-authored takeaway. On the wire,
+	// explicitly request the next action so the model does not continue that prefill with EOS.
+	if len(r.Messages) > 1 && r.Route == "cluster" && r.ForkStage == "" && len(r.ResponseSchema) == 0 {
+		last := r.Messages[len(r.Messages)-1]
+		if last.Role == "assistant" && strings.HasPrefix(last.Text, "Tool takeaways:\n") {
+			r.Messages = append(r.Messages[:len(r.Messages):len(r.Messages)], domain.ChatMessage{Role: "user", Text: "Continue the current request using the preceding tool results and takeaways. Take the next needed action or give the user your answer."})
+		}
+	}
 	if strings.HasSuffix(p.endpoint, "/api/chat") {
 		return p.ollama(ctx, r)
 	}

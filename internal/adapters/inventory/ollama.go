@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -54,6 +55,7 @@ func metadata(ctx context.Context, port int, path string, body []byte, out any) 
 }
 
 type taggedModel struct {
+	Context      int `json:"context_length"`
 	Name, Digest string
 	Size         int64
 }
@@ -62,7 +64,13 @@ type tags struct{ Models *[]taggedModel }
 func safeName(s string, limit int) bool {
 	return s != "" && len(s) <= limit && strings.IndexFunc(s, unicode.IsControl) < 0
 }
-func probe(ctx context.Context, port int, cache map[string]bool) (domain.WorkerInventory, error) {
+
+type modelMetadata struct {
+	text    bool
+	context int
+}
+
+func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domain.WorkerInventory, error) {
 	v := domain.WorkerInventory{Port: port}
 	var version struct{ Version string }
 	err := metadata(ctx, port, "version", nil, &version)
@@ -84,32 +92,48 @@ func probe(ctx context.Context, port int, cache map[string]bool) (domain.WorkerI
 	if installed.Models == nil || running.Models == nil || len(*installed.Models) > 2048 {
 		return v, errors.New("invalid or oversized Ollama model inventory; expected models arrays from /api/tags and /api/ps")
 	}
-	loaded := map[string]bool{}
+	loaded := map[string]int{}
 	for _, m := range *running.Models {
-		loaded[m.Name] = true
+		loaded[m.Name] = m.Context
 	}
-	next := map[string]bool{}
+	next := map[string]modelMetadata{}
 	for _, m := range *installed.Models {
 		if !safeName(m.Name, 256) || !safeName(m.Digest, 128) || m.Size < 0 {
 			return v, errors.New("invalid model name, size or digest in Ollama inventory")
 		}
-		text, known := cache[m.Digest]
+		model, known := cache[m.Digest]
 		if !known {
 			args, _ := json.Marshal(map[string]string{"model": m.Name})
-			var info struct{ Capabilities []string }
+			var info struct {
+				Capabilities []string
+				Parameters   string
+			}
 			err = metadata(ctx, port, "show", args, &info)
 			if err != nil {
 				return v, fmt.Errorf("checking capabilities for %s: %w", m.Name, err)
 			}
 			for _, kind := range info.Capabilities {
 				if kind == "completion" {
-					text = true
+					model.text = true
+				}
+			}
+			for line := range strings.SplitSeq(info.Parameters, "\n") {
+				fields := strings.Fields(line)
+				if len(fields) == 2 && fields[0] == "num_ctx" {
+					window, err := strconv.Atoi(fields[1])
+					if err == nil && window > 0 {
+						model.context = window
+					}
 				}
 			}
 		}
-		cache[m.Digest] = text
-		next[m.Digest] = text
-		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: loaded[m.Name], Text: text})
+		cache[m.Digest] = model
+		next[m.Digest] = model
+		window, running := loaded[m.Name]
+		if window <= 0 {
+			window = model.context
+		}
+		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ContextTokens: window, Text: model.text})
 	}
 	clear(cache)
 	for k, b := range next {

@@ -174,3 +174,10 @@ func (t ChatTurn) PendingJob() string {
 	}
 	return s.Job
 }
+
+const ChatReplyReserve = 4096
+
+// EstimatedChatTokens estimates token cost from UTF-8 bytes before provider tokenization.
+func EstimatedChatTokens(bytes int) int {
+	return (bytes + 3) / 4
+}

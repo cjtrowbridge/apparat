@@ -118,6 +118,9 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 	if s.Pending() != w.Turn {
 		for _, t := range s.Turns {
 			if t.ID == w.Turn {
+				if !n.cancelStoppedGeneration(ctx, w, t) {
+					return
+				}
 				_ = n.database.CompleteChatWork(ctx, w)
 				break
 			}

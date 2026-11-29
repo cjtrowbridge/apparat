@@ -111,6 +111,9 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 			}
 			return finished, nil
 		}
+		if q.Operation == "global-control" {
+			return s.ControlTurn(g.Turn, g.Destination, g.Input)
+		}
 		if q.Operation == "global-rename" {
 			if s.Description == g.Title {
 				return false, nil

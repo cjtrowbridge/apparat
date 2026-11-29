@@ -218,6 +218,9 @@ func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *
 	controls := controlRow(left)
 	g.addModelButton(controls, t != nil)
 	g.chatPermissionButton(controls, a, t)
+	if a.project == "" || g.projects.workspace.agentThread {
+		g.addContextMeter(controls, a)
+	}
 	size := 2 * pttRadius
 	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionEnd})))
 	row.AddChild(slot)
