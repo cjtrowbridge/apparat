@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"context"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
@@ -178,5 +179,58 @@ func TestToolCallTextPreservesShellSyntax(t *testing.T) {
 	_, body = toolCallText("projects", `{"project":"test \"project\""}`)
 	if body != `project = test "project"` {
 		t.Fatal(body)
+	}
+}
+
+type exactApprovalStore struct{ *planningTestStore }
+
+func (*exactApprovalStore) ChatTerminal(_ context.Context, _ domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+	return domain.WorkspaceView{Detail: "Running"}, nil
+}
+
+func TestExactCommandApproval(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := horizontalGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		store := attachPlanningTestStore(g)
+		g.runtimeInfo.Queries = &exactApprovalStore{store}
+		s := g.planning.current
+		s.TerminalHost = "test-device"
+		a, pane := g.currentChatTerminal()
+		pane.selected, pane.permission = s.ID, "always-ask"
+		w := &domain.ChatTerminalWait{Job: "first", CallID: "tool", Command: "pwd", TimeoutSeconds: 10}
+		s.Turns = []domain.ChatTurn{{ID: "turn", Input: "test", Steps: []domain.ChatStep{{Job: w.Job, Wait: w}}}}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		button := pane.allowButton
+		if button == nil || button.GetWidget().Rect.Empty() || button.GetWidget().Rect.Max.X > width {
+			t.Fatal("missing or clipped exact approval", width)
+		}
+		button.Click()
+		event.ExecuteDeferred()
+		if pane.pending == nil {
+			t.Fatal("approval did not dispatch")
+		}
+		r := <-pane.pending
+		pane.pending = nil
+		if !r.request.Approved || r.request.Action != "chat-terminal-remember-command" {
+			t.Fatal("incorrect approval", r.request.Action)
+		}
+		g.applyChatTerminalCallback(a, pane, w, r)
+		w.Job = "second"
+		if !g.serviceChatTerminalWait(a, pane, w) || pane.pending == nil {
+			t.Fatal("saved command prompted again")
+		}
+		r = <-pane.pending
+		pane.pending = nil
+		if r.request.Approved || r.request.Action != "chat-terminal-repeat-command" || r.request.RelatedRun != pane.selected {
+			t.Fatal("repeat bypassed saved-rule check")
+		}
+		w.Command += " "
+		if g.serviceChatTerminalWait(a, pane, w) {
+			t.Fatal("changed command skipped approval")
+		}
+		g.Close()
 	}
 }

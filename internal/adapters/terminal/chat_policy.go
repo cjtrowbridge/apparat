@@ -79,6 +79,43 @@ func saveCommand(dir string, q domain.WorkspaceRequest) error {
 	return os.WriteFile(filepath.Join(dir, "command.json"), data, 0600)
 }
 
+func exactRulesDir(chat, device string) string {
+	return filepath.Join(chat, fmt.Sprintf("allow-%x", sha256.Sum256([]byte(device))))
+}
+
+func chatPermissions(chat, device string) (domain.WorkspaceView, error) {
+	mode, err := chatPermission(chat)
+	selected, _ := os.ReadFile(selectionFile(chat, device))
+	v := domain.WorkspaceView{Detail: mode, Text: string(selected)}
+	if err != nil || mode != "always-ask" {
+		return v, err
+	}
+	rules, err := os.ReadDir(exactRulesDir(chat, device))
+	if os.IsNotExist(err) {
+		return v, nil
+	}
+	for _, rule := range rules {
+		v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: rule.Name()})
+	}
+	return v, err
+}
+
+func commandAllowed(chat, device string, q domain.WorkspaceRequest) bool {
+	mode, err := chatPermission(chat)
+	if err != nil {
+		return false
+	}
+	switch q.Action {
+	case "terminal-repeat-command":
+		_, err = os.Stat(filepath.Join(exactRulesDir(chat, device), domain.TerminalCommandKey(q.RelatedRun, q.Argument)))
+		return mode == "always-ask" && !q.Approved && err == nil
+	case "terminal-remember-command":
+		return mode == "always-ask" && q.Approved
+	default:
+		return mode == "always-ask" && q.Approved || mode == "yolo" && !q.Approved
+	}
+}
+
 func selectionFile(chat, device string) string {
 	return filepath.Join(chat, fmt.Sprintf("selected-%x", sha256.Sum256([]byte(device))))
 }

@@ -16,6 +16,12 @@ import (
 const terminalCallbacksSchema = "CREATE TABLE terminal_callbacks(user TEXT, job TEXT, request BLOB NOT NULL, PRIMARY KEY(user,job)); CREATE TABLE chat_terminal_hosts(user TEXT,session TEXT,project TEXT NOT NULL,PRIMARY KEY(user,session));"
 
 func (db *DB) RememberTerminalCallback(ctx context.Context, user string, q domain.WorkspaceRequest) (time.Time, error) {
+	// The poller tracks the job independently of how Always Ask authorized it.
+	// Reconnecting after a remembered approval can retry the same job as a repeat.
+	if q.Action == "chat-terminal-remember-command" || q.Action == "chat-terminal-repeat-command" {
+		q.Action = "chat-terminal-shared-command"
+		q.Approved = true
+	}
 	body, err := json.Marshal(q)
 	if err != nil {
 		return time.Time{}, err

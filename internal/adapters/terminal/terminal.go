@@ -78,13 +78,14 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		q.Action = "terminal-screen"
 	}
 	if chat && q.Action == "terminal-permissions" {
-		mode, err := chatPermission(dir)
-		selected, _ := os.ReadFile(selectionFile(dir, device))
-		return domain.WorkspaceView{Detail: mode, Text: string(selected)}, err
+		return chatPermissions(dir, device)
 	}
 	if chat && q.Action == "terminal-permission-set" {
 		err := setChatPermission(dir, q.Argument)
-		return domain.WorkspaceView{Detail: q.Argument}, err
+		if err != nil {
+			return v, err
+		}
+		return chatPermissions(dir, device)
 	}
 	if chat && q.Action == "terminal-open" {
 		if !domain.ValidID(q.ID) || !domain.ValidID(q.RelatedRun) || q.ID == q.Thread || q.Argument != "" {
@@ -121,11 +122,9 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		}
 		q.Action = "terminal-start"
 	}
-	tracked := chat && q.Action == "terminal-shared-command"
+	tracked := chat && (q.Action == "terminal-shared-command" || q.Action == "terminal-remember-command" || q.Action == "terminal-repeat-command")
 	if tracked {
-		mode, err := chatPermission(dir)
-		allowed := mode == "yolo" && !q.Approved || mode == "always-ask" && q.Approved
-		if err != nil || !allowed || q.Argument == "" || len(q.Argument) > 4096 || strings.ContainsRune(q.Argument, 0) || !q.Deadline.After(time.Now()) || time.Until(q.Deadline) > 30*time.Minute {
+		if !commandAllowed(dir, device, q) || q.Argument == "" || len(q.Argument) > 4096 || strings.ContainsRune(q.Argument, 0) || !q.Deadline.After(time.Now()) || time.Until(q.Deadline) > 30*time.Minute {
 			return v, errors.New("command denied by session permissions or deadline")
 		}
 	}

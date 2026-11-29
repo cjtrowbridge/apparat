@@ -2,7 +2,16 @@
 // Each callback is fenced by a stable model job and linked to one tool call.
 package domain
 
-import "time"
+import (
+	"crypto/sha256"
+	"fmt"
+	"time"
+)
+
+// The terminal ID also separates isolated shells from local host-account shells.
+func TerminalCommandKey(terminal, command string) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(terminal+"\x00"+command)))
+}
 
 type ChatTerminalWait struct {
 	Job, CallID, Command string

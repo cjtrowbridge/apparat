@@ -126,4 +126,63 @@ func TestLocalHostShellGrantsAndRecovery(t *testing.T) {
 	if err == nil {
 		t.Fatal("replayed receipt against a different terminal")
 	}
+	q.RelatedRun, q.ID = shell, newID()
+	command = "printf y >> receipt-test"
+	q.Approved = false
+	_, err = call("local", "remember-command", command)
+	if err == nil {
+		t.Fatal("saved a rule without an explicit decision")
+	}
+	for _, action := range []string{"remember-command", "repeat-command"} {
+		q.ID = newID()
+		q.Approved = action == "remember-command"
+		v, err = call("local", action, command)
+		if err != nil || v.Detail != "Running" {
+			t.Fatal(action, v, err)
+		}
+		for end := time.Now().Add(3 * time.Second); time.Now().Before(end); {
+			v, err = call("local", "result", command)
+			if err != nil || v.Detail == "Exited 0" {
+				break
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		if err != nil || v.Detail != "Exited 0" {
+			t.Fatal(action, v, err)
+		}
+	}
+	data, err = os.ReadFile(filepath.Join(checkout, "receipt-test"))
+	if err != nil || string(data) != "xyy" {
+		t.Fatal("remember and repeat execution count", string(data), err)
+	}
+	v, err = call("local", "permissions", "")
+	if err != nil || len(v.Choices) != 1 || v.Choices[0].ID != domain.TerminalCommandKey(shell, command) {
+		t.Fatal("persisted exact approvals", v, err)
+	}
+	v, err = call("peer", "permissions", "")
+	if err != nil || len(v.Choices) != 0 {
+		t.Fatal("approval crossed device boundary", v, err)
+	}
+	q.ID = newID()
+	for _, changed := range []string{command + " ", command + "; pwd", "printf z >> receipt-test"} {
+		_, err = call("local", "repeat-command", changed)
+		if err == nil {
+			t.Fatal("accepted changed command", changed)
+		}
+	}
+	q.RelatedRun = newID()
+	_, err = call("local", "repeat-command", command)
+	if err == nil {
+		t.Fatal("accepted approval for another terminal")
+	}
+	q.RelatedRun = shell
+	_, err = call("local", "permission-set", "read-only")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = call("local", "repeat-command", command)
+	if err == nil {
+		t.Fatal("read-only accepted remembered command")
+	}
+
 }

@@ -101,7 +101,7 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 		rows := sendProgress(t, s.acknowledged, s.syncReason, obs, stage)
 		_, pane := g.currentChatTerminal()
 		wait := s.TerminalWait()
-		if t.ID == s.Pending() && wait != nil && !wait.Observe && !wait.Dispatched && pane != nil && pane.permission == "always-ask" && pane.handled != wait.Job && pane.tracking != wait.Job && len(rows) >= 2 {
+		if t.ID == s.Pending() && wait != nil && !wait.Observe && !wait.Dispatched && pane != nil && pane.permission == "always-ask" && !pane.allowsExact(wait) && pane.handled != wait.Job && pane.tracking != wait.Job && len(rows) >= 2 {
 			rows[len(rows)-2].text = "Waiting for your approval."
 		}
 		rows = hostChecklistRows(rows, t, s.checks)

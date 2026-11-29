@@ -115,6 +115,15 @@ func (g *Game) terminalActions(add registerAction) {
 			}
 		})
 	}
+	wait := g.currentTerminalWait(a)
+	if wait != nil && !wait.Open && !wait.Observe && !t.permissionPage && t.allowButton != nil && t.permission == "always-ask" && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
+		button := t.allowButton
+		add("chat-terminal", owner, "review-exact-"+wait.Job, "Review exact command approval", "Chat / Review exact command approval", func() {
+			if t.allowButton == button {
+				g.ui.SetFocusedWidget(button)
+			}
+		})
+	}
 	if t.permissionPage {
 		add("chat-terminal", owner, "back", "Back to chat", "Chat / Permissions / Back", func() {
 			g.closeChatPermissionPage()

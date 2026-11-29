@@ -21,6 +21,8 @@ type chatTerminalStore interface {
 }
 
 type chatTerminalPane struct {
+	exactCommands                                        map[string]bool
+	allowButton                                          *widget.Button
 	deferred                                             func()
 	modal                                                *widget.Window
 	permissionButton                                     *widget.Button
@@ -59,7 +61,8 @@ func (g *Game) currentChatTerminal() (modelAddress, *chatTerminalPane) {
 }
 
 func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, id, arg string) {
-	if t.pending != nil && t.deferred == nil && action != "approved" && action != "result" && action != "observe" {
+	dispatch := action == "approved" || action == "remember-command" || action == "repeat-command"
+	if t.pending != nil && t.deferred == nil && !dispatch && action != "result" && action != "observe" {
 		t.deferred = func() {
 			g.requestChatTerminal(a, t, action, id, arg)
 		}
@@ -80,12 +83,14 @@ func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, 
 	if wait != nil {
 		q.Correlation = wait.Job
 	}
-	if wait != nil && (action == "approved" || action == "result") {
-		q.Approved = action == "approved" && t.permission == "always-ask"
+	if wait != nil && (dispatch || action == "result") {
+		q.Approved = (action == "approved" || action == "remember-command") && t.permission == "always-ask"
 		q.Deadline = wait.Deadline
 		q.RelatedRun = t.selected
-		if action == "approved" {
-			q.Action = "chat-terminal-shared-command"
+		if dispatch {
+			if action == "approved" {
+				q.Action = "chat-terminal-shared-command"
+			}
 			if wait.Open {
 				q.Action = "chat-terminal-open"
 			}

@@ -74,6 +74,10 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 			if !t.initialized && domain.ValidID(r.view.Text) {
 				t.selected = r.view.Text
 			}
+			t.exactCommands = map[string]bool{}
+			for _, rule := range r.view.Choices {
+				t.exactCommands[rule.ID] = true
+			}
 			t.permission = r.view.Detail
 			t.host = r.view.Base
 			t.notice = ""
@@ -84,9 +88,15 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 		} else {
 			t.handled = r.request.ID
 		}
-	case "chat-terminal-open", "chat-terminal-shared-command", "chat-terminal-result", "chat-terminal-observe":
+	case "chat-terminal-repeat-command", "chat-terminal-remember-command", "chat-terminal-open", "chat-terminal-shared-command", "chat-terminal-result", "chat-terminal-observe":
 		if w == nil || w.Job != r.request.Correlation && w.Job != r.request.ID {
 			return true
+		}
+		if r.err == nil && r.request.Action == "chat-terminal-remember-command" {
+			if t.exactCommands == nil {
+				t.exactCommands = map[string]bool{}
+			}
+			t.exactCommands[domain.TerminalCommandKey(r.request.RelatedRun, r.request.Argument)] = true
 		}
 		if r.err != nil {
 			g.terminalResult(a, t, w.Job, r.err.Error(), true)
@@ -107,6 +117,10 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 	return true
 }
 
+func (t *chatTerminalPane) allowsExact(w *domain.ChatTerminalWait) bool {
+	return t.permission == "always-ask" && !w.Open && !w.Observe && t.exactCommands[domain.TerminalCommandKey(t.selected, w.Command)]
+}
+
 func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *domain.ChatTerminalWait) bool {
 	if w == nil || t.handled == w.Job || w.Observe && !time.Now().Before(w.Deadline) {
 		return false
@@ -121,6 +135,10 @@ func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *d
 	}
 	if t.tracking == w.Job || w.Dispatched {
 		return false
+	}
+	if t.allowsExact(w) {
+		g.requestChatTerminal(a, t, "repeat-command", w.Job, w.Command)
+		return true
 	}
 	if t.permission == "yolo" {
 		g.requestChatTerminal(a, t, "approved", w.Job, w.Command)
@@ -156,7 +174,7 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 	}), g.detailText("Chat permissions"))
 	for _, o := range []struct{ label, icon, mode, help string }{
 		{"Read-Only", "1f512", "read-only", "You control the terminal. The agent can observe its screen."},
-		{"Always Ask", "1f50d", "always-ask", "Review and approve each agent command or other tool that makes changes."},
+		{"Always Ask", "1f50d", "always-ask", "Review commands before they run. You can remember an exact command for this terminal."},
 		{"Yolo", "1f985", "yolo", "Run agent commands automatically in this chat’s selected terminal without per-command approval. The isolated shell stays offline; the host-account shell runs with your account’s privileges and network."},
 	} {
 		row := controlRow(c)
@@ -171,8 +189,9 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 }
 
 func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerminalPane) {
+	t.allowButton = nil
 	w := g.currentTerminalWait(a)
-	if a.project == "" && !g.ownsPlanningTerminal() || w == nil || w.Observe || t.handled == w.Job || t.permission != "always-ask" {
+	if a.project == "" && !g.ownsPlanningTerminal() || w == nil || w.Observe || t.allowsExact(w) || t.handled == w.Job || t.permission != "always-ask" {
 		return
 	}
 	host := a.project
@@ -208,15 +227,15 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		return
 	}
 	selected, boundHost := t.selected, t.host
-	decide := func(approve bool) {
+	decide := func(action string) {
 		apply := func() {
 			current, pane := g.currentChatTerminal()
 			live := g.currentTerminalWait(a)
 			if current != a || pane != t || live == nil || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || t.permission != "always-ask" || t.tracking == w.Job || t.handled == w.Job {
 				return
 			}
-			if approve {
-				g.requestChatTerminal(a, t, "approved", w.Job, w.Command)
+			if action != "deny" {
+				g.requestChatTerminal(a, t, action, w.Job, w.Command)
 			} else {
 				g.terminalResult(a, t, w.Job, "Denied by user.", true)
 			}
@@ -229,10 +248,15 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	buttons := controlRow(c)
 	g.projectButton(buttons, "Approve once", func() {
-		decide(true)
+		decide("approved")
 	})
 	g.projectButton(buttons, "Deny", func() {
-		decide(false)
+		decide("deny")
 	})
+	if !w.Open {
+		t.allowButton = g.projectButton(c, "Always allow this exact command", func() {
+			decide("remember-command")
+		})
+	}
 	c.AddChild(g.detailText("Waiting for your decision. You can return to this chat later."))
 }

@@ -94,6 +94,16 @@ func (h *Host) sharedCommand(chat string, q domain.WorkspaceRequest, device stri
 	if len(ready) == 0 || string(ready) == shell.dirtyPrompt {
 		return v, errors.New("terminal is busy or has unfinished input")
 	}
+	if q.Action == "terminal-remember-command" {
+		rules := exactRulesDir(chat, device)
+		err = os.MkdirAll(rules, 0700)
+		if err == nil {
+			err = os.WriteFile(filepath.Join(rules, domain.TerminalCommandKey(q.RelatedRun, q.Argument)), nil, 0600)
+		}
+		if err != nil {
+			return v, err
+		}
+	}
 	err = os.MkdirAll(jobs, 0700)
 	if err == nil {
 		err = os.Mkdir(job, 0700)
