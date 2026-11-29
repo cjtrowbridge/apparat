@@ -90,6 +90,7 @@ func toolCallText(name, raw string) (string, string) {
 
 func (g *Game) toolBlock(label, body string, width int) *widget.Container {
 	c := widget.NewContainer(widget.ContainerOpts.BackgroundImage(uiimage.NewNineSliceColor(color.Black)), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Padding(widget.NewInsetsSimple(8)), widget.RowLayoutOpts.Spacing(4))))
+	c.AddChild(g.formLabel("Tool Call"))
 	face := mdStyle{mono: true, size: float64(max(14, g.prefs.Font))}.face()
 	ink := color.NRGBA{R: 72, G: 255, B: 116, A: 255}
 	for _, line := range []string{label, body} {
