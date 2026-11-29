@@ -181,7 +181,7 @@ func (g *Game) planningChatBody() *widget.Container {
 				for _, call := range step.Output.Calls {
 					label, body := toolCallText(call.Name, call.Arguments)
 					block := g.toolBlock(label, body, g.chatBubbleWidth())
-					g.toolTakeaway(block, call.DisplayTakeaway(step.Review != nil))
+					g.toolForkCard(block, step.Job, step.ResultFor(call.ID), call.DisplayTakeaway(step.Review != nil))
 					conversation.AddChild(block)
 					g.decisionCard(conversation, t, step.Job, call.Name, step.Decision, s.queuedDecision == step.Job)
 				}

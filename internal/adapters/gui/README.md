@@ -293,3 +293,4 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `chat_knowledge.go`: snapshots available HUD action paths for a private global turn and anonymous action kinds for a shared project turn.
 
 - `planning_desktop.go`: desktop global chat columns, proportional widths and resize bounds.
+- `tool_fork_card.go`: shows child answers, verified source excerpts, parent grades and expandable private result/attempt details.

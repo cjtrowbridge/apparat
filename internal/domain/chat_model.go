@@ -30,10 +30,11 @@ func (call ToolCall) DisplayTakeaway(reviewed bool) string {
 }
 
 type ToolResult struct {
-	CallID  string `json:"toolCallId"`
-	Name    string `json:"toolName"`
-	Content string `json:"content"`
-	IsError bool   `json:"isError"`
+	Fork    *ToolFork `json:"fork,omitempty"`
+	CallID  string    `json:"toolCallId"`
+	Name    string    `json:"toolName"`
+	Content string    `json:"content"`
+	IsError bool      `json:"isError"`
 }
 
 // Model interruptions carry a bounded explanation suitable for replicated transcripts.
@@ -80,6 +81,8 @@ type ToolReviewReceipt struct {
 }
 
 type ChatStep struct {
+	ForkCall         string             `json:"forkCall,omitempty"`
+	ForkStage        string             `json:"forkStage,omitempty"`
 	ReviewFor        string             `json:"reviewFor,omitempty"`
 	Review           *ToolReviewReceipt `json:"review,omitempty"`
 	LastInterruption ModelInterruption  `json:"lastInterruption,omitempty"`
@@ -113,6 +116,7 @@ type ChatTool struct {
 }
 
 type ChatRequest struct {
+	ForkStage      string          `json:"forkStage,omitempty"`
 	ResponseSchema json.RawMessage `json:"responseSchema,omitempty"`
 	ChatAddress
 	Model              ModelRef `json:"model,omitzero"`

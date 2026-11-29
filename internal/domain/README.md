@@ -51,3 +51,4 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `chat_terminal.go`: Defines a pending terminal observation or command and consumes a result for its matching model job.
 
 - `chat_knowledge.go`: bounded sending-device observations recorded on the admitted chat turn.
+- `tool_fork.go`: durable child attempts, parent judgments and verbatim line-range materialization.

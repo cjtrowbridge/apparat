@@ -309,10 +309,11 @@ func TestDenyWithMessage(t *testing.T) {
 func captureDecisionFixture(g *Game) {
 	decision := &domain.TerminalDecision{Kind: "reply", Reply: "Use the project checkout instead."}
 	call := domain.ToolCall{ID: "call", Name: "terminal_command", Arguments: `{"command":"pwd","explanation":"Identify the checkout before inspecting its files."}`, Takeaway: "The command was denied, so the checkout location is still unverified."}
+	result := domain.ToolResult{CallID: call.ID, Name: call.Name, Content: "Operator denied the command.", IsError: true, Fork: &domain.ToolFork{Answer: call.Takeaway, Score: "not_found", Reason: "The denial explains why the checkout location is still unknown.", Ranges: []domain.SourceRange{{First: 1, Last: 1}}}}
 	if g.inWorkspace() {
-		g.projects.workspace.choices = []domain.WorkspaceChoice{{State: "user", Label: "Check the working directory."}, {State: "tool", Job: "job", Label: call.Name, Detail: call.Arguments, Takeaway: call.Takeaway, Decision: decision}}
+		g.projects.workspace.choices = []domain.WorkspaceChoice{{State: "user", Label: "Check the working directory."}, {State: "tool", Job: "job", Label: call.Name, Detail: call.Arguments, Takeaway: call.Takeaway, Decision: decision, ToolResult: &result}}
 	} else {
-		g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "Check the working directory.", Steps: []domain.ChatStep{{Job: "job", Output: &domain.ChatOutput{Calls: []domain.ToolCall{call}}, Decision: decision}}}}
+		g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "Check the working directory.", Steps: []domain.ChatStep{{Job: "job", Output: &domain.ChatOutput{Calls: []domain.ToolCall{call}}, Decision: decision, Results: []domain.ToolResult{result}}}}}
 	}
 	_, pane := g.currentChatTerminal()
 	pane.view = ""

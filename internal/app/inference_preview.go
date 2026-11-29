@@ -21,7 +21,7 @@ type liveGeneration struct {
 func (p *inferencePool) dispatchPreview(ctx context.Context, r domain.InferenceRecord, provider domain.ChatProvider) (*domain.ChatOutput, error) {
 	packet := executorPacket(r.Job.Packet, p.self)
 	native, ok := provider.(*chatprovider.Completions)
-	if !ok || len(packet.ResponseSchema) > 0 {
+	if !ok || packet.ForkStage != "" || len(packet.ResponseSchema) > 0 {
 		return provider.Dispatch(ctx, packet)
 	}
 	g := &liveGeneration{user: r.Job.User, stage: "Working on your prompt"}

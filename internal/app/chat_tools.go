@@ -39,7 +39,7 @@ var chatTools = []chatTool{
 }
 
 func (t chatTool) declaration() domain.ChatTool {
-	properties := map[string]map[string]any{"explanation": {"type": "string", "description": "Explain the specific question this call answers and why its result is needed for the user’s task."}}
+	properties := map[string]map[string]any{"explanation": {"type": "string", "description": "Give the child its question, purpose, and the specific evidence to excerpt from the result."}}
 	for _, field := range t.fields {
 		properties[field] = map[string]any{"type": "string"}
 	}
@@ -120,6 +120,14 @@ func chatMessages(t domain.ChatTurn, includeTakeaways bool) []domain.ChatMessage
 			body := r.Content
 			if r.IsError {
 				body = "Tool error: " + body
+			}
+			if r.Fork != nil {
+				envelope := map[string]any{"result": r.Content, "failed": r.IsError, "child_answer": r.Fork.Answer, "child_found_requested_item": r.Fork.Found, "parent_score": r.Fork.Score, "parent_reason": r.Fork.Reason, "excerpt_lines": r.Fork.Ranges}
+				if includeTakeaways {
+					envelope["verbatim_excerpts"] = r.Excerpts()
+				}
+				data, _ := json.Marshal(envelope)
+				body = string(data)
 			}
 			messages = append(messages, domain.ChatMessage{Role: "tool", CallID: r.CallID, Text: body})
 		}

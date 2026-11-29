@@ -28,6 +28,8 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	resultActions              []catalogAction
+	expandedTool               string
 	historyDivider             *widget.Widget
 	historyPane                *widget.ScrollContainer
 	historyShare, endChatShare float64

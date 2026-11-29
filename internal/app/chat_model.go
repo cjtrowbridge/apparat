@@ -14,6 +14,7 @@ import (
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/logging"
 )
 
 var chatRouteID = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,96}$`)
@@ -38,6 +39,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			t := &s.Turns[len(s.Turns)-1]
 			retry := false
 			reviewFor := ""
+			var call, phase string
 			if len(t.Steps) > 0 {
 				last := t.Steps[len(t.Steps)-1]
 				if last.Wait != nil {
@@ -59,7 +61,13 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 					return false, nil
 				}
 				if last.Output.Finish == "tool_calls" && len(last.Results) > 0 && last.Review == nil {
-					reviewFor = last.Job
+					if time.Now().UnixMilli() < last.RetryAfter {
+						return false, nil
+					}
+					call, phase = nextFork(last)
+					if call != "" {
+						reviewFor = last.Job
+					}
 				}
 				retry = route == "cluster" && last.Output.Finish == "indeterminate"
 				if retry && time.Now().UnixMilli() < last.RetryAfter {
@@ -87,7 +95,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 				request.Job = job
 				retries = last.Retries + 1
 			} else if reviewFor != "" {
-				request = takeawayPacket(a, route, job, *s, t.Steps[len(t.Steps)-1])
+				request = forkPacket(a, route, job, *s, t.Steps[len(t.Steps)-1], call, phase)
 			} else {
 				request, err = n.chatPacket(ctx, a, route, job, *s, false)
 			}
@@ -104,7 +112,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 					return false, err
 				}
 			}
-			step := domain.ChatStep{ReviewFor: reviewFor, Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data)), Retries: retries}
+			step := domain.ChatStep{ForkCall: call, ForkStage: phase, ReviewFor: reviewFor, Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data)), Retries: retries}
 			if retry {
 				step.LastInterruption = t.Steps[len(t.Steps)-1].Output.Interruption
 				t.Steps[len(t.Steps)-1] = step
@@ -117,8 +125,10 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			return s, err
 		}
 		output, err := provider.Dispatch(ctx, request)
-		if err != nil && len(request.ResponseSchema) > 0 && ctx.Err() == nil {
-			output = &domain.ChatOutput{Finish: "error"}
+		if err != nil && (request.ForkStage != "" || len(request.ResponseSchema) > 0) && ctx.Err() == nil {
+			var interruption domain.ModelInterruption
+			errors.As(err, &interruption)
+			output = &domain.ChatOutput{Finish: "error", Interruption: interruption}
 			err = nil
 		}
 		if err != nil || output == nil {
@@ -136,7 +146,8 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 	if len(out.Calls) == 0 {
 		out.Calls = nil
 	}
-	return n.withChat(ctx, a.Project, a.Session, nil, func(s *domain.ChatSession) (bool, error) {
+	var event logging.Event
+	session, err := n.withChat(ctx, a.Project, a.Session, nil, func(s *domain.ChatSession) (bool, error) {
 		for i := range s.Turns {
 			t := &s.Turns[i]
 			if t.ID != a.Turn {
@@ -144,6 +155,20 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 			}
 			for j := range t.Steps {
 				step := &t.Steps[j]
+				for _, result := range step.Results {
+					if result.Fork == nil {
+						continue
+					}
+					for _, attempt := range result.Fork.Attempts {
+						if attempt.Job != job {
+							continue
+						}
+						if attempt.OutputDigest != domain.InferenceDigest(out) {
+							return false, errors.New("conflicting child receipt")
+						}
+						return false, nil
+					}
+				}
 				if step.Review != nil && step.Review.Job == job {
 					if step.Review.Digest != domain.InferenceDigest(out) {
 						return false, errors.New("conflicting takeaway result")
@@ -166,7 +191,11 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 					if j == 0 || t.Steps[j-1].Job != step.ReviewFor {
 						return false, errors.New("takeaway job has no matching tool step")
 					}
-					applyTakeaways(&t.Steps[j-1], job, out)
+					if step.ForkCall != "" {
+						event = applyFork(&t.Steps[j-1], *step, out)
+					} else {
+						applyTakeaways(&t.Steps[j-1], job, out)
+					}
 					t.Steps = slices.Delete(t.Steps, j, j+1)
 					return true, nil
 				}
@@ -213,6 +242,10 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 		}
 		return false, errors.New("unknown inference job")
 	})
+	if err == nil && event.Event != "" {
+		_ = n.logger.Write(event)
+	}
+	return session, err
 }
 
 // StopChatTurn fences late replies. Provider-side cancellation is adapter-specific.
@@ -249,7 +282,11 @@ func (n *Runtime) OutstandingChatRequest(ctx context.Context, a domain.ChatAddre
 	step := t.Steps[len(t.Steps)-1]
 	var request domain.ChatRequest
 	if step.ReviewFor != "" && len(t.Steps) >= 2 {
-		request = takeawayPacket(a, step.Route, step.Job, s, t.Steps[len(t.Steps)-2])
+		if step.ForkCall != "" {
+			request = forkPacket(a, step.Route, step.Job, s, t.Steps[len(t.Steps)-2], step.ForkCall, step.ForkStage)
+		} else {
+			request = takeawayPacket(a, step.Route, step.Job, s, t.Steps[len(t.Steps)-2])
+		}
 	} else {
 		request, err = n.chatPacket(ctx, a, step.Route, step.Job, s, !step.Primed)
 	}

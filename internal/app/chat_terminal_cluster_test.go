@@ -3,7 +3,9 @@
 package app
 
 import (
+	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,14 +16,27 @@ import (
 func finishToolReview(t *testing.T, n *Runtime, a domain.ChatAddress, s domain.ChatSession, body string) domain.ChatSession {
 	t.Helper()
 	ctx := t.Context()
-	last := s.Turns[0].Steps[len(s.Turns[0].Steps)-1]
-	if last.ReviewFor == "" {
-		t.Fatal("missing tool review job")
+	for {
+		last := s.Turns[0].Steps[len(s.Turns[0].Steps)-1]
+		if last.ReviewFor == "" {
+			break
+		}
+		answer, _ := json.Marshal(map[string]any{"found": true, "answer": body})
+		reply := domain.ChatOutput{Finish: "stop", Text: string(answer)}
+		if last.ForkStage == "excerpt" && body != "not json" {
+			reply = domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "source", Name: "excerpt", Arguments: `{"first":1,"last":1}`}}}
+		}
+		if last.ForkStage == "score" {
+			reply.Text = `{"correct":true,"reason":"Records the observed outcome."}`
+			if body == "not json" {
+				reply.Text = `{"correct":false,"reason":"No excerpt call."}`
+			}
+		}
+		_, err := n.DeliverChatOutput(ctx, a, last.Job, reply)
+		mustInference(t, err)
+		s, err = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+		mustInference(t, err)
 	}
-	_, err := n.DeliverChatOutput(ctx, a, last.Job, domain.ChatOutput{Finish: "stop", Text: body})
-	mustInference(t, err)
-	s, err = n.DriveChat(ctx, a, "cluster", queuedProvider{})
-	mustInference(t, err)
 	return s
 }
 
@@ -196,8 +211,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 			}
 		}
 		messages := chatMessages(s.Turns[0], true)
-		last := messages[len(messages)-2]
-		if s.TerminalWait() != nil || last.Role != "tool" || last.CallID != "denied" || last.Text != "Tool error: "+message {
+		last := messages[len(messages)-1]
+		if s.TerminalWait() != nil || last.Role != "tool" || last.CallID != "denied" || !strings.Contains(last.Text, "child_answer") {
 			t.Fatal("denial reply missing from the continuing conversation")
 		}
 
@@ -262,7 +277,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 			if i == 2 {
 				prefix = "Forked(1): "
 			}
-			if copy.Description != prefix+s.Description || copy.Pending() != "" || len(copy.Turns) != 1 || copy.Turns[0].Reply != "Verified." || copy.Turns[0].Steps[2].Decision.Kind != "reply" || copy.Turns[0].Steps[2].Output.Calls[0].Takeaway == "" {
+			if copy.Description != prefix+s.Description || copy.Pending() != "" || len(copy.Turns) != 1 || copy.Turns[0].Reply != "Verified." || copy.Turns[0].Steps[2].Decision.Kind != "reply" || copy.Turns[0].Steps[2].Results[0].Fork.Answer == "" {
 				t.Fatal("incorrect fork", i, copy.Description)
 			}
 			if i == 2 {

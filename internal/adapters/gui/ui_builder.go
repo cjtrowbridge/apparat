@@ -33,7 +33,7 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 	game.tabStripContentWidth = 0
 	game.tabButtonLefts = nil
 	game.tabButtonRights = nil
-	game.tabButtons = nil
+	game.tabButtons, game.planning.resultActions = nil, nil
 	game.tabRadioGroup = nil
 	game.verticalScrolls = nil
 	game.divider = nil

@@ -70,7 +70,7 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "f8ae7609b637b52b6263caf59a82df06bb7bcc648d35bc6413d1908281b43717" {
+	if got != "8d0a64abec24e7358ff37ad6b1247c33747401621a7f5a5725072a5bb5e9a17a" {
 		t.Fatalf("shared prefix changed: %s", got)
 	}
 }

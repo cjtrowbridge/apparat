@@ -4,6 +4,7 @@ package app_test
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -91,21 +92,33 @@ func TestAsynchronousChatToolRecovery(t *testing.T) {
 	_, err = node.DriveChat(ctx, a, "fixture", p)
 	requireSuccess(t, err)
 	review := <-requests
-	if len(review.ResponseSchema) == 0 || len(review.Tools) != 0 || !strings.Contains(review.Messages[0].Text, "Unknown tool") || !strings.Contains(review.Messages[0].Text, a.Project) {
-		t.Fatal("review missing correlated evidence")
-	}
-	resumedReview, err := node.OutstandingChatRequest(ctx, a)
-	requireSuccess(t, err)
-	if resumedReview.Job != review.Job {
-		t.Fatal("lost pending review")
-	}
-	reviewOutput := domain.ChatOutput{Finish: "stop", Text: `{"c2":"The unknown tool supplied no project information.","c1":"This checkout is registered to the current owner."}`}
-	for range 2 {
-		s, e := node.DeliverChatOutput(ctx, a, review.Job, reviewOutput)
-		requireSuccess(t, e)
-		calls := s.Turns[0].Steps[0].Output.Calls
-		if calls[0].Takeaway != "This checkout is registered to the current owner." || calls[1].Takeaway != "The unknown tool supplied no project information." {
-			t.Fatal("takeaway attached to the wrong call")
+	for i, note := range []string{"This checkout is registered to the current owner.", "The unknown tool supplied no project information."} {
+		for _, phase := range []string{"excerpt", "answer", "score"} {
+			if review.ForkStage != phase {
+				t.Fatal("unexpected fork phase", review.ForkStage)
+			}
+			recovered, e := node.OutstandingChatRequest(ctx, a)
+			requireSuccess(t, e)
+			if recovered.Job != review.Job {
+				t.Fatal("lost child job")
+			}
+			answer, _ := json.Marshal(map[string]any{"found": true, "answer": note})
+			reply := domain.ChatOutput{Finish: "stop", Text: string(answer)}
+			if phase == "excerpt" {
+				reply = domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "range", Name: "excerpt", Arguments: `{"first":1,"last":1}`}}}
+			}
+			if phase == "score" {
+				reply.Text = `{"correct":true,"reason":"Used the saved result."}`
+			}
+			for range 2 {
+				_, e = node.DeliverChatOutput(ctx, a, review.Job, reply)
+				requireSuccess(t, e)
+			}
+			if i != 1 || phase != "score" {
+				_, e = node.DriveChat(ctx, a, "fixture", p)
+				requireSuccess(t, e)
+				review = <-requests
+			}
 		}
 	}
 	_, err = node.DeliverChatOutput(ctx, a, first.Job, out)
@@ -113,7 +126,7 @@ func TestAsynchronousChatToolRecovery(t *testing.T) {
 	_, err = node.DriveChat(ctx, a, "fixture", p)
 	requireSuccess(t, err)
 	next := <-requests
-	if next.Job == first.Job || len(next.Messages) != 6 || !strings.Contains(next.Messages[5].Text, "This checkout is registered") || next.Messages[3].CallID != "c1" || !strings.Contains(next.Messages[3].Text, a.Project) || strings.Contains(next.Messages[3].Text, projects[1].ID) || !strings.Contains(next.Messages[4].Text, "Unknown tool") {
+	if next.Job == first.Job || len(next.Messages) != 5 || !strings.Contains(next.Messages[3].Text, "This checkout is registered") || next.Messages[3].CallID != "c1" || !strings.Contains(next.Messages[3].Text, a.Project) || strings.Contains(next.Messages[3].Text, projects[1].ID) || !strings.Contains(next.Messages[4].Text, "Unknown tool") {
 		t.Fatal("incorrect correlated tool history", next.Messages)
 	}
 	answer := domain.ChatOutput{Finish: "stop", Text: "Found your project."}
@@ -129,7 +142,7 @@ func TestAsynchronousChatToolRecovery(t *testing.T) {
 	_, err = node.DriveChat(ctx, a, "fixture", p)
 	requireSuccess(t, err)
 	last := <-requests
-	if len(last.Messages) != 8 || last.Messages[6].Text != answer.Text {
+	if len(last.Messages) != 7 || last.Messages[5].Text != answer.Text {
 		t.Fatal("lost conversation history")
 	}
 	_, err = node.StopChatTurn(ctx, a)

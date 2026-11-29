@@ -75,7 +75,7 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 		}
 	}
 	if t.Stopped == "" && last.ReviewFor != "" {
-		return append(rows, sendRow{"active", "Preparing a takeaway for each returned tool result."})
+		return append(rows, sendRow{"active", last.ForkProgress()})
 	}
 	if t.Stopped == "" && last.Output != nil && last.Output.Finish == "indeterminate" {
 		return append(rows, sendRow{"active", last.Output.Interruption.Error() + " Apparat will retry this step automatically."})

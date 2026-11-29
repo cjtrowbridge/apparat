@@ -150,7 +150,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			if message.State == "tool" {
 				label, body := toolCallText(message.Label, message.Detail)
 				block := g.toolBlock(label, body, g.chatBubbleWidth())
-				g.toolTakeaway(block, message.Takeaway)
+				g.toolForkCard(block, message.Job, message.ToolResult, message.Takeaway)
 				bubbles.AddChild(block)
 				job := message.Job
 				if job == "" && w.terminalWait != nil && i+1 < len(w.choices) && w.choices[i+1].State == "pending" {
