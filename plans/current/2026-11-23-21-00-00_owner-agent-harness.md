@@ -264,3 +264,5 @@ Phase 11C/14: run an isolated child for each completed tool receipt, dispatch it
 Phase 11C/14 recovery: consume an already-finished empty final receipt, surface the cause and resume the same saved inference step with backoff. Check duplicate delivery, preserved tool history and completion on the replacement job.
 
 Phase 11C/14: surface model context use, draft estimate and response reservation beside permissions in both chat composers. During a pending turn route Stop or Steer to the owning session, fencing superseded work and preserving the transcript. Verify narrow and wide layouts, normal sending, late callbacks and context overflow.
+
+Phase 11C: explain all three terminal permission profiles in the shared system prompt and guide an agent blocked by Read-Only to ask for the smallest appropriate change. Verify both chat scopes.

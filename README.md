@@ -71,6 +71,8 @@ If a worker finishes without returning any answer or tool call, the chat shows t
 
 Global and project agent chats show a context meter beside terminal permissions. Blue estimates the history, instructions and tools sent to the model, amber adds the current draft, and purple reserves 4,096 tokens for the response. Open the meter for counts. A question mark means the worker has yet to report a loaded context window or explicit model context setting. When the estimated total exceeds a known window, shorten the draft or start a new session. Automatic compaction is pending.
 
+The agent can use knowledge reads and observe the terminal in Read-Only. When a necessary terminal action is blocked, its instructions direct it to name the host and action and ask the user to select Always Ask. The selector also offers Yolo for automatic terminal approvals.
+
 While a request is pending, activate **Stop** to end that turn, or enter guidance and activate **Steer** to continue in the same conversation. The session owner preserves the interrupted turn and its tool history, rejects late responses, and requests cancellation of its worker generation. Previously dispatched terminal commands can still finish on their host.
 
 ## MVP

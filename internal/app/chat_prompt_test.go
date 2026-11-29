@@ -61,6 +61,20 @@ func TestChatPrimingPrefix(t *testing.T) {
 	}
 }
 
+func TestPermissionProfilesInBothChatPrompts(t *testing.T) {
+	for _, project := range []string{"global/test", "project"} {
+		packet, err := chatPacket(domain.ChatAddress{Project: project}, "cluster", "fixture", domain.ChatSession{}, "", false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, rule := range []string{"Read-Only allows terminal_screen", "Always Ask lets the user approve or deny", "Yolo automatically permits", "Ask them to select Always Ask", "Changing profiles does not grant host-account access"} {
+			if !strings.Contains(packet.System, rule) {
+				t.Fatalf("%s prompt missing %q", project, rule)
+			}
+		}
+	}
+}
+
 // A changed digest requires an intentional cache-prefix migration.
 func TestSharedChatPrefixFingerprint(t *testing.T) {
 	p := domain.ChatRequest{Route: "cluster"}
@@ -70,7 +84,7 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "8d0a64abec24e7358ff37ad6b1247c33747401621a7f5a5725072a5bb5e9a17a" {
+	if got != "7699ec754b807c34964e208a82cd3c4df26709eae8066c863c66b951b79ccdce" {
 		t.Fatalf("shared prefix changed: %s", got)
 	}
 }

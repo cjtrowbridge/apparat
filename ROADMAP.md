@@ -1963,6 +1963,7 @@ Verified through Apparat 0.1.143. [Chat and terminal history](journal/2026-11-28
 - [ ] Expose relevant user action history and let agents invoke supported user operations through the existing handlers, permissions and confirmation rules. The shipped action directory describes available controls.
 - [x] Add a context meter beside the permissions selector showing capacity, used context, estimated draft cost and response reserve. Indicate when the next prompt would require compaction.
 - [ ] Implement context compaction separately. Verify that the agent can recover the original assignment, tool result, exact excerpts and parent assessment after compaction.
+- [x] Explain Read-Only, Always Ask and Yolo in the shared chat instructions. Ask the user to switch to Always Ask when a necessary terminal action is blocked.
 - [x] During inference, change Send to Stop for an empty draft and Steer for a populated draft. Verify cancellation and steering in the active global or project session.
 
 The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent-harness.md) connects repository chat and owner access in Phase 11C to inference, queue durability, deterministic Tasks and global PTT in Phases 12–16.
