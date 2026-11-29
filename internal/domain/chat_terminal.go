@@ -9,6 +9,7 @@ type ChatTerminalWait struct {
 	Deadline             time.Time // Observation deadline, or legacy command deadline.
 	Dispatched           bool      `json:",omitempty"`
 	TimeoutSeconds       int       `json:"timeoutSeconds,omitempty"`
+	Open                 bool      `json:",omitempty"`
 	Observe              bool
 }
 
@@ -35,7 +36,9 @@ func (s *ChatSession) FinishTerminalWait(job, content string, failed bool) bool 
 	t := &s.Turns[len(s.Turns)-1]
 	step := &t.Steps[len(t.Steps)-1]
 	name := "terminal_command"
-	if wait.Observe {
+	if wait.Open {
+		name = "terminal_open"
+	} else if wait.Observe {
 		name = "terminal_screen"
 	}
 	step.Results = []ToolResult{{CallID: wait.CallID, Name: name, Content: content, IsError: failed}}

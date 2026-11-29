@@ -86,6 +86,41 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		err := setChatPermission(dir, q.Argument)
 		return domain.WorkspaceView{Detail: q.Argument}, err
 	}
+	if chat && q.Action == "terminal-open" {
+		if !domain.ValidID(q.ID) || !domain.ValidID(q.RelatedRun) || q.ID == q.Thread || q.Argument != "" {
+			return v, errors.New("invalid terminal recovery request")
+		}
+		mode, err := chatPermission(dir)
+		if err != nil || !(mode == "always-ask" && q.Approved || mode == "yolo" && !q.Approved) {
+			return v, errors.New("opening a terminal was denied by the chat permissions")
+		}
+		selection, err := os.ReadFile(selectionFile(dir, device))
+		if err != nil && !os.IsNotExist(err) {
+			return v, err
+		}
+		selected := string(selection)
+		if selected == "" {
+			selected = q.Thread
+		}
+		if selected == q.ID {
+			shell := h.sessions[filepath.Join(dir, selected)]
+			if shell != nil && shell.control == device && !shell.personal && shell.screen().Detail == "Running" {
+				return shell.screen(), nil
+			}
+			return v, errors.New("the previously opened terminal is no longer available")
+		}
+		if selected != q.RelatedRun {
+			return v, errors.New("the selected terminal changed before recovery")
+		}
+		if h.sessions[filepath.Join(dir, selected)] != nil {
+			return v, errors.New("the selected terminal is still running")
+		}
+		_, err = os.Stat(filepath.Join(dir, q.ID))
+		if !os.IsNotExist(err) {
+			return v, errors.New("the recovery terminal ID is already in use")
+		}
+		q.Action = "terminal-start"
+	}
 	tracked := chat && q.Action == "terminal-shared-command"
 	if tracked {
 		mode, err := chatPermission(dir)
@@ -185,11 +220,15 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 			h.sessions = map[string]*Session{}
 		}
 		h.sessions[dir] = s
-		if chat {
-			_ = os.WriteFile(selectionFile(filepath.Dir(dir), device), []byte(q.ID), 0600)
-		}
 		h.workers.Add(1)
 		go h.supervise(s, alive)
+		if chat {
+			err = os.WriteFile(selectionFile(filepath.Dir(dir), device), []byte(q.ID), 0600)
+			if err != nil {
+				s.stop()
+				return v, err
+			}
+		}
 		return s.screen(), nil
 	}
 	if q.Action == "terminal-history" {

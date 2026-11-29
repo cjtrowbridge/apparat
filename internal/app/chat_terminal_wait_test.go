@@ -34,4 +34,18 @@ func TestTerminalWaitContract(t *testing.T) {
 	if !s.FinishTerminalWait("job", "late success", false) || !s.Turns[0].Steps[0].Results[0].IsError {
 		t.Fatal("late success escaped deadline")
 	}
+	call = domain.ToolCall{ID: "open", Name: "terminal_open", Arguments: "{}"}
+	wait = makeWait()
+	if wait == nil || !wait.Open || !wait.Deadline.IsZero() {
+		t.Fatal("terminal_open missing approval wait", wait)
+	}
+	s.Turns[0].Steps[0].Wait = wait
+	if !s.FinishTerminalWait("job", "opened", false) || s.Turns[0].Steps[0].Results[0].Name != call.Name {
+		t.Fatal("recovery result lost tool identity")
+	}
+	call.Arguments = `{"host":"other"}`
+	if makeWait() != nil {
+		t.Fatal("terminal_open accepted a host override")
+	}
+
 }

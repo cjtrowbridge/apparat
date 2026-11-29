@@ -88,5 +88,29 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		if s.TerminalWait() != nil || len(s.Turns[0].Steps) != 2 || s.Turns[0].Steps[1].Job == job || s.Turns[0].Steps[0].Results[0].Content != "/project" {
 			t.Fatal("receipt did not resume the expected turn")
 		}
+		job = s.Turns[0].Steps[1].Job
+		output.Calls = []domain.ToolCall{{ID: "recover", Name: "terminal_open", Arguments: "{}"}}
+		_, e = n.DeliverChatOutput(ctx, a, job, output)
+		mustInference(t, e)
+		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+		mustInference(t, e)
+		wait := s.TerminalWait()
+		if wait == nil || !wait.Open || s.SessionStatus() != "question" {
+			t.Fatal("recovery request did not wait for approval")
+		}
+		if global {
+			g.Turn, g.Input = job, "opened"
+			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})
+		} else {
+			q.ID, q.Argument = job, "opened"
+			_, err = w.c.Workspace(ctx, q)
+		}
+		mustInference(t, err)
+		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+		mustInference(t, e)
+		if s.TerminalWait() != nil || len(s.Turns[0].Steps) != 3 || s.Turns[0].Steps[1].Results[0].Name != "terminal_open" {
+			t.Fatal("agent did not resume after opening the replacement terminal")
+		}
+
 	}
 }

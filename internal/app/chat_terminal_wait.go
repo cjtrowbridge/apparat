@@ -27,6 +27,10 @@ func terminalWait(job string, calls []domain.ToolCall, now time.Time) *domain.Ch
 			return nil
 		}
 		wait := &domain.ChatTerminalWait{Job: job, CallID: c.ID}
+		if c.Name == "terminal_open" {
+			wait.Open = true
+			return wait
+		}
 		if c.Name == "terminal_screen" {
 			wait.Observe = true
 			wait.Deadline = now.Add(30 * time.Second)

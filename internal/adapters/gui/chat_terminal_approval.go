@@ -84,12 +84,17 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 		} else {
 			t.handled = r.request.ID
 		}
-	case "chat-terminal-shared-command", "chat-terminal-result", "chat-terminal-observe":
+	case "chat-terminal-open", "chat-terminal-shared-command", "chat-terminal-result", "chat-terminal-observe":
 		if w == nil || w.Job != r.request.Correlation && w.Job != r.request.ID {
 			return true
 		}
 		if r.err != nil {
 			g.terminalResult(a, t, w.Job, r.err.Error(), true)
+		} else if w.Open {
+			t.selected, t.state, t.screen = w.Job, r.view.Detail, r.view.Report
+			t.queue, t.size, t.notice = "", "", ""
+			t.environment, t.chooser, t.readingHistory = r.view.ComparedBase, false, false
+			g.terminalResult(a, t, w.Job, "Opened a fresh isolated shell on the selected host. The terminal is running.", false)
 		} else if w.Observe || r.view.Detail != "Running" {
 			g.terminalResult(a, t, w.Job, r.view.Detail+"\n"+r.view.Report, !w.Observe && r.view.Detail != "Exited 0")
 		} else {
@@ -122,7 +127,7 @@ func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *d
 		return true
 	}
 	if t.permission != "always-ask" {
-		g.terminalResult(a, t, w.Job, "Read-Only. The command did not run.", true)
+		g.terminalResult(a, t, w.Job, "Read-Only. The terminal action was denied.", true)
 		return true
 	}
 	return false
@@ -184,13 +189,17 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	border := layer(c, color.NRGBA{R: 179, G: 118, B: 255, A: 255}, 4)
 	c = layer(border, panelColor, 8)
+	title, tool, body := "Terminal command needs your approval", "terminal_command", w.Command
+	if w.Open {
+		title, tool, body = "Open a new terminal?", "terminal_open", "Start a fresh isolated shell on this host."
+	}
 	if t.tracking != w.Job && !w.Dispatched {
 		face := mdStyle{bold: true, size: float64(max(16, g.prefs.Font))}.face()
-		c.AddChild(widget.NewText(widget.TextOpts.Text("Terminal command needs your approval", &face, color.White), widget.TextOpts.MaxWidth(float64(max(120, g.chatSplitAvailable(a)-32)))))
+		c.AddChild(widget.NewText(widget.TextOpts.Text(title, &face, color.White), widget.TextOpts.MaxWidth(float64(max(120, g.chatSplitAvailable(a)-32)))))
 	}
 	c.AddChild(g.detailText(host + " · " + t.selected))
 	command := planningColumn()
-	command.AddChild(g.toolBlock("terminal_command", w.Command, g.chatSplitAvailable(a)-32))
+	command.AddChild(g.toolBlock(tool, body, g.chatSplitAvailable(a)-32))
 	pane := g.planningScroll(command)
 	pane.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: max(48, g.height/7)}
 	c.AddChild(pane)

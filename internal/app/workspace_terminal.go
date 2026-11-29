@@ -19,7 +19,7 @@ func terminalScope(action string) string {
 	switch action {
 	case "chat-terminal-permissions", "chat-terminal-result", "chat-terminal-observe":
 		return "terminal-view"
-	case "chat-terminal-permission-set", "chat-terminal-shared-command":
+	case "chat-terminal-open", "chat-terminal-permission-set", "chat-terminal-shared-command":
 		return "terminal-control"
 	}
 	switch strings.TrimPrefix(action, "chat-") {
@@ -149,7 +149,7 @@ func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceReque
 		return v, err
 	}
 	location := filepath.Join(n.config.RootDir, "data", "repos")
-	if q.Action == "chat-terminal-start" || q.Action == "chat-terminal-shared-command" {
+	if q.Action == "chat-terminal-open" || q.Action == "chat-terminal-start" || q.Action == "chat-terminal-shared-command" {
 		err := os.MkdirAll(location, 0700)
 		if err != nil {
 			return domain.WorkspaceView{}, err

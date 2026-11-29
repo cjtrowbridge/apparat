@@ -317,4 +317,66 @@ func TestApprovedChatCommand(t *testing.T) {
 		t.Fatal("accepted stale automatic dispatch after switching to Always Ask")
 	}
 
+	// End the selected shell, then exercise recovery through the same host API as the HUD.
+	q.ID = thread
+	_, err = call("stop", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); {
+		v, err = call("list", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(v.Choices) == 1 && v.Choices[0].State == "Ended" {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	q.ID, _ = domain.NewID(time.Now(), nil)
+	_, err = call("open", "")
+	if err == nil {
+		t.Fatal("opened a shell without approval")
+	}
+	q.Approved = true
+	v, err = call("open", "")
+	if err != nil || v.Detail != "Running" || !strings.Contains(v.ComparedBase, "Isolated") {
+		t.Fatal("agent recovery failed", v, err)
+	}
+	v, err = call("open", "")
+	if err != nil || v.Detail != "Running" {
+		t.Fatal("repeated recovery did not find its own shell", v, err)
+	}
+	v, err = call("permissions", "")
+	if err != nil || v.Text != q.ID {
+		t.Fatal("replacement shell was not selected", v, err)
+	}
+	q.RelatedRun = q.ID
+	ready = filepath.Join(root, thread, "user", "chats", thread, q.ID, "integration", "ready")
+	waitPrompt("")
+	q.ID, _ = domain.NewID(time.Now(), nil)
+	_, err = call("open", "")
+	if err == nil {
+		t.Fatal("replaced a running shell")
+	}
+	_, err = call("shared-command", "pwd")
+	if err != nil {
+		t.Fatal("command on recovered shell failed", err)
+	}
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); {
+		v, err = call("result", "pwd")
+		if err != nil || v.Detail == "Exited 0" {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err != nil || v.Detail != "Exited 0" || !strings.Contains(v.Report, "/project") {
+		t.Fatal("missing recovered shell result", v, err)
+	}
+	q.ID = thread
+	v, err = call("observe", "")
+	if err != nil || v.Detail != "Ended" || !strings.Contains(v.Report, "verified terminal result") {
+		t.Fatal("lost original screen", v, err)
+	}
+
 }

@@ -21,6 +21,7 @@ type chatTool struct {
 
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
+	{"terminal_open", "When the selected terminal has ended, call this tool alone with {} to open and select a fresh isolated shell on the same host. After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
 	{"terminal_command", "Request user approval for one command in an isolated terminal in this chat. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
 	{"projects", "List registered projects visible in this session on this owner. Filter by project ID or name; use cursor to continue.", []string{"project", "cursor"}, func(n *Runtime, ctx context.Context, project, session string, scope domain.ChatScope, args map[string]string) (string, error) {

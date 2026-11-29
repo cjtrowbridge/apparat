@@ -39,7 +39,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			if len(t.Steps) > 0 {
 				last := t.Steps[len(t.Steps)-1]
 				if last.Wait != nil {
-					if !last.Wait.Observe && last.Wait.TimeoutSeconds == 0 && last.Output != nil {
+					if !last.Wait.Open && !last.Wait.Observe && last.Wait.TimeoutSeconds == 0 && last.Output != nil {
 						// Upgrade an unanswered request saved before approval and execution had separate clocks.
 						wait := terminalWait(last.Job, last.Output.Calls, time.Now())
 						if wait != nil && wait.Command == last.Wait.Command {
