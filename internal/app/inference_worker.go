@@ -66,25 +66,19 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 	if !inventory.HasText(time.Now()) {
 		return false
 	}
-	eligible := false
-	for _, model := range inventory.Models {
-		if model.Text && j.Packet.Model.Provider == "ollama" && model.Name == j.Packet.Model.Name && model.Digest == j.Packet.Model.Digest {
-			eligible = true
-			break
-		}
-	}
-	if !eligible {
+	local := inventory.OllamaModel(j.Packet.Model)
+	if !local.Valid() {
 		return false
 	}
 	allowed, e := p.db.InferenceAccess(ctx, roster.Cluster, j.User, j.Pool, p.self, r.State == "owned")
 	if e != nil || !allowed {
 		return false
 	}
-	provider, e := chatprovider.NewCompletions(fmt.Sprintf("http://127.0.0.1:%d/api/chat", inventory.Port), j.Packet.Model.Name, "")
+	provider, e := chatprovider.NewCompletions(fmt.Sprintf("http://127.0.0.1:%d/api/chat", inventory.Port), local.Name, "")
 	if e != nil {
 		return false
 	}
-	if p.execute(ctx, roster, r, provider) {
+	if p.execute(ctx, roster, r, local, provider) {
 		p.observer.stalled(j.User, false)
 		return true
 	}
@@ -108,7 +102,7 @@ func allReplies(roster domain.InferenceRoster, replies map[string]domain.Inferen
 	}
 	return true
 }
-func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRoster, r domain.InferenceRecord, provider domain.ChatProvider) bool {
+func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRoster, r domain.InferenceRecord, served domain.ModelRef, provider domain.ChatProvider) bool {
 	c := r.Claim
 	if r.State == "queued" {
 		p.mu.Lock()
@@ -210,12 +204,14 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	if !allReplies(roster, replies, c, "owned") {
 		return false
 	}
-	err = p.db.StartInference(ctx, c)
+	err = p.db.StartInference(ctx, c, served)
 	if err != nil {
 		return false
 	}
 	p.observer.slot(true)
 	defer p.observer.slot(false)
+	// Translate only the transport copy, after confirming the immutable job.
+	r.Job.Packet.Model = served
 	output, err := p.dispatchPreview(ctx, r, provider)
 	if err != nil || output == nil {
 		output = &domain.ChatOutput{Finish: "indeterminate"}

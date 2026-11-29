@@ -132,6 +132,6 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `chat_terminal_wait_test.go`: Checks the maximum deadline, invalid requests, stale callbacks, repeat delivery and late completion.
 - `chat_terminal_cluster_test.go`: Exercises both chat scopes through the authenticated worker API and verifies suspension, correlated tool results and resumed inference.
 
-- `global_pool_priority_test.go`: holds two matching providers busy and verifies that the first released slot serves global chat ahead of older project work while a different model digest stays idle.
+- `global_pool_priority_test.go`: holds two matching providers busy and verifies that the first released slot serves global chat ahead of older project work while a worker matching neither tag nor digest stays idle.
 
 - `planning_hosts.go`: Resolves authenticated planning replicas and reports failed host reads alongside usable results.

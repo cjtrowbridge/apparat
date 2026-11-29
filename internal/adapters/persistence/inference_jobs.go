@@ -143,12 +143,16 @@ func (db *DB) RecoverInterrupted(ctx context.Context, self string) error {
 	_, err := db.sql.ExecContext(ctx, `UPDATE inference_jobs SET state='finished',output=CAST('{"finish":"indeterminate"}' AS BLOB) WHERE state='dispatching' AND json_extract(claim,'$.Executor')=?`, self)
 	return err
 }
-func (db *DB) StartInference(ctx context.Context, c domain.InferenceClaim) error {
+func (db *DB) StartInference(ctx context.Context, c domain.InferenceClaim, model domain.ModelRef) error {
 	b, err := json.Marshal(c)
 	if err != nil {
 		return err
 	}
-	result, err := db.sql.ExecContext(ctx, "UPDATE inference_jobs SET state='dispatching' WHERE id=? AND state='owned' AND claim=? AND NOT EXISTS(SELECT 1 FROM local_runtime WHERE key='worker_update_installing' AND value='1')", c.Job, b)
+	local, err := json.Marshal(model)
+	if err != nil {
+		return err
+	}
+	result, err := db.sql.ExecContext(ctx, "UPDATE inference_jobs SET served_model=?,state='dispatching' WHERE id=? AND state='owned' AND claim=? AND NOT EXISTS(SELECT 1 FROM local_runtime WHERE key='worker_update_installing' AND value='1')", local, c.Job, b)
 	return inferenceChange(result, err)
 }
 func (db *DB) FinishInference(ctx context.Context, c domain.InferenceClaim, out domain.ChatOutput) error {
@@ -245,14 +249,16 @@ func (db *DB) InferenceTasks(ctx context.Context, user, pool, cursor string) ([]
 // ModelSpeed aggregates native token counts and nanoseconds on the actual executor.
 // Finished replicas of another worker's jobs never contribute to this worker's rate.
 func (db *DB) ModelSpeed(ctx context.Context, executor string, model domain.ModelRef) (v domain.ModelSpeed, err error) {
-	err = db.sql.QueryRowContext(ctx, `WITH samples AS (
+	err = db.sql.QueryRowContext(ctx, `WITH executions AS (
+      SELECT output,coalesce(served_model,json_extract(body,'$.Packet.model')) AS model
+      FROM inference_jobs WHERE state='finished' AND json_extract(claim,'$.Executor')=?
+    ), samples AS (
       SELECT json_extract(output,'$.metrics.prompt_eval_count') - coalesce(json_extract(output,'$.metrics.prompt_eval_cached_count'),0) AS p,
              json_extract(output,'$.metrics.prompt_eval_duration') AS pt,
              json_extract(output,'$.metrics.eval_count') AS e, json_extract(output,'$.metrics.eval_duration') AS et
-      FROM inference_jobs WHERE state='finished' AND json_extract(claim,'$.Executor')=?
-        AND json_extract(body,'$.Packet.model.provider')=? AND json_extract(body,'$.Packet.model.name')=?
-        AND coalesce(json_extract(body,'$.Packet.model.digest'),'')=?
-        AND coalesce(json_extract(body,'$.Packet.model.worker'),'')=?)
+      FROM executions WHERE json_extract(model,'$.provider')=? AND json_extract(model,'$.name')=?
+        AND coalesce(json_extract(model,'$.digest'),'')=?
+        AND coalesce(json_extract(model,'$.worker'),'')=?)
       SELECT 1e9*total(p) FILTER (WHERE p>0 AND pt>0)/total(pt) FILTER (WHERE p>0 AND pt>0),
              1e9*total(e) FILTER (WHERE e>0 AND et>0)/total(et) FILTER (WHERE e>0 AND et>0)
       FROM samples`, executor, model.Provider, model.Name, model.Digest, model.Worker).Scan(&v.Prefill, &v.Eval)

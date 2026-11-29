@@ -75,9 +75,13 @@ func (g *Game) modelActions(add registerAction) {
 			})
 		}
 	}
-	for _, o := range p.options {
+	list := p.choices()
+	for _, o := range list {
+		if !p.available(o.Model) {
+			continue
+		}
 		key, _ := json.Marshal(o.Model)
-		label := p.optionLabel(o.Model, p.options, false)
+		label := p.optionLabel(o.Model, list, false)
 		path := "Chat / Model / " + label
 		if addr.project != "" {
 			path += " / " + strings.Join(o.Nodes, ", ")

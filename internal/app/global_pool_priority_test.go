@@ -3,6 +3,7 @@
 package app
 
 import (
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
@@ -24,7 +25,7 @@ type priorityProvider struct {
 	release func()
 }
 
-func newPriorityProvider(t *testing.T, digest string) *priorityProvider {
+func newPriorityProvider(t *testing.T, tag, digest string) *priorityProvider {
 	gate := make(chan struct{})
 	p := &priorityProvider{entered: make(chan struct{}), release: sync.OnceFunc(func() {
 		close(gate)
@@ -36,10 +37,17 @@ func newPriorityProvider(t *testing.T, digest string) *priorityProvider {
 		case "/api/ps":
 			fmt.Fprint(w, `{"models":[]}`)
 		case "/api/tags":
-			fmt.Fprintf(w, `{"models":[{"name":"fixture","digest":%q}]}`, digest)
+			fmt.Fprintf(w, `{"models":[{"name":%q,"digest":%q}]}`, tag, digest)
 		case "/api/show":
 			fmt.Fprint(w, `{"capabilities":["completion"]}`)
 		case "/api/chat":
+			var request struct{ Model string }
+			err := json.NewDecoder(r.Body).Decode(&request)
+			if err != nil || request.Model != tag {
+				t.Errorf("unexpected provider tag %q, want %q", request.Model, tag)
+				http.Error(w, "wrong model", 400)
+				return
+			}
 			if p.calls.Add(1) == 1 {
 				close(p.entered)
 				select {
@@ -68,8 +76,8 @@ func TestNextFreeWorkerTakesGlobalChat(t *testing.T) {
 	var workers []inferenceFixture
 	var providers []*priorityProvider
 	var roster domain.InferenceRoster
-	for _, digest := range []string{"chosen", "chosen", "different"} {
-		p := newPriorityProvider(t, digest)
+	for _, m := range []struct{ tag, digest string }{{"fixture", "different"}, {"local-alias", "chosen"}, {"unrelated", "different"}} {
+		p := newPriorityProvider(t, m.tag, m.digest)
 		providers = append(providers, p)
 		w := workerFixture(t, user, device, p.port)
 		workers = append(workers, w)
@@ -143,5 +151,30 @@ func TestNextFreeWorkerTakesGlobalChat(t *testing.T) {
 	providers[0].release()
 	if !<-finished[0] {
 		t.Fatal("occupied worker lost its original job")
+	}
+}
+
+func TestOllamaMatchPreference(t *testing.T) {
+	wanted := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}
+	inventory := domain.WorkerInventory{Models: []domain.InventoryModel{
+		{Text: true, Name: "fixture", Digest: "other"},
+		{Text: true, Name: "local-z", Digest: "chosen"},
+		{Text: false, Name: "fixture", Digest: "chosen"},
+		{Text: true, Name: "local-a", Digest: "chosen"},
+	}}
+	if inventory.OllamaModel(wanted).Name != "local-a" {
+		t.Fatal("prefer digest and deterministic local alias")
+	}
+	inventory.Models = append(inventory.Models, domain.InventoryModel{Text: true, Name: "fixture", Digest: "chosen"})
+	if inventory.OllamaModel(wanted) != wanted {
+		t.Fatal("prefer both matches")
+	}
+	wanted.Digest = ""
+	if inventory.OllamaModel(wanted).Name != "fixture" {
+		t.Fatal("tag alone is sufficient")
+	}
+	wanted.Name = "missing"
+	if inventory.OllamaModel(wanted).Valid() {
+		t.Fatal("empty digests do not match")
 	}
 }

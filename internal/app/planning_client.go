@@ -25,8 +25,8 @@ func (n *Runtime) SavePlanning(ctx context.Context, user, op string, q domain.Gl
 		return errors.New("unlock your personal identity")
 	}
 	if op == "global-post" {
-		if !q.Model.Valid() || q.Model.Digest == "" {
-			return errors.New("choose an available model version")
+		if !q.Model.Valid() {
+			return errors.New("choose a chat model")
 		}
 		q.TerminalHost = n.ChatTerminalDevice()
 	}
@@ -267,10 +267,8 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 					continue
 				}
 				checked++
-				for _, m := range inv.Models {
-					if m.Text && m.Name == t.Model.Name && m.Digest == t.Model.Digest {
-						available = true
-					}
+				if inv.OllamaModel(t.Model).Valid() {
+					available = true
 				}
 			}
 			if checked == len(roster.Peers) && !available {

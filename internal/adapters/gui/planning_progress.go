@@ -88,7 +88,7 @@ func sendProgress(t domain.ChatTurn, received bool, reason string, progress doma
 	if phase == domain.PlanningQueued {
 		claim = sendRow{"active", "Chat Pool is waiting for a worker with " + model + " to claim the request."}
 		if progress.MissingModel {
-			claim.text = "Chat Pool is waiting for " + model + ". No worker currently reports this version."
+			claim.text = "Chat Pool is waiting for " + model + ". No worker currently reports a matching tag or digest."
 		}
 	}
 	if phase >= domain.PlanningClaimed {

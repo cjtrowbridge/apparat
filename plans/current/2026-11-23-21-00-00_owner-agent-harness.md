@@ -204,3 +204,8 @@ Use the original Ollama dispatch to accumulate the final result and publish ephe
 
 - [x] Reflect confirmed receipt, admission, worker claim, generation and completion in an active-voice per-turn checklist. Preserve durable sends, retries, commands, tool continuations and project previews.
 - [x] Verify stopped and retrying states, streaming and narrow and wide controls. The GUI, HUD and app race suites passed, including receipt-before-admission and active executor checks. Canonical delivery records device and publication evidence in the release report.
+
+### Ollama tag or digest routing (Phase 14 distributed inference claims)
+
+- [x] Use either an exact tag or a nonempty exact digest for worker eligibility and availability. Prefer exact identity, then digest, then tag. Dispatch the local tag and retain the original packet for consensus.
+- [x] Exercised both fallback paths and incompatible inventory through three worker fixtures. Verified the outgoing Ollama tag, preserved exact-model statistics and historical receipts. Canonical release evidence is recorded in releases/verified.json.

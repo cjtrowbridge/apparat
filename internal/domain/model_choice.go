@@ -29,6 +29,24 @@ func (m ModelRef) Valid() bool {
 	return true
 }
 
+// MatchRank orders exact, digest-only and tag-only matches. Zero means incompatible.
+func (m ModelRef) MatchRank(candidate ModelRef) int {
+	if m.Provider != candidate.Provider || m.Provider == "" || candidate.Name == "" {
+		return 0
+	}
+	sameTag := m.Name == candidate.Name
+	if m.Digest != "" && m.Digest == candidate.Digest {
+		if sameTag {
+			return 3
+		}
+		return 2
+	}
+	if sameTag {
+		return 1
+	}
+	return 0
+}
+
 var ErrModelConflict = errors.New("the default changed on another device; review the new default and retry")
 
 type ModelOption struct {

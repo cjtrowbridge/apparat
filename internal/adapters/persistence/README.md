@@ -82,3 +82,5 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 
 - `hardware.go`: Records device-bound capacity in the approved GUI directory and saves each authenticated worker’s capacity snapshot on its client. Directory membership governs aggregation.
 - `terminal_callbacks.go`: Migration 33 records immutable command callbacks for the signed-in user. Polling recovers receipts without repeating commands.
+
+Schema revision 34 records the local Ollama model when a worker starts inference. Historical speed samples use the original exact-match packet when no local model was recorded.

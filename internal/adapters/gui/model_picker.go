@@ -140,11 +140,6 @@ func (g *Game) pollChatModels() {
 		options, err := store.AvailableChatModels(ctx)
 		var s domain.ModelSettings
 		if err == nil {
-			if addr.project == "" {
-				options = slices.DeleteFunc(options, func(o domain.ModelOption) bool {
-					return o.Model.Digest == ""
-				})
-			}
 			var first domain.ModelRef
 			if len(options) > 0 {
 				first = options[0].Model
@@ -199,7 +194,7 @@ func (g *Game) closeModels() {
 }
 func (p *modelPicker) available(m domain.ModelRef) bool {
 	return slices.ContainsFunc(p.options, func(o domain.ModelOption) bool {
-		return o.Model == m
+		return o.Model == m || p.address.project == "" && m.MatchRank(o.Model) > 0
 	})
 }
 func (g *Game) chatModelReady() bool {
@@ -209,7 +204,7 @@ func (g *Game) chatModelReady() bool {
 	}
 	address, active := g.modelAddress()
 	p := &g.planning.picker
-	return active && p.address == address && p.settings.Session.Valid() && (address.project != "" || p.settings.Session.Digest != "")
+	return active && p.address == address && p.settings.Session.Valid()
 }
 func (g *Game) modelLabel() string {
 	p := &g.planning.picker
@@ -221,7 +216,7 @@ func (g *Game) modelLabel() string {
 	if !p.available(m) {
 		return m.Name + " · Unavailable"
 	}
-	return p.optionLabel(m, p.options, false)
+	return p.optionLabel(m, p.choices(), false)
 }
 func (g *Game) addModelButton(c *widget.Container) {
 	width := g.hudPreferredWidth() - 2*pttRadius - pttMargin - pttTravel - 40
@@ -289,18 +284,10 @@ func (g *Game) modelCards(body *widget.Container) {
 	if g.collapsed() || runtime.GOOS == "android" {
 		width = g.hudPreferredWidth() - 64
 	}
-	list := slices.Clone(p.options)
-	for _, m := range []domain.ModelRef{p.settings.Session, p.displayDefault()} {
-		if m.Valid() && !slices.ContainsFunc(list, func(o domain.ModelOption) bool {
-			return o.Model == m
-		}) {
-			list = append(list, domain.ModelOption{Model: m})
-		}
-	}
-	domain.SortChatModels(list)
+	list := p.choices()
 	for _, o := range list {
 		label := p.optionLabel(o.Model, list, true)
-		if len(o.Nodes) == 0 {
+		if !p.available(o.Model) {
 			label += " · Unavailable"
 		}
 		if o.Model == p.displayDefault() {
@@ -317,7 +304,7 @@ func (g *Game) modelCards(body *widget.Container) {
 			g.layoutDirty = true
 		}, widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter))
 		b.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true}
-		b.GetWidget().Disabled = p.saving || len(o.Nodes) == 0
+		b.GetWidget().Disabled = p.saving || !p.available(o.Model)
 		if o.Model == p.selected {
 			img := tabButtonImage()
 			img.Idle = img.Pressed
@@ -353,4 +340,17 @@ func (g *Game) globalChatDetail(s *planningSession, page widget.PreferredSizeLoc
 	left.AddChild(g.hudText("Current chat"), g.detailText(s.Description))
 	box.AddChild(left, page)
 	return box
+}
+
+func (p *modelPicker) choices() []domain.ModelOption {
+	list := slices.Clone(p.options)
+	for _, m := range []domain.ModelRef{p.settings.Session, p.displayDefault()} {
+		if m.Valid() && !slices.ContainsFunc(list, func(o domain.ModelOption) bool {
+			return o.Model == m
+		}) {
+			list = append(list, domain.ModelOption{Model: m})
+		}
+	}
+	domain.SortChatModels(list)
+	return list
 }

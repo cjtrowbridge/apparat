@@ -56,6 +56,24 @@ func (v WorkerInventory) HasText(now time.Time) bool {
 	return !v.Retrying && v.Fresh(now) && v.ReportedText()
 }
 
+// OllamaModel resolves the installed text model. Equal-rank aliases use tag order.
+func (v WorkerInventory) OllamaModel(request ModelRef) ModelRef {
+	var best ModelRef
+	bestRank := 0
+	for _, m := range v.Models {
+		if !m.Text {
+			continue
+		}
+		local := ModelRef{Provider: "ollama", Name: m.Name, Digest: m.Digest}
+		rank := request.MatchRank(local)
+		if rank > 0 && (rank > bestRank || rank == bestRank && local.Name < best.Name) {
+			best = local
+			bestRank = rank
+		}
+	}
+	return best
+}
+
 // ReportedText describes the last service advertisement, independently of reachability.
 func (v WorkerInventory) ReportedText() bool {
 	if v.Version == "" || v.Problem != "" {

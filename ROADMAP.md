@@ -2083,7 +2083,7 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 
 ### Distributed inference claims
 
-- [x] Qualify model-only global chat selection and Chat Pool priority on the next free worker with the selected model digest.
+- [x] Qualify model-only global chat selection and Chat Pool priority on the next free worker with a matching model tag or digest.
 
 - [x] Show foreground read progress and distinguish empty history, missing transcripts and incomplete host coverage in Projects and chat.
 - [x] Stream in-progress Ollama output directly to open global and project conversations with generation-phase feedback. Global chat shows confirmed send milestones, its active wait, upcoming steps and terminal failures.

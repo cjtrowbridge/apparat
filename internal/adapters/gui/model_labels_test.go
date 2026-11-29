@@ -79,3 +79,21 @@ func TestSameNameModelLabels(t *testing.T) {
 		t.Fatal("model versions must have distinct readable labels")
 	}
 }
+
+func TestGlobalSavedModelAvailability(t *testing.T) {
+	saved := domain.ModelRef{Provider: "ollama", Name: "requested", Digest: "original"}
+	p := modelPicker{settings: domain.ModelSettings{Session: saved}}
+	for _, local := range []domain.ModelRef{
+		{Provider: "ollama", Name: "requested", Digest: "other"},
+		{Provider: "ollama", Name: "alias", Digest: "original"},
+	} {
+		p.options = []domain.ModelOption{{Model: local, Nodes: []string{"worker"}}}
+		if !p.available(saved) || len(p.choices()) != 2 {
+			t.Fatal("missing compatible saved selection", local)
+		}
+	}
+	p.options[0].Model.Digest = "other"
+	if p.available(saved) {
+		t.Fatal("unrelated model marked available")
+	}
+}

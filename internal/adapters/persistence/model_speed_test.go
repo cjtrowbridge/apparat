@@ -20,6 +20,7 @@ func TestModelSpeed(t *testing.T) {
 		t.Fatal(err)
 	}
 	model := domain.ModelRef{Provider: "ollama", Name: "a", Digest: "digest"}
+	otherServedModel := domain.ModelRef{Provider: "ollama", Name: "a", Digest: "actual"}
 	record := func(id, executor string, ref domain.ModelRef, metrics map[string]float64) {
 		t.Helper()
 		job := domain.InferenceJob{Packet: domain.ChatRequest{Job: id, Model: ref}}
@@ -27,6 +28,11 @@ func TestModelSpeed(t *testing.T) {
 		err := db.AdmitInference(ctx, job)
 		if err == nil {
 			err = db.SealInference(ctx, claim)
+		}
+		if err == nil {
+			if id == "other-model" {
+				err = db.StartInference(ctx, claim, otherServedModel)
+			}
 		}
 		if err == nil {
 			err = db.FinishInference(ctx, claim, domain.ChatOutput{Metrics: metrics})
@@ -51,6 +57,14 @@ func TestModelSpeed(t *testing.T) {
 	v, err := db.ModelSpeed(ctx, "worker", model)
 	if err != nil || v.Prefill == nil || *v.Prefill != 30 || v.Eval == nil || *v.Eval != 6 {
 		t.Fatalf("wrong measured rates: %+v %v", v, err)
+	}
+	v, err = db.ModelSpeed(ctx, "worker", otherServedModel)
+	if err != nil || v.Eval == nil || *v.Eval != 6 {
+		t.Fatal("missing actual model measurements", v, err)
+	}
+	v, err = db.ModelSpeed(ctx, "worker", other)
+	if err != nil || v.Eval != nil {
+		t.Fatal("attributed measurements to unserved version", v, err)
 	}
 	v, err = db.ModelSpeed(ctx, "unused", model)
 	if err != nil || v.Prefill != nil || v.Eval != nil {
