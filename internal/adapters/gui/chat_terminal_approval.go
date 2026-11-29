@@ -189,10 +189,13 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 }
 
 func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerminalPane) {
-	t.allowButton = nil
+	t.allowButton, t.denialButton, t.denialField = nil, nil, nil
 	w := g.currentTerminalWait(a)
 	if a.project == "" && !g.ownsPlanningTerminal() || w == nil || w.Observe || t.allowsExact(w) || t.handled == w.Job || t.permission != "always-ask" {
 		return
+	}
+	if t.denialJob != w.Job {
+		t.denialJob, t.denialDraft, t.denialError = "", "", ""
 	}
 	host := a.project
 	if host == "" {
@@ -208,6 +211,59 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	border := layer(c, color.NRGBA{R: 179, G: 118, B: 255, A: 255}, 4)
 	c = layer(border, panelColor, 8)
+	selected, boundHost := t.selected, t.host
+	decide := func(action, content string) {
+		apply := func() {
+			current, pane := g.currentChatTerminal()
+			live := g.currentTerminalWait(a)
+			if current != a || pane != t || live == nil || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || t.permission != "always-ask" || t.tracking == w.Job || t.handled == w.Job {
+				return
+			}
+			if action != "deny" {
+				g.requestChatTerminal(a, t, action, w.Job, w.Command)
+			} else {
+				g.terminalResult(a, t, w.Job, content, true)
+			}
+		}
+		if t.pending == nil {
+			apply()
+		} else if t.deferred == nil {
+			t.deferred = apply
+		}
+	}
+	if t.denialJob == w.Job && !w.Dispatched && t.tracking != w.Job {
+		editor := g.multilineInput(c, "Message to agent", &t.denialDraft)
+		t.denialField = editor.TextInput
+		send := func() {
+			body := strings.TrimSpace(t.denialDraft)
+			const prefix = "Denied by user. Message: "
+			switch {
+			case body == "":
+				t.denialError = "Enter a message to send with the denial."
+			case len(prefix)+len(body) > 4096:
+				t.denialError = "Shorten the message before sending."
+			default:
+				decide("deny", prefix+body)
+				return
+			}
+			g.layoutDirty = true
+		}
+		if t.denialError != "" {
+			c.AddChild(g.detailText(t.denialError))
+		}
+		editor.submit = send
+		row := controlRow(c)
+		g.projectButton(row, "Deny and send", send)
+		g.projectButton(row, "Cancel", func() {
+			t.denialJob, t.denialDraft, t.denialError = "", "", ""
+			g.rebuildUI(g.shell.Snapshot())
+			if t.denialButton != nil {
+				g.nav.target = focusTarget{w: t.denialButton}
+				g.ui.SetFocusedWidget(t.denialButton)
+			}
+		})
+		return
+	}
 	title, tool, body := "Terminal command needs your approval", "terminal_command", w.Command
 	if w.Open {
 		title, tool, body = "Open a new terminal?", "terminal_open", "Start a fresh isolated shell on this host."
@@ -226,36 +282,24 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		c.AddChild(g.detailText("Waiting for command exit"))
 		return
 	}
-	selected, boundHost := t.selected, t.host
-	decide := func(action string) {
-		apply := func() {
-			current, pane := g.currentChatTerminal()
-			live := g.currentTerminalWait(a)
-			if current != a || pane != t || live == nil || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || t.permission != "always-ask" || t.tracking == w.Job || t.handled == w.Job {
-				return
-			}
-			if action != "deny" {
-				g.requestChatTerminal(a, t, action, w.Job, w.Command)
-			} else {
-				g.terminalResult(a, t, w.Job, "Denied by user.", true)
-			}
-		}
-		if t.pending == nil {
-			apply()
-		} else if t.deferred == nil {
-			t.deferred = apply
-		}
-	}
 	buttons := controlRow(c)
 	g.projectButton(buttons, "Approve once", func() {
-		decide("approved")
+		decide("approved", "")
 	})
 	g.projectButton(buttons, "Deny", func() {
-		decide("deny")
+		decide("deny", "Denied by user.")
+	})
+	t.denialButton = g.projectButton(c, "Deny with message…", func() {
+		t.denialJob = w.Job
+		g.rebuildUI(g.shell.Snapshot())
+		if t.denialField != nil {
+			g.nav.target = focusTarget{w: t.denialField.GetWidget().CustomData.(*documentSurface)}
+			g.ui.SetFocusedWidget(t.denialField)
+		}
 	})
 	if !w.Open {
 		t.allowButton = g.projectButton(c, "Always allow this exact command", func() {
-			decide("remember-command")
+			decide("remember-command", "")
 		})
 	}
 	c.AddChild(g.detailText("Waiting for your decision. You can return to this chat later."))

@@ -249,3 +249,50 @@ func TestChatSendAlignment(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestDenyWithMessage(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.Layout(390, 844)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	store := attachPlanningTestStore(g)
+	s := g.planning.current
+	s.TerminalHost = "test-device"
+	_, p := g.currentChatTerminal()
+	p.permission = "always-ask"
+	w := &domain.ChatTerminalWait{Job: "pending-job", CallID: "request", Command: "pwd"}
+	s.Turns = []domain.ChatTurn{{ID: "turn", Input: "inspect", Steps: []domain.ChatStep{{Job: w.Job, Wait: w}}}}
+	g.rebuildUI(g.shell.Snapshot())
+	open := func() {
+		t.Helper()
+		p.denialButton.Click()
+		event.ExecuteDeferred()
+		renderNavigation(g)
+		if p.denialField == nil || g.ui.GetFocusedWidget() != p.denialField {
+			t.Fatal("missing focused denial editor")
+		}
+	}
+	open()
+	editor := p.denialField.GetWidget().CustomData.(*documentSurface)
+	editor.submit()
+	if store.saved.Input != "" || p.denialError == "" {
+		t.Fatal("empty denial submitted")
+	}
+	for _, target := range g.bodyTargets() {
+		if focusLabel(target.w) == "Cancel" {
+			target.w.(*widget.Button).Click()
+			event.ExecuteDeferred()
+			break
+		}
+	}
+	if p.denialField != nil || p.handled != "" || store.saved.Input != "" {
+		t.Fatal("cancel did not return to pending approval")
+	}
+	open()
+	editor = p.denialField.GetWidget().CustomData.(*documentSurface)
+	editor.insert("Use the project checkout instead.")
+	editor.submit()
+	if store.saved.Turn != w.Job || store.saved.Base != "failed" || store.saved.Input != "Denied by user. Message: Use the project checkout instead." || p.handled != w.Job {
+		t.Fatal("missing denial and reply in tool result", store.saved)
+	}
+}

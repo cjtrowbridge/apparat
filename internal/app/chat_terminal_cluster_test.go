@@ -112,5 +112,28 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 			t.Fatal("agent did not resume after opening the replacement terminal")
 		}
 
+		job = s.Turns[0].Steps[2].Job
+		output.Calls = []domain.ToolCall{{ID: "denied", Name: "terminal_command", Arguments: `{"command":"pwd","timeout_seconds":"15"}`}}
+		_, e = n.DeliverChatOutput(ctx, a, job, output)
+		mustInference(t, e)
+		_, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+		mustInference(t, e)
+		const message = "Denied by user. Message: Use the project checkout instead."
+		if global {
+			g.Turn, g.Input, g.Base = job, message, "failed"
+			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})
+		} else {
+			q.ID, q.Argument, q.Approved = job, message, false
+			_, err = w.c.Workspace(ctx, q)
+		}
+		mustInference(t, err)
+		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+		mustInference(t, e)
+		messages := chatMessages(s.Turns[0])
+		last := messages[len(messages)-1]
+		if s.TerminalWait() != nil || last.Role != "tool" || last.CallID != "denied" || last.Text != "Tool error: "+message {
+			t.Fatal("denial reply missing from the continuing conversation")
+		}
+
 	}
 }

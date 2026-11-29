@@ -21,6 +21,9 @@ type chatTerminalStore interface {
 }
 
 type chatTerminalPane struct {
+	denialJob, denialDraft, denialError                  string
+	denialField                                          *widget.TextInput
+	denialButton                                         *widget.Button
 	exactCommands                                        map[string]bool
 	allowButton                                          *widget.Button
 	deferred                                             func()

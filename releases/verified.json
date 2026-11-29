@@ -1,8 +1,8 @@
 {
   "edition": "ordinary",
   "ref": "refs/heads/main",
-  "head": "1b2f6c12601bb4c62851a4afe85355557a2d4171",
-  "inputs": "c1a591df62ea5e727564c13fa5339ad810540866601ed33eb1b04cf06525d380",
+  "head": "39bcd92f08c685047e4c437eb5fafacb63060d9b",
+  "inputs": "f08c59b2e0bba972863cca7d00ea266337c13fdcdead49dcbfc1e79abbf92aaf",
   "go": "go version go1.26.11 linux/amd64",
   "targets": [
     {
@@ -10,8 +10,8 @@
       "output": "releases/linux/amd64/apparat/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "34a4cab82efd5c59e4560d3f0b5ac4c68df7f1ff6d054fefc724033dd64b12a1",
-      "inputs": "c1a591df62ea5e727564c13fa5339ad810540866601ed33eb1b04cf06525d380",
+      "sha256": "c13ac3229190845159f46bc186995b663532e7beffa35574568640f5d8b84e44",
+      "inputs": "f08c59b2e0bba972863cca7d00ea266337c13fdcdead49dcbfc1e79abbf92aaf",
       "version": "0.1.131"
     },
     {
@@ -19,8 +19,8 @@
       "output": "releases/linux/amd64/apparatd/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "fd593a0a3045afba5fa44c82b85dac52b392d821372cbdedf8755f6943ab3d29",
-      "inputs": "c1a591df62ea5e727564c13fa5339ad810540866601ed33eb1b04cf06525d380",
+      "sha256": "737195c93f04e123cebbe6ec81fa4e51f2d56701a092cb1fcec931a3294710f1",
+      "inputs": "f08c59b2e0bba972863cca7d00ea266337c13fdcdead49dcbfc1e79abbf92aaf",
       "version": "0.1.131",
       "device_test": {
         "state": "passed",
@@ -32,12 +32,12 @@
       "output": "releases/android/arm64/apparat/latest.apk",
       "state": "passed",
       "reasons": [],
-      "sha256": "8919cb5ab1d59a845f6d4faa62974be148690e2da7ac82d186c1e983368fd5f6",
+      "sha256": "398ebc35c176115a4b8dc6e456c3e3ddb8fed7c296501b39c37621f4ed906c61",
       "device_test": {
         "state": "passed",
         "device": "Pixel 4a"
       },
-      "inputs": "c1a591df62ea5e727564c13fa5339ad810540866601ed33eb1b04cf06525d380",
+      "inputs": "f08c59b2e0bba972863cca7d00ea266337c13fdcdead49dcbfc1e79abbf92aaf",
       "version": "0.1.131"
     },
     {
