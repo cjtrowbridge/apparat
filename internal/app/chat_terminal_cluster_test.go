@@ -45,7 +45,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		s, e := n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
 		job := s.Turns[0].Steps[0].Job
-		output := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "command", Name: "terminal_command", Arguments: `{"command":"pwd","timeout_seconds":"1"}`}}}
+		output := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "command", Name: "terminal_command", Arguments: `{"explanation":"Identify the working directory before selecting a checkout.","command":"pwd","timeout_seconds":"1"}`}}}
 		_, e = n.DeliverChatOutput(ctx, a, job, output)
 		mustInference(t, e)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
@@ -91,7 +91,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 			t.Fatal("receipt did not resume the expected turn")
 		}
 		job = s.Turns[0].Steps[1].Job
-		output.Calls = []domain.ToolCall{{ID: "recover", Name: "terminal_open", Arguments: "{}"}}
+		output.Calls = []domain.ToolCall{{ID: "recover", Name: "terminal_open", Arguments: `{"explanation":"Check the current state to answer the user."}`}}
 		_, e = n.DeliverChatOutput(ctx, a, job, output)
 		mustInference(t, e)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
@@ -117,7 +117,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 
 		job = s.Turns[0].Steps[2].Job
-		output.Calls = []domain.ToolCall{{ID: "denied", Name: "terminal_command", Arguments: `{"command":"pwd","timeout_seconds":"15"}`}}
+		output.Calls = []domain.ToolCall{{ID: "denied", Name: "terminal_command", Arguments: `{"explanation":"Identify the working directory before selecting a checkout.","command":"pwd","timeout_seconds":"15"}`}}
 		_, e = n.DeliverChatOutput(ctx, a, job, output)
 		mustInference(t, e)
 		_, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
@@ -145,6 +145,33 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		last := messages[len(messages)-1]
 		if s.TerminalWait() != nil || last.Role != "tool" || last.CallID != "denied" || last.Text != "Tool error: "+message {
 			t.Fatal("denial reply missing from the continuing conversation")
+		}
+
+		_, e = n.DeliverChatOutput(ctx, a, s.Turns[0].PendingJob(), domain.ChatOutput{Finish: "stop", Text: "Verified."})
+		mustInference(t, e)
+		_, e = n.SubmitChatTurn(ctx, a.Project, a.Session, id(), "A later question")
+		mustInference(t, e)
+		first := id()
+		for i, dest := range []string{first, first, id()} {
+			if global {
+				_, e = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-fork", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: dest}})
+			} else {
+				_, e = w.c.Workspace(ctx, domain.WorkspaceRequest{ProjectID: a.Project, Path: ".", Action: "agent-fork", Thread: a.Session, ID: dest, Argument: a.Turn})
+			}
+			mustInference(t, e)
+			copy, e := n.Chat(ctx, a.Project, dest)
+			mustInference(t, e)
+			prefix := "Forked: "
+			if i == 2 {
+				prefix = "Forked(1): "
+			}
+			if copy.Description != prefix+s.Description || copy.Pending() != "" || len(copy.Turns) != 1 || copy.Turns[0].Reply != "Verified." || copy.Turns[0].Steps[2].Decision.Kind != "reply" {
+				t.Fatal("incorrect fork", i, copy.Description)
+			}
+			if i == 2 {
+				_, e = n.SubmitChatTurn(ctx, a.Project, dest, id(), "Continue independently")
+				mustInference(t, e)
+			}
 		}
 
 	}

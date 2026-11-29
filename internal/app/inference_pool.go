@@ -22,6 +22,7 @@ type inferencePool struct {
 	titleDownloads chan string
 	previews       sync.Map
 	waitingOwner   sync.Map
+	forkMu         sync.Mutex
 	maintenanceMu  sync.Mutex
 	installing     bool
 	withdrawal     persistence.WorkerWithdrawal
@@ -155,7 +156,7 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		}
 		v.Chunk = &domain.GlobalChunk{Revision: rev}
 		return v, e
-	case "global-get", "global-list", "global-post", "global-rename", "global-terminal-result", "global-terminal-started":
+	case "global-fork", "global-get", "global-list", "global-post", "global-rename", "global-terminal-result", "global-terminal-started":
 		return p.globalOperation(ctx, a, q)
 	case "status":
 		if len(q.Roster.Peers) != 0 && a.Admin && q.Roster.Cluster == a.Cluster {

@@ -17,6 +17,7 @@ import (
 )
 
 type bubbleDetail struct {
+	fork     func()
 	progress string
 	toggle   func()
 	job      string
@@ -102,15 +103,20 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 		g.bubbleText.views = append(g.bubbleText.views, tools.passage)
 		content.AddChild(view)
 	}
-	tools.row = controlRow(b)
-	tools.row.AddChild(g.planningIcon("1f4cb", "Copy message", tools.copy), g.planningIcon("2139", "Message information", tools.open))
+	tools.row = planningColumn()
+	b.AddChild(tools.row)
+	buttons := controlRow(tools.row)
+	buttons.AddChild(g.planningIcon("1f4cb", "Copy message", tools.copy), g.planningIcon("2139", "Message information", tools.open))
 	if detail.toggle != nil {
 		g.projectButton(tools.row, detail.progress, detail.toggle)
+	}
+	if detail.fork != nil {
+		g.projectButton(tools.row, "Fork here", detail.fork)
 	}
 	p := tools.passage
 	if p != nil {
 		p.row = tools.row
-		p.copy = g.projectButton(tools.row, "Copy selection", func() {
+		p.copy = g.projectButton(buttons, "Copy selection", func() {
 			g.copyDocument(p.selected())
 		})
 		p.copy.GetWidget().SetVisibility(widget.Visibility_Hide)
@@ -139,6 +145,9 @@ func (g *Game) bubbleActions(add registerAction) {
 	w := &g.projects.workspace
 	project := g.inWorkspace() && w.mode == "conversation" && strings.HasPrefix(t.info.id, w.id+"/"+w.thread+"/")
 	if global || project {
+		if t.info.fork != nil {
+			add("chat-message", t.info.id, "fork", "Fork here", "Chat / Selected reply / Fork here", t.info.fork)
+		}
 		add("chat-message", t.info.id, "copy", "Copy message", "Chat / Selected message / Copy", t.copy)
 		p := t.passage
 		if p != nil && p.selected() != "" {

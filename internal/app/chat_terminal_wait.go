@@ -3,6 +3,7 @@
 package app
 
 import (
+	"encoding/json"
 	"strconv"
 	"strings"
 	"time"
@@ -26,7 +27,7 @@ func terminalWait(job string, calls []domain.ToolCall, now time.Time) *domain.Ch
 		if !ok {
 			return nil
 		}
-		wait := &domain.ChatTerminalWait{Job: job, CallID: c.ID}
+		wait := &domain.ChatTerminalWait{Job: job, CallID: c.ID, Explanation: args["explanation"]}
 		if c.Name == "terminal_open" {
 			wait.Open = true
 			return wait
@@ -46,4 +47,26 @@ func terminalWait(job string, calls []domain.ToolCall, now time.Time) *domain.Ch
 		return wait
 	}
 	return nil
+}
+
+// A previously approved schema had no explanation field. Restore only the timeout
+// on an existing, matching wait, preserving the original command and call identity.
+func restoreCommandTimeout(w *domain.ChatTerminalWait, calls []domain.ToolCall) bool {
+	if len(calls) != 1 || calls[0].ID != w.CallID || calls[0].Name != "terminal_command" {
+		return false
+	}
+	var args struct {
+		Command string
+		Seconds string `json:"timeout_seconds"`
+	}
+	if json.Unmarshal([]byte(calls[0].Arguments), &args) != nil || args.Command != w.Command {
+		return false
+	}
+	seconds, err := strconv.Atoi(args.Seconds)
+	if err != nil || seconds < 1 || seconds > 1800 {
+		return false
+	}
+	w.TimeoutSeconds = seconds
+	w.Deadline = time.Time{}
+	return true
 }

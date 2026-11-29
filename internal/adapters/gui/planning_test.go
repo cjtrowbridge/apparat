@@ -262,6 +262,10 @@ func TestBubbleActionsAndReturn(t *testing.T) {
 		if tools == nil || tools.row.GetWidget().GetVisibility() != widget.Visibility_Show {
 			t.Fatal("missing message actions")
 		}
+		fork := g.queryActions("Fork here", false)
+		if len(fork.Choices) != 1 || fork.Choices[0].Address.Target != "fork" {
+			t.Fatal("missing fork action on selected reply")
+		}
 		tools.copy()
 		if copied != source {
 			t.Fatal("copy changed original text")

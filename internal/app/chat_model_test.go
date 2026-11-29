@@ -83,7 +83,7 @@ func TestAsynchronousChatToolRecovery(t *testing.T) {
 	if count.Load() != 1 {
 		t.Fatal("redispatched after restart")
 	}
-	out := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "c1", Name: "projects", Arguments: "{}"}, {ID: "c2", Name: "unknown", Arguments: "{}"}}}
+	out := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "c1", Name: "projects", Arguments: `{"explanation":"Check the current state to answer the user."}`}, {ID: "c2", Name: "unknown", Arguments: `{"explanation":"Check the current state to answer the user."}`}}}
 	for range 2 {
 		_, err = node.DeliverChatOutput(ctx, a, first.Job, out)
 		requireSuccess(t, err)

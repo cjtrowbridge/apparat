@@ -15,6 +15,9 @@ import (
 
 func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
 	var v domain.WorkspaceView
+	if q.Action == "agent-fork" {
+		return projectFork(location, q)
+	}
 	id := q.Thread
 	var initial *domain.ChatHeader
 	if q.Action == "agent-create" {

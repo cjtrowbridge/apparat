@@ -171,9 +171,9 @@ func TestChatJumpReturnsToLatest(t *testing.T) {
 }
 
 func TestToolCallTextPreservesShellSyntax(t *testing.T) {
-	raw := `{"timeout_seconds":"60","command":"echo \"ready\"\nprintf '%s\\n' \"$HOME\" \u0026\u0026 pwd"}`
+	raw := `{"timeout_seconds":"60","explanation":"Check where the shell started.","command":"echo \"ready\"\nprintf '%s\\n' \"$HOME\" \u0026\u0026 pwd"}`
 	label, body := toolCallText("terminal_command", raw)
-	if label != "terminal_command · timeout_seconds = 60" || body != "echo \"ready\"\n"+`printf '%s\n' "$HOME" && pwd` {
+	if label != "Check where the shell started.\nterminal_command · timeout_seconds = 60" || body != "echo \"ready\"\n"+`printf '%s\n' "$HOME" && pwd` {
 		t.Fatal(label, body)
 	}
 	_, body = toolCallText("projects", `{"project":"test \"project\""}`)
@@ -341,4 +341,48 @@ func attachPlanningTestStore(g *Game) *planningTestStore {
 	g.runtimeInfo.Queries = store
 	g.planning.sync.user = store.PlanningUser()
 	return store
+}
+
+type forkTestStore struct {
+	*planningTestStore
+	requests chan domain.ChatAddress
+}
+
+func (s *forkTestStore) ForkChat(_ context.Context, a domain.ChatAddress, id string) (domain.ChatHeader, error) {
+	s.requests <- a
+	return domain.ChatHeader{ID: id, Description: "Forked: original"}, nil
+}
+
+func TestOpenForkFromReply(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.Layout(390, 844)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	store := &forkTestStore{attachPlanningTestStore(g), make(chan domain.ChatAddress, 1)}
+	g.runtimeInfo.Queries = store
+	source := g.planning.current
+	source.Turns = []domain.ChatTurn{{ID: "turn", Input: "Question", Reply: "Answer"}}
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	for _, target := range g.bodyTargets() {
+		if focusLabel(target.w) == "Answer" {
+			target.w.(interface{ Click() }).Click()
+			event.ExecuteDeferred()
+			break
+		}
+	}
+	matches := g.queryActions("Fork here", false)
+	if len(matches.Choices) != 1 {
+		t.Fatal("fork unavailable on reply")
+	}
+	g.invokeAction(matches.Choices[0].Address)
+	g.projects.workers.Wait()
+	g.pollChatFork()
+	if g.planning.current == source || g.planning.current.Description != "Forked: original" {
+		t.Fatal("fork did not open")
+	}
+	a := <-store.requests
+	if a.Session != source.ID || a.Turn != "turn" {
+		t.Fatal("wrong fork point", a)
+	}
 }

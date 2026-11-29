@@ -57,7 +57,7 @@ func toolCallText(name, raw string) (string, string) {
 		return name, raw
 	}
 	var fields []string
-	var command string
+	var command, explanation string
 	seen := map[string]bool{}
 	for dec.More() {
 		key, _ := dec.Token()
@@ -68,13 +68,18 @@ func toolCallText(name, raw string) (string, string) {
 			return name, raw
 		}
 		seen[k] = true
-		if name == "terminal_command" && k == "command" {
+		if k == "explanation" {
+			explanation = v
+		} else if name == "terminal_command" && k == "command" {
 			command = v
 		} else {
 			fields = append(fields, k+" = "+v)
 		}
 	}
-	if seen["command"] && name == "terminal_command" {
+	if explanation != "" {
+		name = explanation + "\n" + name
+	}
+	if seen["command"] && command != "" {
 		if len(fields) > 0 {
 			name += " · " + strings.Join(fields, ", ")
 		}

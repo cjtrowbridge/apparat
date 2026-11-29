@@ -1,8 +1,8 @@
 {
   "edition": "ordinary",
   "ref": "refs/heads/main",
-  "head": "1fd95df56ac281e37ee5aaf45e9e077afc8fbd1d",
-  "inputs": "f92b8fb20bb826083f4b4c5fcd7fadab9d36daed76833751f5420c212315e5d0",
+  "head": "a795a8d3b93c946a82efbcddedc69c40ca62e144",
+  "inputs": "8f253a157231ec0fe73a8c0a4a71016b470b594aefce9d3c2ccef36376a4c5f9",
   "go": "go version go1.26.11 linux/amd64",
   "targets": [
     {
@@ -10,18 +10,18 @@
       "output": "releases/linux/amd64/apparat/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "2ce1743558bf7e0a3b8f9a0edcbc13e52273776e5fe8148464a9001a0fa268c1",
-      "inputs": "f92b8fb20bb826083f4b4c5fcd7fadab9d36daed76833751f5420c212315e5d0",
-      "version": "0.1.132"
+      "sha256": "35e76a7537d7ee205918f1465dc83aae60eee6aba87aec08011c53814331987a",
+      "inputs": "8f253a157231ec0fe73a8c0a4a71016b470b594aefce9d3c2ccef36376a4c5f9",
+      "version": "0.1.133"
     },
     {
       "name": "linux/amd64/apparatd",
       "output": "releases/linux/amd64/apparatd/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "adf838d1ac0aff2623bb5fb6d12d5b580fdc6bab8645b44ddb344c8563e74944",
-      "inputs": "f92b8fb20bb826083f4b4c5fcd7fadab9d36daed76833751f5420c212315e5d0",
-      "version": "0.1.132",
+      "sha256": "877ef629f04e7cfc67062731a9689bf4c66bab3f7435d7030b3edbc068f75384",
+      "inputs": "8f253a157231ec0fe73a8c0a4a71016b470b594aefce9d3c2ccef36376a4c5f9",
+      "version": "0.1.133",
       "device_test": {
         "state": "passed",
         "device": "trashcan0"
@@ -32,13 +32,13 @@
       "output": "releases/android/arm64/apparat/latest.apk",
       "state": "passed",
       "reasons": [],
-      "sha256": "b971eef7de3570e7034b3efc17d0eb3f22921351f26070db0fc7c92a914801be",
+      "sha256": "d3f8691cd9db338512e66b4729ef6e083fc80017d2a6fe00a7713a6b2a71a400",
       "device_test": {
         "state": "passed",
         "device": "Pixel 4a"
       },
-      "inputs": "f92b8fb20bb826083f4b4c5fcd7fadab9d36daed76833751f5420c212315e5d0",
-      "version": "0.1.132"
+      "inputs": "8f253a157231ec0fe73a8c0a4a71016b470b594aefce9d3c2ccef36376a4c5f9",
+      "version": "0.1.133"
     },
     {
       "name": "android/arm64/apparatd",

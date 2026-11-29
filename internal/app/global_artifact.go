@@ -75,6 +75,9 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 	if writer != p.self || g.Home != "" && g.Home != writer {
 		return v, errors.New("session belongs to another worker")
 	}
+	if q.Operation == "global-fork" {
+		return p.globalFork(ctx, access, g)
+	}
 	project := "global/" + access.User
 	start, err := domain.ChatTime(g.Session)
 	if err != nil {

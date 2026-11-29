@@ -15,6 +15,7 @@ type GlobalArtifact struct {
 }
 
 type GlobalRequest struct {
+	Destination                               string            `json:",omitempty"`
 	Decision                                  *TerminalDecision `json:"decision,omitempty"`
 	TitleModel                                ModelRef          `json:",omitzero"`
 	TerminalHost                              string            `json:",omitempty"`

@@ -48,6 +48,7 @@ func (s *ChatSession) RecordTerminalDecision(job string, d *TerminalDecision) {
 }
 
 type ChatTerminalWait struct {
+	Explanation          string `json:",omitempty"`
 	Job, CallID, Command string
 	Deadline             time.Time // Observation deadline, or legacy command deadline.
 	Dispatched           bool      `json:",omitempty"`

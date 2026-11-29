@@ -194,6 +194,7 @@ func (game *Game) Update() error {
 	game.updatePlanningControls()
 	game.trackWindow()
 	game.receiveServices()
+	game.pollChatFork()
 	game.pollPlanning()
 	game.pollChatTerminal()
 	game.pollProjectConversation()

@@ -130,6 +130,10 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	}
 	body := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true, false}), widget.GridLayoutOpts.Spacing(0, gap))))
 	conversation := planningColumn()
+	forkStatus := g.chatForkStatus("", s.ID)
+	if forkStatus != "" {
+		conversation.AddChild(g.detailText(forkStatus))
+	}
 	if p.sync.notice != "" {
 		if p.sync.failedSend {
 			g.sendChecklistFailure(conversation, p.sync.notice)
@@ -156,6 +160,9 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 			}
 		}
 		if turn.Reply != "" {
+			info.fork = func() {
+				g.forkReply(domain.ChatAddress{Session: s.ID, Turn: turn.ID})
+			}
 			info.progress, info.toggle = g.progressToggle(s, turn.ID)
 			g.chatBubble(conversation, turn.Reply, false, false, info)
 		}

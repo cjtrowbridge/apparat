@@ -21,7 +21,7 @@ type chatTool struct {
 
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
-	{"terminal_open", "When the selected terminal has ended, call this tool alone with {} to open and select a fresh isolated shell on the same host. After it succeeds, continue with terminal_command.", nil, nil},
+	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh isolated shell on the same host. After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
 	{"terminal_command", "Request user approval for one command in an isolated terminal in this chat. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
 	{"projects", "List registered projects visible in this session on this owner. Filter by project ID or name; use cursor to continue.", []string{"project", "cursor"}, func(n *Runtime, ctx context.Context, project, session string, scope domain.ChatScope, args map[string]string) (string, error) {
@@ -38,11 +38,11 @@ var chatTools = []chatTool{
 }
 
 func (t chatTool) declaration() domain.ChatTool {
-	properties := map[string]map[string]string{}
+	properties := map[string]map[string]string{"explanation": {"type": "string", "description": "Explain the specific question this call answers and why its result is needed for the user’s task."}}
 	for _, field := range t.fields {
 		properties[field] = map[string]string{"type": "string"}
 	}
-	schema, _ := json.Marshal(map[string]any{"type": "object", "properties": properties, "additionalProperties": false})
+	schema, _ := json.Marshal(map[string]any{"type": "object", "required": []string{"explanation"}, "properties": properties, "additionalProperties": false})
 	return domain.ChatTool{Name: t.name, Description: t.description, Parameters: schema}
 }
 
@@ -132,7 +132,7 @@ func (n *Runtime) chatToolBatch(ctx context.Context, project, session string, sc
 			}
 			args, valid := t.arguments(c.Arguments)
 			if !valid {
-				r.Content = "Invalid arguments. Use the declared string fields and a valid continuation ID."
+				r.Content = "Invalid arguments. Include a specific explanation of why this call is necessary (up to 4096 bytes), use the declared string fields, and supply a valid cursor when continuing."
 				break
 			}
 			if t.query == nil {
@@ -188,7 +188,7 @@ func (t chatTool) arguments(raw string) (map[string]string, bool) {
 		key, err := d.Token()
 		field, ok := key.(string)
 		_, duplicate := args[field]
-		if err != nil || !ok || duplicate || !slices.Contains(t.fields, field) {
+		if err != nil || !ok || duplicate || field != "explanation" && !slices.Contains(t.fields, field) {
 			return nil, false
 		}
 		value, err := d.Token()
@@ -202,5 +202,6 @@ func (t chatTool) arguments(raw string) (map[string]string, bool) {
 	if err != nil || closeToken != json.Delim('}') || d.Decode(new(any)) != io.EOF {
 		return nil, false
 	}
-	return args, args["cursor"] == "" || domain.ValidID(args["cursor"])
+	why := strings.TrimSpace(args["explanation"])
+	return args, why != "" && len(why) <= 4096 && (args["cursor"] == "" || domain.ValidID(args["cursor"]))
 }

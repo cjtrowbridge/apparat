@@ -28,6 +28,7 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	fork            forkRequest
 	jumpButton      *widget.Button
 	pttSlot         *widget.Widget
 	jumpPane        *widget.ScrollContainer

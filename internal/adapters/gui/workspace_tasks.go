@@ -126,6 +126,10 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			bar.AddChild(g.planningIcon("270f", "Edit session title", g.renameProjectChat))
 		}
 		bubbles := planningColumn()
+		forkStatus := g.chatForkStatus(w.id, w.thread)
+		if forkStatus != "" {
+			bubbles.AddChild(g.detailText(forkStatus))
+		}
 		message, busy := g.projectChatStatus()
 		g.readStatus(bubbles, message, busy, g.detailPanePreferredWidth()-48)
 		g.planning.bubbles = bubbleSelection{}
@@ -146,6 +150,12 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 				id = strconv.Itoa(i)
 			}
 			info := bubbleDetail{job: message.Job, id: w.id + "/" + w.thread + "/" + id}
+			if w.agentThread && message.State == "assistant" {
+				a := domain.ChatAddress{Project: w.id, Session: w.thread, Turn: message.ID}
+				info.fork = func() {
+					g.forkReply(a)
+				}
+			}
 			_ = json.Unmarshal([]byte(message.Detail), &info.steps)
 			g.chatBubble(bubbles, message.Label, !w.agentThread || message.State == "user", message.State == "pending", info)
 		}
@@ -176,6 +186,8 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 
 func (w *workspacePanel) setThread(name string) {
 	if w.thread != name {
+		w.terminalWait = nil
+		w.choices = nil
 		w.message = ""
 		w.attachment = ""
 		w.attachmentLabel = ""

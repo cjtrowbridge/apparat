@@ -69,7 +69,23 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "53abec64e9f726de5ef20a406bb6dda8f870d0ecf398fa1ad4976bb6789c13ce" {
+	if got != "b965978eb4ba7fa0d6c5179e83907cedc166f6056ba16e2f29286981a6be37a8" {
 		t.Fatalf("shared prefix changed: %s", got)
+	}
+}
+
+func TestToolsRequireExplanation(t *testing.T) {
+	for _, tool := range chatTools {
+		var schema struct{ Required []string }
+		err := json.Unmarshal(tool.declaration().Parameters, &schema)
+		if err != nil || len(schema.Required) != 1 || schema.Required[0] != "explanation" {
+			t.Fatal(tool.name, schema)
+		}
+		for _, raw := range []string{"{}", `{"explanation":"  "}`, `{"explanation":"one","explanation":"two"}`} {
+			_, valid := tool.arguments(raw)
+			if valid {
+				t.Fatal(tool.name, "accepted missing or ambiguous explanation")
+			}
+		}
 	}
 }

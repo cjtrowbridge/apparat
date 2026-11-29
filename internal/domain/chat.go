@@ -17,6 +17,8 @@ const (
 )
 
 type ChatHeader struct {
+	ForkSource   string    `yaml:"fork_source,omitempty" json:",omitempty"`
+	ForkTurn     string    `yaml:"fork_turn,omitempty" json:",omitempty"`
 	Status       string    `yaml:"status,omitempty" json:",omitempty"`
 	TerminalHost string    `yaml:"terminal_host,omitempty" json:",omitempty"`
 	Home         string    `yaml:"home,omitempty" json:",omitempty"`
