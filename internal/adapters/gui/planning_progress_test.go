@@ -8,7 +8,10 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
+	uiinput "github.com/ebitenui/ebitenui/input"
 	"github.com/ebitenui/ebitenui/widget"
+	"github.com/hajimehoshi/ebiten/v2"
+	"image"
 	"strings"
 	"testing"
 )
@@ -108,6 +111,27 @@ func TestCompletedTurnProgressToggle(t *testing.T) {
 	}
 }
 
+type jumpPointer struct {
+	uiinput.CursorUpdater
+	pos  image.Point
+	down bool
+}
+
+func (p *jumpPointer) Update()      {}
+func (p *jumpPointer) AfterUpdate() {}
+func (p *jumpPointer) CursorPosition() (int, int) {
+	return p.pos.X, p.pos.Y
+}
+func (p *jumpPointer) MouseButtonPressed(b ebiten.MouseButton) bool {
+	return p.down && b == ebiten.MouseButtonLeft
+}
+func (p *jumpPointer) MouseButtonJustPressed(b ebiten.MouseButton) bool {
+	return p.MouseButtonPressed(b)
+}
+func (p *jumpPointer) MouseButtonJustReleased(b ebiten.MouseButton) bool {
+	return !p.down && b == ebiten.MouseButtonLeft
+}
+
 func TestChatJumpReturnsToLatest(t *testing.T) {
 	g := horizontalGame()
 	defer g.Close()
@@ -124,10 +148,35 @@ func TestChatJumpReturnsToLatest(t *testing.T) {
 	if b.GetWidget().GetVisibility() != widget.Visibility_Show {
 		t.Fatal("missing jump control above bottom")
 	}
-	b.Click()
+	renderNavigation(g)
+	rect := b.GetWidget().Rect
+	click := &jumpPointer{pos: rect.Min.Add(rect.Max).Div(2), down: true}
+	uiinput.SetCursorUpdater(click)
+	defer uiinput.SetCursorUpdater(nil)
+	b.Update(&widget.UpdateObject{})
 	event.ExecuteDeferred()
+	click.down = false
+	b.Update(&widget.UpdateObject{})
+	event.ExecuteDeferred()
+	uiinput.SetCursorUpdater(nil)
 	g.updateChatJump()
-	if g.planning.pane.ScrollTop != 1 || b.GetWidget().GetVisibility() != widget.Visibility_Hide {
+	renderNavigation(g)
+	if g.planning.pane.ContentRect().Max.Y != g.planning.pane.ViewRect().Max.Y {
+		t.Fatal("last line is outside the rendered viewport", rect, g.planning.pane.ScrollTop, g.planning.pane.ContentRect(), g.planning.pane.ViewRect())
+	}
+	if g.planning.pane.ScrollTop != 1 || b.GetWidget().GetVisibility() != widget.Visibility_Hide_Blocking {
 		t.Fatal("jump did not reach the bottom and hide")
+	}
+}
+
+func TestToolCallTextPreservesShellSyntax(t *testing.T) {
+	raw := `{"timeout_seconds":"60","command":"echo \"ready\"\nprintf '%s\\n' \"$HOME\" \u0026\u0026 pwd"}`
+	label, body := toolCallText("terminal_command", raw)
+	if label != "terminal_command · timeout_seconds = 60" || body != "echo \"ready\"\n"+`printf '%s\n' "$HOME" && pwd` {
+		t.Fatal(label, body)
+	}
+	_, body = toolCallText("projects", `{"project":"test \"project\""}`)
+	if body != `project = test "project"` {
+		t.Fatal(body)
 	}
 }

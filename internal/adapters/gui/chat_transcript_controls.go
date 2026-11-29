@@ -5,20 +5,22 @@
 package gui
 
 import (
+	"encoding/json"
 	uiimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
 	"image/color"
+	"strings"
 )
 
 func (g *Game) chatTranscript(p *widget.ScrollContainer) widget.PreferredSizeLocateableWidget {
 	layer := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewAnchorLayout()))
 	p.GetWidget().LayoutData = widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true}
 	layer.AddChild(p)
-	b := g.projectButton(layer, "↓ Latest", func() {
+	b := g.projectButton(layer, "↓", func() {
 		p.ScrollTop = 1
-	}, widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{HorizontalPosition: widget.AnchorLayoutPositionCenter, VerticalPosition: widget.AnchorLayoutPositionEnd, Padding: &widget.Insets{Bottom: 4}})))
+	}, widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(44, 44), widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{HorizontalPosition: widget.AnchorLayoutPositionCenter, VerticalPosition: widget.AnchorLayoutPositionEnd, Padding: &widget.Insets{Bottom: 4}})))
 	b.GetWidget().CustomData = "Jump to bottom"
-	b.GetWidget().SetVisibility(widget.Visibility_Hide)
+	b.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
 	g.planning.jumpPane = p
 	g.planning.jumpButton = b
 	return layer
@@ -33,13 +35,52 @@ func (g *Game) updateChatJump() {
 	if b == nil {
 		return
 	}
-	state := widget.Visibility_Hide
+	state := widget.Visibility_Hide_Blocking
 	if g.chatAboveBottom() {
 		state = widget.Visibility_Show
 	}
 	if b.GetWidget().GetVisibility() != state {
+		// The scroll content owns a blocking input layer underneath this overlay.
+		b.GetWidget().ElevateLayer = state == widget.Visibility_Show
 		b.GetWidget().SetVisibility(state)
 	}
+}
+
+// Decode the arguments once at the transcript boundary. Approval bodies are already literal.
+func toolCallText(name, raw string) (string, string) {
+	if !json.Valid([]byte(raw)) {
+		return name, raw
+	}
+	dec := json.NewDecoder(strings.NewReader(raw))
+	start, _ := dec.Token()
+	if start != json.Delim('{') {
+		return name, raw
+	}
+	var fields []string
+	var command string
+	seen := map[string]bool{}
+	for dec.More() {
+		key, _ := dec.Token()
+		k := key.(string)
+		value, _ := dec.Token()
+		v, ok := value.(string)
+		if !ok || seen[k] {
+			return name, raw
+		}
+		seen[k] = true
+		if name == "terminal_command" && k == "command" {
+			command = v
+		} else {
+			fields = append(fields, k+" = "+v)
+		}
+	}
+	if seen["command"] && name == "terminal_command" {
+		if len(fields) > 0 {
+			name += " · " + strings.Join(fields, ", ")
+		}
+		return name, command
+	}
+	return name, strings.Join(fields, "\n")
 }
 
 func (g *Game) toolBlock(label, body string, width int) *widget.Container {

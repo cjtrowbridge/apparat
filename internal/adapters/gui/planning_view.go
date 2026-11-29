@@ -148,7 +148,8 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		for _, step := range turn.Steps {
 			if step.Output != nil {
 				for _, call := range step.Output.Calls {
-					conversation.AddChild(g.toolBlock(call.Name, call.Arguments, g.chatBubbleWidth()))
+					label, body := toolCallText(call.Name, call.Arguments)
+					conversation.AddChild(g.toolBlock(label, body, g.chatBubbleWidth()))
 				}
 			}
 		}
