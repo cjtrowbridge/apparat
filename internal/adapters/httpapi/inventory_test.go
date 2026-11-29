@@ -15,7 +15,9 @@ import (
 type inventoryFixture struct{ attempts int }
 
 func (f *inventoryFixture) Snapshot() domain.WorkerInventory {
-	return domain.WorkerInventory{Port: 12345, Problem: "sensitive local port 12345"}
+	model := domain.InventoryModel{Name: "fixture", ContextTokens: 4096, MaxContextTokens: 65536,
+		Thinking: &domain.ThinkingOptions{Values: []json.RawMessage{json.RawMessage("false"), json.RawMessage(`"medium"`)}}}
+	return domain.WorkerInventory{Port: 12345, Problem: "sensitive local port 12345", Models: []domain.InventoryModel{model}}
 }
 func (f *inventoryFixture) Refresh(context.Context, int) (domain.WorkerInventory, error) {
 	f.attempts++

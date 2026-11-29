@@ -91,6 +91,13 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil || snapshot.Port != 12345 {
 		t.Fatal("authenticated inventory", snapshot, err)
 	}
+	if len(snapshot.Models) != 1 || snapshot.Models[0].ContextTokens != 4096 || snapshot.Models[0].MaxContextTokens != 65536 {
+		t.Fatal("worker model context missing")
+	}
+	thinking := snapshot.Models[0].Thinking
+	if thinking == nil || len(thinking.Values) != 2 || string(thinking.Values[0]) != "false" || string(thinking.Values[1]) != `"medium"` {
+		t.Fatal("ordered worker reasoning values missing")
+	}
 	snapshot, err = session.TryOllama(ctx, 11434)
 	if err == nil || err.Error() != "test metadata failure" || snapshot.Port != 12345 {
 		t.Fatal("authenticated port trial", snapshot, err)

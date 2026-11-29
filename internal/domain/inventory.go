@@ -4,6 +4,7 @@ package domain
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -26,12 +27,21 @@ type NodeResources struct {
 	RAM, Swap         *Capacity
 	Disks, GPUs       []Capacity
 }
+
+// ThinkingOptions preserves the provider's ordered boolean and named wire values.
+type ThinkingOptions struct {
+	Values  []json.RawMessage
+	Default json.RawMessage `json:",omitempty"`
+}
+
 type InventoryModel struct {
-	ContextTokens int `json:",omitempty"`
-	Name, Digest  string
-	Size          int64
-	Loaded        bool
-	Text          bool
+	MaxContextTokens int              `json:",omitempty"`
+	Thinking         *ThinkingOptions `json:",omitempty"`
+	ContextTokens    int              `json:",omitempty"`
+	Name, Digest     string
+	Size             int64
+	Loaded           bool
+	Text             bool
 }
 type DeviceUsage struct {
 	Tokens, Prompts uint64

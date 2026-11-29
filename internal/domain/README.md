@@ -39,7 +39,7 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `chat_model.go`: provider-neutral requests, job IDs, assistant tool calls and correlated results shared by synchronous and deferred providers.
 - `inventory.go`: typed timestamped worker observations, installed model metadata, capacity counters and fresh text capability checks.
 
-- `model_choice.go`: Identifies a chat model independently of the worker chosen to serve a turn.
+- `model_choice.go`: Identifies a chat model independently of the worker chosen to serve a turn. Each catalog entry carries ordered, worker-specific offerings with their identity, freshness, context sizes and thinking settings.
 
 - `inference_claim.go`: binds jobs and digests to an inference roster and arbitrates in-memory reservations. The table starts in recovery. Authenticated transitions reject conflicting claims, stale withdrawals and attempts to withdraw an owned job.
 - `inference_timing.go`: records bounded full-roster confirmation and applied-event timing samples. Failed rounds have a separate counter. Five samples of each type enable a three-times-p99 recheck interval, with a 250 ms floor and gradual decreases.

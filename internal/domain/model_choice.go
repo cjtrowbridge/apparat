@@ -49,8 +49,18 @@ func (m ModelRef) MatchRank(candidate ModelRef) int {
 
 var ErrModelConflict = errors.New("the default changed on another device; review the new default and retry")
 
+type ModelOffering struct {
+	Worker           string
+	Host             string
+	Fresh            bool
+	ContextTokens    int              `json:",omitempty"`
+	MaxContextTokens int              `json:",omitempty"`
+	Thinking         *ThinkingOptions `json:",omitempty"`
+}
+
 type ModelOption struct {
-	ContextTokens int `json:",omitempty"`
+	Offerings     []ModelOffering `json:",omitempty"`
+	ContextTokens int             `json:",omitempty"`
 	Model         ModelRef
 	Nodes         []string
 	Fresh         bool
@@ -95,6 +105,7 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 			}
 			option := groups[ref]
 			option.Model = ref
+			option.Offerings = append(option.Offerings, ModelOffering{Worker: id, Host: host, Fresh: fresh, ContextTokens: m.ContextTokens, MaxContextTokens: m.MaxContextTokens, Thinking: m.Thinking})
 			if fresh && m.ContextTokens > 0 && (option.ContextTokens == 0 || m.ContextTokens < option.ContextTokens) {
 				option.ContextTokens = m.ContextTokens
 			}
@@ -121,6 +132,13 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 	}
 	var result []ModelOption
 	for _, option := range groups {
+		sort.Slice(option.Offerings, func(i, j int) bool {
+			a, b := option.Offerings[i], option.Offerings[j]
+			if a.Host != b.Host {
+				return a.Host < b.Host
+			}
+			return a.Worker < b.Worker
+		})
 		sort.Strings(option.Nodes)
 		result = append(result, option)
 	}

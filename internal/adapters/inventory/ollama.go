@@ -66,8 +66,10 @@ func safeName(s string, limit int) bool {
 }
 
 type modelMetadata struct {
-	text    bool
-	context int
+	text     bool
+	context  int
+	maximum  int
+	thinking *domain.ThinkingOptions
 }
 
 func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domain.WorkerInventory, error) {
@@ -101,17 +103,17 @@ func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domai
 		if !safeName(m.Name, 256) || !safeName(m.Digest, 128) || m.Size < 0 {
 			return v, errors.New("invalid model name, size or digest in Ollama inventory")
 		}
-		model, known := cache[m.Digest]
+		key := fmt.Sprintf("%d/%s/%s", port, version.Version, m.Digest)
+		model, known := cache[key]
 		if !known {
 			args, _ := json.Marshal(map[string]string{"model": m.Name})
-			var info struct {
-				Capabilities []string
-				Parameters   string
-			}
+			var info ollamaModelInfo
 			err = metadata(ctx, port, "show", args, &info)
 			if err != nil {
 				return v, fmt.Errorf("checking capabilities for %s: %w", m.Name, err)
 			}
+			model.maximum = info.maximumContext()
+			model.thinking = info.thinkingOptions(version.Version)
 			for _, kind := range info.Capabilities {
 				if kind == "completion" {
 					model.text = true
@@ -127,13 +129,13 @@ func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domai
 				}
 			}
 		}
-		cache[m.Digest] = model
-		next[m.Digest] = model
+		cache[key] = model
+		next[key] = model
 		window, running := loaded[m.Name]
 		if window <= 0 {
 			window = model.context
 		}
-		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ContextTokens: window, Text: model.text})
+		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ContextTokens: window, Text: model.text, MaxContextTokens: model.maximum, Thinking: model.thinking})
 	}
 	clear(cache)
 	for k, b := range next {

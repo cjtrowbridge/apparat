@@ -1978,6 +1978,8 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 
 - [x] Initial single-port loopback Ollama metadata discovery, authorized worker inventory, persistent administrator port trials and Cluster capability views.
 
+- [x] Publish per-worker model context windows, architecture limits and ordered reasoning settings in the available-model catalog.
+
 ### Workload and driver contracts
 
 - [ ] Establish the versioned workload-class registry.

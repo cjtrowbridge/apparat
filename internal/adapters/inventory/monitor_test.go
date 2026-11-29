@@ -4,7 +4,9 @@ package inventory
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -35,7 +37,7 @@ func TestOllamaInventory(t *testing.T) {
 			if strings.Contains(string(b[:n]), "embed") {
 				fmt.Fprint(w, `{"capabilities":["embedding"],"parameters":"num_ctx 8192"}`)
 			} else {
-				fmt.Fprint(w, `{"capabilities":["completion"]}`)
+				fmt.Fprint(w, `{"capabilities":["completion","thinking"],"model_info":{"general.architecture":"fixture","fixture.context_length":65536},"thinking":{"values":[false,"low","high"],"default":"low"}}`)
 			}
 		default:
 			t.Error("unexpected request", r.URL.Path)
@@ -59,6 +61,28 @@ func TestOllamaInventory(t *testing.T) {
 	if err != nil || saved != port || !v.HasText(time.Now()) || v.HasText(time.Now().Add(3*time.Minute)) || len(v.Models) != 2 || v.Models[0].Text || !v.Models[1].Loaded || v.Models[1].ContextTokens != 32768 || v.Models[0].ContextTokens != 8192 || shows.Load() != 2 {
 		t.Fatal(v, err)
 	}
+	// Exercise the same JSON boundary used by authenticated inventory readers.
+	wire, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var received domain.WorkerInventory
+	err = json.Unmarshal(wire, &received)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := v
+	legacy.Models = []domain.InventoryModel{{Name: "test-model", Digest: "123", Text: true}}
+	catalog := domain.ChatModelCatalog(legacy, domain.PoolDevice{ID: "older", Host: "B"}, []domain.ClusterDevice{{Fingerprint: "current", Host: "A", Inventory: &received}}, time.Now())
+	if len(catalog) != 1 || len(catalog[0].Offerings) != 2 {
+		t.Fatal("missing node offerings", catalog)
+	}
+	node := catalog[0].Offerings[0]
+	levels, err := json.Marshal(node.Thinking)
+	if err != nil || string(levels) != `{"Values":[false,"low","high"],"Default":"low"}` || node.MaxContextTokens != 65536 || node.ContextTokens != 32768 || !node.Fresh || node.Worker != "current" || catalog[0].Offerings[1].Thinking != nil {
+		t.Fatal("capabilities changed on their way to the chooser", node, string(levels))
+	}
+
 	v, err = m.Refresh(t.Context(), 0)
 	if err != nil || shows.Load() != 2 || v.Resources.CPUs < 1 {
 		t.Fatal(v, err)
@@ -83,5 +107,26 @@ func TestCPUThroughputSample(t *testing.T) {
 	first := cpuFP32()
 	if first <= 0 || math.IsNaN(first) || math.IsInf(first, 0) || cpuFP32() != first {
 		t.Fatal("invalid cached CPU throughput", first)
+	}
+}
+
+func TestVersionedThinkingDiscovery(t *testing.T) {
+	info := ollamaModelInfo{Capabilities: []string{"thinking"}, Modelfile: "RENDERER qwen3.8"}
+	options := info.thinkingOptions("0.34.2")
+	wire, err := json.Marshal(options)
+	if err != nil || string(wire) != `{"Values":[false,"low","medium","high"],"Default":"high"}` || info.thinkingOptions("0.34.1") != nil {
+		t.Fatal("unexpected renderer compatibility", string(wire))
+	}
+	info.Modelfile = `SYSTEM """
+RENDERER qwen3.8
+"""`
+	if info.thinkingOptions("0.34.2") != nil {
+		t.Fatal("matched model content as a renderer directive")
+	}
+	info.Thinking = json.RawMessage(`{"values":[true,false],"default":false}`)
+	options = info.thinkingOptions("0.34.2")
+	wire, err = json.Marshal(options)
+	if err != nil || string(wire) != `{"Values":[true,false],"Default":false}` {
+		t.Fatal("lost boolean type or provider ordering", string(wire))
 	}
 }

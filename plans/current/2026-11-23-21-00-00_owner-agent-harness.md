@@ -268,3 +268,5 @@ Phase 11C/14: surface model context use, draft estimate and response reservation
 Phase 11C: explain all three terminal permission profiles in the shared system prompt and guide an agent blocked by Read-Only to ask for the smallest appropriate change. Verify both chat scopes.
 
 Phase 11C context meter correction: display neutral Context until a main-session response reports token usage. Scope the details dialog to the conversation column, including split views. Verify empty and measured states and column bounds.
+
+Phase 12 worker advertisements and Phase 11C model selection: publish runtime window, model maximum when known, ordered typed thinking controls and default through worker inventory and the existing model catalog. Retain per-node differences and verify old and mixed advertisements.
