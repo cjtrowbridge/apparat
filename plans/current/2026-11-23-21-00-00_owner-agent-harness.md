@@ -250,3 +250,5 @@ Phase 11C and Phase 14: recover interrupted global and project inference from th
 Phase 11C/14: label and frame each request checklist, retain the recorded reason for model recovery across subsequent steps, and show the latest session update with distinct title and timestamp typography in both history lists.
 
 Phase 11C: identify tool requests with a bold Tool Call: heading on its own line in global chat, project chat, and the approval preview. Verify narrow and wide renders.
+
+Phase 11C: place each history icon to the left of its session button, leave a font-sized gap below the timestamp, and frame history notices under a Message: heading. Verify phone and desktop history renders.

@@ -11,13 +11,34 @@ import (
 )
 
 func (g *Game) sessionRow(parent *widget.Container, title, status string, updated time.Time, width int, open func()) {
-	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}), widget.GridLayoutOpts.Spacing(8, 0))))
+	row := widget.NewContainer(
+		widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})),
+		widget.ContainerOpts.Layout(widget.NewGridLayout(
+			widget.GridLayoutOpts.Columns(2),
+			widget.GridLayoutOpts.Stretch([]bool{false, true}, []bool{false, false}),
+			widget.GridLayoutOpts.Spacing(8, 2),
+			widget.GridLayoutOpts.Padding(&widget.Insets{Bottom: g.prefs.Font}),
+		)),
+	)
 	parent.AddChild(row)
-	column := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(2))))
-	row.AddChild(column)
+	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(tabIconSize, 0)), widget.ContainerOpts.Layout(widget.NewAnchorLayout()))
+	row.AddChild(slot)
+	var icon widget.PreferredSizeLocateableWidget
+	if status == "working" {
+		icon = planningGear()
+	} else {
+		glyph := map[string]string{"done": "2705", "question": "2753", "error": "274c"}[status]
+		if glyph != "" {
+			icon = widget.NewGraphic(widget.GraphicOpts.Image(emojiIcon(glyph)))
+		}
+	}
+	if icon != nil {
+		icon.GetWidget().LayoutData = widget.AnchorLayoutData{HorizontalPosition: widget.AnchorLayoutPositionCenter, VerticalPosition: widget.AnchorLayoutPositionCenter}
+		slot.AddChild(icon)
+	}
 	room := max(48, width-64)
 	title = wrapSelectorLabel(title, *g.formLabelFace, room)
-	g.projectButton(column, title, open, widget.ButtonOpts.Text(title, g.formLabelFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter), widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})))
+	g.projectButton(row, title, open, widget.ButtonOpts.Text(title, g.formLabelFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter))
 	now := time.Now()
 	stamp := widget.NewText(widget.TextOpts.Text(sessionUpdateLabel(updated, now), g.theme.ButtonTheme.TextFace, mutedTextColor), widget.TextOpts.MaxWidth(float64(room)))
 	next := now.Add(time.Minute)
@@ -33,15 +54,7 @@ func (g *Game) sessionRow(parent *widget.Container, title, status string, update
 			parent.RequestRelayout()
 		}
 	}
-	column.AddChild(stamp)
-	if status == "working" {
-		row.AddChild(planningGear())
-		return
-	}
-	glyph := map[string]string{"done": "2705", "question": "2753", "error": "274c"}[status]
-	if glyph != "" {
-		row.AddChild(widget.NewGraphic(widget.GraphicOpts.Image(emojiIcon(glyph)), widget.GraphicOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.GridLayoutData{VerticalPosition: widget.GridLayoutPositionCenter}))))
-	}
+	row.AddChild(widget.NewContainer(), stamp)
 }
 
 func sessionUpdateLabel(updated, now time.Time) string {

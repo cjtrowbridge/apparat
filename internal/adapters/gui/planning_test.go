@@ -194,6 +194,10 @@ func TestCapturePlanning(t *testing.T) {
 			g.planning.sessions = append(g.planning.sessions, session)
 		}
 		g.planningPage("history")
+		if strings.Contains(path, "notice") {
+			g.planning.sync.checked = true
+			g.planning.sync.readNotice = "Could not reach one worker to read session updates."
+		}
 	}
 	if strings.Contains(path, "name-settings") {
 		selectTabThroughStrip(t, g, hud.TabSettings)

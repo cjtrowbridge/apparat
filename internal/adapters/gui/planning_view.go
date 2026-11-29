@@ -87,7 +87,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		head.AddChild(g.planningIcon("2795", "New session", g.newPlanning), g.detailText("Session history"))
 		list := planningColumn()
 		message, busy := g.planningReadStatus(true)
-		g.readStatus(list, message, busy, g.hudPreferredWidth()-40)
+		g.historyMessage(list, message, busy, g.hudPreferredWidth()-40)
 		for i := len(p.sessions) - 1; i >= 0; i-- {
 			session := p.sessions[i]
 

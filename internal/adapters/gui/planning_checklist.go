@@ -88,9 +88,9 @@ func (g *Game) progressActions(add registerAction, index int, s *planningSession
 		})
 	}
 }
-func (g *Game) requestStatus(parent *widget.Container) *widget.Container {
+func (g *Game) statusBox(parent *widget.Container, title string) *widget.Container {
 	box := widget.NewContainer(widget.ContainerOpts.BackgroundImage(tableBorderImage(panelColor)), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Padding(widget.NewInsetsSimple(8)), widget.RowLayoutOpts.Spacing(6))))
-	box.AddChild(widget.NewText(widget.TextOpts.Text("Request status", g.formLabelFace, g.theme.LabelTheme.Color.Idle)))
+	box.AddChild(widget.NewText(widget.TextOpts.Text(title, g.formLabelFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(max(80, g.chatBubbleWidth()-16)))))
 	parent.AddChild(box)
 	return box
 }
@@ -113,7 +113,7 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 			if len(recoveries) > 0 {
 				list := planningColumn()
 				g.sendChecklist(list, recoveries)
-				g.requestStatus(parent).AddChild(list)
+				g.statusBox(parent, "Current Request Status").AddChild(list)
 			}
 			return
 		}
@@ -145,11 +145,11 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 	} else {
 		paint("")
 	}
-	g.requestStatus(parent).AddChild(list)
+	g.statusBox(parent, "Current Request Status").AddChild(list)
 }
 
 func (g *Game) sendChecklistFailure(parent *widget.Container, reason string) {
 	list := planningColumn()
 	g.sendChecklist(list, []sendRow{{"failed", "This device could not save your message. " + reason + " Your draft is still here."}})
-	g.requestStatus(parent).AddChild(list)
+	g.statusBox(parent, "Current Request Status").AddChild(list)
 }

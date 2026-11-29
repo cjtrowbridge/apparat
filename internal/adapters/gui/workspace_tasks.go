@@ -86,7 +86,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		g.workspaceActions(c, "Delete output", "delete-artifact")
 	case "chat":
 		message, busy := g.projectChatStatus()
-		g.readStatus(c, message, busy, g.detailPanePreferredWidth()-48)
+		g.historyMessage(c, message, busy, g.detailPanePreferredWidth()-48)
 		for _, item := range w.choices {
 			status := ""
 			if item.State == "session" {
@@ -136,7 +136,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		for i, message := range w.choices {
 			if message.State == "recovery" || message.State == "pending" || message.State == "stopped" {
 				if statusBox == nil {
-					statusBox = g.requestStatus(bubbles)
+					statusBox = g.statusBox(bubbles, "Current Request Status")
 				}
 				if message.State == "recovery" {
 					list := planningColumn()

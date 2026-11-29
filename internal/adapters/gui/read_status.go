@@ -15,6 +15,12 @@ import (
 	"github.com/ebitenui/ebitenui/widget"
 )
 
+func (g *Game) historyMessage(parent *widget.Container, message string, busy bool, width int) {
+	if message != "" {
+		g.readStatus(g.statusBox(parent, "Message:"), message, busy, width-16)
+	}
+}
+
 func (g *Game) readStatus(parent *widget.Container, message string, busy bool, width int) {
 	if message == "" {
 		return
