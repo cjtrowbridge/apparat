@@ -49,3 +49,5 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `inference_claim_test.go`: Checks adaptive timing, cold-start votes, withdrawal replay and owner fencing.
 
 - `chat_terminal.go`: Defines a pending terminal observation or command and consumes a result for its matching model job.
+
+- `chat_knowledge.go`: bounded sending-device observations recorded on the admitted chat turn.

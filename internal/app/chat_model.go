@@ -191,7 +191,7 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 						step.Output = &out
 						return true, nil
 					}
-					results, err := n.chatToolBatch(ctx, a.Project, s.ID, s.Scope, out.Calls)
+					results, err := n.chatToolBatch(ctx, a.Project, s, out.Calls)
 					if err != nil {
 						return false, err
 					}

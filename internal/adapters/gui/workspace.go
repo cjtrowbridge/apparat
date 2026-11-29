@@ -87,6 +87,7 @@ func (g *Game) workspaceRequest(action string) {
 			q.Action = "agent-chat"
 		case "post":
 			q.Action = "agent-post"
+			q.Knowledge = g.chatKnowledge(false)
 		}
 	}
 	switch action {

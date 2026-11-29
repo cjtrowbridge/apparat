@@ -15,6 +15,7 @@ type GlobalArtifact struct {
 }
 
 type GlobalRequest struct {
+	Knowledge                                 *ChatKnowledge    `json:",omitempty" yaml:",omitempty"`
 	Bindings                                  ChatBindings      `json:",omitzero"`
 	Destination                               string            `json:",omitempty"`
 	Decision                                  *TerminalDecision `json:"decision,omitempty"`

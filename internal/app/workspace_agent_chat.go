@@ -86,7 +86,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		s.Model = q.Model
 		host := n.ChatTerminalDevice()
 		bindings := domain.ChatBindings{Sender: q.Bindings.Sender, Host: host, Checkout: q.ProjectID, Mode: domain.ChatShellMode(q.Bindings.Mode)}
-		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings)
+		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings, q.Knowledge)
 	}
 	s, err := projectgit.WithChat(location, id, initial, apply)
 	if q.Action == "agent-post" && q.ID == id && errors.Is(err, os.ErrNotExist) {

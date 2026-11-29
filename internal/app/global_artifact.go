@@ -142,7 +142,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && len(s.Turns) > 0 && s.Turns[len(s.Turns)-1].ID != *g.Parent {
 			for _, t := range s.Turns {
 				if t.ID == g.Turn {
-					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings)
+					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge)
 				}
 			}
 			if *g.Parent != "" && !slices.ContainsFunc(s.Turns, func(t domain.ChatTurn) bool {
@@ -159,7 +159,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && *g.Parent != "" && len(s.Turns) == 0 {
 			return false, errors.New("waiting for previous turn")
 		}
-		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings)
+		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge)
 	})
 	if err == nil {
 		v.Artifact = &domain.GlobalArtifact{User: access.User, Session: domain.ChatSession{ChatHeader: s.ChatHeader}}

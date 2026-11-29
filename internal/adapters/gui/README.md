@@ -289,3 +289,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `chat_terminal_decision.go`: Renders the approval buttons and right-aligned terminal decision cards. A session-local pending decision tracks delivery independently of screen refreshes. The transcript step supplies the acknowledged decision when the session is reopened.
 
 - `chat_fork.go`: Submits Fork here from an assistant bubble, retains its destination ID across delivery failures, and opens the new conversation when its owner acknowledges creation.
+
+- `chat_knowledge.go`: snapshots available HUD action paths for a private global turn and anonymous action kinds for a shared project turn.

@@ -32,6 +32,17 @@ func (n *Runtime) SavePlanning(ctx context.Context, user, op string, q domain.Gl
 			q.TitleModel = n.availableTitleModel(ctx)
 		}
 		q.TerminalHost = n.ChatTerminalDevice()
+		if q.Knowledge == nil {
+			q.Knowledge = &domain.ChatKnowledge{}
+		}
+		workers, readErr := n.database.KnownWorkers(ctx, user)
+		q.Knowledge.NodesKnown = readErr == nil
+		total := 0
+		for _, worker := range workers {
+			if !domain.AddKnowledgeRow(&q.Knowledge.Nodes, &total, worker.Host+" · "+worker.Fingerprint) {
+				q.Knowledge.NodesPartial = true
+			}
+		}
 	}
 	if op == "global-post" || op == "global-terminal-result" {
 		q.Bindings = n.globalBindings(ctx, user, q.Session, q.Bindings.Mode)

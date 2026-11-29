@@ -47,6 +47,7 @@ type ChatHeader struct {
 }
 
 type ChatTurn struct {
+	Knowledge        *ChatKnowledge `json:",omitempty" yaml:",omitempty"`
 	Model            ModelRef
 	ID, Input, Reply string
 	Stopped          string

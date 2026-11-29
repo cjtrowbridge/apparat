@@ -254,3 +254,5 @@ Phase 11C: identify tool requests with a bold Tool Call: heading on its own line
 Phase 11C: place each history icon to the left of its session button, leave a font-sized gap below the timestamp, and frame history notices under a Message: heading. Verify phone and desktop history renders.
 
 Phase 11C/14: after a tool batch receives its results, run a bounded tool-free interpretation using the selected model. Correlate takeaways with the individual reason and result, persist them on the calls, replay them as assistant context, and show them beneath requests in both chat views. Preserve approval waits, idempotent recovery and continuation if interpretation is unavailable.
+
+Phase 11C/14 knowledge reader: expose release-bundled linked articles and scoped device/action/project observations through an always-available read-only tool. Teach the production prompt the directory and worker onboarding route. Verify graph integrity, both chat scopes, read-only dispatch, partial coverage, and publication. Automated host installation is a later checkpoint.

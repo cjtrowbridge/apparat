@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -19,10 +20,14 @@ func (queuedProvider) Dispatch(context.Context, domain.ChatRequest) (*domain.Cha
 	return nil, nil
 }
 
-func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *domain.ChatSession, id, input string, titleModel domain.ModelRef, bindings domain.ChatBindings) (bool, error) {
+func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *domain.ChatSession, id, input string, titleModel domain.ModelRef, bindings domain.ChatBindings, knowledge *domain.ChatKnowledge) (bool, error) {
+	if !knowledge.Valid() {
+		return false, errors.New("invalid knowledge snapshot")
+	}
 	changed, err := n.applyChatInput(ctx, project, s, id, input)
 	if err == nil && changed {
 		s.Bindings = bindings
+		s.Turns[len(s.Turns)-1].Knowledge = knowledge
 	}
 	if err == nil && changed && len(s.Turns) == 1 && titleModel.Valid() && (s.Description == domain.PromptTitle(input, 512) || strings.HasPrefix(input, s.Description+"\nAttached run: ")) {
 		n.queueSessionTitle(ctx, project, user, *s, titleModel)

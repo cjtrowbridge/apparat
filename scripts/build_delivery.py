@@ -126,6 +126,8 @@ def publish(root, rows, verify=verify_download):
 def deliver(root, plans, compile_target, storage):
     evidence.restore(root,storage/'promotion.json')
     ensure_inputs_staged(root)
+    print("Checking embedded knowledge links and production tool declarations", flush=True)
+    subprocess.run(["go", "test", "./internal/app", "-run", "^TestKnowledge$"], cwd=root, check=True)
     remote = fetch_main(root)
     head = git(root,'rev-parse','HEAD')
     git(root,'merge-base','--is-ancestor',remote,head)

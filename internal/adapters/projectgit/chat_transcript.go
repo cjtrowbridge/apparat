@@ -28,6 +28,13 @@ func chatBytes(s domain.ChatSession) ([]byte, error) {
 	}
 	for _, t := range s.Turns {
 		write("User", t.ID, t.Input)
+		if t.Knowledge != nil {
+			data, err := json.Marshal(t.Knowledge)
+			if err != nil {
+				return nil, err
+			}
+			write("Knowledge", t.ID, string(data))
+		}
 		if t.Model.Valid() {
 			raw, err := json.Marshal(t.Model)
 			if err != nil {
@@ -104,6 +111,14 @@ func parseChat(raw []byte, id string) (s domain.ChatSession, err error) {
 			}
 			seen[turn] = true
 			s.Turns = append(s.Turns, domain.ChatTurn{ID: turn, Input: text})
+		case "Knowledge":
+			if s.Pending() != turn {
+				return s, bad
+			}
+			t := &s.Turns[len(s.Turns)-1]
+			if t.Knowledge != nil || json.Unmarshal([]byte(text), &t.Knowledge) != nil || t.Knowledge == nil || !t.Knowledge.Valid() {
+				return s, bad
+			}
 		case "Model":
 			if s.Pending() != turn {
 				return s, bad

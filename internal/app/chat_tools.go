@@ -16,18 +16,19 @@ import (
 type chatTool struct {
 	name, description string
 	fields            []string
-	query             func(*Runtime, context.Context, string, string, domain.ChatScope, map[string]string) (string, error)
+	query             func(*Runtime, context.Context, string, *domain.ChatSession, map[string]string) (string, error)
 }
 
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
+	{"knowledge", "Always-permitted read-only knowledge directory. Use operation list or read, and path (default knowledge). Read knowledge/apparat/nodes/how-to-add-a-node for worker setup. Follow returned paths; cursor pages project records.", []string{"operation", "path", "cursor"}, readKnowledge},
 	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh isolated shell on the same host. After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
 	{"terminal_command", "Request user approval for one command in an isolated terminal in this chat. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
-	{"projects", "List registered projects visible in this session on this owner. Filter by project ID or name; use cursor to continue.", []string{"project", "cursor"}, func(n *Runtime, ctx context.Context, project, session string, scope domain.ChatScope, args map[string]string) (string, error) {
-		return n.chatProjectList(ctx, project, session, scope, args["project"], args["cursor"])
+	{"projects", "List registered projects visible in this session on this owner. Filter by project ID or name; use cursor to continue.", []string{"project", "cursor"}, func(n *Runtime, ctx context.Context, project string, session *domain.ChatSession, args map[string]string) (string, error) {
+		return n.chatProjectList(ctx, project, session.ID, session.Scope, args["project"], args["cursor"])
 	}},
-	{"list_chats", "List up to 32 transcript descriptions in this session's owning repository. Continue with the last session ID as cursor.", []string{"cursor"}, func(n *Runtime, ctx context.Context, project, _ string, _ domain.ChatScope, args map[string]string) (string, error) {
+	{"list_chats", "List up to 32 transcript descriptions in this session's owning repository. Continue with the last session ID as cursor.", []string{"cursor"}, func(n *Runtime, ctx context.Context, project string, _ *domain.ChatSession, args map[string]string) (string, error) {
 		headers, err := n.Chats(ctx, project, args["cursor"])
 		if err != nil {
 			return "", err
@@ -38,11 +39,17 @@ var chatTools = []chatTool{
 }
 
 func (t chatTool) declaration() domain.ChatTool {
-	properties := map[string]map[string]string{"explanation": {"type": "string", "description": "Explain the specific question this call answers and why its result is needed for the user’s task."}}
+	properties := map[string]map[string]any{"explanation": {"type": "string", "description": "Explain the specific question this call answers and why its result is needed for the user’s task."}}
 	for _, field := range t.fields {
-		properties[field] = map[string]string{"type": "string"}
+		properties[field] = map[string]any{"type": "string"}
 	}
-	schema, _ := json.Marshal(map[string]any{"type": "object", "required": []string{"explanation"}, "properties": properties, "additionalProperties": false})
+	required := []string{"explanation"}
+	if t.name == "knowledge" {
+		required = append(required, "operation")
+		properties["operation"]["enum"] = []string{"list", "read"}
+		properties["path"]["description"] = "Exact handbook or live directory path; defaults to knowledge."
+	}
+	schema, _ := json.Marshal(map[string]any{"type": "object", "required": required, "properties": properties, "additionalProperties": false})
 	return domain.ChatTool{Name: t.name, Description: t.description, Parameters: schema}
 }
 
@@ -138,7 +145,7 @@ func chatMessages(t domain.ChatTurn, includeTakeaways bool) []domain.ChatMessage
 	return messages
 }
 
-func (n *Runtime) chatToolBatch(ctx context.Context, project, session string, scope domain.ChatScope, calls []domain.ToolCall) ([]domain.ToolResult, error) {
+func (n *Runtime) chatToolBatch(ctx context.Context, project string, session *domain.ChatSession, calls []domain.ToolCall) ([]domain.ToolResult, error) {
 	if len(calls) == 0 || len(calls) > 16 {
 		return nil, errors.New("expected one to sixteen tool calls")
 	}
@@ -165,7 +172,7 @@ func (n *Runtime) chatToolBatch(ctx context.Context, project, session string, sc
 				r.Content = "Use one terminal operation per tool batch, with the declared arguments."
 				break
 			}
-			content, err := t.query(n, ctx, project, session, scope, args)
+			content, err := t.query(n, ctx, project, session, args)
 			if err != nil {
 				return nil, err
 			}
@@ -229,5 +236,8 @@ func (t chatTool) arguments(raw string) (map[string]string, bool) {
 		return nil, false
 	}
 	why := strings.TrimSpace(args["explanation"])
+	if t.name == "knowledge" && (args["operation"] != "list" && args["operation"] != "read" || args["cursor"] != "" && args["path"] != "knowledge/projects") {
+		return nil, false
+	}
 	return args, why != "" && len(why) <= 4096 && (args["cursor"] == "" || domain.ValidID(args["cursor"]))
 }

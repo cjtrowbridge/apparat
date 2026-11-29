@@ -55,6 +55,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		q := domain.WorkspaceRequest{Action: "agent-post", Path: ".", ProjectID: project, Thread: a.Session, ID: a.Session, Argument: "Read the terminal screen", Model: model}
 		a.Turn = a.Session
 		g := domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Input: q.Argument, Title: "Terminal fixture", Model: model, TerminalHost: identity.Fingerprint(device.Public())}
+		q.Knowledge = &domain.ChatKnowledge{Actions: []string{"terminal"}}
+		g.Knowledge = &domain.ChatKnowledge{Actions: []string{"Chat / Terminal"}}
 		q.Bindings.Mode = ""
 		g.Bindings = domain.ChatBindings{Host: g.TerminalHost, Checkout: "local clone directory", Mode: "host-account"}
 		if global {
@@ -79,6 +81,14 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 		if s.Bindings.Sender != identity.Fingerprint(device.Public()) || s.Bindings.Mode != initialMode {
 			t.Fatal("missing turn binding")
+		}
+		source := s.Turns[0].Knowledge
+		wantAction := q.Knowledge.Actions[0]
+		if global {
+			wantAction = g.Knowledge.Actions[0]
+		}
+		if source == nil || len(source.Actions) != 1 || source.Actions[0] != wantAction {
+			t.Fatal("sending action directory lost across owner transport and persistence")
 		}
 		job := s.Turns[0].Steps[0].Job
 		output := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "command", Name: "terminal_command", Arguments: `{"explanation":"Identify the working directory before selecting a checkout.","command":"pwd","timeout_seconds":"1"}`}}}

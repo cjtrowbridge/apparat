@@ -49,6 +49,9 @@ func (g *Game) savePlanningOperation(op string, q domain.GlobalRequest) bool {
 		g.layoutDirty = true
 		return false
 	}
+	if op == "global-post" {
+		q.Knowledge = g.chatKnowledge(true)
+	}
 	if op == "global-post" || op == "global-terminal-result" {
 		q.Bindings.Mode = g.chatShellMode(modelAddress{session: q.Session})
 	}
