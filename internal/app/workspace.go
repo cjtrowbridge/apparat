@@ -103,6 +103,9 @@ func (n *Runtime) Workspace(ctx context.Context, q domain.WorkspaceRequest) (v d
 	defer func() {
 		n.observeWorkspace(start, q, v, err)
 	}()
+	if q.Action == "agent-post" {
+		q.Bindings.Sender = n.ChatTerminalDevice()
+	}
 	if q.Action == "agent-post" && q.Thread == q.ID {
 		q.TitleModel = n.availableTitleModel(ctx)
 	}

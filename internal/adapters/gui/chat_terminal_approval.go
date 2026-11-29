@@ -59,6 +59,7 @@ func (g *Game) terminalResult(a modelAddress, t *chatTerminalPane, job, content 
 		return
 	}
 	q := domain.WorkspaceRequest{ProjectID: a.project, Path: ".", Thread: a.session, ID: job, Action: "agent-terminal-result", Approved: !failed, Argument: content}
+	q.Bindings.Mode = domain.ChatShellMode(t.environment)
 	ch := make(chan workspaceReply, 1)
 	t.pending = ch
 	g.projects.workers.Go(func() {
@@ -114,6 +115,9 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 		if w == nil || w.Job != r.request.Correlation && w.Job != r.request.ID {
 			return true
 		}
+		if r.err == nil && domain.ChatShellMode(r.view.ComparedBase) != "" {
+			t.environment = r.view.ComparedBase
+		}
 		if r.err == nil && r.request.Action == "chat-terminal-remember-command" {
 			if t.exactCommands == nil {
 				t.exactCommands = map[string]bool{}
@@ -128,7 +132,7 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 		} else if w.Open {
 			t.selected, t.state, t.screen = w.Job, r.view.Detail, r.view.Report
 			t.queue, t.size, t.notice = "", "", ""
-			t.environment, t.chooser, t.readingHistory = r.view.ComparedBase, false, false
+			t.environment, t.chooser, t.readingHistory = "Isolated shell · read-only checkout · offline", false, false
 			g.terminalResult(a, t, w.Job, "Opened a fresh isolated shell on the selected host. The terminal is running.", false)
 		} else if w.Observe || r.view.Detail != "Running" {
 			g.terminalResult(a, t, w.Job, r.view.Detail+"\n"+r.view.Report, !w.Observe && r.view.Detail != "Exited 0")

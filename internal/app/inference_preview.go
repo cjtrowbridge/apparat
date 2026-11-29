@@ -19,9 +19,10 @@ type liveGeneration struct {
 }
 
 func (p *inferencePool) dispatchPreview(ctx context.Context, r domain.InferenceRecord, provider domain.ChatProvider) (*domain.ChatOutput, error) {
+	packet := executorPacket(r.Job.Packet, p.self)
 	native, ok := provider.(*chatprovider.Completions)
 	if !ok {
-		return provider.Dispatch(ctx, r.Job.Packet)
+		return provider.Dispatch(ctx, packet)
 	}
 	g := &liveGeneration{user: r.Job.User, stage: "Working on your prompt"}
 	job := r.Job.Packet.Job
@@ -38,7 +39,7 @@ func (p *inferencePool) dispatchPreview(ctx context.Context, r domain.InferenceR
 		g.text.WriteString(text)
 		g.mu.Unlock()
 	}
-	return native.Dispatch(ctx, r.Job.Packet)
+	return native.Dispatch(ctx, packet)
 }
 func (p *inferencePool) OpenPreview(user, job string) (func(int) domain.PreviewFrame, error) {
 	value, ok := p.previews.Load(job)

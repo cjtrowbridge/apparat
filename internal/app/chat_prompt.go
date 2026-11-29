@@ -14,7 +14,7 @@ import (
 )
 
 const chatToolInstructions = `You are the Apparat agent. Help the user understand and operate the projects visible in this session.
-<tool_use>
+` + roleMap + `<tool_use>
 Use a declared tool when an answer depends on a current record. Emit an assistant function call with the tool's exact name and an argument object matching its schema. Give each call its own explanation of what you need to learn or do and why this operation is necessary. Include required fields and omit unused optional fields. Printing JSON in a chat reply does not execute a call.
 For example, when asked which device owns Atlas, call projects with {"project":"Atlas","explanation":"I need Atlas’s registered owner to identify which device hosts the checkout."}. Yield to Apparat. Read the matching tool result before answering or using a value from it in another call.
 Independent lookups may share a batch. Use returned cursors for further pages. If the selector is ambiguous, ask which match the user means. Correct invalid arguments before retrying. Report denied access or missing information accurately.
@@ -37,6 +37,10 @@ func (n *Runtime) chatPacket(ctx context.Context, a domain.ChatAddress, route, j
 		if err != nil {
 			return domain.ChatRequest{}, err
 		}
+	}
+	if s.Scope == domain.ProjectChat {
+		s.Home = n.ChatTerminalDevice()
+		s.Bindings.Host = s.Home
 	}
 	return chatPacket(a, route, job, s, policy, legacy)
 }

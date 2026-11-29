@@ -109,6 +109,7 @@ func (h *Host) sharedCommand(chat string, q domain.WorkspaceRequest, device stri
 		err = os.Mkdir(job, 0700)
 	}
 	if err == nil {
+		q.Bindings.Mode = shell.environment()
 		err = saveCommand(job, q)
 	}
 	if err != nil {

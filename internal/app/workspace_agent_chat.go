@@ -52,7 +52,11 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 				wait.Dispatched = true
 				return true, nil
 			}
-			return s.FinishTerminalWait(q.ID, q.Argument, !q.Approved), nil
+			finished := s.FinishTerminalWait(q.ID, q.Argument, !q.Approved)
+			if finished {
+				s.Bindings.Mode = domain.ChatShellMode(q.Bindings.Mode)
+			}
+			return finished, nil
 		}
 		if q.Action == "agent-rename" {
 			title := strings.TrimSpace(q.Argument)
@@ -80,7 +84,9 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			text += "\nAttached run: " + q.RelatedRun
 		}
 		s.Model = q.Model
-		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel)
+		host := n.ChatTerminalDevice()
+		bindings := domain.ChatBindings{Sender: q.Bindings.Sender, Host: host, Checkout: q.ProjectID, Mode: domain.ChatShellMode(q.Bindings.Mode)}
+		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings)
 	}
 	s, err := projectgit.WithChat(location, id, initial, apply)
 	if q.Action == "agent-post" && q.ID == id && errors.Is(err, os.ErrNotExist) {

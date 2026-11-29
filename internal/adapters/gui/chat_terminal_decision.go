@@ -36,6 +36,7 @@ func (g *Game) sendDecisionResult(a modelAddress, t *chatTerminalPane, job, body
 	}
 	d := *t.decisionFor(job)
 	q := domain.WorkspaceRequest{ProjectID: a.project, Thread: a.session, Path: ".", ID: job, Argument: body, Approved: !failed, Decision: &d, Action: "agent-terminal-result"}
+	q.Bindings.Mode = domain.ChatShellMode(t.environment)
 	result := make(chan workspaceReply, 1)
 	t.decisionPending = result
 	t.decision.retry = nil
@@ -59,7 +60,7 @@ func (g *Game) sendDecisionResult(a modelAddress, t *chatTerminalPane, job, body
 				if failed {
 					base = "failed"
 				}
-				err = p.SavePlanning(ctx, user, "global-terminal-result", domain.GlobalRequest{Session: a.session, Turn: job, Base: base, Input: body, Decision: &d})
+				err = p.SavePlanning(ctx, user, "global-terminal-result", domain.GlobalRequest{Bindings: q.Bindings, Session: a.session, Turn: job, Base: base, Input: body, Decision: &d})
 			}
 		}
 		q.Action = "decision-result"
@@ -180,4 +181,12 @@ func (g *Game) currentChatTerminal() (modelAddress, *chatTerminalPane) {
 		g.planning.terminals[a] = t
 	}
 	return a, t
+}
+
+func (g *Game) chatShellMode(a modelAddress) string {
+	pane := g.planning.terminals[a]
+	if pane == nil || pane.selected == "" {
+		return ""
+	}
+	return domain.ChatShellMode(pane.environment)
 }

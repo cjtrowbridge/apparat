@@ -22,6 +22,7 @@ type LocalProjectSetup struct {
 // WorkspaceRequest addresses one registration and repository-relative path.
 
 type WorkspaceRequest struct {
+	Bindings                                                              ChatBindings      `json:",omitzero"`
 	Decision                                                              *TerminalDecision `json:"decision,omitempty"`
 	TitleModel                                                            ModelRef          `json:",omitzero"`
 	Deadline                                                              time.Time         `json:",omitzero"`

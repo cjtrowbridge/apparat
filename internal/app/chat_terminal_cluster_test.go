@@ -21,6 +21,18 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 	}
 	project := id()
 	mustInference(t, w.p.db.RegisterProject(ctx, domain.Project{ID: project, Name: "Terminal fixture", Location: t.TempDir()}))
+	client := nodes[0].p.runtime
+	session := id()
+	local := client.globalBindings(ctx, user.Fingerprint(), session, "isolated")
+	if local.Host != client.ChatTerminalDevice() || local.Checkout != "local clone directory" {
+		t.Fatal("unexpected default global terminal route")
+	}
+	_, bindErr := client.database.TerminalProject(ctx, user.Fingerprint(), session, "worker-"+nodes[1].peer.ID+"/"+project)
+	mustInference(t, bindErr)
+	remote := client.globalBindings(ctx, user.Fingerprint(), session, "")
+	if remote.Host != nodes[1].peer.ID || remote.Checkout != project || remote.Mode != "" || remote.Sender != local.Sender {
+		t.Fatal("incorrect remote checkout binding")
+	}
 	model := domain.ModelRef{Provider: "ollama", Name: "test", Digest: "test"}
 	var err error
 	for _, global := range []bool{false, true} {
@@ -28,6 +40,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		q := domain.WorkspaceRequest{Action: "agent-post", Path: ".", ProjectID: project, Thread: a.Session, ID: a.Session, Argument: "Read the terminal screen", Model: model}
 		a.Turn = a.Session
 		g := domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Input: q.Argument, Title: "Terminal fixture", Model: model, TerminalHost: identity.Fingerprint(device.Public())}
+		q.Bindings.Mode = ""
+		g.Bindings = domain.ChatBindings{Host: g.TerminalHost, Checkout: "local clone directory", Mode: "host-account"}
 		if global {
 			a.Project = "global/" + user.Fingerprint()
 			for _, candidate := range nodes {
@@ -44,6 +58,13 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		n := w.p.runtime
 		s, e := n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
+		initialMode := ""
+		if global {
+			initialMode = "host-account"
+		}
+		if s.Bindings.Sender != identity.Fingerprint(device.Public()) || s.Bindings.Mode != initialMode {
+			t.Fatal("missing turn binding")
+		}
 		job := s.Turns[0].Steps[0].Job
 		output := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "command", Name: "terminal_command", Arguments: `{"explanation":"Identify the working directory before selecting a checkout.","command":"pwd","timeout_seconds":"1"}`}}}
 		_, e = n.DeliverChatOutput(ctx, a, job, output)
@@ -100,6 +121,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		if wait == nil || !wait.Open || s.SessionStatus() != "question" {
 			t.Fatal("recovery request did not wait for approval")
 		}
+		g.Bindings.Mode = "isolated"
+		q.Bindings.Mode = "isolated"
 		g.Decision = &domain.TerminalDecision{Kind: "approve"}
 		q.Decision = g.Decision
 		if global {
@@ -112,6 +135,9 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, err)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
+		if s.Bindings.Mode != "isolated" {
+			t.Fatal("terminal open failed to refresh shell mode")
+		}
 		if s.TerminalWait() != nil || len(s.Turns[0].Steps) != 3 || s.Turns[0].Steps[1].Results[0].Name != "terminal_open" {
 			t.Fatal("agent did not resume after opening the replacement terminal")
 		}

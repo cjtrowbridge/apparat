@@ -71,6 +71,7 @@ func (g *Game) workspaceRequest(action string) {
 	}
 	q := domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
 	if action == "post" || action == "post-with-run" {
+		q.Bindings.Mode = g.chatShellMode(modelAddress{project: w.id, session: w.thread})
 		q.Model = g.planning.picker.settings.Session
 	}
 	if action == "post-with-run" {

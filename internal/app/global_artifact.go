@@ -102,7 +102,12 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 				wait.Dispatched = true
 				return true, nil
 			}
-			return s.FinishTerminalWait(g.Turn, g.Input, g.Base == "failed"), nil
+			finished := s.FinishTerminalWait(g.Turn, g.Input, g.Base == "failed")
+			if finished {
+				g.Bindings.Sender = s.Bindings.Sender
+				s.Bindings = reportedBindings(g.Bindings, s.TerminalHost)
+			}
+			return finished, nil
 		}
 		if q.Operation == "global-rename" {
 			if s.Description == g.Title {
@@ -120,11 +125,22 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if !g.Model.Valid() {
 			return false, errors.New("select a model")
 		}
+		g.Bindings.Sender = g.TerminalHost
+		if access.Device != "" {
+			g.Bindings.Sender = access.Device
+		}
+		if g.Bindings.Sender != s.TerminalHost {
+			sender := g.Bindings.Sender
+			g.Bindings = s.Bindings
+			g.Bindings.Sender = sender
+			g.Bindings.Mode = ""
+		}
+		g.Bindings = reportedBindings(g.Bindings, s.TerminalHost)
 		s.Model = g.Model
 		if g.Parent != nil && len(s.Turns) > 0 && s.Turns[len(s.Turns)-1].ID != *g.Parent {
 			for _, t := range s.Turns {
 				if t.ID == g.Turn {
-					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel)
+					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings)
 				}
 			}
 			if *g.Parent != "" && !slices.ContainsFunc(s.Turns, func(t domain.ChatTurn) bool {
@@ -141,7 +157,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && *g.Parent != "" && len(s.Turns) == 0 {
 			return false, errors.New("waiting for previous turn")
 		}
-		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel)
+		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings)
 	})
 	if err == nil {
 		v.Artifact = &domain.GlobalArtifact{User: access.User, Session: domain.ChatSession{ChatHeader: s.ChatHeader}}

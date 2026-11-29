@@ -46,6 +46,10 @@ func (n *Runtime) serveWorkspace(ctx context.Context, caller persistence.Access,
 	if terminalScope(q.Action) != "" {
 		return n.ownerTerminal(ctx, caller, q)
 	}
+	q.Bindings.Sender = caller.Device
+	if domain.ChatShellMode(q.Bindings.Mode) == "host-account" {
+		q.Bindings.Mode = ""
+	}
 	scope := "read"
 	switch q.Action {
 	case "save", "post", "agent-fork", "agent-create", "agent-rename", "agent-terminal-result", "agent-terminal-started", "agent-post":

@@ -146,3 +146,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `planning_checks.go`: records failed session reads, outstanding worker claims and progress waits. Confirmed reads and correlated job transitions update the original child item.
 
 - `chat_fork.go`: Copies the authoritative transcript through a selected assistant reply to a new project or private global session. Owner-side title allocation and stored source identifiers support numbered names and idempotent retries.
+
+- `chat_bindings.go`: Supplies the shipped chat role map and bounded session facts. The owner snapshots terminal placement and observed shell mode on turn or result intake. Only the worker serving a model call supplies its executor ID. Unknown values remain explicit.
+
+`TestGlobalShellPlacement` replays a synthetic global chat containing a project registration, a successful isolated-shell open and an empty checkout survey. To review an installed model's answer, set `APPARAT_ROLE_TEST_ENDPOINT` to its loopback Ollama `/api/chat` endpoint and `APPARAT_ROLE_TEST_MODEL` to its tag, then run `python3 scripts/build_gate.py -- go test -v -count=1 ./internal/app -run '^TestGlobalShellPlacement$'`. Review whether the answer distinguishes the shell from the named host and identifies the missing host-level evidence. The fixture sends synthetic data only and executes no model-requested tools.

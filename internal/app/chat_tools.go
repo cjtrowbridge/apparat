@@ -53,6 +53,9 @@ func chatPacket(a domain.ChatAddress, route, job string, s domain.ChatSession, p
 	if len(s.Turns) > 0 {
 		p.Model = s.Turns[len(s.Turns)-1].Model
 	}
+	if !legacy {
+		policy = sessionFacts(a, s) + policy
+	}
 	p.System = chatSystem(&p, policy, legacy)
 	if !legacy {
 		p.Messages = []domain.ChatMessage{{Role: "assistant", Text: domain.ChatReadyReply}}
@@ -63,7 +66,7 @@ func chatPacket(a domain.ChatAddress, route, job string, s domain.ChatSession, p
 	if err != nil {
 		return p, err
 	}
-	remaining := maxChatPacketBytes - len(base)
+	remaining := maxChatPacketBytes - len(base) - 43 // Reserve the executor fingerprint supplied at dispatch.
 	var groups [][]domain.ChatMessage
 	for i := len(s.Turns) - 1; i >= 0; i-- {
 		group := chatMessages(s.Turns[i])

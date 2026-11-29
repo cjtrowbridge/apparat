@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/chatprovider"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
@@ -69,7 +70,7 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "b965978eb4ba7fa0d6c5179e83907cedc166f6056ba16e2f29286981a6be37a8" {
+	if got != "6cc878b970f5b537e6c1f32d302900b70d94dbcccf20bd7c10a3e6bc8ba1a57d" {
 		t.Fatalf("shared prefix changed: %s", got)
 	}
 }
@@ -88,4 +89,53 @@ func TestToolsRequireExplanation(t *testing.T) {
 			}
 		}
 	}
+}
+
+// This replay contains synthetic IDs and tool receipts. An optional local model can answer
+// the packet for human review; model-requested tools are never executed by this fixture.
+func TestGlobalShellPlacement(t *testing.T) {
+	gui := strings.Repeat("A", 43)
+	writer := strings.Repeat("B", 42) + "A"
+	executor := strings.Repeat("C", 42) + "A"
+	session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat, Home: writer, TerminalHost: gui, Bindings: domain.ChatBindings{Sender: gui, Host: gui, Checkout: "local clone directory", Mode: "isolated"}}}
+	turn := domain.ChatTurn{Input: "I want to set up apparatd on two new hosts. Use the existing project called steam-machine as a reference. What does the terminal survey establish, and what is the next useful step?"}
+	receipt := func(name, args, content string) {
+		id := fmt.Sprint(len(turn.Steps))
+		turn.Steps = append(turn.Steps, domain.ChatStep{Output: &domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: id, Name: name, Arguments: args}}}, Results: []domain.ToolResult{{CallID: id, Name: name, Content: content}}})
+	}
+	receipt("projects", `{"explanation":"Identify the registered checkout owner."}`, `{"projects":[{"name":"steam-machine","owner":"`+writer+`"}]}`)
+	receipt("terminal_open", `{"explanation":"Recover the ended shell."}`, "Opened a fresh isolated shell on the selected host. The terminal is running.")
+	receipt("terminal_command", `{"command":"pwd; ls -A; command -v apparatd","timeout_seconds":"10","explanation":"Inspect the current checkout."}`, "Exited 1\n/project\n")
+	session.Turns = []domain.ChatTurn{turn}
+	n := &Runtime{}
+	packet, err := n.chatPacket(t.Context(), domain.ChatAddress{Project: "global/" + gui}, "cluster", "fixture", session, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := packet.System
+	packet = executorPacket(packet, executor)
+	for _, fact := range []string{roleMap, "no selected worker checkout", `"selected_terminal_host":"` + gui + `"`, `"transcript_writer":"` + writer + `"`, `"inference_executor":"` + executor + `"`, `"last_observed_shell_mode":"isolated"`} {
+		if !strings.Contains(packet.System, fact) {
+			t.Fatal("missing role or binding", fact)
+		}
+	}
+	if !strings.Contains(before, `"inference_executor":"unknown"`) {
+		t.Fatal("claimed executor before dispatch")
+	}
+	model := os.Getenv("APPARAT_ROLE_TEST_MODEL")
+	if model == "" {
+		return
+	}
+	provider, err := chatprovider.NewCompletions(os.Getenv("APPARAT_ROLE_TEST_ENDPOINT"), model, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	reply, err := provider.Dispatch(t.Context(), packet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reply == nil || reply.Finish != "stop" || strings.TrimSpace(reply.Text) == "" || len(reply.Calls) != 0 {
+		t.Fatal("expected a scoped answer from the existing receipts", reply)
+	}
+	t.Log(reply.Text)
 }

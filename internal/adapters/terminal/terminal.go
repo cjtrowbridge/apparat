@@ -278,6 +278,12 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 	}
 	return s.screen(), err
 }
+func (s *Session) environment() string {
+	if s.personal {
+		return "Local host account"
+	}
+	return "Isolated shell · read-only checkout · offline"
+}
 func (s *Session) screen() domain.WorkspaceView {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -285,10 +291,7 @@ func (s *Session) screen() domain.WorkspaceView {
 	if s.ended {
 		detail = "Ended"
 	}
-	environment := "Isolated shell · read-only checkout · offline"
-	if s.personal {
-		environment = "Local host account"
-	}
+	environment := s.environment()
 	s.vt.Lock()
 	cursor := s.vt.Cursor()
 	caret := ""

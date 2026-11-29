@@ -40,9 +40,10 @@ func setChatPermission(dir, mode string) error {
 }
 
 type commandReceipt struct {
-	Terminal string
-	Command  string
-	Deadline time.Time
+	Environment string `json:",omitempty"`
+	Terminal    string
+	Command     string
+	Deadline    time.Time
 }
 
 func commandStatus(dir string, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
@@ -56,6 +57,7 @@ func commandStatus(dir string, q domain.WorkspaceRequest) (domain.WorkspaceView,
 	if err != nil || receipt.Terminal != q.RelatedRun || receipt.Command != q.Argument || !receipt.Deadline.Equal(q.Deadline) {
 		return v, errors.New("command request changed")
 	}
+	v.ComparedBase = receipt.Environment
 	screen, err := os.ReadFile(filepath.Join(dir, "screen"))
 	if err == nil {
 		v.Report = string(screen)
@@ -72,7 +74,7 @@ func commandStatus(dir string, q domain.WorkspaceRequest) (domain.WorkspaceView,
 }
 
 func saveCommand(dir string, q domain.WorkspaceRequest) error {
-	data, err := json.Marshal(commandReceipt{q.RelatedRun, q.Argument, q.Deadline})
+	data, err := json.Marshal(commandReceipt{Terminal: q.RelatedRun, Command: q.Argument, Deadline: q.Deadline, Environment: q.Bindings.Mode})
 	if err != nil {
 		return err
 	}

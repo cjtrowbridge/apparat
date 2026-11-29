@@ -159,6 +159,7 @@ func (g *Game) pollChatTerminal() {
 				return
 			}
 			if r.request.Action == "chat-terminal-bind" {
+				t.environment = ""
 				t.host, t.hosts, t.initialized, t.chooser, t.notice = v.Detail, false, false, false, ""
 				g.layoutDirty = true
 				return
@@ -322,7 +323,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		for _, item := range t.choices {
 			g.projectButton(c, item.Label, func() {
 				t.chooser = false
-				t.selected, t.screen, t.state = item.ID, "", ""
+				t.selected, t.screen, t.state, t.environment = item.ID, "", "", ""
 				g.requestChatTerminal(a, t, "screen", item.ID, "select")
 				g.layoutDirty = true
 			})

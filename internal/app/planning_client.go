@@ -33,6 +33,9 @@ func (n *Runtime) SavePlanning(ctx context.Context, user, op string, q domain.Gl
 		}
 		q.TerminalHost = n.ChatTerminalDevice()
 	}
+	if op == "global-post" || op == "global-terminal-result" {
+		q.Bindings = n.globalBindings(ctx, user, q.Session, q.Bindings.Mode)
+	}
 	return n.database.SavePlanning(ctx, user, op, q)
 }
 

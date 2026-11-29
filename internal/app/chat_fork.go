@@ -60,6 +60,7 @@ func forkTranscript(source domain.ChatSession, turn, id string, list func(string
 			break
 		}
 	}
+	source.Bindings = domain.ChatBindings{}
 	source.ForkSource = source.ID
 	source.ForkTurn = turn
 	source.ID = id
