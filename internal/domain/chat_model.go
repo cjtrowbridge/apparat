@@ -41,6 +41,7 @@ type ToolResult struct {
 type ModelInterruption string
 
 const (
+	ModelEmptyReply ModelInterruption = "empty-reply"
 	ModelConnection ModelInterruption = "connection"
 	ModelStream     ModelInterruption = "incomplete-stream"
 	ModelResponse   ModelInterruption = "invalid-response"
@@ -50,6 +51,8 @@ const (
 
 func (cause ModelInterruption) Error() string {
 	switch cause {
+	case ModelEmptyReply:
+		return "The model finished without returning an answer."
 	case ModelConnection:
 		return "The worker lost its connection to the model service."
 	case ModelStream:

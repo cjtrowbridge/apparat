@@ -260,3 +260,5 @@ Phase 11C/14 knowledge reader: expose release-bundled linked articles and scoped
 Phase 11C global chat desktop layout: keep session history, the selected conversation and its bound terminal visible in adjustable equal-width columns. Scope composer and approvals to the conversation. Preserve narrow/mobile navigation, session state and input ownership. Verify rendered pane geometry, selection and divider interactions before delivery.
 
 Phase 11C/14: run an isolated child for each completed tool receipt, dispatch its excerpt-only operation against saved bytes, return answer and ranges together, and have the parent model assess each result. Persist private per-attempt transcripts and safe stage telemetry. Exercise invalid selections, failure and recovery, and live parent/child exchanges before publication.
+
+Phase 11C/14 recovery: consume an already-finished empty final receipt, surface the cause and resume the same saved inference step with backoff. Check duplicate delivery, preserved tool history and completion on the replacement job.

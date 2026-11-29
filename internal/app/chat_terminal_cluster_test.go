@@ -217,8 +217,16 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 
 		interrupted := s.Turns[0].PendingJob()
-		_, e = n.DeliverChatOutput(ctx, a, interrupted, domain.ChatOutput{Finish: "indeterminate", Interruption: domain.ModelStream})
-		mustInference(t, e)
+		cause := domain.ModelStream
+		receipt := domain.ChatOutput{Finish: "indeterminate", Interruption: cause}
+		if global {
+			cause = domain.ModelEmptyReply
+			receipt = domain.ChatOutput{Finish: "stop", Metrics: map[string]float64{"eval_count": 1}}
+		}
+		for range 2 {
+			_, e = n.DeliverChatOutput(ctx, a, interrupted, receipt)
+			mustInference(t, e)
+		}
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
 		step := s.Turns[0].Steps[3]
@@ -244,7 +252,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		s, e = n.Chat(ctx, a.Project, a.Session)
 		mustInference(t, e)
 		resumed := s.Turns[0].PendingJob()
-		if resumed == "" || resumed == interrupted || len(s.Turns[0].Steps) != 4 || s.Turns[0].Steps[3].Retries != 1 || s.Turns[0].Steps[3].LastInterruption != domain.ModelStream || !reflect.DeepEqual(chatMessages(s.Turns[0], true), messages) {
+		if resumed == "" || resumed == interrupted || len(s.Turns[0].Steps) != 4 || s.Turns[0].Steps[3].Retries != 1 || s.Turns[0].Steps[3].LastInterruption != cause || !reflect.DeepEqual(chatMessages(s.Turns[0], true), messages) {
 			t.Fatal("lost the pending turn or replayed a tool during recovery")
 		}
 		before, _, e := n.database.BoundPacket(ctx, interrupted, roster.Revision())

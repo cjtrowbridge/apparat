@@ -178,6 +178,12 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 				if step.Job != job {
 					continue
 				}
+				// A worker may have durably finished with EOS alone. Keep its raw queue
+				// receipt and classify it consistently for first or duplicate delivery.
+				if step.Route == "cluster" && step.ReviewFor == "" && out.Finish == "stop" && len(out.Calls) == 0 && strings.TrimSpace(out.Text) == "" {
+					out.Finish = "indeterminate"
+					out.Interruption = domain.ModelEmptyReply
+				}
 				if step.Output != nil {
 					if !sameChatOutput(*step.Output, out) {
 						return false, errors.New("conflicting inference result")
