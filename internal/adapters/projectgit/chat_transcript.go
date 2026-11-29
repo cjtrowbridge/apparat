@@ -35,6 +35,9 @@ func chatBytes(s domain.ChatSession) ([]byte, error) {
 			}
 			write("Knowledge", t.ID, string(data))
 		}
+		if t.Thinking != "" {
+			write("Thinking", t.ID, string(t.Thinking))
+		}
 		if t.Model.Valid() {
 			raw, err := json.Marshal(t.Model)
 			if err != nil {
@@ -119,6 +122,12 @@ func parseChat(raw []byte, id string) (s domain.ChatSession, err error) {
 			if t.Knowledge != nil || json.Unmarshal([]byte(text), &t.Knowledge) != nil || t.Knowledge == nil || !t.Knowledge.Valid() {
 				return s, bad
 			}
+		case "Thinking":
+			level := domain.ThinkingLevel(text)
+			if s.Pending() != turn || !level.Valid() || s.Turns[len(s.Turns)-1].Thinking != "" {
+				return s, bad
+			}
+			s.Turns[len(s.Turns)-1].Thinking = level
 		case "Model":
 			if s.Pending() != turn {
 				return s, bad

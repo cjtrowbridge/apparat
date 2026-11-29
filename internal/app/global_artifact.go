@@ -112,7 +112,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 			return finished, nil
 		}
 		if q.Operation == "global-control" {
-			return s.ControlTurn(g.Turn, g.Destination, g.Input)
+			return s.ControlTurn(g.Turn, g.Destination, g.Input, g.Thinking)
 		}
 		if q.Operation == "global-rename" {
 			if s.Description == g.Title {
@@ -145,7 +145,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && len(s.Turns) > 0 && s.Turns[len(s.Turns)-1].ID != *g.Parent {
 			for _, t := range s.Turns {
 				if t.ID == g.Turn {
-					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge)
+					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge, g.Thinking)
 				}
 			}
 			if *g.Parent != "" && !slices.ContainsFunc(s.Turns, func(t domain.ChatTurn) bool {
@@ -162,7 +162,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && *g.Parent != "" && len(s.Turns) == 0 {
 			return false, errors.New("waiting for previous turn")
 		}
-		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge)
+		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge, g.Thinking)
 	})
 	if err == nil {
 		v.Artifact = &domain.GlobalArtifact{User: access.User, Session: domain.ChatSession{ChatHeader: s.ChatHeader}}

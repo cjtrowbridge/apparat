@@ -222,7 +222,11 @@ func (g *Game) buildActionScreen() {
 	} else {
 		c.AddChild(widget.NewText(widget.TextOpts.Text(a.prompt, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(g.choiceBounds().Dx()-32))))
 		for i, v := range a.choices {
-			g.actionRow(c, fmt.Sprintf("%d. %s · %s", i+1, v.Address.Kind, v.Path), v.Address)
+			label := fmt.Sprintf("%d. %s · %s", i+1, v.Address.Kind, v.Path)
+			if a.contextBounds != nil {
+				label = v.Name
+			}
+			g.actionRow(c, label, v.Address)
 		}
 		label := "Cancel"
 		if a.contextBounds != nil {

@@ -199,9 +199,9 @@ func (n *Runtime) globalWriterClient(ctx context.Context, user, session string) 
 }
 
 // ControlChat addresses the turn observed by the initiating client, including on remote checkouts.
-func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, guidance string) error {
+func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, guidance string, thinking domain.ThinkingLevel) error {
 	if a.Project != "" {
-		_, err := n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-control", Path: ".", Thread: a.Session, ProjectID: a.Project, Base: a.Turn, ID: next, Argument: guidance})
+		_, err := n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-control", Path: ".", Thread: a.Session, ProjectID: a.Project, Base: a.Turn, ID: next, Argument: guidance, Thinking: thinking})
 		return err
 	}
 	user := n.PlanningUser()
@@ -209,7 +209,7 @@ func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, g
 	if err != nil {
 		return err
 	}
-	v, err := c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: next, Input: guidance}})
+	v, err := c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: next, Input: guidance, Thinking: thinking}})
 	if err != nil {
 		return err
 	}

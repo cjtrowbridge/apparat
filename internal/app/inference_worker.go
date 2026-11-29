@@ -65,7 +65,7 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 	if !inventory.HasText(time.Now()) {
 		return false
 	}
-	local := inventory.OllamaModel(j.Packet.Model)
+	local := inventory.OllamaModelForThinking(j.Packet.Model, j.Packet.Thinking)
 	if !local.Valid() {
 		return false
 	}

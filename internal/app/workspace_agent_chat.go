@@ -66,7 +66,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 					return false, errors.New("turn belongs to another user")
 				}
 			}
-			changed, err := s.ControlTurn(q.Base, q.ID, q.Argument)
+			changed, err := s.ControlTurn(q.Base, q.ID, q.Argument, q.Thinking)
 			if err == nil && q.ID != "" && s.Pending() == q.ID {
 				err = n.database.AddChatWork(ctx, persistence.ChatWork{ChatAddress: domain.ChatAddress{Project: q.ProjectID, Session: id, Turn: q.ID}, User: user, Pool: "Project Pool"})
 			}
@@ -100,7 +100,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		s.Model = q.Model
 		host := n.ChatTerminalDevice()
 		bindings := domain.ChatBindings{Sender: q.Bindings.Sender, Host: host, Checkout: q.ProjectID, Mode: domain.ChatShellMode(q.Bindings.Mode)}
-		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings, q.Knowledge)
+		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings, q.Knowledge, q.Thinking)
 	}
 	s, err := projectgit.WithChat(location, id, initial, apply)
 	if q.Action == "agent-post" && q.ID == id && errors.Is(err, os.ErrNotExist) {
@@ -130,7 +130,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 	start := max(0, len(s.Turns)-30)
 	for _, t := range s.Turns[start:] {
 		metrics, _ := json.Marshal(t.Measurements())
-		v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Detail: string(metrics), Label: t.Input, State: "user"})
+		v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Detail: string(metrics), Label: t.Input, State: "user", TurnModel: t.Model, Thinking: t.Thinking})
 		for _, step := range t.Steps {
 			note := step.RecoveryNote()
 			if note != "" {
@@ -153,6 +153,9 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			if len(t.Steps) > 0 {
 
 				label = "Waiting for a worker · Project Pool"
+				if t.Thinking != "" {
+					label += " · Thinking: " + t.Thinking.Label()
+				}
 				step := t.Steps[len(t.Steps)-1]
 				if step.ReviewFor != "" {
 					label = step.ForkProgress()

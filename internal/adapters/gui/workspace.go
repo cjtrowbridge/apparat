@@ -88,6 +88,7 @@ func (g *Game) workspaceRequest(action string) {
 			q.Action = "agent-chat"
 		case "post":
 			q.Action = "agent-post"
+			q.Thinking = g.chatThinking(modelAddress{project: w.id, session: w.thread}, q.Model)
 			q.Knowledge = g.chatKnowledge(false)
 		}
 	}

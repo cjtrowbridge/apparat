@@ -119,6 +119,7 @@ type ChatTool struct {
 }
 
 type ChatRequest struct {
+	Thinking       ThinkingLevel   `json:",omitempty" yaml:",omitempty"`
 	ForkStage      string          `json:"forkStage,omitempty"`
 	ResponseSchema json.RawMessage `json:"responseSchema,omitempty"`
 	ChatAddress

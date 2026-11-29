@@ -125,13 +125,15 @@ func (g *Game) contextMeterOverflow() bool {
 }
 
 func (g *Game) showContext(m *contextMeter) {
-	g.actions.contextBounds = func() image.Rectangle {
-		bounds := m.column.Rect
-		if m.transcript != nil && !m.transcript.Rect.Empty() {
-			bounds.Min.X = max(bounds.Min.X, m.transcript.Rect.Min.X)
-			bounds.Max.X = min(bounds.Max.X, m.transcript.Rect.Max.X)
-		}
-		return bounds
-	}
+	g.actions.contextBounds = m.bounds
 	g.actionNotice(m.details(), nil)
+}
+
+func (m *contextMeter) bounds() image.Rectangle {
+	bounds := m.column.Rect
+	if m.transcript != nil && !m.transcript.Rect.Empty() {
+		bounds.Min.X = max(bounds.Min.X, m.transcript.Rect.Min.X)
+		bounds.Max.X = min(bounds.Max.X, m.transcript.Rect.Max.X)
+	}
+	return bounds
 }

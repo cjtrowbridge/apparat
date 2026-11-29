@@ -100,7 +100,14 @@ def check_divider(x, xt, display, window, directory):
             xt.XTestFakeMotionEvent(display, -1, root_x.value+offset, root_y.value, 0)
             x.XSync(display, 0)
             time.sleep(.3)
-        moved = capture('held')
+        deadline = time.monotonic() + 5
+        while True:
+            moved = capture('held')
+            if moved.getpixel((start_x+100, 0)) != moved.getpixel((start_x+100-9, 0)):
+                break
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(.1)
     finally:
         xt.XTestFakeButtonEvent(display, 1, 0, 0)
         x.XSync(display, 0)

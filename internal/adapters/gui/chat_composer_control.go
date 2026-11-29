@@ -17,6 +17,7 @@ import (
 type composerControl struct {
 	address  domain.ChatAddress
 	id, text string
+	thinking domain.ThinkingLevel
 	pending  chan error
 }
 
@@ -58,7 +59,7 @@ func (g *Game) controlPendingChat(a modelAddress) bool {
 		return false
 	}
 	store, ok := g.runtimeInfo.Queries.(interface {
-		ControlChat(context.Context, domain.ChatAddress, string, string) error
+		ControlChat(context.Context, domain.ChatAddress, string, string, domain.ThinkingLevel) error
 	})
 	if !ok {
 		g.actionNotice("Chat controls are unavailable on this device.", nil)
@@ -76,8 +77,12 @@ func (g *Game) controlPendingChat(a modelAddress) bool {
 	if text != "" && g.contextMeterOverflow() {
 		return true
 	}
-	if addr != c.address || text != c.text {
-		*c = composerControl{address: addr, text: text}
+	level := g.chatThinking(a, g.planning.picker.settings.Session)
+	if text == "" {
+		level = ""
+	}
+	if addr != c.address || text != c.text || level != c.thinking {
+		*c = composerControl{address: addr, text: text, thinking: level}
 		if text != "" {
 			var err error
 			c.id, err = domain.NewID(time.Now(), nil)
@@ -92,7 +97,7 @@ func (g *Game) controlPendingChat(a modelAddress) bool {
 	g.projects.workers.Go(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		reply <- store.ControlChat(ctx, addr, id, text)
+		reply <- store.ControlChat(ctx, addr, id, text, level)
 	})
 	return true
 }
@@ -114,7 +119,7 @@ func (g *Game) pollComposerControl() {
 				*g.composerDraft(a) = ""
 			}
 			if a.project == "" {
-				_, _ = g.planning.current.ControlTurn(c.address.Turn, c.id, c.text)
+				_, _ = g.planning.current.ControlTurn(c.address.Turn, c.id, c.text, c.thinking)
 				g.planning.current.draft = g.globalDraft
 				g.planning.sync.pending = nil
 				g.planning.sync.next = time.Time{}

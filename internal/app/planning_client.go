@@ -261,6 +261,7 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 				changed, _ := v.Session.Apply(g.Turn, g.Input, false)
 				if changed {
 					v.Session.Turns[len(v.Session.Turns)-1].Model = g.Model
+					v.Session.Turns[len(v.Session.Turns)-1].Thinking = g.Thinking
 				}
 				if v.Session.Pending() == g.Turn {
 					v.Acknowledged = pendingCopy || entry.Received
@@ -317,7 +318,7 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 					continue
 				}
 				checked++
-				if inv.OllamaModel(t.Model).Valid() {
+				if inv.OllamaModelForThinking(t.Model, t.Thinking).Valid() {
 					available = true
 				}
 			}

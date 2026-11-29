@@ -69,10 +69,14 @@ func (v WorkerInventory) HasText(now time.Time) bool {
 
 // OllamaModel resolves the installed text model. Equal-rank aliases use tag order.
 func (v WorkerInventory) OllamaModel(request ModelRef) ModelRef {
+	return v.OllamaModelForThinking(request, "")
+}
+
+func (v WorkerInventory) OllamaModelForThinking(request ModelRef, level ThinkingLevel) ModelRef {
 	var best ModelRef
 	bestRank := 0
 	for _, m := range v.Models {
-		if !m.Text {
+		if !m.Text || !m.Thinking.Supports(level) {
 			continue
 		}
 		local := ModelRef{Provider: "ollama", Name: m.Name, Digest: m.Digest}

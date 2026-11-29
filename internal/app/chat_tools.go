@@ -59,6 +59,7 @@ func chatPacket(a domain.ChatAddress, route, job string, s domain.ChatSession, p
 	p := domain.ChatRequest{ChatAddress: a, Job: job, Route: route, MaxOutputTokens: domain.ChatReplyReserve}
 	if len(s.Turns) > 0 {
 		p.Model = s.Turns[len(s.Turns)-1].Model
+		p.Thinking = s.Turns[len(s.Turns)-1].Thinking
 	}
 	if !legacy {
 		policy = sessionFacts(a, s) + policy

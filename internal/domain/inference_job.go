@@ -64,7 +64,7 @@ type InferenceJob struct {
 }
 
 func (j InferenceJob) Valid() bool {
-	return ValidID(j.Packet.Job) && ValidID(j.Packet.Session) && ValidID(j.Packet.Turn) && j.Owner != "" && j.User != "" && j.Revision != "" && j.Packet.Model.Valid() && j.Packet.MaxOutputTokens > 0 && j.Packet.MaxOutputTokens <= 4096 && slices.ContainsFunc(DefaultPools(), func(p PoolDefault) bool {
+	return ValidID(j.Packet.Job) && ValidID(j.Packet.Session) && ValidID(j.Packet.Turn) && j.Owner != "" && j.User != "" && j.Revision != "" && j.Packet.Thinking.Valid() && j.Packet.Model.Valid() && j.Packet.MaxOutputTokens > 0 && j.Packet.MaxOutputTokens <= 4096 && slices.ContainsFunc(DefaultPools(), func(p PoolDefault) bool {
 		return p.Name == j.Pool
 	})
 }

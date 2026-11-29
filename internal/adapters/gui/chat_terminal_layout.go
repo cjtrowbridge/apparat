@@ -219,6 +219,14 @@ func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *
 	g.addModelButton(controls, t != nil)
 	g.chatPermissionButton(controls, a, t)
 	if a.project == "" || g.projects.workspace.agentThread {
+		levels := g.thinkingLevels(a)
+		if len(levels) > 0 || g.chatThinking(a, g.planning.picker.settings.Session) != "" {
+			width := g.chatSplitAvailable(a)
+			if width < 440 {
+				controls = controlRow(left)
+			}
+			g.addThinkingPicker(controls, a, levels)
+		}
 		g.addContextMeter(controls, a)
 	}
 	size := 2 * pttRadius

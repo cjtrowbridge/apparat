@@ -270,3 +270,5 @@ Phase 11C: explain all three terminal permission profiles in the shared system p
 Phase 11C context meter correction: display neutral Context until a main-session response reports token usage. Scope the details dialog to the conversation column, including split views. Verify empty and measured states and column bounds.
 
 Phase 12 worker advertisements and Phase 11C model selection: publish runtime window, model maximum when known, ordered typed thinking controls and default through worker inventory and the existing model catalog. Retain per-node differences and verify old and mixed advertisements.
+
+Phase 11C/12/14: expose the published reasoning choices immediately left of Context in both agent chat composers. Capture the choice on Send and Steer, preserve it through transcript reload and retry, filter claims by the requested capability, and apply it on the main native provider request. Verify modal selection, typed provider JSON and Linux publication.

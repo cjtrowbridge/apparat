@@ -79,6 +79,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		q := domain.WorkspaceRequest{Action: "agent-post", Path: ".", ProjectID: project, Thread: a.Session, ID: a.Session, Argument: "Read the terminal screen", Model: model}
 		a.Turn = a.Session
 		g := domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Input: q.Argument, Title: "Terminal fixture", Model: model, TerminalHost: identity.Fingerprint(device.Public())}
+		q.Thinking, g.Thinking = `"low"`, `"low"`
 		q.Knowledge = &domain.ChatKnowledge{Actions: []string{"terminal"}}
 		g.Knowledge = &domain.ChatKnowledge{Actions: []string{"Chat / Terminal"}}
 		q.Bindings.Mode = ""
@@ -105,6 +106,11 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 		if s.Bindings.Sender != identity.Fingerprint(device.Public()) || s.Bindings.Mode != initialMode {
 			t.Fatal("missing turn binding")
+		}
+		request, e := n.OutstandingChatRequest(ctx, a)
+		mustInference(t, e)
+		if request.Thinking != `"low"` || s.Turns[0].Thinking != request.Thinking {
+			t.Fatal("chat thinking choice lost across owner or packet boundary")
 		}
 		source := s.Turns[0].Knowledge
 		wantAction := q.Knowledge.Actions[0]
@@ -318,10 +324,10 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		replacement := id()
 		control := func(target, next, guidance string) error {
 			if global {
-				_, err := w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: target, Destination: next, Input: guidance}})
+				_, err := w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: target, Destination: next, Input: guidance, Thinking: "false"}})
 				return err
 			}
-			_, err := w.c.Workspace(ctx, domain.WorkspaceRequest{ProjectID: a.Project, Path: ".", Action: "agent-control", Thread: a.Session, Base: target, ID: next, Argument: guidance})
+			_, err := w.c.Workspace(ctx, domain.WorkspaceRequest{ProjectID: a.Project, Path: ".", Action: "agent-control", Thread: a.Session, Base: target, ID: next, Argument: guidance, Thinking: "false"})
 			return err
 		}
 		started := make(chan struct{})
@@ -339,7 +345,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 		s, e = n.Chat(ctx, a.Project, a.Session)
 		mustInference(t, e)
-		if len(s.Turns) != 3 || s.Pending() != replacement || s.Turns[1].Stopped != domain.UserSteered || s.Turns[2].Input != "Focus on inventory" {
+		if len(s.Turns) != 3 || s.Pending() != replacement || s.Turns[1].Stopped != domain.UserSteered || s.Turns[2].Thinking != "false" || s.Turns[2].Input != "Focus on inventory" {
 			t.Fatal("steering lost or duplicated a turn")
 		}
 		_, e = n.DeliverChatOutput(ctx, active, job, output)

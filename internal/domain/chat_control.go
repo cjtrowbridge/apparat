@@ -7,9 +7,9 @@ import "errors"
 const UserStopped = "Cancelled by user"
 const UserSteered = "Superseded by user steering"
 
-func (s *ChatSession) ControlTurn(target, next, guidance string) (bool, error) {
+func (s *ChatSession) ControlTurn(target, next, guidance string, thinking ThinkingLevel) (bool, error) {
 	steer := next != ""
-	if !ValidID(target) || steer && (!ValidID(next) || !chatText(guidance)) || !steer && guidance != "" {
+	if !thinking.Valid() || !ValidID(target) || steer && (!ValidID(next) || !chatText(guidance)) || !steer && guidance != "" {
 		return false, errors.New("invalid chat control")
 	}
 	for i := range s.Turns {
@@ -20,7 +20,7 @@ func (s *ChatSession) ControlTurn(target, next, guidance string) (bool, error) {
 		if !steer && t.Stopped == UserStopped {
 			return false, nil
 		}
-		if steer && t.Stopped == UserSteered && i+1 < len(s.Turns) && s.Turns[i+1].ID == next && s.Turns[i+1].Input == guidance {
+		if steer && t.Stopped == UserSteered && i+1 < len(s.Turns) && s.Turns[i+1].ID == next && s.Turns[i+1].Input == guidance && s.Turns[i+1].Thinking == thinking {
 			return false, nil
 		}
 		if s.Pending() != target {
@@ -40,7 +40,7 @@ func (s *ChatSession) ControlTurn(target, next, guidance string) (bool, error) {
 		t.Stopped = UserStopped
 		if steer {
 			t.Stopped = UserSteered
-			s.Turns = append(s.Turns, ChatTurn{ID: next, Input: guidance, Knowledge: t.Knowledge, Model: t.Model})
+			s.Turns = append(s.Turns, ChatTurn{ID: next, Input: guidance, Knowledge: t.Knowledge, Model: t.Model, Thinking: thinking})
 		}
 		return true, nil
 	}

@@ -5,8 +5,11 @@
 package gui
 
 import (
+	"encoding/json"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
+	"github.com/hajimehoshi/ebiten/v2"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -148,5 +151,65 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		if bounds.Empty() || bounds.Dx() > m.column.Rect.Dx() || width > 1000 && bounds.Dx() > width/2 {
 			t.Fatal("context dialog escaped conversation", bounds)
 		}
+	}
+}
+
+func TestThinkingButtonInRenderedChat(t *testing.T) {
+	for _, width := range []int{390, 1440} {
+		g := horizontalGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		address, _ := g.modelAddress()
+		model := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "test"}
+		levels := &domain.ThinkingOptions{Values: []json.RawMessage{json.RawMessage("false"), json.RawMessage(`"high"`)}}
+		inventory := domain.WorkerInventory{Models: []domain.InventoryModel{{Name: model.Name, Digest: model.Digest, Text: true}}}
+		if inventory.OllamaModelForThinking(model, `"high"`).Valid() {
+			t.Fatal("worker accepted an unadvertised thinking level")
+		}
+		inventory.Models[0].Thinking = levels
+		if !inventory.OllamaModelForThinking(model, "false").Valid() || inventory.OllamaModelForThinking(model, `"false"`).Valid() {
+			t.Fatal("lost distinction between boolean and named controls")
+		}
+		g.planning.picker = modelPicker{address: address, loaded: true, settings: domain.ModelSettings{Session: model}, options: []domain.ModelOption{{Model: model, Fresh: true, Offerings: []domain.ModelOffering{{Fresh: true, Thinking: levels}}}}}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		found := false
+		for _, target := range g.bodyTargets() {
+			if focusLabel(target.w) == "Thinking" {
+				found = true
+				bounds := target.w.GetWidget().Rect
+				meter := g.planning.meter.GetWidget().Rect
+				if bounds.Empty() || bounds.Max.X > meter.Min.X || bounds.Min.Y != meter.Min.Y {
+					t.Fatal("thinking button misplaced", bounds, meter)
+				}
+			}
+		}
+		if !found {
+			t.Fatal("missing Thinking button", width)
+		}
+		for _, action := range g.actionCatalog() {
+			if action.Address.Kind == "thinking-picker" {
+				g.invokeAction(action.Address)
+				break
+			}
+		}
+		if len(g.actions.choices) != 3 || g.actions.choices[1].Name != "Off" {
+			t.Fatal("picker lost advertised choices")
+		}
+		g.invokeAction(g.actions.choices[2].Address)
+		if g.chatThinking(address, model) != `"high"` {
+			t.Fatal("selection lost")
+		}
+		capture := os.Getenv("APPARAT_THINKING_PNG")
+		if capture != "" && width == 1440 {
+			g.rebuildUI(g.shell.Snapshot())
+			ebiten.SetWindowSize(width, 844)
+			frame := &inventoryCapture{g: g, path: capture}
+			err := ebiten.RunGame(frame)
+			if err != nil || frame.err != nil {
+				t.Fatal(err, frame.err)
+			}
+		}
+		g.Close()
 	}
 }

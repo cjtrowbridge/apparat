@@ -50,6 +50,12 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 	}
 	options := map[string]int{"num_predict": r.MaxOutputTokens}
 	request := map[string]any{"model": p.model, "messages": messages, "tools": tools, "stream": true, "options": options}
+	if r.Thinking != "" {
+		if !r.Thinking.Valid() {
+			return nil, errors.New("invalid thinking level")
+		}
+		request["think"] = json.RawMessage(r.Thinking)
+	}
 	if r.ForkStage != "" {
 		request["think"] = false
 		options["num_ctx"] = 16384

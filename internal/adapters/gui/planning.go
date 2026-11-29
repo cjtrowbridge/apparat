@@ -28,6 +28,7 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	thinking                   map[modelAddress]thinkingChoice
 	control                    composerControl
 	refreshComposer            func()
 	composerButton             *widget.Button
@@ -181,7 +182,8 @@ func (g *Game) submitPlanning() {
 	if parent == "" && title == newPlanningTitle {
 		title = domain.PromptTitle(g.globalDraft, 512)
 	}
-	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model}) {
+	level := g.chatThinking(modelAddress{session: s.ID}, model)
+	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model, Thinking: level}) {
 		return
 	}
 	s.Description = title
@@ -191,6 +193,7 @@ func (g *Game) submitPlanning() {
 	if err != nil {
 		return
 	}
+	s.Turns[len(s.Turns)-1].Thinking = level
 	if len(s.Turns) == 1 {
 		g.planning.sessions = append(g.planning.sessions, s)
 	}

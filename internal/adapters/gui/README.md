@@ -297,3 +297,4 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `chat_context_meter.go`: shows Context until a response reports usage, then displays that measurement alongside the draft estimate and reply reserve. Its details and overflow dialog fill the conversation column.
 - `chat_composer_control.go`: binds Send, Stop and Steer to the active turn, preserves drafts when delivery fails and refreshes the owner transcript after acknowledgement.
+- `chat_thinking.go`: opens the column-scoped thinking picker for global and project chat and captures the selected model's setting at submission.
