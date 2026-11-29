@@ -135,3 +135,5 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `global_pool_priority_test.go`: holds two matching providers busy and verifies that the first released slot serves global chat ahead of older project work while a worker matching neither tag nor digest stays idle.
 
 - `planning_hosts.go`: Resolves authenticated planning replicas and reports failed host reads alongside usable results.
+
+- `inference_delivery.go`: Selects claim participants and delivers completed inference receipts to returning replicas independently of the executor slot.

@@ -1,5 +1,5 @@
 // Pulls compatible jobs in pool order whenever this worker's model slot is free.
-// Full-roster grants and applied ownership precede the once-only provider start.
+// The immutable worker owner and executor seal ownership before a provider starts.
 package app
 
 import (
@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/chatprovider"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
@@ -60,9 +61,6 @@ func (p *inferencePool) dispatchNext(ctx context.Context) bool {
 }
 func (p *inferencePool) tryInference(ctx context.Context, roster domain.InferenceRoster, inventory domain.WorkerInventory, r domain.InferenceRecord, blocked map[string]bool) bool {
 	j := r.Job
-	if r.State == "finished" {
-		return p.publishResult(ctx, roster, r.Claim, *r.Output)
-	}
 	if !inventory.HasText(time.Now()) {
 		return false
 	}
@@ -103,6 +101,7 @@ func allReplies(roster domain.InferenceRoster, replies map[string]domain.Inferen
 	return true
 }
 func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRoster, r domain.InferenceRecord, served domain.ModelRef, provider domain.ChatProvider) bool {
+	voters := claimVoters(roster, r.Job.Owner, p.self)
 	c := r.Claim
 	if r.State == "queued" {
 		p.mu.Lock()
@@ -138,17 +137,52 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 		p.mu.Unlock()
 	}()
 	q := domain.InferenceCommand{Operation: "confirm", Claim: c}
+	if r.Job.Owner != p.self {
+		for _, peer := range voters.Peers {
+			if peer.ID != r.Job.Owner {
+				continue
+			}
+			owner := domain.InferenceRoster{Cluster: voters.Cluster, Peers: []domain.InferencePeer{peer}}
+			reply, answered := p.fanout(ctx, owner, q)[peer.ID]
+			if !answered {
+				p.waitingOwner.Store(c.Job, true)
+				return false
+			}
+			p.waitingOwner.Delete(c.Job)
+			answer := reply.Answer
+			if answer.State == "owned" && answer.Holder.Executor == p.self && answer.Holder.Digest == c.Digest && answer.Holder.Job == c.Job && answer.Holder.Revision == c.Revision {
+				c = answer.Holder
+				q.Claim = c
+			}
+			if answer.Holder != c || answer.State != "reserved" && answer.State != "owned" {
+				if answer.State == "missing" {
+					client, e := p.peerClient(peer)
+					if e == nil {
+						_, _ = client.Call(ctx, domain.InferenceCommand{Operation: "replicate-queued", Job: r.Job})
+					}
+				}
+				return false
+			}
+			seal := domain.InferenceCommand{Operation: "own", Claim: c}
+			if !allReplies(owner, p.fanout(ctx, owner, seal), c, "owned") {
+				keep = true
+				return false
+			}
+			voters = domain.InferenceRoster{Cluster: voters.Cluster, Peers: []domain.InferencePeer{{ID: p.self}}}
+			break
+		}
+	}
 	local, err := p.InferencePeer(ctx, p.self, q)
 	if err != nil {
 		return false
 	}
 	if local.Answer.Holder != c {
-		p.recheckReservation(ctx, roster, local.Answer)
+		p.recheckReservation(ctx, roster, local.Answer, r.Job.Owner == p.self)
 		return false
 	}
-	replies := p.fanout(ctx, roster, q)
-	if !allReplies(roster, replies, c, "reserved", "owned") {
-		for _, peer := range roster.Peers {
+	replies := p.fanout(ctx, voters, q)
+	if !allReplies(voters, replies, c, "reserved", "owned") {
+		for _, peer := range voters.Peers {
 			reply, answered := replies[peer.ID]
 			if !answered || reply.Answer.State != "missing" || peer.ID == p.self {
 				continue
@@ -159,7 +193,7 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 			}
 		}
 		var winner domain.InferenceClaim
-		if r.State == "queued" && len(replies) == len(roster.Peers) {
+		if r.State == "queued" && len(replies) == len(voters.Peers) {
 			best := c
 			contended := false
 			for _, v := range replies {
@@ -191,17 +225,13 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 				p.table.Transition(winner.Executor, "confirm", winner)
 			}
 			q.Operation = "withdraw"
-			p.fanout(ctx, roster, q)
+			p.fanout(ctx, voters, q)
 		}
 		return false
 	}
 	q.Operation = "own"
-	_, err = p.InferencePeer(ctx, p.self, q)
-	if err != nil {
-		return false
-	}
-	replies = p.fanout(ctx, roster, q)
-	if !allReplies(roster, replies, c, "owned") {
+	replies = p.fanout(ctx, voters, q)
+	if !allReplies(voters, replies, c, "owned") {
 		return false
 	}
 	err = p.db.StartInference(ctx, c, served)
@@ -220,7 +250,13 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	if err != nil {
 		return false
 	}
-	return p.publishResult(ctx, roster, c, *output)
+	voters = claimVoters(roster, r.Job.Owner, p.self)
+	if len(voters.Peers) == len(roster.Peers) {
+		return p.publishResult(ctx, roster, c, *output)
+	}
+	// Hand the result to the owner immediately. Other replicas catch up independently.
+	p.fanout(ctx, voters, domain.InferenceCommand{Operation: "finish", Claim: c, Output: output})
+	return true
 }
 func (p *inferencePool) publishResult(ctx context.Context, roster domain.InferenceRoster, c domain.InferenceClaim, out domain.ChatOutput) bool {
 	q := domain.InferenceCommand{Operation: "finish", Claim: c, Output: &out}
@@ -230,7 +266,27 @@ func (p *inferencePool) publishResult(ctx context.Context, roster domain.Inferen
 	}
 	return p.db.InferenceDelivered(ctx, c) == nil
 }
-func (p *inferencePool) recheckReservation(ctx context.Context, r domain.InferenceRoster, a domain.ClaimAnswer) {
+
+// A contender can disappear between reserving and sealing. Only the job owner can
+// release that tentative reservation on loss of contact, before granting ownership.
+func (p *inferencePool) inspectClaim(ctx context.Context, table *domain.ClaimTable, caller string, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
+	p.mu.RLock()
+	if table != p.table || !p.mayVote(caller) {
+		p.mu.RUnlock()
+		return v, httpapi.ErrDenied
+	}
+	v.Answer = table.Transition(caller, q.Operation, q.Claim)
+	roster := p.roster
+	p.mu.RUnlock()
+	if caller != p.self && q.Operation == "confirm" && v.Answer.State == "reserved" && v.Answer.Holder != q.Claim {
+		row, e := p.db.InferenceRecord(ctx, q.Claim.Job)
+		if e == nil && row.Job.Owner == p.self {
+			p.recheckReservation(ctx, roster, v.Answer, true)
+		}
+	}
+	return v, nil
+}
+func (p *inferencePool) recheckReservation(ctx context.Context, r domain.InferenceRoster, a domain.ClaimAnswer, authoritative bool) {
 	if a.State != "reserved" {
 		return
 	}
@@ -243,7 +299,9 @@ func (p *inferencePool) recheckReservation(ctx context.Context, r domain.Inferen
 			return
 		}
 		v, err := c.Call(ctx, domain.InferenceCommand{Operation: "recheck", Claim: a.Holder})
-		if err == nil && v.State == "withdrawn" {
+		if err == nil && v.State == "withdrawn" || authoritative && ctx.Err() == nil && domain.ContactInterrupted(err) {
+			p.mu.Lock()
+			defer p.mu.Unlock()
 			p.table.Transition(a.Holder.Executor, "withdraw", a.Holder)
 		}
 	}

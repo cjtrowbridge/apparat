@@ -256,9 +256,7 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	node.cancel = cancel
 	node.startChatWork(workCtx)
 	if node.inference != nil {
-		node.discoveryWorkers.Go(func() {
-			node.inference.run(workCtx)
-		})
+		node.inference.startWorkers(workCtx, &node.discoveryWorkers)
 	}
 	if !node.config.SmokeTest && !node.config.Inspect && !node.config.Doctor {
 		node.discoveryWorkers.Go(func() {

@@ -32,6 +32,17 @@ func stoppedReason(t domain.ChatTurn) string {
 }
 
 func sendProgress(t domain.ChatTurn, received bool, reason string, progress domain.PlanningProgress, live string) []sendRow {
+	rows := sendMilestones(t, received, reason, progress, live)
+	for i, row := range rows {
+		if row.mark == "active" && progress.ContactNote != "" && !strings.Contains(row.text, progress.ContactNote) {
+			rows[i].text += " " + progress.ContactNote
+			break
+		}
+	}
+	return rows
+}
+
+func sendMilestones(t domain.ChatTurn, received bool, reason string, progress domain.PlanningProgress, live string) []sendRow {
 	rows := []sendRow{{"done", "The sending device saved your message."}}
 	if t.Stopped != "" || t.Reply != "" || len(t.Steps) > 0 {
 		received = true

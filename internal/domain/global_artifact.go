@@ -33,9 +33,9 @@ func (r InferenceRoster) GlobalWriter(user, session string) string {
 
 // PlanningProgress reports only observations for the current model job.
 type PlanningProgress struct {
-	Job, Worker  string
-	Phase        PlanningPhase
-	MissingModel bool
+	Job, Worker, ContactNote string
+	Phase                    PlanningPhase
+	MissingModel             bool
 }
 type PlanningPhase int
 

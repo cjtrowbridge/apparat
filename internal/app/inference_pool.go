@@ -20,6 +20,7 @@ import (
 
 type inferencePool struct {
 	previews      sync.Map
+	waitingOwner  sync.Map
 	maintenanceMu sync.Mutex
 	installing    bool
 	withdrawal    persistence.WorkerWithdrawal
@@ -193,6 +194,12 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 			return v, httpapi.ErrDenied
 		}
 		v.State = row.State
+		if q.Operation == "job-state" && row.State == "queued" {
+			_, waiting := p.waitingOwner.Load(q.ID)
+			if waiting {
+				v.Status.Awaiting = []string{row.Job.Owner}
+			}
+		}
 		if q.Operation == "job-state" && row.Claim.Executor != "" {
 			p.mu.RLock()
 			for _, peer := range p.roster.Peers {
@@ -279,12 +286,7 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 	}
 	switch q.Operation {
 	case "confirm", "withdraw", "inspect":
-		p.mu.RLock()
-		defer p.mu.RUnlock()
-		if table != p.table || !p.mayVote(caller) {
-			return v, httpapi.ErrDenied
-		}
-		v.Answer = table.Transition(caller, q.Operation, c)
+		return p.inspectClaim(ctx, table, caller, q)
 	case "recheck":
 		p.mu.RLock()
 		active := p.active[c.Job] == c
@@ -303,8 +305,8 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 		}
 		return v, nil
 	case "own", "finish":
-		p.mu.RLock()
-		defer p.mu.RUnlock()
+		p.mu.Lock()
+		defer p.mu.Unlock()
 		if table != p.table || !p.mayVote(caller) {
 			return v, httpapi.ErrDenied
 		}
@@ -326,6 +328,7 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 		}
 		if err == nil {
 			v.Answer = table.Transition(caller, q.Operation, c)
+			p.waitingOwner.Delete(c.Job)
 		}
 	default:
 		return v, httpapi.ErrDenied

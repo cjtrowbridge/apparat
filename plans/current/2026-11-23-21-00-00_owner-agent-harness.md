@@ -209,3 +209,8 @@ Use the original Ollama dispatch to accumulate the final result and publish ephe
 
 - [x] Use either an exact tag or a nonempty exact digest for worker eligibility and availability. Prefer exact identity, then digest, then tag. Dispatch the local tag and retain the original packet for consensus.
 - [x] Exercised both fallback paths and incompatible inventory through three worker fixtures. Verified the outgoing Ollama tag, preserved exact-model statistics and historical receipts. Canonical release evidence is recorded in releases/verified.json.
+
+### Offline worker and global chat progress (Phase 14 distributed inference claims)
+
+- [x] Let the immutable worker owner and eligible executor seal a single claim while unrelated peers are offline. Keep user-owned submissions and coordinated maintenance fenced. Retry receipt replication without delaying new queued work.
+- [x] Surface unreachable workers and owner confirmation waits in the global turn checklist. Exercised partitioned contenders, stale reservations and receipt replay after reconnection. Canonical release evidence records target qualification.

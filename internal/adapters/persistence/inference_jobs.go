@@ -190,8 +190,8 @@ func (db *DB) InferenceAccess(ctx context.Context, cluster, user, pool, worker s
 
 func (db *DB) RunnableInference(ctx context.Context, self string, ready bool, offset, limit int) ([]domain.InferenceRecord, error) {
 	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE (? AND state='queued') OR
- (json_extract(claim,'$.Executor')=? AND ((? AND state='owned') OR (state='finished' AND delivered=0)))
- ORDER BY CASE state WHEN 'finished' THEN 0 WHEN 'owned' THEN 1 ELSE 2 END,
+ (json_extract(claim,'$.Executor')=? AND ? AND state='owned')
+ ORDER BY CASE state WHEN 'owned' THEN 0 ELSE 1 END,
  CASE json_extract(body,'$.Pool') WHEN 'Chat Pool' THEN 0 WHEN 'Project Pool' THEN 1 WHEN 'Comrade Pool' THEN 2 ELSE 3 END,id LIMIT ? OFFSET ?`, ready, self, ready, limit, offset)
 	if err != nil {
 		return nil, err
@@ -285,4 +285,22 @@ func (db *DB) DeviceUsage(ctx context.Context, executor string) (*domain.DeviceU
 		return &v, nil
 	}
 	return &v, err
+}
+
+// PendingInferenceResults pages the executor's durable delivery backlog independently of its model slot.
+func (db *DB) PendingInferenceResults(ctx context.Context, self, after string) ([]domain.InferenceRecord, error) {
+	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE state='finished' AND delivered=0 AND json_extract(claim,'$.Executor')=? AND id>? ORDER BY id LIMIT 16`, self, after)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var page []domain.InferenceRecord
+	for rows.Next() {
+		r, e := scanInference(rows)
+		if e != nil {
+			return nil, e
+		}
+		page = append(page, r)
+	}
+	return page, rows.Err()
 }

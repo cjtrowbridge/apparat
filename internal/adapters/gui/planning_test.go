@@ -162,6 +162,9 @@ func TestCapturePlanning(t *testing.T) {
 		s.Turns = []domain.ChatTurn{{ID: "demo", Input: "What should I check before adding a worker?", Model: domain.ModelRef{Name: "qwen3.5:4b"}, Steps: []domain.ChatStep{{Job: "demo-job"}}}}
 		s.acknowledged = true
 		s.progress = domain.PlanningProgress{Job: "demo-job", Phase: domain.PlanningQueued}
+		if strings.Contains(path, "offline") {
+			s.progress.ContactNote = "This device could not reach big-ai."
+		}
 		if strings.Contains(path, "failure") {
 			s.Turns[0].Stopped = "Provider finished: error"
 			s.Turns[0].Steps[0].Output = &domain.ChatOutput{Finish: "error"}

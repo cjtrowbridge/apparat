@@ -144,7 +144,8 @@ func (g *Game) mergePlanning(v domain.PlanningView) {
 	if p.current != nil && v.Session != nil && p.current.ID == v.Session.ID {
 		old := p.current.progress
 		if old.Job != "" && old.Job == v.Progress.Job && old.Phase > v.Progress.Phase {
-			v.Progress = old
+			v.Progress.Phase = old.Phase
+			v.Progress.Worker = old.Worker
 		}
 		if p.current.progress != v.Progress || p.current.syncReason != v.SyncReason || p.current.loading || !reflect.DeepEqual(p.current.ChatSession, *v.Session) || p.current.acknowledged != v.Acknowledged {
 			p.current.progress = v.Progress

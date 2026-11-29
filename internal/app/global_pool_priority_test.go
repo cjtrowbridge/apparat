@@ -178,3 +178,60 @@ func TestOllamaMatchPreference(t *testing.T) {
 		t.Fatal("empty digests do not match")
 	}
 }
+
+func TestGlobalChatSkipsUnreachableReplica(t *testing.T) {
+	ctx := t.Context()
+	user := identity.NewPersonal(t.TempDir())
+	mustInference(t, user.Create("Fixture", []byte("test password")))
+	device := identity.NewSession(t.TempDir())
+	mustInference(t, device.Install(nil, "", "plain", "", "", true))
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	provider.release()
+	owner := workerFixture(t, user, device, provider.port)
+	replica := workerFixture(t, user, device, provider.port)
+	roster := domain.InferenceRoster{Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer, replica.peer}}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	offline := listener.Addr().String()
+	mustInference(t, listener.Close())
+	id, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	model := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}
+	job := domain.InferenceJob{Owner: owner.peer.ID, User: user.Fingerprint(), Revision: roster.Revision(), Pool: "Chat Pool", Packet: domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: model, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}}
+	for i, w := range []inferenceFixture{owner, replica} {
+		partition := domain.InferenceRoster{Cluster: roster.Cluster, Peers: slices.Clone(roster.Peers)}
+		partition.Peers[1-i].Address = offline
+		mustInference(t, w.p.install(ctx, partition))
+		mustInference(t, w.p.admit(ctx, job))
+	}
+	if replica.p.dispatchNext(ctx) {
+		t.Fatal("partitioned replica started without the job owner's grant")
+	}
+	status, err := replica.c.Inference(ctx, domain.InferenceCommand{Operation: "job-state", ID: id})
+	mustInference(t, err)
+	if !slices.Equal(status.Status.Awaiting, []string{owner.peer.ID}) {
+		t.Fatal("queued job did not identify the unavailable owner")
+	}
+	// An old proposer vanished after reserving but before receiving an ownership grant.
+	attempt, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	stale := domain.InferenceClaim{Job: id, Executor: replica.peer.ID, Attempt: attempt, Revision: job.Revision, Digest: domain.InferenceDigest(job)}
+	reply, err := owner.p.InferencePeer(ctx, replica.peer.ID, domain.InferenceCommand{Operation: "confirm", Claim: stale})
+	mustInference(t, err)
+	if reply.Answer.State != "reserved" || owner.p.dispatchNext(ctx) {
+		t.Fatal("expected one recheck of the disconnected proposer")
+	}
+	if !owner.p.dispatchNext(ctx) || owner.p.deliverPendingResults(ctx) {
+		t.Fatal("owner must finish locally and retain the undelivered receipt")
+	}
+	mustInference(t, owner.p.install(ctx, roster))
+	mustInference(t, replica.p.install(ctx, roster))
+	if !owner.p.deliverPendingResults(ctx) || replica.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("returning replica must receive the existing result without another invocation")
+	}
+	row, err := replica.p.db.InferenceRecord(ctx, id)
+	mustInference(t, err)
+	if row.Output == nil || row.Output.Text != "OK" {
+		t.Fatal("returning peer missed the result")
+	}
+}

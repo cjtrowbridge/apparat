@@ -27,7 +27,7 @@ func TestGlobalSendMilestones(t *testing.T) {
 		{true, domain.PlanningQueued, "Thinking", "done done done done done active", "reasoning"},
 		{true, domain.PlanningDispatching, "Generating reply", "done done done done done active", "writing"},
 	} {
-		rows := sendProgress(turn, tc.received, "", domain.PlanningProgress{Phase: tc.phase, Worker: "worker-2", MissingModel: true}, tc.stage)
+		rows := sendProgress(turn, tc.received, "", domain.PlanningProgress{Phase: tc.phase, Worker: "worker-2", MissingModel: true, ContactNote: "Apparat could not reach big-ai."}, tc.stage)
 		var marks []string
 		var active string
 		for _, r := range rows {
@@ -36,7 +36,7 @@ func TestGlobalSendMilestones(t *testing.T) {
 				active = r.text
 			}
 		}
-		if strings.Join(marks, " ") != tc.marks || !strings.Contains(active, tc.active) {
+		if strings.Join(marks, " ") != tc.marks || !strings.Contains(active, tc.active) || !strings.Contains(active, "big-ai") {
 			t.Fatal(rows)
 		}
 	}

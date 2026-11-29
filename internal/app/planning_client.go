@@ -230,13 +230,22 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 		if v.Acknowledged {
 			v.SyncReason = ""
 		}
+		v.Progress.ContactNote = strings.Join(notes, " ")
+		if issues[v.Session.Home] != "" && clients[v.Session.Home] == nil {
+			v.Progress.ContactNote += " " + names[v.Session.Home] + " must reconnect to record the next session update."
+		}
 		job := t.PendingJob()
 		v.Progress.Job = job
+		waitingFor := ""
+		executor := ""
 		if job != "" {
 			for _, c := range clients {
 				reply, e := c.Inference(remoteCtx, domain.InferenceCommand{Operation: "job-state", ID: job})
 				if e != nil {
 					continue
+				}
+				if reply.State == "queued" && len(reply.Status.Awaiting) == 1 {
+					waitingFor = names[reply.Status.Awaiting[0]]
 				}
 				phase := domain.PlanningAwaitQueue
 				switch reply.State {
@@ -251,9 +260,16 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 				}
 				if phase > v.Progress.Phase {
 					v.Progress.Phase = phase
-					v.Progress.Worker = names[reply.Executor.ID]
+					executor = reply.Executor.ID
+					v.Progress.Worker = names[executor]
 				}
 			}
+		}
+		if executor != "" && clients[executor] == nil && v.Progress.Phase < domain.PlanningFinished {
+			v.Progress.ContactNote = strings.TrimSpace("Apparat is waiting for " + names[executor] + " to report progress. " + v.Progress.ContactNote)
+		}
+		if v.Progress.Phase == domain.PlanningQueued && waitingFor != "" {
+			v.Progress.ContactNote = strings.TrimSpace("A worker is waiting for " + waitingFor + " to confirm ownership. " + v.Progress.ContactNote)
 		}
 		if v.Progress.Phase == domain.PlanningQueued && len(roster.Peers) > 0 {
 			checked, available := 0, false

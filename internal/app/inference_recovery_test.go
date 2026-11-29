@@ -53,7 +53,7 @@ func checkInferenceRecovery(t *testing.T, nodes []inferenceFixture, r domain.Inf
 	mustInference(t, a.p.db.StartInference(ctx, c, j.Packet.Model))
 	reopened, err := newInferencePool(ctx, a.p.db, a.p.keys, a.p.inventory)
 	mustInference(t, err)
-	if !reopened.dispatchNext(ctx) {
+	if !reopened.deliverPendingResults(ctx) {
 		t.Fatal("did not publish interrupted dispatch")
 	}
 	for _, w := range nodes {
