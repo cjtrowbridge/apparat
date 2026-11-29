@@ -1,12 +1,14 @@
 // Describes a model-requested terminal operation awaiting the originating client.
-// Each callback is fenced by a stable model job and a finite owner-clock deadline.
+// Each callback is fenced by a stable model job and linked to one tool call.
 package domain
 
 import "time"
 
 type ChatTerminalWait struct {
 	Job, CallID, Command string
-	Deadline             time.Time
+	Deadline             time.Time // Observation deadline, or legacy command deadline.
+	Dispatched           bool      `json:",omitempty"`
+	TimeoutSeconds       int       `json:"timeoutSeconds,omitempty"`
 	Observe              bool
 }
 
@@ -26,7 +28,7 @@ func (s *ChatSession) FinishTerminalWait(job, content string, failed bool) bool 
 	if wait == nil || wait.Job != job {
 		return false
 	}
-	if !time.Now().Before(wait.Deadline) {
+	if wait.Observe && !time.Now().Before(wait.Deadline) {
 		content = "Wait expired. Inspect the terminal for its current process state."
 		failed = true
 	}

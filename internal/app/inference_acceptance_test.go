@@ -244,7 +244,7 @@ func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.M
 	mustInference(t, a.p.db.RegisterProject(ctx, domain.Project{ID: project, Name: "Acceptance project", Location: repo}))
 	id, err := domain.NewID(time.Now(), nil)
 	mustInference(t, err)
-	q := domain.WorkspaceRequest{Path: ".", ProjectID: project, Action: "agent-post", ID: id, Thread: id, Argument: "Review project. Reply with OK", Model: model}
+	q := domain.WorkspaceRequest{Path: ".", ProjectID: project, Action: "agent-post", ID: id, Thread: id, Argument: "Review project. Reply with OK", Model: model, TitleModel: model}
 	for range 2 {
 		view, err := a.c.Workspace(ctx, q)
 		mustInference(t, err)
@@ -269,4 +269,15 @@ func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.M
 	if len(view.Choices) != 2 || view.Choices[1].State != "assistant" || view.Choices[1].Label != "OK" {
 		t.Fatal("project transcript missing provider reply")
 	}
+	a.p.runtime.reconcileSessionTitles(ctx)
+	if !b.p.dispatchNext(ctx) {
+		t.Fatal("title did not dispatch independently")
+	}
+	a.p.runtime.reconcileSessionTitles(ctx)
+	view, err = a.c.Workspace(ctx, q)
+	mustInference(t, err)
+	if view.Detail != "OK" || len(view.Choices) != 2 {
+		t.Fatal("generated title was not applied outside the conversation", view.Detail)
+	}
+
 }

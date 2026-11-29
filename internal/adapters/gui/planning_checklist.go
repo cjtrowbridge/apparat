@@ -87,8 +87,6 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 		obs = s.progress
 	}
 	if t.Reply != "" {
-		label, toggle := g.progressToggle(s, t.ID)
-		g.projectButton(parent, label, toggle)
 		if s.expandedProgress != t.ID {
 			return
 		}
@@ -96,6 +94,11 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 	list := planningColumn()
 	paint := func(stage string) {
 		rows := sendProgress(t, s.acknowledged, s.syncReason, obs, stage)
+		_, pane := g.currentChatTerminal()
+		wait := s.TerminalWait()
+		if t.ID == s.Pending() && wait != nil && !wait.Observe && !wait.Dispatched && pane != nil && pane.permission == "always-ask" && pane.handled != wait.Job && pane.tracking != wait.Job && len(rows) >= 2 {
+			rows[len(rows)-2].text = "Waiting for your approval."
+		}
 		if t.Stopped != "" {
 			g.sendChecklist(list, rows[:len(rows)-1])
 			row := controlRow(list)

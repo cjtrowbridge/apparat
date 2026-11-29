@@ -11,12 +11,12 @@ import (
 
 func TestTerminalWaitContract(t *testing.T) {
 	call := domain.ToolCall{ID: "request", Name: "terminal_command", Arguments: `{"command":"pwd","timeout_seconds":"1800"}`}
-	now := time.Now()
+	now := time.Now().Add(-48 * time.Hour)
 	makeWait := func() *domain.ChatTerminalWait {
 		return terminalWait("job", []domain.ToolCall{call}, now)
 	}
 	wait := makeWait()
-	if wait == nil || !wait.Deadline.Equal(now.Add(30*time.Minute)) {
+	if wait == nil || !wait.Deadline.IsZero() || wait.TimeoutSeconds != 1800 {
 		t.Fatal(wait)
 	}
 	s := domain.ChatSession{Turns: []domain.ChatTurn{{ID: "turn", Steps: []domain.ChatStep{{Job: "job", Wait: wait}}}}}
@@ -29,7 +29,7 @@ func TestTerminalWaitContract(t *testing.T) {
 			t.Fatal(args)
 		}
 	}
-	wait.Deadline = now.Add(-time.Second)
+	wait = terminalWait("job", []domain.ToolCall{{ID: "screen", Name: "terminal_screen", Arguments: "{}"}}, now)
 	s.Turns[0].Steps[0].Wait = wait
 	if !s.FinishTerminalWait("job", "late success", false) || !s.Turns[0].Steps[0].Results[0].IsError {
 		t.Fatal("late success escaped deadline")

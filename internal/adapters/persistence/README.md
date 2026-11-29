@@ -84,3 +84,5 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `terminal_callbacks.go`: Migration 33 records immutable command callbacks for the signed-in user. Polling recovers receipts without repeating commands.
 
 Schema revision 34 records the local Ollama model when a worker starts inference. Historical speed samples use the original exact-match packet when no local model was recorded.
+
+- `session_titles.go`: migrates local naming preferences and persists owner title work with its frozen packet in one transaction.

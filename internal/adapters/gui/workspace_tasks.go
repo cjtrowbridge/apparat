@@ -88,6 +88,14 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		message, busy := g.projectChatStatus()
 		g.readStatus(c, message, busy, g.detailPanePreferredWidth()-48)
 		for _, item := range w.choices {
+			if item.State == "session" {
+				g.sessionRow(c, item.Label, item.Detail, g.detailPanePreferredWidth()-42, func() {
+					if g.projects.pending == nil {
+						g.openProjectConversation(item)
+					}
+				})
+				continue
+			}
 			g.workspaceRow(c, item.Label, func() {
 				g.openProjectConversation(item)
 			})

@@ -74,6 +74,9 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	}
 	c := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical))))
 	w := &g.projects.workspace
+	if t != nil {
+		g.approvalControls(c, a, t)
+	}
 	field := g.multilineInput(c, "Message", &w.message)
 	if w.attachment != "" {
 		c.AddChild(g.detailText(w.attachmentLabel))

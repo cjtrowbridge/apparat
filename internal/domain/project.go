@@ -20,7 +20,9 @@ type LocalProjectSetup struct {
 }
 
 // WorkspaceRequest addresses one registration and repository-relative path.
+
 type WorkspaceRequest struct {
+	TitleModel                                                            ModelRef  `json:",omitzero"`
 	Deadline                                                              time.Time `json:",omitzero"`
 	Model                                                                 ModelRef  `json:",omitzero"`
 	Known                                                                 string

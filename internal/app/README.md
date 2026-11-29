@@ -129,7 +129,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `chat_terminal_wait.go`: Validates chat terminal callbacks and limits their owner-side waiting time.
 - `chat_terminal_callback.go`: Reconciles outstanding terminal command receipts into their originating chat after the view closes or the app restarts.
-- `chat_terminal_wait_test.go`: Checks the maximum deadline, invalid requests, stale callbacks, repeat delivery and late completion.
+- `chat_terminal_wait_test.go`: Checks that a command can be approved days later, caps its execution wait, rejects malformed requests and stale or duplicate callbacks, and expires unanswered screen observations.
 - `chat_terminal_cluster_test.go`: Exercises both chat scopes through the authenticated worker API and verifies suspension, correlated tool results and resumed inference.
 
 - `global_pool_priority_test.go`: holds two matching providers busy and verifies that the first released slot serves global chat ahead of older project work while a worker matching neither tag nor digest stays idle.
@@ -137,3 +137,8 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `planning_hosts.go`: Resolves authenticated planning replicas and reports failed host reads alongside usable results.
 
 - `inference_delivery.go`: Selects claim participants and delivers completed inference receipts to returning replicas independently of the executor slot.
+
+- `session_titles.go`: queues tool-free naming inference against fresh worker inventory. The owner applies a short single-line result only while the fallback title matches.
+- `title_model_download.go`: asks authenticated administrators’ worker connections to ensure the chosen model through each node’s configured loopback Ollama. Failed downloads retry on a later inventory refresh.
+
+- `title_model_download_test.go`: verifies administrator-only title model downloads with a loopback Ollama fixture.

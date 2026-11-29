@@ -72,9 +72,26 @@ func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Ta
 	owner := string(tab.ID())
 	for _, section := range tab.Sections {
 		add("section", owner, section.ActionID, section.Title, "Settings / "+section.Title, func() {
+			g.prefs.titlePicker = false
 			g.prefs.reveal = section.ActionID
 			g.selectTab(index, nil)
 		})
+	}
+	add("screen", owner, "title-model", "Choose naming model", "Settings / Chat session names / Choose naming model", func() {
+		g.selectTab(index, nil)
+		g.openTitleModels()
+	})
+	add("settings", owner, "title-download", "Toggle automatic naming model download", "Settings / Chat session names / Toggle automatic naming model download", func() {
+		p := g.prefs.Preferences
+		p.DownloadTitleModel = !p.DownloadTitleModel
+		g.savePreferences(p)
+	})
+	if g.prefs.titlePicker {
+		for _, name := range g.prefs.titleChoices {
+			add("title-model", owner, name, name, "Settings / Chat session names / "+name, func() {
+				g.chooseTitleModel(name)
+			})
+		}
 	}
 	if g.runtimeInfo.EditName != nil && g.serviceProjection.ScreenName != "" {
 		add("screen", owner, "edit-name", "Edit screen name", "Settings / Personal identity / Edit screen name", g.editName)

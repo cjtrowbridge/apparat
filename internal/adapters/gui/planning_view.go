@@ -91,7 +91,11 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		for i := len(p.sessions) - 1; i >= 0; i-- {
 			session := p.sessions[i]
 			name := session.Description + " · " + session.Started.Local().Format("Jan 2 15:04:05")
-			g.projectButton(list, wrapSelectorLabel(name, *g.theme.ButtonTheme.TextFace, g.hudPreferredWidth()-32), func() {
+			status := session.Status
+			if status == "" {
+				status = session.SessionStatus()
+			}
+			g.sessionRow(list, name, status, g.hudPreferredWidth()-32, func() {
 				g.openPlanning(session)
 			})
 		}
@@ -142,6 +146,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}
 		g.chatBubble(conversation, turn.Input, true, false, info)
 		if turn.Reply != "" {
+			info.progress, info.toggle = g.progressToggle(s, turn.ID)
 			g.chatBubble(conversation, turn.Reply, false, false, info)
 		}
 		g.globalTurnProgress(conversation, s, turn)
@@ -154,6 +159,9 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		workspace = g.chatWorkspace(p.pane, a, t)
 	}
 	form := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
+	if t != nil {
+		g.approvalControls(form, a, t)
+	}
 	surface := g.multilineInput(form, "", &g.globalDraft)
 	surface.submit = g.submitPlanning
 	if p.picker.restore {

@@ -17,6 +17,7 @@ const (
 )
 
 type ChatHeader struct {
+	Status       string    `yaml:"status,omitempty" json:",omitempty"`
 	TerminalHost string    `yaml:"terminal_host,omitempty" json:",omitempty"`
 	Home         string    `yaml:"home,omitempty" json:",omitempty"`
 	Model        ModelRef  `yaml:"model,omitempty"`
@@ -67,6 +68,24 @@ func (s ChatHeader) Validate() error {
 
 func chatText(text string) bool {
 	return utf8.ValidString(text) && strings.TrimSpace(text) != "" && !strings.ContainsRune(text, 0)
+}
+
+func (s ChatSession) SessionStatus() string {
+	if len(s.Turns) == 0 {
+		return s.Status
+	}
+	t := s.Turns[len(s.Turns)-1]
+	switch {
+	case t.Stopped != "":
+		return "error"
+	case t.Reply != "":
+		return "done"
+	}
+	w := s.TerminalWait()
+	if w != nil && !w.Observe && !w.Dispatched {
+		return "question"
+	}
+	return "working"
 }
 
 func (s ChatSession) Pending() string {

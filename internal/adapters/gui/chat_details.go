@@ -17,10 +17,12 @@ import (
 )
 
 type bubbleDetail struct {
-	job   string
-	id    string
-	user  bool
-	steps []domain.ChatMeasurement
+	progress string
+	toggle   func()
+	job      string
+	id       string
+	user     bool
+	steps    []domain.ChatMeasurement
 }
 type bubbleTools struct {
 	row        *widget.Container
@@ -35,7 +37,7 @@ type bubbleSelection struct {
 
 func (s *bubbleSelection) show(next *bubbleTools, pin bool) {
 	if s.current != nil && s.current != next {
-		s.current.row.GetWidget().SetVisibility(widget.Visibility_Hide)
+		s.current.row.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
 	}
 	s.current = next
 	s.pinned = pin
@@ -102,6 +104,9 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 	}
 	tools.row = controlRow(b)
 	tools.row.AddChild(g.planningIcon("1f4cb", "Copy message", tools.copy), g.planningIcon("2139", "Message information", tools.open))
+	if detail.toggle != nil {
+		g.projectButton(tools.row, detail.progress, detail.toggle)
+	}
 	p := tools.passage
 	if p != nil {
 		p.row = tools.row
@@ -110,7 +115,7 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 		})
 		p.copy.GetWidget().SetVisibility(widget.Visibility_Hide)
 	}
-	tools.row.GetWidget().SetVisibility(widget.Visibility_Hide)
+	tools.row.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
 	b.GetWidget().CursorEnterEvent.AddHandler(func(any) {
 		s := &g.planning.bubbles
 		if s.current != tools && g.bubbleText.active == nil {

@@ -35,3 +35,5 @@ Inference types use the speech balloon for text, framed picture (1f5bc), speaker
 The clipboard (1f4cb) and information (2139) PNGs are from the same pinned Twemoji release and identify contextual chat actions.
 
 - `1f50d.png`, `1f985.png`, `1f512.png`, `2194.png` and `1f5a5.png`: Chat permission and layout glyphs rendered from Google Noto Color Emoji (SIL OFL 1.1).
+
+- `2705.png`, `2753.png` and `274c.png` are the session history status glyphs from Google Noto Color Emoji (SIL OFL 1.1).

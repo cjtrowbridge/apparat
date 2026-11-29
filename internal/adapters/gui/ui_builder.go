@@ -283,7 +283,7 @@ func (game *Game) buildActiveTabBody(snapshot hud.Snapshot) widget.PreferredSize
 }
 
 func (game *Game) buildSettingsTab(tabData hud.Tab) widget.PreferredSizeLocateableWidget {
-	content := game.buildSettingsContent(tabData)
+	content := game.settingsPage(tabData)
 	scrollContainer := widget.NewScrollContainer(
 		widget.ScrollContainerOpts.Content(content),
 		widget.ScrollContainerOpts.Image(createScrollContainerImage()),

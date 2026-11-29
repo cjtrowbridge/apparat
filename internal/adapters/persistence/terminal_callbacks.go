@@ -8,27 +8,42 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
 const terminalCallbacksSchema = "CREATE TABLE terminal_callbacks(user TEXT, job TEXT, request BLOB NOT NULL, PRIMARY KEY(user,job)); CREATE TABLE chat_terminal_hosts(user TEXT,session TEXT,project TEXT NOT NULL,PRIMARY KEY(user,session));"
 
-func (db *DB) RememberTerminalCallback(ctx context.Context, user string, q domain.WorkspaceRequest) error {
+func (db *DB) RememberTerminalCallback(ctx context.Context, user string, q domain.WorkspaceRequest) (time.Time, error) {
 	body, err := json.Marshal(q)
 	if err != nil {
-		return err
+		return time.Time{}, err
 	}
 	_, err = db.sql.ExecContext(ctx, "INSERT OR IGNORE INTO terminal_callbacks VALUES(?,?,?)", user, q.ID, body)
 	if err != nil {
-		return err
+		return time.Time{}, err
 	}
 	var existing []byte
 	err = db.sql.QueryRowContext(ctx, "SELECT request FROM terminal_callbacks WHERE user=? AND job=?", user, q.ID).Scan(&existing)
-	if err == nil && !bytes.Equal(existing, body) {
-		return errors.New("terminal approval changed")
+	if err != nil {
+		return time.Time{}, err
 	}
-	return err
+	var original domain.WorkspaceRequest
+	err = json.Unmarshal(existing, &original)
+	if err != nil {
+		return time.Time{}, err
+	}
+	// Reconnecting can retry the same decision. Preserve its first execution deadline.
+	q.Deadline = original.Deadline
+	body, err = json.Marshal(q)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if !bytes.Equal(existing, body) {
+		return time.Time{}, errors.New("terminal approval changed")
+	}
+	return original.Deadline, nil
 }
 func (db *DB) TerminalCallbacks(ctx context.Context, user string) ([]domain.WorkspaceRequest, error) {
 	rows, err := db.sql.QueryContext(ctx, "SELECT request FROM terminal_callbacks WHERE user=? ORDER BY job", user)

@@ -72,6 +72,25 @@ func TestCompletedTurnProgressToggle(t *testing.T) {
 		for _, label := range []string{"Show progress", "Hide progress"} {
 			g.rebuildUI(g.shell.Snapshot())
 			renderNavigation(g)
+			var bubble widget.Focuser
+			for _, target := range g.bodyTargets() {
+				if focusLabel(target.w) == label {
+					t.Fatal("progress visible before revealing reply toolbar")
+				}
+				if focusLabel(target.w) == "The answer" {
+					bubble = target.w
+				}
+			}
+			if bubble == nil {
+				t.Fatal("reply missing")
+			}
+			before := bubble.GetWidget().Rect
+			bubble.(interface{ Click() }).Click()
+			event.ExecuteDeferred()
+			renderNavigation(g)
+			if bubble.GetWidget().Rect != before {
+				t.Fatal("toolbar reveal moved the reply")
+			}
 			found := false
 			for _, target := range g.bodyTargets() {
 				if focusLabel(target.w) == label {

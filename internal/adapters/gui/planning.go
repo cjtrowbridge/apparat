@@ -143,9 +143,15 @@ func (g *Game) submitPlanning() {
 	if len(s.Turns) > 0 {
 		parent = s.Turns[len(s.Turns)-1].ID
 	}
-	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: s.Description, Model: model}) {
+	title := s.Description
+	if parent == "" && title == newPlanningTitle {
+		title = domain.PromptTitle(g.globalDraft, 512)
+	}
+	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model}) {
 		return
 	}
+	s.Description = title
+	s.Status = "working"
 	s.Model = model
 	_, err = s.Apply(id, g.globalDraft, false)
 	if err != nil {

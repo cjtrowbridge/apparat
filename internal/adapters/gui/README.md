@@ -251,7 +251,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `markdown_test.go`: verifies visible layout semantics, wrapping and literal code on phone and desktop surfaces. Run `make test-gui-deps` for the native tests, the pinned parser’s CommonMark specification corpus and its GFM extension tests.
 
 - `chat_terminal.go`: Keeps terminal selection, input and asynchronous screen requests separate for each active agent chat. The Chat, Split and Terminal controls select which content appears under the chat toolbar. Terminal input is sent by the user to the workspace owner. Linux hosting uses the workspace PTY prerequisites.
-- `chat_terminal_approval.go`: Presents per-chat permissions and one-time command approvals. Reads, decisions and completion receipts update the associated turn.
+- `chat_terminal_approval.go`: Presents per-chat permissions and a persistent purple command approval panel immediately above the composer. The buttons recheck the chat, target and request after refresh. Reads, decisions and completion receipts update the associated turn.
 - `chat_terminal_layout.go`: Lays out the resizable chat split with independent mouse and touch ownership and restores the permissions page's parent.
 
 - `chat_terminal_surface.go`: Renders the live terminal grid and forwards focused keyboard, paste and input-method events to the selected session.
@@ -279,3 +279,6 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `planning_checklist.go`: Renders per-turn milestones with the shared spinning gear, a green check, outlined square, or red cross. Successful turns expose a Show progress action.
 - `planning_progress.go`: Derives active-voice rows from the durable turn, worker observations and current preview. A retry keeps an active row. A stop removes future work.
 - `planning_progress_test.go`: Checks receipt versus admission, model and tool waits, failure, completion and the progress toggle.
+
+- `session_history_row.go`: places last-turn status beside a session title and preserves its navigation target.
+- `session_name_settings.go`: shows the model selector and automatic download preference.

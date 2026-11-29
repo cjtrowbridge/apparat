@@ -86,6 +86,9 @@ func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, 
 		q.RelatedRun = t.selected
 		if action == "approved" {
 			q.Action = "chat-terminal-shared-command"
+			if wait.TimeoutSeconds > 0 {
+				q.Deadline = time.Now().Add(time.Duration(wait.TimeoutSeconds) * time.Second)
+			}
 		}
 	}
 	result := make(chan workspaceReply, 1)

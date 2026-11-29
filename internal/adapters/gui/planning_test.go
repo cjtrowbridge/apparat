@@ -200,11 +200,34 @@ func TestCapturePlanning(t *testing.T) {
 		g.submitPlanning()
 		s.acknowledged = true
 	}
+	if strings.Contains(path, "session-status") {
+		s := g.planning.current
+		g.planning.sessions = nil
+		for _, state := range []string{"working", "question", "error", "done"} {
+			session := &planningSession{ChatSession: domain.ChatSession{ChatHeader: domain.ChatHeader{ID: state, Description: map[string]string{"working": "Preparing the project report", "question": "Review terminal command", "error": "Interrupted worker request", "done": "Release notes"}[state], Started: s.Started, Status: state}}}
+			g.planning.sessions = append(g.planning.sessions, session)
+		}
+		g.planningPage("history")
+	}
+	if strings.Contains(path, "name-settings") {
+		selectTabThroughStrip(t, g, hud.TabSettings)
+		g.prefs.reveal = "session-names"
+	}
 	if strings.Contains(path, "terminal-") {
 		attachPlanningTestStore(g)
 		g.planning.current.TerminalHost = "test-device"
 		_, pane := g.currentChatTerminal()
 		pane.permission = "yolo"
+		if strings.Contains(path, "approval") {
+			pane.permission = "always-ask"
+			pane.selected = g.planning.current.ID
+			wait := &domain.ChatTerminalWait{Job: "command-job", CallID: "request", Command: "pwd", TimeoutSeconds: 1}
+			if g.inWorkspace() {
+				g.projects.workspace.terminalWait = wait
+			} else {
+				g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "Show the working directory.", Steps: []domain.ChatStep{{Job: wait.Job, Wait: wait, Output: &domain.ChatOutput{Finish: "tool_calls"}}}}}
+			}
+		}
 		pane.permissionPage = strings.Contains(path, "permissions")
 		g.planning.current.scroll = 0
 		g.planning.pane = nil

@@ -86,9 +86,17 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		initial = &h
 	}
 	s, err := p.runtime.withChat(ctx, project, g.Session, initial, func(s *domain.ChatSession) (bool, error) {
-		if q.Operation == "global-terminal-result" {
+		if q.Operation == "global-terminal-result" || q.Operation == "global-terminal-started" {
 			if s.TerminalHost != access.Device || !domain.ValidID(g.Turn) || len(g.Input) > 4096 {
 				return false, httpapi.ErrDenied
+			}
+			if q.Operation == "global-terminal-started" {
+				wait := s.TerminalWait()
+				if wait == nil || wait.Job != g.Turn || wait.Dispatched {
+					return false, nil
+				}
+				wait.Dispatched = true
+				return true, nil
 			}
 			return s.FinishTerminalWait(g.Turn, g.Input, g.Base == "failed"), nil
 		}
@@ -112,7 +120,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && len(s.Turns) > 0 && s.Turns[len(s.Turns)-1].ID != *g.Parent {
 			for _, t := range s.Turns {
 				if t.ID == g.Turn {
-					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input)
+					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel)
 				}
 			}
 			if *g.Parent != "" && !slices.ContainsFunc(s.Turns, func(t domain.ChatTurn) bool {
@@ -129,7 +137,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && *g.Parent != "" && len(s.Turns) == 0 {
 			return false, errors.New("waiting for previous turn")
 		}
-		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input)
+		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel)
 	})
 	if err == nil {
 		v.Artifact = &domain.GlobalArtifact{User: access.User, Session: domain.ChatSession{ChatHeader: s.ChatHeader}}

@@ -109,14 +109,15 @@ func (g *Game) pollWorkspaceLive() {
 func (g *Game) pollProjectConversation() {
 	f := &g.projects
 	w := &f.workspace
-	if !g.inWorkspace() || w.mode != "conversation" || !w.agentThread || w.chatDraft || f.ctx == nil || f.pending != nil {
+	history := w.mode == "chat"
+	if !g.inWorkspace() || !history && (w.mode != "conversation" || !w.agentThread || w.chatDraft) || f.ctx == nil || f.pending != nil {
 		return
 	}
 	if f.chatRead != nil {
 		select {
 		case r := <-f.chatRead:
 			f.chatRead = nil
-			if r.request.ProjectID != w.id || r.request.Thread != w.thread {
+			if r.request.ProjectID != w.id || r.request.Thread != w.thread || history != (r.request.Action == "threads") || history && r.request.Known != w.historyCursor {
 				return
 			}
 			issue := g.workspaceReadIssue(r.err)
@@ -127,6 +128,14 @@ func (g *Game) pollProjectConversation() {
 			if r.err == nil && w.chatError && w.lastChatRequest.Action == "" {
 				w.report = ""
 				w.chatError = false
+			}
+			if history {
+				if r.err == nil && (!slices.Equal(w.choices, r.view.Choices) || w.cursor != r.view.Cursor) {
+					w.choices = r.view.Choices
+					w.cursor = r.view.Cursor
+					g.layoutDirty = true
+				}
+				return
 			}
 			if r.err == nil && (!slices.Equal(r.view.Choices, w.choices) || r.view.Detail != w.threadTitle || !reflect.DeepEqual(r.view.TerminalWait, w.terminalWait)) {
 				w.terminalWait = r.view.TerminalWait
@@ -147,6 +156,10 @@ func (g *Game) pollProjectConversation() {
 	}
 	f.nextChatRead = time.Now().Add(2 * time.Second)
 	q := domain.WorkspaceRequest{Path: ".", ProjectID: w.id, Thread: w.thread, Action: "agent-chat"}
+	if history {
+		q.Action = "threads"
+		q.Known = w.historyCursor
+	}
 	read := make(chan workspaceReply, 1)
 	f.chatRead = read
 	f.workers.Go(func() {

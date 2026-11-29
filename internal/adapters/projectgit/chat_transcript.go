@@ -14,6 +14,7 @@ import (
 )
 
 func chatBytes(s domain.ChatSession) ([]byte, error) {
+	s.Status = s.SessionStatus()
 	header, err := yaml.Marshal(s.ChatHeader)
 	if err != nil {
 		return nil, err

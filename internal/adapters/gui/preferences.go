@@ -22,6 +22,8 @@ type preferenceStore interface {
 	SavePreferences(context.Context, domain.Preferences) error
 }
 type preferenceState struct {
+	titlePicker  bool
+	titleChoices []string
 	reveal       string
 	revealWidget *widget.Widget
 	domain.Preferences

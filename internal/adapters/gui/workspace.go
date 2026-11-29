@@ -26,6 +26,7 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	historyCursor                                string
 	readingChat                                  string
 	readIssue                                    string
 	terminalWait                                 *domain.ChatTerminalWait
@@ -226,6 +227,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 	case "stage", "stage-deletion", "unstage", "commit", "switch", "resolve", "delete":
 		g.workspaceGo("changes", "changes")
 	case "threads", "tasks", "runs":
+		w.historyCursor = q.Known
 		w.cursor = v.Cursor
 		w.choices = v.Choices
 	case "agent-create":

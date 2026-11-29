@@ -29,7 +29,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		if s.Scope != domain.ProjectChat {
 			return false, errors.New("expected a project session")
 		}
-		if q.Action == "agent-terminal-result" {
+		if q.Action == "agent-terminal-result" || q.Action == "agent-terminal-started" {
 			if len(q.Argument) > 4096 || !domain.ValidID(q.ID) {
 				return false, errors.New("invalid terminal callback")
 			}
@@ -39,6 +39,14 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			allowed, e := n.database.OwnsChatWork(ctx, user, domain.ChatAddress{Project: q.ProjectID, Session: id, Turn: s.Pending()})
 			if e != nil || !allowed {
 				return false, errors.New("terminal callback belongs to another user")
+			}
+			if q.Action == "agent-terminal-started" {
+				wait := s.TerminalWait()
+				if wait == nil || wait.Job != q.ID || wait.Dispatched {
+					return false, nil
+				}
+				wait.Dispatched = true
+				return true, nil
 			}
 			return s.FinishTerminalWait(q.ID, q.Argument, !q.Approved), nil
 		}
@@ -68,7 +76,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			text += "\nAttached run: " + q.RelatedRun
 		}
 		s.Model = q.Model
-		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text)
+		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel)
 	}
 	s, err := projectgit.WithChat(location, id, initial, apply)
 	if q.Action == "agent-post" && q.ID == id && errors.Is(err, os.ErrNotExist) {

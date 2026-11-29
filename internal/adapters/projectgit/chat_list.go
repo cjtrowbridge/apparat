@@ -61,6 +61,17 @@ func ChatHeaders(location, before string) ([]domain.ChatHeader, error) {
 			return nil, err
 		}
 		if len(data) > end+5 {
+			if s.Status == "" {
+				raw, e := chatRead(dir, name)
+				if e != nil {
+					return nil, e
+				}
+				s, e = parseChat(raw, id)
+				if e != nil {
+					return nil, e
+				}
+				s.Status = s.SessionStatus()
+			}
 			headers = append(headers, s.ChatHeader)
 		}
 	}

@@ -1,5 +1,5 @@
 // Validates single-call terminal requests before the chat owner releases its model slot.
-// An owner deadline limits the wait even if the initiating GUI never reconnects.
+// Command time budgets apply at dispatch. Only passive screen requests expire here.
 package app
 
 import (
@@ -26,9 +26,10 @@ func terminalWait(job string, calls []domain.ToolCall, now time.Time) *domain.Ch
 		if !ok {
 			return nil
 		}
-		wait := &domain.ChatTerminalWait{Job: job, CallID: c.ID, Deadline: now.Add(30 * time.Second)}
+		wait := &domain.ChatTerminalWait{Job: job, CallID: c.ID}
 		if c.Name == "terminal_screen" {
 			wait.Observe = true
+			wait.Deadline = now.Add(30 * time.Second)
 			return wait
 		}
 		seconds, err := strconv.Atoi(args["timeout_seconds"])
@@ -36,7 +37,7 @@ func terminalWait(job string, calls []domain.ToolCall, now time.Time) *domain.Ch
 		if err != nil || seconds < 1 || seconds > 1800 || strings.TrimSpace(command) == "" || len(command) > 4096 || strings.ContainsRune(command, 0) {
 			return nil
 		}
-		wait.Deadline = now.Add(time.Duration(seconds) * time.Second)
+		wait.TimeoutSeconds = seconds
 		wait.Command = command
 		return wait
 	}

@@ -28,6 +28,9 @@ func (n *Runtime) SavePlanning(ctx context.Context, user, op string, q domain.Gl
 		if !q.Model.Valid() {
 			return errors.New("choose a chat model")
 		}
+		if q.Parent != nil && *q.Parent == "" {
+			q.TitleModel = n.availableTitleModel(ctx)
+		}
 		q.TerminalHost = n.ChatTerminalDevice()
 	}
 	return n.database.SavePlanning(ctx, user, op, q)
@@ -142,7 +145,10 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 				break
 			}
 			for _, h := range reply.Headers {
-				headers[h.ID] = h
+				_, seen := headers[h.ID]
+				if !seen || worker == h.Home {
+					headers[h.ID] = h
+				}
 			}
 			if len(reply.Headers) < 32 {
 				break
@@ -194,7 +200,7 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 	}
 	entries, err := n.database.PlanningEntries(ctx, user)
 	for _, entry := range entries {
-		if entry.Operation == "global-terminal-result" {
+		if entry.Operation == "global-terminal-result" || entry.Operation == "global-terminal-started" {
 			continue
 		}
 		g := entry.Request
@@ -202,6 +208,9 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 		h, exists := headers[g.Session]
 		if !exists {
 			h = domain.ChatHeader{Version: 1, ID: g.Session, TerminalHost: g.TerminalHost, Scope: domain.GlobalChat, Started: at, Model: g.Model, Description: g.Title}
+		}
+		if entry.Operation == "global-post" && (!exists || !entry.Received) {
+			h.Status = "working"
 		}
 		if entry.Operation == "global-rename" {
 			h.Description = g.Title

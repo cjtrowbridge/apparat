@@ -8,6 +8,7 @@ Run scripts from the repository root unless a script explicitly says otherwise. 
 
 - `build.py`: Builds canonical local release artifacts for `apparat`, `apparatd`, and the Android GUI APK.
 - `build_orchestrator.py`: Implements the no-flag target detection/report/build loop used by `build.py`.
+- `assemble_global_prompt.py`: Uses Python 3, Git and the pinned local framework objects to assemble `docs/global-chat-prompt/system.txt`, or `compact.txt` with `--compact`. Compact check mode verifies the hash-bound 40,000-token measurement. Run explicitly to replace the candidate or pass `--check` to verify without writing. Missing objects, unsupported entries and stale bytes fail verification. See the [candidate record](../docs/global-chat-prompt/README.md).
 - `generate_gitingest.py`: Creates a project-focused GitIngest digest and provenance manifest for deep research.
 - `android_wrapper.py`: Assembles the Android GUI wrapper APK from Ebitengine mobile binding output and tracked Apparat Android sources.
 - `check_code_file_lines.py`: Fails when host-owned code files exceed the 400-line limit; Git submodules, third-party sources, generated releases, plans, and journals are excluded.

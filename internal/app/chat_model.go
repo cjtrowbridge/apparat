@@ -39,7 +39,15 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			if len(t.Steps) > 0 {
 				last := t.Steps[len(t.Steps)-1]
 				if last.Wait != nil {
-					if !time.Now().Before(last.Wait.Deadline) {
+					if !last.Wait.Observe && last.Wait.TimeoutSeconds == 0 && last.Output != nil {
+						// Upgrade an unanswered request saved before approval and execution had separate clocks.
+						wait := terminalWait(last.Job, last.Output.Calls, time.Now())
+						if wait != nil && wait.Command == last.Wait.Command {
+							t.Steps[len(t.Steps)-1].Wait = wait
+							return true, nil
+						}
+					}
+					if last.Wait.Observe && !time.Now().Before(last.Wait.Deadline) {
 						return s.FinishTerminalWait(last.Job, "Wait expired. Check the terminal for the process state.", true), nil
 					}
 					return false, nil

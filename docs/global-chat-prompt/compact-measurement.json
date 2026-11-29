@@ -1,0 +1,31 @@
+{
+  "sha256": "1356782f3c1aadd3705d471b40098b69bc1f3a91684555afa4950c2f18dcc671",
+  "token_limit": 40000,
+  "scope": "UTF-8 system text; no automatic BOS or special-token parsing. Backend template and tools excluded.",
+  "method": "Offline GPT-2 byte alphabet, ordered GGUF merges and llama.cpp qwen35 pre-tokenizer. Full control matched native /tokenize count of 254589.",
+  "vocabularies": [
+    {
+      "gguf_tokenizer_metadata_sha256": "cb1141084cb30946414f120c78ed2d68c4bb587f978b724199a73e9ac62daeac",
+      "models": [
+        "qwen3.8-flash-next:125b-a6b-q4_K_M",
+        "qwen3.8:27b-mtp-q8_0",
+        "qwen3.8:27b-mtp-q4_K_M"
+      ],
+      "system_tokens": 17370
+    },
+    {
+      "gguf_tokenizer_metadata_sha256": "62a6dac4361c0a864ce32c55b0cdec201ec35dd4d56fbb2d7d6cd5654b7797e1",
+      "models": [
+        "qwen3.6:35b-a3b-mtp-q8_0"
+      ],
+      "system_tokens": 17370
+    },
+    {
+      "gguf_tokenizer_metadata_sha256": "593cb52790522400aa368ea46ef72c8a3503604c9fc86e91f95604cfbfb9615e",
+      "models": [
+        "qwen3.5:4b"
+      ],
+      "system_tokens": 17370
+    }
+  ]
+}

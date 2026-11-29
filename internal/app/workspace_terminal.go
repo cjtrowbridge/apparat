@@ -84,11 +84,25 @@ func (n *Runtime) ChatTerminal(ctx context.Context, q domain.WorkspaceRequest) (
 		if user == "" || !domain.ValidID(q.ID) || time.Until(q.Deadline) <= 0 || time.Until(q.Deadline) > 30*time.Minute {
 			return domain.WorkspaceView{}, errors.New("a signed-in user, valid command ID and current deadline are required")
 		}
-		err := n.database.RememberTerminalCallback(ctx, user, q)
+		deadline, err := n.database.RememberTerminalCallback(ctx, user, q)
 		if err != nil {
 			return domain.WorkspaceView{}, err
 		}
+		q.Deadline = deadline
+		view, runErr := n.routeChatTerminal(ctx, q)
+		if runErr == nil && view.Detail == "Running" {
+			if q.ProjectID == "" {
+				_ = n.SavePlanning(ctx, user, "global-terminal-started", domain.GlobalRequest{Session: q.Thread, Turn: q.ID})
+			} else {
+				_, _ = n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-terminal-started", ProjectID: q.ProjectID, Path: ".", Thread: q.Thread, ID: q.ID})
+			}
+		}
+		return view, runErr
 	}
+	return n.routeChatTerminal(ctx, q)
+}
+
+func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
 	q.Path = "."
 	if q.ProjectID != "" {
 		return n.Workspace(ctx, q)

@@ -9,6 +9,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"golang.org/x/sync/errgroup"
+	"strings"
 	"time"
 )
 
@@ -18,8 +19,11 @@ func (queuedProvider) Dispatch(context.Context, domain.ChatRequest) (*domain.Cha
 	return nil, nil
 }
 
-func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *domain.ChatSession, id, input string) (bool, error) {
+func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *domain.ChatSession, id, input string, titleModel domain.ModelRef) (bool, error) {
 	changed, err := n.applyChatInput(ctx, project, s, id, input)
+	if err == nil && changed && len(s.Turns) == 1 && titleModel.Valid() && (s.Description == domain.PromptTitle(input, 512) || strings.HasPrefix(input, s.Description+"\nAttached run: ")) {
+		n.queueSessionTitle(ctx, project, user, *s, titleModel)
+	}
 	if err != nil || s.Pending() != id || user == "" {
 		return changed, err
 	}
@@ -68,6 +72,7 @@ func (n *Runtime) runChatWork(ctx context.Context) {
 			}
 			_ = group.Wait()
 		}
+		n.reconcileSessionTitles(ctx)
 		select {
 		case <-ctx.Done():
 			return
@@ -99,6 +104,13 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 		return
 	}
 	job := steps[len(steps)-1].Job
+	out := n.clusterChatOutput(ctx, w, job)
+	if out != nil {
+		_, _ = n.DeliverChatOutput(ctx, w.ChatAddress, job, *out)
+	}
+}
+
+func (n *Runtime) clusterChatOutput(ctx context.Context, w persistence.ChatWork, job string) *domain.ChatOutput {
 	self := identity.Fingerprint(n.Keys.Public())
 	var roster domain.InferenceRoster
 	var clients map[string]*httpapi.WorkerClient
@@ -108,21 +120,21 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 		n.inference.mu.RUnlock()
 	} else {
 		if n.Personal == nil || n.Personal.Fingerprint() != w.User {
-			return
+			return nil
 		}
 		roster, clients, _ = n.planningClients(ctx, w.User)
 	}
 	if len(roster.Peers) == 0 {
-		return
+		return nil
 	}
 	packet, revision, err := n.database.BoundPacket(ctx, job, roster.Revision())
 	if err != nil {
-		return
+		return nil
 	}
 	j := domain.InferenceJob{Revision: revision, Owner: self, User: w.User, Pool: w.Pool, Packet: packet}
 	admitted, err := n.database.PacketAdmitted(ctx, job)
 	if err != nil {
-		return
+		return nil
 	}
 	var out *domain.ChatOutput
 	if n.inference != nil {
@@ -161,7 +173,5 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 			_ = n.database.AcknowledgePacket(ctx, job)
 		}
 	}
-	if out != nil {
-		_, _ = n.DeliverChatOutput(ctx, w.ChatAddress, job, *out)
-	}
+	return out
 }

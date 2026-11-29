@@ -50,6 +50,7 @@ func settingsTab(config HUDConfig) Tab {
 		{ActionID: "personal-identity", Title: "Personal identity", Description: "Manage the screen name associated with your user key."},
 		{ActionID: "api-configuration", Title: "API configuration", Description: "Hosting requires an explicit network and interface grant."},
 		{ActionID: "command-directory", Title: "Voice Commands", Description: "Find the words to open a tab, project, conversation, or game. You can also open a destination directly from the directory."},
+		{ActionID: "session-names", Title: "Chat session names", Description: "Choose a model to name new sessions from the first message."},
 		{ActionID: "hud-configuration", Title: "Appearance"},
 		{ActionID: "navigation-layout", Title: "Navigation and Window"},
 		{ActionID: "speech-recognition", Title: "Speech Recognition", Description: "Choose the offline model that transcribes push-to-talk audio."},

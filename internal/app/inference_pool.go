@@ -19,31 +19,32 @@ import (
 )
 
 type inferencePool struct {
-	previews      sync.Map
-	waitingOwner  sync.Map
-	maintenanceMu sync.Mutex
-	installing    bool
-	withdrawal    persistence.WorkerWithdrawal
-	transcripts   [64]sync.Mutex
-	lastAttempt   time.Time
-	observer      inferenceObserver
-	clientsMu     sync.Mutex
-	clients       map[string]peerConnection
-	runtime       *Runtime
-	mu            sync.RWMutex
-	db            *persistence.DB
-	keys          *identity.Session
-	inventory     *inventory.Monitor
-	self          string
-	roster        domain.InferenceRoster
-	table         *domain.ClaimTable
-	timing        domain.InferenceTiming
-	wake          chan struct{}
-	active        map[string]domain.InferenceClaim
+	titleDownloads chan string
+	previews       sync.Map
+	waitingOwner   sync.Map
+	maintenanceMu  sync.Mutex
+	installing     bool
+	withdrawal     persistence.WorkerWithdrawal
+	transcripts    [64]sync.Mutex
+	lastAttempt    time.Time
+	observer       inferenceObserver
+	clientsMu      sync.Mutex
+	clients        map[string]peerConnection
+	runtime        *Runtime
+	mu             sync.RWMutex
+	db             *persistence.DB
+	keys           *identity.Session
+	inventory      *inventory.Monitor
+	self           string
+	roster         domain.InferenceRoster
+	table          *domain.ClaimTable
+	timing         domain.InferenceTiming
+	wake           chan struct{}
+	active         map[string]domain.InferenceClaim
 }
 
 func newInferencePool(ctx context.Context, db *persistence.DB, keys *identity.Session, inventory *inventory.Monitor) (*inferencePool, error) {
-	p := &inferencePool{db: db, keys: keys, inventory: inventory, self: identity.Fingerprint(keys.Public()), wake: make(chan struct{}, 1), active: map[string]domain.InferenceClaim{}}
+	p := &inferencePool{titleDownloads: make(chan string, 1), db: db, keys: keys, inventory: inventory, self: identity.Fingerprint(keys.Public()), wake: make(chan struct{}, 1), active: map[string]domain.InferenceClaim{}}
 	r, err := db.InferenceRoster(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, nil
@@ -132,6 +133,8 @@ func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRos
 }
 func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
 	switch q.Operation {
+	case "ensure-title-model":
+		return v, p.ensureTitleModel(a.Admin, q.Model)
 	case "session-home":
 		_, err = p.db.GlobalVersion(ctx, a.User, q.Global.Session)
 		if err == nil {
@@ -152,7 +155,7 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		}
 		v.Chunk = &domain.GlobalChunk{Revision: rev}
 		return v, e
-	case "global-get", "global-list", "global-post", "global-rename", "global-terminal-result":
+	case "global-get", "global-list", "global-post", "global-rename", "global-terminal-result", "global-terminal-started":
 		return p.globalOperation(ctx, a, q)
 	case "status":
 		if len(q.Roster.Peers) != 0 && a.Admin && q.Roster.Cluster == a.Cluster {

@@ -56,6 +56,7 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 							}
 							n.rememberInventory(call, client.Access.User, w.Fingerprint, v)
 							n.notifyInventory()
+							n.requestTitleModel(call, client, v)
 							n.refreshCapacity(call, client, w, v)
 							reply, statusErr := client.Inference(call, domain.InferenceCommand{Operation: "status", Roster: membershipFor(w.Cluster, workers)})
 							if statusErr == nil {

@@ -7,11 +7,13 @@ package gui
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	uiimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
 )
 
@@ -23,6 +25,9 @@ func (g *Game) ownsPlanningTerminal() bool {
 
 func (g *Game) currentTerminalWait(a modelAddress) *domain.ChatTerminalWait {
 	if a.project == "" {
+		if g.planning.current == nil {
+			return nil
+		}
 		return g.planning.current.TerminalWait()
 	}
 	return g.projects.workspace.terminalWait
@@ -99,7 +104,7 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 }
 
 func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *domain.ChatTerminalWait) bool {
-	if w == nil || t.handled == w.Job || !time.Now().Before(w.Deadline) {
+	if w == nil || t.handled == w.Job || w.Observe && !time.Now().Before(w.Deadline) {
 		return false
 	}
 	if w.Observe {
@@ -110,7 +115,7 @@ func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *d
 		g.requestChatTerminal(a, t, "observe", id, "")
 		return true
 	}
-	if t.tracking == w.Job {
+	if t.tracking == w.Job || w.Dispatched {
 		return false
 	}
 	if t.permission == "yolo" {
@@ -163,7 +168,7 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 
 func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerminalPane) {
 	w := g.currentTerminalWait(a)
-	if w == nil || w.Observe || t.handled == w.Job || t.permission != "always-ask" {
+	if a.project == "" && !g.ownsPlanningTerminal() || w == nil || w.Observe || t.handled == w.Job || t.permission != "always-ask" {
 		return
 	}
 	host := a.project
@@ -173,15 +178,33 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	if host == "" {
 		host = "This device · local clone directory"
 	}
-	c.AddChild(g.detailText("Requested command · "+host+" · "+t.selected), g.detailText(fmt.Sprintf("%q", w.Command)))
-	if t.tracking == w.Job {
+	layer := func(parent *widget.Container, bg color.Color, padding int) *widget.Container {
+		child := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.BackgroundImage(uiimage.NewNineSliceColor(bg)), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Padding(widget.NewInsetsSimple(padding)), widget.RowLayoutOpts.Spacing(4))))
+		parent.AddChild(child)
+		return child
+	}
+	border := layer(c, color.NRGBA{R: 179, G: 118, B: 255, A: 255}, 4)
+	c = layer(border, panelColor, 8)
+	if t.tracking != w.Job && !w.Dispatched {
+		face := mdStyle{bold: true, size: float64(max(16, g.prefs.Font))}.face()
+		c.AddChild(widget.NewText(widget.TextOpts.Text("Terminal command needs your approval", &face, color.White), widget.TextOpts.MaxWidth(float64(max(120, g.chatSplitAvailable(a)-32)))))
+	}
+	c.AddChild(g.detailText(host + " · " + t.selected))
+	command := planningColumn()
+	command.AddChild(g.detailText(fmt.Sprintf("%q", w.Command)))
+	pane := g.planningScroll(command)
+	pane.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: max(48, g.height/7)}
+	c.AddChild(pane)
+	if t.tracking == w.Job || w.Dispatched {
 		c.AddChild(g.detailText("Waiting for command exit"))
 		return
 	}
-	selected := t.selected
+	selected, boundHost := t.selected, t.host
 	decide := func(approve bool) {
 		apply := func() {
-			if t.selected != selected || t.permission != "always-ask" || g.currentTerminalWait(a) != w {
+			current, pane := g.currentChatTerminal()
+			live := g.currentTerminalWait(a)
+			if current != a || pane != t || live == nil || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || t.permission != "always-ask" || t.tracking == w.Job || t.handled == w.Job {
 				return
 			}
 			if approve {
@@ -196,10 +219,12 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 			t.deferred = apply
 		}
 	}
-	g.projectButton(c, "Approve once", func() {
+	buttons := controlRow(c)
+	g.projectButton(buttons, "Approve once", func() {
 		decide(true)
 	})
-	g.projectButton(c, "Deny", func() {
+	g.projectButton(buttons, "Deny", func() {
 		decide(false)
 	})
+	c.AddChild(g.detailText("Waiting for your decision. You can return to this chat later."))
 }

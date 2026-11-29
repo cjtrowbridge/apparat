@@ -157,13 +157,8 @@ func chatComposerButtons(parent *widget.Container) *widget.Container {
 }
 
 func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {
-	approval := planningColumn()
-	g.approvalControls(approval, a, t)
-	body := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true}))))
-	body.AddChild(approval)
 	if t.view == "" {
-		body.AddChild(bubbles)
-		return body
+		return bubbles
 	}
 	head := planningColumn()
 	g.chatTerminalContent(head, a, t)
@@ -185,8 +180,7 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 		term = live
 	}
 	if t.view == "terminal" {
-		body.AddChild(term)
-		return body
+		return term
 	}
 	width := g.chatSplitAvailable(a)
 	left := g.chatSplitWidth(width, t)
@@ -197,8 +191,7 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 	}}, g.chatDivider(), boundPreferredWidth(term, func() int {
 		return max(44, width-left-44)
 	}))
-	body.AddChild(split)
-	return body
+	return split
 }
 
 func (g *Game) openChatPermissionModal(a modelAddress, t *chatTerminalPane) {

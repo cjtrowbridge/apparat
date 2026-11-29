@@ -13,10 +13,12 @@ type GlobalArtifact struct {
 	Version int64
 	Session ChatSession
 }
+
 type GlobalRequest struct {
-	TerminalHost                              string  `json:",omitempty"`
-	Parent                                    *string `json:",omitempty"`
-	Home                                      string  `json:",omitempty"`
+	TitleModel                                ModelRef `json:",omitzero"`
+	TerminalHost                              string   `json:",omitempty"`
+	Parent                                    *string  `json:",omitempty"`
+	Home                                      string   `json:",omitempty"`
 	Session, Turn, Input, Title, Base, Cursor string
 	Model                                     ModelRef
 }

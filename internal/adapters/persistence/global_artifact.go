@@ -47,7 +47,7 @@ func (db *DB) PutGlobalArtifact(ctx context.Context, a domain.GlobalArtifact, pe
 }
 
 func (db *DB) GlobalHeaders(ctx context.Context, user, cursor string) ([]domain.ChatHeader, error) {
-	rows, err := db.sql.QueryContext(ctx, "SELECT json_remove(CAST(body AS TEXT),'$.Turns') FROM global_chats WHERE user=? AND json_array_length(body,'$.Turns')>0 AND (?='' OR session<?) ORDER BY session DESC LIMIT 32", user, cursor, cursor)
+	rows, err := db.sql.QueryContext(ctx, "SELECT json_remove(CAST(body AS TEXT),'$.Turns'), json_extract(body,'$.Turns[#-1]') FROM global_chats WHERE user=? AND json_array_length(body,'$.Turns')>0 AND (?='' OR session<?) ORDER BY session DESC LIMIT 32", user, cursor, cursor)
 	if err != nil {
 		return nil, err
 	}
@@ -58,13 +58,21 @@ func (db *DB) GlobalHeaders(ctx context.Context, user, cursor string) ([]domain.
 	for rows.Next() {
 		var b []byte
 		var h domain.ChatHeader
-		err = rows.Scan(&b)
+		var last []byte
+		err = rows.Scan(&b, &last)
 		if err == nil {
 			err = json.Unmarshal(b, &h)
 		}
 		if err != nil {
 			return nil, err
 		}
+		var turn domain.ChatTurn
+		err = json.Unmarshal(last, &turn)
+		if err != nil {
+			return nil, err
+		}
+		session := domain.ChatSession{Turns: []domain.ChatTurn{turn}}
+		h.Status = session.SessionStatus()
 		out = append(out, h)
 	}
 	return out, rows.Err()

@@ -45,13 +45,35 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		s, e := n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
 		job := s.Turns[0].Steps[0].Job
-		output := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "screen", Name: "terminal_screen", Arguments: "{}"}}}
+		output := domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: "command", Name: "terminal_command", Arguments: `{"command":"pwd","timeout_seconds":"1"}`}}}
 		_, e = n.DeliverChatOutput(ctx, a, job, output)
 		mustInference(t, e)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
-		if s.TerminalWait() == nil || len(s.Turns[0].Steps) != 1 {
+		if s.TerminalWait() == nil || !s.TerminalWait().Deadline.IsZero() || len(s.Turns[0].Steps) != 1 {
 			t.Fatal("model did not suspend")
+		}
+		if s.SessionStatus() != "question" {
+			t.Fatal("unanswered command should need a decision")
+		}
+		if global {
+			g.Turn = job
+			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-started", Global: g})
+		} else {
+			q.Action, q.ID = "agent-terminal-started", job
+			_, err = w.c.Workspace(ctx, q)
+		}
+		mustInference(t, err)
+		headers, e := n.Chats(ctx, a.Project, "")
+		mustInference(t, e)
+		found := false
+		for _, h := range headers {
+			if h.ID == a.Session && h.Status == "working" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal("dispatched command did not update history", headers)
 		}
 		if global {
 			g.Turn, g.Input = job, "/project"
@@ -63,7 +85,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, err)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
-		if s.TerminalWait() != nil || len(s.Turns[0].Steps) != 2 || s.Turns[0].Steps[0].Results[0].Content != "/project" {
+		if s.TerminalWait() != nil || len(s.Turns[0].Steps) != 2 || s.Turns[0].Steps[1].Job == job || s.Turns[0].Steps[0].Results[0].Content != "/project" {
 			t.Fatal("receipt did not resume the expected turn")
 		}
 	}

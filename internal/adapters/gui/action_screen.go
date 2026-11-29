@@ -243,6 +243,8 @@ func (g *Game) buildActionScreen() {
 
 func (g *Game) settingsCardControls(c *widget.Container, id string) {
 	switch id {
+	case "session-names":
+		g.titleSettings(c)
 	case "hud-configuration", "navigation-layout":
 		g.preferenceControls(c, id)
 	case "speech-recognition":
