@@ -90,6 +90,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 			if s.TerminalHost != access.Device || !domain.ValidID(g.Turn) || len(g.Input) > 4096 {
 				return false, httpapi.ErrDenied
 			}
+			s.RecordTerminalDecision(g.Turn, g.Decision)
 			if q.Operation == "global-terminal-started" {
 				wait := s.TerminalWait()
 				if wait == nil || wait.Job != g.Turn || wait.Dispatched {

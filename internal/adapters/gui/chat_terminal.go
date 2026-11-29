@@ -8,7 +8,6 @@ import (
 	"context"
 	"runtime"
 	"strings"
-
 	"time"
 	"unicode/utf8"
 
@@ -21,6 +20,8 @@ type chatTerminalStore interface {
 }
 
 type chatTerminalPane struct {
+	decision                                             terminalDecisionState
+	decisionPending                                      chan workspaceReply
 	denialJob, denialDraft, denialError                  string
 	denialField                                          *widget.TextInput
 	denialButton                                         *widget.Button
@@ -47,29 +48,6 @@ type chatTerminalPane struct {
 	next                                                 time.Time
 }
 
-func defaultChatView(platform string) string {
-	if platform == "android" || platform == "ios" {
-		return ""
-	}
-	return "split"
-}
-
-func (g *Game) currentChatTerminal() (modelAddress, *chatTerminalPane) {
-	a, ok := g.modelAddress()
-	if !ok || !domain.ValidID(a.session) || g.inWorkspace() && !g.projects.workspace.agentThread {
-		return a, nil
-	}
-	if g.planning.terminals == nil {
-		g.planning.terminals = make(map[modelAddress]*chatTerminalPane)
-	}
-	t := g.planning.terminals[a]
-	if t == nil {
-		t = &chatTerminalPane{view: defaultChatView(runtime.GOOS)}
-		g.planning.terminals[a] = t
-	}
-	return a, t
-}
-
 func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, id, arg string) {
 	dispatch := action == "approved" || action == "remember-command" || action == "repeat-command"
 	if t.pending != nil && t.deferred == nil && !dispatch && action != "result" && action != "observe" {
@@ -86,6 +64,9 @@ func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, 
 	store, ok := g.runtimeInfo.Queries.(chatTerminalStore)
 	if !ok {
 		t.notice = "Terminal host unavailable."
+		if dispatch && t.decisionFor(id) != nil {
+			g.terminalResult(a, t, id, t.notice, true)
+		}
 		return
 	}
 	q := domain.WorkspaceRequest{Action: "chat-terminal-" + action, Thread: a.session, ProjectID: a.project, ID: id, Argument: arg}
@@ -110,7 +91,18 @@ func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, 
 		}
 	}
 	result := make(chan workspaceReply, 1)
-	t.pending = result
+	if dispatch {
+		if t.decisionPending != nil {
+			return
+		}
+		q.Decision = t.decisionFor(id)
+		if action == "repeat-command" {
+			q.Decision = &domain.TerminalDecision{Kind: "automatic"}
+		}
+		t.decisionPending = result
+	} else {
+		t.pending = result
+	}
 	parent := g.runContext
 	if parent == nil {
 		parent = context.Background()
@@ -132,6 +124,15 @@ func (g *Game) pollChatTerminal() {
 		return
 	}
 	wait := g.currentTerminalWait(a)
+	if t.decisionPending != nil {
+		select {
+		case r := <-t.decisionPending:
+			t.decisionPending = nil
+			g.applyChatTerminalCallback(a, t, wait, r)
+		default:
+		}
+		return
+	}
 	if t.pending != nil {
 		select {
 		case r := <-t.pending:
@@ -198,6 +199,12 @@ func (g *Game) pollChatTerminal() {
 	if t.deferred != nil {
 		send := t.deferred
 		t.deferred = nil
+		send()
+		return
+	}
+	if t.decision.dispatch != nil {
+		send := t.decision.dispatch
+		t.decision.dispatch = nil
 		send()
 		return
 	}

@@ -129,10 +129,16 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		message, busy := g.projectChatStatus()
 		g.readStatus(bubbles, message, busy, g.detailPanePreferredWidth()-48)
 		g.planning.bubbles = bubbleSelection{}
+		_, t := g.currentChatTerminal()
 		for i, message := range w.choices {
 			if message.State == "tool" {
 				label, body := toolCallText(message.Label, message.Detail)
 				bubbles.AddChild(g.toolBlock(label, body, g.chatBubbleWidth()))
+				job := message.Job
+				if job == "" && w.terminalWait != nil && i+1 < len(w.choices) && w.choices[i+1].State == "pending" {
+					job = w.terminalWait.Job
+				}
+				g.decisionCard(bubbles, t, job, message.Label, message.Decision, false)
 				continue
 			}
 			id := message.ID
@@ -146,7 +152,6 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		if !w.agentThread && len(w.choices) > 0 {
 			g.chatBubble(bubbles, "Saved to project · awaiting queue integration", false, false)
 		}
-		_, t := g.currentChatTerminal()
 		if t != nil {
 			g.chatViewButtons(c, t)
 			w.layout.chatBubbles = bubbles

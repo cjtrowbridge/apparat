@@ -15,10 +15,11 @@ type GlobalArtifact struct {
 }
 
 type GlobalRequest struct {
-	TitleModel                                ModelRef `json:",omitzero"`
-	TerminalHost                              string   `json:",omitempty"`
-	Parent                                    *string  `json:",omitempty"`
-	Home                                      string   `json:",omitempty"`
+	Decision                                  *TerminalDecision `json:"decision,omitempty"`
+	TitleModel                                ModelRef          `json:",omitzero"`
+	TerminalHost                              string            `json:",omitempty"`
+	Parent                                    *string           `json:",omitempty"`
+	Home                                      string            `json:",omitempty"`
 	Session, Turn, Input, Title, Base, Cursor string
 	Model                                     ModelRef
 }
@@ -52,13 +53,14 @@ const (
 type PlanningCheck struct{ Turn, Job, Host, Task, Label, State string }
 
 type PlanningView struct {
-	Checks       []PlanningCheck
-	Progress     PlanningProgress
-	ReadNotice   string
-	SyncReason   string
-	Headers      []ChatHeader
-	Session      *ChatSession
-	Acknowledged bool
+	QueuedDecision string
+	Checks         []PlanningCheck
+	Progress       PlanningProgress
+	ReadNotice     string
+	SyncReason     string
+	Headers        []ChatHeader
+	Session        *ChatSession
+	Acknowledged   bool
 }
 
 const GlobalChunkBytes = 128 << 10

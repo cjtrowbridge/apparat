@@ -53,9 +53,9 @@ func (n *Runtime) finishTerminalCallback(parent context.Context, user string, q 
 		if failed {
 			base = "failed"
 		}
-		err = n.SavePlanning(ctx, user, "global-terminal-result", domain.GlobalRequest{Session: q.Thread, Turn: q.ID, Input: message, Base: base})
+		err = n.SavePlanning(ctx, user, "global-terminal-result", domain.GlobalRequest{Session: q.Thread, Decision: q.Decision, Turn: q.ID, Input: message, Base: base})
 	} else {
-		_, err = n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-terminal-result", ProjectID: q.ProjectID, Thread: q.Thread, ID: q.ID, Path: ".", Approved: !failed, Argument: message})
+		_, err = n.Workspace(ctx, domain.WorkspaceRequest{Decision: q.Decision, Action: "agent-terminal-result", ProjectID: q.ProjectID, Thread: q.Thread, ID: q.ID, Path: ".", Approved: !failed, Argument: message})
 	}
 	if err == nil {
 		_ = n.database.ForgetTerminalCallback(ctx, user, q.ID)

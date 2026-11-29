@@ -22,9 +22,10 @@ type LocalProjectSetup struct {
 // WorkspaceRequest addresses one registration and repository-relative path.
 
 type WorkspaceRequest struct {
-	TitleModel                                                            ModelRef  `json:",omitzero"`
-	Deadline                                                              time.Time `json:",omitzero"`
-	Model                                                                 ModelRef  `json:",omitzero"`
+	Decision                                                              *TerminalDecision `json:"decision,omitempty"`
+	TitleModel                                                            ModelRef          `json:",omitzero"`
+	Deadline                                                              time.Time         `json:",omitzero"`
+	Model                                                                 ModelRef          `json:",omitzero"`
 	Known                                                                 string
 	ProjectID, Action, Path, Base, Text, Argument, ID, Thread, RelatedRun string
 	Correlation                                                           string
@@ -35,6 +36,7 @@ type WorkspaceEntry struct {
 	Directory bool
 }
 type WorkspaceChoice struct {
+	Decision                 *TerminalDecision `json:"decision,omitempty"`
 	ID, Label, Detail, State string
 	Job                      string `json:",omitempty"`
 }

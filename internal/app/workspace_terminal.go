@@ -92,9 +92,9 @@ func (n *Runtime) ChatTerminal(ctx context.Context, q domain.WorkspaceRequest) (
 		view, runErr := n.routeChatTerminal(ctx, q)
 		if runErr == nil && view.Detail == "Running" {
 			if q.ProjectID == "" {
-				_ = n.SavePlanning(ctx, user, "global-terminal-started", domain.GlobalRequest{Session: q.Thread, Turn: q.ID})
+				_ = n.SavePlanning(ctx, user, "global-terminal-started", domain.GlobalRequest{Session: q.Thread, Decision: q.Decision, Turn: q.ID})
 			} else {
-				_, _ = n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-terminal-started", ProjectID: q.ProjectID, Path: ".", Thread: q.Thread, ID: q.ID})
+				_, _ = n.Workspace(ctx, domain.WorkspaceRequest{Decision: q.Decision, Action: "agent-terminal-started", ProjectID: q.ProjectID, Path: ".", Thread: q.Thread, ID: q.ID})
 			}
 		}
 		return view, runErr

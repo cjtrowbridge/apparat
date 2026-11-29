@@ -209,21 +209,21 @@ func TestExactCommandApproval(t *testing.T) {
 		}
 		button.Click()
 		event.ExecuteDeferred()
-		if pane.pending == nil {
+		if pane.decisionPending == nil {
 			t.Fatal("approval did not dispatch")
 		}
-		r := <-pane.pending
-		pane.pending = nil
+		r := <-pane.decisionPending
+		pane.decisionPending = nil
 		if !r.request.Approved || r.request.Action != "chat-terminal-remember-command" {
 			t.Fatal("incorrect approval", r.request.Action)
 		}
 		g.applyChatTerminalCallback(a, pane, w, r)
 		w.Job = "second"
-		if !g.serviceChatTerminalWait(a, pane, w) || pane.pending == nil {
+		if !g.serviceChatTerminalWait(a, pane, w) || pane.decisionPending == nil {
 			t.Fatal("saved command prompted again")
 		}
-		r = <-pane.pending
-		pane.pending = nil
+		r = <-pane.decisionPending
+		pane.decisionPending = nil
 		if r.request.Approved || r.request.Action != "chat-terminal-repeat-command" || r.request.RelatedRun != pane.selected {
 			t.Fatal("repeat bypassed saved-rule check")
 		}
@@ -290,9 +290,55 @@ func TestDenyWithMessage(t *testing.T) {
 	}
 	open()
 	editor = p.denialField.GetWidget().CustomData.(*documentSurface)
+	p.pending = make(chan workspaceReply) // Stall an unrelated screen refresh.
 	editor.insert("Use the project checkout instead.")
 	editor.submit()
+	editor.submit()
+	if p.decisionPending == nil || p.decision.value.Kind != "reply" || !g.layoutDirty {
+		t.Fatal("missing immediate decision")
+	}
+	r := <-p.decisionPending
+	p.decisionPending = nil
+	g.applyChatTerminalCallback(modelAddress{session: s.ID}, p, w, r)
 	if store.saved.Turn != w.Job || store.saved.Base != "failed" || store.saved.Input != "Denied by user. Message: Use the project checkout instead." || p.handled != w.Job {
 		t.Fatal("missing denial and reply in tool result", store.saved)
 	}
+}
+
+func captureDecisionFixture(g *Game) {
+	decision := &domain.TerminalDecision{Kind: "reply", Reply: "Use the project checkout instead."}
+	call := domain.ToolCall{ID: "call", Name: "terminal_command", Arguments: `{"command":"pwd"}`}
+	if g.inWorkspace() {
+		g.projects.workspace.choices = []domain.WorkspaceChoice{{State: "user", Label: "Check the working directory."}, {State: "tool", Job: "job", Label: call.Name, Detail: call.Arguments, Decision: decision}}
+	} else {
+		g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "Check the working directory.", Steps: []domain.ChatStep{{Job: "job", Output: &domain.ChatOutput{Calls: []domain.ToolCall{call}}, Decision: decision}}}}
+	}
+	_, pane := g.currentChatTerminal()
+	pane.view = ""
+}
+
+type planningTestStore struct {
+	ServiceQueries
+	planningStore
+	saved domain.GlobalRequest
+}
+
+func (s *planningTestStore) ChatTerminalDevice() string {
+	return "test-device"
+}
+
+func (s *planningTestStore) PlanningUser() string {
+	return "test-user"
+}
+
+func (s *planningTestStore) SavePlanning(_ context.Context, _ string, _ string, q domain.GlobalRequest) error {
+	s.saved = q
+	return nil
+}
+
+func attachPlanningTestStore(g *Game) *planningTestStore {
+	store := &planningTestStore{}
+	g.runtimeInfo.Queries = store
+	g.planning.sync.user = store.PlanningUser()
+	return store
 }

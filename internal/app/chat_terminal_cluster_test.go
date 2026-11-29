@@ -56,6 +56,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		if s.SessionStatus() != "question" {
 			t.Fatal("unanswered command should need a decision")
 		}
+		g.Decision = &domain.TerminalDecision{Kind: "always"}
+		q.Decision = g.Decision
 		if global {
 			g.Turn = job
 			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-started", Global: g})
@@ -98,6 +100,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		if wait == nil || !wait.Open || s.SessionStatus() != "question" {
 			t.Fatal("recovery request did not wait for approval")
 		}
+		g.Decision = &domain.TerminalDecision{Kind: "approve"}
+		q.Decision = g.Decision
 		if global {
 			g.Turn, g.Input = job, "opened"
 			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})
@@ -119,6 +123,8 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		_, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
 		const message = "Denied by user. Message: Use the project checkout instead."
+		g.Decision = &domain.TerminalDecision{Kind: "reply", Reply: "Use the project checkout instead."}
+		q.Decision = g.Decision
 		if global {
 			g.Turn, g.Input, g.Base = job, message, "failed"
 			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})
@@ -129,6 +135,12 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, err)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
+		for i, kind := range []string{"always", "approve", "reply"} {
+			d := s.Turns[0].Steps[i].Decision
+			if d == nil || d.Kind != kind || kind == "reply" && d.Reply != q.Decision.Reply {
+				t.Fatalf("missing durable %s decision", kind)
+			}
+		}
 		messages := chatMessages(s.Turns[0])
 		last := messages[len(messages)-1]
 		if s.TerminalWait() != nil || last.Role != "tool" || last.CallID != "denied" || last.Text != "Tool error: "+message {

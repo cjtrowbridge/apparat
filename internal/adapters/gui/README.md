@@ -284,3 +284,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `session_name_settings.go`: shows the model selector and automatic download preference.
 
 - `chat_transcript_controls.go`: overlays Jump to bottom on a scrolled chat, presents literal tool requests in a green monospace block and docks PTT beside the global and project chat inputs.
+
+- `chat_terminal_decision.go`: Renders the approval buttons and right-aligned terminal decision cards. A session-local pending decision tracks delivery independently of screen refreshes. The transcript step supplies the acknowledged decision when the session is reopened.

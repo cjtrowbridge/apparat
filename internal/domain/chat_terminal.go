@@ -13,6 +13,40 @@ func TerminalCommandKey(terminal, command string) string {
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(terminal+"\x00"+command)))
 }
 
+// TerminalDecision is transcript metadata, separate from model messages and execution results.
+type TerminalDecision struct {
+	Kind  string `json:"kind"`
+	Reply string `json:"reply,omitempty"`
+}
+
+func (s *ChatSession) RecordTerminalDecision(job string, d *TerminalDecision) {
+	w := s.TerminalWait()
+	if w == nil || w.Observe || w.Job != job || d == nil {
+		return
+	}
+	switch d.Kind {
+	case "reply":
+		if d.Reply == "" || len(d.Reply) > 4096 {
+			return
+		}
+	case "always", "automatic":
+		if w.Open || d.Reply != "" {
+			return
+		}
+	case "approve", "deny":
+		if d.Reply != "" {
+			return
+		}
+	default:
+		return
+	}
+	t := &s.Turns[len(s.Turns)-1]
+	step := &t.Steps[len(t.Steps)-1]
+	if step.Decision == nil {
+		step.Decision = d
+	}
+}
+
 type ChatTerminalWait struct {
 	Job, CallID, Command string
 	Deadline             time.Time // Observation deadline, or legacy command deadline.

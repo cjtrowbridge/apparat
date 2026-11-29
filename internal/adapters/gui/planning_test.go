@@ -5,7 +5,6 @@
 package gui
 
 import (
-	"context"
 	"os"
 	"strings"
 	"testing"
@@ -16,32 +15,6 @@ import (
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 )
-
-type planningTestStore struct {
-	ServiceQueries
-	planningStore
-	saved domain.GlobalRequest
-}
-
-func (s *planningTestStore) ChatTerminalDevice() string {
-	return "test-device"
-}
-
-func (s *planningTestStore) PlanningUser() string {
-	return "test-user"
-}
-
-func (s *planningTestStore) SavePlanning(_ context.Context, _ string, _ string, q domain.GlobalRequest) error {
-	s.saved = q
-	return nil
-}
-
-func attachPlanningTestStore(g *Game) *planningTestStore {
-	store := &planningTestStore{}
-	g.runtimeInfo.Queries = store
-	g.planning.sync.user = store.PlanningUser()
-	return store
-}
 
 func TestPlanningSessionNavigation(t *testing.T) {
 	for _, size := range [][2]int{{390, 844}, {390, 424}, {1100, 844}} {
@@ -220,6 +193,9 @@ func TestCapturePlanning(t *testing.T) {
 	if strings.Contains(path, "name-settings") {
 		selectTabThroughStrip(t, g, hud.TabSettings)
 		g.prefs.reveal = "session-names"
+	}
+	if strings.Contains(path, "decision-card") {
+		captureDecisionFixture(g)
 	}
 	if strings.Contains(path, "terminal-") {
 		attachPlanningTestStore(g)

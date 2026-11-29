@@ -142,6 +142,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		g.readStatus(conversation, message, busy, g.hudPreferredWidth()-48)
 	}
 	p.bubbles = bubbleSelection{}
+	a, t := g.currentChatTerminal()
 	for _, turn := range s.Turns {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}
 		g.chatBubble(conversation, turn.Input, true, false, info)
@@ -150,6 +151,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 				for _, call := range step.Output.Calls {
 					label, body := toolCallText(call.Name, call.Arguments)
 					conversation.AddChild(g.toolBlock(label, body, g.chatBubbleWidth()))
+					g.decisionCard(conversation, t, step.Job, call.Name, step.Decision, s.queuedDecision == step.Job)
 				}
 			}
 		}
@@ -159,7 +161,6 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		}
 		g.globalTurnProgress(conversation, s, turn)
 	}
-	a, t := g.currentChatTerminal()
 	p.pane = g.planningScroll(conversation)
 	p.pane.ScrollTop = s.scroll
 	var workspace widget.PreferredSizeLocateableWidget

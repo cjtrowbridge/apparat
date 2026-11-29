@@ -201,6 +201,14 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 	entries, err := n.database.PlanningEntries(ctx, user)
 	for _, entry := range entries {
 		if entry.Operation == "global-terminal-result" || entry.Operation == "global-terminal-started" {
+			q := entry.Request
+			if q.Decision != nil && q.Session == id && v.Session != nil {
+				w := v.Session.TerminalWait()
+				if w != nil && w.Job == q.Turn {
+					v.Session.RecordTerminalDecision(w.Job, q.Decision)
+					v.QueuedDecision = w.Job
+				}
+			}
 			continue
 		}
 		g := entry.Request

@@ -40,6 +40,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			if e != nil || !allowed {
 				return false, errors.New("terminal callback belongs to another user")
 			}
+			s.RecordTerminalDecision(q.ID, q.Decision)
 			if q.Action == "agent-terminal-started" {
 				wait := s.TerminalWait()
 				if wait == nil || wait.Job != q.ID || wait.Dispatched {
@@ -109,7 +110,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		for _, step := range t.Steps {
 			if step.Output != nil {
 				for _, call := range step.Output.Calls {
-					v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Label: call.Name, Detail: call.Arguments, State: "tool"})
+					v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Job: step.Job, Decision: step.Decision, Label: call.Name, Detail: call.Arguments, State: "tool"})
 				}
 			}
 		}

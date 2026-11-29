@@ -39,6 +39,11 @@ func (g *Game) terminalResult(a modelAddress, t *chatTerminalPane, job, content 
 	if !utf8.ValidString(content) {
 		content = strings.ToValidUTF8(content, "�")
 	}
+	d := t.decisionFor(job)
+	if d != nil {
+		g.sendDecisionResult(a, t, job, content, failed)
+		return
+	}
 	if a.project == "" {
 		base := "ok"
 		if failed {
@@ -82,6 +87,23 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 			t.host = r.view.Base
 			t.notice = ""
 		}
+	case "decision-result":
+		if r.request.ID != t.decision.job {
+			return true
+		}
+		if r.err != nil {
+			t.decision.status = "Couldn’t deliver"
+			t.decision.retry = func() {
+				g.sendDecisionResult(a, t, r.request.ID, r.request.Argument, !r.request.Approved)
+			}
+		} else {
+			t.handled = r.request.ID
+			t.decision.status = ""
+			if a.project == "" {
+				t.decision.status = "Waiting for session host"
+				g.planning.sync.next = time.Time{}
+			}
+		}
 	case "agent-terminal-result":
 		if r.err != nil {
 			t.notice = r.err.Error()
@@ -97,6 +119,9 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 				t.exactCommands = map[string]bool{}
 			}
 			t.exactCommands[domain.TerminalCommandKey(r.request.RelatedRun, r.request.Argument)] = true
+		}
+		if r.request.Decision != nil && t.decision.job != w.Job {
+			t.decision = terminalDecisionState{job: w.Job, value: *r.request.Decision}
 		}
 		if r.err != nil {
 			g.terminalResult(a, t, w.Job, r.err.Error(), true)
@@ -122,7 +147,7 @@ func (t *chatTerminalPane) allowsExact(w *domain.ChatTerminalWait) bool {
 }
 
 func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *domain.ChatTerminalWait) bool {
-	if w == nil || t.handled == w.Job || w.Observe && !time.Now().Before(w.Deadline) {
+	if w == nil || a.project == "" && g.planning.current.queuedDecision == w.Job || t.handled == w.Job || w.Observe && !time.Now().Before(w.Deadline) {
 		return false
 	}
 	if w.Observe {
@@ -133,7 +158,7 @@ func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *d
 		g.requestChatTerminal(a, t, "observe", id, "")
 		return true
 	}
-	if t.tracking == w.Job || w.Dispatched {
+	if t.tracking == w.Job || w.Dispatched || t.decision.job == w.Job {
 		return false
 	}
 	if t.allowsExact(w) {
@@ -191,7 +216,7 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerminalPane) {
 	t.allowButton, t.denialButton, t.denialField = nil, nil, nil
 	w := g.currentTerminalWait(a)
-	if a.project == "" && !g.ownsPlanningTerminal() || w == nil || w.Observe || t.allowsExact(w) || t.handled == w.Job || t.permission != "always-ask" {
+	if a.project == "" && !g.ownsPlanningTerminal() || w == nil || a.project == "" && g.planning.current.queuedDecision == w.Job || w.Observe || t.allowsExact(w) || t.handled == w.Job || t.decision.job == w.Job || t.permission != "always-ask" {
 		return
 	}
 	if t.denialJob != w.Job {
@@ -212,23 +237,36 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	border := layer(c, color.NRGBA{R: 179, G: 118, B: 255, A: 255}, 4)
 	c = layer(border, panelColor, 8)
 	selected, boundHost := t.selected, t.host
-	decide := func(action, content string) {
-		apply := func() {
-			current, pane := g.currentChatTerminal()
-			live := g.currentTerminalWait(a)
-			if current != a || pane != t || live == nil || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || t.permission != "always-ask" || t.tracking == w.Job || t.handled == w.Job {
-				return
-			}
-			if action != "deny" {
-				g.requestChatTerminal(a, t, action, w.Job, w.Command)
-			} else {
-				g.terminalResult(a, t, w.Job, content, true)
-			}
+	decide := func(action, kind, reply string) {
+		current, pane := g.currentChatTerminal()
+		live := g.currentTerminalWait(a)
+		if current != a || pane != t || live == nil || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || t.permission != "always-ask" || t.tracking == w.Job || t.handled == w.Job || t.decision.job == w.Job || t.decisionPending != nil {
+			return
 		}
-		if t.pending == nil {
-			apply()
-		} else if t.deferred == nil {
-			t.deferred = apply
+		t.decision = terminalDecisionState{job: w.Job, value: domain.TerminalDecision{Kind: kind, Reply: reply}, status: "Waiting for session host"}
+		g.layoutDirty = true
+		if action == "deny" {
+			content := "Denied by user."
+			if kind == "reply" {
+				content = "Denied by user. Message: " + reply
+			}
+			g.terminalResult(a, t, w.Job, content, true)
+		} else {
+			dispatch := func() {
+				current, pane := g.currentChatTerminal()
+				active := g.currentTerminalWait(a)
+				if current != a || pane != t || active == nil || active.Job != w.Job || active.CallID != w.CallID || active.Command != w.Command || active.Dispatched || t.selected != selected || t.host != boundHost || t.permission != "always-ask" {
+					t.decision = terminalDecisionState{}
+					g.layoutDirty = true
+					return
+				}
+				g.requestChatTerminal(a, t, action, w.Job, w.Command)
+			}
+			if t.pending != nil || t.deferred != nil {
+				t.decision.dispatch = dispatch
+			} else {
+				dispatch()
+			}
 		}
 	}
 	if t.denialJob == w.Job && !w.Dispatched && t.tracking != w.Job {
@@ -240,10 +278,10 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 			switch {
 			case body == "":
 				t.denialError = "Enter a message to send with the denial."
-			case len(prefix)+len(body) > 4096:
+			case len(prefix)+len(t.denialDraft) > 4096:
 				t.denialError = "Shorten the message before sending."
 			default:
-				decide("deny", prefix+body)
+				decide("deny", "reply", t.denialDraft)
 				return
 			}
 			g.layoutDirty = true
@@ -253,7 +291,7 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		}
 		editor.submit = send
 		row := controlRow(c)
-		g.projectButton(row, "Deny and send", send)
+		g.decisionButton(row, "reply", "Deny and send", send)
 		g.projectButton(row, "Cancel", func() {
 			t.denialJob, t.denialDraft, t.denialError = "", "", ""
 			g.rebuildUI(g.shell.Snapshot())
@@ -283,13 +321,13 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		return
 	}
 	buttons := controlRow(c)
-	g.projectButton(buttons, "Approve once", func() {
-		decide("approved", "")
+	g.decisionButton(buttons, "approve", "Approve once", func() {
+		decide("approved", "approve", "")
 	})
-	g.projectButton(buttons, "Deny", func() {
-		decide("deny", "Denied by user.")
+	g.decisionButton(buttons, "deny", "Deny", func() {
+		decide("deny", "deny", "")
 	})
-	t.denialButton = g.projectButton(c, "Deny with message…", func() {
+	t.denialButton = g.decisionButton(c, "reply", "Deny with message…", func() {
 		t.denialJob = w.Job
 		g.rebuildUI(g.shell.Snapshot())
 		if t.denialField != nil {
@@ -298,8 +336,8 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		}
 	})
 	if !w.Open {
-		t.allowButton = g.projectButton(c, "Always allow this exact command", func() {
-			decide("remember-command", "")
+		t.allowButton = g.decisionButton(c, "always", "Always allow this exact command", func() {
+			decide("remember-command", "always", "")
 		})
 	}
 	c.AddChild(g.detailText("Waiting for your decision. You can return to this chat later."))

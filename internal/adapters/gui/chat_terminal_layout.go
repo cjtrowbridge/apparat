@@ -120,6 +120,14 @@ func (g *Game) terminalActions(add registerAction) {
 		})
 	}
 	wait := g.currentTerminalWait(a)
+	if wait != nil && wait.Job == t.decision.job && t.decision.retry != nil {
+		job := wait.Job
+		add("chat-terminal", owner, "retry-decision-"+job, "Retry decision delivery", "Chat / Retry decision delivery", func() {
+			if t.decision.job == job && t.decision.retry != nil {
+				t.decision.retry()
+			}
+		})
+	}
 	if wait != nil && t.denialButton != nil && !t.permissionPage && t.permission == "always-ask" && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
 		button := t.denialButton
 		add("chat-terminal", owner, "denial-message-"+wait.Job, "Deny with message", "Chat / Deny with message", func() {

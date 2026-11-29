@@ -16,6 +16,7 @@ import (
 const newPlanningTitle = "New planning session"
 
 type planningSession struct {
+	queuedDecision string
 	domain.ChatSession
 	checks           []domain.PlanningCheck
 	progress         domain.PlanningProgress

@@ -42,6 +42,7 @@ func (db *DB) RememberTerminalCallback(ctx context.Context, user string, q domai
 	}
 	// Reconnecting can retry the same decision. Preserve its first execution deadline.
 	q.Deadline = original.Deadline
+	q.Decision = original.Decision
 	body, err = json.Marshal(q)
 	if err != nil {
 		return time.Time{}, err
