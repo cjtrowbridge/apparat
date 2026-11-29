@@ -41,7 +41,7 @@ func (n *Runtime) modelCluster(ctx context.Context) (string, []domain.ClusterDev
 	}
 	return cluster, rows, nil
 }
-func (n *Runtime) ChatModelSettings(ctx context.Context, project, session string, fallback domain.ModelRef) (domain.ModelSettings, error) {
+func (n *Runtime) ChatModelSettings(ctx context.Context, project, session string, fallback domain.ModelRef, options ...domain.ModelOption) (domain.ModelSettings, error) {
 	host, id, remote := strings.Cut(project, "/")
 	if remote && n.Personal == nil {
 		return domain.ModelSettings{}, httpapi.ErrWorkspaceLocked
@@ -98,7 +98,7 @@ func (n *Runtime) ChatModelSettings(ctx context.Context, project, session string
 	if n.database == nil {
 		return domain.ModelSettings{}, domain.ErrUnavailable
 	}
-	s, err := n.database.BindChatModel(ctx, cluster, project, session, fallback)
+	s, err := n.database.BindChatModel(ctx, cluster, project, session, fallback, options...)
 	s.CanDefault = admin
 	return s, err
 }

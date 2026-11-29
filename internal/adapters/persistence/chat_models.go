@@ -102,7 +102,7 @@ func mergeGlobalModel(ctx context.Context, exec modelExecutor, cluster string, d
 }
 
 // BindChatModel preserves the first choice even when two views open one chat concurrently.
-func (db *DB) BindChatModel(ctx context.Context, cluster, project, session string, fallback domain.ModelRef) (domain.ModelSettings, error) {
+func (db *DB) BindChatModel(ctx context.Context, cluster, project, session string, fallback domain.ModelRef, options ...domain.ModelOption) (domain.ModelSettings, error) {
 	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
 		return domain.ModelSettings{}, err
@@ -112,21 +112,27 @@ func (db *DB) BindChatModel(ctx context.Context, cluster, project, session strin
 	if err != nil {
 		return s, err
 	}
-	if s.Session.Valid() || session == "" {
+	if session == "" {
 		return s, nil
 	}
-	m := s.Default.Model
+	m := s.Session
+	if !m.Valid() {
+		m = s.Default.Model
+	}
 	if !m.Valid() {
 		m = fallback
 	}
-	if !m.Valid() {
+	if project == "" {
+		m = domain.ResolveGlobalModel(m, options)
+	}
+	if m == s.Session || !m.Valid() {
 		return s, nil
 	}
 	raw, err := json.Marshal(m)
 	if err != nil {
 		return s, err
 	}
-	_, err = tx.ExecContext(ctx, "INSERT INTO chat_session_models VALUES(?,?,?,?)", cluster, project, session, raw)
+	_, err = tx.ExecContext(ctx, "INSERT INTO chat_session_models VALUES(?,?,?,?) ON CONFLICT(cluster,project,session) DO UPDATE SET model=excluded.model", cluster, project, session, raw)
 	if err != nil {
 		return s, err
 	}

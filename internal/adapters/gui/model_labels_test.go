@@ -1,0 +1,81 @@
+//go:build gui
+
+// Verifies global model labels and voice paths on narrow and wide layouts.
+// Exercises version disambiguation and shared inventory across workers.
+package gui
+
+import (
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestPlanningModelPickerReturnsToDraft(t *testing.T) {
+	for _, width := range []int{390, 1200} {
+		g := horizontalGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		s := g.planning.current
+		g.globalDraft = "Draft to keep"
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		p := &g.planning.picker
+		m := domain.ModelRef{Provider: "ollama", Name: "qwen:4b", Digest: "test"}
+		p.address = modelAddress{"", s.ID}
+		p.loaded = true
+		p.settings.Session = m
+		p.settings.Default.Model = m
+		p.options = []domain.ModelOption{{Model: m, Nodes: []string{"worker"}}}
+		g.openModels()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		labels := map[string]bool{}
+		for _, target := range g.bodyTargets() {
+			labels[focusLabel(target.w)] = true
+		}
+		g.modelActions(func(kind, owner, id, name, path string, open func()) {
+			if kind == "choose-model" && (name != m.Name || path != "Chat / Model / "+m.Name) {
+				t.Fatal("unexpected model discovery label", name, path)
+			}
+		})
+		if !labels[m.Name+" · global default · Selected"] {
+			t.Fatal("model row includes extra details", labels)
+		}
+		if !labels["Cancel"] || !labels["Save for this chat"] || labels["Set as global default"] {
+			t.Fatal("incorrect member controls", labels)
+		}
+		g.planningBack()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		if g.planning.current != s || g.globalDraft != "Draft to keep" || g.modelLabel() != m.Name {
+			t.Fatal("lost originating chat or model")
+		}
+		g.Close()
+	}
+}
+
+func TestPickerCatalogUsesStableTextModelIdentities(t *testing.T) {
+	now := time.Now()
+	v := domain.WorkerInventory{Observed: now.Unix(), Version: "test", Models: []domain.InventoryModel{{Name: "Z", Digest: "same", Text: true}, {Name: "b", Digest: "one", Text: true}, {Name: "image", Digest: "x"}}}
+	other := v
+	other.Models = []domain.InventoryModel{{Name: "Z", Digest: "same", Text: true, Loaded: true}, {Name: "b", Digest: "two", Text: true}}
+	old := v
+	old.Observed = now.Add(-time.Hour).Unix()
+	catalog := domain.ChatModelCatalog(v, domain.PoolDevice{ID: "a", Host: "first"}, []domain.ClusterDevice{{Host: "second", Inventory: &other}, {Host: "offline", Inventory: &old}}, now)
+	if len(catalog) != 3 || catalog[0].Model.Digest != "one" || catalog[1].Model.Digest != "two" || strings.Join(catalog[2].Nodes, ",") != "first,second" {
+		t.Fatal(catalog)
+	}
+}
+
+func TestSameNameModelLabels(t *testing.T) {
+	p := modelPicker{}
+	a := domain.ModelRef{Provider: "ollama", Name: "shared", Digest: "sha256:123456789ab1"}
+	b := a
+	b.Digest = "sha256:123456789af2"
+	choices := []domain.ModelOption{{Model: a}, {Model: b}}
+	if p.optionLabel(a, choices, true) != "shared · 123456789ab" || p.optionLabel(b, choices, false) != "shared · 123456789af" {
+		t.Fatal("model versions must have distinct readable labels")
+	}
+}

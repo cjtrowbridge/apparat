@@ -86,6 +86,8 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		head := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionHorizontal), widget.RowLayoutOpts.Spacing(bodyGap))))
 		head.AddChild(g.planningIcon("2795", "New session", g.newPlanning), g.detailText("Session history"))
 		list := planningColumn()
+		message, busy := g.planningReadStatus(true)
+		g.readStatus(list, message, busy, g.hudPreferredWidth()-40)
 		for i := len(p.sessions) - 1; i >= 0; i-- {
 			session := p.sessions[i]
 			name := session.Description + " · " + session.Started.Local().Format("Jan 2 15:04:05")
@@ -127,9 +129,8 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	if p.sync.notice != "" {
 		conversation.AddChild(g.hudText(p.sync.notice))
 	}
-	if s.loading {
-		conversation.AddChild(g.hudText("Loading conversation…"))
-	}
+	message, busy := g.planningReadStatus(false)
+	g.readStatus(conversation, message, busy, g.hudPreferredWidth()-48)
 	p.bubbles = bubbleSelection{}
 	for _, turn := range s.Turns {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}

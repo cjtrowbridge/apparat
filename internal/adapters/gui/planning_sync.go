@@ -10,6 +10,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"reflect"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -25,6 +26,9 @@ type planningRead struct {
 }
 type planningSync struct {
 	user, notice string
+	readNotice   string
+	checked      bool
+	cancelRead   context.CancelFunc
 	pending      chan planningRead
 	next         time.Time
 }
@@ -80,8 +84,18 @@ func (g *Game) pollPlanning() {
 		select {
 		case r := <-p.pending:
 			p.pending = nil
-			if r.user == user && r.id == id && r.err == nil {
-				g.mergePlanning(r.view)
+			if r.user == user && r.id == id {
+				notice := r.view.ReadNotice
+				if r.err != nil {
+					notice = strings.TrimSpace(notice + "\nCould not finish the local and cluster read: " + r.err.Error())
+				} else {
+					g.mergePlanning(r.view)
+				}
+				if !p.checked || p.readNotice != notice {
+					g.layoutDirty = true
+				}
+				p.checked = true
+				p.readNotice = notice
 			}
 			p.next = time.Now().Add(2 * time.Second)
 		default:
@@ -97,8 +111,9 @@ func (g *Game) pollPlanning() {
 	if parent == nil {
 		parent = context.Background()
 	}
+	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
+	p.cancelRead = cancel
 	g.projects.workers.Go(func() {
-		ctx, cancel := context.WithTimeout(parent, 30*time.Second)
 		defer cancel()
 		v, e := store.PlanningView(ctx, user, id)
 		result <- planningRead{user, id, v, e}

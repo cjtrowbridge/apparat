@@ -116,7 +116,19 @@ func (g *Game) pollProjectConversation() {
 		select {
 		case r := <-f.chatRead:
 			f.chatRead = nil
-			if r.err == nil && r.request.ProjectID == w.id && r.request.Thread == w.thread && (!slices.Equal(r.view.Choices, w.choices) || r.view.Detail != w.threadTitle || !reflect.DeepEqual(r.view.TerminalWait, w.terminalWait)) {
+			if r.request.ProjectID != w.id || r.request.Thread != w.thread {
+				return
+			}
+			issue := g.workspaceReadIssue(r.err)
+			if issue != w.readIssue {
+				w.readIssue = issue
+				g.layoutDirty = true
+			}
+			if r.err == nil && w.chatError && w.lastChatRequest.Action == "" {
+				w.report = ""
+				w.chatError = false
+			}
+			if r.err == nil && (!slices.Equal(r.view.Choices, w.choices) || r.view.Detail != w.threadTitle || !reflect.DeepEqual(r.view.TerminalWait, w.terminalWait)) {
 				w.terminalWait = r.view.TerminalWait
 				w.choices = r.view.Choices
 				w.threadTitle = r.view.Detail

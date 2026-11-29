@@ -38,6 +38,8 @@ func (g *Game) workspaceGo(mode, action string) {
 	}
 	w.mode = mode
 	w.report = ""
+	w.readIssue = ""
+	w.readingChat = ""
 	w.confirmation = ""
 	w.argument = ""
 	w.choices = nil
@@ -164,8 +166,8 @@ func (g *Game) workspaceScreen(c *widget.Container, w *workspacePanel) {
 		}
 	}
 	c.AddChild(nav)
-	if g.projects.pending != nil {
-		c.AddChild(g.detailText("Loading " + w.mode + "…"))
+	if g.projects.pending != nil && w.readingChat == "" {
+		g.readStatus(c, "Working in "+w.mode+"…", true, g.detailPanePreferredWidth()-48)
 	}
 	switch w.mode {
 	case "terminal", "terminal-session", "terminal-history":

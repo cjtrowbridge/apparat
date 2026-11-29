@@ -29,6 +29,7 @@ type projectStore interface {
 	SetProjectDefault(context.Context, string) error
 }
 type projectResult struct {
+	catalogNotice           string
 	applyField              func()
 	workspace               *workspaceReply
 	rows                    []domain.Project
@@ -36,6 +37,8 @@ type projectResult struct {
 	reload                  bool
 }
 type projectForm struct {
+	catalogReading                                             bool
+	catalogNotice                                              string
 	chatRead                                                   chan workspaceReply
 	nextChatRead                                               time.Time
 	olderPages                                                 map[string]bool
@@ -91,18 +94,20 @@ func (g *Game) projectWork(action func(context.Context) projectResult) {
 }
 func (g *Game) changeProjects(fn func(context.Context) error) {
 	store := g.projects.store
-	if store == nil {
+	if store == nil || g.projects.pending != nil {
 		return
 	}
+	g.projects.catalogReading = true
 	g.projectWork(func(ctx context.Context) projectResult {
 		result := projectResult{}
 		err := fn(ctx)
 		if err != nil {
 			result.message = err.Error()
 		}
-		rows, err := store.Projects(ctx)
+		rows, notice, err := readProjectCatalog(ctx, store)
+		result.catalogNotice = notice
 		if err != nil {
-			result.message = "Could not read project registrations"
+			result.catalogNotice = "Could not read projects: " + err.Error() + ". Reopen Projects to try again."
 			return result
 		}
 		result.rows = rows
@@ -131,6 +136,10 @@ func (g *Game) pollProjects() {
 	}
 	select {
 	case r := <-f.pending:
+		if f.catalogReading {
+			f.catalogReading = false
+			f.catalogNotice = r.catalogNotice
+		}
 		f.pending = nil
 		f.wizard.jobUpdates = nil
 		f.wizard.jobStatus = domain.GitStatus{}

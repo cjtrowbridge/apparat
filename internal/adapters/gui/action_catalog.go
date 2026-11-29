@@ -292,7 +292,7 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 	if file.id == p.ID && file.mode == "chat" && file.choices != nil {
 		threads = file.choices
 	}
-	if len(threads) == 0 {
+	if len(threads) == 0 && !(file.id == p.ID && file.mode == "chat" && (file.readingChat != "" || file.readIssue != "")) {
 		threads = []domain.WorkspaceChoice{{ID: "General", Label: "General"}}
 	}
 	w := &g.projects.workspace

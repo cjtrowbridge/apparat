@@ -34,6 +34,7 @@ var ErrModelConflict = errors.New("the default changed on another device; review
 type ModelOption struct {
 	Model ModelRef
 	Nodes []string
+	Fresh bool
 }
 type ModelDefault struct {
 	Proof     string `json:",omitempty"`
@@ -56,9 +57,10 @@ type ModelEdit struct {
 }
 
 func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterDevice, now time.Time) []ModelOption {
-	groups := map[ModelRef][]string{}
+	groups := map[ModelRef]ModelOption{}
 	add := func(v WorkerInventory, id, host string) {
-		if !v.HasText(now) && !(v.LastContact > 0 && v.ReportedText()) {
+		fresh := v.HasText(now)
+		if !fresh && !(v.LastContact > 0 && v.ReportedText()) {
 			return
 		}
 		for _, m := range v.Models {
@@ -72,7 +74,10 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 			if !ref.Valid() {
 				continue
 			}
-			nodes := groups[ref]
+			option := groups[ref]
+			option.Model = ref
+			option.Fresh = option.Fresh || fresh
+			nodes := option.Nodes
 			found := false
 			for _, n := range nodes {
 				if n == host {
@@ -81,8 +86,9 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 				}
 			}
 			if !found {
-				groups[ref] = append(nodes, host)
+				option.Nodes = append(nodes, host)
 			}
+			groups[ref] = option
 		}
 	}
 	add(local, device.ID, device.DisplayName(""))
@@ -92,9 +98,9 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 		}
 	}
 	var result []ModelOption
-	for m, n := range groups {
-		sort.Strings(n)
-		result = append(result, ModelOption{m, n})
+	for _, option := range groups {
+		sort.Strings(option.Nodes)
+		result = append(result, option)
 	}
 	SortChatModels(result)
 	return result
@@ -118,4 +124,26 @@ func SortChatModels(result []ModelOption) {
 		}
 		return a.Worker < b.Worker
 	})
+}
+
+// ResolveGlobalModel upgrades an old selection only when fresh inventory identifies one version.
+func ResolveGlobalModel(saved ModelRef, options []ModelOption) ModelRef {
+	if !saved.Valid() || saved.Digest != "" {
+		return saved
+	}
+	var match ModelRef
+	for _, o := range options {
+		m := o.Model
+		if !o.Fresh || m.Digest == "" || m.Provider != saved.Provider || m.Name != saved.Name {
+			continue
+		}
+		if match.Valid() && match != m {
+			return saved
+		}
+		match = m
+	}
+	if match.Valid() {
+		return match
+	}
+	return saved
 }

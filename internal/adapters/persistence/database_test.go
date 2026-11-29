@@ -149,3 +149,44 @@ func TestCPUBaselineSurvivesConcurrentStartupAndRestart(t *testing.T) {
 		t.Fatal("benchmark runs", calls.Load())
 	}
 }
+
+func TestGlobalLegacyModelBinding(t *testing.T) {
+	ctx := t.Context()
+	db, err := Open(ctx, t.TempDir()+"/legacy.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	err = db.Migrate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := domain.ModelRef{Provider: "ollama", Name: "fixture", Worker: "old-worker"}
+	id, err := domain.NewID(time.Now(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := db.SaveChatModel(ctx, "cluster", domain.ModelEdit{Model: legacy, Default: true, Session: "old", Operation: id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	one := domain.ModelOption{Model: domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "a"}, Fresh: true}
+	two := one
+	two.Model.Digest = "b"
+	stale := one
+	stale.Fresh = false
+	for _, tc := range []struct {
+		options []domain.ModelOption
+		want    domain.ModelRef
+	}{
+		{[]domain.ModelOption{stale}, legacy},
+		{[]domain.ModelOption{one, two}, legacy},
+		{[]domain.ModelOption{one}, one.Model},
+		{[]domain.ModelOption{two}, one.Model},
+	} {
+		got, err := db.BindChatModel(ctx, "cluster", "", "old", domain.ModelRef{}, tc.options...)
+		if err != nil || got.Session != tc.want || got.Default != original.Default {
+			t.Fatal(got, err)
+		}
+	}
+}

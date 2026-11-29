@@ -26,6 +26,8 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	readingChat                                  string
+	readIssue                                    string
 	terminalWait                                 *domain.ChatTerminalWait
 	lastChatRequest                              domain.WorkspaceRequest
 	agentThread, chatDraft                       bool
@@ -55,6 +57,11 @@ func (g *Game) workspaceRequest(action string) {
 	w := &g.projects.workspace
 	store, ok := g.runtimeInfo.Queries.(workspaceStore)
 	if !ok {
+		w.readIssue = "Workspace storage is unavailable."
+		g.layoutDirty = true
+		return
+	}
+	if g.projects.pending != nil {
 		return
 	}
 	file := w.path
@@ -122,6 +129,11 @@ func (g *Game) workspaceRequest(action string) {
 	if strings.HasPrefix(action, "terminal-") {
 		q.ID = w.runID
 	}
+	switch q.Action {
+	case "threads", "agent-chat", "chat":
+		w.readingChat = q.Action
+		w.readIssue = ""
+	}
 	virtual := action == "list" && w.virtualDirs[q.Path]
 	w.confirmation = ""
 	g.projectWork(func(ctx context.Context) projectResult {
@@ -146,6 +158,10 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 	w := &g.projects.workspace
 	if w.id != r.request.ProjectID {
 		return
+	}
+	if r.request.Action == w.readingChat {
+		w.readingChat = ""
+		w.readIssue = g.workspaceReadIssue(r.err)
 	}
 	w.chatError = r.err != nil
 	if r.err != nil {

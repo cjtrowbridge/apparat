@@ -192,3 +192,10 @@ Reuse one successful CPU measurement per node database across inventory refreshe
 Use the original Ollama dispatch to accumulate the final result and publish ephemeral previews directly to authorized open chats. Distinguish waiting, prefill, thinking, reply and tool generation. Verify incremental delivery, disconnect, visibility and finalization; qualify and publish the canonical build.
 
 - [x] Under the roadmap's project and global conversation UI, use a shared CommonMark/GFM parser and a native styled bubble surface, including live replies. Verify nested styles, lists, tables, narrow widths and preservation of copy and navigation, then qualify the canonical build.
+
+### Model-only global chat selection (Phase 14 distributed inference claims)
+
+- [x] Show shared model identities in the global picker and action directory, disambiguate versions, and bind legacy selections only to an unambiguous fresh model before submission. Preserve project choice behavior and signed defaults.
+- [x] Exercise the next free matching worker with competing global and project jobs and a mismatched idle worker. Verified the originating transcript with three TLS workers and captured the picker at 390×844 and 1280×800. Release qualification and authenticated read-back use the canonical delivery report.
+
+- [x] Phase 10 project discovery and owner/global chat UI: distinguish active reads, completed empty results, partial host coverage and read failures on Projects, session history and selected conversations. Use the existing rotating gear, retain available results, verify responsive screens and qualify the canonical release.

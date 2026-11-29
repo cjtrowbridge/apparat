@@ -86,14 +86,14 @@ func (g *Game) detachPlanning() {
 func (g *Game) openPlanning(s *planningSession) {
 	g.detachPlanning()
 	g.planning.current = s
-	g.planning.sync.next = time.Time{}
+	g.resetPlanningRead()
 	g.globalDraft = s.draft
 	g.planning.page = ""
 	g.layoutDirty = true
 }
 func (g *Game) planningPage(page string) {
 	g.detachPlanning()
-	g.planning.sync.next = time.Time{}
+	g.resetPlanningRead()
 	g.planning.page = page
 	if page == "rename" {
 		g.planning.title = g.planning.current.Description

@@ -6,7 +6,6 @@ package gui
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -20,7 +19,7 @@ import (
 
 type modelStore interface {
 	AvailableChatModels(context.Context) ([]domain.ModelOption, error)
-	ChatModelSettings(context.Context, string, string, domain.ModelRef) (domain.ModelSettings, error)
+	ChatModelSettings(context.Context, string, string, domain.ModelRef, ...domain.ModelOption) (domain.ModelSettings, error)
 	SaveChatModel(context.Context, domain.ModelEdit) (domain.ModelSettings, error)
 }
 type modelAddress struct{ project, session string }
@@ -141,11 +140,16 @@ func (g *Game) pollChatModels() {
 		options, err := store.AvailableChatModels(ctx)
 		var s domain.ModelSettings
 		if err == nil {
+			if addr.project == "" {
+				options = slices.DeleteFunc(options, func(o domain.ModelOption) bool {
+					return o.Model.Digest == ""
+				})
+			}
 			var first domain.ModelRef
 			if len(options) > 0 {
 				first = options[0].Model
 			}
-			s, err = store.ChatModelSettings(ctx, addr.project, addr.session, first)
+			s, err = store.ChatModelSettings(ctx, addr.project, addr.session, first, options...)
 		}
 		ch <- modelReply{settings: s, options: options, err: err}
 	}()
@@ -205,7 +209,7 @@ func (g *Game) chatModelReady() bool {
 	}
 	address, active := g.modelAddress()
 	p := &g.planning.picker
-	return active && p.address == address && p.settings.Session.Valid()
+	return active && p.address == address && p.settings.Session.Valid() && (address.project != "" || p.settings.Session.Digest != "")
 }
 func (g *Game) modelLabel() string {
 	p := &g.planning.picker
@@ -217,7 +221,7 @@ func (g *Game) modelLabel() string {
 	if !p.available(m) {
 		return m.Name + " · Unavailable"
 	}
-	return m.Name
+	return p.optionLabel(m, p.options, false)
 }
 func (g *Game) addModelButton(c *widget.Container) {
 	width := g.hudPreferredWidth() - 2*pttRadius - pttMargin - pttTravel - 40
@@ -286,7 +290,7 @@ func (g *Game) modelCards(body *widget.Container) {
 		width = g.hudPreferredWidth() - 64
 	}
 	list := slices.Clone(p.options)
-	for _, m := range []domain.ModelRef{p.settings.Session, p.settings.Default.Model} {
+	for _, m := range []domain.ModelRef{p.settings.Session, p.displayDefault()} {
 		if m.Valid() && !slices.ContainsFunc(list, func(o domain.ModelOption) bool {
 			return o.Model == m
 		}) {
@@ -295,11 +299,11 @@ func (g *Game) modelCards(body *widget.Container) {
 	}
 	domain.SortChatModels(list)
 	for _, o := range list {
-		label := o.Model.Name + " · " + o.Model.Provider + " · " + strings.Join(o.Nodes, ", ")
+		label := p.optionLabel(o.Model, list, true)
 		if len(o.Nodes) == 0 {
-			label = o.Model.Name + " · Unavailable"
+			label += " · Unavailable"
 		}
-		if o.Model == p.settings.Default.Model {
+		if o.Model == p.displayDefault() {
 			label += " · " + scope + " default"
 		}
 		if o.Model == p.selected {
@@ -349,41 +353,4 @@ func (g *Game) globalChatDetail(s *planningSession, page widget.PreferredSizeLoc
 	left.AddChild(g.hudText("Current chat"), g.detailText(s.Description))
 	box.AddChild(left, page)
 	return box
-}
-func (g *Game) modelActions(add registerAction) {
-	addr, active := g.modelAddress()
-	if !active {
-		return
-	}
-	owner := addr.project + "/" + addr.session
-	if !g.modelPageOpen() {
-		if addr.project != "" {
-			add("chat-model", owner, "choose", "Choose chat model", "Project chat / Choose model", g.openModels)
-		}
-		return
-	}
-	p := &g.planning.picker
-	if p.saving {
-		return
-	}
-	add("chat-model", owner, "cancel", "Cancel model selection", "Chat / Model / Cancel", g.closeModels)
-	if p.available(p.selected) {
-		add("chat-model", owner, "save", "Save for this chat", "Chat / Model / Save", func() {
-			g.saveModel(false)
-		})
-		if p.settings.CanDefault {
-			add("chat-model", owner, "default", "Set as default", "Chat / Model / Set default", func() {
-				g.saveModel(true)
-			})
-		}
-	}
-	for _, o := range p.options {
-		key, _ := json.Marshal(o.Model)
-		add("choose-model", owner, string(key), o.Model.Name, "Chat / Model / "+o.Model.Name+" / "+strings.Join(o.Nodes, ", "), func() {
-			p.selected = o.Model
-			p.changed = true
-			p.op = ""
-			g.layoutDirty = true
-		})
-	}
 }

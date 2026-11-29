@@ -85,12 +85,14 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		c.AddChild(g.detailText(w.outputDetails))
 		g.workspaceActions(c, "Delete output", "delete-artifact")
 	case "chat":
+		message, busy := g.projectChatStatus()
+		g.readStatus(c, message, busy, g.detailPanePreferredWidth()-48)
 		for _, item := range w.choices {
 			g.workspaceRow(c, item.Label, func() {
 				g.openProjectConversation(item)
 			})
 		}
-		if len(w.choices) == 0 {
+		if len(w.choices) == 0 && w.readIssue == "" && !busy {
 			g.projectButton(c, "General", func() {
 				g.openConversation("General")
 			})
@@ -116,6 +118,8 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			bar.AddChild(g.planningIcon("270f", "Edit session title", g.renameProjectChat))
 		}
 		bubbles := planningColumn()
+		message, busy := g.projectChatStatus()
+		g.readStatus(bubbles, message, busy, g.detailPanePreferredWidth()-48)
 		g.planning.bubbles = bubbleSelection{}
 		for i, message := range w.choices {
 			id := message.ID
@@ -141,13 +145,13 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 				g.workspaceRequest("chat")
 			})
 		}
-		if len(w.choices) == 0 || w.chatError {
+		if w.readIssue == "" && w.report != "" && (len(w.choices) == 0 || w.chatError) {
 			bubbles.AddChild(g.detailText(w.report))
 		}
 
 		return
 	}
-	if w.report != "" {
+	if w.report != "" && w.readIssue == "" {
 		c.AddChild(g.detailText(w.report))
 	}
 }

@@ -8,6 +8,8 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"golang.org/x/sync/errgroup"
+	"strings"
 	"time"
 )
 
@@ -51,23 +53,64 @@ func (n *Runtime) GitOperation(ctx context.Context, host string, req domain.GitR
 }
 
 func (n *Runtime) remoteProjects(ctx context.Context) []domain.Project {
+	rows, _ := n.remoteCatalog(ctx)
+	return rows
+}
+
+func (n *Runtime) remoteCatalog(ctx context.Context) ([]domain.Project, string) {
 	workers, err := n.KnownWorkers(ctx)
 	if err != nil {
-		return nil
+		return nil, "Could not read the saved worker directory: " + err.Error()
+	}
+	if n.Personal != nil && n.Personal.Fingerprint() == "" {
+		return nil, "Only this device was checked. Unlock your identity to check cluster workers."
+	}
+	if len(workers) == 0 {
+		return nil, "Only this device was checked. No cluster workers are saved."
 	}
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
+	pages := make([][]domain.Project, len(workers))
+	failures := make([]string, len(workers))
+	var group errgroup.Group
+	group.SetLimit(8)
+	for i, w := range workers {
+		group.Go(func() error {
+			rows, e := n.remoteProjectPage(ctx, "worker-"+w.Fingerprint, "")
+			if e != nil {
+				failures[i] = hostReadProblem(w.DisplayName(), e)
+			} else {
+				pages[i] = rows
+			}
+			return nil
+		})
+	}
+	_ = group.Wait()
 	var out []domain.Project
-	for _, w := range workers {
-		if ctx.Err() != nil {
-			break
-		}
-		rows, err := n.remoteProjectPage(ctx, "worker-"+w.Fingerprint, "")
-		if err == nil {
-			out = append(out, rows...)
+	var issues []string
+	for i, rows := range pages {
+		out = append(out, rows...)
+		if failures[i] != "" {
+			issues = append(issues, failures[i])
 		}
 	}
-	return out
+	if len(issues) > 0 {
+		issues = append(issues, "Reopen Projects to check again.")
+	}
+	return out, strings.Join(issues, "\n")
+}
+
+func hostReadProblem(host string, err error) string {
+	switch {
+	case errors.Is(err, httpapi.ErrWorkspaceLocked):
+		return host + ": unlock your identity to read from this host."
+	case errors.Is(err, httpapi.ErrDenied):
+		return host + ": access denied for this identity."
+	case domain.ContactInterrupted(err):
+		return host + ": could not reach the host to finish this read."
+	default:
+		return host + ": " + err.Error()
+	}
 }
 
 // GitSession reuses the device-bound bearer for one operation's status requests.

@@ -268,3 +268,10 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `clipboard_linux.go`: Uses wl-clipboard when available and the bundled GTK helper for the desktop session. Copy helpers serve the selection until replaced.
 - `clipboard_linux.py`: Negotiates clipboard text targets, acquires a focused Wayland window when needed, and signals empty, unsupported, and undelivered selections separately.
+
+- `model_labels.go`: formats global model versions for the picker and action directory. Hosts remain available in cluster inventory.
+
+- `model_labels_test.go`: Verifies narrow and wide global model controls, voice paths, and same-name versions.
+
+- `read_status.go`: Renders the Apparat gear during a project or session read and explains empty results, incomplete host coverage, access failures and retry behavior.
+- `read_status_test.go`: Checks read outcomes and gear visibility at phone and desktop widths.

@@ -36,6 +36,10 @@ func (game *Game) buildMasterList(tabData hud.Tab, layoutData interface{}) widge
 	for index, section := range tabData.Sections {
 		if section.IsSelectorHeading() {
 			listContainer.AddChild(game.selectorHeading(section))
+			if tabData.ID() == hud.TabProjects && game.projects.store != nil {
+				message, busy := game.projectCatalogStatus()
+				game.readStatus(listContainer, message, busy, game.masterPanePreferredWidth()-32)
+			}
 			continue
 		}
 		sectionIndex := index

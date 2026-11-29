@@ -146,6 +146,9 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		return v, e
 	case "global-version":
 		rev, e := p.db.GlobalVersion(ctx, a.User, q.Global.Session)
+		if errors.Is(e, sql.ErrNoRows) {
+			e = nil
+		}
 		v.Chunk = &domain.GlobalChunk{Revision: rev}
 		return v, e
 	case "global-get", "global-list", "global-post", "global-rename", "global-terminal-result":

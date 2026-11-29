@@ -4,10 +4,13 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -22,59 +25,14 @@ func (n *Runtime) SavePlanning(ctx context.Context, user, op string, q domain.Gl
 		return errors.New("unlock your personal identity")
 	}
 	if op == "global-post" {
+		if !q.Model.Valid() || q.Model.Digest == "" {
+			return errors.New("choose an available model version")
+		}
 		q.TerminalHost = n.ChatTerminalDevice()
 	}
 	return n.database.SavePlanning(ctx, user, op, q)
 }
 
-func (n *Runtime) planningClients(ctx context.Context, user string) (domain.InferenceRoster, map[string]*httpapi.WorkerClient, string) {
-	_, workers, lookup := n.modelCluster(ctx)
-	clients := map[string]*httpapi.WorkerClient{}
-	var roster domain.InferenceRoster
-	reason := "No saved worker is available. Connect a cluster worker to sync this conversation."
-	if lookup != nil || len(workers) > 0 {
-		reason = "No worker returned inference status for this identity. Check the worker connection in Cluster Status."
-	}
-	for _, w := range workers {
-		c, e := n.workspaceClient(ctx, "worker-"+w.Fingerprint)
-		if e != nil || c.Access.User != user {
-			continue
-		}
-		v, e := c.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: membershipFor(w.Cluster, workers)})
-		if e != nil {
-			continue
-		}
-		if v.Protocol != 2 {
-			reason = "Worker update pending. Apparat will retry automatically."
-			continue
-		}
-		clients[w.Fingerprint] = c
-		if len(v.Roster.Peers) == 0 {
-			reason = "Waiting for authenticated worker membership to synchronize."
-			continue
-		}
-		if len(roster.Peers) > 0 && v.Roster.Revision() != roster.Revision() {
-			continue
-		}
-		roster = v.Roster
-		clients[w.Fingerprint] = c
-	}
-	for _, peer := range roster.Peers {
-		if clients[peer.ID] != nil {
-			continue
-		}
-		c, e := n.cachedWorker(ctx, peer.ID+"/"+peer.Address, func() (*httpapi.WorkerClient, error) {
-			return httpapi.OpenWorker(ctx, peer.Address, peer.ID, n.Personal, n.Keys, &n.observations)
-		})
-		if e == nil && c.Access.User == user && c.Access.Cluster == roster.Cluster && c.Access.Admission == "approved" {
-			clients[peer.ID] = c
-		}
-	}
-	if len(roster.Peers) > 0 {
-		reason = ""
-	}
-	return roster, clients, reason
-}
 func (n *Runtime) syncPlanning(ctx context.Context, user string, entries []persistence.PlanningEntry, roster domain.InferenceRoster, clients map[string]*httpapi.WorkerClient) {
 	blocked := map[string]bool{}
 	for _, e := range entries {
@@ -167,15 +125,20 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 	if n.PlanningUser() != user || user == "" {
 		return v, errors.New("unlock your personal identity")
 	}
-	roster, clients, reason := n.planningClients(ctx, user)
+	// Reserve time for the local snapshot when a cluster host stops responding.
+	remoteCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	defer cancel()
+	names, issues := map[string]string{}, map[string]string{}
+	roster, clients, reason := n.planningReadClients(remoteCtx, user, names, issues)
 
 	headers := map[string]domain.ChatHeader{}
 	known, _ := n.database.GlobalVersion(ctx, user, id)
-	for _, c := range clients {
+	for worker, c := range clients {
 		cursor := ""
-		for id == "" && ctx.Err() == nil {
-			reply, e := c.Inference(ctx, domain.InferenceCommand{Operation: "global-list", Global: domain.GlobalRequest{Cursor: cursor}})
+		for id == "" {
+			reply, e := c.Inference(remoteCtx, domain.InferenceCommand{Operation: "global-list", Global: domain.GlobalRequest{Cursor: cursor}})
 			if e != nil {
+				issues[worker] = hostReadProblem(names[worker], e)
 				break
 			}
 			for _, h := range reply.Headers {
@@ -187,10 +150,26 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 			cursor = reply.Headers[len(reply.Headers)-1].ID
 		}
 		if id != "" {
-			known = n.refreshGlobalRevision(ctx, c, user, id, known)
+			var e error
+			known, e = n.refreshGlobalRevision(remoteCtx, c, user, id, known)
+			if e != nil {
+				issues[worker] = hostReadProblem(names[worker], e)
+			}
 		}
 	}
+	var notes []string
+	for _, issue := range issues {
+		notes = append(notes, issue)
+	}
+	slices.Sort(notes)
+	if len(notes) == 0 && len(clients) == 0 {
+		notes = append(notes, reason)
+	}
+	v.ReadNotice = strings.Join(notes, "\n")
 	a, e := n.database.GlobalArtifact(ctx, user, id)
+	if e != nil && !errors.Is(e, sql.ErrNoRows) {
+		return v, e
+	}
 	if e == nil {
 		v.Session = &a.Session
 		v.Acknowledged = true
@@ -296,22 +275,31 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 }
 
 // Fetch a transcript only when a worker has a newer revision for this user.
-func (n *Runtime) refreshGlobalRevision(ctx context.Context, c *httpapi.WorkerClient, user, id string, known int64) int64 {
+func (n *Runtime) refreshGlobalRevision(ctx context.Context, c *httpapi.WorkerClient, user, id string, known int64) (int64, error) {
 	q := domain.InferenceCommand{Operation: "global-version", Global: domain.GlobalRequest{Session: id}}
 	head, e := c.Inference(ctx, q)
-	if e != nil || head.Chunk == nil || head.Chunk.Revision <= known {
-		return known
+	if e != nil {
+		return known, e
+	}
+	if head.Chunk == nil {
+		return known, errors.New("missing session revision")
+	}
+	if head.Chunk.Revision <= known {
+		return known, nil
 	}
 	q.Operation = "global-get"
 	reply, e := c.Inference(ctx, q)
-	if e != nil || reply.Artifact == nil || reply.Artifact.User != user {
-		return known
+	if e != nil {
+		return known, e
+	}
+	if reply.Artifact == nil || reply.Artifact.User != user {
+		return known, errors.New("could not verify the session transcript")
 	}
 	e = n.database.PutGlobalArtifact(ctx, *reply.Artifact, false)
 	if e != nil {
-		return known
+		return known, e
 	}
-	return reply.Artifact.Version
+	return reply.Artifact.Version, nil
 }
 
 func (n *Runtime) syncPersonalPlanning(ctx context.Context) {
@@ -333,7 +321,7 @@ func (n *Runtime) syncPersonalPlanning(ctx context.Context) {
 	}
 	for id, known := range pending {
 		for _, c := range clients {
-			known = n.refreshGlobalRevision(ctx, c, user, id, known)
+			known, _ = n.refreshGlobalRevision(ctx, c, user, id, known)
 		}
 	}
 }

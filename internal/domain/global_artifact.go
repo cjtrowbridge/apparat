@@ -32,6 +32,7 @@ func (r InferenceRoster) GlobalWriter(user, session string) string {
 }
 
 type PlanningView struct {
+	ReadNotice   string
 	SyncReason   string
 	Headers      []ChatHeader
 	Session      *ChatSession

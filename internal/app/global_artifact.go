@@ -105,7 +105,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if s.TerminalHost == "" && g.TerminalHost != "" {
 			s.TerminalHost = g.TerminalHost
 		}
-		if !g.Model.Valid() {
+		if !g.Model.Valid() || g.Model.Digest == "" {
 			return false, errors.New("select a model")
 		}
 		s.Model = g.Model

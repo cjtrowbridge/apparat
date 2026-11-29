@@ -27,11 +27,17 @@ func (n *Runtime) inspectProject(path string) (domain.Project, error) {
 	return projectgit.Inspect(path)
 }
 func (n *Runtime) Projects(ctx context.Context) ([]domain.Project, error) {
+	rows, _, err := n.ProjectCatalog(ctx)
+	return rows, err
+}
+
+func (n *Runtime) ProjectCatalog(ctx context.Context) ([]domain.Project, string, error) {
 	projects, err := n.ProjectPage(ctx, "local", "")
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return append(projects, n.remoteProjects(ctx)...), nil
+	remote, notice := n.remoteCatalog(ctx)
+	return append(projects, remote...), notice, nil
 }
 func (n *Runtime) ProjectPage(ctx context.Context, host, before string) ([]domain.Project, error) {
 	if host != "local" {
