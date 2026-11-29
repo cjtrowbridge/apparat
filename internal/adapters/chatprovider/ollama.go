@@ -80,8 +80,14 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 			Finish string `json:"done_reason"`
 			Error  string
 		}
-		if json.Unmarshal(raw, &chunk) != nil || chunk.Error != "" || chunk.Message.Role != "assistant" {
-			return nil, errors.New("invalid Ollama stream")
+		if json.Unmarshal(raw, &chunk) != nil {
+			return nil, domain.ModelResponse
+		}
+		if chunk.Error != "" {
+			return nil, domain.ModelService
+		}
+		if chunk.Message.Role != "assistant" {
+			return nil, domain.ModelResponse
 		}
 		m := chunk.Message
 		text.WriteString(m.Content)
@@ -113,7 +119,7 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 			return &out, nil
 		}
 	}
-	return nil, errors.New("incomplete Ollama stream")
+	return nil, domain.ModelStream
 }
 
 func nativeMetrics(raw []byte) map[string]float64 {

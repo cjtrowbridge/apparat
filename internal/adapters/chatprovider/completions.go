@@ -130,7 +130,7 @@ func (p *Completions) open(ctx context.Context, body []byte) (*http.Response, *d
 	}
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return nil, nil, errors.New("provider connection interrupted; reconcile outstanding job")
+		return nil, nil, domain.ModelConnection
 	}
 
 	switch resp.StatusCode {
@@ -140,7 +140,7 @@ func (p *Completions) open(ctx context.Context, body []byte) (*http.Response, *d
 	}
 	if resp.StatusCode != http.StatusOK {
 		resp.Body.Close()
-		return nil, nil, fmt.Errorf("provider returned HTTP %d", resp.StatusCode)
+		return nil, nil, domain.ModelService
 	}
 	return resp, nil, nil
 }

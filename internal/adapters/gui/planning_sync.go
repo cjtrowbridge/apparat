@@ -136,7 +136,8 @@ func (g *Game) mergePlanning(v domain.PlanningView) {
 			s = &planningSession{ChatSession: domain.ChatSession{ChatHeader: h}, scroll: 1, loading: true}
 			p.sessions = append(p.sessions, s)
 			g.layoutDirty = true
-		} else if s.Description != h.Description || s.Status != h.Status {
+		} else if s.Description != h.Description || s.Status != h.Status || !s.Updated.Equal(h.Updated) {
+			s.Updated = h.Updated
 			s.Status = h.Status
 			s.Description = h.Description
 			g.layoutDirty = true

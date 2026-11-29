@@ -59,7 +59,7 @@ func checkInferenceRecovery(t *testing.T, nodes []inferenceFixture, r domain.Inf
 	for _, w := range nodes {
 		v, e := w.c.Inference(ctx, domain.InferenceCommand{Operation: "result", ID: job})
 		mustInference(t, e)
-		if v.Output == nil || v.Output.Finish != "indeterminate" {
+		if v.Output == nil || v.Output.Finish != "indeterminate" || v.Output.Interruption != domain.ModelRestart {
 			t.Fatal("wrong crash outcome", v)
 		}
 	}

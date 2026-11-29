@@ -64,9 +64,15 @@ func TestOwnerChatRestartAndRedelivery(t *testing.T) {
 	if len(s.Turns) != 1 || s.Pending() != turn || s.Turns[0].Input != msg {
 		t.Fatal("lost pending turn")
 	}
+	beforeReply := s.Updated
+	var savedReply time.Time
 	for range 2 {
 		s, err = node.CompleteChatTurn(ctx, project, sid, turn, "Done")
 		requireSuccess(t, err)
+		if !s.Updated.After(beforeReply) || !savedReply.IsZero() && !s.Updated.Equal(savedReply) {
+			t.Fatal("completion timestamp missing or changed on replay")
+		}
+		savedReply = s.Updated
 		if s.Pending() != "" || len(s.Turns) != 1 {
 			t.Fatal("completion was not idempotent")
 		}

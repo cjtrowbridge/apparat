@@ -127,7 +127,7 @@ func (db *DB) RecoverWorkspaceRuns(ctx context.Context) error {
 	return err
 }
 func (db *DB) ChatThreads(ctx context.Context, project string) ([]domain.WorkspaceChoice, error) {
-	rows, err := db.sql.QueryContext(ctx, "SELECT DISTINCT kind FROM project_entries WHERE project=? AND kind LIKE 'chat:%' ORDER BY kind", project)
+	rows, err := db.sql.QueryContext(ctx, "SELECT kind,max(id) FROM project_entries WHERE project=? AND kind LIKE 'chat:%' GROUP BY kind ORDER BY kind", project)
 	if err != nil {
 		return nil, err
 	}
@@ -136,13 +136,15 @@ func (db *DB) ChatThreads(ctx context.Context, project string) ([]domain.Workspa
 	}()
 	var threads []domain.WorkspaceChoice
 	for rows.Next() {
-		var kind string
-		err = rows.Scan(&kind)
+		var kind, latest string
+		err = rows.Scan(&kind, &latest)
 		if err != nil {
 			return nil, err
 		}
 		name := strings.TrimPrefix(kind, "chat:")
-		threads = append(threads, domain.LocalThreadChoice(name))
+		thread := domain.LocalThreadChoice(name)
+		thread.Updated, _ = domain.ChatTime(latest)
+		threads = append(threads, thread)
 	}
 	return threads, rows.Err()
 }

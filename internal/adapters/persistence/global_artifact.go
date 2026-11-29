@@ -71,7 +71,8 @@ func (db *DB) GlobalHeaders(ctx context.Context, user, cursor string) ([]domain.
 		if err != nil {
 			return nil, err
 		}
-		session := domain.ChatSession{Turns: []domain.ChatTurn{turn}}
+		session := domain.ChatSession{ChatHeader: h, Turns: []domain.ChatTurn{turn}}
+		h.Updated = session.LastUpdate()
 		h.Status = session.SessionStatus()
 		out = append(out, h)
 	}

@@ -88,16 +88,14 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		message, busy := g.projectChatStatus()
 		g.readStatus(c, message, busy, g.detailPanePreferredWidth()-48)
 		for _, item := range w.choices {
+			status := ""
 			if item.State == "session" {
-				g.sessionRow(c, item.Label, item.Detail, g.detailPanePreferredWidth()-42, func() {
-					if g.projects.pending == nil {
-						g.openProjectConversation(item)
-					}
-				})
-				continue
+				status = item.Detail
 			}
-			g.workspaceRow(c, item.Label, func() {
-				g.openProjectConversation(item)
+			g.sessionRow(c, item.Label, status, item.Updated, g.detailPanePreferredWidth()-42, func() {
+				if g.projects.pending == nil {
+					g.openProjectConversation(item)
+				}
 			})
 		}
 		if len(w.choices) == 0 && w.readIssue == "" && !busy {
@@ -134,7 +132,21 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		g.readStatus(bubbles, message, busy, g.detailPanePreferredWidth()-48)
 		g.planning.bubbles = bubbleSelection{}
 		_, t := g.currentChatTerminal()
+		var statusBox *widget.Container
 		for i, message := range w.choices {
+			if message.State == "recovery" || message.State == "pending" || message.State == "stopped" {
+				if statusBox == nil {
+					statusBox = g.requestStatus(bubbles)
+				}
+				if message.State == "recovery" {
+					list := planningColumn()
+					g.sendChecklist(list, []sendRow{{"done", message.Label}})
+					statusBox.AddChild(list)
+					continue
+				}
+			} else {
+				statusBox = nil
+			}
 			if message.State == "tool" {
 				label, body := toolCallText(message.Label, message.Detail)
 				bubbles.AddChild(g.toolBlock(label, body, g.chatBubbleWidth()))
@@ -157,7 +169,11 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 				}
 			}
 			_ = json.Unmarshal([]byte(message.Detail), &info.steps)
-			g.chatBubble(bubbles, message.Label, !w.agentThread || message.State == "user", message.State == "pending", info)
+			parent := bubbles
+			if statusBox != nil {
+				parent = statusBox
+			}
+			g.chatBubble(parent, message.Label, !w.agentThread || message.State == "user", message.State == "pending", info)
 		}
 		if !w.agentThread && len(w.choices) > 0 {
 			g.chatBubble(bubbles, "Saved to project · awaiting queue integration", false, false)

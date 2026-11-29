@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -146,6 +147,10 @@ func TestCapturePlanning(t *testing.T) {
 		if strings.Contains(path, "offline") {
 			s.checks = []domain.PlanningCheck{{Turn: "demo", Task: "connect", Label: "Read session updates from big-ai", State: "failed"}}
 		}
+		if strings.Contains(path, "recovered") {
+			s.Turns[0].Steps[0].LastInterruption = domain.ModelStream
+			s.Turns[0].Steps[0].Retries = 1
+		}
 		if strings.Contains(path, "failure") {
 			s.Turns[0].Stopped = "Provider finished: error"
 			s.Turns[0].Steps[0].Output = &domain.ChatOutput{Finish: "error"}
@@ -185,7 +190,7 @@ func TestCapturePlanning(t *testing.T) {
 		s := g.planning.current
 		g.planning.sessions = nil
 		for _, state := range []string{"working", "question", "error", "done"} {
-			session := &planningSession{ChatSession: domain.ChatSession{ChatHeader: domain.ChatHeader{ID: state, Description: map[string]string{"working": "Preparing the project report", "question": "Review terminal command", "error": "Interrupted worker request", "done": "Release notes"}[state], Started: s.Started, Status: state}}}
+			session := &planningSession{ChatSession: domain.ChatSession{ChatHeader: domain.ChatHeader{ID: state, Description: map[string]string{"working": "Preparing the project report", "question": "Review terminal command", "error": "Interrupted worker request", "done": "Release notes"}[state], Started: s.Started, Updated: s.Started.Add(-time.Hour), Status: state}}}
 			g.planning.sessions = append(g.planning.sessions, session)
 		}
 		g.planningPage("history")

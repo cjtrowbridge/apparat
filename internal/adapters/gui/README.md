@@ -276,11 +276,12 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `read_status.go`: Renders the Apparat gear during a project or session read and explains empty results, incomplete host coverage, access failures and retry behavior.
 - `read_status_test.go`: Checks read outcomes and gear visibility at phone and desktop widths.
 
-- `planning_checklist.go`: Renders per-turn milestones with the shared spinning gear, a green check, outlined square, or red cross. Successful turns expose a Show progress action.
+- `planning_checklist.go`: Groups per-turn milestones in a labeled Request status box with the shared spinning gear, a green check, outlined square, or red cross. Successful turns expose a Show progress action.
 - `planning_progress.go`: Derives active-voice rows from the durable turn, worker observations and current preview. A retry keeps an active row. A stop removes future work.
 - `planning_progress_test.go`: Checks receipt versus admission, model and tool waits, failure, completion and the progress toggle.
 
-- `session_history_row.go`: places last-turn status beside a session title and preserves its navigation target.
+- `session_history_test.go`: checks the local update timestamp format and recovery notes across model steps.
+- `session_history_row.go`: places last-turn status beside a bold session title and refreshes the regular-weight local timestamp and relative age below it.
 - `session_name_settings.go`: shows the model selector and automatic download preference.
 
 - `chat_transcript_controls.go`: overlays Jump to bottom on a scrolled chat, presents literal tool requests in a green monospace block and places the rectangular Send button beside the global and project chat inputs.

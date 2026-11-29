@@ -246,3 +246,5 @@ Phase 11C: ship the node and terminal role map, carry bounded session routing fa
 Phase 11C chat composer: place rectangular Send beside the editor and circular PTT at the bottom right. Match their height, fill and border and verify touch geometry on narrow and wide layouts.
 
 Phase 11C and Phase 14: recover interrupted global and project inference from the saved step, including legacy stopped turns with a recoverable owner record. Verify restart, delayed results and completed terminal decisions.
+
+Phase 11C/14: label and frame each request checklist, retain the recorded reason for model recovery across subsequent steps, and show the latest session update with distinct title and timestamp typography in both history lists.

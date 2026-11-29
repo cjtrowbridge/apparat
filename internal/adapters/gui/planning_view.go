@@ -90,12 +90,12 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		g.readStatus(list, message, busy, g.hudPreferredWidth()-40)
 		for i := len(p.sessions) - 1; i >= 0; i-- {
 			session := p.sessions[i]
-			name := session.Description + " · " + session.Started.Local().Format("Jan 2 15:04:05")
+
 			status := session.Status
 			if status == "" {
 				status = session.SessionStatus()
 			}
-			g.sessionRow(list, name, status, g.hudPreferredWidth()-32, func() {
+			g.sessionRow(list, session.Description, status, session.LastUpdate(), g.hudPreferredWidth()-32, func() {
 				g.openPlanning(session)
 			})
 		}

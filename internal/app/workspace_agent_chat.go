@@ -117,6 +117,10 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		metrics, _ := json.Marshal(t.Measurements())
 		v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Detail: string(metrics), Label: t.Input, State: "user"})
 		for _, step := range t.Steps {
+			note := step.RecoveryNote()
+			if note != "" {
+				v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Label: note, State: "recovery"})
+			}
 			if step.Output != nil {
 				for _, call := range step.Output.Calls {
 					v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Job: step.Job, Decision: step.Decision, Label: call.Name, Detail: call.Arguments, State: "tool"})
@@ -136,7 +140,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 				label = "Waiting for a worker · Project Pool"
 				step := t.Steps[len(t.Steps)-1]
 				if step.Output != nil && step.Output.Finish == "indeterminate" {
-					label = "Reconnecting after an interrupted model call · automatic retry pending"
+					label = step.Output.Interruption.Error() + " Apparat will retry this step automatically."
 				} else if step.Retries > 0 {
 					label = "Resuming the saved model request · Project Pool"
 				}

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
@@ -130,6 +131,7 @@ func WithChat(location, id string, initial *domain.ChatHeader, apply func(*domai
 	if !fresh && !changed {
 		return s, nil
 	}
+	s.Updated = time.Now().UTC()
 	data, err := chatBytes(s)
 	if err != nil {
 		return s, err

@@ -50,7 +50,10 @@ func (g *Game) sendChecklist(list *widget.Container, rows []sendRow) {
 		} else {
 			row.AddChild(sendMark(mark))
 		}
-		width := max(48, g.chatBubbleWidth()-8)
+		width := max(48, g.chatBubbleWidth()-32)
+		if child {
+			width = max(48, width-24)
+		}
 		label := wrapSelectorLabel(item.text, *g.theme.ButtonTheme.TextFace, width)
 		row.AddChild(widget.NewText(widget.TextOpts.Text(label, g.theme.ButtonTheme.TextFace, color.White), widget.TextOpts.MaxWidth(float64(width))))
 	}
@@ -85,6 +88,13 @@ func (g *Game) progressActions(add registerAction, index int, s *planningSession
 		})
 	}
 }
+func (g *Game) requestStatus(parent *widget.Container) *widget.Container {
+	box := widget.NewContainer(widget.ContainerOpts.BackgroundImage(tableBorderImage(panelColor)), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Padding(widget.NewInsetsSimple(8)), widget.RowLayoutOpts.Spacing(6))))
+	box.AddChild(widget.NewText(widget.TextOpts.Text("Request status", g.formLabelFace, g.theme.LabelTheme.Color.Idle)))
+	parent.AddChild(box)
+	return box
+}
+
 func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, t domain.ChatTurn) {
 	pending := t.Reply == "" && t.Stopped == ""
 	obs := domain.PlanningProgress{}
@@ -93,6 +103,18 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 	}
 	if t.Reply != "" {
 		if s.expandedProgress != t.ID {
+			var recoveries []sendRow
+			for _, step := range t.Steps {
+				note := step.RecoveryNote()
+				if note != "" {
+					recoveries = append(recoveries, sendRow{"done", note})
+				}
+			}
+			if len(recoveries) > 0 {
+				list := planningColumn()
+				g.sendChecklist(list, recoveries)
+				g.requestStatus(parent).AddChild(list)
+			}
 			return
 		}
 	}
@@ -123,11 +145,11 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 	} else {
 		paint("")
 	}
-	parent.AddChild(list)
+	g.requestStatus(parent).AddChild(list)
 }
 
 func (g *Game) sendChecklistFailure(parent *widget.Container, reason string) {
 	list := planningColumn()
 	g.sendChecklist(list, []sendRow{{"failed", "This device could not save your message. " + reason + " Your draft is still here."}})
-	parent.AddChild(list)
+	g.requestStatus(parent).AddChild(list)
 }

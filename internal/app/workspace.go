@@ -40,7 +40,7 @@ func (n *Runtime) workspaceThread(ctx context.Context, location, user string, q 
 		headers, err := projectgit.ChatHeaders(location, q.Known)
 		for _, h := range headers {
 			if h.Scope == domain.ProjectChat {
-				v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: h.ID, Label: h.Description, Detail: h.Status, State: "session"})
+				v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: h.ID, Label: h.Description, Detail: h.Status, Updated: h.Updated, State: "session"})
 			}
 		}
 		if len(headers) == 32 {

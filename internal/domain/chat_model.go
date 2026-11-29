@@ -5,6 +5,7 @@ package domain
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 )
 
 // ChatReadyReply is the fixed assistant prefix replayed before actual chat history.
@@ -27,26 +28,63 @@ type ToolResult struct {
 	IsError bool   `json:"isError"`
 }
 
+// Model interruptions carry a bounded explanation suitable for replicated transcripts.
+type ModelInterruption string
+
+const (
+	ModelConnection ModelInterruption = "connection"
+	ModelStream     ModelInterruption = "incomplete-stream"
+	ModelResponse   ModelInterruption = "invalid-response"
+	ModelService    ModelInterruption = "service-error"
+	ModelRestart    ModelInterruption = "worker-restart"
+)
+
+func (cause ModelInterruption) Error() string {
+	switch cause {
+	case ModelConnection:
+		return "The worker lost its connection to the model service."
+	case ModelStream:
+		return "The model response stream ended before the worker received a complete reply."
+	case ModelResponse:
+		return "The model service returned an unreadable response."
+	case ModelService:
+		return "The model service reported a failure before completing the request."
+	case ModelRestart:
+		return "The worker restarted before it could save the model result."
+	default:
+		return "The worker could not confirm the outcome of the model call."
+	}
+}
+
 type ChatOutput struct {
-	Finish  string             `json:"finish"`
-	Metrics map[string]float64 `json:"metrics,omitempty"`
-	Text    string             `json:"text,omitempty"`
-	Calls   []ToolCall         `json:"calls,omitempty"`
+	Interruption ModelInterruption  `json:"interruption,omitempty"`
+	Finish       string             `json:"finish"`
+	Metrics      map[string]float64 `json:"metrics,omitempty"`
+	Text         string             `json:"text,omitempty"`
+	Calls        []ToolCall         `json:"calls,omitempty"`
 }
 
 const InterruptedChatStop = "Provider outcome unknown after interruption. This attempt will not be repeated."
 
 type ChatStep struct {
-	Retries    int               `json:"retries,omitempty"`
-	RetryAfter int64             `json:"retryAfter,omitempty"`
-	Decision   *TerminalDecision `json:"decision,omitempty"`
-	Wait       *ChatTerminalWait `json:"terminalWait,omitempty"`
-	Primed     bool              `json:"primed,omitempty"`
-	Job        string            `json:"job"`
-	Route      string            `json:"route"`
-	Digest     string            `json:"packet"`
-	Output     *ChatOutput       `json:"output,omitempty"`
-	Results    []ToolResult      `json:"results,omitempty"`
+	LastInterruption ModelInterruption `json:"lastInterruption,omitempty"`
+	Retries          int               `json:"retries,omitempty"`
+	RetryAfter       int64             `json:"retryAfter,omitempty"`
+	Decision         *TerminalDecision `json:"decision,omitempty"`
+	Wait             *ChatTerminalWait `json:"terminalWait,omitempty"`
+	Primed           bool              `json:"primed,omitempty"`
+	Job              string            `json:"job"`
+	Route            string            `json:"route"`
+	Digest           string            `json:"packet"`
+	Output           *ChatOutput       `json:"output,omitempty"`
+	Results          []ToolResult      `json:"results,omitempty"`
+}
+
+func (s ChatStep) RecoveryNote() string {
+	if s.Retries == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%s Apparat resumed this step from the saved request (retry %d).", s.LastInterruption.Error(), s.Retries)
 }
 
 type ChatMessage struct {

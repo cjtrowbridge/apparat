@@ -182,7 +182,9 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 	if e == nil {
 		v.Session = &a.Session
 		v.Acknowledged = true
-		headers[id] = a.Session.ChatHeader
+		h := a.Session.ChatHeader
+		h.Updated = a.Session.LastUpdate()
+		headers[id] = h
 	}
 	cursor := ""
 	for id == "" {
@@ -222,6 +224,10 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 		}
 		if entry.Operation == "global-post" && (!exists || !entry.Received) {
 			h.Status = "working"
+			updated, _ := domain.ChatTime(g.Turn)
+			if updated.After(h.Updated) {
+				h.Updated = updated
+			}
 		}
 		if entry.Operation == "global-rename" {
 			h.Description = g.Title

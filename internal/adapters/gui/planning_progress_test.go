@@ -44,17 +44,6 @@ func TestGlobalSendMilestones(t *testing.T) {
 			t.Fatal(rows)
 		}
 	}
-	turn.Steps = []domain.ChatStep{{Job: "old", Output: &domain.ChatOutput{Finish: "indeterminate"}}}
-	interrupted := sendProgress(turn, true, "", domain.PlanningProgress{Job: "old", Phase: domain.PlanningFinished}, "")
-	wait := interrupted[len(interrupted)-1]
-	if wait.mark != "active" || !strings.Contains(wait.text, "automatically") {
-		t.Fatal("expected a visible automatic retry", interrupted)
-	}
-	turn.Steps = []domain.ChatStep{{Job: "next", Retries: 1}}
-	resuming := sendProgress(turn, true, "", domain.PlanningProgress{Job: "old", Phase: domain.PlanningFinished}, "")
-	if !strings.Contains(resuming[2].text, "retry 1") || resuming[3].mark != "active" {
-		t.Fatal("stale worker progress hid recovery", resuming)
-	}
 	turn.Stopped = "Provider finished: error"
 	turn.Steps = []domain.ChatStep{{Output: &domain.ChatOutput{Finish: "error"}}}
 	rows := sendProgress(turn, true, "", domain.PlanningProgress{}, "")

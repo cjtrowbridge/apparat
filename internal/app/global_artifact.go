@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 )
 
 func globalUser(project string) (string, bool) {
@@ -45,6 +46,7 @@ func (n *Runtime) withGlobal(ctx context.Context, user, id string, h *domain.Cha
 		}
 		err = a.Session.Validate()
 		if err == nil {
+			a.Session.Updated = time.Now().UTC()
 			a.Version++
 			err = n.database.PutGlobalArtifact(ctx, a, true)
 			if err == nil && n.inference != nil {

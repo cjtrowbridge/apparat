@@ -31,6 +31,7 @@ func ChatShellMode(mode string) string {
 }
 
 type ChatHeader struct {
+	Updated      time.Time    `yaml:"updated_at,omitempty" json:",omitzero"`
 	Bindings     ChatBindings `yaml:"bindings,omitempty" json:",omitzero"`
 	ForkSource   string       `yaml:"fork_source,omitempty" json:",omitempty"`
 	ForkTurn     string       `yaml:"fork_turn,omitempty" json:",omitempty"`
@@ -85,6 +86,28 @@ func (s ChatHeader) Validate() error {
 
 func chatText(text string) bool {
 	return utf8.ValidString(text) && strings.TrimSpace(text) != "" && !strings.ContainsRune(text, 0)
+}
+
+// LastUpdate uses the newest recorded activity ID for transcripts predating update timestamps.
+func (s ChatSession) LastUpdate() time.Time {
+	if !s.Updated.IsZero() {
+		return s.Updated
+	}
+	stamp := s.Started
+	if len(s.Turns) > 0 {
+		last := s.Turns[len(s.Turns)-1]
+		at, _ := ChatTime(last.ID)
+		if at.After(stamp) {
+			stamp = at
+		}
+		if len(last.Steps) > 0 {
+			at, _ = ChatTime(last.Steps[len(last.Steps)-1].Job)
+			if at.After(stamp) {
+				stamp = at
+			}
+		}
+	}
+	return stamp
 }
 
 func (s ChatSession) SessionStatus() string {

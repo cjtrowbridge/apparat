@@ -72,6 +72,13 @@ func ChatHeaders(location, before string) ([]domain.ChatHeader, error) {
 				}
 				s.Status = s.SessionStatus()
 			}
+			if s.Updated.IsZero() {
+				info, e := entry.Info()
+				if e != nil {
+					return nil, e
+				}
+				s.Updated = info.ModTime().UTC()
+			}
 			headers = append(headers, s.ChatHeader)
 		}
 	}

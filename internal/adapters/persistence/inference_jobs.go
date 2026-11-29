@@ -140,7 +140,11 @@ func (db *DB) SealInference(ctx context.Context, c domain.InferenceClaim) error 
 
 // RecoverInterrupted records an explicit unknown outcome for a locally interrupted dispatch.
 func (db *DB) RecoverInterrupted(ctx context.Context, self string) error {
-	_, err := db.sql.ExecContext(ctx, `UPDATE inference_jobs SET state='finished',output=CAST('{"finish":"indeterminate"}' AS BLOB) WHERE state='dispatching' AND json_extract(claim,'$.Executor')=?`, self)
+	receipt, err := json.Marshal(domain.ChatOutput{Finish: "indeterminate", Interruption: domain.ModelRestart})
+	if err != nil {
+		return err
+	}
+	_, err = db.sql.ExecContext(ctx, `UPDATE inference_jobs SET state='finished',output=? WHERE state='dispatching' AND json_extract(claim,'$.Executor')=?`, receipt, self)
 	return err
 }
 func (db *DB) StartInference(ctx context.Context, c domain.InferenceClaim, model domain.ModelRef) error {

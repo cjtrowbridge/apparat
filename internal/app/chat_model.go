@@ -100,6 +100,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			}
 			step := domain.ChatStep{Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data)), Retries: retries}
 			if retry {
+				step.LastInterruption = t.Steps[len(t.Steps)-1].Output.Interruption
 				t.Steps[len(t.Steps)-1] = step
 			} else {
 				t.Steps = append(t.Steps, step)

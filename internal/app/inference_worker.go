@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -244,7 +245,9 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	r.Job.Packet.Model = served
 	output, err := p.dispatchPreview(ctx, r, provider)
 	if err != nil || output == nil {
-		output = &domain.ChatOutput{Finish: "indeterminate"}
+		var cause domain.ModelInterruption
+		errors.As(err, &cause)
+		output = &domain.ChatOutput{Finish: "indeterminate", Interruption: cause}
 	}
 	err = p.db.FinishInference(ctx, c, *output)
 	if err != nil {
