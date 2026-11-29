@@ -139,7 +139,9 @@ func (g *Game) routeNavigation(delta image.Point, back, activate, keyActivate bo
 		if back || activate || keyActivate || tab {
 			g.nav.resizing = false
 		} else if delta.X != 0 {
-			if g.nav.target.w != nil && g.nav.target.w.GetWidget() == g.planning.divider {
+			if g.desktopPlanning() && g.nav.target.w != nil {
+				g.resizePlanning(g.nav.target.w.GetWidget() == g.planning.historyDivider, delta.X*16)
+			} else if g.nav.target.w != nil && g.nav.target.w.GetWidget() == g.planning.divider {
 				a, t := g.currentChatTerminal()
 				if t != nil {
 					t.split = g.chatSplitWidth(g.chatSplitAvailable(a), t) + delta.X*16

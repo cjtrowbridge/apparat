@@ -291,3 +291,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `chat_fork.go`: Submits Fork here from an assistant bubble, retains its destination ID across delivery failures, and opens the new conversation when its owner acknowledges creation.
 
 - `chat_knowledge.go`: snapshots available HUD action paths for a private global turn and anonymous action kinds for a shared project turn.
+
+- `planning_desktop.go`: desktop global chat columns, proportional widths and resize bounds.

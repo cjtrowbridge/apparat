@@ -121,9 +121,16 @@ func (g *Game) pollPlanning() {
 	}
 	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
 	p.cancelRead = cancel
+	read := store.PlanningView
+	desktop, ok := store.(interface {
+		PlanningDesktopView(context.Context, string, string) (domain.PlanningView, error)
+	})
+	if ok && g.desktopPlanning() {
+		read = desktop.PlanningDesktopView
+	}
 	g.projects.workers.Go(func() {
 		defer cancel()
-		v, e := store.PlanningView(ctx, user, id)
+		v, e := read(ctx, user, id)
 		result <- planningRead{user, id, v, e}
 	})
 }

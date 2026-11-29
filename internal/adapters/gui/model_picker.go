@@ -47,7 +47,7 @@ func (g *Game) modelAddress() (modelAddress, bool) {
 	switch g.shell.Snapshot().ActiveTab().ID() {
 	case hud.TabGlobalSession:
 		p := &g.planning
-		if p.current != nil && (p.page == "" || p.page == "model-picker") {
+		if p.current != nil && (p.page == "" || p.page == "model-picker" || g.desktopPlanning()) {
 			return modelAddress{"", p.current.ID}, true
 		}
 	case hud.TabProjects:
@@ -220,6 +220,9 @@ func (g *Game) modelLabel() string {
 }
 func (g *Game) addModelButton(c *widget.Container, permission bool) {
 	width := g.hudPreferredWidth()
+	if g.desktopPlanning() {
+		_, width, _ = g.planningWidths()
+	}
 	if g.inWorkspace() {
 		width = g.detailPanePreferredWidth() - 32
 	}
@@ -332,7 +335,7 @@ func (g *Game) globalModelPage(s *planningSession) *widget.Container {
 	return g.globalChatDetail(s, g.planningScroll(content))
 }
 func (g *Game) globalChatDetail(s *planningSession, page widget.PreferredSizeLocateableWidget) *widget.Container {
-	if g.collapsed() || runtime.GOOS == "android" {
+	if g.desktopPlanning() || g.collapsed() || runtime.GOOS == "android" {
 		box := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{true}))))
 		box.AddChild(page)
 		return box

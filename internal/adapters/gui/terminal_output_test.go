@@ -105,6 +105,10 @@ func TestTerminalOutputClipboard(t *testing.T) {
 		}
 		pane.readingHistory = false
 		pane.view = ""
+		if g.desktopPlanning() {
+			g.newPlanning()
+			g.planning.current.TerminalHost = "other-device"
+		}
 		g.rebuildUI(g.shell.Snapshot())
 		if g.terminalOutput != nil || len(g.terminalClipboardActions()) != 0 {
 			t.Fatal("stale terminal actions")

@@ -212,7 +212,9 @@ func (g *Game) chatBubbleWidth() int {
 		pane = g.detailPanePreferredWidth()
 	}
 	a, t := g.currentChatTerminal()
-	if t != nil && t.view == "split" {
+	if g.desktopPlanning() {
+		_, pane, _ = g.planningWidths()
+	} else if t != nil && t.view == "split" {
 		pane = g.chatSplitWidth(g.chatSplitAvailable(a), t)
 	}
 	return max(44, min(540, pane*4/5-24))

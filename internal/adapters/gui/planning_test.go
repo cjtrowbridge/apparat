@@ -43,11 +43,11 @@ func TestPlanningSessionNavigation(t *testing.T) {
 				edit = target.w
 			}
 		}
-		if back == nil || newButton == nil || edit == nil {
+		if !g.desktopPlanning() && back == nil || newButton == nil || edit == nil {
 			t.Fatal("missing header controls")
 		}
-		if newButton.GetWidget().Rect.Min.X-back.GetWidget().Rect.Max.X != 8 || edit.GetWidget().Rect.Max.X > width {
-			t.Fatal("header control layout", back.GetWidget().Rect, newButton.GetWidget().Rect, edit.GetWidget().Rect)
+		if back != nil && newButton.GetWidget().Rect.Min.X-back.GetWidget().Rect.Max.X != 8 || edit.GetWidget().Rect.Max.X > width {
+			t.Fatal("header control layout", newButton.GetWidget().Rect, edit.GetWidget().Rect)
 		}
 		if g.globalField.GetWidget().Rect.Min.Y <= edit.GetWidget().Rect.Max.Y || g.planning.pane.ViewRect().Dy() < 20 {
 			t.Fatal("composer overlaps session toolbar or transcript", size, g.globalField.GetWidget().Rect, edit.GetWidget().Rect, g.planning.pane.ViewRect())
@@ -100,7 +100,11 @@ func TestPlanningSessionNavigation(t *testing.T) {
 		if g.planning.current != original {
 			t.Fatal("PTT replaced open conversation")
 		}
-		g.planningBack()
+		if g.desktopPlanning() {
+			g.newPlanning()
+		} else {
+			g.planningBack()
+		}
 		g.enterPlanningVoice()
 		if g.planning.current == original || g.globalDraft != "" {
 			t.Fatal("history PTT did not open a new session")
@@ -367,10 +371,18 @@ func TestChatTerminalWorkspaceGeometry(t *testing.T) {
 		if delta < -1 || delta > 1 {
 			t.Fatal("unequal default panes", surface, g.planning.pane.ViewRect())
 		}
-		if divider.Dy() < g.height/3 || divider.Max.Y != surface.Max.Y || divider.Max.Y > composer.Min.Y || surface.Dx() < 44 {
+		if divider.Dy() < g.height/3 || divider.Max.Y != surface.Max.Y || !g.desktopPlanning() && divider.Max.Y > composer.Min.Y || surface.Dx() < 44 {
 			t.Fatalf("viewport %v, divider %v, screen %v, composer %v", size, divider, surface, composer)
 		}
-		pane.split = g.planning.pane.ViewRect().Dx() + 30
+		if g.desktopPlanning() {
+			history := g.planning.historyPane.ViewRect()
+			if history.Dx()-surface.Dx() > 1 || surface.Dx()-history.Dx() > 1 || history.Max.X != g.planning.historyDivider.Rect.Min.X || composer.Min.X < g.planning.historyDivider.Rect.Max.X || composer.Max.X > divider.Min.X {
+				t.Fatal("expected three equal panes with centered composer", history, divider, composer, surface)
+			}
+			g.resizePlanning(false, 30)
+		} else {
+			pane.split = g.planning.pane.ViewRect().Dx() + 30
+		}
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)
 		if g.planning.divider.Rect.Min.X != divider.Min.X+30 {

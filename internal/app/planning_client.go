@@ -138,6 +138,14 @@ func (n *Runtime) syncPlanning(ctx context.Context, user string, entries []persi
 }
 
 func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.PlanningView, error) {
+	return n.planningView(ctx, user, id, id == "")
+}
+
+func (n *Runtime) PlanningDesktopView(ctx context.Context, user, id string) (domain.PlanningView, error) {
+	return n.planningView(ctx, user, id, true)
+}
+
+func (n *Runtime) planningView(ctx context.Context, user, id string, history bool) (domain.PlanningView, error) {
 	var v domain.PlanningView
 	if n.PlanningUser() != user || user == "" {
 		return v, errors.New("unlock your personal identity")
@@ -152,7 +160,7 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 	known, _ := n.database.GlobalVersion(ctx, user, id)
 	for worker, c := range clients {
 		cursor := ""
-		for id == "" {
+		for history {
 			reply, e := c.Inference(remoteCtx, domain.InferenceCommand{Operation: "global-list", Global: domain.GlobalRequest{Cursor: cursor}})
 			if e != nil {
 				issues[worker] = hostReadProblem(names[worker], e)
@@ -198,7 +206,7 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 		headers[id] = h
 	}
 	cursor := ""
-	for id == "" {
+	for history {
 		page, e := n.database.GlobalHeaders(ctx, user, cursor)
 		if e != nil {
 			return v, e

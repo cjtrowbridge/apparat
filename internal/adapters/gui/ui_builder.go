@@ -37,7 +37,7 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 	game.tabRadioGroup = nil
 	game.verticalScrolls = nil
 	game.divider = nil
-	game.planning.divider = nil
+	game.planning.divider, game.planning.historyDivider = nil, nil
 	game.planning.pttSlot, game.planning.jumpButton, game.planning.jumpPane = nil, nil, nil
 	game.clampSplitWidth()
 	title := snapshot.ActiveTab().Title()

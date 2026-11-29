@@ -10,6 +10,9 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
+	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
 )
 
 func TestSessionUpdateLabel(t *testing.T) {
@@ -36,5 +39,57 @@ func TestRecoveredRequestStatus(t *testing.T) {
 	later := sendProgress(turn, true, "", domain.PlanningProgress{}, "")
 	if !strings.Contains(later[2].text, "restarted") {
 		t.Fatal("lost recovery explanation on a subsequent tool step")
+	}
+}
+
+func TestDesktopPlanningSessionSelectionAndResize(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.Layout(1280, 800)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	attachPlanningTestStore(g)
+	first := g.planning.current
+	first.Description = "First chat"
+	g.globalDraft = "first draft"
+	g.newPlanning()
+	second := g.planning.current
+	second.Description = "Second chat"
+	g.globalDraft = "second draft"
+	g.planning.sessions = []*planningSession{first, second}
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	_, secondTerm := g.currentChatTerminal()
+	history := g.planning.historyDivider.Rect
+	chat := g.planning.divider.Rect
+	if !g.beginChatDivider(history.Min.X+8, history.Min.Y+12, false, 0) {
+		t.Fatal("first divider missed drag")
+	}
+	g.moveChatDivider(history.Min.X + 48)
+	g.releaseGesture(gestureChatDivider)
+	renderNavigation(g)
+	if g.planning.historyDivider.Rect.Min.X != history.Min.X+40 || g.planning.divider.Rect != chat {
+		t.Fatal("first divider moved the terminal")
+	}
+	selectRow := func(name string) {
+		for _, target := range g.bodyTargets() {
+			if focusLabel(target.w) == name {
+				target.w.(*widget.Button).Click()
+				event.ExecuteDeferred()
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				return
+			}
+		}
+		t.Fatal("missing selectable session", name)
+	}
+	selectRow("First chat")
+	a, term := g.currentChatTerminal()
+	if a.session != first.ID || term == secondTerm || g.globalDraft != "first draft" {
+		t.Fatal("session selection did not restore chat and terminal")
+	}
+	selectRow("Second chat")
+	a, term = g.currentChatTerminal()
+	if a.session != second.ID || term != secondTerm || g.globalDraft != "second draft" || g.planning.historyDivider.Rect.Min.X != history.Min.X+40 {
+		t.Fatal("lost terminal, draft or desktop column widths on return")
 	}
 }

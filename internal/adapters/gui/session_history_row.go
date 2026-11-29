@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-func (g *Game) sessionRow(parent *widget.Container, title, status string, updated time.Time, width int, open func()) {
+func (g *Game) sessionRow(parent *widget.Container, title, status string, updated time.Time, width int, open func()) *widget.Button {
 	row := widget.NewContainer(
 		widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})),
 		widget.ContainerOpts.Layout(widget.NewGridLayout(
@@ -38,7 +38,7 @@ func (g *Game) sessionRow(parent *widget.Container, title, status string, update
 	}
 	room := max(48, width-64)
 	title = wrapSelectorLabel(title, *g.formLabelFace, room)
-	g.projectButton(row, title, open, widget.ButtonOpts.Text(title, g.formLabelFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter))
+	button := g.projectButton(row, title, open, widget.ButtonOpts.Text(title, g.formLabelFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter))
 	now := time.Now()
 	stamp := widget.NewText(widget.TextOpts.Text(sessionUpdateLabel(updated, now), g.theme.ButtonTheme.TextFace, mutedTextColor), widget.TextOpts.MaxWidth(float64(room)))
 	next := now.Add(time.Minute)
@@ -55,6 +55,7 @@ func (g *Game) sessionRow(parent *widget.Container, title, status string, update
 		}
 	}
 	row.AddChild(widget.NewContainer(), stamp)
+	return button
 }
 
 func sessionUpdateLabel(updated, now time.Time) string {

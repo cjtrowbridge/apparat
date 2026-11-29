@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cjtrowbridge/apparat/internal/hud"
 	uiimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -50,8 +49,15 @@ func (g *Game) planningTitle(title string, width int) string {
 func (g *Game) planningHeader(s *planningSession) *widget.Container {
 	bar := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewAnchorLayout()), widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(0, 44), widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})))
 	left := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionHorizontal), widget.RowLayoutOpts.Spacing(8))))
-	left.AddChild(g.planningIcon("1f519", "Back to sessions", g.planningBack), g.planningIcon("2795", "New session", g.newPlanning))
-	title := g.planningTitle(s.Description, max(1, g.hudPreferredWidth()-2*(48+8+48+8)))
+	if !g.desktopPlanning() {
+		left.AddChild(g.planningIcon("1f519", "Back to sessions", g.planningBack), g.planningIcon("2795", "New session", g.newPlanning))
+	}
+	room := g.hudPreferredWidth() - 2*(48+8+48+8)
+	if g.desktopPlanning() {
+		_, width, _ := g.planningWidths()
+		room = width - 104
+	}
+	title := g.planningTitle(s.Description, max(1, room))
 	label := widget.NewText(widget.TextOpts.Text(title, g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{HorizontalPosition: widget.AnchorLayoutPositionCenter, VerticalPosition: widget.AnchorLayoutPositionCenter})))
 	edit := g.planningIcon("270f", "Edit session title", func() {
 		g.planningPage("rename")
@@ -61,7 +67,41 @@ func (g *Game) planningHeader(s *planningSession) *widget.Container {
 	return bar
 }
 
-func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
+func (g *Game) planningHistory(width int) *widget.Container {
+	p := &g.planning
+	body := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true}))))
+	head := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionHorizontal), widget.RowLayoutOpts.Spacing(bodyGap))))
+	head.AddChild(g.planningIcon("2795", "New session", g.newPlanning), g.detailText("Session history"))
+	list := planningColumn()
+	message, busy := g.planningReadStatus(true)
+	g.historyMessage(list, message, busy, width-40)
+	for i := len(p.sessions) - 1; i >= 0; i-- {
+		session := p.sessions[i]
+
+		status := session.Status
+		if status == "" {
+			status = session.SessionStatus()
+		}
+		button := g.sessionRow(list, session.Description, status, session.LastUpdate(), width-32, func() {
+			g.openPlanning(session)
+		})
+		if g.desktopPlanning() && session.ID == p.current.ID {
+			button.ToggleMode = true
+			button.SetState(widget.WidgetChecked)
+		}
+	}
+	pane := g.planningScroll(list)
+	if g.desktopPlanning() {
+		if p.historyPane != nil {
+			pane.ScrollTop = p.historyPane.ScrollTop
+		}
+		p.historyPane = pane
+	}
+	body.AddChild(head, pane)
+	return body
+}
+
+func (g *Game) planningChatBody() *widget.Container {
 	p := &g.planning
 	if p.current == nil {
 		g.newPlanning()
@@ -82,25 +122,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		return g.globalModelPage(s)
 	}
 	if p.page == "history" {
-		body := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true}))))
-		head := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionHorizontal), widget.RowLayoutOpts.Spacing(bodyGap))))
-		head.AddChild(g.planningIcon("2795", "New session", g.newPlanning), g.detailText("Session history"))
-		list := planningColumn()
-		message, busy := g.planningReadStatus(true)
-		g.historyMessage(list, message, busy, g.hudPreferredWidth()-40)
-		for i := len(p.sessions) - 1; i >= 0; i-- {
-			session := p.sessions[i]
-
-			status := session.Status
-			if status == "" {
-				status = session.SessionStatus()
-			}
-			g.sessionRow(list, session.Description, status, session.LastUpdate(), g.hudPreferredWidth()-32, func() {
-				g.openPlanning(session)
-			})
-		}
-		body.AddChild(head, g.planningScroll(list))
-		return body
+		return g.planningHistory(g.hudPreferredWidth())
 	}
 	if p.page == "rename" {
 		body := planningColumn()
@@ -143,7 +165,11 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	}
 	message, busy := g.planningReadStatus(false)
 	if !busy || s.Pending() == "" {
-		g.readStatus(conversation, message, busy, g.hudPreferredWidth()-48)
+		width := g.hudPreferredWidth()
+		if g.desktopPlanning() {
+			_, width, _ = g.planningWidths()
+		}
+		g.readStatus(conversation, message, busy, width-48)
 	}
 	p.bubbles = bubbleSelection{}
 	a, t := g.currentChatTerminal()
@@ -173,7 +199,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	p.pane = g.planningScroll(conversation)
 	p.pane.ScrollTop = s.scroll
 	var workspace widget.PreferredSizeLocateableWidget
-	if t != nil {
+	if t != nil && !g.desktopPlanning() {
 		workspace = g.chatWorkspace(p.pane, a, t)
 	} else {
 		workspace = g.chatTranscript(p.pane)
@@ -200,7 +226,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	g.updatePlanningControls()
 	header := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
 	header.AddChild(g.planningHeader(s))
-	if t != nil {
+	if t != nil && !g.desktopPlanning() {
 		g.chatViewButtons(header, t)
 	}
 	body.AddChild(header, workspace, form)

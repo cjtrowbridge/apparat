@@ -31,6 +31,10 @@ func (g *Game) closeChatPermissionPage() bool {
 	return true
 }
 func (g *Game) chatSplitAvailable(a modelAddress) int {
+	if g.desktopPlanning() {
+		_, width, _ := g.planningWidths()
+		return width
+	}
 	if a.project == "" {
 		return g.hudPreferredWidth() - 24
 	}
@@ -49,6 +53,16 @@ func (g *Game) chatDivider() *widget.Button {
 	return b
 }
 func (g *Game) beginChatDivider(x, y int, touch bool, id ebiten.TouchID) bool {
+	if g.desktopPlanning() {
+		first, second := g.planning.historyDivider, g.planning.divider
+		pt := imagePoint(x, y)
+		if first == nil || second == nil || !pt.In(first.Rect) && !pt.In(second.Rect) || !g.claimGesture(gestureChatDivider, touch, id) {
+			return false
+		}
+		g.planning.draggingHistory = pt.In(first.Rect)
+		g.gesture.startX = x
+		return true
+	}
 	d := g.planning.divider
 	if d == nil || !imagePoint(x, y).In(d.Rect) || !g.claimGesture(gestureChatDivider, touch, id) {
 		return false
@@ -62,6 +76,14 @@ func (g *Game) beginChatDivider(x, y int, touch bool, id ebiten.TouchID) bool {
 	return true
 }
 func (g *Game) moveChatDivider(x int) {
+	if g.desktopPlanning() {
+		if x != g.gesture.startX {
+			g.resizePlanning(g.planning.draggingHistory, x-g.gesture.startX)
+			g.gesture.startX = x
+			g.rebuildUI(g.shell.Snapshot())
+		}
+		return
+	}
 	a, t := g.currentChatTerminal()
 	if t == nil {
 		return
@@ -153,13 +175,15 @@ func (g *Game) terminalActions(add registerAction) {
 	add("chat-terminal", owner, "permissions", "Chat permissions", "Chat / Permissions", func() {
 		g.openChatPermissionModal(a, t)
 	})
-	for _, o := range []struct{ view, name string }{{"", "Show chat bubbles"}, {"split", "Show chat and terminal"}, {"terminal", "Show chat terminal"}} {
-		add("chat-terminal", owner, "view-"+o.view, o.name, "Chat / "+o.name, func() {
-			t.view = o.view
-			g.layoutDirty = true
-		})
+	if !g.desktopPlanning() {
+		for _, o := range []struct{ view, name string }{{"", "Show chat bubbles"}, {"split", "Show chat and terminal"}, {"terminal", "Show chat terminal"}} {
+			add("chat-terminal", owner, "view-"+o.view, o.name, "Chat / "+o.name, func() {
+				t.view = o.view
+				g.layoutDirty = true
+			})
+		}
 	}
-	if t.view == "" || t.pending != nil || a.project == "" && !g.ownsPlanningTerminal() {
+	if (t.view == "" && !g.desktopPlanning()) || t.pending != nil || a.project == "" && !g.ownsPlanningTerminal() {
 		return
 	}
 	add("chat-terminal", owner, "sessions", "Terminal sessions", "Chat / Terminal sessions", func() {
@@ -205,6 +229,32 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 	if t.view == "" {
 		return g.chatTranscript(bubbles)
 	}
+	term := g.chatTerminalWorkspace(a, t)
+	if t.view == "terminal" {
+		return term
+	}
+	width := g.chatSplitAvailable(a)
+	left := g.chatSplitWidth(width, t)
+	bubbles.GetWidget().MinWidth = left
+	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{t.split == 0, false, true}, []bool{true}))))
+	split.AddChild(&boundedPreferredWidget{child: g.chatTranscript(bubbles), fixed: true, maxWidth: func() int {
+		return left
+	}}, g.chatDivider(), boundPreferredWidth(term, func() int {
+		return max(44, width-left-44)
+	}))
+	return split
+}
+
+func (g *Game) chatTerminalLabel(value string) *widget.Text {
+	label := g.detailText(value)
+	if g.desktopPlanning() {
+		_, _, width := g.planningWidths()
+		label.MaxWidth = float64(width - 8)
+	}
+	return label
+}
+
+func (g *Game) chatTerminalWorkspace(a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {
 	head := planningColumn()
 	g.chatTerminalContent(head, a, t)
 	var term widget.PreferredSizeLocateableWidget = g.planningScroll(head)
@@ -219,24 +269,16 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 		row := controlRow(head)
 		id := terminalOutputID{chat: a, session: t.selected, host: t.host, page: "live"}
 		e.output = g.bindOutput(id, e.GetWidget(), row, float64(max(10, min(16, g.prefs.Font))), e)
-		e.output.update(t.screen, g.chatSplitAvailable(a))
+		width := g.chatSplitAvailable(a)
+		if g.desktopPlanning() {
+			_, _, width = g.planningWidths()
+		}
+		e.output.update(t.screen, width)
 		g.projectButton(row, "Paste", e.paste)
 		live.AddChild(head, t.surface)
 		term = live
 	}
-	if t.view == "terminal" {
-		return term
-	}
-	width := g.chatSplitAvailable(a)
-	left := g.chatSplitWidth(width, t)
-	bubbles.GetWidget().MinWidth = left
-	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{t.split == 0, false, true}, []bool{true}))))
-	split.AddChild(&boundedPreferredWidget{child: g.chatTranscript(bubbles), fixed: true, maxWidth: func() int {
-		return left
-	}}, g.chatDivider(), boundPreferredWidth(term, func() int {
-		return max(44, width-left-44)
-	}))
-	return split
+	return term
 }
 
 func (g *Game) openChatPermissionModal(a modelAddress, t *chatTerminalPane) {

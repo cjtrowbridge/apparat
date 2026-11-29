@@ -28,25 +28,29 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
-	fork            forkRequest
-	jumpButton      *widget.Button
-	pttSlot         *widget.Widget
-	jumpPane        *widget.ScrollContainer
-	divider         *widget.Widget
-	terminals       map[modelAddress]*chatTerminalPane
-	bubbles         bubbleSelection
-	info            bubbleDetail
-	sync            planningSync
-	modelButton     *widget.Button
-	picker          modelPicker
-	sessions        []*planningSession
-	current         *planningSession
-	page, title     string
-	pane            *widget.ScrollContainer
-	send, saveTitle *widget.Button
-	titleField      widget.Focuser
-	focusTitle      bool
-	voiceSession    *planningSession
+	historyDivider             *widget.Widget
+	historyPane                *widget.ScrollContainer
+	historyShare, endChatShare float64
+	draggingHistory            bool
+	fork                       forkRequest
+	jumpButton                 *widget.Button
+	pttSlot                    *widget.Widget
+	jumpPane                   *widget.ScrollContainer
+	divider                    *widget.Widget
+	terminals                  map[modelAddress]*chatTerminalPane
+	bubbles                    bubbleSelection
+	info                       bubbleDetail
+	sync                       planningSync
+	modelButton                *widget.Button
+	picker                     modelPicker
+	sessions                   []*planningSession
+	current                    *planningSession
+	page, title                string
+	pane                       *widget.ScrollContainer
+	send, saveTitle            *widget.Button
+	titleField                 widget.Focuser
+	focusTitle                 bool
+	voiceSession               *planningSession
 }
 
 func (g *Game) newPlanning() {
@@ -100,6 +104,10 @@ func (g *Game) openPlanning(s *planningSession) {
 	g.layoutDirty = true
 }
 func (g *Game) planningPage(page string) {
+	if page == "history" && g.desktopPlanning() {
+		g.focusPlanningHistory()
+		return
+	}
 	g.detachPlanning()
 	g.resetPlanningRead()
 	g.planning.page = page
@@ -110,7 +118,14 @@ func (g *Game) planningPage(page string) {
 	g.layoutDirty = true
 }
 func (g *Game) planningBackAvailable() bool {
-	return g.shell.Snapshot().ActiveTab().ID() == hud.TabGlobalSession && g.planning.page != "history"
+	if g.shell.Snapshot().ActiveTab().ID() != hud.TabGlobalSession || g.planning.page == "history" {
+		return false
+	}
+	if g.desktopPlanning() && g.planning.page == "" {
+		_, t := g.currentChatTerminal()
+		return t != nil && t.permissionPage
+	}
+	return true
 }
 func (g *Game) planningBack() {
 	if g.closeChatPermissionPage() {
@@ -187,6 +202,28 @@ func (g *Game) planningActions(add registerAction, index int, tab hud.Tab) {
 			g.selectTab(index, nil)
 			open()
 		})
+	}
+	if g.desktopPlanning() {
+		for _, divider := range []struct {
+			id, label string
+			target    *widget.Widget
+		}{
+			{"resize-sessions", "Resize sessions and chat", g.planning.historyDivider},
+			{"resize-terminal", "Resize chat and terminal", g.planning.divider},
+		} {
+			if divider.target != nil {
+				register(divider.id, divider.label, func() {
+					targets := g.bodyTargets()
+					for i, target := range targets {
+						if focusLabel(target.w) == divider.label {
+							g.focusBody(targets, i)
+							g.nav.resizing = true
+							return
+						}
+					}
+				})
+			}
+		}
 	}
 	register("new", "New planning session", g.newPlanning)
 	register("history", "Planning session history", func() {

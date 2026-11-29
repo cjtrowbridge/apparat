@@ -227,7 +227,7 @@ func (g *Game) pollChatTerminal() {
 		}
 		return
 	}
-	if g.serviceChatTerminalWait(a, t, wait) || t.view == "" {
+	if g.serviceChatTerminalWait(a, t, wait) || t.view == "" && !g.desktopPlanning() {
 		return
 	}
 	if t.queue != "" && t.queueID == t.selected {
@@ -264,7 +264,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		if g.planning.current.TerminalHost == "" {
 			message = "Send a message from this device to assign the terminal for this existing chat."
 		}
-		c.AddChild(g.detailText(message))
+		c.AddChild(g.chatTerminalLabel(message))
 		return
 	}
 	host := a.project
@@ -277,7 +277,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 	if t.environment != "" {
 		host += " · " + t.environment
 	}
-	c.AddChild(g.detailText(host))
+	c.AddChild(g.chatTerminalLabel(host))
 	toolbar := controlRow(c)
 	toolbar.AddChild(g.planningIcon("1f519", "Terminal sessions", func() {
 		t.chooser, t.readingHistory, t.hosts = true, false, false
@@ -296,7 +296,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		}))
 	}
 	if t.notice != "" {
-		c.AddChild(g.detailText(t.notice))
+		c.AddChild(g.chatTerminalLabel(t.notice))
 	}
 	if t.hosts {
 		for _, p := range t.choices {
@@ -358,7 +358,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		return
 	}
 	if t.state != "Running" {
-		c.AddChild(g.detailText(t.state))
+		c.AddChild(g.chatTerminalLabel(t.state))
 		if t.screen != "" {
 			g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, page: "ended"}, t.screen)
 		}
