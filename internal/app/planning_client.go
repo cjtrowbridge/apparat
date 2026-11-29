@@ -4,7 +4,6 @@ package app
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -194,82 +193,9 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 		notes = append(notes, reason)
 	}
 	v.ReadNotice = strings.Join(notes, "\n")
-	a, e := n.database.GlobalArtifact(ctx, user, id)
-	if e != nil && !errors.Is(e, sql.ErrNoRows) {
-		return v, e
-	}
-	if e == nil {
-		v.Session = &a.Session
-		v.Acknowledged = true
-		h := a.Session.ChatHeader
-		h.Updated = a.Session.LastUpdate()
-		headers[id] = h
-	}
-	cursor := ""
-	for history {
-		page, e := n.database.GlobalHeaders(ctx, user, cursor)
-		if e != nil {
-			return v, e
-		}
-		for _, h := range page {
-			_, ok := headers[h.ID]
-			if !ok {
-				headers[h.ID] = h
-			}
-		}
-		if len(page) < 32 {
-			break
-		}
-		cursor = page[len(page)-1].ID
-	}
-	entries, err := n.database.PlanningEntries(ctx, user)
-	for _, entry := range entries {
-		if entry.Operation == "global-terminal-result" || entry.Operation == "global-terminal-started" {
-			q := entry.Request
-			if q.Decision != nil && q.Session == id && v.Session != nil {
-				w := v.Session.TerminalWait()
-				if w != nil && w.Job == q.Turn {
-					v.Session.RecordTerminalDecision(w.Job, q.Decision)
-					v.QueuedDecision = w.Job
-				}
-			}
-			continue
-		}
-		g := entry.Request
-		at, _ := domain.ChatTime(g.Session)
-		h, exists := headers[g.Session]
-		if !exists {
-			h = domain.ChatHeader{Version: 1, ID: g.Session, TerminalHost: g.TerminalHost, Scope: domain.GlobalChat, Started: at, Model: g.Model, Description: g.Title}
-		}
-		if entry.Operation == "global-post" && (!exists || !entry.Received) {
-			h.Status = "working"
-			updated, _ := domain.ChatTime(g.Turn)
-			if updated.After(h.Updated) {
-				h.Updated = updated
-			}
-		}
-		if entry.Operation == "global-rename" {
-			h.Description = g.Title
-		}
-		headers[g.Session] = h
-		if g.Session == id {
-			if v.Session == nil {
-				v.Session = &domain.ChatSession{ChatHeader: h}
-			}
-			if entry.Operation == "global-post" {
-				pendingCopy := v.Session.Pending() == g.Turn
-				changed, _ := v.Session.Apply(g.Turn, g.Input, false)
-				if changed {
-					v.Session.Turns[len(v.Session.Turns)-1].Model = g.Model
-					v.Session.Turns[len(v.Session.Turns)-1].Thinking = g.Thinking
-				}
-				if v.Session.Pending() == g.Turn {
-					v.Acknowledged = pendingCopy || entry.Received
-					v.SyncReason = reason
-				}
-			}
-			v.Session.Description = h.Description
-		}
+	err := n.savedPlanning(ctx, user, id, history, reason, headers, &v)
+	if err != nil {
+		return v, err
 	}
 	waitingFor, executor := "", ""
 	if v.Session != nil && v.Session.Pending() != "" {
@@ -327,9 +253,7 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 			}
 		}
 	}
-	if err == nil {
-		err = n.planningChecks(ctx, user, &v, names, issues, waitingFor, executor)
-	}
+	err = n.planningChecks(ctx, user, &v, names, issues, waitingFor, executor)
 	for _, h := range headers {
 		v.Headers = append(v.Headers, h)
 	}

@@ -109,6 +109,15 @@ func checkPersonalResume(t *testing.T, writer, replica inferenceFixture, user *i
 	mustInference(t, err)
 	q := domain.GlobalRequest{Session: id, Turn: turn, Title: view.Session.Description, Input: "list projects", Model: model}
 	mustInference(t, gui.SavePlanning(ctx, user.Fingerprint(), "global-post", q))
+	saved, err := gui.SavedPlanningView(ctx, user.Fingerprint(), id, true)
+	mustInference(t, err)
+	if len(saved.Headers) == 0 || saved.Session == nil || saved.Session.Turns[0].Reply != "OK" || saved.Session.Pending() != turn {
+		t.Fatal("local snapshot lost saved history, transcript or queued turn")
+	}
+	_, err = gui.SavedPlanningView(ctx, "another-user", id, true)
+	if err == nil {
+		t.Fatal("returned another identity’s snapshot")
+	}
 	entries, err := db.PlanningEntries(ctx, user.Fingerprint())
 	mustInference(t, err)
 	roster, clients, _ := gui.planningClients(ctx, user.Fingerprint())

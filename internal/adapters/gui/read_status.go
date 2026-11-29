@@ -84,6 +84,9 @@ func (g *Game) planningReadStatus(history bool) (string, bool) {
 		return "New session. Send a message to start the conversation.", false
 	}
 	if !p.sync.checked {
+		if (history && len(p.sessions) > 0) || (!history && p.current != nil && !p.current.loading) {
+			return "", false
+		}
 		if history {
 			return "Loading session history from this device and checking cluster replicas…", true
 		}

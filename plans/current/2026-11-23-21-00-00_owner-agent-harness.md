@@ -272,3 +272,5 @@ Phase 11C context meter correction: display neutral Context until a main-session
 Phase 12 worker advertisements and Phase 11C model selection: publish runtime window, model maximum when known, ordered typed thinking controls and default through worker inventory and the existing model catalog. Retain per-node differences and verify old and mixed advertisements.
 
 Phase 11C/12/14: expose the published reasoning choices immediately left of Context in both agent chat composers. Capture the choice on Send and Steer, preserve it through transcript reload and retry, filter claims by the requested capability, and apply it on the main native provider request. Verify modal selection, typed provider JSON and Linux publication.
+
+Phase 11C global session navigation: display locally available history and transcripts before worker checks complete. Preserve authenticated refresh, pending local changes and session selection. Verify a blocked worker refresh cannot delay the local view.

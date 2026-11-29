@@ -16,6 +16,7 @@ import (
 
 type planningStore interface {
 	PlanningUser() string
+	SavedPlanningView(context.Context, string, string, bool) (domain.PlanningView, error)
 	PlanningView(context.Context, string, string) (domain.PlanningView, error)
 	SavePlanning(context.Context, string, string, domain.GlobalRequest) error
 }
@@ -23,6 +24,7 @@ type planningRead struct {
 	user, id string
 	view     domain.PlanningView
 	err      error
+	local    bool
 }
 type planningSync struct {
 	user, notice string
@@ -91,13 +93,19 @@ func (g *Game) pollPlanning() {
 	if p.pending != nil {
 		select {
 		case r := <-p.pending:
+			if r.local {
+				if r.user == user && r.id == id && r.err == nil {
+					g.mergePlanning(r.view, r.local)
+				}
+				return
+			}
 			p.pending = nil
 			if r.user == user && r.id == id {
 				notice := r.view.ReadNotice
 				if r.err != nil {
 					notice = strings.TrimSpace(notice + "\nCould not finish the local and cluster read: " + r.err.Error())
 				} else {
-					g.mergePlanning(r.view)
+					g.mergePlanning(r.view, r.local)
 				}
 				if !p.checked || p.readNotice != notice {
 					g.layoutDirty = true
@@ -113,7 +121,7 @@ func (g *Game) pollPlanning() {
 	if time.Now().Before(p.next) {
 		return
 	}
-	result := make(chan planningRead, 1)
+	result := make(chan planningRead, 2)
 	p.pending = result
 	parent := g.projects.ctx
 	if parent == nil {
@@ -128,13 +136,27 @@ func (g *Game) pollPlanning() {
 	if ok && g.desktopPlanning() {
 		read = desktop.PlanningDesktopView
 	}
+	// Only hydrate missing content on entry. Already displayed content stays in place.
+	history := (id == "" || g.desktopPlanning()) && !p.checked
+	transcript := !p.checked && id != "" && g.planning.current.loading
 	g.projects.workers.Go(func() {
 		defer cancel()
+		if history || transcript {
+			selected := ""
+			if transcript {
+				selected = id
+			}
+			v, e := store.SavedPlanningView(ctx, user, selected, history)
+			if !history {
+				v.Headers = nil
+			}
+			result <- planningRead{user: user, id: id, view: v, err: e, local: true}
+		}
 		v, e := read(ctx, user, id)
-		result <- planningRead{user, id, v, e}
+		result <- planningRead{user: user, id: id, view: v, err: e}
 	})
 }
-func (g *Game) mergePlanning(v domain.PlanningView) {
+func (g *Game) mergePlanning(v domain.PlanningView, local bool) {
 	p := &g.planning
 	known := map[string]*planningSession{}
 	for _, s := range p.sessions {
@@ -146,7 +168,7 @@ func (g *Game) mergePlanning(v domain.PlanningView) {
 			s = &planningSession{ChatSession: domain.ChatSession{ChatHeader: h}, scroll: 1, loading: true}
 			p.sessions = append(p.sessions, s)
 			g.layoutDirty = true
-		} else if s.Description != h.Description || s.Status != h.Status || !s.Updated.Equal(h.Updated) {
+		} else if !local && (s.Description != h.Description || s.Status != h.Status || !s.Updated.Equal(h.Updated)) {
 			s.Updated = h.Updated
 			s.Status = h.Status
 			s.Description = h.Description

@@ -106,6 +106,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `global_artifact.go`: Authenticates global session mutations and publishes transcript revisions.
 
+- `planning_snapshot.go`: Loads private local session history, transcripts and outstanding changes for display during a worker refresh.
 - `planning_client.go`: Reads replicated planning sessions and posts durable commands.
 
 - `inference_roster.go`: Derives claim participants from authenticated worker registrations and preserves remembered peers across disconnects.
