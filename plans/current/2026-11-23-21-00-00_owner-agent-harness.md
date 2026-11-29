@@ -276,3 +276,5 @@ Phase 11C/12/14: expose the published reasoning choices immediately left of Cont
 Phase 11C global session navigation: display locally available history and transcripts before worker checks complete. Preserve authenticated refresh, pending local changes and session selection. Verify a blocked worker refresh cannot delay the local view.
 
 Phase 11C and Phase 12: expose advertised runtime context and architecture maximum in Context details independently of measured usage. Verify a fresh chat, maximum-only advertisements and refresh of the open details.
+
+Phase 11C/12 reopened sessions: use a matching advertised model limit as the displayed ceiling when the active window is absent. Retain digest-matched architecture limits from authenticated saved inventory, independently of request timing. Verify the saved-thread alias case.

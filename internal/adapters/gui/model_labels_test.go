@@ -120,7 +120,7 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		if button.Text().Label != "Stop" || button.GetWidget().Disabled || m.capacity != 8192 || m.GetWidget().Rect.Empty() {
 			t.Fatal("pending chat lost controls", width)
 		}
-		if m.Text().Label != "Context" || m.overflow() || m.Reported {
+		if m.Text().Label != "Context · 8.2k" || m.overflow() || m.Reported {
 			t.Fatal("unmeasured chat showed usage")
 		}
 		if !strings.Contains(m.details(), "Context capacity: 8192 tokens") || !strings.Contains(m.details(), "Model maximum: 65536 tokens") {
@@ -151,7 +151,7 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		renderNavigation(g)
 		g.planning.picker.options[0].ContextTokens = 0
 		g.rebuildUI(g.shell.Snapshot())
-		if !strings.Contains(g.actions.prompt, "Model maximum: 65536 tokens") || strings.Contains(g.actions.prompt, "8192 tokens") || m.overflow() {
+		if !strings.Contains(g.actions.prompt, "Model context limit: 65536 tokens") || strings.Contains(g.actions.prompt, "8192 tokens") || m.overflow() {
 			t.Fatal("open details did not distinguish model maximum from runtime capacity", g.actions.prompt)
 		}
 		bounds := g.choiceBounds()
@@ -221,5 +221,28 @@ func TestThinkingButtonInRenderedChat(t *testing.T) {
 			}
 		}
 		g.Close()
+	}
+}
+
+func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
+	g := horizontalGame()
+	g.Layout(1440, 844)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	a, _ := g.modelAddress()
+	selected := domain.ModelRef{Provider: "ollama", Name: "qwen3.8:27b", Digest: "fixture"}
+	report := domain.WorkerInventory{Version: "fixture", LastContact: 1, Observed: 1, Models: []domain.InventoryModel{{Name: "qwen3.8:27b-mtp-q4_K_M", Digest: selected.Digest, Text: true, MaxContextTokens: 262144}}}
+	g.planning.picker = modelPicker{address: a, settings: domain.ModelSettings{Session: selected}, options: domain.ChatModelCatalog(report, domain.PoolDevice{}, nil, time.Now())}
+	g.planning.current.Turns = []domain.ChatTurn{{Model: selected, Input: "Saved question", Reply: "Saved answer"}}
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	m := g.planning.meter
+	if m.capacity != 0 || m.Reported || m.Text().Label != "Context · 262.1k" || !strings.Contains(m.details(), "262144 tokens") {
+		t.Fatal("missing advertised limit on reopened conversation", m.details(), m.Text().Label)
+	}
+	m.Reported = true
+	m.Tokens = 100
+	renderNavigation(g)
+	if !strings.Contains(m.Text().Label, "/262.1k") {
+		t.Fatal("missing advertised denominator", m.Text().Label)
 	}
 }

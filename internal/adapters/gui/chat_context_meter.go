@@ -31,19 +31,27 @@ func (m *contextMeter) draftCost() int {
 func (m *contextMeter) total() int {
 	return m.Tokens + m.draftCost() + domain.ChatReplyReserve
 }
+func (m *contextMeter) limit() int {
+	if m.capacity > 0 {
+		return m.capacity
+	}
+	return m.maximum
+}
 func (m *contextMeter) overflow() bool {
-	return m.Reported && m.capacity > 0 && m.total() > m.capacity
+	return m.Reported && m.limit() > 0 && m.total() > m.limit()
 }
 func (m *contextMeter) details() string {
-	capacity := "The worker catalog has no loaded or configured context window for this model."
+	capacity := "No context limit is available in the worker catalog for this model."
 	if m.capacity > 0 {
 		capacity = fmt.Sprintf("Context capacity: %d tokens.", m.capacity)
 	}
-	if m.maximum > 0 {
+	if m.capacity == 0 && m.maximum > 0 {
+		capacity = fmt.Sprintf("Model context limit: %d tokens. A worker may load a smaller window.", m.maximum)
+	} else if m.maximum > 0 {
 		capacity += fmt.Sprintf(" Model maximum: %d tokens.", m.maximum)
 	}
 	if !m.Reported {
-		return capacity + " Usage will appear after the first response with token counts."
+		return capacity + " Measured token usage is unavailable."
 	}
 	status := ""
 	if m.overflow() {
@@ -59,13 +67,17 @@ func compactTokens(n int) string {
 }
 func (m *contextMeter) Render(dst *ebiten.Image) {
 	if !m.Reported {
-		m.SetText("Context")
+		label := "Context"
+		if m.limit() > 0 {
+			label += " · " + compactTokens(m.limit())
+		}
+		m.SetText(label)
 		m.Button.Render(dst)
 		return
 	}
 	capacity := "?"
-	if m.capacity > 0 {
-		capacity = compactTokens(m.capacity)
+	if m.limit() > 0 {
+		capacity = compactTokens(m.limit())
 	}
 	label := "≈" + compactTokens(m.total()) + "/" + capacity
 	if m.overflow() {
@@ -79,7 +91,7 @@ func (m *contextMeter) Render(dst *ebiten.Image) {
 	width := float32(max(0, r.Dx()-6))
 	vector.DrawFilledRect(dst, x, y, width, 6, color.RGBA{45, 48, 60, 255}, false)
 	end := x + width
-	scale := float32(max(1, m.capacity, m.total()))
+	scale := float32(max(1, m.limit(), m.total()))
 	for _, part := range []struct {
 		tokens int
 		c      color.RGBA
@@ -105,7 +117,8 @@ func (m *contextMeter) readCapacity(p *modelPicker, a modelAddress) {
 			m.capacity = option.ContextTokens
 		}
 		for _, worker := range option.Offerings {
-			if worker.Fresh && worker.MaxContextTokens > 0 && (m.maximum == 0 || worker.MaxContextTokens < m.maximum) {
+			sameDigest := option.Model.Digest != "" && option.Model.Digest == p.settings.Session.Digest
+			if (worker.Fresh || sameDigest) && worker.MaxContextTokens > 0 && (m.maximum == 0 || worker.MaxContextTokens < m.maximum) {
 				m.maximum = worker.MaxContextTokens
 			}
 		}

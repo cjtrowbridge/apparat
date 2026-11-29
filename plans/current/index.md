@@ -2,7 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
-2026-11-29-15-45-11 | plans/current/2026-11-23-21-00-00_owner-agent-harness.md | Build the owner-hosted Go chat harness against the pinned Pi tool protocol | Deliver repo-owned conversations, deterministic commands, durable inference waits and a scoped global PTT session with measured Pi compatibility.
+2026-11-29-15-52-18 | plans/current/2026-11-23-21-00-00_owner-agent-harness.md | Build the owner-hosted Go chat harness against the pinned Pi tool protocol | Deliver repo-owned conversations, deterministic commands, durable inference waits and a scoped global PTT session with measured Pi compatibility.
 2026-11-28-23-12-40 | plans/current/2026-11-25-13-35-07_chat-terminals.md | Integrate terminal sessions into project and global agent chats | Give each chat a terminal chooser, shared live views, explicit agent permissions and bounded command waits.
 2026-11-25-22-22-02 | plans/current/2026-11-17-20-34-03_local-project-repos.md | Register local projects and clone GitHub repositories on confirmed workers | Register local working trees, choose clone locations and use a confirmed worker’s provider accounts to clone and inspect a remote checkout.
 2026-11-25-12-50-42 | plans/current/2026-11-22-15-00-00_personal-cluster.md | Personal identities, replicated policy and first pool queue | Administer the installed worker from either personal device and recover missing policy and job revisions.
