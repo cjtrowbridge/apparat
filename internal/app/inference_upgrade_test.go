@@ -80,6 +80,11 @@ func TestAutomaticWorkerAndStrandedTurn(t *testing.T) {
 	if len(page.Tasks) != 1 || page.Tasks[0].ID != id || page.Tasks[0].State != "queued" {
 		t.Fatal("lost or duplicated durable receipt")
 	}
+	receipt, err := gui.PlanningView(ctx, user, id)
+	mustInference(t, err)
+	if !receipt.Acknowledged || receipt.Progress.Phase != domain.PlanningAwaitQueue {
+		t.Fatal("intake receipt must precede pool admission", receipt.Progress)
+	}
 	node.p.applyReceipts(ctx)
 	work, err := node.p.db.ChatWork(ctx)
 	mustInference(t, err)
@@ -96,6 +101,11 @@ func TestAutomaticWorkerAndStrandedTurn(t *testing.T) {
 	session, err := node.p.runtime.Chat(ctx, work[0].Project, id)
 	mustInference(t, err)
 	job := session.Turns[0].PendingJob()
+	queued, err := gui.PlanningView(ctx, user, id)
+	mustInference(t, err)
+	if queued.Progress.Job != job || queued.Progress.Phase != domain.PlanningQueued {
+		t.Fatal("missing confirmed admission", queued.Progress)
+	}
 	dispatched := make(chan bool, 1)
 	go func() {
 		dispatched <- node.p.dispatchNext(ctx)
@@ -104,6 +114,11 @@ func TestAutomaticWorkerAndStrandedTurn(t *testing.T) {
 	case <-entered:
 	case <-time.After(5 * time.Second):
 		t.Fatal("provider not started")
+	}
+	active, err := gui.PlanningView(ctx, user, id)
+	mustInference(t, err)
+	if active.Progress.Worker == "" || active.Progress.Phase != domain.PlanningDispatching {
+		t.Fatal("missing confirmed executor", active.Progress)
 	}
 	checkLivePreview(t, gui, user, job, firstChunk, finish)
 	if !<-dispatched {

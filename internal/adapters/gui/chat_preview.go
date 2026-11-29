@@ -26,6 +26,8 @@ type chatPreviewUI struct {
 	widgetJob              string
 	body                   *markdownPreview
 	status                 *widget.Button
+	updateChecklist        func(string)
+	lastChecklistStage     string
 	fallback               string
 	parent                 *widget.Container
 }
@@ -128,6 +130,9 @@ func (g *Game) pollChatPreview() {
 }
 func (g *Game) attachChatPreview(b *widget.Container, job string, face *widget.Button, fallback string) {
 	p := &g.preview
+	if face != nil {
+		p.updateChecklist = nil
+	}
 	p.body = g.markdownText("", g.chatBubbleWidth())
 	p.widgetJob, p.parent, p.status, p.fallback = job, b, face, fallback
 	b.AddChild(p.body)
@@ -148,7 +153,14 @@ func (g *Game) paintChatPreview() {
 		vis = widget.Visibility_Hide
 	}
 	p.body.GetWidget().SetVisibility(vis)
-	p.status.SetText(stage)
+	if p.updateChecklist != nil {
+		if p.lastChecklistStage != stage {
+			p.lastChecklistStage = stage
+			p.updateChecklist(stage)
+		}
+	} else {
+		p.status.SetText(stage)
+	}
 	p.parent.RequestRelayout()
 	if g.nav.body != nil {
 		layout, ok := g.nav.body.(widget.Relayoutable)

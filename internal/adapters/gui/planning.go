@@ -17,11 +17,13 @@ const newPlanningTitle = "New planning session"
 
 type planningSession struct {
 	domain.ChatSession
-	syncReason   string
-	draft        string
-	scroll       float64
-	acknowledged bool
-	loading      bool
+	progress         domain.PlanningProgress
+	expandedProgress string
+	syncReason       string
+	draft            string
+	scroll           float64
+	acknowledged     bool
+	loading          bool
 }
 type planningUI struct {
 	divider         *widget.Widget
@@ -155,6 +157,8 @@ func (g *Game) submitPlanning() {
 	g.globalDraft = ""
 	s.draft = ""
 	s.scroll = 1
+	s.progress = domain.PlanningProgress{}
+	s.syncReason = ""
 	s.acknowledged = false
 	g.planning.pane = nil
 	if g.globalField != nil {
@@ -183,6 +187,7 @@ func (g *Game) planningActions(add registerAction, index int, tab hud.Tab) {
 		})
 	}
 	if g.planning.current != nil && g.planning.page == "" {
+		g.progressActions(add, index, g.planning.current)
 		register("model", "Choose chat model", g.openModels)
 		register("rename", "Edit planning session title", func() {
 			g.planningPage("rename")

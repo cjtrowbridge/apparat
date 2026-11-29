@@ -1,0 +1,139 @@
+//go:build gui
+
+// Describes confirmed global send milestones and the next action for one turn.
+// Transient waits retain one active row. A stopped turn ends at its failure.
+package gui
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
+)
+
+type sendRow struct{ mark, text string }
+
+func stoppedReason(t domain.ChatTurn) string {
+	switch t.Stopped {
+	case "Provider finished: error":
+		return "The model service reported an error. Review the message before sending again."
+	case "Provider finished: length":
+		return "The model reached its output limit. Try a shorter request."
+	case "Provider finished: cancelled":
+		return "The model service cancelled the request. Send a new message to continue."
+	case "Cancelled by user":
+		return "You cancelled the request. Send a new message to continue."
+	case "Provider outcome unknown after interruption. This attempt will not be repeated.":
+		return "Apparat lost contact during the model call and stopped to avoid sending it twice. Review the conversation before sending again."
+	case "Tool step budget exhausted":
+		return "The assistant reached its tool-call limit. Send a follow-up to continue."
+	}
+	return t.Stopped
+}
+
+func sendProgress(t domain.ChatTurn, received bool, reason string, progress domain.PlanningProgress, live string) []sendRow {
+	rows := []sendRow{{"done", "The sending device saved your message."}}
+	if t.Stopped != "" || t.Reply != "" || len(t.Steps) > 0 {
+		received = true
+	}
+	if received {
+		rows = append(rows, sendRow{"done", "The cluster received your message."})
+	} else {
+		label := "This device is waiting for the cluster to confirm receipt."
+		if strings.TrimSpace(reason) != "" {
+			label += " " + strings.TrimSpace(reason) + " This device will retry."
+		}
+		rows = append(rows, sendRow{"active", label})
+	}
+	if t.Reply != "" && len(t.Steps) == 0 {
+		return append(rows, sendRow{"done", "Apparat answered your message."})
+	}
+	if t.Stopped != "" && len(t.Steps) == 0 {
+		return append(rows, sendRow{"failed", stoppedReason(t)})
+	}
+	model := t.Model.Name
+	if model == "" {
+		model = "the selected model"
+	}
+	worker := "A worker"
+	if progress.Worker != "" {
+		worker = progress.Worker
+	}
+	phase := progress.Phase
+	if live != "" {
+		phase = max(phase, domain.PlanningDispatching)
+	}
+	var last domain.ChatStep
+	if len(t.Steps) > 0 {
+		last = t.Steps[len(t.Steps)-1]
+	}
+	if last.Output != nil || t.Reply != "" {
+		phase = domain.PlanningFinished
+	}
+	if len(t.Steps) > 1 {
+		rows = append(rows, sendRow{"done", fmt.Sprintf("The assistant finished the previous model call. This is call %d.", len(t.Steps))})
+	}
+	mark := "future"
+	if received {
+		mark = "active"
+	}
+	queue := sendRow{mark, "Chat Pool will queue the request for " + model + "."}
+	if received {
+		queue.text = "Apparat is waiting for Chat Pool to confirm the request for " + model + "."
+	}
+	if phase >= domain.PlanningQueued {
+		queue = sendRow{"done", "Chat Pool queued the request for " + model + "."}
+	}
+	claim := sendRow{"future", "A worker with " + model + " will claim the request."}
+	if phase == domain.PlanningQueued {
+		claim = sendRow{"active", "Chat Pool is waiting for a worker with " + model + " to claim the request."}
+		if progress.MissingModel {
+			claim.text = "Chat Pool is waiting for " + model + ". No worker currently reports this version."
+		}
+	}
+	if phase >= domain.PlanningClaimed {
+		claim = sendRow{"done", worker + " claimed the request."}
+	}
+	rows = append(rows, queue, claim)
+	if t.Stopped != "" {
+		for i, row := range rows {
+			if row.mark == "future" || row.mark == "active" {
+				rows = rows[:i]
+				break
+			}
+		}
+		return append(rows, sendRow{"failed", stoppedReason(t)})
+	}
+	prompt := sendRow{"future", "The worker will prepare your prompt."}
+	reply := sendRow{"future", "The model will generate a response."}
+	if phase >= domain.PlanningClaimed {
+		prompt = sendRow{"active", worker + " is preparing your prompt."}
+	}
+	if phase == domain.PlanningFinished || live != "" && live != "Evaluating prompt" {
+		prompt = sendRow{"done", worker + " processed your prompt."}
+		reply = sendRow{"active", "Apparat is collecting the model’s result."}
+		switch live {
+		case "Thinking":
+			reply.text = "The model is reasoning about your prompt."
+		case "Preparing tool call":
+			reply.text = "The model is preparing a tool call."
+		case "Generating reply":
+			reply.text = "The model is writing its reply."
+		}
+	}
+	rows = append(rows, prompt)
+	if last.Output != nil && last.Output.Finish == "tool_calls" {
+		rows = append(rows, sendRow{"done", "The model requested a tool."})
+		reply = sendRow{"active", "Apparat is handling the tool result before the next model call."}
+		if last.Wait != nil {
+			reply.text = "Apparat is waiting for the terminal command."
+		}
+		if t.Reply == "" {
+			return append(rows, reply, sendRow{"future", "Apparat will send the tool result with the next model request."})
+		}
+	}
+	if t.Reply != "" {
+		reply = sendRow{"done", "The model replied."}
+	}
+	return append(rows, reply)
+}

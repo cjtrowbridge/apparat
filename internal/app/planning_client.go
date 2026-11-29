@@ -212,40 +212,50 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 				v.Session = &domain.ChatSession{ChatHeader: h}
 			}
 			if entry.Operation == "global-post" {
-				_, _ = v.Session.Apply(g.Turn, g.Input, false)
+				pendingCopy := v.Session.Pending() == g.Turn
+				changed, _ := v.Session.Apply(g.Turn, g.Input, false)
+				if changed {
+					v.Session.Turns[len(v.Session.Turns)-1].Model = g.Model
+				}
+				if v.Session.Pending() == g.Turn {
+					v.Acknowledged = pendingCopy || entry.Received
+					v.SyncReason = reason
+				}
 			}
 			v.Session.Description = h.Description
-			v.Acknowledged = entry.Received
-			v.SyncReason = reason
-			if entry.Received {
-				v.SyncReason = "Queued · Chat Pool"
-			}
-			if !entry.Received && reason == "" && clients[roster.GlobalWriter(user, id)] == nil {
-				v.SyncReason = "The worker assigned to this session is unreachable. Apparat will retry automatically."
-			}
 		}
 	}
 	if v.Session != nil && v.Session.Pending() != "" {
 		t := v.Session.Turns[len(v.Session.Turns)-1]
-		if !v.Acknowledged {
-			start, _ := domain.ChatTime(t.ID)
-			v.SyncReason = reason + " Saved " + start.Local().Format("15:04:05") + "."
-		} else if len(t.Steps) > 0 {
+		if v.Acknowledged {
+			v.SyncReason = ""
+		}
+		job := t.PendingJob()
+		v.Progress.Job = job
+		if job != "" {
 			for _, c := range clients {
-				state, e := c.Inference(ctx, domain.InferenceCommand{Operation: "job-state", ID: t.Steps[len(t.Steps)-1].Job})
+				reply, e := c.Inference(remoteCtx, domain.InferenceCommand{Operation: "job-state", ID: job})
 				if e != nil {
 					continue
 				}
-				if state.State == "dispatching" {
-					v.SyncReason = "Worker processing request"
-					break
+				phase := domain.PlanningAwaitQueue
+				switch reply.State {
+				case "queued":
+					phase = domain.PlanningQueued
+				case "owned":
+					phase = domain.PlanningClaimed
+				case "dispatching":
+					phase = domain.PlanningDispatching
+				case "finished":
+					phase = domain.PlanningFinished
 				}
-				if state.State == "queued" {
-					v.SyncReason = "Queued · Chat Pool"
+				if phase > v.Progress.Phase {
+					v.Progress.Phase = phase
+					v.Progress.Worker = names[reply.Executor.ID]
 				}
 			}
 		}
-		if v.SyncReason == "Queued · Chat Pool" && len(roster.Peers) > 0 {
+		if v.Progress.Phase == domain.PlanningQueued && len(roster.Peers) > 0 {
 			checked, available := 0, false
 			for _, peer := range roster.Peers {
 				cached, ok := n.peerInventory.Load(user + "/" + peer.ID)
@@ -264,7 +274,7 @@ func (n *Runtime) PlanningView(ctx context.Context, user, id string) (domain.Pla
 				}
 			}
 			if checked == len(roster.Peers) && !available {
-				v.SyncReason = "Queued · waiting for " + t.Model.Name
+				v.Progress.MissingModel = true
 			}
 		}
 	}

@@ -199,3 +199,8 @@ Use the original Ollama dispatch to accumulate the final result and publish ephe
 - [x] Exercise the next free matching worker with competing global and project jobs and a mismatched idle worker. Verified the originating transcript with three TLS workers and captured the picker at 390×844 and 1280×800. Release qualification and authenticated read-back use the canonical delivery report.
 
 - [x] Phase 10 project discovery and owner/global chat UI: distinguish active reads, completed empty results, partial host coverage and read failures on Projects, session history and selected conversations. Use the existing rotating gear, retain available results, verify responsive screens and qualify the canonical release.
+
+### Global send progress (Phase 14 distributed inference claims and live previews)
+
+- [x] Reflect confirmed receipt, admission, worker claim, generation and completion in an active-voice per-turn checklist. Preserve durable sends, retries, commands, tool continuations and project previews.
+- [x] Verify stopped and retrying states, streaming and narrow and wide controls. The GUI, HUD and app race suites passed, including receipt-before-admission and active executor checks. Canonical delivery records device and publication evidence in the release report.

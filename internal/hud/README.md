@@ -104,3 +104,5 @@ Linux Updates copy describes the built-in verified check/install/restart flow; t
 Apparat Global Planning Agent has a stable tab ID, a brain glyph and a local conversation view with a prompt composer, session history and title editing. Its enabled descriptor also supplies its open action.
 
 The global chat picker and voice directory identify choices by model. Same-name versions add a distinguishing digest prefix.
+
+Global chat shows a checklist under each pending turn and a Show progress control after each reply. Keyboard, D-pad, touch and the action directory share the completed-turn toggle.

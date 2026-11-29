@@ -31,7 +31,24 @@ func (r InferenceRoster) GlobalWriter(user, session string) string {
 	return ids[binary.BigEndian.Uint64(h[:8])%uint64(len(ids))]
 }
 
+// PlanningProgress reports only observations for the current model job.
+type PlanningProgress struct {
+	Job, Worker  string
+	Phase        PlanningPhase
+	MissingModel bool
+}
+type PlanningPhase int
+
+const (
+	PlanningAwaitQueue PlanningPhase = iota
+	PlanningQueued
+	PlanningClaimed
+	PlanningDispatching
+	PlanningFinished
+)
+
 type PlanningView struct {
+	Progress     PlanningProgress
 	ReadNotice   string
 	SyncReason   string
 	Headers      []ChatHeader

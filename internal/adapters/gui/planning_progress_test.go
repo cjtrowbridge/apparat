@@ -1,0 +1,90 @@
+//go:build gui
+
+// Checks the send checklist against real turn and job-state boundaries.
+// Covers incomplete observations, tool continuation and terminal outcomes.
+package gui
+
+import (
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
+	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
+	"strings"
+	"testing"
+)
+
+func TestGlobalSendMilestones(t *testing.T) {
+	turn := domain.ChatTurn{Model: domain.ModelRef{Name: "fixture"}}
+	for _, tc := range []struct {
+		received             bool
+		phase                domain.PlanningPhase
+		stage, marks, active string
+	}{
+		{false, 0, "", "done active future future future future", "confirm receipt"},
+		{true, 0, "", "done done active future future future", "confirm the request"},
+		{true, domain.PlanningQueued, "", "done done done active future future", "No worker currently reports"},
+		{true, domain.PlanningClaimed, "", "done done done done active future", "worker-2"},
+		{true, domain.PlanningQueued, "Thinking", "done done done done done active", "reasoning"},
+		{true, domain.PlanningDispatching, "Generating reply", "done done done done done active", "writing"},
+	} {
+		rows := sendProgress(turn, tc.received, "", domain.PlanningProgress{Phase: tc.phase, Worker: "worker-2", MissingModel: true}, tc.stage)
+		var marks []string
+		var active string
+		for _, r := range rows {
+			marks = append(marks, r.mark)
+			if r.mark == "active" {
+				active = r.text
+			}
+		}
+		if strings.Join(marks, " ") != tc.marks || !strings.Contains(active, tc.active) {
+			t.Fatal(rows)
+		}
+	}
+	turn.Stopped = "Provider finished: error"
+	turn.Steps = []domain.ChatStep{{Output: &domain.ChatOutput{Finish: "error"}}}
+	rows := sendProgress(turn, true, "", domain.PlanningProgress{}, "")
+	for i, r := range rows {
+		if i == len(rows)-1 && r.mark != "failed" || i < len(rows)-1 && r.mark != "done" {
+			t.Fatal(rows)
+		}
+	}
+	turn.Stopped = ""
+	turn.Steps[0].Output.Finish = "tool_calls"
+	rows = sendProgress(turn, true, "", domain.PlanningProgress{}, "")
+	last := rows[len(rows)-2]
+	if last.mark != "active" || !strings.Contains(last.text, "tool result") || rows[len(rows)-1].mark != "future" {
+		t.Fatal(rows)
+	}
+	turn.Steps = nil
+	turn.Reply = "Command result"
+	rows = sendProgress(turn, true, "", domain.PlanningProgress{}, "")
+	if len(rows) != 3 || rows[2].mark != "done" {
+		t.Fatal(rows)
+	}
+}
+func TestCompletedTurnProgressToggle(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := horizontalGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		s := g.planning.current
+		s.Turns = []domain.ChatTurn{{ID: "first", Input: "A question", Reply: "The answer"}}
+		for _, label := range []string{"Show progress", "Hide progress"} {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			found := false
+			for _, target := range g.bodyTargets() {
+				if focusLabel(target.w) == label {
+					found = true
+					target.w.(*widget.Button).Click()
+					event.ExecuteDeferred()
+					break
+				}
+			}
+			if !found || (s.expandedProgress == "first") != (label == "Show progress") {
+				t.Fatal(width, label, s.expandedProgress)
+			}
+		}
+		g.Close()
+	}
+}

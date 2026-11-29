@@ -2086,7 +2086,7 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 - [x] Qualify model-only global chat selection and Chat Pool priority on the next free worker with the selected model digest.
 
 - [x] Show foreground read progress and distinguish empty history, missing transcripts and incomplete host coverage in Projects and chat.
-- [x] Stream in-progress Ollama output directly to open global and project conversations with generation-phase feedback.
+- [x] Stream in-progress Ollama output directly to open global and project conversations with generation-phase feedback. Global chat shows confirmed send milestones, its active wait, upcoming steps and terminal failures.
 - [x] Retain the last authenticated worker service advertisement during transient contact loss and show elapsed contact time while worker detail reads retry.
 - [x] Show membership-based cluster hardware totals and an estimated INT8-equivalent CPU and GPU score above live claim telemetry.
 

@@ -26,6 +26,7 @@ type planningRead struct {
 }
 type planningSync struct {
 	user, notice string
+	failedSend   bool
 	readNotice   string
 	checked      bool
 	cancelRead   context.CancelFunc
@@ -34,6 +35,7 @@ type planningSync struct {
 }
 
 func (g *Game) savePlanningOperation(op string, q domain.GlobalRequest) bool {
+	g.planning.sync.failedSend = op == "global-post"
 	store, ok := g.runtimeInfo.Queries.(planningStore)
 	if !ok {
 		g.planning.sync.notice = "Planning storage is unavailable on this device."
@@ -140,7 +142,12 @@ func (g *Game) mergePlanning(v domain.PlanningView) {
 		return a.Started.Compare(b.Started)
 	})
 	if p.current != nil && v.Session != nil && p.current.ID == v.Session.ID {
-		if p.current.syncReason != v.SyncReason || p.current.loading || !reflect.DeepEqual(p.current.ChatSession, *v.Session) || p.current.acknowledged != v.Acknowledged {
+		old := p.current.progress
+		if old.Job != "" && old.Job == v.Progress.Job && old.Phase > v.Progress.Phase {
+			v.Progress = old
+		}
+		if p.current.progress != v.Progress || p.current.syncReason != v.SyncReason || p.current.loading || !reflect.DeepEqual(p.current.ChatSession, *v.Session) || p.current.acknowledged != v.Acknowledged {
+			p.current.progress = v.Progress
 			p.current.syncReason = v.SyncReason
 			p.current.loading = false
 			p.current.ChatSession = *v.Session

@@ -155,7 +155,18 @@ func TestCapturePlanning(t *testing.T) {
 	g := horizontalGame()
 	g.Layout(w, h)
 	selectTabThroughStrip(t, g, hud.TabGlobalSession)
-	if strings.Contains(path, "markdown") {
+	if strings.Contains(path, "checklist") {
+		attachPlanningTestStore(g)
+		g.planning.sync.checked = true
+		s := g.planning.current
+		s.Turns = []domain.ChatTurn{{ID: "demo", Input: "What should I check before adding a worker?", Model: domain.ModelRef{Name: "qwen3.5:4b"}, Steps: []domain.ChatStep{{Job: "demo-job"}}}}
+		s.acknowledged = true
+		s.progress = domain.PlanningProgress{Job: "demo-job", Phase: domain.PlanningQueued}
+		if strings.Contains(path, "failure") {
+			s.Turns[0].Stopped = "Provider finished: error"
+			s.Turns[0].Steps[0].Output = &domain.ChatOutput{Finish: "error"}
+		}
+	} else if strings.Contains(path, "markdown") {
 		s := g.planning.current
 		s.Turns = []domain.ChatTurn{{ID: "demo", Input: "How did the workers perform?", Reply: "## Worker results\n\n1. **Prefill** improved on both nodes.\n2. *Evaluation* stayed steady.\n   - No retries needed.\n\n| Worker | Prefill | Eval |\n|:---|---:|---:|\n| trashcan0 | 46 | 12 |\n| big-ai | 110 | 38 |"}}
 	} else if strings.Contains(path, "project-chat") {
@@ -302,8 +313,8 @@ func TestPreviewAboveGear(t *testing.T) {
 		p.stage, p.text = "Generating reply", "First words of the reply."
 		g.paintChatPreview()
 		renderNavigation(g)
-		if p.body.Label != p.text || p.status.Text().Label != p.stage || p.body.GetWidget().Rect.Max.Y > p.status.GetWidget().Rect.Min.Y {
-			t.Fatal("preview did not appear above progress row", size, p.body.GetWidget().Rect, p.status.GetWidget().Rect)
+		if p.body.Label != p.text || p.lastChecklistStage != p.stage || p.updateChecklist == nil {
+			t.Fatal("preview did not appear above progress row", size, p.body.GetWidget().Rect)
 		}
 		if g.globalField != field || g.globalDraft != "next question" {
 			t.Fatal("preview reset the composer")

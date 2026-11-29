@@ -127,32 +127,24 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	body := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true, false}), widget.GridLayoutOpts.Spacing(0, gap))))
 	conversation := planningColumn()
 	if p.sync.notice != "" {
-		conversation.AddChild(g.hudText(p.sync.notice))
+		if p.sync.failedSend {
+			g.sendChecklistFailure(conversation, p.sync.notice)
+		} else {
+			conversation.AddChild(g.hudText(p.sync.notice))
+		}
 	}
 	message, busy := g.planningReadStatus(false)
-	g.readStatus(conversation, message, busy, g.hudPreferredWidth()-48)
+	if !busy || s.Pending() == "" {
+		g.readStatus(conversation, message, busy, g.hudPreferredWidth()-48)
+	}
 	p.bubbles = bubbleSelection{}
 	for _, turn := range s.Turns {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}
 		g.chatBubble(conversation, turn.Input, true, false, info)
-		switch {
-		case turn.Reply != "":
+		if turn.Reply != "" {
 			g.chatBubble(conversation, turn.Reply, false, false, info)
-		case turn.Stopped != "":
-			g.chatBubble(conversation, turn.Stopped, false, false, info)
-		case s.acknowledged:
-			label := "Waiting for reply"
-			if s.syncReason != "" {
-				label = s.syncReason
-			}
-			g.chatBubble(conversation, label, false, true, info)
-		default:
-			status := "Waiting to sync · saved on this device"
-			if s.syncReason != "" {
-				status += "\n" + s.syncReason
-			}
-			g.chatBubble(conversation, status, false, true, info)
 		}
+		g.globalTurnProgress(conversation, s, turn)
 	}
 	a, t := g.currentChatTerminal()
 	p.pane = g.planningScroll(conversation)
