@@ -257,6 +257,10 @@ func (game *Game) pttCenter() (int, int) {
 		x -= railGutter
 	}
 	y := game.height - diagnosticsHeight - pttMargin - pttRadius
+	slot := game.planning.pttSlot
+	if slot != nil && !slot.Rect.Empty() {
+		return slot.Rect.Min.X + slot.Rect.Dx()/2, slot.Rect.Min.Y + slot.Rect.Dy()/2
+	}
 	if game.bottomTabs() {
 		y -= tabHeight + bodyGap
 	}

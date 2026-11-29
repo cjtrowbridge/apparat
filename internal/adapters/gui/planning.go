@@ -17,6 +17,7 @@ const newPlanningTitle = "New planning session"
 
 type planningSession struct {
 	domain.ChatSession
+	checks           []domain.PlanningCheck
 	progress         domain.PlanningProgress
 	expandedProgress string
 	syncReason       string
@@ -26,6 +27,9 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	jumpButton      *widget.Button
+	pttSlot         *widget.Widget
+	jumpPane        *widget.ScrollContainer
 	divider         *widget.Widget
 	terminals       map[modelAddress]*chatTerminalPane
 	bubbles         bubbleSelection

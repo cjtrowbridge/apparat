@@ -38,6 +38,7 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 	game.verticalScrolls = nil
 	game.divider = nil
 	game.planning.divider = nil
+	game.planning.pttSlot, game.planning.jumpButton, game.planning.jumpPane = nil, nil, nil
 	game.clampSplitWidth()
 	title := snapshot.ActiveTab().Title()
 	title, bottomInset := game.chatLayoutInsets(snapshot, title)

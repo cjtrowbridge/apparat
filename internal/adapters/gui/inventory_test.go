@@ -121,6 +121,9 @@ func (c *inventoryCapture) Draw(dst *ebiten.Image) {
 	}
 	c.g.ui.Container.SetLocation(dst.Bounds())
 	c.g.ui.Draw(dst)
+	if c.g.planning.pttSlot != nil {
+		c.g.drawPTTButton(dst)
+	}
 	frame := image.NewRGBA(dst.Bounds())
 	dst.ReadPixels(frame.Pix)
 	f, err := os.Create(c.path)

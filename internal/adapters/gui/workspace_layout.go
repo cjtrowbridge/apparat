@@ -70,14 +70,14 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		l.viewport = pane
 		box.AddChild(header, g.chatWorkspace(pane, a, t))
 	} else {
-		box.AddChild(scroll)
+		box.AddChild(g.chatTranscript(scroll))
 	}
 	c := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical))))
 	w := &g.projects.workspace
 	if t != nil {
 		g.approvalControls(c, a, t)
 	}
-	field := g.multilineInput(c, "Message", &w.message)
+	field := g.chatInput(c, "Message", &w.message)
 	if w.attachment != "" {
 		c.AddChild(g.detailText(w.attachmentLabel))
 	}
@@ -103,7 +103,7 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		g.workspaceRequest(action)
 	}
 	buttons := chatComposerButtons(c)
-	g.addModelButton(buttons)
+	g.addModelButton(buttons, postLabel, t != nil)
 	g.chatPermissionButton(buttons, a, t)
 	post := g.projectButton(buttons, postLabel, field.submit)
 	post.GetWidget().Disabled = !canSend()

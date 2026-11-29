@@ -86,3 +86,5 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 Schema revision 34 records the local Ollama model when a worker starts inference. Historical speed samples use the original exact-match packet when no local model was recorded.
 
 - `session_titles.go`: migrates local naming preferences and persists owner title work with its frozen packet in one transaction.
+
+- `planning_checks.go`: persists observed host checklist items by user, session, turn, inference job and operation. Refresh updates each row in place.

@@ -130,6 +130,10 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		g.readStatus(bubbles, message, busy, g.detailPanePreferredWidth()-48)
 		g.planning.bubbles = bubbleSelection{}
 		for i, message := range w.choices {
+			if message.State == "tool" {
+				bubbles.AddChild(g.toolBlock(message.Label, message.Detail, g.chatBubbleWidth()))
+				continue
+			}
 			id := message.ID
 			if id == "" {
 				id = strconv.Itoa(i)

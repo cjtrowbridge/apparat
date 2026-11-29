@@ -282,3 +282,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `session_history_row.go`: places last-turn status beside a session title and preserves its navigation target.
 - `session_name_settings.go`: shows the model selector and automatic download preference.
+
+- `chat_transcript_controls.go`: overlays Jump to bottom on a scrolled chat, presents literal tool requests in a green monospace block and docks PTT beside the global and project chat inputs.

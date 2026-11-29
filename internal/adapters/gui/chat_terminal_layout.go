@@ -88,8 +88,8 @@ func (g *Game) chatDividerMouse(x, y int) {
 
 func (game *Game) chatLayoutInsets(snapshot hud.Snapshot, title string) (string, int) {
 	bottomInset := diagnosticsHeight
-	if snapshot.ActiveTab().ID() == hud.TabGlobalSession && game.height >= 590 {
-		bottomInset += pttTravel + pttRadius
+	if snapshot.ActiveTab().ID() == hud.TabGlobalSession && !game.debugOverlayOpen {
+		bottomInset = windowMargin
 	}
 	if game.inWorkspace() {
 		i := game.selectedSections[hud.TabProjects] - len(projectEntrySections)
@@ -108,6 +108,13 @@ func (g *Game) terminalActions(add registerAction) {
 		return
 	}
 	owner := a.project + "/" + a.session
+	if g.chatAboveBottom() {
+		add("chat-view", owner, "bottom", "Jump to bottom", "Chat / Jump to bottom", func() {
+			if g.chatAboveBottom() {
+				g.planning.jumpPane.ScrollTop = 1
+			}
+		})
+	}
 	if t.permissionPage {
 		add("chat-terminal", owner, "back", "Back to chat", "Chat / Permissions / Back", func() {
 			g.closeChatPermissionPage()
@@ -151,14 +158,14 @@ func (g *Game) terminalActions(add registerAction) {
 }
 
 func chatComposerButtons(parent *widget.Container) *widget.Container {
-	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{true, false, false}, []bool{false}), widget.GridLayoutOpts.Spacing(4, 0))))
+	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Spacing(4))))
 	parent.AddChild(row)
 	return row
 }
 
 func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {
 	if t.view == "" {
-		return bubbles
+		return g.chatTranscript(bubbles)
 	}
 	head := planningColumn()
 	g.chatTerminalContent(head, a, t)
@@ -186,7 +193,7 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 	left := g.chatSplitWidth(width, t)
 	bubbles.GetWidget().MinWidth = left
 	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{false, false, true}, []bool{true}))))
-	split.AddChild(&boundedPreferredWidget{child: bubbles, fixed: true, maxWidth: func() int {
+	split.AddChild(&boundedPreferredWidget{child: g.chatTranscript(bubbles), fixed: true, maxWidth: func() int {
 		return left
 	}}, g.chatDivider(), boundPreferredWidth(term, func() int {
 		return max(44, width-left-44)

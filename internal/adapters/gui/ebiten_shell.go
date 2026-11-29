@@ -219,6 +219,7 @@ func (game *Game) Update() error {
 	game.fieldClipboardKeys()
 	game.ui.Update()
 	game.clampBodyScroll()
+	game.updateChatJump()
 	game.enforceBodyTabScrollLock()
 	game.advanceTabDragCancellation()
 	game.advanceBodyScrollCancellation()
@@ -364,7 +365,7 @@ func (game *Game) Draw(screen *ebiten.Image) {
 	if game.debugOverlayOpen {
 		game.drawDebugOverlay(screen)
 	}
-	if game.debugOverlayOpen || !game.inWorkspace() {
+	if game.debugOverlayOpen || !game.inWorkspace() && game.shell.Snapshot().ActiveTab().ID() != hud.TabGlobalSession {
 		drawDiagnostics(screen, game.shell.Snapshot(), game.height)
 	}
 	game.drawPTTButton(screen)

@@ -6,7 +6,6 @@ package gui
 
 import (
 	"context"
-	"fmt"
 	"image/color"
 	"strings"
 	"time"
@@ -191,7 +190,7 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	c.AddChild(g.detailText(host + " · " + t.selected))
 	command := planningColumn()
-	command.AddChild(g.detailText(fmt.Sprintf("%q", w.Command)))
+	command.AddChild(g.toolBlock("terminal_command", w.Command, g.chatSplitAvailable(a)-32))
 	pane := g.planningScroll(command)
 	pane.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: max(48, g.height/7)}
 	c.AddChild(pane)

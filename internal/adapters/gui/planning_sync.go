@@ -143,6 +143,10 @@ func (g *Game) mergePlanning(v domain.PlanningView) {
 		return a.Started.Compare(b.Started)
 	})
 	if p.current != nil && v.Session != nil && p.current.ID == v.Session.ID {
+		if !slices.Equal(p.current.checks, v.Checks) {
+			p.current.checks = v.Checks
+			g.layoutDirty = true
+		}
 		old := p.current.progress
 		if old.Job != "" && old.Job == v.Progress.Job && old.Phase > v.Progress.Phase {
 			v.Progress.Phase = old.Phase

@@ -16,6 +16,9 @@ const pttTravel = 3 * pttRadius / 2
 
 func (g *Game) pttDisplayCenter() (int, int) {
 	x, y := g.pttCenter()
+	if g.voice.tap.slideLocked {
+		x, y = g.voice.tap.originX, g.voice.tap.originY
+	}
 	if g.voice.tap.global {
 		return x - pttTravel, y
 	}
@@ -30,6 +33,9 @@ func (g *Game) drawPTTTargets(screen *ebiten.Image) {
 		return
 	}
 	x, y := g.pttCenter()
+	if g.voice.tap.slideLocked {
+		x, y = g.voice.tap.originX, g.voice.tap.originY
+	}
 	target := func(cx, cy int, label string) {
 		vector.DrawFilledCircle(screen, float32(cx), float32(cy), pttRadius, color.RGBA{42, 53, 75, 225}, true)
 		vector.StrokeCircle(screen, float32(cx), float32(cy), pttRadius, 2, color.White, true)
@@ -74,6 +80,7 @@ func (g *Game) dragPTTPointer(x, y int) {
 	if !g.pttHeld {
 		return
 	}
+	originX, originY := g.pttCenter()
 	if near(dx+pttTravel, dy) {
 		if !g.gesture.globalOpened {
 			g.enterPlanningVoice()
@@ -90,6 +97,7 @@ func (g *Game) dragPTTPointer(x, y int) {
 
 	lock.locked = true
 	lock.slideLocked = true
+	lock.originX, lock.originY = originX, originY
 	g.gesture.startX, g.gesture.startY = x, y
 }
 

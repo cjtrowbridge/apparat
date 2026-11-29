@@ -145,6 +145,13 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	for _, turn := range s.Turns {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}
 		g.chatBubble(conversation, turn.Input, true, false, info)
+		for _, step := range turn.Steps {
+			if step.Output != nil {
+				for _, call := range step.Output.Calls {
+					conversation.AddChild(g.toolBlock(call.Name, call.Arguments, g.chatBubbleWidth()))
+				}
+			}
+		}
 		if turn.Reply != "" {
 			info.progress, info.toggle = g.progressToggle(s, turn.ID)
 			g.chatBubble(conversation, turn.Reply, false, false, info)
@@ -154,15 +161,17 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	a, t := g.currentChatTerminal()
 	p.pane = g.planningScroll(conversation)
 	p.pane.ScrollTop = s.scroll
-	var workspace widget.PreferredSizeLocateableWidget = p.pane
+	var workspace widget.PreferredSizeLocateableWidget
 	if t != nil {
 		workspace = g.chatWorkspace(p.pane, a, t)
+	} else {
+		workspace = g.chatTranscript(p.pane)
 	}
 	form := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
 	if t != nil {
 		g.approvalControls(form, a, t)
 	}
-	surface := g.multilineInput(form, "", &g.globalDraft)
+	surface := g.chatInput(form, "", &g.globalDraft)
 	surface.submit = g.submitPlanning
 	if p.picker.restore {
 		surface.caret = min(p.picker.caret, len(surface.body))
@@ -170,13 +179,13 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		p.picker.restore = false
 	}
 	if compact {
-		surface.GetWidget().MinHeight = surface.height + 8
+		surface.GetWidget().MinHeight = max(surface.height+8, 2*pttRadius-g.prefs.Font)
 	} else {
 		surface.GetWidget().MinHeight = 3*surface.height + 8
 	}
 	g.globalField = surface.TextInput
 	buttons := chatComposerButtons(form)
-	g.addModelButton(buttons)
+	g.addModelButton(buttons, "Send", t != nil)
 	g.chatPermissionButton(buttons, a, t)
 	p.send = g.projectButton(buttons, "Send", g.submitPlanning)
 	g.updatePlanningControls()

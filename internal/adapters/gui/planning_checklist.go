@@ -7,6 +7,7 @@ package gui
 import (
 	"fmt"
 	"image/color"
+	"strings"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/ebitenui/ebitenui/widget"
@@ -40,10 +41,14 @@ func (g *Game) sendChecklist(list *widget.Container, rows []sendRow) {
 	list.RemoveChildren()
 	for _, item := range rows {
 		row := controlRow(list)
-		if item.mark == "active" {
+		mark, child := strings.CutPrefix(item.mark, "sub-")
+		if child {
+			row.AddChild(widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(24, 1))))
+		}
+		if mark == "active" {
 			row.AddChild(planningGear())
 		} else {
-			row.AddChild(sendMark(item.mark))
+			row.AddChild(sendMark(mark))
 		}
 		width := max(48, g.chatBubbleWidth()-8)
 		label := wrapSelectorLabel(item.text, *g.theme.ButtonTheme.TextFace, width)
@@ -99,6 +104,7 @@ func (g *Game) globalTurnProgress(parent *widget.Container, s *planningSession, 
 		if t.ID == s.Pending() && wait != nil && !wait.Observe && !wait.Dispatched && pane != nil && pane.permission == "always-ask" && pane.handled != wait.Job && pane.tracking != wait.Job && len(rows) >= 2 {
 			rows[len(rows)-2].text = "Waiting for your approval."
 		}
+		rows = hostChecklistRows(rows, t, s.checks)
 		if t.Stopped != "" {
 			g.sendChecklist(list, rows[:len(rows)-1])
 			row := controlRow(list)

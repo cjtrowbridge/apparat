@@ -27,7 +27,7 @@ func TestGlobalSendMilestones(t *testing.T) {
 		{true, domain.PlanningQueued, "Thinking", "done done done done done active", "reasoning"},
 		{true, domain.PlanningDispatching, "Generating reply", "done done done done done active", "writing"},
 	} {
-		rows := sendProgress(turn, tc.received, "", domain.PlanningProgress{Phase: tc.phase, Worker: "worker-2", MissingModel: true, ContactNote: "Apparat could not reach big-ai."}, tc.stage)
+		rows := sendProgress(turn, tc.received, "", domain.PlanningProgress{Phase: tc.phase, Worker: "worker-2", MissingModel: true}, tc.stage)
 		var marks []string
 		var active string
 		for _, r := range rows {
@@ -36,7 +36,7 @@ func TestGlobalSendMilestones(t *testing.T) {
 				active = r.text
 			}
 		}
-		if strings.Join(marks, " ") != tc.marks || !strings.Contains(active, tc.active) || !strings.Contains(active, "big-ai") {
+		if strings.Join(marks, " ") != tc.marks || !strings.Contains(active, tc.active) {
 			t.Fatal(rows)
 		}
 	}
@@ -105,5 +105,29 @@ func TestCompletedTurnProgressToggle(t *testing.T) {
 			}
 		}
 		g.Close()
+	}
+}
+
+func TestChatJumpReturnsToLatest(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.Layout(390, 740)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	s := g.planning.current
+	s.Turns = []domain.ChatTurn{{ID: "turn", Input: "Question", Reply: strings.Repeat("Line of text.\n\n", 50)}}
+	s.scroll = 0
+	g.planning.pane = nil
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	g.updateChatJump()
+	b := g.planning.jumpButton
+	if b.GetWidget().GetVisibility() != widget.Visibility_Show {
+		t.Fatal("missing jump control above bottom")
+	}
+	b.Click()
+	event.ExecuteDeferred()
+	g.updateChatJump()
+	if g.planning.pane.ScrollTop != 1 || b.GetWidget().GetVisibility() != widget.Visibility_Hide {
+		t.Fatal("jump did not reach the bottom and hide")
 	}
 }

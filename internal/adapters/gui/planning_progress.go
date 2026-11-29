@@ -6,7 +6,6 @@ package gui
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
@@ -32,14 +31,7 @@ func stoppedReason(t domain.ChatTurn) string {
 }
 
 func sendProgress(t domain.ChatTurn, received bool, reason string, progress domain.PlanningProgress, live string) []sendRow {
-	rows := sendMilestones(t, received, reason, progress, live)
-	for i, row := range rows {
-		if row.mark == "active" && progress.ContactNote != "" && !strings.Contains(row.text, progress.ContactNote) {
-			rows[i].text += " " + progress.ContactNote
-			break
-		}
-	}
-	return rows
+	return sendMilestones(t, received, reason, progress, live)
 }
 
 func sendMilestones(t domain.ChatTurn, received bool, reason string, progress domain.PlanningProgress, live string) []sendRow {
@@ -51,9 +43,7 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 		rows = append(rows, sendRow{"done", "The cluster received your message."})
 	} else {
 		label := "This device is waiting for the cluster to confirm receipt."
-		if strings.TrimSpace(reason) != "" {
-			label += " " + strings.TrimSpace(reason) + " This device will retry."
-		}
+
 		rows = append(rows, sendRow{"active", label})
 	}
 	if t.Reply != "" && len(t.Steps) == 0 {
@@ -147,4 +137,32 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 		reply = sendRow{"done", "The model replied."}
 	}
 	return append(rows, reply)
+}
+
+func hostChecklistRows(rows []sendRow, t domain.ChatTurn, checks []domain.PlanningCheck) []sendRow {
+	var result []sendRow
+	for i, row := range rows {
+		result = append(result, row)
+		for _, c := range checks {
+			if c.Turn != t.ID {
+				continue
+			}
+			parent := 1
+			if c.Task != "connect" {
+				parent = 3
+				if len(t.Steps) > 1 {
+					parent++
+				}
+				if c.Task == "report" {
+					parent++
+				}
+			}
+			// Short or interrupted checklists still retain their observations before the outcome.
+			parent = min(parent, max(0, len(rows)-2))
+			if i == parent {
+				result = append(result, sendRow{"sub-" + c.State, c.Label})
+			}
+		}
+	}
+	return result
 }

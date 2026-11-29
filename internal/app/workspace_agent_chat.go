@@ -106,6 +106,13 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 	for _, t := range s.Turns[start:] {
 		metrics, _ := json.Marshal(t.Measurements())
 		v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Detail: string(metrics), Label: t.Input, State: "user"})
+		for _, step := range t.Steps {
+			if step.Output != nil {
+				for _, call := range step.Output.Calls {
+					v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Label: call.Name, Detail: call.Arguments, State: "tool"})
+				}
+			}
+		}
 		switch {
 		case t.Reply != "":
 			v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Detail: string(metrics), Label: t.Reply, State: "assistant"})

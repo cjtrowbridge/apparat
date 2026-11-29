@@ -80,6 +80,14 @@ func TestPlanningSessionNavigation(t *testing.T) {
 		}
 		pane := g.planning.pane
 		composer := g.globalField.GetWidget().Rect
+		cx, cy := g.pttCenter()
+		if composer.Max.X > cx-pttRadius || cy < composer.Min.Y || cy > composer.Max.Y {
+			t.Fatal("PTT must sit beside the draft", size, composer, cx, cy)
+		}
+		modelWidth, _ := g.planning.modelButton.PreferredSize()
+		if g.planning.modelButton.GetWidget().Rect.Dx() != modelWidth {
+			t.Fatal("model selector stretched past its label", size)
+		}
 		body := g.nav.body.GetWidget().Rect
 		if pane.ContentRect().Dy() > pane.ViewRect().Dy() || len(original.Turns) != 0 {
 			t.Fatal("expected empty conversation", size, pane.ContentRect(), pane.ViewRect())
@@ -163,7 +171,7 @@ func TestCapturePlanning(t *testing.T) {
 		s.acknowledged = true
 		s.progress = domain.PlanningProgress{Job: "demo-job", Phase: domain.PlanningQueued}
 		if strings.Contains(path, "offline") {
-			s.progress.ContactNote = "This device could not reach big-ai."
+			s.checks = []domain.PlanningCheck{{Turn: "demo", Task: "connect", Label: "Read session updates from big-ai", State: "failed"}}
 		}
 		if strings.Contains(path, "failure") {
 			s.Turns[0].Stopped = "Provider finished: error"

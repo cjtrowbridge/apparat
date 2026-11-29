@@ -142,3 +142,5 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `title_model_download.go`: asks authenticated administrators’ worker connections to ensure the chosen model through each node’s configured loopback Ollama. Failed downloads retry on a later inventory refresh.
 
 - `title_model_download_test.go`: verifies administrator-only title model downloads with a loopback Ollama fixture.
+
+- `planning_checks.go`: records failed session reads, outstanding worker claims and progress waits. Confirmed reads and correlated job transitions update the original child item.
