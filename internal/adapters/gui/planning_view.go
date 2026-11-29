@@ -232,6 +232,8 @@ func (g *Game) planningChatBody() *widget.Container {
 	if t != nil && !g.desktopPlanning() {
 		g.chatViewButtons(header, t)
 	}
+	p.meter.column = body.GetWidget()
+	p.meter.transcript = p.pane.GetWidget()
 	body.AddChild(header, workspace, form)
 	return body
 }

@@ -100,6 +100,10 @@ func (p *Completions) Dispatch(ctx context.Context, r domain.ChatRequest) (*doma
 		return rejected, err
 	}
 	var envelope struct {
+		Usage struct {
+			Prompt     *int `json:"prompt_tokens"`
+			Completion *int `json:"completion_tokens"`
+		}
 		Choices []struct {
 			Finish  string  `json:"finish_reason"`
 			Message message `json:"message"`
@@ -111,6 +115,12 @@ func (p *Completions) Dispatch(ctx context.Context, r domain.ChatRequest) (*doma
 	}
 	choice := envelope.Choices[0]
 	out := domain.ChatOutput{Text: choice.Message.Content, Finish: choice.Finish}
+	if envelope.Usage.Prompt != nil && *envelope.Usage.Prompt >= 0 {
+		out.Metrics = map[string]float64{"prompt_eval_count": float64(*envelope.Usage.Prompt)}
+		if envelope.Usage.Completion != nil && *envelope.Usage.Completion >= 0 {
+			out.Metrics["eval_count"] = float64(*envelope.Usage.Completion)
+		}
+	}
 	for _, c := range choice.Message.Calls {
 		if c.Type != "function" {
 			return nil, errors.New("unsupported provider tool call")

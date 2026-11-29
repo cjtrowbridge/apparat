@@ -108,6 +108,11 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	left := g.chatComposerButtons(c, a, t)
 	post.GetWidget().Disabled = !canSend()
 	if w.agentThread {
+		g.planning.meter.column = box.GetWidget()
+		g.planning.meter.transcript = scroll.GetWidget()
+		if l.viewport != nil {
+			g.planning.meter.transcript = l.viewport.GetWidget()
+		}
 		g.bindComposer(a, post, &w.message, canSend, field.submit)
 	}
 	g.projectButton(left, "Attach a run", func() {

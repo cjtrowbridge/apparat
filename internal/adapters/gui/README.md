@@ -295,5 +295,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `planning_desktop.go`: desktop global chat columns, proportional widths and resize bounds.
 - `tool_fork_card.go`: shows child answers, verified source excerpts, parent grades and expandable private result/attempt details.
 
-- `chat_context_meter.go`: shows estimated history, live draft and reply reserve against the selected model's observed window. Activate it for token counts and overflow guidance.
+- `chat_context_meter.go`: shows Context until a response reports usage, then displays that measurement alongside the draft estimate and reply reserve. Its details and overflow dialog fill the conversation column.
 - `chat_composer_control.go`: binds Send, Stop and Steer to the active turn, preserves drafts when delivery fails and refreshes the owner transcript after acknowledgement.

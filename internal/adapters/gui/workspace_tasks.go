@@ -203,10 +203,8 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 }
 
 func (w *workspacePanel) setThread(name string) {
-	if name != w.thread {
-		w.contextUsed = 0
-	}
 	if w.thread != name {
+		w.contextUsage = domain.ContextUsage{}
 		w.terminalWait = nil
 		w.choices = nil
 		w.message = ""

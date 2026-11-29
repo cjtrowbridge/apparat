@@ -115,7 +115,16 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		if button.Text().Label != "Stop" || button.GetWidget().Disabled || m.capacity != 8192 || m.GetWidget().Rect.Empty() {
 			t.Fatal("pending chat lost controls", width)
 		}
-		m.used = 4095
+		if m.Text().Label != "Context" || m.overflow() || m.Reported {
+			t.Fatal("unmeasured chat showed usage")
+		}
+		s.Turns[0].Steps = []domain.ChatStep{{Output: &domain.ChatOutput{Metrics: map[string]float64{"prompt_eval_count": 4000, "eval_count": 95}}}}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		button, m = g.planning.composerButton, g.planning.meter
+		if !m.Reported || m.Tokens != 4095 {
+			t.Fatal("missing worker-reported usage")
+		}
 		g.globalDraft = "1234"
 		g.updatePlanningControls()
 		if button.Text().Label != "Steer" || m.overflow() || m.total() != 8192 {
@@ -129,6 +138,15 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		g.updatePlanningControls()
 		if button.Text().Label != "Send" || g.globalDraft != "12345" {
 			t.Fatal("completion lost composer draft")
+		}
+		g.showContext(m)
+		renderNavigation(g)
+		bounds := g.choiceBounds()
+		if !g.actions.pane.GetWidget().Rect.In(bounds) {
+			t.Fatal("rendered context details exceed dialog", g.actions.pane.GetWidget().Rect, bounds)
+		}
+		if bounds.Empty() || bounds.Dx() > m.column.Rect.Dx() || width > 1000 && bounds.Dx() > width/2 {
+			t.Fatal("context dialog escaped conversation", bounds)
 		}
 	}
 }

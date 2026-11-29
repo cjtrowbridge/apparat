@@ -14,6 +14,9 @@ import (
 )
 
 func (g *Game) choiceBounds() image.Rectangle {
+	if g.actions.contextBounds != nil {
+		return g.actions.contextBounds().Intersect(image.Rect(0, 0, g.width, g.height))
+	}
 	x, y := g.width/6, g.height/6
 	return image.Rect(x, y, g.width-x, g.height-y)
 }
@@ -21,7 +24,11 @@ func (g *Game) choiceBounds() image.Rectangle {
 func (g *Game) choiceRoot(scroll *widget.ScrollContainer) *widget.Container {
 	bounds := g.choiceBounds()
 	outside := false
-	root := widget.NewContainer(widget.ContainerOpts.BackgroundImage(uiimage.NewNineSliceColor(color.NRGBA{A: 150})),
+	alpha := uint8(150)
+	if g.actions.contextBounds != nil {
+		alpha = 0
+	}
+	root := widget.NewContainer(widget.ContainerOpts.BackgroundImage(uiimage.NewNineSliceColor(color.NRGBA{A: alpha})),
 		widget.ContainerOpts.Layout(widget.NewAnchorLayout(widget.AnchorLayoutOpts.Padding(&widget.Insets{Left: bounds.Min.X, Top: bounds.Min.Y, Right: g.width - bounds.Max.X, Bottom: g.height - bounds.Max.Y}))),
 		widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MouseButtonPressedHandler(func(e *widget.WidgetMouseButtonPressedEventArgs) {
 			outside = e.Button == ebiten.MouseButtonLeft && !image.Pt(e.OffsetX, e.OffsetY).In(bounds)

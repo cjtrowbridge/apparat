@@ -181,3 +181,28 @@ const ChatReplyReserve = 4096
 func EstimatedChatTokens(bytes int) int {
 	return (bytes + 3) / 4
 }
+
+// ContextUsage holds token counts from the most recent main-chat response.
+type ContextUsage struct {
+	Tokens   int
+	Reported bool
+}
+
+func (s ChatSession) LastContextUsage() ContextUsage {
+	for i := len(s.Turns) - 1; i >= 0; i-- {
+		steps := s.Turns[i].Steps
+		for j := len(steps) - 1; j >= 0; j-- {
+			step := steps[j]
+			if step.Output == nil || step.ReviewFor != "" || step.ForkStage != "" {
+				continue
+			}
+			metrics := step.Output.Metrics
+			prompt, ok := metrics["prompt_eval_count"]
+			if !ok || prompt < 0 {
+				return ContextUsage{}
+			}
+			return ContextUsage{Tokens: int(prompt) + int(metrics["eval_count"]), Reported: true}
+		}
+	}
+	return ContextUsage{}
+}

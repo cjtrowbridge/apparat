@@ -123,8 +123,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			v.TerminalWait = s.TerminalWait()
 		}
 	}
-	policy, _ := readChatInstructions(location)
-	v.ContextUsed = estimateChatUsage(s, q.ProjectID, policy)
+	v.ContextUsage = s.LastContextUsage()
 	v.Detail = s.Description
 	v.Base = s.ID
 	// Keep the rendered page bounded independently of the full repository transcript.

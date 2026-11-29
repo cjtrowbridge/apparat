@@ -7,6 +7,7 @@ package gui
 import (
 	"context"
 	"fmt"
+	"image"
 	"os/exec"
 	"runtime"
 	"strconv"
@@ -20,6 +21,7 @@ import (
 )
 
 type actionScreen struct {
+	contextBounds       func() image.Rectangle
 	mode, query, prompt string
 	choices             []hud.Destination
 	returnToBrowser     bool
@@ -180,6 +182,9 @@ func (g *Game) buildActionScreen() {
 	g.tabScroll = nil
 	g.divider = nil
 	c := g.selectorRows()
+	if a.contextBounds != nil {
+		c.GetWidget().MinWidth = 0
+	}
 	if a.mode == "browse" {
 		c.AddChild(g.hudText("Command directory"))
 		g.projectButton(c, "Back to Settings", g.backActionScreen)
@@ -219,7 +224,11 @@ func (g *Game) buildActionScreen() {
 		for i, v := range a.choices {
 			g.actionRow(c, fmt.Sprintf("%d. %s · %s", i+1, v.Address.Kind, v.Path), v.Address)
 		}
-		g.projectButton(c, "Cancel", g.backActionScreen)
+		label := "Cancel"
+		if a.contextBounds != nil {
+			label = "Close"
+		}
+		g.projectButton(c, label, g.backActionScreen)
 	}
 	scroll := widget.NewScrollContainer(widget.ScrollContainerOpts.Content(c), widget.ScrollContainerOpts.Image(createScrollContainerImage()), widget.ScrollContainerOpts.StretchContentWidth(), widget.ScrollContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true})))
 	if a.pane != nil {
