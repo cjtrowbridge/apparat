@@ -234,3 +234,18 @@ func TestExactCommandApproval(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestChatSendAlignment(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := horizontalGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		renderNavigation(g)
+		send := g.planning.send.GetWidget().Rect
+		model := g.planning.modelButton.GetWidget().Rect
+		if send.Max.X != g.planning.pttSlot.Rect.Max.X || send.Min.X <= model.Max.X || send.Dy() < 44 {
+			t.Fatal("composer button geometry", width, send, model)
+		}
+		g.Close()
+	}
+}

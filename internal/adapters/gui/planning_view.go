@@ -185,10 +185,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		surface.GetWidget().MinHeight = 3*surface.height + 8
 	}
 	g.globalField = surface.TextInput
-	buttons := chatComposerButtons(form)
-	g.addModelButton(buttons, "Send", t != nil)
-	g.chatPermissionButton(buttons, a, t)
-	p.send = g.projectButton(buttons, "Send", g.submitPlanning)
+	p.send = g.chatComposerButtons(form, a, t, "Send", g.submitPlanning)
 	g.updatePlanningControls()
 	header := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
 	header.AddChild(g.planningHeader(s))

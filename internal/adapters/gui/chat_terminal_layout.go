@@ -170,10 +170,13 @@ func (g *Game) terminalActions(add registerAction) {
 	}
 }
 
-func chatComposerButtons(parent *widget.Container) *widget.Container {
-	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Spacing(4))))
+func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *chatTerminalPane, label string, submit func()) *widget.Button {
+	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}))))
 	parent.AddChild(row)
-	return row
+	left := controlRow(row)
+	g.addModelButton(left, label, t != nil)
+	g.chatPermissionButton(left, a, t)
+	return g.projectButton(row, label, submit, widget.ButtonOpts.Image(selectorButtonImage("#6889ba")))
 }
 
 func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {

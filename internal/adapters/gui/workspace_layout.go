@@ -102,10 +102,7 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		}
 		g.workspaceRequest(action)
 	}
-	buttons := chatComposerButtons(c)
-	g.addModelButton(buttons, postLabel, t != nil)
-	g.chatPermissionButton(buttons, a, t)
-	post := g.projectButton(buttons, postLabel, field.submit)
+	post := g.chatComposerButtons(c, a, t, postLabel, field.submit)
 	post.GetWidget().Disabled = !canSend()
 	g.projectButton(c, "Attach a run", func() {
 		g.workspaceGo("attachments", "runs")
