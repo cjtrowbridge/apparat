@@ -341,7 +341,7 @@ func TestPreviewAboveGear(t *testing.T) {
 		if p.body == nil || p.body.GetWidget().GetVisibility() != widget.Visibility_Hide {
 			t.Fatal("queued preview should be hidden")
 		}
-		p.job, p.stage = "job", "Evaluating prompt"
+		p.job, p.stage = "job", "Working on your prompt"
 		g.paintChatPreview()
 		field := g.globalField
 		p.stage, p.text = "Generating reply", "First words of the reply."
@@ -365,17 +365,23 @@ func TestChatTerminalWorkspaceGeometry(t *testing.T) {
 		attachPlanningTestStore(g)
 		g.planning.current.TerminalHost = "test-device"
 		a, pane := g.currentChatTerminal()
-		pane.view = "split"
+		if pane.view != "split" || defaultChatView("android") != "" {
+			t.Fatal("incorrect initial chat view")
+		}
 		pane.state = "Running"
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)
 		divider := g.planning.divider.Rect
 		surface := pane.surface.GetWidget().Rect
 		composer := g.globalField.GetWidget().Rect
+		delta := surface.Dx() - g.planning.pane.ViewRect().Dx()
+		if delta < -1 || delta > 1 {
+			t.Fatal("unequal default panes", surface, g.planning.pane.ViewRect())
+		}
 		if divider.Dy() < g.height/3 || divider.Max.Y != surface.Max.Y || divider.Max.Y > composer.Min.Y || surface.Dx() < 44 {
 			t.Fatalf("viewport %v, divider %v, screen %v, composer %v", size, divider, surface, composer)
 		}
-		pane.split = g.chatSplitWidth(g.chatSplitAvailable(a), pane) + 30
+		pane.split = g.planning.pane.ViewRect().Dx() + 30
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)
 		if g.planning.divider.Rect.Min.X != divider.Min.X+30 {

@@ -53,12 +53,12 @@ func (g *Game) beginChatDivider(x, y int, touch bool, id ebiten.TouchID) bool {
 	if d == nil || !imagePoint(x, y).In(d.Rect) || !g.claimGesture(gestureChatDivider, touch, id) {
 		return false
 	}
-	a, t := g.currentChatTerminal()
-	if t == nil {
+	_, t := g.currentChatTerminal()
+	if t == nil || g.planning.jumpPane == nil {
 		g.releaseGesture(gestureChatDivider)
 		return false
 	}
-	g.gesture.startX = x - g.chatSplitWidth(g.chatSplitAvailable(a), t)
+	g.gesture.startX = x - g.planning.jumpPane.ViewRect().Dx()
 	return true
 }
 func (g *Game) moveChatDivider(x int) {
@@ -66,9 +66,13 @@ func (g *Game) moveChatDivider(x int) {
 	if t == nil {
 		return
 	}
-	old := g.chatSplitWidth(g.chatSplitAvailable(a), t)
-	t.split = x - g.gesture.startX
-	if old != g.chatSplitWidth(g.chatSplitAvailable(a), t) {
+	if g.planning.jumpPane == nil {
+		return
+	}
+	width := g.chatSplitAvailable(a)
+	left := max(44, min(x-g.gesture.startX, width-96))
+	if left != g.planning.jumpPane.ViewRect().Dx() {
+		t.split = left
 		g.rebuildUI(g.shell.Snapshot())
 	}
 }
@@ -201,7 +205,7 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 	width := g.chatSplitAvailable(a)
 	left := g.chatSplitWidth(width, t)
 	bubbles.GetWidget().MinWidth = left
-	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{false, false, true}, []bool{true}))))
+	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{t.split == 0, false, true}, []bool{true}))))
 	split.AddChild(&boundedPreferredWidget{child: g.chatTranscript(bubbles), fixed: true, maxWidth: func() int {
 		return left
 	}}, g.chatDivider(), boundPreferredWidth(term, func() int {

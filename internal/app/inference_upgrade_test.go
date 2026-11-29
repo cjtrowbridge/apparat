@@ -201,7 +201,7 @@ func checkLivePreview(t *testing.T, gui *Runtime, user, job string, generate, fi
 	}
 	start(watch)
 	f := next()
-	if f.Stage != "Evaluating prompt" || f.Text != "" {
+	if f.Stage != "Working on your prompt" || f.Text != "" {
 		t.Fatal("incorrect initial stage", f.Stage)
 	}
 	close(generate)

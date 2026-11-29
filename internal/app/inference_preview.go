@@ -23,7 +23,7 @@ func (p *inferencePool) dispatchPreview(ctx context.Context, r domain.InferenceR
 	if !ok {
 		return provider.Dispatch(ctx, r.Job.Packet)
 	}
-	g := &liveGeneration{user: r.Job.User, stage: "Evaluating prompt"}
+	g := &liveGeneration{user: r.Job.User, stage: "Working on your prompt"}
 	job := r.Job.Packet.Job
 	p.previews.Store(job, g)
 	defer func() {

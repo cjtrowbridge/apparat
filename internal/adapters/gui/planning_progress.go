@@ -105,27 +105,27 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 		}
 		return append(rows, sendRow{"failed", stoppedReason(t)})
 	}
-	prompt := sendRow{"future", "The worker will prepare your prompt."}
-	reply := sendRow{"future", "The model will generate a response."}
+	work := sendRow{"future", "A worker will process your prompt."}
 	if phase >= domain.PlanningClaimed {
-		prompt = sendRow{"active", worker + " is preparing your prompt."}
+		work = sendRow{"active", worker + " is working on your prompt."}
 	}
-	if phase == domain.PlanningFinished || live != "" && live != "Evaluating prompt" {
-		prompt = sendRow{"done", worker + " processed your prompt."}
-		reply = sendRow{"active", "Apparat is collecting the model’s result."}
-		switch live {
-		case "Thinking":
-			reply.text = "The model is reasoning about your prompt."
-		case "Preparing tool call":
-			reply.text = "The model is preparing a tool call."
-		case "Generating reply":
-			reply.text = "The model is writing its reply."
-		}
+	switch live {
+	case "Thinking":
+		work.text = worker + " is reasoning about your prompt."
+	case "Preparing tool call":
+		work.text = worker + " is preparing a tool call."
+	case "Generating reply":
+		work.text = worker + " is writing the reply."
 	}
-	rows = append(rows, prompt)
+	if phase == domain.PlanningFinished && t.Reply == "" && last.Output == nil {
+		work = sendRow{"active", "Apparat is collecting the model’s result."}
+	} else if phase == domain.PlanningFinished {
+		work = sendRow{"done", worker + " finished working on your prompt."}
+	}
+	rows = append(rows, work)
 	if last.Output != nil && last.Output.Finish == "tool_calls" {
 		rows = append(rows, sendRow{"done", "The model requested a tool."})
-		reply = sendRow{"active", "Apparat is handling the tool result before the next model call."}
+		reply := sendRow{"active", "Apparat is handling the tool result before the next model call."}
 		if last.Wait != nil {
 			reply.text = "Apparat is waiting for the terminal command."
 		}
@@ -133,10 +133,7 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 			return append(rows, reply, sendRow{"future", "Apparat will send the tool result with the next model request."})
 		}
 	}
-	if t.Reply != "" {
-		reply = sendRow{"done", "The model replied."}
-	}
-	return append(rows, reply)
+	return rows
 }
 
 func hostChecklistRows(rows []sendRow, t domain.ChatTurn, checks []domain.PlanningCheck) []sendRow {
@@ -158,7 +155,11 @@ func hostChecklistRows(rows []sendRow, t domain.ChatTurn, checks []domain.Planni
 				}
 			}
 			// Short or interrupted checklists still retain their observations before the outcome.
-			parent = min(parent, max(0, len(rows)-2))
+			limit := len(rows) - 1
+			if t.Stopped != "" {
+				limit--
+			}
+			parent = min(parent, max(0, limit))
 			if i == parent {
 				result = append(result, sendRow{"sub-" + c.State, c.Label})
 			}

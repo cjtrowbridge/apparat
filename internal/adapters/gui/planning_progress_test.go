@@ -24,12 +24,12 @@ func TestGlobalSendMilestones(t *testing.T) {
 		phase                domain.PlanningPhase
 		stage, marks, active string
 	}{
-		{false, 0, "", "done active future future future future", "confirm receipt"},
-		{true, 0, "", "done done active future future future", "confirm the request"},
-		{true, domain.PlanningQueued, "", "done done done active future future", "No worker currently reports"},
-		{true, domain.PlanningClaimed, "", "done done done done active future", "worker-2"},
-		{true, domain.PlanningQueued, "Thinking", "done done done done done active", "reasoning"},
-		{true, domain.PlanningDispatching, "Generating reply", "done done done done done active", "writing"},
+		{false, 0, "", "done active future future future", "confirm receipt"},
+		{true, 0, "", "done done active future future", "confirm the request"},
+		{true, domain.PlanningQueued, "", "done done done active future", "No worker currently reports"},
+		{true, domain.PlanningClaimed, "", "done done done done active", "worker-2 is working"},
+		{true, domain.PlanningQueued, "Thinking", "done done done done active", "reasoning"},
+		{true, domain.PlanningDispatching, "Generating reply", "done done done done active", "writing"},
 	} {
 		rows := sendProgress(turn, tc.received, "", domain.PlanningProgress{Phase: tc.phase, Worker: "worker-2", MissingModel: true}, tc.stage)
 		var marks []string

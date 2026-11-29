@@ -44,6 +44,13 @@ type chatTerminalPane struct {
 	next                                                 time.Time
 }
 
+func defaultChatView(platform string) string {
+	if platform == "android" || platform == "ios" {
+		return ""
+	}
+	return "split"
+}
+
 func (g *Game) currentChatTerminal() (modelAddress, *chatTerminalPane) {
 	a, ok := g.modelAddress()
 	if !ok || !domain.ValidID(a.session) || g.inWorkspace() && !g.projects.workspace.agentThread {
@@ -54,7 +61,7 @@ func (g *Game) currentChatTerminal() (modelAddress, *chatTerminalPane) {
 	}
 	t := g.planning.terminals[a]
 	if t == nil {
-		t = &chatTerminalPane{}
+		t = &chatTerminalPane{view: defaultChatView(runtime.GOOS)}
 		g.planning.terminals[a] = t
 	}
 	return a, t
