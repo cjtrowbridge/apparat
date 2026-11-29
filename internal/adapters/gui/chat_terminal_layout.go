@@ -186,13 +186,19 @@ func (g *Game) terminalActions(add registerAction) {
 	}
 }
 
-func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *chatTerminalPane, label string, submit func()) *widget.Button {
+func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *chatTerminalPane) *widget.Container {
 	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}))))
 	parent.AddChild(row)
-	left := controlRow(row)
-	g.addModelButton(left, label, t != nil)
-	g.chatPermissionButton(left, a, t)
-	return g.projectButton(row, label, submit, widget.ButtonOpts.Image(selectorButtonImage("#6889ba")))
+	left := planningColumn()
+	row.AddChild(left)
+	controls := controlRow(left)
+	g.addModelButton(controls, t != nil)
+	g.chatPermissionButton(controls, a, t)
+	size := 2 * pttRadius
+	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionEnd})))
+	row.AddChild(slot)
+	g.planning.pttSlot = slot.GetWidget()
+	return left
 }
 
 func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {

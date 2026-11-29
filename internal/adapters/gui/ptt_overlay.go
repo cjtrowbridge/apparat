@@ -11,12 +11,20 @@ import (
 	"image/color"
 )
 
+var (
+	pttBorder = color.RGBA{R: 220, G: 232, B: 255, A: 255}
+	pttIdle   = color.RGBA{R: 38, G: 90, B: 156, A: 230}
+	pttActive = color.RGBA{R: 30, G: 150, B: 110, A: 240}
+)
+
+const pttBorderWidth = 2
+
 func (game *Game) drawPTTButton(screen *ebiten.Image) {
 	x, y := game.pttDisplayCenter()
 	game.drawPTTTargets(screen)
 	fill := game.pttButtonFill()
 	vector.DrawFilledCircle(screen, float32(x), float32(y), float32(pttRadius), fill, true)
-	vector.StrokeCircle(screen, float32(x), float32(y), float32(pttRadius), 2, color.RGBA{R: 220, G: 232, B: 255, A: 255}, true)
+	vector.StrokeCircle(screen, float32(x), float32(y), float32(pttRadius), pttBorderWidth, pttBorder, true)
 	ebitenutil.DebugPrintAt(screen, "PTT", x-9, y-8)
 	if game.voice.tap.locked {
 		vector.StrokeCircle(screen, float32(x), float32(y), float32(pttRadius-5), 2, color.White, true)
@@ -46,9 +54,9 @@ func (game *Game) pttButtonHeld() bool {
 
 func (game *Game) pttButtonFill() color.RGBA {
 	if game.pttButtonHeld() {
-		return color.RGBA{R: 30, G: 150, B: 110, A: 240}
+		return pttActive
 	}
-	return color.RGBA{R: 38, G: 90, B: 156, A: 230}
+	return pttIdle
 }
 
 func (game *Game) setTriggerPTT(held bool) {

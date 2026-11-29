@@ -10,7 +10,6 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"reflect"
 	"runtime"
 	"slices"
@@ -219,14 +218,13 @@ func (g *Game) modelLabel() string {
 	}
 	return p.optionLabel(m, p.choices(), false)
 }
-func (g *Game) addModelButton(c *widget.Container, submit string, permission bool) {
+func (g *Game) addModelButton(c *widget.Container, permission bool) {
 	width := g.hudPreferredWidth()
 	if g.inWorkspace() {
 		width = g.detailPanePreferredWidth() - 32
 	}
-	// Reserve the other controls and both text buttons' horizontal padding.
-	sendWidth, _ := text.Measure(submit, *g.theme.ButtonTheme.TextFace, 0)
-	width -= int(sendWidth) + 68
+	// Reserve the circular PTT slot and the model button's padding and margins.
+	width -= 2*pttRadius + 48
 	if permission {
 		width -= 52
 	}

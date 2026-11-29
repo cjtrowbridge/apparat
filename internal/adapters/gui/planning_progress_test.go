@@ -243,7 +243,8 @@ func TestChatSendAlignment(t *testing.T) {
 		renderNavigation(g)
 		send := g.planning.send.GetWidget().Rect
 		model := g.planning.modelButton.GetWidget().Rect
-		if send.Max.X != g.planning.pttSlot.Rect.Max.X || send.Min.X <= model.Max.X || send.Dy() < 44 {
+		slot := g.planning.pttSlot.Rect
+		if send.Max.X != slot.Max.X || send.Min.Y >= slot.Min.Y || send.Max.Y > slot.Min.Y || model.Max.X > slot.Min.X || send.Dy() != slot.Dy() || slot.Dy() != 2*pttRadius {
 			t.Fatal("composer button geometry", width, send, model)
 		}
 		g.Close()

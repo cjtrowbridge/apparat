@@ -191,6 +191,18 @@ func selectorButtonImage(value string) *widget.ButtonImage {
 	}
 }
 
+func chatSendImage() *widget.ButtonImage {
+	const side = 2*pttBorderWidth + 1
+	slice := func(fill color.Color) *image.NineSlice {
+		canvas := ebiten.NewImage(side, side)
+		canvas.Fill(pttBorder)
+		canvas.Set(pttBorderWidth, pttBorderWidth, fill)
+		return image.NewNineSliceBorder(canvas, pttBorderWidth)
+	}
+	idle := slice(pttIdle)
+	return &widget.ButtonImage{Idle: idle, Disabled: idle, Hover: slice(activeTabColor), Pressed: slice(pttActive)}
+}
+
 func createScrollContainerImage() *widget.ScrollContainerImage {
 	return &widget.ScrollContainerImage{
 		Idle: image.NewNineSliceColor(color.RGBA{0, 0, 0, 0}),

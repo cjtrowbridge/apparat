@@ -242,3 +242,5 @@ Phase 11C chat and Phase 14 inference. Show last-turn status in global and proje
 Under Phase 11C implement required per-call user-visible explanations across the tool catalog, and independent global and project chat forks at completed replies. Preserve the selected history prefix and allocate numbered titles on the owner. Exercise validation, rendering, retry and continuation. Review the latest global reply against the shipped system prompt and deliver architecture recommendations in conversation.
 
 Phase 11C: ship the node and terminal role map, carry bounded session routing facts from the authenticated turn and terminal callbacks into the actual provider packet, and identify the executor at dispatch. Use the isolated-shell misunderstanding as a regression fixture and evaluate the resulting answer on an installed chat model before publication.
+
+Phase 11C chat composer: place rectangular Send beside the editor and circular PTT at the bottom right. Match their height, fill and border and verify touch geometry on narrow and wide layouts.

@@ -180,7 +180,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	if t != nil {
 		g.approvalControls(form, a, t)
 	}
-	surface := g.chatInput(form, "", &g.globalDraft)
+	surface, send := g.chatInput(form, "", "Send", &g.globalDraft)
 	surface.submit = g.submitPlanning
 	if p.picker.restore {
 		surface.caret = min(p.picker.caret, len(surface.body))
@@ -193,7 +193,8 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 		surface.GetWidget().MinHeight = 3*surface.height + 8
 	}
 	g.globalField = surface.TextInput
-	p.send = g.chatComposerButtons(form, a, t, "Send", g.submitPlanning)
+	p.send = send
+	g.chatComposerButtons(form, a, t)
 	g.updatePlanningControls()
 	header := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
 	header.AddChild(g.planningHeader(s))

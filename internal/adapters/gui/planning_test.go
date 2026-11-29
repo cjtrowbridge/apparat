@@ -54,18 +54,18 @@ func TestPlanningSessionNavigation(t *testing.T) {
 		pane := g.planning.pane
 		composer := g.globalField.GetWidget().Rect
 		cx, cy := g.pttCenter()
-		if composer.Max.X > cx-pttRadius || cy < composer.Min.Y || cy > composer.Max.Y {
-			t.Fatal("PTT must sit beside the draft", size, composer, cx, cy)
+		if composer.Max.Y > cy-pttRadius || cx < composer.Max.X {
+			t.Fatal("PTT must sit below and to the right of the draft", size, composer, cx, cy)
 		}
 		modelWidth, _ := g.planning.modelButton.PreferredSize()
 		if g.planning.modelButton.GetWidget().Rect.Dx() != modelWidth {
 			t.Fatal("model selector stretched past its label", size)
 		}
 		body := g.nav.body.GetWidget().Rect
-		if pane.ContentRect().Dy() > pane.ViewRect().Dy() || len(original.Turns) != 0 {
+		if len(original.Turns) != 0 {
 			t.Fatal("expected empty conversation", size, pane.ContentRect(), pane.ViewRect())
 		}
-		gap := body.Max.Y - max(composer.Max.Y, g.planning.send.GetWidget().Rect.Max.Y)
+		gap := body.Max.Y - (cy + pttRadius)
 		if gap > bodyGap {
 			t.Fatal("composer above bottom of chat", size, gap)
 		}

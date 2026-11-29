@@ -77,16 +77,16 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	if t != nil {
 		g.approvalControls(c, a, t)
 	}
-	field := g.chatInput(c, "Message", &w.message)
-	if w.attachment != "" {
-		c.AddChild(g.detailText(w.attachmentLabel))
-	}
 	postLabel := "Post locally"
 	if strings.HasPrefix(w.id, "worker-") {
 		postLabel = "Post to project"
 	}
 	if w.agentThread {
 		postLabel = "Send"
+	}
+	field, post := g.chatInput(c, "Message", postLabel, &w.message)
+	if w.attachment != "" {
+		c.AddChild(g.detailText(w.attachmentLabel))
 	}
 	canSend := func() bool {
 		return g.projects.pending == nil && g.chatModelReady() && !(w.agentThread && len(w.choices) > 0 && w.choices[len(w.choices)-1].State == "pending")
@@ -102,9 +102,9 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		}
 		g.workspaceRequest(action)
 	}
-	post := g.chatComposerButtons(c, a, t, postLabel, field.submit)
+	left := g.chatComposerButtons(c, a, t)
 	post.GetWidget().Disabled = !canSend()
-	g.projectButton(c, "Attach a run", func() {
+	g.projectButton(left, "Attach a run", func() {
 		g.workspaceGo("attachments", "runs")
 	})
 	box.AddChild(c)

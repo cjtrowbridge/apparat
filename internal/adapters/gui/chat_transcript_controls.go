@@ -98,12 +98,15 @@ func (g *Game) toolBlock(label, body string, width int) *widget.Container {
 	return c
 }
 
-func (g *Game) chatInput(parent *widget.Container, label string, draft *string) *documentSurface {
+func (g *Game) chatInput(parent *widget.Container, label, sendLabel string, draft *string) (*documentSurface, *widget.Button) {
 	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}), widget.GridLayoutOpts.Spacing(8, 0))))
 	parent.AddChild(row)
 	field := g.multilineInput(row, label, draft)
-	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(2*pttRadius, 2*pttRadius)))
-	row.AddChild(slot)
-	g.planning.pttSlot = slot.GetWidget()
-	return field
+	size := 2 * pttRadius
+	send := g.projectButton(row, sendLabel, func() {
+		field.submit()
+	},
+		widget.ButtonOpts.Image(chatSendImage()),
+		widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionCenter})))
+	return field, send
 }
