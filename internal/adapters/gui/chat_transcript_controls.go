@@ -99,6 +99,13 @@ func (g *Game) toolBlock(label, body string, width int) *widget.Container {
 	return c
 }
 
+func (g *Game) toolTakeaway(block *widget.Container, note string) {
+	if note == "" {
+		return
+	}
+	block.AddChild(g.formLabel("Takeaway"), widget.NewText(widget.TextOpts.Text(note, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(max(48, g.chatBubbleWidth()-16)))))
+}
+
 func (g *Game) chatInput(parent *widget.Container, label, sendLabel string, draft *string) (*documentSurface, *widget.Button) {
 	row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}), widget.GridLayoutOpts.Spacing(8, 0))))
 	parent.AddChild(row)

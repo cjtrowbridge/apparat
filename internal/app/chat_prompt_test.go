@@ -139,3 +139,35 @@ func TestGlobalShellPlacement(t *testing.T) {
 	}
 	t.Log(reply.Text)
 }
+
+// Optional smoke test of the production review packet with synthetic, scoped evidence.
+func TestToolTakeawayModel(t *testing.T) {
+	model := os.Getenv("APPARAT_TAKEAWAY_TEST_MODEL")
+	if model == "" {
+		t.Skip("optional installed model")
+	}
+	step := domain.ChatStep{Output: &domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{
+		{ID: "lookup", Name: "projects", Arguments: `{"project":"Cedar","explanation":"Identify the registered checkout owner before deciding which node to inspect."}`},
+		{ID: "screen", Name: "terminal_screen", Arguments: `{"explanation":"Find out whether this shell is ready for the planned inspection."}`},
+	}}, Results: []domain.ToolResult{
+		{CallID: "lookup", Name: "projects", Content: `{"projects":[{"name":"Cedar","owner":"node-B"}]}`},
+		{CallID: "screen", Name: "terminal_screen", Content: "Ended. Last visible prompt: $"},
+	}}
+	session := domain.ChatSession{Turns: []domain.ChatTurn{{Input: "Where should I inspect Cedar, and is the terminal ready?", Model: domain.ModelRef{Provider: "ollama", Name: model}}}}
+	q := takeawayPacket(domain.ChatAddress{}, "cluster", "fixture", session, step)
+	provider, err := chatprovider.NewCompletions(os.Getenv("APPARAT_TAKEAWAY_TEST_ENDPOINT"), model, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := provider.Dispatch(t.Context(), q)
+	if err != nil || out == nil {
+		t.Fatal("model returned no review", err)
+	}
+	applyTakeaways(&step, q.Job, *out)
+	for _, call := range step.Output.Calls {
+		if call.Takeaway == "" {
+			t.Fatal("missing takeaway", call.ID)
+		}
+		t.Log(call.Name, call.Takeaway)
+	}
+}

@@ -69,10 +69,17 @@ func chatPacket(a domain.ChatAddress, route, job string, s domain.ChatSession, p
 	remaining := maxChatPacketBytes - len(base) - 43 // Reserve the executor fingerprint supplied at dispatch.
 	var groups [][]domain.ChatMessage
 	for i := len(s.Turns) - 1; i >= 0; i-- {
-		group := chatMessages(s.Turns[i])
+		group := chatMessages(s.Turns[i], true)
 		encoded, err := json.Marshal(group)
 		if err != nil {
 			return p, err
+		}
+		if len(encoded) > remaining {
+			group = chatMessages(s.Turns[i], false)
+			encoded, err = json.Marshal(group)
+			if err != nil {
+				return p, err
+			}
 		}
 		if len(encoded) > remaining {
 			if len(groups) == 0 {
@@ -89,7 +96,7 @@ func chatPacket(a domain.ChatAddress, route, job string, s domain.ChatSession, p
 	return p, nil
 }
 
-func chatMessages(t domain.ChatTurn) []domain.ChatMessage {
+func chatMessages(t domain.ChatTurn, includeTakeaways bool) []domain.ChatMessage {
 	var messages []domain.ChatMessage
 	messages = append(messages, domain.ChatMessage{Role: "user", Text: t.Input})
 	for _, step := range t.Steps {
@@ -97,13 +104,29 @@ func chatMessages(t domain.ChatTurn) []domain.ChatMessage {
 		if out == nil || out.Finish != "tool_calls" {
 			continue
 		}
-		messages = append(messages, domain.ChatMessage{Role: "assistant", Text: out.Text, Calls: out.Calls})
+		calls := slices.Clone(out.Calls)
+		for i := range calls {
+			calls[i].Takeaway = ""
+		}
+		messages = append(messages, domain.ChatMessage{Role: "assistant", Text: out.Text, Calls: calls})
 		for _, r := range step.Results {
 			body := r.Content
 			if r.IsError {
 				body = "Tool error: " + body
 			}
 			messages = append(messages, domain.ChatMessage{Role: "tool", CallID: r.CallID, Text: body})
+		}
+		if !includeTakeaways {
+			continue
+		}
+		var notes []string
+		for _, call := range out.Calls {
+			if call.Takeaway != "" {
+				notes = append(notes, call.Name+" ("+call.ID+"): "+call.Takeaway)
+			}
+		}
+		if len(notes) > 0 {
+			messages = append(messages, domain.ChatMessage{Role: "assistant", Text: "Tool takeaways:\n" + strings.Join(notes, "\n")})
 		}
 	}
 	if t.Reply != "" {

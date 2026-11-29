@@ -6,8 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -37,6 +37,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			}
 			t := &s.Turns[len(s.Turns)-1]
 			retry := false
+			reviewFor := ""
 			if len(t.Steps) > 0 {
 				last := t.Steps[len(t.Steps)-1]
 				if last.Wait != nil {
@@ -57,12 +58,15 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 				if last.Output == nil {
 					return false, nil
 				}
+				if last.Output.Finish == "tool_calls" && len(last.Results) > 0 && last.Review == nil {
+					reviewFor = last.Job
+				}
 				retry = route == "cluster" && last.Output.Finish == "indeterminate"
 				if retry && time.Now().UnixMilli() < last.RetryAfter {
 					return false, nil
 				}
 			}
-			if !retry && len(t.Steps) >= maxChatSteps {
+			if !retry && reviewFor == "" && len(t.Steps) >= maxChatSteps {
 				t.Stopped = "Tool step budget exhausted"
 				return true, nil
 			}
@@ -82,6 +86,8 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 				}
 				request.Job = job
 				retries = last.Retries + 1
+			} else if reviewFor != "" {
+				request = takeawayPacket(a, route, job, *s, t.Steps[len(t.Steps)-1])
 			} else {
 				request, err = n.chatPacket(ctx, a, route, job, *s, false)
 			}
@@ -98,7 +104,7 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 					return false, err
 				}
 			}
-			step := domain.ChatStep{Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data)), Retries: retries}
+			step := domain.ChatStep{ReviewFor: reviewFor, Primed: true, Job: job, Route: route, Digest: projectgit.Digest(string(data)), Retries: retries}
 			if retry {
 				step.LastInterruption = t.Steps[len(t.Steps)-1].Output.Interruption
 				t.Steps[len(t.Steps)-1] = step
@@ -111,6 +117,10 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 			return s, err
 		}
 		output, err := provider.Dispatch(ctx, request)
+		if err != nil && len(request.ResponseSchema) > 0 && ctx.Err() == nil {
+			output = &domain.ChatOutput{Finish: "error"}
+			err = nil
+		}
 		if err != nil || output == nil {
 			return s, err
 		}
@@ -123,9 +133,6 @@ func (n *Runtime) DriveChat(ctx context.Context, a domain.ChatAddress, route str
 
 // DeliverChatOutput is the entry point for delayed worker callbacks and reconciliation.
 func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, job string, out domain.ChatOutput) (domain.ChatSession, error) {
-	if !utf8.ValidString(out.Text) || strings.ContainsRune(out.Text, 0) {
-		return domain.ChatSession{}, errors.New("invalid assistant text")
-	}
 	if len(out.Calls) == 0 {
 		out.Calls = nil
 	}
@@ -137,17 +144,39 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 			}
 			for j := range t.Steps {
 				step := &t.Steps[j]
+				if step.Review != nil && step.Review.Job == job {
+					if step.Review.Digest != domain.InferenceDigest(out) {
+						return false, errors.New("conflicting takeaway result")
+					}
+					return false, nil
+				}
 				if step.Job != job {
 					continue
 				}
 				if step.Output != nil {
-					if !reflect.DeepEqual(*step.Output, out) {
+					if !sameChatOutput(*step.Output, out) {
 						return false, errors.New("conflicting inference result")
 					}
 					return false, nil
 				}
 				if s.Pending() != a.Turn || j != len(t.Steps)-1 {
 					return false, errors.New("inference result is stale")
+				}
+				if step.ReviewFor != "" {
+					if j == 0 || t.Steps[j-1].Job != step.ReviewFor {
+						return false, errors.New("takeaway job has no matching tool step")
+					}
+					applyTakeaways(&t.Steps[j-1], job, out)
+					t.Steps = slices.Delete(t.Steps, j, j+1)
+					return true, nil
+				}
+				if !utf8.ValidString(out.Text) || strings.ContainsRune(out.Text, 0) {
+					return false, errors.New("invalid assistant text")
+				}
+				for _, c := range out.Calls {
+					if c.Takeaway != "" {
+						return false, errors.New("a tool request cannot supply its own takeaway")
+					}
 				}
 				switch out.Finish {
 				case "stop":
@@ -218,7 +247,12 @@ func (n *Runtime) OutstandingChatRequest(ctx context.Context, a domain.ChatAddre
 		return domain.ChatRequest{}, errors.New("turn has no outstanding provider job")
 	}
 	step := t.Steps[len(t.Steps)-1]
-	request, err := n.chatPacket(ctx, a, step.Route, step.Job, s, !step.Primed)
+	var request domain.ChatRequest
+	if step.ReviewFor != "" && len(t.Steps) >= 2 {
+		request = takeawayPacket(a, step.Route, step.Job, s, t.Steps[len(t.Steps)-2])
+	} else {
+		request, err = n.chatPacket(ctx, a, step.Route, step.Job, s, !step.Primed)
+	}
 	if err != nil {
 		return domain.ChatRequest{}, err
 	}

@@ -252,3 +252,5 @@ Phase 11C/14: label and frame each request checklist, retain the recorded reason
 Phase 11C: identify tool requests with a bold Tool Call: heading on its own line in global chat, project chat, and the approval preview. Verify narrow and wide renders.
 
 Phase 11C: place each history icon to the left of its session button, leave a font-sized gap below the timestamp, and frame history notices under a Message: heading. Verify phone and desktop history renders.
+
+Phase 11C/14: after a tool batch receives its results, run a bounded tool-free interpretation using the selected model. Correlate takeaways with the individual reason and result, persist them on the calls, replay them as assistant context, and show them beneath requests in both chat views. Preserve approval waits, idempotent recovery and continuation if interpretation is unavailable.

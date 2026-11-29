@@ -37,6 +37,7 @@ type WorkspaceEntry struct {
 	Directory bool
 }
 type WorkspaceChoice struct {
+	Takeaway                 string            `json:",omitempty"`
 	Updated                  time.Time         `json:",omitzero"`
 	Decision                 *TerminalDecision `json:"decision,omitempty"`
 	ID, Label, Detail, State string

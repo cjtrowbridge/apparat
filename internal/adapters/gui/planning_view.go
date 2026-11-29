@@ -154,7 +154,9 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 			if step.Output != nil {
 				for _, call := range step.Output.Calls {
 					label, body := toolCallText(call.Name, call.Arguments)
-					conversation.AddChild(g.toolBlock(label, body, g.chatBubbleWidth()))
+					block := g.toolBlock(label, body, g.chatBubbleWidth())
+					g.toolTakeaway(block, call.DisplayTakeaway(step.Review != nil))
+					conversation.AddChild(block)
 					g.decisionCard(conversation, t, step.Job, call.Name, step.Decision, s.queuedDecision == step.Job)
 				}
 			}

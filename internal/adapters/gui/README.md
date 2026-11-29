@@ -284,7 +284,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `session_history_row.go`: places last-turn status to the left of the session button, reserves one em below its timestamp and refreshes the regular-weight local timestamp and relative age below it.
 - `session_name_settings.go`: shows the model selector and automatic download preference.
 
-- `chat_transcript_controls.go`: overlays Jump to bottom on a scrolled chat, presents literal tool requests in a green monospace block and places the rectangular Send button beside the global and project chat inputs.
+- `chat_transcript_controls.go`: overlays Jump to bottom on a scrolled chat, presents literal tool requests in a green monospace block with the saved takeaway below the arguments and places the rectangular Send button beside the global and project chat inputs.
 
 - `chat_terminal_decision.go`: Renders the approval buttons and right-aligned terminal decision cards. A session-local pending decision tracks delivery independently of screen refreshes. The transcript step supplies the acknowledged decision when the session is reopened.
 

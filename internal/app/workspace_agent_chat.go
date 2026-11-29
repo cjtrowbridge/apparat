@@ -123,7 +123,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			}
 			if step.Output != nil {
 				for _, call := range step.Output.Calls {
-					v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Job: step.Job, Decision: step.Decision, Label: call.Name, Detail: call.Arguments, State: "tool"})
+					v.Choices = append(v.Choices, domain.WorkspaceChoice{ID: t.ID, Job: step.Job, Decision: step.Decision, Label: call.Name, Detail: call.Arguments, State: "tool", Takeaway: call.DisplayTakeaway(step.Review != nil)})
 				}
 			}
 		}
@@ -139,7 +139,9 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 
 				label = "Waiting for a worker · Project Pool"
 				step := t.Steps[len(t.Steps)-1]
-				if step.Output != nil && step.Output.Finish == "indeterminate" {
+				if step.ReviewFor != "" {
+					label = "Preparing tool takeaways · Project Pool"
+				} else if step.Output != nil && step.Output.Finish == "indeterminate" {
 					label = step.Output.Interruption.Error() + " Apparat will retry this step automatically."
 				} else if step.Retries > 0 {
 					label = "Resuming the saved model request · Project Pool"

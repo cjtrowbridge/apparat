@@ -308,9 +308,9 @@ func TestDenyWithMessage(t *testing.T) {
 
 func captureDecisionFixture(g *Game) {
 	decision := &domain.TerminalDecision{Kind: "reply", Reply: "Use the project checkout instead."}
-	call := domain.ToolCall{ID: "call", Name: "terminal_command", Arguments: `{"command":"pwd"}`}
+	call := domain.ToolCall{ID: "call", Name: "terminal_command", Arguments: `{"command":"pwd","explanation":"Identify the checkout before inspecting its files."}`, Takeaway: "The command was denied, so the checkout location is still unverified."}
 	if g.inWorkspace() {
-		g.projects.workspace.choices = []domain.WorkspaceChoice{{State: "user", Label: "Check the working directory."}, {State: "tool", Job: "job", Label: call.Name, Detail: call.Arguments, Decision: decision}}
+		g.projects.workspace.choices = []domain.WorkspaceChoice{{State: "user", Label: "Check the working directory."}, {State: "tool", Job: "job", Label: call.Name, Detail: call.Arguments, Takeaway: call.Takeaway, Decision: decision}}
 	} else {
 		g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "Check the working directory.", Steps: []domain.ChatStep{{Job: "job", Output: &domain.ChatOutput{Calls: []domain.ToolCall{call}}, Decision: decision}}}}
 	}

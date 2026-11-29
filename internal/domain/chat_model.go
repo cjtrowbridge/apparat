@@ -16,9 +16,17 @@ type ChatAddress struct {
 }
 
 type ToolCall struct {
+	Takeaway  string `json:"takeaway,omitempty"`
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	Arguments string `json:"arguments"`
+}
+
+func (call ToolCall) DisplayTakeaway(reviewed bool) string {
+	if reviewed && call.Takeaway == "" {
+		return "The model did not return a usable takeaway for this result."
+	}
+	return call.Takeaway
 }
 
 type ToolResult struct {
@@ -66,18 +74,25 @@ type ChatOutput struct {
 
 const InterruptedChatStop = "Provider outcome unknown after interruption. This attempt will not be repeated."
 
+// A review receipt fences repeated deliveries independently of the tool request.
+type ToolReviewReceipt struct {
+	Job, Digest string
+}
+
 type ChatStep struct {
-	LastInterruption ModelInterruption `json:"lastInterruption,omitempty"`
-	Retries          int               `json:"retries,omitempty"`
-	RetryAfter       int64             `json:"retryAfter,omitempty"`
-	Decision         *TerminalDecision `json:"decision,omitempty"`
-	Wait             *ChatTerminalWait `json:"terminalWait,omitempty"`
-	Primed           bool              `json:"primed,omitempty"`
-	Job              string            `json:"job"`
-	Route            string            `json:"route"`
-	Digest           string            `json:"packet"`
-	Output           *ChatOutput       `json:"output,omitempty"`
-	Results          []ToolResult      `json:"results,omitempty"`
+	ReviewFor        string             `json:"reviewFor,omitempty"`
+	Review           *ToolReviewReceipt `json:"review,omitempty"`
+	LastInterruption ModelInterruption  `json:"lastInterruption,omitempty"`
+	Retries          int                `json:"retries,omitempty"`
+	RetryAfter       int64              `json:"retryAfter,omitempty"`
+	Decision         *TerminalDecision  `json:"decision,omitempty"`
+	Wait             *ChatTerminalWait  `json:"terminalWait,omitempty"`
+	Primed           bool               `json:"primed,omitempty"`
+	Job              string             `json:"job"`
+	Route            string             `json:"route"`
+	Digest           string             `json:"packet"`
+	Output           *ChatOutput        `json:"output,omitempty"`
+	Results          []ToolResult       `json:"results,omitempty"`
 }
 
 func (s ChatStep) RecoveryNote() string {
@@ -98,6 +113,7 @@ type ChatTool struct {
 }
 
 type ChatRequest struct {
+	ResponseSchema json.RawMessage `json:"responseSchema,omitempty"`
 	ChatAddress
 	Model              ModelRef `json:"model,omitzero"`
 	Job, Route, System string

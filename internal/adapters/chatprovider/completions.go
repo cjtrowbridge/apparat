@@ -76,7 +76,14 @@ func (p *Completions) Dispatch(ctx context.Context, r domain.ChatRequest) (*doma
 	if r.Model.Valid() && r.Model.Name != p.model {
 		return nil, errors.New("provider is configured for a different chat model")
 	}
-	body, err := json.Marshal(map[string]any{"model": p.model, "messages": messages, "tools": tools, "max_tokens": r.MaxOutputTokens, "stream": false})
+	request := map[string]any{"model": p.model, "messages": messages, "max_tokens": r.MaxOutputTokens, "stream": false}
+	if len(tools) > 0 {
+		request["tools"] = tools
+	}
+	if len(r.ResponseSchema) > 0 {
+		request["response_format"] = map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": "tool_takeaways", "strict": true, "schema": r.ResponseSchema}}
+	}
+	body, err := json.Marshal(request)
 	if err != nil {
 		return nil, err
 	}

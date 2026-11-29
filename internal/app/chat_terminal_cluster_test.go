@@ -11,6 +11,20 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
+func finishToolReview(t *testing.T, n *Runtime, a domain.ChatAddress, s domain.ChatSession, body string) domain.ChatSession {
+	t.Helper()
+	ctx := t.Context()
+	last := s.Turns[0].Steps[len(s.Turns[0].Steps)-1]
+	if last.ReviewFor == "" {
+		t.Fatal("missing tool review job")
+	}
+	_, err := n.DeliverChatOutput(ctx, a, last.Job, domain.ChatOutput{Finish: "stop", Text: body})
+	mustInference(t, err)
+	s, err = n.DriveChat(ctx, a, "cluster", queuedProvider{})
+	mustInference(t, err)
+	return s
+}
+
 func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture, roster domain.InferenceRoster, user *identity.Personal, device *identity.Session) {
 	t.Helper()
 	ctx := t.Context()
@@ -109,6 +123,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, err)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
+		s = finishToolReview(t, n, a, s, `{"command":"The selected shell is in /project."}`)
 		if s.TerminalWait() != nil || len(s.Turns[0].Steps) != 2 || s.Turns[0].Steps[1].Job == job || s.Turns[0].Steps[0].Results[0].Content != "/project" {
 			t.Fatal("receipt did not resume the expected turn")
 		}
@@ -136,6 +151,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, err)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
+		s = finishToolReview(t, n, a, s, `not json`)
 		if s.Bindings.Mode != "isolated" {
 			t.Fatal("terminal open failed to refresh shell mode")
 		}
@@ -162,14 +178,15 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, err)
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
+		s = finishToolReview(t, n, a, s, `{"denied":"The user declined the command and asked to use the project checkout."}`)
 		for i, kind := range []string{"always", "approve", "reply"} {
 			d := s.Turns[0].Steps[i].Decision
 			if d == nil || d.Kind != kind || kind == "reply" && d.Reply != q.Decision.Reply {
 				t.Fatalf("missing durable %s decision", kind)
 			}
 		}
-		messages := chatMessages(s.Turns[0])
-		last := messages[len(messages)-1]
+		messages := chatMessages(s.Turns[0], true)
+		last := messages[len(messages)-2]
 		if s.TerminalWait() != nil || last.Role != "tool" || last.CallID != "denied" || last.Text != "Tool error: "+message {
 			t.Fatal("denial reply missing from the continuing conversation")
 		}
@@ -202,7 +219,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		s, e = n.Chat(ctx, a.Project, a.Session)
 		mustInference(t, e)
 		resumed := s.Turns[0].PendingJob()
-		if resumed == "" || resumed == interrupted || len(s.Turns[0].Steps) != 4 || s.Turns[0].Steps[3].Retries != 1 || s.Turns[0].Steps[3].LastInterruption != domain.ModelStream || !reflect.DeepEqual(chatMessages(s.Turns[0]), messages) {
+		if resumed == "" || resumed == interrupted || len(s.Turns[0].Steps) != 4 || s.Turns[0].Steps[3].Retries != 1 || s.Turns[0].Steps[3].LastInterruption != domain.ModelStream || !reflect.DeepEqual(chatMessages(s.Turns[0], true), messages) {
 			t.Fatal("lost the pending turn or replayed a tool during recovery")
 		}
 		before, _, e := n.database.BoundPacket(ctx, interrupted, roster.Revision())
@@ -235,7 +252,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 			if i == 2 {
 				prefix = "Forked(1): "
 			}
-			if copy.Description != prefix+s.Description || copy.Pending() != "" || len(copy.Turns) != 1 || copy.Turns[0].Reply != "Verified." || copy.Turns[0].Steps[2].Decision.Kind != "reply" {
+			if copy.Description != prefix+s.Description || copy.Pending() != "" || len(copy.Turns) != 1 || copy.Turns[0].Reply != "Verified." || copy.Turns[0].Steps[2].Decision.Kind != "reply" || copy.Turns[0].Steps[2].Output.Calls[0].Takeaway == "" {
 				t.Fatal("incorrect fork", i, copy.Description)
 			}
 			if i == 2 {
