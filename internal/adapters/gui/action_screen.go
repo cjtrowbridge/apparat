@@ -21,6 +21,7 @@ import (
 )
 
 type actionScreen struct {
+	contextDetails      func() string
 	contextBounds       func() image.Rectangle
 	mode, query, prompt string
 	choices             []hud.Destination
@@ -220,6 +221,9 @@ func (g *Game) buildActionScreen() {
 			g.actionRow(c, v.Path, v.Address)
 		}
 	} else {
+		if a.contextDetails != nil {
+			a.prompt = a.contextDetails()
+		}
 		c.AddChild(widget.NewText(widget.TextOpts.Text(a.prompt, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(g.choiceBounds().Dx()-32))))
 		for i, v := range a.choices {
 			label := fmt.Sprintf("%d. %s · %s", i+1, v.Address.Kind, v.Path)

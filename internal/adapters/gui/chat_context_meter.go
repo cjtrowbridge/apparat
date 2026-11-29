@@ -19,10 +19,10 @@ import (
 type contextMeter struct {
 	*widget.Button
 	domain.ContextUsage
-	capacity   int
-	column     *widget.Widget
-	transcript *widget.Widget
-	draft      *string
+	capacity, maximum int
+	column            *widget.Widget
+	transcript        *widget.Widget
+	draft             *string
 }
 
 func (m *contextMeter) draftCost() int {
@@ -35,18 +35,21 @@ func (m *contextMeter) overflow() bool {
 	return m.Reported && m.capacity > 0 && m.total() > m.capacity
 }
 func (m *contextMeter) details() string {
-	if !m.Reported {
-		return "Context usage is unavailable until a model response reports token counts."
-	}
-	capacity := "unknown until the worker reports a loaded or configured context window"
+	capacity := "The worker catalog has no loaded or configured context window for this model."
 	if m.capacity > 0 {
-		capacity = fmt.Sprintf("%d tokens", m.capacity)
+		capacity = fmt.Sprintf("Context capacity: %d tokens.", m.capacity)
+	}
+	if m.maximum > 0 {
+		capacity += fmt.Sprintf(" Model maximum: %d tokens.", m.maximum)
+	}
+	if !m.Reported {
+		return capacity + " Usage will appear after the first response with token counts."
 	}
 	status := ""
 	if m.overflow() {
 		status = " Compaction required before the next prompt."
 	}
-	return fmt.Sprintf("Context capacity: %s. Latest reported tokens (blue): %d. Estimated draft (amber): %d. Response reserve (purple): %d. Total: %d.%s", capacity, m.Tokens, m.draftCost(), domain.ChatReplyReserve, m.total(), status)
+	return fmt.Sprintf("%s Latest reported tokens (blue): %d. Estimated draft (amber): %d. Response reserve (purple): %d. Total: %d.%s", capacity, m.Tokens, m.draftCost(), domain.ChatReplyReserve, m.total(), status)
 }
 func compactTokens(n int) string {
 	if n < 1000 {
@@ -89,14 +92,28 @@ func (m *contextMeter) Render(dst *ebiten.Image) {
 		vector.DrawFilledRect(dst, float32(r.Min.X+3), y+6, width, 2, color.RGBA{255, 72, 76, 255}, false)
 	}
 }
-func (g *Game) addContextMeter(c *widget.Container, a modelAddress) {
-	m := &contextMeter{draft: g.composerDraft(a)}
-	p := g.planning.picker
+func (m *contextMeter) readCapacity(p *modelPicker, a modelAddress) {
+	m.capacity, m.maximum = 0, 0
+	if p.address != a {
+		return
+	}
 	for _, option := range p.options {
-		if p.settings.Session.MatchRank(option.Model) > 0 && option.ContextTokens > 0 && (m.capacity == 0 || option.ContextTokens < m.capacity) {
+		if p.settings.Session.MatchRank(option.Model) == 0 || a.project != "" && p.settings.Session != option.Model {
+			continue
+		}
+		if option.ContextTokens > 0 && (m.capacity == 0 || option.ContextTokens < m.capacity) {
 			m.capacity = option.ContextTokens
 		}
+		for _, worker := range option.Offerings {
+			if worker.Fresh && worker.MaxContextTokens > 0 && (m.maximum == 0 || worker.MaxContextTokens < m.maximum) {
+				m.maximum = worker.MaxContextTokens
+			}
+		}
 	}
+}
+func (g *Game) addContextMeter(c *widget.Container, a modelAddress) {
+	m := &contextMeter{draft: g.composerDraft(a)}
+	m.readCapacity(&g.planning.picker, a)
 	if a.project != "" {
 		m.ContextUsage = g.projects.workspace.contextUsage
 	} else if g.planning.current != nil {
@@ -126,6 +143,11 @@ func (g *Game) contextMeterOverflow() bool {
 
 func (g *Game) showContext(m *contextMeter) {
 	g.actions.contextBounds = m.bounds
+	address, _ := g.modelAddress()
+	g.actions.contextDetails = func() string {
+		m.readCapacity(&g.planning.picker, address)
+		return m.details()
+	}
 	g.actionNotice(m.details(), nil)
 }
 

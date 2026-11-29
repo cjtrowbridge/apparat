@@ -108,8 +108,10 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		selectTabThroughStrip(t, g, hud.TabGlobalSession)
 		s := g.planning.current
 		model := domain.ModelRef{Provider: "ollama", Name: "test", Digest: "test"}
+		address, _ := g.modelAddress()
+		g.planning.picker.address = address
 		g.planning.picker.settings.Session = model
-		g.planning.picker.options = []domain.ModelOption{{Model: model, ContextTokens: 8192}}
+		g.planning.picker.options = []domain.ModelOption{{Model: model, ContextTokens: 8192, Offerings: []domain.ModelOffering{{Fresh: true, MaxContextTokens: 65536}}}}
 		s.Turns = []domain.ChatTurn{{ID: "pending", Input: "First question", Model: model}}
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)
@@ -120,6 +122,9 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		}
 		if m.Text().Label != "Context" || m.overflow() || m.Reported {
 			t.Fatal("unmeasured chat showed usage")
+		}
+		if !strings.Contains(m.details(), "Context capacity: 8192 tokens") || !strings.Contains(m.details(), "Model maximum: 65536 tokens") {
+			t.Fatal("missing advertised limits before first response", m.details())
 		}
 		s.Turns[0].Steps = []domain.ChatStep{{Output: &domain.ChatOutput{Metrics: map[string]float64{"prompt_eval_count": 4000, "eval_count": 95}}}}
 		g.rebuildUI(g.shell.Snapshot())
@@ -144,6 +149,11 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		}
 		g.showContext(m)
 		renderNavigation(g)
+		g.planning.picker.options[0].ContextTokens = 0
+		g.rebuildUI(g.shell.Snapshot())
+		if !strings.Contains(g.actions.prompt, "Model maximum: 65536 tokens") || strings.Contains(g.actions.prompt, "8192 tokens") || m.overflow() {
+			t.Fatal("open details did not distinguish model maximum from runtime capacity", g.actions.prompt)
+		}
 		bounds := g.choiceBounds()
 		if !g.actions.pane.GetWidget().Rect.In(bounds) {
 			t.Fatal("rendered context details exceed dialog", g.actions.pane.GetWidget().Rect, bounds)

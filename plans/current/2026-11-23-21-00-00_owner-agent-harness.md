@@ -274,3 +274,5 @@ Phase 12 worker advertisements and Phase 11C model selection: publish runtime wi
 Phase 11C/12/14: expose the published reasoning choices immediately left of Context in both agent chat composers. Capture the choice on Send and Steer, preserve it through transcript reload and retry, filter claims by the requested capability, and apply it on the main native provider request. Verify modal selection, typed provider JSON and Linux publication.
 
 Phase 11C global session navigation: display locally available history and transcripts before worker checks complete. Preserve authenticated refresh, pending local changes and session selection. Verify a blocked worker refresh cannot delay the local view.
+
+Phase 11C and Phase 12: expose advertised runtime context and architecture maximum in Context details independently of measured usage. Verify a fresh chat, maximum-only advertisements and refresh of the open details.
