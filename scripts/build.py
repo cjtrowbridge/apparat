@@ -359,10 +359,10 @@ def ensure_debug_keystore(toolchain: AndroidToolchain, keystore: Path) -> None:
     except (ValueError, subprocess.CalledProcessError) as error:
         raise BuildError(str(error)) from error
 def build_desktop(go: str, goos: str, goarch: str, targets: tuple[str, ...], destination=None) -> int:
-    env = os.environ.copy()
-    env["GOOS"] = goos
-    env["GOARCH"] = goarch
     for target in targets:
+        env = dict(os.environ, GOOS=goos, GOARCH=goarch)
+        if (goos, goarch, target) == ("linux", "arm64", "apparatd"):
+            env["CGO_ENABLED"] = "0"
         output = destination or artifact_path(goos, goarch, target)
         output.parent.mkdir(parents=True, exist_ok=True)
         command = desktop_build_command(go, target, output)

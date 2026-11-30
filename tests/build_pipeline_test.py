@@ -8,7 +8,7 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
-from scripts import build
+from scripts import build, install_worker
 from scripts import build_orchestrator
 from scripts import android_wrapper
 from scripts import generate_gitingest
@@ -21,6 +21,25 @@ class BuildPipelineTest(unittest.TestCase):
         ):
             self.assertEqual(build.host_goos(), "linux")
             self.assertEqual(build.host_goarch(), "amd64")
+
+    def test_installer_selects_qualified_worker_for_each_machine(self):
+        import hashlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(install_worker, "ROOT", Path(directory)):
+            report = {"targets": []}
+            for machine, arch in [("Linux x86_64", "amd64"), ("Linux aarch64", "arm64")]:
+                target = f"linux/{arch}/apparatd"
+                binary = Path(directory) / "releases" / target / "latest"
+                binary.parent.mkdir(parents=True)
+                binary.write_bytes(arch.encode())
+                digest = hashlib.sha256(arch.encode()).hexdigest()
+                report["targets"].append({"name": target, "state": "passed", "sha256": digest})
+                self.assertEqual(install_worker.qualified_worker(machine, report), (binary, digest))
+                binary.write_bytes(b"changed")
+                with self.assertRaises(ValueError):
+                    install_worker.qualified_worker(machine, report)
+            with self.assertRaises(ValueError):
+                install_worker.qualified_worker("Linux armv7l", report)
 
     def test_windows_artifact_uses_exe_suffix(self):
         path = build.artifact_path("windows", "amd64", "apparat")
@@ -132,10 +151,12 @@ class BuildPipelineTest(unittest.TestCase):
             for issues in ([], ['missing qemu-aarch64']):
                 with mock.patch.object(build_orchestrator.linux_arm64, 'missing', return_value=issues):
                     plans = build_orchestrator.build_plans('/usr/bin/go')
-                cross, = [plan for plan in plans if plan.name.startswith('linux/arm64/')]
-                self.assertEqual(cross.name, 'linux/arm64/apparat')
-                self.assertEqual(cross.possible, not issues)
-                self.assertEqual(cross.reasons, tuple(issues))
+                cross = [plan for plan in plans if plan.name.startswith('linux/arm64/')]
+                self.assertEqual({p.target for p in cross}, {'apparat', 'apparatd'})
+                for plan in cross:
+                    self.assertEqual(plan.possible, not issues)
+                    self.assertEqual(plan.reasons, tuple(issues))
+
 
     def test_build_plan_reports_android_headless_impossible(self):
         with mock.patch("scripts.build.resolve_android_toolchain", return_value=(None, ["missing sdk"], [])):

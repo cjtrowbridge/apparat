@@ -1,22 +1,25 @@
-"""Install the qualified Linux amd64 worker and reserve its first claim for the installer.
-Run on the admin's Linux amd64 Apparat workstation using a trusted SSH host alias.
+"""Install the qualified Linux amd64 or arm64 worker and reserve its first claim for the installer.
+Run on the admin's Linux amd64 or arm64 Apparat workstation using a trusted SSH host alias.
 """
 import argparse
 import hashlib
 import json
+import platform
 import re
 import shlex
 import subprocess
 from pathlib import Path
 
-from trashcan_acceptance import OPTIONS
+if __package__:
+    from .trashcan_acceptance import OPTIONS
+else:
+    from trashcan_acceptance import OPTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = "linux/amd64/apparatd"
 INSTALL = r'''
 set -eu
 umask 077
-test "$(uname -sm)" = "Linux x86_64"
+test "$(uname -sm)" = "$3"
 systemctl --user show-environment >/dev/null
 mkdir -p "$HOME/.local/bin"
 cd "$HOME/.local/bin"
@@ -71,23 +74,38 @@ systemctl --user is-active --quiet apparatd.service
 '''
 
 
+def qualified_worker(system_machine, report):
+    arch = {"Linux x86_64": "amd64", "Linux aarch64": "arm64"}.get(system_machine)
+    if not arch:
+        raise ValueError(f"Unsupported worker platform {system_machine!r}")
+    target = f"linux/{arch}/apparatd"
+    binary = ROOT / "releases" / target / "latest"
+    with binary.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if not any(t["name"] == target and t["state"] == "passed" and t.get("sha256") == digest
+               for t in report["targets"]):
+        raise ValueError(f"{target} does not match its qualified release")
+    return binary, digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", help="SSH destination for the worker service account")
     args = parser.parse_args()
-    binary = ROOT / "releases" / TARGET / "latest"
+    ssh = ["ssh", *OPTIONS, "--", args.host]
+    remote = subprocess.check_output([*ssh, "uname -sm"], text=True).strip()
     report = json.loads((ROOT / "releases/verified.json").read_text())
+    try:
+        binary, digest = qualified_worker(remote, report)
+        local, _ = qualified_worker(f"{platform.system()} {platform.machine()}", report)
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"{error}\n")
+    owner = subprocess.check_output([local, "user-fingerprint"], text=True).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", owner):
+        parser.exit(1, "Invalid installing identity.\n")
+    command = shlex.join(["sh", "-c", INSTALL, "install-worker", digest, owner, remote])
     with binary.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if not any(t["name"] == TARGET and t["state"] == "passed" and t["sha256"] == digest
-                   for t in report["targets"]):
-            parser.exit(1, "Worker executable does not match its qualified release.\n")
-        owner = subprocess.check_output([binary, "user-fingerprint"], text=True).strip()
-        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", owner):
-            parser.exit(1, "Invalid installing identity.\n")
-        stream.seek(0)
-        command = shlex.join(["sh", "-c", INSTALL, "install-worker", digest, owner])
-        subprocess.run(["ssh", *OPTIONS, "--", args.host, command], stdin=stream, check=True)
+        subprocess.run([*ssh, command], stdin=stream, check=True)
     print("Worker installed. Open Cluster → Add New Device to claim it.")
 
 

@@ -10,4 +10,4 @@ The `<goos>` and `<goarch>` directory names use Go's `GOOS` and `GOARCH` values,
 
 Generated `latest`, `latest.exe`, and `latest.apk` artifacts are tracked in Git by policy. This directory is the canonical latest-build surface so other devices can pull known-good binaries directly after a build checkpoint is committed and pushed.
 
-The Debian amd64 release host also publishes the Linux ARM64 desktop GUI at `linux/arm64/apparat/latest` after AArch64 ELF validation and emulated GUI qualification.
+The Debian amd64 release host also publishes the Linux ARM64 desktop GUI at `linux/arm64/apparat/latest` and the headless worker at `linux/arm64/apparatd/latest`. Both pass AArch64 ELF and emulated runtime checks. The worker runs its doctor and isolated headless smoke test.

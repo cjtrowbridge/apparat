@@ -301,7 +301,9 @@ def validate(plan, candidate, directory, digest):
     if plan.target == 'apparatd':
         env = dict(os.environ)
         env.pop('DISPLAY', None)
-        run(candidate, '--runtime-dir', directory/'runtime', '--smoke-test', env=env)
+        run(*runner, candidate, '--runtime-dir', directory/'runtime', '--smoke-test', env=env)
+        if runner:
+            return {'state': 'passed', 'emulator': 'QEMU Cortex-A72'}
     elif plan.goos == 'linux':
         env = dict(os.environ)
         if runner:

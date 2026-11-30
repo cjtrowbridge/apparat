@@ -24,7 +24,9 @@ def install():
     subprocess.run([*apt, 'install', '--no-install-recommends', '--no-remove', '-y', *PACKAGES], check=True)
 
 
-def missing():
+def missing(target='apparat'):
+    if target == 'apparatd':
+        return [] if shutil.which('qemu-aarch64') else ['missing qemu-aarch64']
     reasons = [f'missing {tool}' for tool in ('aarch64-linux-gnu-gcc', 'aarch64-linux-gnu-g++', 'qemu-aarch64')
                if not shutil.which(tool)]
     for name in ('libX11.so', 'libXcursor.so', 'libXrandr.so', 'libXinerama.so', 'libXi.so',

@@ -74,9 +74,10 @@ def build_plans(go: str) -> list[BuildPlan]:
                 reasons=go_missing,
             ))
         if (goos, goarch) == ("linux", "amd64"):
-            reasons = (*go_missing, *linux_arm64.missing())
-            plans.append(BuildPlan("linux/arm64/apparat", "linux", "arm64", "apparat",
-                                   build.artifact_path("linux", "arm64", "apparat"), not reasons, reasons))
+            for target in build.ALL_TARGETS:
+                reasons = (*go_missing, *linux_arm64.missing(target))
+                plans.append(BuildPlan(f"linux/arm64/{target}", "linux", "arm64", target,
+                                       build.artifact_path("linux", "arm64", target), not reasons, reasons))
     except ValueError as error:
         append_unsupported_host_plans(plans, error, go_missing)
     toolchain, failures, warnings = build.resolve_android_toolchain(go)
