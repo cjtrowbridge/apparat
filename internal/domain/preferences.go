@@ -9,6 +9,7 @@ import (
 )
 
 type Preferences struct {
+	Thinking           ThinkingLevel
 	TitleModel         string
 	DownloadTitleModel bool
 	Placement          string
@@ -29,11 +30,11 @@ func ValidTitleModel(name string) bool {
 }
 
 func DefaultPreferences() Preferences {
-	return Preferences{TitleModel: DefaultTitleModel, Placement: "responsive", Theme: "Dark", Font: 14, Scale: 100, Landing: "projects"}
+	return Preferences{Thinking: MediumThinking, TitleModel: DefaultTitleModel, Placement: "responsive", Theme: "Dark", Font: 14, Scale: 100, Landing: "projects"}
 }
 
 func (p Preferences) Valid() bool {
-	return ValidTitleModel(p.TitleModel) && slices.Contains([]string{"top", "bottom", "left_rail", "right_rail", "responsive"}, p.Placement) && slices.Contains([]string{"Dark", "High contrast"}, p.Theme) &&
+	return p.Thinking.SystemChoice() && ValidTitleModel(p.TitleModel) && slices.Contains([]string{"top", "bottom", "left_rail", "right_rail", "responsive"}, p.Placement) && slices.Contains([]string{"Dark", "High contrast"}, p.Theme) &&
 		slices.Contains([]int{14, 16, 18, 20}, p.Font) &&
 		slices.Contains([]int{75, 100, 125, 150}, p.Scale) &&
 		slices.Contains([]string{"comrades", "projects", "cluster", "research", "stmpck", "settings"}, p.Landing)

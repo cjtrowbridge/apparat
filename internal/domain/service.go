@@ -67,21 +67,23 @@ type RosterInventory struct {
 }
 
 type ClusterDevice struct {
-	RosterUsage     map[string]DeviceUsage      `json:"-"`
-	Usage           *DeviceUsage                `json:"-"`
-	RosterHardware  map[string]HardwareCapacity `json:"-"`
-	Hardware        map[string]HardwareCapacity `json:"-"`
-	Inference       *InferenceStatus            `json:"-"`
-	Inventory       *WorkerInventory            `json:"-"`
-	Fingerprint     string
-	Host            string
-	Address         string
-	Cluster         string
-	PoolNames       []string     `json:"-"`
-	Roster          []PoolDevice `json:"-"`
-	ReplicaRevision uint64       `json:"-"`
-	PolicyRevision  uint64       `json:"-"`
-	Admin           bool         `json:"-"`
-	PoolCount       int          `json:"-"`
-	PollSeconds     int          `json:"-"`
+	RosterUsage      map[string]DeviceUsage      `json:"-"`
+	Usage            *DeviceUsage                `json:"-"`
+	RosterHardware   map[string]HardwareCapacity `json:"-"`
+	Hardware         map[string]HardwareCapacity `json:"-"`
+	Inference        *InferenceStatus            `json:"-"`
+	Inventory        *WorkerInventory            `json:"-"`
+	Fingerprint      string
+	Host             string
+	Address          string
+	Cluster          string
+	PoolNames        []string      `json:"-"`
+	Roster           []PoolDevice  `json:"-"`
+	ReplicaRevision  uint64        `json:"-"`
+	PolicyRevision   uint64        `json:"-"`
+	Admin            bool          `json:"-"`
+	PoolCount        int           `json:"-"`
+	SystemThinking   ThinkingLevel `json:"-"`
+	ThinkingRevision uint64        `json:"-"`
+	PollSeconds      int           `json:"-"`
 }

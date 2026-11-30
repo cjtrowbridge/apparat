@@ -42,6 +42,7 @@ func (game *Game) receiveServices() {
 			game.serviceUpdates = nil
 			return
 		}
+		previousThinking := game.defaultThinking()
 		hostChanged := game.serviceProjection.ProjectHostname != projection.ProjectHostname || game.serviceProjection.LocalDevice.Host != projection.LocalDevice.Host
 		nameChanged := game.serviceProjection.ScreenName != projection.ScreenName
 		for _, tab := range game.shell.Snapshot().Tabs {
@@ -66,7 +67,7 @@ func (game *Game) receiveServices() {
 			break
 		}
 		active := game.shell.Snapshot().ActiveTab().ID()
-		if active == hud.TabCluster || active == hud.TabSettings && nameChanged || active == hud.TabProjects && hostChanged {
+		if previousThinking != game.defaultThinking() || active == hud.TabCluster || active == hud.TabSettings && nameChanged || active == hud.TabProjects && hostChanged {
 			game.layoutDirty = true
 		}
 	default:

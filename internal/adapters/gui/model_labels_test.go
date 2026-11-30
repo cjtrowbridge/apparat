@@ -210,6 +210,18 @@ func TestThinkingButtonInRenderedChat(t *testing.T) {
 		if g.chatThinking(address, model) != `"high"` {
 			t.Fatal("selection lost")
 		}
+		g.prefs.Thinking = "false"
+		if g.chatThinking(address, model) != `"high"` {
+			t.Fatal("system preference replaced explicit session override")
+		}
+		g.selectChatThinking(address, "")
+		if g.chatThinking(address, model) != "false" {
+			t.Fatal("session failed to resume following the system")
+		}
+		g.prefs.Thinking = domain.MediumThinking
+		if g.chatThinking(address, model) != `"high"` {
+			t.Fatal("inherited level failed to follow the latest default")
+		}
 		capture := os.Getenv("APPARAT_THINKING_PNG")
 		if capture != "" && width == 1440 {
 			g.rebuildUI(g.shell.Snapshot())

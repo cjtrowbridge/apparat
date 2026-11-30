@@ -66,6 +66,9 @@ ALTER TABLE claimed_workers ADD COLUMN hardware BLOB;`},
 	{Version: 37, Name: "restore_interrupted_chat_work", SQL: restoreInterruptedChatWork},
 	{Version: 38, Name: "chat_generation_cancellation", SQL: "CREATE TABLE generation_cancel(owner TEXT,user TEXT,job TEXT,PRIMARY KEY(owner,user,job))"},
 	{Version: 39, Name: "inference_completion_times", SQL: completionTimeSchema},
+	{Version: 40, Name: "thinking_defaults", SQL: `ALTER TABLE preferences ADD COLUMN thinking TEXT NOT NULL DEFAULT '"medium"';
+    ALTER TABLE worker_cluster ADD COLUMN thinking TEXT NOT NULL DEFAULT '';
+    ALTER TABLE worker_cluster ADD COLUMN thinking_revision INTEGER NOT NULL DEFAULT 0;`},
 }
 
 func (db *DB) Migrate(ctx context.Context) error {

@@ -67,6 +67,16 @@ func checkInferenceRecovery(t *testing.T, nodes []inferenceFixture, r domain.Inf
 func checkGlobalChunks(t *testing.T, writer, peer inferenceFixture, user, id string) {
 	t.Helper()
 	ctx := t.Context()
+	for _, level := range []domain.ThinkingLevel{`"high"`, ""} {
+		_, err := writer.c.Inference(ctx, domain.InferenceCommand{Operation: "global-thinking", Global: domain.GlobalRequest{Session: id, ThinkingOverride: level}})
+		mustInference(t, err)
+		writer.p.publishGlobals(ctx)
+		view, err := peer.c.Inference(ctx, domain.InferenceCommand{Operation: "global-get", Global: domain.GlobalRequest{Session: id}})
+		mustInference(t, err)
+		if view.Artifact == nil || view.Artifact.Session.ThinkingOverride != level {
+			t.Fatal("replica lost session override change")
+		}
+	}
 	a, err := writer.p.db.GlobalArtifact(ctx, user, id)
 	mustInference(t, err)
 	for range 40 {

@@ -42,6 +42,17 @@ func (m *contextMeter) overflow() bool {
 	return m.Reported && m.limit() > 0 && m.total() > m.limit()
 }
 func (m *contextMeter) details() string {
+	capacity := m.capacityText()
+	if !m.Reported {
+		return capacity + " Measured token usage is unavailable."
+	}
+	status := ""
+	if m.overflow() {
+		status = " Compaction required before the next prompt."
+	}
+	return fmt.Sprintf("%s Latest reported tokens (blue): %d. Estimated draft (amber): %d. Response reserve (purple): %d. Total: %d.%s", capacity, m.Tokens, m.draftCost(), domain.ChatReplyReserve, m.total(), status)
+}
+func (m *contextMeter) capacityText() string {
 	capacity := "No context limit is available in the worker catalog for this model."
 	if m.capacity > 0 {
 		capacity = fmt.Sprintf("Context capacity: %d tokens.", m.capacity)
@@ -51,14 +62,7 @@ func (m *contextMeter) details() string {
 	} else if m.maximum > 0 {
 		capacity += fmt.Sprintf(" Model maximum: %d tokens.", m.maximum)
 	}
-	if !m.Reported {
-		return capacity + " Measured token usage is unavailable."
-	}
-	status := ""
-	if m.overflow() {
-		status = " Compaction required before the next prompt."
-	}
-	return fmt.Sprintf("%s Latest reported tokens (blue): %d. Estimated draft (amber): %d. Response reserve (purple): %d. Total: %d.%s", capacity, m.Tokens, m.draftCost(), domain.ChatReplyReserve, m.total(), status)
+	return capacity
 }
 func compactTokens(n int) string {
 	if n < 1000 {
@@ -93,7 +97,14 @@ func (m *contextMeter) Render(dst *ebiten.Image) {
 	x := float32(r.Min.X + 3)
 	y := float32(r.Max.Y - 9)
 	width := float32(max(0, r.Dx()-6))
-	vector.DrawFilledRect(dst, x, y, width, 6, color.RGBA{45, 48, 60, 255}, false)
+	m.drawBar(dst, x, y, width, 6)
+}
+func (m *contextMeter) drawBar(dst *ebiten.Image, x, y, width, height float32) {
+	vector.DrawFilledRect(dst, x, y, width, height, color.RGBA{45, 48, 60, 255}, false)
+	if !m.Reported {
+		return
+	}
+	left := x
 	end := x + width
 	scale := float32(max(1, m.limit(), m.total()))
 	for _, part := range []struct {
@@ -101,11 +112,11 @@ func (m *contextMeter) Render(dst *ebiten.Image) {
 		c      color.RGBA
 	}{{m.Tokens, color.RGBA{67, 151, 232, 255}}, {m.draftCost(), color.RGBA{251, 184, 70, 255}}, {domain.ChatReplyReserve, color.RGBA{185, 123, 243, 255}}} {
 		w := min(end-x, width*float32(part.tokens)/scale)
-		vector.DrawFilledRect(dst, x, y, w, 6, part.c, false)
+		vector.DrawFilledRect(dst, x, y, w, height, part.c, false)
 		x += w
 	}
 	if m.overflow() {
-		vector.DrawFilledRect(dst, float32(r.Min.X+3), y+6, width, 2, color.RGBA{255, 72, 76, 255}, false)
+		vector.DrawFilledRect(dst, left, y+height-2, width, 2, color.RGBA{255, 72, 76, 255}, false)
 	}
 }
 func (m *contextMeter) readCapacity(p *modelPicker, a modelAddress) {
@@ -160,6 +171,11 @@ func (g *Game) contextMeterOverflow() bool {
 }
 
 func (g *Game) showContext(m *contextMeter) {
+	g.actions.panelTitle = "Context"
+	g.actions.panelDescription = "See how much of the model’s token window the next message is expected to use."
+	g.actions.panelBody = func(c *widget.Container) {
+		g.contextBreakdown(c, m)
+	}
 	g.actions.contextBounds = m.bounds
 	address, _ := g.modelAddress()
 	g.actions.contextDetails = func() string {

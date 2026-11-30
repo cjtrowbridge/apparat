@@ -67,6 +67,11 @@ func applyEdit(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
 		}
 		result, err = tx.ExecContext(ctx, `INSERT INTO local_runtime(key,value,updated_at_ms)
    SELECT k,'1',0 FROM (SELECT 'worker_update_drain_requested' AS k UNION ALL SELECT 'worker_update_manual') WHERE EXISTS(SELECT 1 FROM worker_cluster WHERE cluster=? AND worker=?) ON CONFLICT(key) DO UPDATE SET value='1'`, e.Cluster, e.Target)
+	case "thinking_default":
+		if !domain.ThinkingLevel(e.Value).SystemChoice() {
+			return errors.New("unknown thinking level")
+		}
+		result, err = tx.ExecContext(ctx, "UPDATE worker_cluster SET thinking=?,thinking_revision=? WHERE cluster=?", e.Value, e.Base+1, e.Cluster)
 	case "poll_seconds":
 		seconds, parseErr := strconv.Atoi(e.Value)
 		if parseErr != nil || seconds < 1 || seconds > 86400 {
@@ -262,6 +267,16 @@ func SignHandoff(proposal identity.Proposal, previous string, authority *identit
 	if !proposal.Valid() || proposal.Edit.Kind != "order_on_worker" || proposal.Edit.Service != identity.Fingerprint(authority.Public()) {
 		return PolicyEvent{}, errors.New("invalid authority handoff")
 	}
+	return signPolicyEvent(event, authority)
+}
+
+func SignThinkingDefault(proposal identity.Proposal, previous string, authority *identity.Session) (PolicyEvent, error) {
+	if !proposal.Valid() || proposal.Edit.Kind != "thinking_default" || !domain.ThinkingLevel(proposal.Edit.Value).SystemChoice() || !bytes.Equal(proposal.Device.Binding.Device, authority.Public()) {
+		return PolicyEvent{}, errors.New("invalid thinking default proposal")
+	}
+	return signPolicyEvent(PolicyEvent{Proposal: proposal, Previous: previous}, authority)
+}
+func signPolicyEvent(event PolicyEvent, authority *identity.Session) (PolicyEvent, error) {
 	signature, err := authority.Sign(event.message())
 	event.Signature = signature
 	return event, err

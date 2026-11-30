@@ -26,6 +26,7 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	thinkingOverride                             domain.ThinkingLevel
 	contextUsage                                 domain.ContextUsage
 	historyCursor                                string
 	readingChat                                  string
@@ -56,6 +57,9 @@ type workspacePanel struct {
 }
 
 func (g *Game) workspaceRequest(action string) {
+	g.workspaceRequestWithThinking(action, g.projects.workspace.thinkingOverride)
+}
+func (g *Game) workspaceRequestWithThinking(action string, level domain.ThinkingLevel) {
 	w := &g.projects.workspace
 	store, ok := g.runtimeInfo.Queries.(workspaceStore)
 	if !ok {
@@ -70,7 +74,7 @@ func (g *Game) workspaceRequest(action string) {
 	if file == "" {
 		file = w.dir
 	}
-	q := domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
+	q := domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, ThinkingOverride: level, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
 	if action == "post" || action == "post-with-run" {
 		q.Bindings.Mode = g.chatShellMode(modelAddress{project: w.id, session: w.thread})
 		q.Model = g.planning.picker.settings.Session
@@ -161,7 +165,7 @@ func (g *Game) workspaceRequest(action string) {
 }
 func (g *Game) applyWorkspace(r *workspaceReply) {
 	w := &g.projects.workspace
-	if w.id != r.request.ProjectID {
+	if w.id != r.request.ProjectID || r.request.Action == "agent-thinking" && w.thread != r.request.Thread {
 		return
 	}
 	if r.request.Action == w.readingChat {
@@ -240,7 +244,8 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.threadTitle = v.Detail
 		w.mode = "conversation"
 		w.choices = v.Choices
-	case "agent-chat", "agent-rename", "agent-post":
+	case "agent-chat", "agent-thinking", "agent-rename", "agent-post":
+		w.thinkingOverride = v.ThinkingOverride
 		w.contextUsage = v.ContextUsage
 		w.terminalWait = v.TerminalWait
 		w.mode = "conversation"

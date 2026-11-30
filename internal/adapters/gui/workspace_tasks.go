@@ -204,6 +204,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 
 func (w *workspacePanel) setThread(name string) {
 	if w.thread != name {
+		w.thinkingOverride = ""
 		w.contextUsage = domain.ContextUsage{}
 		w.terminalWait = nil
 		w.choices = nil

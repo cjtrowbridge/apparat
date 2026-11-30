@@ -76,6 +76,7 @@ func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Ta
 	for _, section := range tab.Sections {
 		add("section", owner, section.ActionID, section.Title, "Settings / "+section.Title, func() {
 			g.prefs.titlePicker = false
+			g.prefs.thinkingPicker = false
 			g.prefs.reveal = section.ActionID
 			g.selectTab(index, nil)
 		})
@@ -89,6 +90,7 @@ func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Ta
 		p.DownloadTitleModel = !p.DownloadTitleModel
 		g.savePreferences(p)
 	})
+	g.thinkingSettingsActions(add, index)
 	if g.prefs.titlePicker {
 		for _, name := range g.prefs.titleChoices {
 			add("title-model", owner, name, name, "Settings / Chat session names / "+name, func() {

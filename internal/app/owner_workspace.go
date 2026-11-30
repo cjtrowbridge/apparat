@@ -52,7 +52,7 @@ func (n *Runtime) serveWorkspace(ctx context.Context, caller persistence.Access,
 	}
 	scope := "read"
 	switch q.Action {
-	case "save", "post", "agent-control", "agent-fork", "agent-create", "agent-rename", "agent-terminal-result", "agent-terminal-started", "agent-post":
+	case "save", "post", "agent-control", "agent-fork", "agent-create", "agent-rename", "agent-thinking", "agent-terminal-result", "agent-terminal-started", "agent-post":
 		scope = "write"
 	case "run":
 		scope = "tasks"
@@ -71,7 +71,7 @@ func (n *Runtime) serveWorkspace(ctx context.Context, caller persistence.Access,
 		}
 	}
 	switch q.Action {
-	case "chat", "threads", "post", "agent-chat", "agent-control", "agent-fork", "agent-create", "agent-rename", "agent-terminal-result", "agent-terminal-started", "agent-post":
+	case "chat", "threads", "post", "agent-chat", "agent-control", "agent-fork", "agent-create", "agent-rename", "agent-thinking", "agent-terminal-result", "agent-terminal-started", "agent-post":
 		n.workspaceMu.Lock()
 		defer n.workspaceMu.Unlock()
 		return n.workspaceThread(ctx, location, caller.User, q)

@@ -4,6 +4,7 @@ package domain
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -22,7 +23,7 @@ func (l ThinkingLevel) Valid() bool {
 func (l ThinkingLevel) Label() string {
 	switch l {
 	case "":
-		return "Model default"
+		return "Use global default"
 	case "true":
 		return "On"
 	case "false":
@@ -44,4 +45,33 @@ func (o *ThinkingOptions) Supports(level ThinkingLevel) bool {
 		}
 	}
 	return false
+}
+
+const MediumThinking ThinkingLevel = `"medium"`
+
+func (l ThinkingLevel) SystemChoice() bool {
+	return slices.Contains([]ThinkingLevel{"false", `"low"`, MediumThinking, `"high"`}, l)
+}
+func ResolveThinkingDefault(setting ThinkingLevel, levels []ThinkingLevel) ThinkingLevel {
+	if len(levels) == 0 {
+		return ""
+	}
+	if slices.Contains(levels, setting) {
+		return setting
+	}
+	// On/off providers express every positive reasoning preference as true.
+	if setting != "false" && slices.Contains(levels, "true") {
+		return "true"
+	}
+	// Prefer the closest supported named level, choosing the lower on a tie.
+	ranked := []ThinkingLevel{"false", `"low"`, MediumThinking, `"high"`}
+	index := slices.Index(ranked, setting)
+	for distance := 1; distance < len(ranked); distance++ {
+		for _, i := range []int{index - distance, index + distance} {
+			if i >= 0 && i < len(ranked) && slices.Contains(levels, ranked[i]) {
+				return ranked[i]
+			}
+		}
+	}
+	return levels[0]
 }

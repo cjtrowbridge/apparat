@@ -28,6 +28,16 @@ func (a *workerAuth) admin(w http.ResponseWriter, r *http.Request, access persis
 			return
 		}
 		event = ordered
+	case "/v1/admin/thinking-default":
+		if !boundedJSON(w, r, &event) || !sameActor(access, event.Proposal) || event.Proposal.Edit.Kind != "thinking_default" {
+			respond(w, 403, map[string]string{"error": "invalid_actor"})
+			return
+		}
+		err := a.db.ApplyPolicy(r.Context(), event, event.Proposal.Device.Binding.Device)
+		if err != nil {
+			respond(w, 409, map[string]string{"error": "policy_conflict"})
+			return
+		}
 	case "/v1/admin/order-on-worker":
 		if !boundedJSON(w, r, &event) || !sameActor(access, event.Proposal) || event.Proposal.Edit.Kind != "order_on_worker" || event.Proposal.Edit.Target != identity.Fingerprint(keys.Public()) {
 			respond(w, 403, map[string]string{"error": "invalid_handoff"})

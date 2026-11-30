@@ -21,16 +21,18 @@ import (
 )
 
 type actionScreen struct {
-	contextDetails      func() string
-	contextBounds       func() image.Rectangle
-	mode, query, prompt string
-	choices             []hud.Destination
-	returnToBrowser     bool
-	focusIndex          int
-	returnStrip         bool
-	pane                *widget.ScrollContainer
-	stopSpeech          context.CancelFunc
-	background          *ebitenui.UI
+	panelTitle, panelDescription string
+	panelBody                    func(*widget.Container)
+	contextDetails               func() string
+	contextBounds                func() image.Rectangle
+	mode, query, prompt          string
+	choices                      []hud.Destination
+	returnToBrowser              bool
+	focusIndex                   int
+	returnStrip                  bool
+	pane                         *widget.ScrollContainer
+	stopSpeech                   context.CancelFunc
+	background                   *ebitenui.UI
 }
 
 func (g *Game) stopChoiceSpeech() {
@@ -221,10 +223,19 @@ func (g *Game) buildActionScreen() {
 			g.actionRow(c, v.Path, v.Address)
 		}
 	} else {
+		width := float64(max(48, g.choiceBounds().Dx()-40))
+		if a.panelTitle != "" {
+			c.AddChild(widget.NewText(widget.TextOpts.Text(a.panelTitle, g.pageTitleFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(width)))
+			c.AddChild(widget.NewText(widget.TextOpts.Text(a.panelDescription, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(width)))
+		}
 		if a.contextDetails != nil {
 			a.prompt = a.contextDetails()
 		}
-		c.AddChild(widget.NewText(widget.TextOpts.Text(a.prompt, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(g.choiceBounds().Dx()-32))))
+		if a.panelBody != nil {
+			a.panelBody(c)
+		} else {
+			c.AddChild(widget.NewText(widget.TextOpts.Text(a.prompt, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(width)))
+		}
 		for i, v := range a.choices {
 			label := fmt.Sprintf("%d. %s · %s", i+1, v.Address.Kind, v.Path)
 			if a.contextBounds != nil {
@@ -260,6 +271,11 @@ func (g *Game) buildActionScreen() {
 
 func (g *Game) settingsCardControls(c *widget.Container, id string) {
 	switch id {
+	case "thinking-default":
+		g.projectButton(c, "Default level · "+g.defaultThinking().Label(), g.openThinkingSettings)
+		if g.prefs.message != "" {
+			c.AddChild(g.detailText(g.prefs.message))
+		}
 	case "session-names":
 		g.titleSettings(c)
 	case "hud-configuration", "navigation-layout":

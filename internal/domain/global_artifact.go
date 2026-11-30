@@ -15,6 +15,7 @@ type GlobalArtifact struct {
 }
 
 type GlobalRequest struct {
+	ThinkingOverride                          ThinkingLevel     `json:",omitempty"`
 	Thinking                                  ThinkingLevel     `json:",omitempty" yaml:",omitempty"`
 	Knowledge                                 *ChatKnowledge    `json:",omitempty" yaml:",omitempty"`
 	Bindings                                  ChatBindings      `json:",omitzero"`

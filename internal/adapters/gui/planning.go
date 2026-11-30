@@ -28,7 +28,6 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
-	thinking                   map[modelAddress]thinkingChoice
 	control                    composerControl
 	refreshComposer            func()
 	composerButton             *widget.Button
@@ -183,7 +182,7 @@ func (g *Game) submitPlanning() {
 		title = domain.PromptTitle(g.globalDraft, 512)
 	}
 	level := g.chatThinking(modelAddress{session: s.ID}, model)
-	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model, Thinking: level}) {
+	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model, Thinking: level, ThinkingOverride: s.ThinkingOverride}) {
 		return
 	}
 	s.Description = title

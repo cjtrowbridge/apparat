@@ -26,6 +26,10 @@ func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access pe
 	}
 	page := persistence.SyncPage{}
 	if view != nil {
+		if r.Header.Get("Apparat-Thinking-Default") != "1" {
+			view.Thinking = ""
+			view.ThinkingRevision = 0
+		}
 		body, err := json.Marshal(view)
 		if err != nil {
 			respond(w, 500, map[string]string{"error": "snapshot_unavailable"})

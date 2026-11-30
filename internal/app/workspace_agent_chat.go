@@ -72,6 +72,11 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			}
 			return changed, err
 		}
+		if q.Action == "agent-thinking" {
+			changed := s.ThinkingOverride != q.ThinkingOverride
+			s.ThinkingOverride = q.ThinkingOverride
+			return changed, s.Validate()
+		}
 		if q.Action == "agent-rename" {
 			title := strings.TrimSpace(q.Argument)
 			if s.Description == title {
@@ -108,7 +113,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		if timeErr != nil {
 			return v, timeErr
 		}
-		header := domain.ChatHeader{Version: 1, Scope: domain.ProjectChat, ID: id, Started: at, Description: domain.PromptTitle(q.Argument, 512), Model: q.Model}
+		header := domain.ChatHeader{Version: 1, Scope: domain.ProjectChat, ID: id, Started: at, Description: domain.PromptTitle(q.Argument, 512), Model: q.Model, ThinkingOverride: q.ThinkingOverride}
 		s, err = projectgit.WithChat(location, id, &header, apply)
 	}
 	if err != nil {
@@ -123,6 +128,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			v.TerminalWait = s.TerminalWait()
 		}
 	}
+	v.ThinkingOverride = s.ThinkingOverride
 	v.ContextUsage = s.LastContextUsage()
 	v.Detail = s.Description
 	v.Base = s.ID

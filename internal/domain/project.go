@@ -22,6 +22,7 @@ type LocalProjectSetup struct {
 // WorkspaceRequest addresses one registration and repository-relative path.
 
 type WorkspaceRequest struct {
+	ThinkingOverride                                                      ThinkingLevel     `json:",omitempty"`
 	Thinking                                                              ThinkingLevel     `json:",omitempty" yaml:",omitempty"`
 	Knowledge                                                             *ChatKnowledge    `json:",omitempty" yaml:",omitempty"`
 	Bindings                                                              ChatBindings      `json:",omitzero"`
@@ -55,6 +56,7 @@ type WorkspaceChange struct {
 	Directory                  bool `json:",omitempty"`
 }
 type WorkspaceView struct {
+	ThinkingOverride                         ThinkingLevel     `json:",omitempty"`
 	ContextUsage                             ContextUsage      `json:",omitzero"`
 	TerminalWait                             *ChatTerminalWait `json:",omitempty"`
 	ReadOnly, Unchanged                      bool

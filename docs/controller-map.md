@@ -122,3 +122,5 @@ The gear beside Cluster Status opens the same Cluster settings page as the Clust
 Select terminal output by dragging with a mouse or holding a word and dragging on touch. Activate the terminal’s Copy or Copy selection button with the shared keyboard or D-pad route, or use Ctrl+Shift+C. In live chat terminals the Paste button and Ctrl+Shift+V send clipboard text. Ctrl+C sends an interrupt and Ctrl+] returns focus to navigation. The Projects terminal input keeps pasted text as a draft until Send.
 
 Wide desktop Global Planning keeps the session directory, conversation and terminal visible. Activate a session to select its conversation and terminal. Focus either divider, activate it, and use Left/Right to resize the adjacent panes. Activate or press Back to finish resizing. Narrow windows and mobile keep the existing session-history page.
+
+Thinking and Context open within the conversation column. Use the standard focus route to select a level, restore the global default, or close the panel. Settings → Default thinking level opens the system choices with Back first.

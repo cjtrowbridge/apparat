@@ -1,51 +1,63 @@
 //go:build gui
 
 // Offers the selected model's worker-advertised controls in the chat column.
-// Draft choices are scoped to a session and model. Sent choices reload from its transcript.
+// Session overrides survive device changes. Each submitted turn freezes the resolved value.
 package gui
 
 import (
 	"slices"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
 )
 
-type thinkingChoice struct {
-	model domain.ModelRef
-	level domain.ThinkingLevel
-}
-
-func (g *Game) chatThinking(a modelAddress, model domain.ModelRef) domain.ThinkingLevel {
-	choice, ok := g.planning.thinking[a]
-	if ok && choice.model == model {
-		return choice.level
+func (g *Game) thinkingOverride(a modelAddress) domain.ThinkingLevel {
+	if a.project != "" {
+		return g.projects.workspace.thinkingOverride
 	}
-	if a.project == "" {
-		s := g.planning.current
-		if s != nil && s.ID == a.session && len(s.Turns) > 0 {
-			t := s.Turns[len(s.Turns)-1]
-			if t.Model == model {
-				return t.Thinking
-			}
-		}
-	} else {
-		w := &g.projects.workspace
-		if w.id == a.project && w.thread == a.session {
-			for _, c := range slices.Backward(w.choices) {
-				if c.State == "user" {
-					if c.TurnModel == model {
-						return c.Thinking
-					}
-					break
-				}
-			}
-		}
+	s := g.planning.current
+	if s != nil && s.ID == a.session {
+		return s.ThinkingOverride
 	}
 	return ""
 }
-
+func (g *Game) selectChatThinking(a modelAddress, level domain.ThinkingLevel) {
+	if a.project != "" {
+		w := &g.projects.workspace
+		if g.projects.pending != nil {
+			g.actionNotice("Wait for the project update and try again.", nil)
+			return
+		}
+		if w.chatDraft {
+			w.thinkingOverride = level
+		} else {
+			g.projects.chatRead = nil
+			g.workspaceRequestWithThinking("agent-thinking", level)
+		}
+	} else {
+		s := g.planning.current
+		if s == nil || s.ID != a.session {
+			return
+		}
+		if len(s.Turns) > 0 {
+			op, err := domain.NewID(time.Now(), nil)
+			if err != nil || !g.savePlanningOperation("global-thinking", domain.GlobalRequest{Session: a.session, Turn: op, ThinkingOverride: level}) {
+				return
+			}
+		}
+		s.ThinkingOverride = level
+	}
+	g.layoutDirty = true
+}
+func (g *Game) chatThinking(a modelAddress, model domain.ModelRef) domain.ThinkingLevel {
+	override := g.thinkingOverride(a)
+	if override != "" {
+		return domain.ResolveThinkingDefault(override, g.thinkingLevels(a))
+	}
+	return domain.ResolveThinkingDefault(g.defaultThinking(), g.thinkingLevels(a))
+}
 func (g *Game) thinkingLevels(a modelAddress) []domain.ThinkingLevel {
 	p := &g.planning.picker
 	if p.address != a {
@@ -76,8 +88,7 @@ func (g *Game) thinkingLevels(a modelAddress) []domain.ThinkingLevel {
 
 func (g *Game) addThinkingPicker(row *widget.Container, a modelAddress, levels []domain.ThinkingLevel) {
 	model := g.planning.picker.settings.Session
-	selected := g.chatThinking(a, model)
-	if len(levels) == 0 && selected == "" {
+	if len(levels) == 0 && g.thinkingOverride(a) == "" {
 		return
 	}
 	dest := func(op, kind, target, name string) hud.Destination {
@@ -86,18 +97,22 @@ func (g *Game) addThinkingPicker(row *widget.Container, a modelAddress, levels [
 	var choices []hud.Destination
 	for _, level := range append([]domain.ThinkingLevel{""}, levels...) {
 		d := dest("select", "chat-thinking", string(model.Name)+"/"+string(level), level.Label())
+		if level == g.thinkingOverride(a) {
+			d.Name += " ✓"
+		}
 		choices = append(choices, d)
 		g.planning.resultActions = append(g.planning.resultActions, catalogAction{d, func() {
-			if g.planning.thinking == nil {
-				g.planning.thinking = map[modelAddress]thinkingChoice{}
-			}
-			g.planning.thinking[a] = thinkingChoice{model: model, level: level}
-			g.layoutDirty = true
+			g.selectChatThinking(a, level)
 		}})
 	}
 	open := func() {
 		g.actions.contextBounds = g.planning.meter.bounds
-		g.actionNotice("Thinking · "+model.Name+"\nCurrent setting: "+selected.Label(), choices)
+		g.actions.panelTitle = "Thinking"
+		g.actions.panelDescription = "Choose how much reasoning the model uses before answering. Higher levels can take longer."
+		g.actions.contextDetails = func() string {
+			return "Current level: " + g.chatThinking(a, model).Label() + " · " + model.Name + "\nGlobal default: " + g.defaultThinking().Label()
+		}
+		g.actionNotice(g.actions.contextDetails(), choices)
 	}
 	g.projectButton(row, "Thinking", open)
 	g.planning.resultActions = append(g.planning.resultActions, catalogAction{dest("open", "thinking-picker", a.session, "Thinking"), open})

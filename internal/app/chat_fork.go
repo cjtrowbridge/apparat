@@ -62,6 +62,7 @@ func forkTranscript(source domain.ChatSession, turn, id string, list func(string
 		}
 	}
 	source.Bindings = domain.ChatBindings{}
+	source.ThinkingOverride = ""
 	source.ForkSource = source.ID
 	source.ForkTurn = turn
 	source.ID = id

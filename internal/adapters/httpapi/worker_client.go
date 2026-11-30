@@ -111,6 +111,7 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 		return err
 	}
 	req.Header.Set("Apparat-Device-Directory", "1")
+	req.Header.Set("Apparat-Thinking-Default", "1")
 	cursor, isSync := input.(persistence.SyncCursor)
 	if isSync && cursor.UsageHead != "" {
 		req.Header.Set("Apparat-Device-Usage", cursor.UsageHead)
@@ -216,4 +217,18 @@ func (c *WorkerClient) RemoteProjects(ctx context.Context) ([]domain.Project, er
 	var rows []domain.Project
 	err := c.call(ctx, "GET", "/v1/admin/git/projects", nil, &rows)
 	return rows, err
+}
+
+// Relays the GUI authority's signed setting change to its worker for normal policy replay.
+func (c *WorkerClient) ChangeThinkingPolicyAsAuthority(ctx context.Context, p *identity.Personal, d *identity.Session, edit identity.PolicyEdit, previous string) error {
+	proposal, err := p.Propose(d, edit)
+	if err != nil {
+		return err
+	}
+	signed, err := persistence.SignThinkingDefault(proposal, previous, d)
+	if err != nil {
+		return err
+	}
+	var event persistence.PolicyEvent
+	return c.call(ctx, "POST", "/v1/admin/thinking-default", signed, &event)
 }

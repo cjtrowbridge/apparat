@@ -22,10 +22,11 @@ type preferenceStore interface {
 	SavePreferences(context.Context, domain.Preferences) error
 }
 type preferenceState struct {
-	titlePicker  bool
-	titleChoices []string
-	reveal       string
-	revealWidget *widget.Widget
+	thinkingPicker bool
+	titlePicker    bool
+	titleChoices   []string
+	reveal         string
+	revealWidget   *widget.Widget
 	domain.Preferences
 	pane    *widget.ScrollContainer
 	store   preferenceStore
@@ -97,7 +98,7 @@ func (g *Game) receivePreferences() {
 	case err := <-g.prefs.pending:
 		g.prefs.pending = nil
 		if err != nil {
-			g.prefs.message = "Save failed. Select the setting to retry."
+			g.prefs.message = "Save failed: " + err.Error()
 		} else {
 			g.prefs.message = ""
 			g.applyPreferences(g.prefs.next)

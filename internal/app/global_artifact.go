@@ -85,7 +85,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 	if err != nil {
 		return v, err
 	}
-	h := domain.ChatHeader{Version: 1, ID: g.Session, Scope: domain.GlobalChat, TerminalHost: g.TerminalHost, Home: writer, Started: start, Description: g.Title, Model: g.Model}
+	h := domain.ChatHeader{Version: 1, ID: g.Session, Scope: domain.GlobalChat, TerminalHost: g.TerminalHost, Home: writer, Started: start, Description: g.Title, Model: g.Model, ThinkingOverride: g.ThinkingOverride}
 	var initial *domain.ChatHeader
 	if q.Operation == "global-post" {
 		initial = &h
@@ -113,6 +113,11 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		}
 		if q.Operation == "global-control" {
 			return s.ControlTurn(g.Turn, g.Destination, g.Input, g.Thinking)
+		}
+		if q.Operation == "global-thinking" {
+			changed := s.ThinkingOverride != g.ThinkingOverride
+			s.ThinkingOverride = g.ThinkingOverride
+			return changed, s.Validate()
 		}
 		if q.Operation == "global-rename" {
 			if s.Description == g.Title {

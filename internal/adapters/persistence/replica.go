@@ -35,6 +35,8 @@ type SyncCursor struct {
 	Queues    map[string]int64
 }
 type Replica struct {
+	Thinking                              domain.ThinkingLevel `json:",omitempty"`
+	ThinkingRevision                      uint64               `json:",omitempty"`
 	Domain, Worker, Cluster, User, Device string
 	Revision                              uint64
 	Admin                                 bool
@@ -78,7 +80,7 @@ func (db *DB) ReadReplica(ctx context.Context, a Access, w string, after uint64,
 		return nil, nil
 	}
 	v := Replica{Domain: "apparat/worker-replica/v1", Worker: w, Cluster: a.Cluster, User: a.User, Device: a.Device, Revision: db.viewRevision, Admin: now.Admin}
-	err = db.sql.QueryRowContext(ctx, "SELECT poll_seconds FROM worker_cluster WHERE cluster=? AND worker=?", a.Cluster, w).Scan(&v.PollSeconds)
+	err = db.sql.QueryRowContext(ctx, "SELECT poll_seconds,thinking,thinking_revision FROM worker_cluster WHERE cluster=? AND worker=?", a.Cluster, w).Scan(&v.PollSeconds, &v.Thinking, &v.ThinkingRevision)
 	if err != nil {
 		return nil, err
 	}

@@ -14,6 +14,7 @@ import (
 
 func (g *Game) openTitleModels() {
 	g.prefs.titlePicker = true
+	g.prefs.thinkingPicker = false
 	g.prefs.pane = nil
 	g.prefs.reveal = ""
 	g.prefs.revealWidget = nil
@@ -68,6 +69,9 @@ func (g *Game) titleModelPage(c *widget.Container) {
 }
 
 func (g *Game) settingsPage(tab hud.Tab) *widget.Container {
+	if g.prefs.thinkingPicker {
+		return g.thinkingSettingsPage()
+	}
 	if !g.prefs.titlePicker {
 		return g.buildSettingsContent(tab)
 	}

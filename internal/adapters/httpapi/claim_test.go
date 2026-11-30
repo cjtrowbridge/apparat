@@ -208,6 +208,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 		t.Fatal("accepted altered snapshot")
 	}
 	for _, change := range []identity.PolicyEdit{
+		{Kind: "thinking_default", Value: `"high"`},
 		{Kind: "add_pool", Pool: "interactive"},
 		{Kind: "pool_service", Pool: "interactive", Target: session.Worker, Service: persistence.HashService, Value: "add"},
 	} {
@@ -230,7 +231,10 @@ func TestPinnedWorkerClaim(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	_, cursor, err = replicaDB.LocalReplica(ctx, other.Worker, other.Access)
+	cached, cursor, err = replicaDB.LocalReplica(ctx, other.Worker, other.Access)
+	if err != nil || cached.View.Thinking != `"high"` || cached.View.ThinkingRevision == 0 {
+		t.Fatal("second device missed the system thinking policy", err)
+	}
 	if err != nil || cursor.Queues["interactive"] != 3 {
 		t.Fatal("missing submit, lease and result transitions", err, cursor)
 	}

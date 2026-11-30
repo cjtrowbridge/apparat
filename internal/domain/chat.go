@@ -31,19 +31,20 @@ func ChatShellMode(mode string) string {
 }
 
 type ChatHeader struct {
-	Updated      time.Time    `yaml:"updated_at,omitempty" json:",omitzero"`
-	Bindings     ChatBindings `yaml:"bindings,omitempty" json:",omitzero"`
-	ForkSource   string       `yaml:"fork_source,omitempty" json:",omitempty"`
-	ForkTurn     string       `yaml:"fork_turn,omitempty" json:",omitempty"`
-	Status       string       `yaml:"status,omitempty" json:",omitempty"`
-	TerminalHost string       `yaml:"terminal_host,omitempty" json:",omitempty"`
-	Home         string       `yaml:"home,omitempty" json:",omitempty"`
-	Model        ModelRef     `yaml:"model,omitempty"`
-	Version      int          `yaml:"version"`
-	ID           string       `yaml:"session_id"`
-	Scope        ChatScope    `yaml:"scope"`
-	Description  string       `yaml:"description"`
-	Started      time.Time    `yaml:"started_at"`
+	ThinkingOverride ThinkingLevel `yaml:"thinking_override,omitempty" json:",omitempty"`
+	Updated          time.Time     `yaml:"updated_at,omitempty" json:",omitzero"`
+	Bindings         ChatBindings  `yaml:"bindings,omitempty" json:",omitzero"`
+	ForkSource       string        `yaml:"fork_source,omitempty" json:",omitempty"`
+	ForkTurn         string        `yaml:"fork_turn,omitempty" json:",omitempty"`
+	Status           string        `yaml:"status,omitempty" json:",omitempty"`
+	TerminalHost     string        `yaml:"terminal_host,omitempty" json:",omitempty"`
+	Home             string        `yaml:"home,omitempty" json:",omitempty"`
+	Model            ModelRef      `yaml:"model,omitempty"`
+	Version          int           `yaml:"version"`
+	ID               string        `yaml:"session_id"`
+	Scope            ChatScope     `yaml:"scope"`
+	Description      string        `yaml:"description"`
+	Started          time.Time     `yaml:"started_at"`
 }
 
 type ChatTurn struct {
@@ -74,7 +75,7 @@ func ChatTime(id string) (time.Time, error) {
 
 func (s ChatHeader) Validate() error {
 	t, err := ChatTime(s.ID)
-	if err != nil || s.Version != 1 || !t.Equal(s.Started) || (s.Scope != ProjectChat && s.Scope != GlobalChat) {
+	if !s.ThinkingOverride.Valid() || err != nil || s.Version != 1 || !t.Equal(s.Started) || (s.Scope != ProjectChat && s.Scope != GlobalChat) {
 		return errors.New("invalid session header")
 	}
 	if s.Model != (ModelRef{}) && !s.Model.Valid() {

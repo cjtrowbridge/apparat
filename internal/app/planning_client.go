@@ -54,6 +54,12 @@ func (n *Runtime) syncPlanning(ctx context.Context, user string, entries []persi
 	for _, e := range entries {
 		id := e.Request.Session
 		home, _ := n.database.SessionHome(ctx, user, id, "")
+		if home == "" && e.Operation == "global-thinking" {
+			artifact, err := n.database.GlobalArtifact(ctx, user, id)
+			if err == nil {
+				home = artifact.Session.Home
+			}
+		}
 		if home == "" {
 			home = roster.GlobalWriter(user, id)
 		}

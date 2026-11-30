@@ -72,13 +72,19 @@ func (n *Runtime) savedPlanning(ctx context.Context, user, id string, history bo
 		at, _ := domain.ChatTime(g.Session)
 		h, exists := headers[g.Session]
 		if !exists {
-			h = domain.ChatHeader{Version: 1, ID: g.Session, TerminalHost: g.TerminalHost, Scope: domain.GlobalChat, Started: at, Model: g.Model, Description: g.Title}
+			h = domain.ChatHeader{Version: 1, ID: g.Session, TerminalHost: g.TerminalHost, Scope: domain.GlobalChat, Started: at, Model: g.Model, Description: g.Title, ThinkingOverride: g.ThinkingOverride}
 		}
 		if entry.Operation == "global-post" && (!exists || !entry.Received) {
 			h.Status = "working"
 			updated, _ := domain.ChatTime(g.Turn)
 			if updated.After(h.Updated) {
 				h.Updated = updated
+			}
+		}
+		if entry.Operation == "global-thinking" {
+			h.ThinkingOverride = g.ThinkingOverride
+			if g.Session == id && v.Session != nil {
+				v.Session.ThinkingOverride = g.ThinkingOverride
 			}
 		}
 		if entry.Operation == "global-rename" {

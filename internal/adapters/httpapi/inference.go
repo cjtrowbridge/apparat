@@ -73,7 +73,7 @@ func (c *WorkerClient) Inference(ctx context.Context, q domain.InferenceCommand)
 		return ReadGlobal(ctx, q.Global.Session, c.Access.User, c.Inference)
 	}
 	err = c.call(ctx, "POST", "/v1/inference", q, &v)
-	if err == nil && (q.Operation == "global-control" || q.Operation == "global-post" || q.Operation == "global-rename" || q.Operation == "global-terminal-result" || q.Operation == "global-terminal-started") {
+	if err == nil && (q.Operation == "global-control" || q.Operation == "global-post" || q.Operation == "global-rename" || q.Operation == "global-thinking" || q.Operation == "global-terminal-result" || q.Operation == "global-terminal-started") {
 		return ReadGlobal(ctx, q.Global.Session, c.Access.User, c.Inference)
 	}
 	return

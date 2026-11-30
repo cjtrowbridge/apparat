@@ -300,3 +300,6 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `chat_thinking.go`: opens the column-scoped thinking picker for global and project chat and captures the selected model's setting at submission.
 
 - `worker_benchmarks.go`: Displays responsive device and performance tables using authenticated executor measurements.
+
+- `context_breakdown.go`: Expanded context meter with a labeled token breakdown inside the chat column.
+- `thinking_settings.go`: Shared system thinking choices, settings navigation and standalone fallback.
