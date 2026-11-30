@@ -126,3 +126,5 @@ Wide desktop Global Planning keeps the session directory, conversation and termi
 Thinking and Context open within the conversation column. Use the standard focus route to select a level, restore the global default, or close the panel. Settings → Default thinking level opens the system choices with Back first.
 
 On a cluster device, the current-state emoji (▶️ or ⏸️) and its serving status appear above system resources. Activate with touch, Enter or controller confirm. Each pool’s Devices rows begin with the eligibility control, followed by the device detail button. The command directory exposes the same administrator actions for the selected worker and pool.
+
+Overflowing vertical panes display a proportional scrollbar. Drag the thumb with a mouse or touch, or press the track above or below it to move one viewport. Wheel, swipe, keyboard and D-pad focus reveal share the same pane position. The live terminal accepts shell input directly. Open its history to scroll recorded output.

@@ -43,6 +43,7 @@ const (
 )
 
 type Game struct {
+	scrollbarState
 	terminalOutput                 *terminalOutput
 	bubbleText                     bubbleTextSelection
 	clipboardNotice                clipboardNotice
@@ -359,6 +360,7 @@ func (game *Game) Draw(screen *ebiten.Image) {
 		game.drawPTTButton(screen)
 		return
 	}
+	game.drawScrollbars(screen)
 	game.drawFocus(screen)
 	if game.actions.mode != "" {
 		game.drawPTTButton(screen)

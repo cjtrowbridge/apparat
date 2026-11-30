@@ -13,7 +13,7 @@ import (
 )
 
 func (game *Game) rebuildUI(snapshot hud.Snapshot) {
-	game.bubbleText.reset()
+	game.prepareScrollRebuild()
 	defer game.detachMissingOutput()
 	if game.actions.mode != "" {
 		game.buildActionScreen()
@@ -35,7 +35,7 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 	game.tabButtonRights = nil
 	game.resetComposerActions()
 	game.tabRadioGroup = nil
-	game.verticalScrolls = nil
+	game.verticalScrolls, game.modalScroll = nil, nil
 	game.divider = nil
 	game.planning.divider, game.planning.historyDivider = nil, nil
 	game.planning.pttSlot, game.planning.jumpButton, game.planning.jumpPane = nil, nil, nil

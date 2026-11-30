@@ -254,7 +254,8 @@ func (g *Game) buildActionScreen() {
 		scroll.ScrollTop = a.pane.ScrollTop
 	}
 	a.pane = scroll
-	g.verticalScrolls = []*widget.ScrollContainer{scroll}
+	g.verticalScrolls = nil
+	g.registerVerticalScroll(scroll)
 	root := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewAnchorLayout(widget.AnchorLayoutOpts.Padding(&widget.Insets{Left: 12, Right: 12, Top: 12, Bottom: 80}))))
 	if a.mode == "choose" {
 		root = g.choiceRoot(scroll)

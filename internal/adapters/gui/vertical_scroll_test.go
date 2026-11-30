@@ -169,3 +169,66 @@ func TestProjectActionsStayPinned(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestScrollbarUsesPanePositionAndCapturesDrag(t *testing.T) {
+	for _, width := range []int{360, 1280} {
+		g := horizontalGame()
+		selectTabThroughStrip(t, g, hud.TabSettings)
+		g.Layout(width, 400)
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		p := g.verticalScrolls[0]
+		p.ScrollTop = 0
+		track, thumb := scrollbarRects(p)
+		if track.Empty() || thumb.Dy() >= track.Dy() || track.Min.X != p.ViewRect().Max.X {
+			t.Fatalf("width %d: bad scrollbar %v %v", width, track, thumb)
+		}
+		if !g.beginScrollbar(track.Min.X, thumb.Min.Y+1, true, 3) {
+			t.Fatal("thumb did not capture touch")
+		}
+		g.moveVerticalPointer(track.Max.Y + 200)
+		if p.ScrollTop != 1 {
+			t.Fatal("drag beyond pane must reach bottom")
+		}
+		g.finishBodyScroll()
+		if !g.bodySelectionSuppressed() || !g.beginScrollbar(track.Min.X, track.Min.Y, false, 0) || p.ScrollTop >= 1 {
+			t.Fatal("release suppression or mouse page-up failed")
+		}
+		g.finishBodyScroll()
+		p.SetLocation(image.Rect(0, 0, 300, p.ContentRect().Dy()))
+		track, _ = scrollbarRects(p)
+		if !track.Empty() {
+			t.Fatal("scrollbar visible when content fits")
+		}
+		g.Close()
+	}
+}
+
+func TestChatRebuildPreservesReadingPosition(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.Layout(1440, 800)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	attachPlanningTestStore(g)
+	s := g.planning.current
+	for i := range 40 {
+		s.Turns = append(s.Turns, domain.ChatTurn{ID: fmt.Sprint(i), Input: "Which node?", Reply: "This node is serving requests."})
+	}
+	g.rebuildUI(g.shell.Snapshot())
+	g.planning.jumpPane.ScrollTop = 0.45
+	renderNavigation(g)
+	s.Turns = append(s.Turns, domain.ChatTurn{ID: "new", Input: "Continue."})
+	g.Layout(1200, 700)
+	g.rebuildUI(g.shell.Snapshot())
+	before := g.reading
+	if before.message == "" {
+		t.Fatal("missing visible message anchor")
+	}
+	renderNavigation(g)
+	g.restoreChatReadingPosition()
+	renderNavigation(g)
+	g.prepareScrollRebuild()
+	if before.message != g.reading.message || before.offset != g.reading.offset || before.y != g.reading.y {
+		t.Fatalf("reading position moved from %+v to %+v", before, g.reading)
+	}
+}

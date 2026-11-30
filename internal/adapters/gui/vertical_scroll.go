@@ -35,14 +35,16 @@ func (s *rememberedScroll) restore(key string, pane *widget.ScrollContainer, gam
 }
 
 func (game *Game) registerVerticalScroll(scroll *widget.ScrollContainer) {
+	widget.ScrollContainerOpts.Padding(&widget.Insets{Right: scrollbarGutter})(scroll)
 	game.verticalScrolls = append(game.verticalScrolls, scroll)
 }
 
 func (game *Game) verticalScrollAt(x int, y int) *widget.ScrollContainer {
 	point := imagePoint(x, y)
-	for index := len(game.verticalScrolls) - 1; index >= 0; index-- {
-		scroll := game.verticalScrolls[index]
-		if point.In(scroll.ViewRect()) {
+	panes := game.activeScrollPanes()
+	for index := len(panes) - 1; index >= 0; index-- {
+		scroll := panes[index]
+		if scroll.GetWidget().IsVisible() && point.In(scroll.GetWidget().Rect) {
 			return scroll
 		}
 	}
@@ -64,8 +66,7 @@ func (game *Game) updateBodyScrollMouse(x int, y int) {
 		}
 	}
 	if game.gesture.Owner == gestureBody && ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
-		game.scrollBodyBy(y - game.bodyScrollLastY)
-		game.bodyScrollLastY = y
+		game.moveVerticalPointer(y)
 	}
 	if inpututil.IsMouseButtonJustReleased(ebiten.MouseButtonLeft) {
 		game.finishBodyScroll()
@@ -103,8 +104,7 @@ func (game *Game) updateBodyTouch() {
 		return
 	}
 	_, y := ebiten.TouchPosition(game.gesture.ID)
-	game.scrollBodyBy(y - game.bodyScrollLastY)
-	game.bodyScrollLastY = y
+	game.moveVerticalPointer(y)
 }
 
 func (game *Game) scrollBodyBy(dy int) {
@@ -140,6 +140,7 @@ func (game *Game) finishBodyScroll() {
 	} else {
 		game.bodyTabScrollLocked = false
 	}
+	game.scrollbarGrab = 0
 	game.bodyScroll = nil
 	game.releaseGesture(gestureBody)
 	game.bodyScrollDragDistance = 0

@@ -140,7 +140,10 @@ func (game *Game) updatePointerState() {
 	game.updateTabStripDrag(x, y)
 	game.chatDividerMouse(x, y)
 	game.updateDividerDrag(x, y)
-	if !game.bubbleMouse(x, y) {
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && game.beginScrollbar(x, y, false, 0) {
+		return
+	}
+	if game.scrollbarGrab != 0 || !game.bubbleMouse(x, y) {
 		game.updateBodyScrollMouse(x, y)
 	}
 }
@@ -177,6 +180,7 @@ func (game *Game) updateTouchDrag() {
 				// The entire overlay captures input; only its title initiates movement.
 				game.gesture.Movable = pointInRect(x, y, game.debugOverlayX, game.debugOverlayY, width, 30)
 			case game.beginChatDivider(x, y, true, id):
+			case game.beginScrollbar(x, y, true, id):
 			case game.tabScroll != nil && imagePoint(x, y).In(game.tabScroll.GetWidget().Rect):
 				game.claimGesture(gestureTabs, true, id)
 				game.tabStripLastX = x

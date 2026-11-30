@@ -367,21 +367,21 @@ func TestChatTerminalWorkspaceGeometry(t *testing.T) {
 		divider := g.planning.divider.Rect
 		surface := pane.surface.GetWidget().Rect
 		composer := g.globalField.GetWidget().Rect
-		delta := surface.Dx() - g.planning.pane.ViewRect().Dx()
+		delta := surface.Dx() - g.planning.pane.GetWidget().Rect.Dx()
 		if delta < -1 || delta > 1 {
-			t.Fatal("unequal default panes", surface, g.planning.pane.ViewRect())
+			t.Fatal("unequal default panes", surface, g.planning.pane.GetWidget().Rect)
 		}
 		if divider.Dy() < g.height/3 || divider.Max.Y != surface.Max.Y || !g.desktopPlanning() && divider.Max.Y > composer.Min.Y || surface.Dx() < 44 {
 			t.Fatalf("viewport %v, divider %v, screen %v, composer %v", size, divider, surface, composer)
 		}
 		if g.desktopPlanning() {
-			history := g.planning.historyPane.ViewRect()
+			history := g.planning.historyPane.GetWidget().Rect
 			if history.Dx()-surface.Dx() > 1 || surface.Dx()-history.Dx() > 1 || history.Max.X+windowMargin != g.planning.historyDivider.Rect.Min.X || surface.Min.X != divider.Max.X+windowMargin || composer.Min.X < g.planning.historyDivider.Rect.Max.X || composer.Max.X > divider.Min.X {
 				t.Fatal("expected three equal panes with centered composer", history, divider, composer, surface)
 			}
 			g.resizePlanning(false, 30)
 		} else {
-			pane.split = g.planning.pane.ViewRect().Dx() + 30
+			pane.split = g.planning.pane.GetWidget().Rect.Dx() + 30
 		}
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)

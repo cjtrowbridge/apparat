@@ -50,7 +50,7 @@ func (game *Game) buildCollapsedDetail(tabData hud.Tab) widget.PreferredSizeLoca
 }
 
 func (game *Game) selectorHeading(section hud.Section) *widget.Container {
-	width := float64(game.masterPanePreferredWidth() - 24)
+	width := float64(game.masterPanePreferredWidth() - scrollbarGutter - 24)
 	heading := widget.NewContainer(
 		widget.ContainerOpts.Layout(widget.NewRowLayout(
 			widget.RowLayoutOpts.Direction(widget.DirectionVertical),
@@ -90,7 +90,7 @@ func (game *Game) sectionButton(tabData hud.Tab, section hud.Section, sectionInd
 			padding.Left += tabIconSize + 4
 		}
 	}
-	width := game.masterPanePreferredWidth() - 2*selectorListInset - padding.Left - padding.Right
+	width := game.masterPanePreferredWidth() - scrollbarGutter - 2*selectorListInset - padding.Left - padding.Right
 	face := game.theme.ButtonTheme.TextFace
 	label := wrapSelectorLabel(section.Title, *face, width)
 	var subtitle *widget.Text

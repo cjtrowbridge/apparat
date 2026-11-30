@@ -125,3 +125,56 @@ func (g *Game) chatInput(parent *widget.Container, label, sendLabel string, draf
 		widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionCenter})))
 	return field, send
 }
+
+// Preserve the visible line of a message when a rebuild rewraps text or changes the height of earlier rows.
+type chatReadingPosition struct {
+	message string
+	offset  int
+	y       int
+}
+
+func (g *Game) prepareScrollRebuild() {
+	defer g.bubbleText.reset()
+	g.reading = chatReadingPosition{}
+	p := g.planning.jumpPane
+	if p == nil || p.ScrollTop <= 0 || !g.chatAboveBottom() || g.actions.mode != "" {
+		return
+	}
+	view := p.ViewRect()
+	for _, passage := range g.bubbleText.views {
+		if passage.tools == nil || passage.layout == nil || !passage.view.Rect.Overlaps(view) {
+			continue
+		}
+		for _, run := range passage.layout.runs {
+			y := passage.view.Rect.Min.Y + int(run.y)
+			if run.value != "" && y+int(run.style.size*1.35) > view.Min.Y && y < view.Max.Y {
+				g.reading = chatReadingPosition{passage.tools.info.id, run.start, y - view.Min.Y}
+				return
+			}
+		}
+	}
+}
+
+func (g *Game) restoreChatReadingPosition() {
+	anchor := g.reading
+	if anchor.message == "" {
+		return
+	}
+	g.reading = chatReadingPosition{}
+	p := g.planning.jumpPane
+	if p == nil || p.ScrollTop >= 1 || g.actions.mode != "" {
+		return
+	}
+	for _, passage := range g.bubbleText.views {
+		if passage.tools == nil || passage.tools.info.id != anchor.message || passage.layout == nil {
+			continue
+		}
+		for _, run := range passage.layout.runs {
+			if anchor.offset >= run.start && anchor.offset < run.start+len(run.value) {
+				delta := passage.view.Rect.Min.Y + int(run.y) - p.ViewRect().Min.Y - anchor.y
+				moveBodyScroll(p, -float64(delta))
+				return
+			}
+		}
+	}
+}

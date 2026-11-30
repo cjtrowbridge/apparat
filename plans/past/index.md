@@ -2,6 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
+2026-11-29-19-43-36 | plans/past/2026-11-29-22-00-00_vertical-scrollbars.md | Visible vertical pane scrollbars | Show and operate independent overflow scrollbars in the responsive HUD.
 2026-11-25-19-05-21 | plans/past/2026-11-25-18-40-37_clipboard-selection.md | Exchange field text and selected chat passages with the system clipboard | Restore ordinary editing shortcuts and add pointer and touch selection to shared chat bubbles.
 2026-11-24-02-41-48 | plans/past/2026-11-24-03-20-00_picker-inventory-controls.md | Align and order model choices and hide healthy Ollama port controls | Refine the Phase 9A selector and cluster inventory actions.
 2026-11-24-02-29-31 | plans/past/2026-11-24-03-00-00_chat-model-choice.md | Choose models and synchronize chat defaults | Attach model identity to chat sessions and turns, build the scoped picker, and exchange durable defaults through authenticated workers.

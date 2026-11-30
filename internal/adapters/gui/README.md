@@ -303,3 +303,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `context_breakdown.go`: Expanded context meter with a labeled token breakdown inside the chat column.
 - `thinking_settings.go`: Shared system thinking choices, settings navigation and standalone fallback.
+
+- `scrollbar.go`: Draws overflow tracks from each vertical viewport's current content bounds and captures thumb drags in a separate gutter. Terminal history uses the ordinary pane path. The live PTY renders its host-sized screen and owns its keyboard. The scrollbar regression in `vertical_scroll_test.go` exercises touch dragging, track paging, and overflow visibility at narrow and wide sizes.

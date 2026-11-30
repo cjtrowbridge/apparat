@@ -121,6 +121,7 @@ func (c *inventoryCapture) Draw(dst *ebiten.Image) {
 	}
 	c.g.ui.Container.SetLocation(dst.Bounds())
 	c.g.ui.Draw(dst)
+	c.g.drawScrollbars(dst)
 	if c.g.planning.pttSlot != nil {
 		c.g.drawPTTButton(dst)
 	}

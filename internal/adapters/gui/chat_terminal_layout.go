@@ -72,7 +72,7 @@ func (g *Game) beginChatDivider(x, y int, touch bool, id ebiten.TouchID) bool {
 		g.releaseGesture(gestureChatDivider)
 		return false
 	}
-	g.gesture.startX = x - g.planning.jumpPane.ViewRect().Dx()
+	g.gesture.startX = x - g.planning.jumpPane.GetWidget().Rect.Dx()
 	return true
 }
 func (g *Game) moveChatDivider(x int) {
@@ -93,7 +93,7 @@ func (g *Game) moveChatDivider(x int) {
 	}
 	width := g.chatSplitAvailable(a)
 	left := max(44, min(x-g.gesture.startX, width-planningDividerWidth-2*windowMargin-44))
-	if left != g.planning.jumpPane.ViewRect().Dx() {
+	if left != g.planning.jumpPane.GetWidget().Rect.Dx() {
 		t.split = left
 		g.rebuildUI(g.shell.Snapshot())
 	}
@@ -302,7 +302,12 @@ func (g *Game) openChatPermissionModal(a modelAddress, t *chatTerminalPane) {
 		x -= railGutter
 	}
 	y := max(tabTop, (g.height-440)/2)
-	modal := widget.NewWindow(widget.WindowOpts.Modal(), widget.WindowOpts.Contents(contents), widget.WindowOpts.Location(image.Rect(x, y, x+width, min(g.height-windowMargin, y+440))), widget.WindowOpts.CloseMode(widget.CLICK_OUT), widget.WindowOpts.ClosedHandler(func(*widget.WindowClosedEventArgs) {
+	pane := widget.NewScrollContainer(widget.ScrollContainerOpts.Content(contents), widget.ScrollContainerOpts.StretchContentWidth(), widget.ScrollContainerOpts.Image(createScrollContainerImage()), widget.ScrollContainerOpts.Padding(&widget.Insets{Right: scrollbarGutter}), widget.ScrollContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true})))
+	frame := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewAnchorLayout()))
+	frame.AddChild(pane)
+	g.modalScroll = pane
+	modal := widget.NewWindow(widget.WindowOpts.Modal(), widget.WindowOpts.Contents(frame), widget.WindowOpts.Location(image.Rect(x, y, x+width, min(g.height-windowMargin, y+440))), widget.WindowOpts.CloseMode(widget.CLICK_OUT), widget.WindowOpts.ClosedHandler(func(*widget.WindowClosedEventArgs) {
+		g.modalScroll = nil
 		t.modal = nil
 		t.permissionPage = false
 		if t.permissionButton != nil {
