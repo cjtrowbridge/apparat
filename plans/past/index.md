@@ -2,6 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
+2026-11-29-20-16-58 | plans/past/2026-11-29-23-30-00_context-button-ratio.md | Show context budget arithmetic | Display used tokens plus reply reserve against the selected model window on the composer button.
 2026-11-29-20-06-55 | plans/past/2026-11-29-23-00-00_linux-arm64-gui.md | Linux ARM64 GUI release | Cross-build the speech-enabled Linux GUI and qualify its AArch64 executable on the Debian release host.
 2026-11-29-19-43-36 | plans/past/2026-11-29-22-00-00_vertical-scrollbars.md | Visible vertical pane scrollbars | Show and operate independent overflow scrollbars in the responsive HUD.
 2026-11-25-19-05-21 | plans/past/2026-11-25-18-40-37_clipboard-selection.md | Exchange field text and selected chat passages with the system clipboard | Restore ordinary editing shortcuts and add pointer and touch selection to shared chat bubbles.

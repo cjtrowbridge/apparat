@@ -133,13 +133,19 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		if !m.Reported || m.Tokens != 4095 {
 			t.Fatal("missing worker-reported usage")
 		}
+		renderNavigation(g)
+		textWidth, _ := m.Text().PreferredSize()
+		if m.GetWidget().Rect.Dx() < textWidth+16 || m.GetWidget().Rect.Max.X > g.planning.pttSlot.Rect.Min.X {
+			t.Fatal("context formula does not fit beside PTT", width, m.GetWidget().Rect, g.planning.pttSlot.Rect)
+		}
 		g.globalDraft = "1234"
 		g.updatePlanningControls()
 		if button.Text().Label != "Steer" || m.overflow() || m.total() != 8192 {
 			t.Fatal("draft or reserve counted incorrectly")
 		}
 		g.globalDraft += "5"
-		if !m.overflow() || !strings.Contains(m.details(), "Compaction required") {
+		g.updatePlanningControls()
+		if m.Text().Label != "(4.1k + 4.1k) / 8.2k" || !m.overflow() || !strings.Contains(m.details(), "Compaction required") {
 			t.Fatal("overflow hidden")
 		}
 		s.Turns[0].Stopped = domain.UserStopped
@@ -244,6 +250,18 @@ func TestThinkingButtonInRenderedChat(t *testing.T) {
 	}
 }
 
+func TestContextButtonWithUnknownCapacity(t *testing.T) {
+	draft := "12345"
+	m := contextMeter{ContextUsage: domain.ContextUsage{Tokens: 123, Reported: true}, draft: &draft}
+	if m.label() != "(125 + 4.1k) / ?" {
+		t.Fatal("expected measured usage plus draft, reply reserve, and unknown capacity", m.label())
+	}
+	m.Reported = false
+	if m.label() != "Context" {
+		t.Fatal("unmeasured context should omit usage", m.label())
+	}
+}
+
 func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
 	g := horizontalGame()
 	g.Layout(1440, 844)
@@ -267,7 +285,7 @@ func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
 	if m.GetWidget().Rect.Dx() < textWidth+16 {
 		t.Fatal("context ratio exceeds its padded button", textWidth, m.GetWidget().Rect)
 	}
-	if m.Text().Label != "10.7k/262.1k" {
+	if m.Text().Label != "(6.6k + 4.1k) / 262.1k" {
 		t.Fatal("missing advertised denominator", m.Text().Label)
 	}
 }

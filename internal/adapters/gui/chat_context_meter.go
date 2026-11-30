@@ -29,8 +29,11 @@ type contextMeter struct {
 func (m *contextMeter) draftCost() int {
 	return domain.EstimatedChatTokens(len(*m.draft))
 }
+func (m *contextMeter) used() int {
+	return m.Tokens + m.draftCost()
+}
 func (m *contextMeter) total() int {
-	return m.Tokens + m.draftCost() + domain.ChatReplyReserve
+	return m.used() + domain.ChatReplyReserve
 }
 func (m *contextMeter) limit() int {
 	if m.capacity > 0 {
@@ -82,11 +85,7 @@ func (m *contextMeter) label() string {
 	if m.limit() > 0 {
 		capacity = compactTokens(m.limit())
 	}
-	label := compactTokens(m.total()) + "/" + capacity
-	if m.overflow() {
-		label = "Over limit"
-	}
-	return label
+	return fmt.Sprintf("(%s + %s) / %s", compactTokens(m.used()), compactTokens(domain.ChatReplyReserve), capacity)
 }
 func (m *contextMeter) Render(dst *ebiten.Image) {
 	m.Button.Render(dst)

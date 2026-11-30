@@ -228,6 +228,11 @@ func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *
 			g.addThinkingPicker(controls, a, levels)
 		}
 		g.addContextMeter(controls, a)
+		width, _ := controls.PreferredSize()
+		if width+2*pttRadius > g.chatSplitAvailable(a) {
+			controls.RemoveChild(g.planning.meter)
+			controlRow(left).AddChild(g.planning.meter)
+		}
 	}
 	size := 2 * pttRadius
 	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionEnd})))

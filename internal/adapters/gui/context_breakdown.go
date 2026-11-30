@@ -29,7 +29,7 @@ func (g *Game) contextBreakdown(c *widget.Container, m *contextMeter) {
 	paragraph(m.capacityText())
 	c.AddChild(&contextBar{widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(1, 28), widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true}))), m})
 	if m.Reported {
-		paragraph(fmt.Sprintf("Estimated total · %d tokens", m.total()))
+		paragraph(fmt.Sprintf("Estimated use · %d used + %d reserved = %d tokens", m.used(), domain.ChatReplyReserve, m.total()))
 	}
 	if m.overflow() {
 		paragraph("Compaction required before the next prompt.")

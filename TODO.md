@@ -4,4 +4,4 @@ This file is an asynchronous inbox for user-captured tasks and questions. It is 
 
 Key: `[ ]` pending, `[-]` in progress, `[x]` complete
 
-- [x] swap the order of the tasks and devices tabs in the pools so taht the devices tab is first.
+- [x] the numbers in the context button are currently used / reserve. it should be (used + reserve) / total
