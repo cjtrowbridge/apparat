@@ -20,6 +20,7 @@ type contextMeter struct {
 	*widget.Button
 	domain.ContextUsage
 	capacity, maximum int
+	displayed         string
 	column            *widget.Widget
 	transcript        *widget.Widget
 	draft             *string
@@ -65,15 +66,13 @@ func compactTokens(n int) string {
 	}
 	return fmt.Sprintf("%.1fk", float64(n)/1000)
 }
-func (m *contextMeter) Render(dst *ebiten.Image) {
+func (m *contextMeter) label() string {
 	if !m.Reported {
 		label := "Context"
 		if m.limit() > 0 {
 			label += " · " + compactTokens(m.limit())
 		}
-		m.SetText(label)
-		m.Button.Render(dst)
-		return
+		return label
 	}
 	capacity := "?"
 	if m.limit() > 0 {
@@ -83,8 +82,13 @@ func (m *contextMeter) Render(dst *ebiten.Image) {
 	if m.overflow() {
 		label = "Over limit"
 	}
-	m.SetText(label)
+	return label
+}
+func (m *contextMeter) Render(dst *ebiten.Image) {
 	m.Button.Render(dst)
+	if !m.Reported {
+		return
+	}
 	r := m.GetWidget().Rect
 	x := float32(r.Min.X + 3)
 	y := float32(r.Max.Y - 9)
@@ -135,7 +139,8 @@ func (g *Game) addContextMeter(c *widget.Container, a modelAddress) {
 	show := func() {
 		g.showContext(m)
 	}
-	m.Button = widget.NewButton(widget.ButtonOpts.Text("Context", g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.Image(g.theme.ButtonTheme.Image), widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(86, 44)), widget.ButtonOpts.ClickedHandler(func(*widget.ButtonClickedEventArgs) {
+	m.displayed = m.label()
+	m.Button = widget.NewButton(widget.ButtonOpts.TextPadding(&widget.Insets{Left: 8, Right: 8}), widget.ButtonOpts.Text(m.displayed, g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.Image(g.theme.ButtonTheme.Image), widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(86, 44)), widget.ButtonOpts.ClickedHandler(func(*widget.ButtonClickedEventArgs) {
 		if !g.bodySelectionSuppressed() {
 			show()
 		}

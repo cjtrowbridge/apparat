@@ -240,9 +240,14 @@ func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
 		t.Fatal("missing advertised limit on reopened conversation", m.details(), m.Text().Label)
 	}
 	m.Reported = true
-	m.Tokens = 100
+	m.Tokens = 6604
+	g.updatePlanningControls()
 	renderNavigation(g)
-	if !strings.Contains(m.Text().Label, "/262.1k") {
+	textWidth, _ := m.Text().PreferredSize()
+	if m.GetWidget().Rect.Dx() < textWidth+16 {
+		t.Fatal("context ratio exceeds its padded button", textWidth, m.GetWidget().Rect)
+	}
+	if m.Text().Label != "≈10.7k/262.1k" {
 		t.Fatal("missing advertised denominator", m.Text().Label)
 	}
 }

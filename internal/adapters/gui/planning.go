@@ -282,6 +282,14 @@ func (g *Game) updatePlanningControls() {
 		g.planning.refreshComposer()
 	}
 	p := &g.planning
+	if p.meter != nil && g.actions.mode == "" {
+		label := p.meter.label()
+		if label != p.meter.displayed {
+			p.meter.displayed = label
+			p.meter.SetText(label)
+			g.ui.Container.RequestRelayout()
+		}
+	}
 	if g.shell.Snapshot().ActiveTab().ID() != hud.TabGlobalSession || g.actions.mode != "" {
 		return
 	}
