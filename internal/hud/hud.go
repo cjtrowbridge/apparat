@@ -44,6 +44,8 @@ type Section struct {
 	Title                string
 	Description          string
 	Rows                 []Row
+	Columns              []string
+	Cells                [][]string
 	DetailSections       []Section
 	SelectorKind         SelectorKind
 	HasConfiguredActions bool

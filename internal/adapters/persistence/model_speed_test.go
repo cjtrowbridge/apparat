@@ -66,6 +66,17 @@ func TestModelSpeed(t *testing.T) {
 	if err != nil || v.Eval != nil {
 		t.Fatal("attributed measurements to unserved version", v, err)
 	}
+	for _, id := range []string{"latest1", "latest2", "latest3", "latest4", "latest5"} {
+		record(id, "worker", model, m)
+	}
+	_, err = db.sql.ExecContext(ctx, "UPDATE inference_jobs SET completed_ms=9876543210000 WHERE id LIKE 'latest%'")
+	if err != nil {
+		t.Fatal(err)
+	}
+	recent, err := db.RecentBenchmarks(ctx, "", "worker")
+	if err != nil || len(recent) != 2 || recent[0].Tasks != 5 || recent[0].CompletedMS != 9876543210000 || recent[0].Prefill == nil || *recent[0].Prefill != 100 || *recent[0].Eval != 6 || recent[1].Model != "a" {
+		t.Fatal("last five executor tasks", recent, err)
+	}
 	v, err = db.ModelSpeed(ctx, "unused", model)
 	if err != nil || v.Prefill != nil || v.Eval != nil {
 		t.Fatal("expected missing measurements", v, err)

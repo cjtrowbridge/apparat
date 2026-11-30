@@ -88,3 +88,5 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 - `session_titles.go`: migrates local naming preferences and persists owner title work with its frozen packet in one transaction.
 
 - `planning_checks.go`: persists observed host checklist items by user, session, turn, inference job and operation. Refresh updates each row in place.
+
+- `recent_benchmarks.go`: Timestamps completed jobs once and summarizes the five most recent successful tasks per user and executor. Older rows retain measurements without a completion time.

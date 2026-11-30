@@ -65,6 +65,7 @@ ALTER TABLE claimed_workers ADD COLUMN hardware BLOB;`},
 	{Version: 36, Name: "planning_host_checks", SQL: planningChecksSchema},
 	{Version: 37, Name: "restore_interrupted_chat_work", SQL: restoreInterruptedChatWork},
 	{Version: 38, Name: "chat_generation_cancellation", SQL: "CREATE TABLE generation_cancel(owner TEXT,user TEXT,job TEXT,PRIMARY KEY(owner,user,job))"},
+	{Version: 39, Name: "inference_completion_times", SQL: completionTimeSchema},
 }
 
 func (db *DB) Migrate(ctx context.Context) error {

@@ -101,6 +101,7 @@ func (game *Game) buildMasterList(tabData hud.Tab, layoutData interface{}) widge
 		widget.ScrollContainerOpts.StretchContentWidth(),
 		widget.ScrollContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(layoutData)),
 	)
+	game.masterScroll.restore(string(tabData.ID()), scroll, game)
 	game.registerVerticalScroll(scroll)
 	if actions == nil {
 		return boundPreferredWidth(scroll, game.masterPanePreferredWidth)

@@ -148,8 +148,8 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 				statusBox = nil
 			}
 			if message.State == "tool" {
-				label, body := toolCallText(message.Label, message.Detail)
-				block := g.toolBlock(label, body, g.chatBubbleWidth())
+				reason, label, body := toolCallText(message.Label, message.Detail)
+				block := g.toolBlock(reason, label, body, g.chatBubbleWidth())
 				g.toolForkCard(block, message.Job, message.ToolResult, message.Takeaway)
 				bubbles.AddChild(block)
 				job := message.Job

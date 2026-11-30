@@ -99,6 +99,7 @@ type Game struct {
 	tabStripLastX                  int
 	tabRadioGroup                  *widget.RadioGroup
 	tabDragCancelUpdates           int
+	masterScroll, detailScroll     rememberedScroll
 	verticalScrolls                []*widget.ScrollContainer
 	bodyScroll                     *widget.ScrollContainer
 	bodyScrollLastY                int

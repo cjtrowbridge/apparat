@@ -78,7 +78,7 @@ func (m *contextMeter) label() string {
 	if m.limit() > 0 {
 		capacity = compactTokens(m.limit())
 	}
-	label := "≈" + compactTokens(m.total()) + "/" + capacity
+	label := compactTokens(m.total()) + "/" + capacity
 	if m.overflow() {
 		label = "Over limit"
 	}

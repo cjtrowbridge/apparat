@@ -47,14 +47,14 @@ func (g *Game) updateChatJump() {
 }
 
 // Decode the arguments once at the transcript boundary. Approval bodies are already literal.
-func toolCallText(name, raw string) (string, string) {
+func toolCallText(name, raw string) (string, string, string) {
 	if !json.Valid([]byte(raw)) {
-		return name, raw
+		return "", name, raw
 	}
 	dec := json.NewDecoder(strings.NewReader(raw))
 	start, _ := dec.Token()
 	if start != json.Delim('{') {
-		return name, raw
+		return "", name, raw
 	}
 	var fields []string
 	var command, explanation string
@@ -62,10 +62,16 @@ func toolCallText(name, raw string) (string, string) {
 	for dec.More() {
 		key, _ := dec.Token()
 		k := key.(string)
-		value, _ := dec.Token()
-		v, ok := value.(string)
-		if !ok || seen[k] {
-			return name, raw
+		var encoded json.RawMessage
+		err := dec.Decode(&encoded)
+		if err != nil || seen[k] {
+			return "", name, raw
+		}
+		var v string
+		if len(encoded) > 0 && encoded[0] == '"' {
+			_ = json.Unmarshal(encoded, &v)
+		} else {
+			v = string(encoded)
 		}
 		seen[k] = true
 		if k == "explanation" {
@@ -76,20 +82,21 @@ func toolCallText(name, raw string) (string, string) {
 			fields = append(fields, k+" = "+v)
 		}
 	}
-	if explanation != "" {
-		name = explanation + "\n" + name
-	}
+
 	if seen["command"] && command != "" {
 		if len(fields) > 0 {
 			name += " · " + strings.Join(fields, ", ")
 		}
-		return name, command
+		return explanation, name, command
 	}
-	return name, strings.Join(fields, "\n")
+	return explanation, name, strings.Join(fields, "\n")
 }
 
-func (g *Game) toolBlock(label, body string, width int) *widget.Container {
+func (g *Game) toolBlock(reason, label, body string, width int) *widget.Container {
 	c := widget.NewContainer(widget.ContainerOpts.BackgroundImage(uiimage.NewNineSliceColor(color.Black)), widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Padding(widget.NewInsetsSimple(8)), widget.RowLayoutOpts.Spacing(4))))
+	if reason != "" {
+		c.AddChild(widget.NewText(widget.TextOpts.Text(reason, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(max(48, width-16)))))
+	}
 	c.AddChild(g.formLabel("Tool Call"))
 	face := mdStyle{mono: true, size: float64(max(14, g.prefs.Font))}.face()
 	ink := color.NRGBA{R: 72, G: 255, B: 116, A: 255}

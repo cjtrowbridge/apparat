@@ -182,6 +182,7 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 				if len(textRows) > 0 {
 					s.Description = "Devices advertising text generation."
 					s.Rows = textRows
+					s.DetailSections = textBenchmarkCards(g.serviceProjection)
 				}
 			}
 		}
@@ -222,7 +223,12 @@ func (g *Game) addInventoryCards(pane *widget.Container, sections []hud.Section)
 	for _, s := range sections {
 		card := g.detailCard()
 		card.AddChild(widget.NewText(widget.TextOpts.Text(s.Title, g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle)))
-		card.AddChild(g.detailText(s.Description))
+		if s.Description != "" {
+			card.AddChild(g.detailText(s.Description))
+		}
+		if len(s.Columns) > 0 {
+			card.AddChild(g.benchmarkTable(s))
+		}
 		if s.ContentKind == "cluster-hardware" {
 			card.AddChild(g.hardwareGrid(s.Rows))
 			pane.AddChild(card)

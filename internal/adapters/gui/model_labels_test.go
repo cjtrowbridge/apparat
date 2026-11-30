@@ -247,7 +247,7 @@ func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
 	if m.GetWidget().Rect.Dx() < textWidth+16 {
 		t.Fatal("context ratio exceeds its padded button", textWidth, m.GetWidget().Rect)
 	}
-	if m.Text().Label != "≈10.7k/262.1k" {
+	if m.Text().Label != "10.7k/262.1k" {
 		t.Fatal("missing advertised denominator", m.Text().Label)
 	}
 }

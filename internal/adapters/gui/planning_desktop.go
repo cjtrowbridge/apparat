@@ -19,7 +19,7 @@ func (g *Game) desktopPlanning() bool {
 }
 
 func (g *Game) planningWidths() (int, int, int) {
-	room := g.hudPreferredWidth() - 2*planningDividerWidth
+	room := g.hudPreferredWidth() - 2*planningDividerWidth - 4*windowMargin
 	left, right := g.planning.historyShare, g.planning.endChatShare
 	if left == 0 {
 		left = 1.0 / 3
@@ -72,7 +72,7 @@ func (g *Game) globalSessionBody(_ hud.Tab) *widget.Container {
 	if t != nil {
 		terminal = g.chatTerminalWorkspace(a, t)
 	}
-	row := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(5), widget.GridLayoutOpts.Stretch([]bool{false, false, false, false, true}, []bool{true}))))
+	row := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(5), widget.GridLayoutOpts.Spacing(windowMargin, 0), widget.GridLayoutOpts.Stretch([]bool{false, false, false, false, true}, []bool{true}))))
 	first := g.chatDivider()
 	g.planning.historyDivider = first.GetWidget()
 	first.GetWidget().CustomData = "Resize sessions and chat"

@@ -31,7 +31,7 @@ func (game *Game) buildMasterDetailTab(tabData hud.Tab) widget.PreferredSizeLoca
 		widget.ContainerOpts.Layout(widget.NewGridLayout(
 			widget.GridLayoutOpts.Columns(3),
 			widget.GridLayoutOpts.Stretch([]bool{false, false, true}, []bool{true}),
-			widget.GridLayoutOpts.Spacing(8, 0),
+			widget.GridLayoutOpts.Spacing(windowMargin, 0),
 		)),
 		widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true})),
 	)
@@ -172,11 +172,7 @@ func (game *Game) buildDetailScroll(tabData hud.Tab, withBack bool) widget.Prefe
 		widget.ScrollContainerOpts.StretchContentWidth(),
 		widget.ScrollContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(game.detailLayoutData())),
 	)
-	game.registerVerticalScroll(scroll)
-	if child {
-		game.cluster.pane = scroll
-		scroll.ScrollTop = game.clusterTop().scroll
-	}
+	game.restoreDetailPane(tabData, scroll, child)
 	game.restoreWorkspaceScroll(scroll, tabData)
 	if tabData.ID() == hud.TabProjects && game.inWorkspace() && game.projects.workspace.mode == "conversation" {
 		return game.workspaceChatPane(scroll, detailContainer)
@@ -229,7 +225,7 @@ func (game *Game) buildSectionContainer(section hud.Section) *widget.Container {
 	}
 	if section.ActionID == "cluster-status" {
 		row := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}))))
-		row.AddChild(game.detailText(section.Title), game.planningIcon("2699", "Cluster settings", game.openClusterSettings))
+		row.AddChild(widget.NewText(widget.TextOpts.Text(section.Title, game.pageTitleFace, game.theme.ButtonTheme.TextColor.Idle)), game.planningIcon("2699", "Cluster settings", game.openClusterSettings))
 		sectionContainer.AddChild(row)
 	} else if section.ProjectID != "" || projectEntryAction(section.ContentKind) {
 		sectionContainer.AddChild(widget.NewText(widget.TextOpts.Text(section.Title, game.pageTitleFace, game.theme.ButtonTheme.TextColor.Idle)))

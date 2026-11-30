@@ -43,9 +43,9 @@ func (g *Game) chatSplitAvailable(a modelAddress) int {
 func (g *Game) chatSplitWidth(width int, t *chatTerminalPane) int {
 	left := t.split
 	if left == 0 {
-		left = (width - 48) / 2
+		left = (width - planningDividerWidth - 2*windowMargin) / 2
 	}
-	return max(44, min(left, width-96))
+	return max(44, min(left, width-planningDividerWidth-2*windowMargin-44))
 }
 func (g *Game) chatDivider() *widget.Button {
 	b := widget.NewButton(widget.ButtonOpts.Text("↔", g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.Image(g.theme.ButtonTheme.Image), widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(44, 44)))
@@ -92,7 +92,7 @@ func (g *Game) moveChatDivider(x int) {
 		return
 	}
 	width := g.chatSplitAvailable(a)
-	left := max(44, min(x-g.gesture.startX, width-96))
+	left := max(44, min(x-g.gesture.startX, width-planningDividerWidth-2*windowMargin-44))
 	if left != g.planning.jumpPane.ViewRect().Dx() {
 		t.split = left
 		g.rebuildUI(g.shell.Snapshot())
@@ -247,11 +247,11 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 	width := g.chatSplitAvailable(a)
 	left := g.chatSplitWidth(width, t)
 	bubbles.GetWidget().MinWidth = left
-	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Stretch([]bool{t.split == 0, false, true}, []bool{true}))))
+	split := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(3), widget.GridLayoutOpts.Spacing(windowMargin, 0), widget.GridLayoutOpts.Stretch([]bool{t.split == 0, false, true}, []bool{true}))))
 	split.AddChild(&boundedPreferredWidget{child: g.chatTranscript(bubbles), fixed: true, maxWidth: func() int {
 		return left
 	}}, g.chatDivider(), boundPreferredWidth(term, func() int {
-		return max(44, width-left-44)
+		return max(44, width-left-planningDividerWidth-2*windowMargin)
 	}))
 	return split
 }

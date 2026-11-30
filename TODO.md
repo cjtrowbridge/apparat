@@ -4,6 +4,12 @@ This file is an asynchronous inbox for user-captured tasks and questions. It is 
 
 Key: `[ ]` pending, `[-]` in progress, `[x]` complete
 
-- [x] include a meter at the bottom of the chat to the right of the permissions selector which shows the total available context versus usage (as a progress bar with different colors) so that we will know if compaction is required. This should also include an estimate of the curren't prompt's context cost as another color on the progress bar sort of adding to the already used context, plus the reserve for the response. If that's more than the total context then we need to compact before starting the next prompt.  we aren't actually implementing compaction yet, just the context usage meter.
-- [x] we need a stop button  for chats. the "send" button should change to stop if the inference is in progress. and if inference is in progress and the user types something in the prompt box, the button should change to "steer" and pressing it should steer the conversation.
-- [x] the system prompt needs to explain the three permission options and explain that if the agent is in read-only mode, but it needs write permissions to do the task it has been assigned, it can stop and ask the user to switch permissions profiles.
+- [x] remove the squiggly equal sign at the begining of the context button
+- [x] figure out why cluster status (and some other pages) constantly scrolls back to the top no matter how many times you keep scrolling down and trying to read something below.
+- [x] remove inference tasks section from cluster status. change devices to a table. 
+- [x] add a list of sections to the text generation page under inference types. It should have a heading for each hostname, briefly listing the cpu/ram/vram/gpu specs of the machine, and then under that a table of moving-average tps benchmarks for prefill and eval on the last five tasks.
+- [x] Make the "Cluster Status" heading actually be a heading. its normal font sized.
+- [x] remove the claim agreement and text inference providers sections from the cluster status page
+- [x] Add a table to the clsuter status page that with columns showing gpu, hostname, moving average last five prefill tps, moving average last five eval tps, how long since last task completed task
+- [x] in the tool call box, the reason for the tool call is being showin in the code block as though it's part of the code. it should be above the "Tool Call:" heading, and in the same style as the heading but not bold.
+- [x] the draggable column dividers should have a little padding next to them. it should match the padding between the edge ot the screen and the contents of the rest of the app.

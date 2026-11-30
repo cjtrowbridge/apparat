@@ -376,7 +376,7 @@ func TestChatTerminalWorkspaceGeometry(t *testing.T) {
 		}
 		if g.desktopPlanning() {
 			history := g.planning.historyPane.ViewRect()
-			if history.Dx()-surface.Dx() > 1 || surface.Dx()-history.Dx() > 1 || history.Max.X != g.planning.historyDivider.Rect.Min.X || composer.Min.X < g.planning.historyDivider.Rect.Max.X || composer.Max.X > divider.Min.X {
+			if history.Dx()-surface.Dx() > 1 || surface.Dx()-history.Dx() > 1 || history.Max.X+windowMargin != g.planning.historyDivider.Rect.Min.X || surface.Min.X != divider.Max.X+windowMargin || composer.Min.X < g.planning.historyDivider.Rect.Max.X || composer.Max.X > divider.Min.X {
 				t.Fatal("expected three equal panes with centered composer", history, divider, composer, surface)
 			}
 			g.resizePlanning(false, 30)

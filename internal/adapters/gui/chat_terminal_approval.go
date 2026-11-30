@@ -316,10 +316,7 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	c.AddChild(g.detailText(host + " · " + t.selected))
 	command := planningColumn()
-	if w.Explanation != "" {
-		tool = w.Explanation + "\n" + tool
-	}
-	command.AddChild(g.toolBlock(tool, body, g.chatSplitAvailable(a)-32))
+	command.AddChild(g.toolBlock(w.Explanation, tool, body, g.chatSplitAvailable(a)-32))
 	pane := g.planningScroll(command)
 	pane.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: max(48, g.height/7)}
 	c.AddChild(pane)

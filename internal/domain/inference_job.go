@@ -109,7 +109,14 @@ type PeerObservation struct {
 	Elapsed  time.Duration
 	Observed int64
 }
+type WorkerBenchmark struct {
+	Model string
+	ModelSpeed
+	Tasks       int
+	CompletedMS int64
+}
 type InferenceStatus struct {
+	Benchmarks                           []WorkerBenchmark `json:",omitempty"`
 	Recent                               []TaskObservation `json:",omitempty"`
 	Received                             int
 	OldestQueuedMS                       int64

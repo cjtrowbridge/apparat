@@ -119,7 +119,7 @@ func (game *Game) detailTextMaxWidth() float64 {
 	// Keep readable detail text outside the floating PTT capture region.
 	width := game.hudPreferredWidth() - 72 - (2*pttRadius + pttMargin)
 	if !game.collapsed() {
-		width -= game.masterListWidth() + 40
+		width -= game.masterListWidth() + 24 + 2*windowMargin
 	}
 	return float64(max(120, width))
 }
@@ -300,5 +300,5 @@ func (game *Game) detailPanePreferredWidth() int {
 	if game.collapsed() {
 		return game.hudPreferredWidth()
 	}
-	return max(120, game.hudPreferredWidth()-game.masterListWidth()-40)
+	return max(120, game.hudPreferredWidth()-game.masterListWidth()-24-2*windowMargin)
 }

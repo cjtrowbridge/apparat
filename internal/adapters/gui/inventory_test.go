@@ -152,6 +152,8 @@ func TestCaptureInventoryDevice(t *testing.T) {
 	}
 	g := inventoryGame(t, w, h)
 	if strings.Contains(path, "hardware") {
+		rate := 12.5
+		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
 		v := g.serviceProjection.Devices[0].Inventory
 		v.Resources.PhysicalCores = 6
 		v.Resources.CPUFP32PerSecond = 56e9
@@ -160,14 +162,14 @@ func TestCaptureInventoryDevice(t *testing.T) {
 		v.Resources.GPUs = []domain.Capacity{{Total: 6 << 30}, {Total: 6 << 30}}
 		v.Resources.Disks = []domain.Capacity{{Total: 1 << 40}}
 		for i, s := range g.presentedTab(g.shell.Snapshot().ActiveTab()).Sections {
-			if s.ActionID == "cluster-status" {
+			if s.ActionID == "cluster-status" && !strings.Contains(path, "benchmarks") || s.ActionID == "text-generation" && strings.Contains(path, "benchmarks") {
 				g.selectSection(hud.TabCluster, i)
 				renderNavigation(g)
 				break
 			}
 		}
 	}
-	if strings.Contains(path, "models") {
+	if strings.Contains(path, "models") || strings.Contains(path, "tables") {
 		g.verticalScrolls[len(g.verticalScrolls)-1].ScrollTop = 0.72
 	}
 	ebiten.SetWindowSize(w, h)
@@ -193,9 +195,15 @@ func TestClusterStatusCards(t *testing.T) {
 			found = true
 			g.selectSection(hud.TabCluster, i)
 			renderNavigation(g)
-			if len(s.DetailSections) != 5 || s.DetailSections[0].Title != "Cluster hardware" || !strings.Contains(s.DetailSections[4].Rows[0].Detail, "idle with eligible work") {
-				t.Fatal("status did not explain stalled queue")
+			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 || len(s.DetailSections[2].Columns) != 5 {
+				t.Fatal("missing cluster hardware or report tables")
 			}
+			g.detailScroll.pane.ScrollTop = .63
+			g.rebuildUI(g.shell.Snapshot())
+			if g.detailScroll.pane.ScrollTop != .63 {
+				t.Fatal("status refresh reset detail scroll")
+			}
+			renderNavigation(g)
 			var gear *widget.Button
 			for _, target := range g.bodyTargets() {
 				if focusLabel(target.w) == "Cluster settings" {
@@ -301,19 +309,5 @@ func TestInterruptedWorkerPresentation(t *testing.T) {
 		if !g.clusterTop().retryAt.IsZero() || g.clusterTop().page.Title != "Configure Ollama" {
 			t.Fatal("failed to recover detail")
 		}
-	}
-}
-
-func TestSharedTaskStatus(t *testing.T) {
-	receipt := domain.TaskObservation{ID: "turn", Turn: "turn", Pool: "Chat Pool", State: "received"}
-	queued := domain.TaskObservation{ID: "job", Turn: "turn", Pool: "Chat Pool", State: "queued"}
-	done := queued
-	done.State = "finished"
-	card := taskStatusCard([]domain.ClusterDevice{
-		{Inference: &domain.InferenceStatus{Recent: []domain.TaskObservation{receipt, queued}}},
-		{Inference: &domain.InferenceStatus{Recent: []domain.TaskObservation{done}}},
-	})
-	if len(card.Rows) != 1 || card.Rows[0].Detail != "job" || !strings.Contains(card.Rows[0].Label, "finished") {
-		t.Fatal(card)
 	}
 }

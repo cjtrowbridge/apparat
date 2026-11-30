@@ -172,11 +172,11 @@ func TestChatJumpReturnsToLatest(t *testing.T) {
 
 func TestToolCallTextPreservesShellSyntax(t *testing.T) {
 	raw := `{"timeout_seconds":"60","explanation":"Check where the shell started.","command":"echo \"ready\"\nprintf '%s\\n' \"$HOME\" \u0026\u0026 pwd"}`
-	label, body := toolCallText("terminal_command", raw)
-	if label != "Check where the shell started.\nterminal_command · timeout_seconds = 60" || body != "echo \"ready\"\n"+`printf '%s\n' "$HOME" && pwd` {
+	reason, label, body := toolCallText("terminal_command", raw)
+	if reason != "Check where the shell started." || label != "terminal_command · timeout_seconds = 60" || body != "echo \"ready\"\n"+`printf '%s\n' "$HOME" && pwd` {
 		t.Fatal(label, body)
 	}
-	_, body = toolCallText("projects", `{"project":"test \"project\""}`)
+	_, _, body = toolCallText("projects", `{"project":"test \"project\""}`)
 	if body != `project = test "project"` {
 		t.Fatal(body)
 	}

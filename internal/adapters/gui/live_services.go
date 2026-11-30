@@ -74,72 +74,11 @@ func (game *Game) receiveServices() {
 }
 func (game *Game) liveServicesSection() hud.Section {
 	section := hud.Section{ActionID: "cluster-status", Title: "Cluster Status"}
-	agreement := hud.Section{Title: "Claim agreement"}
-	queue := taskStatusCard(game.serviceProjection.Devices)
-	providers := hud.Section{Title: "Text inference providers"}
-	for _, d := range game.serviceProjection.Devices {
-		name := d.DisplayName()
-		health, model := "Worker status unavailable", "Awaiting inventory"
-		if d.Inventory != nil {
-			switch {
-			case !d.Inventory.Fresh(time.Now()):
-				model = "Inventory stale"
-			case d.Inventory.HasText(time.Now()):
-				model = "Text generation available"
-			default:
-				model = "Text generation unavailable"
-			}
-		}
-		if d.Inventory != nil && d.Inventory.Retrying {
-			health = workerRetryMessage(name, d.Inventory, time.Now())
-			model = health
-			if d.Inventory.ReportedText() {
-				model = "Text generation last reported · " + health
-			}
-		} else if d.Inference != nil && d.Inference.OfflineSince > 0 {
-			health = "Status unavailable since " + time.UnixMilli(d.Inference.OfflineSince).Local().Format("15:04:05")
-		} else if d.Inference != nil {
-			v := d.Inference
-			health = fmt.Sprintf("%d validators · confirmation %s · propagation %s · recheck %s · %d incomplete rounds", v.Validators, timingLabel(v.Timing.Confirmation), timingLabel(v.Timing.Propagation), v.Timing.Recheck, v.Timing.Incomplete)
-			if v.Validators == 0 {
-				health = "Synchronizing authenticated worker membership"
-			}
-			if v.Updating != "" {
-				health += " · worker update in progress"
-			}
-			if v.Busy {
-				model += " · model slot busy"
-			} else if v.BlockedSince > 0 && v.Queued > 0 {
-				model += " · idle with eligible work since " + time.UnixMilli(v.BlockedSince).Local().Format("15:04:05")
-			} else {
-				model += " · model slot idle"
-			}
-			for _, d := range game.serviceProjection.Devices {
-				if slices.Contains(v.Awaiting, d.Fingerprint) {
-					health += " · awaiting " + d.DisplayName()
-					continue
-				}
-				o, ok := v.Peers[d.Fingerprint]
-				if ok && !o.Received {
-					health += " · missing reply from " + d.DisplayName()
-				}
-			}
-		}
-		agreement.Rows = append(agreement.Rows, hud.Row{Label: name, Detail: health})
-		providers.Rows = append(providers.Rows, hud.Row{Label: name, Detail: model})
-	}
 	if len(game.serviceProjection.Devices) == 0 {
 		section.Description = "No saved inference workers."
 	}
-	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), queue, deviceUsageCard(game.serviceProjection), agreement, providers}
+	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, time.Now())}
 	return section
-}
-
-func timingLabel(s domain.TimingSummary) string {
-	if s.Count == 0 {
-		return "awaiting samples"
-	}
-	return fmt.Sprintf("p99 %s (%d samples)", s.P99.Round(time.Microsecond), s.Count)
 }
 
 func (game *Game) presentedTab(tab hud.Tab) hud.Tab {
@@ -195,49 +134,6 @@ func (g *Game) workerAction(action string, callback func(string)) func() {
 		}
 	}
 	return nil
-}
-
-func taskStatusCard(devices []domain.ClusterDevice) hud.Section {
-	card := hud.Section{Title: "Inference tasks", Description: "Latest 32 tasks visible to you across the cluster."}
-	tasks := map[string]domain.TaskObservation{}
-	turns := map[string]bool{}
-	rank := map[string]int{"received": 1, "queued": 2, "owned": 3, "dispatching": 4, "finished": 5}
-	reported := false
-	for _, d := range devices {
-		if d.Inference == nil {
-			continue
-		}
-		if d.Inference.OfflineSince == 0 {
-			reported = true
-		}
-		for _, t := range d.Inference.Recent {
-			if t.State != "received" {
-				turns[t.Turn] = true
-			}
-			if rank[t.State] > rank[tasks[t.ID].State] {
-				tasks[t.ID] = t
-			}
-		}
-	}
-	ids := slices.Sorted(maps.Keys(tasks))
-	slices.Reverse(ids)
-	for _, id := range ids {
-		t := tasks[id]
-		if t.State == "received" && turns[t.Turn] {
-			continue
-		}
-		card.Rows = append(card.Rows, hud.Row{Label: t.Pool + " · " + t.State, Detail: t.ID})
-		if len(card.Rows) == 32 {
-			break
-		}
-	}
-	if len(card.Rows) == 0 {
-		card.Description = "Waiting for a worker task report."
-		if reported {
-			card.Description = "No recent tasks reported for your account."
-		}
-	}
-	return card
 }
 
 func deviceUsageCard(p ServiceProjection) hud.Section {
@@ -300,10 +196,11 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 		if detail == "" {
 			detail = "Inference totals unreported"
 		}
-		card.Rows = append(card.Rows, hud.Row{Label: name, Detail: desc + " · " + detail})
+		card.Cells = append(card.Cells, []string{name, desc, detail})
 	}
-	slices.SortStableFunc(card.Rows, func(a, b hud.Row) int {
-		return strings.Compare(a.Label, b.Label)
+	card.Columns = []string{"Device", "Hardware", "Inference totals"}
+	slices.SortStableFunc(card.Cells, func(a, b []string) int {
+		return strings.Compare(a[0], b[0])
 	})
 	return card
 }

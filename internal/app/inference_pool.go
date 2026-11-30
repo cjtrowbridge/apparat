@@ -177,6 +177,9 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		p.observer.populate(a.User, &v.Status)
 		v.Status.Timing = p.timing.Snapshot()
 		err = p.db.InferenceCounts(ctx, a.User, &v.Status)
+		if err == nil {
+			v.Status.Benchmarks, err = p.db.RecentBenchmarks(ctx, a.User, p.self)
+		}
 	case "submit":
 		if q.Job.User != a.User || q.Job.Owner != a.Device {
 			return v, httpapi.ErrDenied

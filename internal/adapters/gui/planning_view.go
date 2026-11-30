@@ -179,8 +179,8 @@ func (g *Game) planningChatBody() *widget.Container {
 		for _, step := range turn.Steps {
 			if step.Output != nil {
 				for _, call := range step.Output.Calls {
-					label, body := toolCallText(call.Name, call.Arguments)
-					block := g.toolBlock(label, body, g.chatBubbleWidth())
+					reason, label, body := toolCallText(call.Name, call.Arguments)
+					block := g.toolBlock(reason, label, body, g.chatBubbleWidth())
 					g.toolForkCard(block, step.Job, step.ResultFor(call.ID), call.DisplayTakeaway(step.Review != nil))
 					conversation.AddChild(block)
 					g.decisionCard(conversation, t, step.Job, call.Name, step.Decision, s.queuedDecision == step.Job)

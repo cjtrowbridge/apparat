@@ -1,0 +1,44 @@
+// Reports the last five successful executions for an authenticated user's worker.
+// Legacy rows retain their measurements but have no recorded completion timestamp.
+package persistence
+
+import (
+	"context"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+)
+
+const completionTimeSchema = `
+ALTER TABLE inference_jobs ADD COLUMN completed_ms INTEGER NOT NULL DEFAULT 0;
+CREATE TRIGGER stamp_inference_completion AFTER UPDATE OF state ON inference_jobs
+WHEN OLD.state!='finished' AND NEW.state='finished'
+BEGIN UPDATE inference_jobs SET completed_ms=CAST(unixepoch('subsec')*1000 AS INTEGER) WHERE id=NEW.id; END;
+CREATE INDEX worker_recent_completions ON inference_jobs(json_extract(body,'$.User'),json_extract(claim,'$.Executor'),completed_ms DESC,id DESC)
+WHERE state='finished';`
+
+func (db *DB) RecentBenchmarks(ctx context.Context, user, executor string) ([]domain.WorkerBenchmark, error) {
+	rows, err := db.sql.QueryContext(ctx, `WITH recent AS (
+      SELECT coalesce(json_extract(served_model,'$.name'),json_extract(body,'$.Packet.model.name'),'Unreported model') AS model,completed_ms,
+      json_extract(output,'$.metrics.prompt_eval_count')-coalesce(json_extract(output,'$.metrics.prompt_eval_cached_count'),0) AS p,
+      json_extract(output,'$.metrics.prompt_eval_duration') AS pt,json_extract(output,'$.metrics.eval_count') AS e,
+      json_extract(output,'$.metrics.eval_duration') AS et FROM inference_jobs
+      WHERE state='finished' AND json_extract(body,'$.User')=? AND json_extract(claim,'$.Executor')=?
+      AND coalesce(json_extract(output,'$.finish'),'') NOT IN ('error','indeterminate')
+      ORDER BY completed_ms DESC,id DESC LIMIT 5),
+      grouped AS (SELECT * FROM recent UNION ALL SELECT '',completed_ms,p,pt,e,et FROM recent)
+      SELECT model,count(*),max(completed_ms),avg(1e9*p/pt) FILTER(WHERE p>0 AND pt>0),
+      avg(1e9*e/et) FILTER(WHERE e>0 AND et>0) FROM grouped GROUP BY model ORDER BY model`, user, executor)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var result []domain.WorkerBenchmark
+	for rows.Next() {
+		var b domain.WorkerBenchmark
+		err = rows.Scan(&b.Model, &b.Tasks, &b.CompletedMS, &b.Prefill, &b.Eval)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, b)
+	}
+	return result, rows.Err()
+}

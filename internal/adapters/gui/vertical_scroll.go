@@ -5,6 +5,8 @@
 package gui
 
 import (
+	"fmt"
+	"github.com/cjtrowbridge/apparat/internal/hud"
 	"image"
 
 	"github.com/ebitenui/ebitenui/widget"
@@ -16,6 +18,21 @@ const (
 	bodyScrollDragThreshold      = 18
 	bodyScrollCancelUpdateFrames = 2
 )
+
+type rememberedScroll struct {
+	key  string
+	pane *widget.ScrollContainer
+}
+
+func (s *rememberedScroll) restore(key string, pane *widget.ScrollContainer, game *Game) {
+	if s.pane != nil && key == s.key {
+		pane.ScrollTop = s.pane.ScrollTop
+		if game.bodyScroll == s.pane {
+			game.bodyScroll = pane
+		}
+	}
+	s.key, s.pane = key, pane
+}
 
 func (game *Game) registerVerticalScroll(scroll *widget.ScrollContainer) {
 	game.verticalScrolls = append(game.verticalScrolls, scroll)
@@ -58,6 +75,7 @@ func (game *Game) updateBodyScrollMouse(x int, y int) {
 		if scroll != nil {
 			_, wheelY := ebiten.Wheel()
 			if wheelY != 0 {
+				game.nav.active = false
 				moveBodyScroll(scroll, wheelY*48)
 			}
 		}
@@ -100,6 +118,7 @@ func (game *Game) scrollBodyBy(dy int) {
 	}
 	if game.bodyScrollDragDistance >= bodyScrollDragThreshold {
 		game.bodyScrollDragMoved = true
+		game.nav.active = false
 	}
 	moveBodyScroll(game.bodyScroll, float64(dy))
 }
@@ -151,5 +170,29 @@ func (game *Game) lockBodyTabScroll() {
 func (game *Game) enforceBodyTabScrollLock() {
 	if game.bodyTabScrollLocked && game.tabScroll != nil {
 		game.tabScroll.ScrollLeft = game.bodyTabScrollLeft
+	}
+}
+
+func (game *Game) restoreDetailPane(tabData hud.Tab, scroll *widget.ScrollContainer, child bool) {
+	game.registerVerticalScroll(scroll)
+	if tabData.ID() == hud.TabProjects && game.inWorkspace() {
+		game.detailScroll = rememberedScroll{}
+		return
+	}
+	key := string(tabData.ID())
+	selected := game.selectedSectionIndex(tabData)
+	if selected >= 0 {
+		key += "/" + tabData.Sections[selected].ActionID
+	}
+	if child {
+		key += fmt.Sprintf("/%v", game.clusterTop().route)
+	}
+	previous := game.detailScroll.key
+	game.detailScroll.restore(key, scroll, game)
+	if child {
+		game.cluster.pane = scroll
+		if previous != key {
+			scroll.ScrollTop = game.clusterTop().scroll
+		}
 	}
 }
