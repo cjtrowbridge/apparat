@@ -6,10 +6,12 @@ package gui
 
 import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"strings"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -191,5 +193,44 @@ func TestProjectTerminalClipboardViews(t *testing.T) {
 		if copied != "clip" {
 			t.Fatal("project clipboard", page)
 		}
+	}
+}
+
+func TestTerminalHistoryScrollSurvivesRefresh(t *testing.T) {
+	for _, width := range []int{390, 1800} {
+		g := horizontalGame()
+		g.Layout(width, 720)
+		selectTabThroughStrip(t, g, hud.TabGlobalSession)
+		attachPlanningTestStore(g)
+		g.planning.current.TerminalHost = "test-device"
+		_, terminal := g.currentChatTerminal()
+		terminal.view, terminal.selected = "terminal", "session-a"
+		terminal.readingHistory = true
+		terminal.history = strings.Repeat("terminal output\n", 200)
+		rebuild := func() *widget.ScrollContainer {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			for _, pane := range g.verticalScrolls {
+				if pane.ContentRect().Dy() > pane.ViewRect().Dy() && pane.ViewRect().Overlaps(g.terminalOutput.passage.view.Rect) {
+					return pane
+				}
+			}
+			t.Fatal("missing scrollable terminal", width)
+			return nil
+		}
+		pane := rebuild()
+		for _, top := range []float64{0.45, 0.8, 1} {
+			pane.ScrollTop = top
+			g.bodyScroll = pane
+			pane = rebuild()
+			if pane.ScrollTop != top || g.bodyScroll != pane {
+				t.Fatal("terminal refresh lost reading position or drag", width, top, pane.ScrollTop)
+			}
+		}
+		terminal.historyCursor = "older-page"
+		if rebuild().ScrollTop != 0 {
+			t.Fatal("new output page inherited previous position")
+		}
+		g.Close()
 	}
 }

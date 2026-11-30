@@ -3,6 +3,7 @@
 Format: `last_modified | path | title | summary`
 
 2026-11-29-20-34-35 | plans/past/2026-11-30-00-00-00_global-host-terminal.md | Real host terminals for global chat | Start and recover host-account shells for global sessions on their selected Linux host.
+2026-11-29-22-10-09 | plans/past/2026-11-29-23-55-00_terminal-scroll.md | Preserve the terminal scroll position | Retain the terminal viewport through background HUD rebuilds.
 2026-11-29-21-48-53 | plans/past/2026-11-29-23-45-00_chat-window-and-onboarding.md | Chat context, transcript bounds and worker key unlock | Align main chat context with its advertised model, constrain outgoing bubble alignment and support desktop SSH passphrase entry.
 2026-11-29-20-16-58 | plans/past/2026-11-29-23-30-00_context-button-ratio.md | Show context budget arithmetic | Display used tokens plus reply reserve against the selected model window on the composer button.
 2026-11-29-21-33-14 | plans/past/2026-11-29-23-30-00_linux-arm64-worker.md | Linux ARM64 worker release | Build and qualify the ARM64 headless executable and select it for ARM64 SSH installs.

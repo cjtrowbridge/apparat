@@ -305,3 +305,5 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `thinking_settings.go`: Shared system thinking choices, settings navigation and standalone fallback.
 
 - `scrollbar.go`: Draws overflow tracks from each vertical viewport's current content bounds and captures thumb drags in a separate gutter. Terminal history uses the ordinary pane path. The live PTY renders its host-sized screen and owns its keyboard. The scrollbar regression in `vertical_scroll_test.go` exercises touch dragging, track paging, and overflow visibility at narrow and wide sizes.
+
+Chat terminal scroll panes restore their position and active drag on HUD refresh. The viewport belongs to the displayed host, session and page, including the history cursor. Opening a different page starts it at the top. The interactive PTY uses its own live screen.

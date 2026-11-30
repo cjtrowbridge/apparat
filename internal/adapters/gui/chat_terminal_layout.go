@@ -281,7 +281,6 @@ func (g *Game) chatTerminalLabel(value string) *widget.Text {
 func (g *Game) chatTerminalWorkspace(a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {
 	head := planningColumn()
 	g.chatTerminalContent(head, a, t)
-	var term widget.PreferredSizeLocateableWidget = g.planningScroll(head)
 	if t.state == "Running" && !t.hosts && !t.controls && !t.chooser && !t.readingHistory && (a.project != "" || g.ownsPlanningTerminal()) {
 		live := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true}))))
 		if t.surface == nil || t.surface.id != t.selected {
@@ -300,9 +299,24 @@ func (g *Game) chatTerminalWorkspace(a modelAddress, t *chatTerminalPane) widget
 		e.output.update(t.screen, width)
 		g.projectButton(row, "Paste", e.paste)
 		live.AddChild(head, t.surface)
-		term = live
+		g.terminalScroll = rememberedScroll{}
+		return live
 	}
-	return term
+	page := "screen"
+	switch {
+	case t.hosts:
+		page = "hosts"
+	case t.chooser:
+		page = "sessions"
+	case t.readingHistory:
+		page = "history/" + t.historyCursor
+	case t.controls:
+		page = "controls"
+	}
+	pane := g.planningScroll(head)
+	key := a.project + "/" + a.session + "/" + t.host + "/" + t.selected + "/" + page
+	g.terminalScroll.restore(key, pane, g)
+	return pane
 }
 
 func (g *Game) openChatPermissionModal(a modelAddress, t *chatTerminalPane) {

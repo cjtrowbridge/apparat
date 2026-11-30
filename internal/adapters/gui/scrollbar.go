@@ -14,9 +14,10 @@ import (
 )
 
 type scrollbarState struct {
-	reading       chatReadingPosition
-	modalScroll   *widget.ScrollContainer
-	scrollbarGrab int
+	terminalScroll rememberedScroll
+	reading        chatReadingPosition
+	modalScroll    *widget.ScrollContainer
+	scrollbarGrab  int
 }
 
 const scrollbarGutter = 16
