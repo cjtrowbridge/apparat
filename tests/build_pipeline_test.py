@@ -125,6 +125,18 @@ class BuildPipelineTest(unittest.TestCase):
     def test_gitingest_install_is_pinned(self):
         self.assertIn("gitingest==0.3.1", generate_gitingest.install_command())
 
+    def test_cross_arm64_gui_eligibility(self):
+        with mock.patch.object(build, 'host_goos', return_value='linux'), mock.patch.object(
+                build, 'host_goarch', return_value='amd64'), mock.patch.object(
+                build, 'resolve_android_toolchain', return_value=(None, ['missing sdk'], [])):
+            for issues in ([], ['missing qemu-aarch64']):
+                with mock.patch.object(build_orchestrator.linux_arm64, 'missing', return_value=issues):
+                    plans = build_orchestrator.build_plans('/usr/bin/go')
+                cross, = [plan for plan in plans if plan.name.startswith('linux/arm64/')]
+                self.assertEqual(cross.name, 'linux/arm64/apparat')
+                self.assertEqual(cross.possible, not issues)
+                self.assertEqual(cross.reasons, tuple(issues))
+
     def test_build_plan_reports_android_headless_impossible(self):
         with mock.patch("scripts.build.resolve_android_toolchain", return_value=(None, ["missing sdk"], [])):
             plans = build_orchestrator.build_plans("go")

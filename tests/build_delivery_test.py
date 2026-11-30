@@ -28,7 +28,12 @@ class DeliveryTest(unittest.TestCase):
         version = self.root/delivery.VERSION
         version.parent.mkdir(parents=True)
         version.write_text('0.1.5\n')
-        self.git('add',delivery.VERSION)
+        # The production preflight runs go test in the checkout being delivered.
+        app = self.root/'internal/app'
+        app.mkdir()
+        (self.root/'go.mod').write_text('module deliveryfixture\ngo 1.26\n')
+        (app/'knowledge_test.go').write_text('package app\nimport "testing"\nfunc TestKnowledge(t *testing.T) {}\n')
+        self.git('add', delivery.VERSION, 'go.mod', 'internal/app')
         self.git('commit','-m','initial')
         self.git('push','origin','main')
         self.output = 'releases/linux/amd64/apparat/latest'

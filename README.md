@@ -838,6 +838,8 @@ releases/<goos>/<goarch>/apparat/latest[.exe]
 releases/<goos>/<goarch>/apparatd/latest[.exe]
 ```
 
+The Linux amd64 release host also cross-builds the desktop GUI for Linux ARM64. Provision its Debian multiarch dependencies once with `python3 scripts/bootstrap.py --install-linux-arm64`. The ordinary build exercises the ARM64 executable under QEMU before publishing `releases/linux/arm64/apparat/latest`.
+
 The path uses Go `GOOS` and `GOARCH` names such as `linux/amd64`, `linux/arm64`, `windows/amd64`, or `darwin/arm64`. Windows builds use `latest.exe`; other targets use `latest`. `apparat` is the GUI binary and `apparatd` is the headless worker/service binary. Latest artifacts under `releases/` are tracked in Git so other devices can pull the current known-good GUI, headless, and Android APK builds directly. Contributors should rebuild them intentionally when build inputs change.
 
 Android Phase 5 builds the GUI APK only. The canonical Android artifact is:

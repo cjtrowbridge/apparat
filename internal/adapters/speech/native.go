@@ -7,7 +7,8 @@ package speech
 /*
 #cgo CPPFLAGS: -I${SRCDIR}/../../../third_party/speech/whisper.cpp/include -I${SRCDIR}/../../../third_party/speech/whisper.cpp/ggml/include
 #cgo CXXFLAGS: -std=c++17 -O2
-#cgo !android LDFLAGS: -L${SRCDIR}/../../../.tmp/whisper-host/lib
+#cgo !linux linux,!android,!arm64 LDFLAGS: -L${SRCDIR}/../../../.tmp/whisper-host/lib
+#cgo linux,!android,arm64 LDFLAGS: -L${SRCDIR}/../../../.tmp/whisper-linux-arm64/lib
 #cgo android LDFLAGS: -L${SRCDIR}/../../../.tmp/whisper-android/lib
 #cgo LDFLAGS: -lwhisper -lggml -lggml-cpu -lggml-base
 #cgo linux,!android LDFLAGS: -lm -ldl -lpthread

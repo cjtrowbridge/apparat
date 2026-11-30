@@ -32,7 +32,11 @@ def main():
     parser.add_argument('--install-android', action='store_true', help='Install verified Linux amd64 SDK/NDK and Temurin 21 locally')
     parser.add_argument("--install-go", action="store_true", help="Install checksum-verified Go 1.26.11 locally on Linux amd64")
     parser.add_argument('--install-cmake', action='store_true', help='Install verified local CMake on Linux amd64 for Whisper builds')
+    parser.add_argument('--install-linux-arm64', action='store_true', help='On Debian amd64, enable arm64 and install cross-compiler, GUI libraries and QEMU via apt')
     args = parser.parse_args()
+    if args.install_linux_arm64 and not args.check:
+        from linux_arm64 import install
+        install()
     if args.install_cmake and not args.check:
         from bootstrap_downloads import install_cmake
         install_cmake()
@@ -48,6 +52,10 @@ def main():
         from bootstrap_downloads import install_android
         install_android()
     results = []
+    if args.install_linux_arm64:
+        from linux_arm64 import missing
+        issues = missing()
+        results.append(('Linux ARM64 GUI', not issues, ', '.join(issues) or 'Cross tools and libraries available'))
     for source, destination in ((args.go_source, ROOT / '.tools/go1.26.11'), (args.native_source, ROOT / '.tools/native')):
         if source and not destination.exists() and not args.check:
             print(f'Installing local prerequisite: {destination.name}', flush=True)

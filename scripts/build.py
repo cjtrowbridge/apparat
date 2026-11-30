@@ -367,7 +367,7 @@ def build_desktop(go: str, goos: str, goarch: str, targets: tuple[str, ...], des
         output.parent.mkdir(parents=True, exist_ok=True)
         command = desktop_build_command(go, target, output)
         if target == "apparat":
-            speech_build.prepare()
+            speech_build.prepare(desktop_env=env)
             command[command.index("-tags") + 1] += ",speech"
         print(f"building target={target} goos={goos} goarch={goarch} output={output}")
         try:

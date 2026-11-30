@@ -15,11 +15,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 try:
-    from scripts import build, build_evidence, artifact_acceptance
+    from scripts import build, build_evidence, artifact_acceptance, linux_arm64
 except ImportError:
     import build
     import build_evidence
     import artifact_acceptance
+    import linux_arm64
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,10 @@ def build_plans(go: str) -> list[BuildPlan]:
                 possible=not go_missing,
                 reasons=go_missing,
             ))
+        if (goos, goarch) == ("linux", "amd64"):
+            reasons = (*go_missing, *linux_arm64.missing())
+            plans.append(BuildPlan("linux/arm64/apparat", "linux", "arm64", "apparat",
+                                   build.artifact_path("linux", "arm64", "apparat"), not reasons, reasons))
     except ValueError as error:
         append_unsupported_host_plans(plans, error, go_missing)
     toolchain, failures, warnings = build.resolve_android_toolchain(go)

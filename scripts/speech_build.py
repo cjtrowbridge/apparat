@@ -3,6 +3,7 @@ Uses the pinned checkout and CMake's incremental build in the ignored build tree
 """
 import argparse
 import hashlib
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT/'third_party/speech/whisper.cpp'
 
 
-def prepare(ndk=None):
+def prepare(ndk=None, desktop_env=None):
     if subprocess.check_output(['git', '-C', SOURCE, 'status', '--porcelain']).strip():
         raise ValueError('Whisper checkout must match its pinned revision')
     model = ROOT/'internal/adapters/speech/ggml-tiny.en-q5_1.bin'
@@ -26,11 +27,20 @@ def prepare(ndk=None):
     if not Path(cmake).is_file():
         subprocess.run([sys.executable, ROOT/'scripts/bootstrap.py', '--install-cmake'], check=True)
     dest = ROOT/'.tmp'/('whisper-android' if ndk else 'whisper-host')
+    arm64 = desktop_env and (desktop_env['GOOS'], desktop_env['GOARCH']) == ('linux', 'arm64')
+    if arm64:
+        dest = ROOT/'.tmp/whisper-linux-arm64'
     flags = ['-DBUILD_SHARED_LIBS=OFF', '-DGGML_NATIVE=OFF', '-DGGML_OPENMP=OFF',
              '-DGGML_BLAS=OFF', '-DGGML_ACCELERATE=OFF', '-DGGML_METAL=OFF',
              '-DWHISPER_BUILD_TESTS=OFF', '-DWHISPER_BUILD_EXAMPLES=OFF',
              '-DWHISPER_BUILD_SERVER=OFF', '-DCMAKE_POSITION_INDEPENDENT_CODE=ON',
              '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_ARCHIVE_OUTPUT_DIRECTORY={dest}/lib']
+    if arm64 and platform.machine() == 'x86_64':
+        desktop_env.update(CC='aarch64-linux-gnu-gcc', CXX='aarch64-linux-gnu-g++', CGO_ENABLED='1',
+                           CGO_CFLAGS='-O2 -g', CGO_LDFLAGS='-O2 -g',
+                           PKG_CONFIG_LIBDIR='/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig')
+        flags.extend(['-DCMAKE_SYSTEM_NAME=Linux', '-DCMAKE_SYSTEM_PROCESSOR=aarch64',
+                      '-DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc', '-DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++'])
     if ndk:
         flags.extend([f'-DCMAKE_TOOLCHAIN_FILE={ndk}/build/cmake/android.toolchain.cmake',
                       '-DANDROID_ABI=arm64-v8a', '-DANDROID_PLATFORM=android-23', '-DANDROID_STL=c++_static'])

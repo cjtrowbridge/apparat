@@ -134,7 +134,7 @@ def locked_run(root, plans, compile_target, storage):
             evidence = run/'tests'/plan.name
             evidence.mkdir(parents=True)
             device = artifact_acceptance.validate(plan,candidate,evidence,row['sha256'])
-            if plan.goos == 'android':
+            if device is not None:
                 row['device_test'] = device
             if digest(candidate) != row['sha256']:
                 raise ValueError('candidate changed after test')

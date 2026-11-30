@@ -7,6 +7,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import subprocess
 import sys
@@ -30,7 +31,7 @@ def android_device_reason():
 
 
 def run(*args, **kwargs):
-    return subprocess.check_output(args, timeout=90, **kwargs)
+    return subprocess.check_output(args, timeout=kwargs.pop('timeout', 90), **kwargs)
 
 
 def check_projects(path):
@@ -61,11 +62,11 @@ def check_projects(path):
     raise ValueError('Projects hammer tab is not visibly selected')
 
 
-def check_divider(x, xt, display, window, directory):
+def check_divider(x, xt, display, window, directory, pace):
     from PIL import Image
     x.XResizeWindow(display, ctypes.c_ulong(int(window, 16)), 960, 820)
     x.XSync(display, 0)
-    time.sleep(.7)
+    time.sleep(.7 * pace)
     y = 250
     x.XDefaultRootWindow.restype = ctypes.c_ulong
     root = x.XDefaultRootWindow(display)
@@ -76,12 +77,17 @@ def check_divider(x, xt, display, window, directory):
         with Image.open(path) as screenshot:
             return screenshot.convert('RGB').crop((0, y, 500, y+1))
 
-    before = capture('before')
-    # The responsive rail shifts the divider. Locate its solid 24-pixel band.
-    starts = [i for i in range(160, 450)
-              if before.getpixel((i-1, 0)) != before.getpixel((i, 0))
-              and all(before.getpixel((i+k, 0)) == before.getpixel((i, 0)) for k in range(1, 24))
-              and before.getpixel((i+24, 0)) != before.getpixel((i, 0))]
+    deadline = time.monotonic() + 10 * pace
+    while True:
+        before = capture('before')
+        # The responsive rail shifts the divider. Locate its solid 24-pixel band.
+        starts = [i for i in range(160, 450)
+                  if before.getpixel((i-1, 0)) != before.getpixel((i, 0))
+                  and all(before.getpixel((i+k, 0)) == before.getpixel((i, 0)) for k in range(1, 24))
+                  and before.getpixel((i+24, 0)) != before.getpixel((i, 0))]
+        if len(starts) == 1 or time.monotonic() >= deadline:
+            break
+        time.sleep(.25 * pace)
     if len(starts) != 1:
         raise ValueError(f'Expected one Projects divider, found {starts}')
     start_x = starts[0] + 4
@@ -91,27 +97,27 @@ def check_divider(x, xt, display, window, directory):
 
     xt.XTestFakeMotionEvent(display, -1, root_x.value, root_y.value, 0)
     x.XSync(display, 0)
-    time.sleep(.2)
+    time.sleep(.2 * pace)
     xt.XTestFakeButtonEvent(display, 1, 1, 0)
     x.XSync(display, 0)
-    time.sleep(.2)
+    time.sleep(.2 * pace)
     try:
         for offset in (48, 100):
             xt.XTestFakeMotionEvent(display, -1, root_x.value+offset, root_y.value, 0)
             x.XSync(display, 0)
-            time.sleep(.3)
-        deadline = time.monotonic() + 5
+            time.sleep(.3 * pace)
+        deadline = time.monotonic() + 5 * pace
         while True:
             moved = capture('held')
             if moved.getpixel((start_x+100, 0)) != moved.getpixel((start_x+100-9, 0)):
                 break
             if time.monotonic() >= deadline:
                 break
-            time.sleep(.1)
+            time.sleep(.1 * pace)
     finally:
         xt.XTestFakeButtonEvent(display, 1, 0, 0)
         x.XSync(display, 0)
-    time.sleep(.2)
+    time.sleep(.2 * pace)
     released = capture('released')
     for frame in (moved, released):
         if frame.getpixel((start_x, 0)) == before.getpixel((start_x, 0)):
@@ -120,16 +126,17 @@ def check_divider(x, xt, display, window, directory):
             raise ValueError('Desktop divider did not track the second drag step')
 
 
-def desktop_gui(binary, directory):
+def desktop_gui(binary, directory, runner=()):
+    pace = 6 if runner else 1
     x = ctypes.CDLL('libX11.so.6')
     xt = ctypes.CDLL('libXtst.so.6')
     x.XOpenDisplay.restype = ctypes.c_void_p
     display = ctypes.c_void_p(x.XOpenDisplay(None))
     if not display:
         raise RuntimeError('No test display')
-    proc = subprocess.Popen([binary, '--runtime-dir', directory/'runtime'])
+    proc = subprocess.Popen([*runner, binary, '--runtime-dir', directory/'runtime'])
     try:
-        for _ in range(80):
+        for _ in range(300 if runner else 80):
             windows = run('xwininfo', '-root', '-tree', text=True)
             setup = re.search(r'(0x[0-9a-f]+) "(?:Apparat node keys|Unlock node)"', windows)
             if setup:
@@ -146,26 +153,38 @@ def desktop_gui(binary, directory):
             time.sleep(.15)
         else:
             raise ValueError('Apparat window missing')
+        if runner:
+            from PIL import Image
+            deadline = time.monotonic() + 60
+            first = directory/'first-frame.png'
+            while time.monotonic() < deadline:
+                run('import', '-window', found[1], first)
+                with Image.open(first) as frame:
+                    if len(frame.convert('RGB').resize((64, 64)).getcolors(4096)) > 8:
+                        break
+                time.sleep(.25 * pace)
+            else:
+                raise ValueError('Emulated desktop did not render its first frame')
         window = int(found[1], 16)
         x.XSetInputFocus(display, ctypes.c_ulong(window), 1, 0)
-        time.sleep(.7)
+        time.sleep(.7 * pace)
         for sym, down in ((0xffe9, 1), (0x32, 1), (0x32, 0), (0xffe9, 0)):
             key = x.XKeysymToKeycode(display, sym)
             xt.XTestFakeKeyEvent(display, key, down, 0)
             x.XSync(display, 0)
-            time.sleep(.12)
-        time.sleep(.4)
-        check_divider(x, xt, display, found[1], directory)
+            time.sleep(.12 * pace)
+        time.sleep(.4 * pace)
+        check_divider(x, xt, display, found[1], directory, pace)
         x.XResizeWindow(display, ctypes.c_ulong(window), 660, 820)
         x.XSync(display, 0)
-        time.sleep(.7)
+        time.sleep(.7 * pace)
         xt.XTestFakeMotionEvent(display, -1, 150, 290, 0)
         for _ in range(10):
             xt.XTestFakeButtonEvent(display, 5, 1, 0)
             xt.XTestFakeButtonEvent(display, 5, 0, 0)
             x.XSync(display, 0)
-            time.sleep(.05)
-        time.sleep(.3)
+            time.sleep(.05 * pace)
+        time.sleep(.3 * pace)
         run('import', '-window', found[1], directory/'projects.png')
         check_projects(directory/'projects.png')
         def press(symbol):
@@ -173,13 +192,13 @@ def desktop_gui(binary, directory):
             for state in (1, 0):
                 xt.XTestFakeKeyEvent(display, code, state, 0)
                 x.XSync(display, 0)
-                time.sleep(.15)
+                time.sleep(.15 * pace)
         alt = x.XKeysymToKeycode(display, 0xffe9)
         xt.XTestFakeKeyEvent(display, alt, 1, 0)
         press(0x35)
         xt.XTestFakeKeyEvent(display, alt, 0, 0)
         x.XSync(display, 0)
-        time.sleep(.7)
+        time.sleep(.7 * pace)
         run('import','-window',found[1],directory/'stmpck.png')
         # Enter the gallery toolbar, then move down into the first game tile.
         press(0xff0d)
@@ -261,9 +280,21 @@ def android(binary, directory, digest):
 def validate(plan, candidate, directory, digest):
     if plan.goos == 'android':
         return android(candidate, directory, digest)
+    runner = []
+    if (plan.goos, plan.goarch) == ('linux', 'arm64'):
+        with candidate.open('rb') as stream:
+            header = stream.read(20)
+        if header[:6] != b'\x7fELF\x02\x01' or int.from_bytes(header[18:20], 'little') != 183:
+            raise ValueError('Expected a 64-bit little-endian AArch64 ELF')
+        if platform.machine() == 'x86_64':
+            # QEMU user mode cannot translate host evdev capability ioctls.
+            # Give the emulated desktop its own empty input directory.
+            prefix = directory/'guest-prefix'
+            (prefix/'dev/input').mkdir(parents=True, exist_ok=True)
+            runner = ['qemu-aarch64', '-cpu', 'cortex-a72', '-L', str(prefix)]
     if plan.goos == 'linux':
         display = ['xvfb-run', '-a'] if plan.target == 'apparat' else []
-        diagnostic = json.loads(run(*display, candidate, '--runtime-dir', directory/'doctor', '--doctor'))
+        diagnostic = json.loads(run(*display, *runner, candidate, '--runtime-dir', directory/'doctor', '--doctor'))
         expected = (Path(__file__).resolve().parents[1]/'internal/domain/release.txt').read_text().strip()
         if diagnostic.get('Version') != expected:
             raise ValueError(f'{plan.name} does not report release {expected}')
@@ -273,9 +304,13 @@ def validate(plan, candidate, directory, digest):
         run(candidate, '--runtime-dir', directory/'runtime', '--smoke-test', env=env)
     elif plan.goos == 'linux':
         env = dict(os.environ)
+        if runner:
+            env.update(GALLIUM_DRIVER='llvmpipe', LP_NUM_THREADS='4', GOMAXPROCS='4')
         env['EGL_PLATFORM'] = 'x11'
         env['GDK_BACKEND'] = 'x11'
-        run('xvfb-run', '-a', sys.executable, __file__, candidate, directory, env=env)
+        run('xvfb-run', '-a', sys.executable, __file__, candidate, directory, '--', *runner, env=env, timeout=300 if runner else 90)
+        if runner:
+            return {'state': 'passed', 'emulator': 'QEMU Cortex-A72', 'display': 'Xvfb'}
     else:
         raise ValueError(f'Native GUI qualification unavailable for {plan.goos}; not promoted')
 
@@ -284,5 +319,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
     parser.add_argument('directory', type=Path)
+    parser.add_argument('runner', nargs='*', help='Guest executable runner for cross qualification')
     args = parser.parse_args()
-    desktop_gui(args.binary, args.directory)
+    desktop_gui(args.binary, args.directory, args.runner)
