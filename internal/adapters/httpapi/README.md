@@ -50,3 +50,5 @@ Worker clients probe TLS without client credentials and require an approved devi
 
 - `preview.go`: Streams private per-job text deltas with live authorization and reconnect snapshots.
 - `participation_test.go`: Replays a signed same-revision directory from an older GUI and checks automatic recovery of pool eligibility.
+
+The worker leaves live WebSocket routes, including the inference preview, outside the HTTP byte counter so they can upgrade the connection. The production-metrics fixture in the inference integration tests checks delivery before completion and replay on reconnect.

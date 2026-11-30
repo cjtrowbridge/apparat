@@ -26,7 +26,9 @@ func workerClaims(db *persistence.DB, keys *identity.Session, artifacts string, 
 		auth.metrics = handlers[0].Metrics
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if len(handlers) > 0 && handlers[0].Metrics != nil && !strings.HasSuffix(r.URL.Path, "/live") {
+		// WebSocket handlers take ownership of the connection after authentication.
+		socket := strings.HasSuffix(r.URL.Path, "/live") || r.URL.Path == "/v1/inference/preview"
+		if len(handlers) > 0 && handlers[0].Metrics != nil && !socket {
 			start := time.Now()
 			body := &countedBody{ReadCloser: r.Body}
 			r.Body = body

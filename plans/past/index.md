@@ -2,6 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
+2026-11-29-22-59-44 | plans/past/2026-11-30-00-20-00_chat-preview-transport.md | Restore live chat generation previews | Exercise the worker preview socket with production traffic metrics enabled and preserve its WebSocket upgrade.
 2026-11-29-22-45-21 | plans/past/2026-11-30-00-05-00_inline-worker-claim.md | Inline worker fingerprint review | Keep worker trust review and claim results on the selected discovery page.
 2026-11-29-20-34-35 | plans/past/2026-11-30-00-00-00_global-host-terminal.md | Real host terminals for global chat | Start and recover host-account shells for global sessions on their selected Linux host.
 2026-11-29-22-10-09 | plans/past/2026-11-29-23-55-00_terminal-scroll.md | Preserve the terminal scroll position | Retain the terminal viewport through background HUD rebuilds.

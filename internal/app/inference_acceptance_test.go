@@ -60,7 +60,7 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	mustInference(t, err)
 	peer := domain.InferencePeer{ID: self, Address: l.Addr().String()}
-	server := httpapi.ServeWorkerListener(l, t.TempDir(), db, key, httpapi.WorkerSurface{Inference: p, Workspace: p.runtime.serveWorkspace})
+	server := httpapi.ServeWorkerListener(l, t.TempDir(), db, key, httpapi.WorkerSurface{Inference: p, Workspace: p.runtime.serveWorkspace, Metrics: &p.runtime.observations})
 	t.Cleanup(func() {
 		_ = server.Close()
 	})
