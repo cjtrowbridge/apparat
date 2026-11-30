@@ -286,3 +286,5 @@ Phase 11C/12: use Medium as the configurable chat thinking default, resolve it a
 Phase 12 worker rates: require a successful call with more than 100 uncached prefill and 100 generated tokens and positive durations. Select the latest five qualifying calls and weight rates by elapsed time. Verify threshold boundaries and the trashcan0 sample.
 
 Phase 12 Cluster Status and Text Generation: match the shared table inset to windowMargin, remove overview rate rows, and show lifetime device completions with five eligible samples independently per model. Verify legacy data, eligibility, and narrow/wide tables.
+
+Phase 12 hardware inventory: exclude emulated display adapters and connector entries, retain physical cards and deduplicate driver counters. Verify the reported KVM/V100 topology in a sysfs fixture and on the enrolled worker.
