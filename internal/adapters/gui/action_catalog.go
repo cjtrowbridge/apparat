@@ -233,21 +233,21 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 			})
 		}
 		if s.ActionID == "add-new-device" {
+			g.claimActions(add, owner, path)
 			if g.canOfferPair() {
 				add("personal-pair-offer", owner, g.lan.device, "Pair another personal device", path+" / Pair another personal device", g.offerPair)
 			}
 			for _, name := range g.discoverableNames() {
 				label := g.discoveryLabel(name)
-				if g.runtimeInfo.PairPersonal != nil {
+				if g.lan.claim == nil && g.runtimeInfo.PairPersonal != nil {
 					add("personal-pair-receive", owner, g.lan.device+"/"+name, "Receive my identity from "+label, path+" / "+label+" / Receive my identity", func() {
 						g.pairFrom(name)
 					})
 				}
-				if g.runtimeInfo.ClaimHost != nil {
-					add("claim-dialog", owner, g.lan.device+"/"+name, "Claim "+label, path+" / "+label+" / Claim host", func() {
-						g.beginClaim(name)
-					})
-				}
+				g.registerClaimStart(add, owner, path, name, label, func() {
+					g.selectTab(index, nil)
+					g.selectSection(tab.ID(), i)
+				})
 				add("discovered-host", owner, g.lan.device+"/"+name, label, path+" / "+label, func() {
 					g.selectTab(index, nil)
 					g.selectSection(tab.ID(), i)

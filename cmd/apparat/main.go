@@ -12,6 +12,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/mockprovider"
 	"github.com/cjtrowbridge/apparat/internal/app"
 	"github.com/cjtrowbridge/apparat/internal/config"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"github.com/cjtrowbridge/apparat/internal/platform"
 	"os"
 	"os/signal"
@@ -111,8 +112,8 @@ func run() (code int) {
 			node.CheckWorker(ctx, id, dialog)
 		}, PairPersonal: func(network, host string) {
 			node.PairDialog(ctx, network, host, dialog)
-		}, ClaimHost: func(network, host string) {
-			node.ClaimWithDialog(ctx, network, host, dialog)
+		}, ClaimHost: func(ctx context.Context, network, host string, review identity.Dialog) (string, error) {
+			return node.ClaimWorker(ctx, network, host, dialog, review)
 		}, WorkingDir: wd, RuntimePath: cfg.RootDir, BinaryPath: executable, Queries: node})
 	} else {
 		err = node.Start(ctx)

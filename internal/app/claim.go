@@ -13,25 +13,15 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
-func (node *Runtime) ClaimWithDialog(ctx context.Context, network, host string, dialog identity.Dialog) {
+func (node *Runtime) ClaimWorker(ctx context.Context, network, host string, setup, review identity.Dialog) (string, error) {
 	if !node.claimMu.TryLock() {
-		return
+		return "", errors.New("Another identity operation is in progress. Try again.")
 	}
 	defer node.claimMu.Unlock()
-
-	if node.Personal == nil {
-		return
+	if node.Personal == nil || !node.Keys.SetupHostname(setup) {
+		return "", errors.New("Identity setup is required to claim this worker.")
 	}
-	if !node.Keys.SetupHostname(dialog) {
-		return
-	}
-	status, err := node.authenticateWorker(ctx, network, host, dialog)
-	if err != nil {
-		nativeQuestion(dialog, "notice", "Claim worker", err.Error())
-		return
-	}
-	label := domain.PoolDevice{Host: host, Worker: true}
-	nativeQuestion(dialog, "notice", label.DisplayName(host), status)
+	return node.authenticateWorker(ctx, network, host, review)
 }
 
 func (node *Runtime) authenticateWorker(ctx context.Context, network, host string, dialog identity.Dialog) (string, error) {

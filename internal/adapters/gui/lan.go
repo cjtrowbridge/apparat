@@ -21,6 +21,7 @@ import (
 )
 
 type lanView struct {
+	claim                     *inlineClaim
 	device, message, selected string
 	names                     []string
 	cancel                    context.CancelFunc
@@ -32,14 +33,16 @@ type lanView struct {
 func (g *Game) discoveryContent(c *widget.Container) {
 	if g.lan.selected != "" {
 		c.AddChild(widget.NewText(widget.TextOpts.Text(wrapSelectorLabel(g.discoveryLabel(g.lan.selected), *g.pageTitleFace, max(1, g.detailPanePreferredWidth()-24)), g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(g.detailPanePreferredWidth()-24))))
-		if g.runtimeInfo.ClaimHost != nil {
+		if g.lan.claim != nil {
+			g.claimContent(c)
+		} else if g.runtimeInfo.ClaimHost != nil {
 			host := g.lan.selected
 			g.projectButton(c, "Claim this host for your cluster", func() {
 				g.beginClaim(host)
 			})
 			c.AddChild(g.detailText("Connect using your saved Apparat identity."))
 		}
-		if g.runtimeInfo.PairPersonal != nil {
+		if g.lan.claim == nil && g.runtimeInfo.PairPersonal != nil {
 			host := g.lan.selected
 			g.projectButton(c, "Receive my identity from this device", func() {
 				g.pairFrom(host)
@@ -158,7 +161,7 @@ func (g *Game) receiveLAN(msg string) {
 	}
 	g.lan.message = msg
 	g.lan.names = names
-	if !slices.Contains(names, g.lan.selected) {
+	if g.lan.claim == nil && !slices.Contains(names, g.lan.selected) {
 		g.lan.selected = ""
 	}
 	g.layoutDirty = true
@@ -166,17 +169,25 @@ func (g *Game) receiveLAN(msg string) {
 
 func (g *Game) openPeer(name string) {
 	if slices.Contains(g.discoverableNames(), name) {
+		if name != g.lan.selected {
+			g.leavePeer()
+		}
 		g.lan.selected = name
 		g.layoutDirty = true
 	}
 }
 
 func (g *Game) leavePeer() {
+	if g.lan.claim != nil {
+		g.lan.claim.cancel()
+		g.lan.claim = nil
+	}
 	g.lan.selected = ""
 	g.layoutDirty = true
 }
 
 func (g *Game) stopLAN() {
+	g.leavePeer()
 	if g.lan.cancel != nil {
 		g.lan.cancel()
 	}
@@ -193,11 +204,12 @@ func (g *Game) pollLAN() {
 	}
 	i := g.selectedSectionIndex(tab)
 	if tab.ID() != hud.TabCluster || g.collapsed() && !g.detailOpen[hud.TabCluster] || i < 0 || i >= len(tab.Sections) || tab.Sections[i].ActionID != "add-new-device" {
-		if g.lan.active {
+		if g.lan.active || g.lan.claim != nil {
 			g.stopLAN()
 		}
 		return
 	}
+	g.pollClaim()
 	if g.runtimeInfo.BrowseLAN != nil && time.Now().After(g.lan.next) {
 		g.lan.active = true
 		g.lan.next = time.Now().Add(time.Second)
@@ -207,6 +219,9 @@ func (g *Game) pollLAN() {
 			Hosts   []string
 		}
 		if json.Unmarshal([]byte(msg), &result) == nil && result.Network != "" {
+			if g.lan.claim != nil && g.lan.device != result.Network {
+				g.leavePeer()
+			}
 			g.lan.device = result.Network
 			msg = lanNames(result.Hosts)
 		}
@@ -225,12 +240,6 @@ func (g *Game) configureAPI() {
 		go func() {
 			_ = cmd.Run()
 		}()
-	}
-}
-
-func (g *Game) beginClaim(host string) {
-	if g.runtimeInfo.ClaimHost != nil && slices.Contains(g.discoverableNames(), host) {
-		go g.runtimeInfo.ClaimHost(g.lan.device, host)
 	}
 }
 

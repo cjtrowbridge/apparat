@@ -5,9 +5,13 @@
 package gui
 
 import (
+	"context"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"image"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -209,7 +213,9 @@ func TestPersonalClusterDialogsFollowAvailability(t *testing.T) {
 	g.runtimeInfo.EditName = func() {}
 	g.serviceProjection.ScreenName = "Example owner"
 	g.runtimeInfo.PairPersonal = func(string, string) {}
-	g.runtimeInfo.ClaimHost = func(string, string) {}
+	g.runtimeInfo.ClaimHost = func(context.Context, string, string, identity.Dialog) (string, error) {
+		return "", nil
+	}
 	g.receiveLAN(lanNames([]string{"fixture"}))
 	if len(g.queryActions("open receive my identity from fixture", true).Choices) != 1 {
 		t.Fatal("missing peer pairing action")
@@ -221,6 +227,66 @@ func TestPersonalClusterDialogsFollowAvailability(t *testing.T) {
 	for _, action := range g.actionCatalog() {
 		if action.Address.Kind == "claim-dialog" || action.Address.Kind == "personal-pair-receive" {
 			t.Fatal("departed host has claim action")
+		}
+	}
+}
+
+func TestInlineClaimReview(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, answer := range []string{"Keep disconnected", "I verified the fingerprint", "Back"} {
+			g := NewGame()
+			g.Layout(width, 844)
+			selectTabThroughStrip(t, g, hud.TabCluster)
+			tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+			for i, section := range tab.Sections {
+				if section.ActionID == "add-new-device" {
+					g.selectSection(tab.ID(), i)
+				}
+			}
+			received := make(chan string, 1)
+			g.runtimeInfo.ClaimHost = func(ctx context.Context, network, host string, review identity.Dialog) (string, error) {
+				received <- review(`{"Op":"trust","Message":"Compare the fingerprint\nabcdef","Options":["Keep disconnected","I verified the fingerprint"]}`)
+				return "Finished", nil
+			}
+			g.receiveLAN(lanNames([]string{"fixture"}))
+			g.beginClaim("fixture")
+			c := g.lan.claim
+			select {
+			case c.current = <-c.questions:
+			case <-time.After(time.Second):
+				t.Fatal("missing trust question")
+			}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			if g.lan.selected != "fixture" || len(g.queryActions("open I verified the fingerprint", true).Choices) != 1 {
+				t.Fatal("missing inline review", width)
+			}
+			expected := "null"
+			if answer == "Back" {
+				g.leavePeer()
+			} else {
+				expected = strconv.Quote(answer)
+				var button *widget.Button
+				for _, target := range g.bodyTargets() {
+					if focusLabel(target.w) == answer {
+						button, _ = target.w.(*widget.Button)
+					}
+				}
+				if button == nil {
+					t.Fatal("missing inline decision button", width, answer)
+				}
+				button.Click()
+				event.ExecuteDeferred()
+			}
+			select {
+			case result := <-received:
+				if result != expected {
+					t.Fatal("unexpected trust decision", result)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("claim did not unblock")
+			}
+			g.Close()
 		}
 	}
 }

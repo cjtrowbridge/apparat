@@ -23,7 +23,7 @@ Set up a named worker from an admin workstation, claim it, then validate its req
 
 ## knowledge/apparat/nodes/claim-and-verify
 Confirm the intended worker fingerprint and verify admission under the installing identity.
-On the same approved LAN, open Cluster → Add New Device, select the advertised hostname and compare its presented fingerprint with the independently obtained worker fingerprint from installation or the host console. The installing identity signs the first claim. Verify the saved worker identity and authenticated administrator access. A discovered device is only a candidate. Keep a mismatched identity disconnected. Use knowledge/nodes for saved registrations.
+On the same approved LAN, open Cluster → Add New Device, select the advertised hostname and compare its presented fingerprint with the independently obtained worker fingerprint from installation or the host console. On the selected host page choose I verified the fingerprint only after comparing both values. Keep disconnected declines the claim. The installing identity signs the first claim. Verify the saved worker identity and authenticated administrator access. A discovered device is only a candidate. Keep a mismatched identity disconnected. Use knowledge/nodes for saved registrations.
 
 ## knowledge/apparat/terminals
 Identify the terminal host, access mode, isolated checkout and recovery operation.

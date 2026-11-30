@@ -6,6 +6,8 @@ package apparatmobile
 
 import (
 	"context"
+	"errors"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"sync"
 )
 
@@ -35,13 +37,14 @@ func LockKeys() {
 	}
 }
 
-func claimHost(network, host string) {
+func claimHost(ctx context.Context, network, host string, review identity.Dialog) (string, error) {
 	identitySetup.Lock()
 	dialogs := currentDialogs
 	identitySetup.Unlock()
-	if dialogs != nil {
-		node.ClaimWithDialog(context.Background(), network, host, dialogs.Ask)
+	if dialogs == nil {
+		return "", errors.New("Unlock your saved Apparat identity to connect.")
 	}
+	return node.ClaimWorker(ctx, network, host, dialogs.Ask, review)
 }
 
 func editScreenName() {

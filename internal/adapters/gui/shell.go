@@ -3,8 +3,10 @@
 package gui
 
 import (
+	"context"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/hud"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
 var ErrRestart = errors.New("restart Apparat after update")
@@ -21,7 +23,7 @@ type RuntimeInfo struct {
 	BrowseLAN          func(bool) string
 	CheckWorker        func(string)
 	PairPersonal       func(string, string)
-	ClaimHost          func(string, string)
+	ClaimHost          func(context.Context, string, string, identity.Dialog) (string, error)
 	EditName           func()
 	SpeakChoice        func(string)
 	MicrophoneReady    func() bool

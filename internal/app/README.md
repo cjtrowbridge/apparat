@@ -44,7 +44,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 - `workspace_test.go`: Verifies editable working trees, selection isolation and durable workspace records.
 
 - `workspace_save.go`: Records file transaction identity, base, outcome and rejection before allowing a replay.
-- `claim.go`: Confirms the selected hostname and invited worker fingerprint in local dialogs, signs with both unlocked identities and records the acknowledged worker.
+- `claim.go`: Probes the selected worker and requests an explicit fingerprint decision on its discovery page, signs with both unlocked identities and records the acknowledged worker.
 - `personal_pair.go`: Opens or joins one explicitly approved two-code pairing session. The Linux sender selects an enabled API network grant. The receiver unlocks its portable identity locally and records the signed worker pins.
 - `reconcile.go`: Coalesces peer sync after local activity, refreshes on the worker-configured interval, retries unavailable workers, and invalidates denied reader views.
 
