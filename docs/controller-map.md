@@ -90,7 +90,7 @@ Opening a discovered worker exposes **Claim this host for your cluster**. Keyboa
 
 The Cluster heading gear opens Cluster settings. Escape, B, Android Back and the detail-page Back button return one level. Selecting a task opens its details. Cancellation and role changes have a separate confirmation.
 
-Cluster pool detail uses three focusable emoji tabs for Tasks, Devices and Authorized users. Directional navigation reaches task status and order, device rows and the administrator's add-user control. Opening a worker from Devices pushes its normal detail page. Back restores Devices for that pool.
+Cluster pool detail uses three focusable emoji tabs for Devices, Tasks and Authorized users. Directional navigation reaches task status and order, device rows and the administrator's add-user control. Opening a worker from Devices pushes its normal detail page. Back restores Devices for that pool.
 
 In Projects, focus the pinned ➕ New Project and activate it to focus device search. A nonempty search with one matching host selects it and puts focus on repository source. Choosing a source focuses the first template or import option. Choosing an option with additional fields focuses the first field. Tab and Shift+Tab follow the visible form order, and the D-pad moves to adjacent controls. Android focuses the search launcher and opens the system keyboard on activation. A confirmed worker also exposes Clone from GitHub. Local setup opens the workspace and worker setup opens its read-only checkout summary.
 

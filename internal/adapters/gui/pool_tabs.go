@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"cmp"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -14,7 +15,7 @@ import (
 	"time"
 )
 
-var poolViews = []struct{ name, icon string }{{"Tasks", "2611"}, {"Devices", "1f5a7"}, {"Authorized users", "1f465"}}
+var poolViews = []struct{ name, icon string }{{"Devices", "1f5a7"}, {"Tasks", "2611"}, {"Authorized users", "1f465"}}
 var taskFilters = []string{"Completed", "Queued", "Running", "Cancelled", "All"}
 
 func sectionPool(s hud.Section) string {
@@ -56,10 +57,7 @@ func (g *Game) selectPoolView(f *clusterFrame, name string) {
 func (g *Game) poolTabs(c *widget.Container, f *clusterFrame) {
 	p := f.page.Overview
 	row := controlRow(c)
-	active := f.poolTab
-	if active == "" {
-		active = "Tasks"
-	}
+	active := cmp.Or(f.poolTab, poolViews[0].name)
 	for _, v := range poolViews {
 		b := g.hudIcon(v.icon, func() {
 			g.selectPoolView(f, v.name)
@@ -192,7 +190,7 @@ func (g *Game) poolActions(add registerAction, index int, f *clusterFrame) {
 			g.selectPoolView(f, v.name)
 		})
 	}
-	switch f.poolTab {
+	switch cmp.Or(f.poolTab, poolViews[0].name) {
 	case "Devices":
 		for _, o := range p.Devices {
 			nav("pool-worker", o.Route.Target, o.Label, func() {

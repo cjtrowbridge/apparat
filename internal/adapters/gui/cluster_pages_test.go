@@ -137,6 +137,20 @@ func TestPoolTabsAndDirectoryReturn(t *testing.T) {
 		g.serviceProjection.Devices = []domain.ClusterDevice{{Host: "worker", Fingerprint: "w"}}
 		g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "pool", Pool: "Chat Pool"}, page: domain.ClusterPage{Title: "Chat Pool", Overview: &domain.PoolOverview{GlobalModel: domain.ModelRef{Provider: "ollama", Name: "test-model"}, Devices: []domain.PoolDeviceRow{{ClusterOption: opt}}}}})
 		f := g.clusterTop()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		workerAvailable := false
+		for _, action := range g.actionCatalog() {
+			if action.Address.Kind == "pool-worker" && action.Address.Target == opt.Route.Target {
+				workerAvailable = true
+			}
+			if action.Address.Kind == "pool-filter" {
+				t.Fatal("task filters exposed before selecting Tasks")
+			}
+		}
+		if !workerAvailable || poolViews[0].name != "Devices" || poolViews[1].name != "Tasks" {
+			t.Fatal("pool must open on Devices with Tasks second")
+		}
 		if !poolTaskMatches("succeeded", f.taskFilter) || poolTaskMatches("running", f.taskFilter) || f.oldestFirst {
 			t.Fatal("unexpected initial task filter or sort order")
 		}

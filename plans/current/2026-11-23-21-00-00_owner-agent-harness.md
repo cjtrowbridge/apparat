@@ -288,3 +288,5 @@ Phase 12 worker rates: require a successful call with more than 100 uncached pre
 Phase 12 Cluster Status and Text Generation: match the shared table inset to windowMargin, remove overview rate rows, and show lifetime device completions with five eligible samples independently per model. Verify legacy data, eligibility, and narrow/wide tables.
 
 Phase 12 hardware inventory: exclude emulated display adapters and connector entries, retain physical cards and deduplicate driver counters. Verify the reported KVM/V100 topology in a sysfs fixture and on the enrolled worker.
+
+Phase 12 pool navigation: open every pool on Devices, followed by Tasks and Authorized users. Keep the action directory aligned with the visible tab and verify narrow and wide navigation.
