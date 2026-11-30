@@ -10,6 +10,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
+	"slices"
 )
 
 func (n *Runtime) participationPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
@@ -139,6 +140,26 @@ func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice) erro
 		if e.Target != w.Fingerprint || e.Value != "joining" {
 			continue
 		}
+		directory, err := n.WorkerDirectory(ctx)
+		if err != nil {
+			return err
+		}
+		service, changed, err := refreshJoinRoutes(e.Service, directory, e.Cluster)
+		if err != nil {
+			return err
+		}
+		if changed {
+			e.Service = service
+			e.Base++
+			e.ID = commandID()
+			updated, signErr := n.Personal.Propose(n.Keys, e)
+			if signErr != nil {
+				return signErr
+			}
+			err = n.database.SaveParticipation(ctx, updated, false)
+			n.RequestSync()
+			return err
+		}
 		c, err := n.openSavedWorker(ctx, w)
 		if err != nil {
 			return err
@@ -170,4 +191,36 @@ func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice) erro
 		return errors.New("resume superseded by another participation change")
 	}
 	return nil
+}
+
+// An interrupted join keeps all required pins, even when a peer is absent from this
+// console. A signed pause may exempt a source; verified directory changes update routes.
+func refreshJoinRoutes(service string, directory []domain.ClusterDevice, cluster string) (string, bool, error) {
+	var peers []domain.InferencePeer
+	err := json.Unmarshal([]byte(service), &peers)
+	if err != nil {
+		return service, false, err
+	}
+	updated := slices.Clone(peers)
+	for _, w := range directory {
+		if w.Cluster != cluster {
+			continue
+		}
+		for i, peer := range updated {
+			if peer.ID != w.Fingerprint {
+				continue
+			}
+			if w.Paused {
+				updated = slices.Delete(updated, i, i+1)
+			} else if w.Address != "" {
+				updated[i].Address = w.Address
+			}
+			break
+		}
+	}
+	if slices.Equal(updated, peers) {
+		return service, false, nil
+	}
+	raw, err := json.Marshal(updated)
+	return string(raw), true, err
 }

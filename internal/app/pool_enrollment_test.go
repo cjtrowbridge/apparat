@@ -3,7 +3,10 @@
 package app
 
 import (
+	"encoding/json"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
+	"slices"
 	"testing"
 )
 
@@ -48,5 +51,24 @@ func TestInferencePoolEnrollment(t *testing.T) {
 	set("enabled")
 	if !access(pool, worker.peer.ID, false) {
 		t.Fatal("worker did not re-enable")
+	}
+}
+
+func TestRefreshJoinRoutes(t *testing.T) {
+	peers := []domain.InferencePeer{{ID: "paused", Address: "old"}, {ID: "moved", Address: "old"}, {ID: "unknown", Address: "keep"}}
+	raw, err := json.Marshal(peers)
+	mustInference(t, err)
+	directory := []domain.ClusterDevice{{Cluster: "c", Fingerprint: "paused", Paused: true}, {Cluster: "c", Fingerprint: "moved", Address: "new"}, {Cluster: "other", Fingerprint: "unknown", Paused: true}}
+	next, changed, err := refreshJoinRoutes(string(raw), directory, "c")
+	mustInference(t, err)
+	var got []domain.InferencePeer
+	err = json.Unmarshal([]byte(next), &got)
+	mustInference(t, err)
+	if !changed || !slices.Equal(got, []domain.InferencePeer{{ID: "moved", Address: "new"}, peers[2]}) {
+		t.Fatal("incorrect resume sources", got)
+	}
+	_, changed, err = refreshJoinRoutes(next, directory, "c")
+	if changed || err != nil {
+		t.Fatal("stable endpoints renewed a signed join", err)
 	}
 }
