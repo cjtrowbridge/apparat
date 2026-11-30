@@ -35,15 +35,15 @@ func TestModelSpeed(t *testing.T) {
 			}
 		}
 		if err == nil {
-			err = db.FinishInference(ctx, claim, domain.ChatOutput{Metrics: metrics})
+			err = db.FinishInference(ctx, claim, domain.ChatOutput{Finish: "stop", Metrics: metrics})
 		}
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	m := map[string]float64{"prompt_eval_count": 120, "prompt_eval_cached_count": 20, "prompt_eval_duration": 1e9, "eval_count": 12, "eval_duration": 2e9}
+	m := map[string]float64{"prompt_eval_count": 221, "prompt_eval_cached_count": 20, "prompt_eval_duration": 1e9, "eval_count": 120, "eval_duration": 2e9}
 	record("a", "worker", model, m)
-	record("b", "worker", model, map[string]float64{"eval_count": 6, "eval_duration": 1e9, "prompt_eval_count": 20, "prompt_eval_duration": 3e9})
+	record("b", "worker", model, map[string]float64{"eval_count": 180, "eval_duration": 1e9, "prompt_eval_count": 103, "prompt_eval_duration": 3e9})
 	record("replica", "other", model, m)
 	other := model
 	other.Digest = "other"
@@ -51,15 +51,15 @@ func TestModelSpeed(t *testing.T) {
 	record("missing", "worker", model, nil)
 	record("a", "worker", model, m)
 	usage, err := db.DeviceUsage(ctx, "worker")
-	if err != nil || usage.Prompts != 4 || usage.Tokens != 30 {
+	if err != nil || usage.Prompts != 4 || usage.Tokens != 420 {
 		t.Fatal("executor usage after replay", usage, err)
 	}
 	v, err := db.ModelSpeed(ctx, "worker", model)
-	if err != nil || v.Prefill == nil || *v.Prefill != 30 || v.Eval == nil || *v.Eval != 6 {
+	if err != nil || v.Prefill == nil || *v.Prefill != 76 || v.Eval == nil || *v.Eval != 100 {
 		t.Fatalf("wrong measured rates: %+v %v", v, err)
 	}
 	v, err = db.ModelSpeed(ctx, "worker", otherServedModel)
-	if err != nil || v.Eval == nil || *v.Eval != 6 {
+	if err != nil || v.Eval == nil || *v.Eval != 60 {
 		t.Fatal("missing actual model measurements", v, err)
 	}
 	v, err = db.ModelSpeed(ctx, "worker", other)
@@ -73,8 +73,25 @@ func TestModelSpeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	for _, sample := range []struct {
+		id, finish    string
+		prefill, eval int
+	}{
+		{"boundary-input", "stop", 100, 101},
+		{"boundary-output", "stop", 101, 100},
+		{"cancel", "cancelled", 101, 101},
+		{"aborted", "error", 101, 101},
+		{"unknown", "indeterminate", 101, 101},
+		{"short", "stop", 101, 1},
+	} {
+		record(sample.id, "worker", model, m)
+		_, err = db.sql.ExecContext(ctx, `UPDATE inference_jobs SET completed_ms=9876543210001, output=json_set(output,'$.finish',?,'$.metrics.prompt_eval_count',?,'$.metrics.eval_count',?) WHERE id=?`, sample.finish, sample.prefill+20, sample.eval, sample.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	recent, err := db.RecentBenchmarks(ctx, "", "worker")
-	if err != nil || len(recent) != 2 || recent[0].Tasks != 5 || recent[0].CompletedMS != 9876543210000 || recent[0].Prefill == nil || *recent[0].Prefill != 100 || *recent[0].Eval != 6 || recent[1].Model != "a" {
+	if err != nil || len(recent) != 2 || recent[0].Tasks != 5 || recent[0].CompletedMS != 9876543210000 || recent[0].Prefill == nil || *recent[0].Prefill != 201 || *recent[0].Eval != 60 || recent[1].Model != "a" {
 		t.Fatal("last five executor tasks", recent, err)
 	}
 	v, err = db.ModelSpeed(ctx, "unused", model)

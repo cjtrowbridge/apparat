@@ -282,3 +282,5 @@ Phase 11C/12 reopened sessions: use a matching advertised model limit as the dis
 Phase 11C context meter layout: measure the displayed token label before layout, preserve horizontal padding and relayout when editing changes its width. Check the reported 10.7k/262.1k case in the Linux GUI.
 
 Phase 11C/12: use Medium as the configurable chat thinking default, resolve it against worker choices, and improve the Thinking and Context panels with headings, descriptions and an expanded token breakdown. Verify persistence, typed request settings and both panel layouts.
+
+Phase 12 worker rates: require a successful call with more than 100 uncached prefill and 100 generated tokens and positive durations. Select the latest five qualifying calls and weight rates by elapsed time. Verify threshold boundaries and the trashcan0 sample.

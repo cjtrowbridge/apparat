@@ -257,15 +257,14 @@ func (db *DB) ModelSpeed(ctx context.Context, executor string, model domain.Mode
       SELECT output,coalesce(served_model,json_extract(body,'$.Packet.model')) AS model
       FROM inference_jobs WHERE state='finished' AND json_extract(claim,'$.Executor')=?
     ), samples AS (
-      SELECT json_extract(output,'$.metrics.prompt_eval_count') - coalesce(json_extract(output,'$.metrics.prompt_eval_cached_count'),0) AS p,
+      SELECT output,json_extract(output,'$.metrics.prompt_eval_count') - coalesce(json_extract(output,'$.metrics.prompt_eval_cached_count'),0) AS p,
              json_extract(output,'$.metrics.prompt_eval_duration') AS pt,
              json_extract(output,'$.metrics.eval_count') AS e, json_extract(output,'$.metrics.eval_duration') AS et
       FROM executions WHERE json_extract(model,'$.provider')=? AND json_extract(model,'$.name')=?
         AND coalesce(json_extract(model,'$.digest'),'')=?
         AND coalesce(json_extract(model,'$.worker'),'')=?)
-      SELECT 1e9*total(p) FILTER (WHERE p>0 AND pt>0)/total(pt) FILTER (WHERE p>0 AND pt>0),
-             1e9*total(e) FILTER (WHERE e>0 AND et>0)/total(et) FILTER (WHERE e>0 AND et>0)
-      FROM samples`, executor, model.Provider, model.Name, model.Digest, model.Worker).Scan(&v.Prefill, &v.Eval)
+      SELECT 1e9*total(p)/total(pt),1e9*total(e)/total(et)
+      FROM samples WHERE `+benchmarkEligible, executor, model.Provider, model.Name, model.Digest, model.Worker).Scan(&v.Prefill, &v.Eval)
 	return
 }
 

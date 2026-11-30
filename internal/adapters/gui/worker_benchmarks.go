@@ -38,7 +38,7 @@ func gpuNames(v *domain.WorkerInventory) string {
 	return strings.Join(names, ", ")
 }
 func workerPerformanceCard(devices []domain.ClusterDevice, now time.Time) hud.Section {
-	card := hud.Section{Title: "Worker performance", Description: "Average tokens per second over the last five completed tasks.", Columns: []string{"GPU", "Hostname", "Prefill TPS", "Eval TPS", "Last completed"}}
+	card := hud.Section{Title: "Worker performance", Description: "Rates use up to five recent successful calls with over 100 uncached prefill tokens and over 100 generated tokens each.", Columns: []string{"GPU", "Hostname", "Prefill TPS", "Eval TPS", "Samples", "Last qualifying call"}}
 	for _, d := range devices {
 		var b domain.WorkerBenchmark
 		if d.Inference != nil && len(d.Inference.Benchmarks) > 0 {
@@ -48,7 +48,7 @@ func workerPerformanceCard(devices []domain.ClusterDevice, now time.Time) hud.Se
 		if b.CompletedMS > 0 {
 			since = max(time.Duration(0), now.Sub(time.UnixMilli(b.CompletedMS))).Truncate(time.Second).String() + " ago"
 		}
-		card.Cells = append(card.Cells, []string{gpuNames(d.Inventory), d.DisplayName(), benchmarkRate(b.Prefill), benchmarkRate(b.Eval), since})
+		card.Cells = append(card.Cells, []string{gpuNames(d.Inventory), d.DisplayName(), benchmarkRate(b.Prefill), benchmarkRate(b.Eval), fmt.Sprint(b.Tasks), since})
 	}
 	slices.SortStableFunc(card.Cells, func(a, b []string) int {
 		return strings.Compare(a[1], b[1])

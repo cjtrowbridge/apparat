@@ -195,7 +195,7 @@ func TestClusterStatusCards(t *testing.T) {
 			found = true
 			g.selectSection(hud.TabCluster, i)
 			renderNavigation(g)
-			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 || len(s.DetailSections[2].Columns) != 5 {
+			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 || len(s.DetailSections[2].Columns) != 6 || s.DetailSections[2].Columns[4] != "Samples" {
 				t.Fatal("missing cluster hardware or report tables")
 			}
 			g.detailScroll.pane.ScrollTop = .63
