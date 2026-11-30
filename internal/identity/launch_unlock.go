@@ -47,7 +47,7 @@ func (s *Session) wrapLocal(password string) (string, bool) {
 	sealed := aead.Seal(nil, nil, []byte(password), nil)
 	return launchPrefix + base64.RawStdEncoding.EncodeToString(sealed), true
 }
-func (p *Personal) unlockLocal(ui setupUI, device *Session, ref string) bool {
+func (p *Personal) unlockLocal(ui setupUI, device *Session, ref string, wrapOnSave bool) bool {
 	encoded, local := strings.CutPrefix(ref, launchPrefix)
 	if local {
 		aead := device.launchCipher()
@@ -62,6 +62,9 @@ func (p *Personal) unlockLocal(ui setupUI, device *Session, ref string) bool {
 	password, ok := ui.ask("load", "Unlock personal identity", "", ref)
 	if !ok || p.Unlock([]byte(password)) != nil {
 		return false
+	}
+	if !wrapOnSave {
+		return true
 	}
 	replacement, wrapped := device.wrapLocal(password)
 	if wrapped {

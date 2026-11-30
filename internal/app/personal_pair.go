@@ -12,7 +12,6 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
@@ -167,16 +166,9 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 		err = n.rememberGUIPeer(localCtx, httpapi.PairedPeer(wire))
 	}
 	if err == nil {
-		n.Personal.OfferPairedUnlock(dialog, password, n.personalUnlockDevice())
+		n.Personal.OfferPairedUnlock(dialog, password, n.Keys)
 	}
 	return err
-}
-
-func (n *Runtime) personalUnlockDevice() *identity.Session {
-	if runtime.GOOS == "android" {
-		return n.Keys
-	}
-	return nil
 }
 
 func (n *Runtime) rememberGUIPeer(ctx context.Context, d domain.PoolDevice) error {

@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -126,7 +127,7 @@ func TestLaunchUnlockMigration(t *testing.T) {
 			return "null"
 		}
 		device.Setup(dialog)
-		user.Setup(dialog, device)
+		user.setup(dialog, device, true)
 		if user.ScreenName() != "Updated" || loads != 2-launch {
 			t.Fatal("wrong launch identity or prompt count", loads)
 		}
@@ -134,9 +135,65 @@ func TestLaunchUnlockMigration(t *testing.T) {
 			t.Fatal("legacy reference did not migrate")
 		}
 		device.Setup(dialog)
-		user.Setup(dialog, device)
+		user.setup(dialog, device, true)
 		if loads != 2-launch {
 			t.Fatal("unlocked session prompted again")
+		}
+	}
+}
+
+func TestDesktopSystemUnlockAcrossLaunches(t *testing.T) {
+	if runtime.GOOS == "android" {
+		t.Skip("desktop keyring policy")
+	}
+	const password = "personal test password"
+	const system = "system test secret"
+	userDir, deviceDir := t.TempDir(), t.TempDir()
+	user := NewPersonal(userDir)
+	device := NewSession(deviceDir)
+	err := user.Create("Desktop", []byte(password))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = device.Install(nil, "", "system", system, "node-ref", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrapped, ok := device.wrapLocal(password)
+	if !ok {
+		t.Fatal("fixture wrapping unavailable")
+	}
+	path := filepath.Join(filepath.Dir(user.path), "unlock.ref")
+	for _, ref := range []string{"personal-ref", wrapped} {
+		err := atomicWrite(path, []byte(ref), 0600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			d, p := NewSession(deviceDir), NewPersonal(userDir)
+			dialog := func(raw string) string {
+				var r request
+				err := json.Unmarshal([]byte(raw), &r)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if r.Op == "load" && r.Value == "node-ref" {
+					return `"system test secret"`
+				}
+				if r.Op == "load" && r.Value == "personal-ref" {
+					return `"personal test password"`
+				}
+				t.Fatalf("unexpected desktop credential request %s", r.Op)
+				return "null"
+			}
+			d.Setup(dialog)
+			p.Setup(dialog, d)
+			got, err := readPrivate(path)
+			if err != nil || string(got) != ref || p.ScreenName() != "Desktop" {
+				t.Fatal("desktop launch did not preserve saved unlock")
+			}
+			d.Lock()
+			p.Lock()
 		}
 	}
 }

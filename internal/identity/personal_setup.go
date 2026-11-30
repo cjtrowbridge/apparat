@@ -6,9 +6,14 @@ import (
 	"encoding/base64"
 	"os"
 	"path/filepath"
+	"runtime"
 )
 
 func (p *Personal) Setup(dialog Dialog, device *Session) bool {
+	return p.setup(dialog, device, runtime.GOOS == "android")
+}
+
+func (p *Personal) setup(dialog Dialog, device *Session, wrapOnSave bool) bool {
 	p.mu.Lock()
 	ready := len(p.key) > 0
 	p.mu.Unlock()
@@ -19,7 +24,7 @@ func (p *Personal) Setup(dialog Dialog, device *Session) bool {
 	_, err := os.Lstat(p.path)
 	if !os.IsNotExist(err) {
 		ref, readErr := readPrivate(filepath.Join(filepath.Dir(p.path), "unlock.ref"))
-		if readErr == nil && p.unlockLocal(ui, device, string(ref)) {
+		if readErr == nil && p.unlockLocal(ui, device, string(ref), wrapOnSave) {
 			return false
 		}
 		password, ok := ui.ask("password", "Unlock personal identity", "Enter your personal identity password.", "")
@@ -79,6 +84,9 @@ func (p *Personal) Setup(dialog Dialog, device *Session) bool {
 		ui.ask("notice", "Personal identity setup", err.Error(), "")
 		return false
 	}
+	if !wrapOnSave {
+		device = nil
+	}
 	p.offerSystemUnlock(ui, password, device)
 	choice, ok := ui.ask("choose", "Personal identity ready", "Keep an encrypted recovery copy so you can restore your user on another device.", "", "Save recovery copy", "Finish")
 	if ok && choice == "Save recovery copy" {
@@ -123,6 +131,9 @@ func (p *Personal) offerSystemUnlock(ui setupUI, password string, device *Sessio
 func (p *Personal) OfferPairedUnlock(dialog Dialog, password string, device *Session) {
 	_, err := os.Lstat(filepath.Join(filepath.Dir(p.path), "unlock.ref"))
 	if os.IsNotExist(err) {
+		if runtime.GOOS != "android" {
+			device = nil
+		}
 		p.offerSystemUnlock(setupUI{dialog}, password, device)
 	}
 }

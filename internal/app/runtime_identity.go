@@ -15,7 +15,7 @@ func (node *Runtime) SetupIdentities(dialog identity.Dialog) {
 	node.Keys.Setup(dialog)
 	if node.Personal != nil && node.Keys.State() == "unlocked" {
 		node.Keys.SetupHostname(dialog)
-		if node.Personal.Setup(dialog, node.personalUnlockDevice()) {
+		if node.Personal.Setup(dialog, node.Keys) {
 			node.openDiscovery.Store(true)
 			return
 		}
