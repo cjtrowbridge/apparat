@@ -4,9 +4,11 @@ Run on the admin's Linux amd64 or arm64 Apparat workstation using a trusted SSH 
 import argparse
 import hashlib
 import json
+import os
 import platform
 import re
 import shlex
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -88,12 +90,25 @@ def qualified_worker(system_machine, report):
     return binary, digest
 
 
+def installer_ssh(host):
+    env = os.environ.copy()
+    options = list(OPTIONS)
+    helper = shutil.which(env.get("SSH_ASKPASS") or "ssh-askpass")
+    if helper and (env.get("DISPLAY") or env.get("WAYLAND_DISPLAY")):
+        # Only OpenSSH and the desktop helper handle the private key passphrase.
+        options.remove("-oBatchMode=yes")
+        options += ["-oBatchMode=no", "-oAddKeysToAgent=yes", "-oPasswordAuthentication=no",
+                    "-oKbdInteractiveAuthentication=no"]
+        env.update(SSH_ASKPASS=helper, SSH_ASKPASS_REQUIRE="force")
+    return ["ssh", *options, "--", host], env
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", help="SSH destination for the worker service account")
     args = parser.parse_args()
-    ssh = ["ssh", *OPTIONS, "--", args.host]
-    remote = subprocess.check_output([*ssh, "uname -sm"], text=True).strip()
+    ssh, env = installer_ssh(args.host)
+    remote = subprocess.check_output([*ssh, "uname -sm"], env=env, stdin=subprocess.DEVNULL, text=True).strip()
     report = json.loads((ROOT / "releases/verified.json").read_text())
     try:
         binary, digest = qualified_worker(remote, report)
@@ -105,7 +120,7 @@ def main():
         parser.exit(1, "Invalid installing identity.\n")
     command = shlex.join(["sh", "-c", INSTALL, "install-worker", digest, owner, remote])
     with binary.open("rb") as stream:
-        subprocess.run([*ssh, command], stdin=stream, check=True)
+        subprocess.run([*ssh, command], stdin=stream, env=env, check=True)
     print("Worker installed. Open Cluster → Add New Device to claim it.")
 
 

@@ -120,10 +120,10 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		if button.Text().Label != "Stop" || button.GetWidget().Disabled || m.capacity != 8192 || m.GetWidget().Rect.Empty() {
 			t.Fatal("pending chat lost controls", width)
 		}
-		if m.Text().Label != "Context · 8.2k" || m.overflow() || m.Reported {
+		if m.Text().Label != "Context · 65.5k" || m.overflow() || m.Reported {
 			t.Fatal("unmeasured chat showed usage")
 		}
-		if !strings.Contains(m.details(), "Context capacity: 8192 tokens") || !strings.Contains(m.details(), "Model maximum: 65536 tokens") {
+		if !strings.Contains(m.details(), "Worker runtime window: 8192 tokens") || !strings.Contains(m.details(), "Model maximum: 65536 tokens") {
 			t.Fatal("missing advertised limits before first response", m.details())
 		}
 		s.Turns[0].Steps = []domain.ChatStep{{Output: &domain.ChatOutput{Metrics: map[string]float64{"prompt_eval_count": 4000, "eval_count": 95}}}}
@@ -143,6 +143,8 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		if button.Text().Label != "Steer" || m.overflow() || m.total() != 8192 {
 			t.Fatal("draft or reserve counted incorrectly")
 		}
+		g.planning.picker.options[0].Offerings[0].MaxContextTokens = 0
+		m.readCapacity(&g.planning.picker, address)
 		g.globalDraft += "5"
 		g.updatePlanningControls()
 		if m.Text().Label != "(4.1k + 4.1k) / 8.2k" || !m.overflow() || !strings.Contains(m.details(), "Compaction required") {
@@ -156,6 +158,7 @@ func TestChatComposerPendingControlsAndContext(t *testing.T) {
 		g.showContext(m)
 		renderNavigation(g)
 		g.planning.picker.options[0].ContextTokens = 0
+		g.planning.picker.options[0].Offerings[0].MaxContextTokens = 65536
 		g.rebuildUI(g.shell.Snapshot())
 		if !strings.Contains(g.actions.prompt, "Model context limit: 65536 tokens") || strings.Contains(g.actions.prompt, "8192 tokens") || m.overflow() {
 			t.Fatal("open details did not distinguish model maximum from runtime capacity", g.actions.prompt)
@@ -277,6 +280,8 @@ func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
 	if m.capacity != 0 || m.Reported || m.Text().Label != "Context · 262.1k" || !strings.Contains(m.details(), "262144 tokens") {
 		t.Fatal("missing advertised limit on reopened conversation", m.details(), m.Text().Label)
 	}
+	g.planning.picker.options[0].ContextTokens = 32768
+	m.readCapacity(&g.planning.picker, a)
 	m.Reported = true
 	m.Tokens = 6604
 	g.updatePlanningControls()
@@ -287,5 +292,19 @@ func TestReopenedChatAdvertisedContextLimit(t *testing.T) {
 	}
 	if m.Text().Label != "(6.6k + 4.1k) / 262.1k" {
 		t.Fatal("missing advertised denominator", m.Text().Label)
+	}
+}
+
+func TestDesktopTranscriptBoundsWithLongNotice(t *testing.T) {
+	g := horizontalGame()
+	g.Layout(1856, 900)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	g.planning.sync.notice = strings.Repeat("Long status message ", 30)
+	g.planning.current.Turns = []domain.ChatTurn{{Input: "Right aligned message"}}
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	pane := g.planning.pane
+	if pane.ContentRect().Dx() > pane.ViewRect().Dx() {
+		t.Fatal("outgoing messages align beyond the chat column", pane.ContentRect(), pane.ViewRect())
 	}
 }

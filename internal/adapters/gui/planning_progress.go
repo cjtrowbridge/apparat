@@ -17,7 +17,7 @@ func stoppedReason(t domain.ChatTurn) string {
 	case "Provider finished: error":
 		return "The model service reported an error. Review the message before sending again."
 	case "Provider finished: length":
-		return "The model reached its output limit. Try a shorter request."
+		return "The model reached its reply token limit during generation."
 	case "Provider finished: cancelled":
 		return "The model service cancelled the request. Send a new message to continue."
 	case "Cancelled by user":

@@ -20,7 +20,7 @@ func planningColumn() *widget.Container {
 	return widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(bodyGap))))
 }
 
-func (g *Game) planningScroll(content *widget.Container) *widget.ScrollContainer {
+func (g *Game) planningScroll(content widget.PreferredSizeLocateableWidget) *widget.ScrollContainer {
 	pane := widget.NewScrollContainer(widget.ScrollContainerOpts.Content(content), widget.ScrollContainerOpts.Image(createScrollContainerImage()), widget.ScrollContainerOpts.StretchContentWidth(), widget.ScrollContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: 0})))
 	g.registerVerticalScroll(pane)
 	return pane
@@ -160,7 +160,7 @@ func (g *Game) planningChatBody() *widget.Container {
 		if p.sync.failedSend {
 			g.sendChecklistFailure(conversation, p.sync.notice)
 		} else {
-			conversation.AddChild(g.hudText(p.sync.notice))
+			conversation.AddChild(widget.NewText(widget.TextOpts.Text(p.sync.notice, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(g.chatBubbleWidth()))))
 		}
 	}
 	message, busy := g.planningReadStatus(false)
@@ -196,7 +196,14 @@ func (g *Game) planningChatBody() *widget.Container {
 		}
 		g.globalTurnProgress(conversation, s, turn)
 	}
-	p.pane = g.planningScroll(conversation)
+	if g.desktopPlanning() {
+		_, width, _ := g.planningWidths()
+		p.pane = g.planningScroll(boundPreferredWidth(conversation, func() int {
+			return width - scrollbarGutter
+		}))
+	} else {
+		p.pane = g.planningScroll(conversation)
+	}
 	p.pane.ScrollTop = s.scroll
 	var workspace widget.PreferredSizeLocateableWidget
 	if t != nil && !g.desktopPlanning() {

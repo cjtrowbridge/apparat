@@ -22,6 +22,16 @@ class BuildPipelineTest(unittest.TestCase):
             self.assertEqual(build.host_goos(), "linux")
             self.assertEqual(build.host_goarch(), "amd64")
 
+    def test_installer_uses_private_desktop_prompt_only_on_desktop(self):
+        for display in ("", ":1"):
+            with mock.patch.dict(install_worker.os.environ, {"DISPLAY": display}, clear=True), mock.patch.object(
+                    install_worker.shutil, "which", return_value="/usr/bin/ssh-askpass"):
+                args, env = install_worker.installer_ssh("test-host")
+                self.assertIn("-oStrictHostKeyChecking=yes", args)
+                self.assertIn("-oPreferredAuthentications=publickey", args)
+                self.assertEqual("-oBatchMode=yes" in args, not display)
+                self.assertEqual(env.get("SSH_ASKPASS_REQUIRE") == "force", bool(display))
+
     def test_installer_selects_qualified_worker_for_each_machine(self):
         import hashlib
         import tempfile

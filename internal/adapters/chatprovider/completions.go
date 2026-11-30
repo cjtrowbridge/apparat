@@ -18,6 +18,7 @@ import (
 )
 
 type Completions struct {
+	ModelContextTokens   int
 	Preview              func(stage, text string)
 	endpoint, model, key string
 	client               http.Client

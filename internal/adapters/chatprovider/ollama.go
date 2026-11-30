@@ -49,6 +49,9 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 		tools = append(tools, map[string]any{"type": "function", "function": map[string]any{"name": t.Name, "description": t.Description, "parameters": t.Parameters}})
 	}
 	options := map[string]int{"num_predict": r.MaxOutputTokens}
+	if p.ModelContextTokens > 0 {
+		options["num_ctx"] = p.ModelContextTokens
+	}
 	request := map[string]any{"model": p.model, "messages": messages, "tools": tools, "stream": true, "options": options}
 	if r.Thinking != "" {
 		if !r.Thinking.Valid() {
@@ -68,6 +71,9 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 	if r.Route == "session-title" {
 		options["num_ctx"] = 4096
 		request["think"] = false
+	}
+	if p.ModelContextTokens > 0 {
+		options["num_ctx"] = min(options["num_ctx"], p.ModelContextTokens)
 	}
 	body, err := json.Marshal(request)
 	if err != nil {

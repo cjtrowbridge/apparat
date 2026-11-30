@@ -36,10 +36,10 @@ func (m *contextMeter) total() int {
 	return m.used() + domain.ChatReplyReserve
 }
 func (m *contextMeter) limit() int {
-	if m.capacity > 0 {
-		return m.capacity
+	if m.maximum > 0 {
+		return m.maximum
 	}
-	return m.maximum
+	return m.capacity
 }
 func (m *contextMeter) overflow() bool {
 	return m.Reported && m.limit() > 0 && m.total() > m.limit()
@@ -58,10 +58,10 @@ func (m *contextMeter) details() string {
 func (m *contextMeter) capacityText() string {
 	capacity := "No context limit is available in the worker catalog for this model."
 	if m.capacity > 0 {
-		capacity = fmt.Sprintf("Context capacity: %d tokens.", m.capacity)
+		capacity = fmt.Sprintf("Worker runtime window: %d tokens.", m.capacity)
 	}
 	if m.capacity == 0 && m.maximum > 0 {
-		capacity = fmt.Sprintf("Model context limit: %d tokens. A worker may load a smaller window.", m.maximum)
+		capacity = fmt.Sprintf("Model context limit: %d tokens.", m.maximum)
 	} else if m.maximum > 0 {
 		capacity += fmt.Sprintf(" Model maximum: %d tokens.", m.maximum)
 	}

@@ -83,6 +83,12 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 	if e != nil {
 		return false
 	}
+	for _, model := range inventory.Models {
+		if model.Name == local.Name && model.Digest == local.Digest {
+			provider.ModelContextTokens = model.MaxContextTokens
+			break
+		}
+	}
 	if p.execute(ctx, roster, r, local, provider) {
 		p.observer.stalled(j.User, false)
 		return true
