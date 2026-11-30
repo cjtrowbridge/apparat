@@ -61,6 +61,8 @@ func applyEdit(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
 	var result sql.Result
 	var err error
 	switch e.Kind {
+	case "inference_pool":
+		return setInferencePool(ctx, tx, e)
 	case "update_worker":
 		if e.Target == "" {
 			return errors.New("worker required")

@@ -161,3 +161,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `tool_fork_test.go`: excerpt integrity cases and a local onboarding-page regression and optional live short procedure, absent-evidence, false-answer and denial evaluations. Set APPARAT_FORK_TEST_MODEL and APPARAT_FORK_TEST_ENDPOINT for TestLiveToolFork.
 
 - `inference_cancel.go`: propagates owner-scoped cancellation and interrupts the matching provider context. Reconciliation retains outstanding cancellation work across disconnection.
+- `pool_enrollment.go`: Applies administrator execution choices and refreshes the acknowledged policy replica.
+- `device_participation.go`: Reconciles signed device participation changes and handles offline pause and pinned resume.
+- `inference_participation.go`: Computes the active voting revision from signed choices and restores completed calls without a provider dispatch.
+- `pool_enrollment_test.go`: Exercises signed pool changes at the initial GUI authority and verifies independent execution and submission eligibility.

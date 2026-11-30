@@ -1972,6 +1972,9 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 
 ## Phase 12: Multi-Instance Local Inference Drivers, Health, Capabilities, And Advertisements
 
+- [x] Add signed per-worker inference pool enrollment and registered-device pause/resume. Preserve enrollment, filter active polling and replication, retain deferred receipts and reconcile the returning worker over its pinned connection.
+
+
 **User outcome:** One Apparat node can discover, configure, supervise, inspect, and safely advertise any number of local inference services, including duplicates of the same provider.
 
 **Dependencies:** Phase 8 shared core/service slice, Phase 10 identity/gateway, and Phase 6 service contracts.

@@ -361,6 +361,12 @@ func (game *Game) selectedSectionIndex(tabData hud.Tab) int {
 
 func (game *Game) sectionDetail(detailContainer *widget.Container, tabID hud.TabID, section hud.Section) {
 	detailContainer.AddChild(game.buildSectionContainer(section))
+	opt := game.participationLink(section.ActionID)
+	if tabID == hud.TabCluster && opt.Label != "" {
+		game.projectButton(controlRow(detailContainer), opt.Label, func() {
+			game.applyParticipation(opt)
+		})
+	}
 	game.addInventoryCards(detailContainer, section.DetailSections)
 	for _, opt := range game.deviceManagementLinks(section.ActionID) {
 		if opt.Route.Page == "ollama" {

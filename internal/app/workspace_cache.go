@@ -6,6 +6,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
+	"strings"
 
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
@@ -84,6 +86,13 @@ type cachedCredential struct {
 }
 
 func (n *Runtime) workspaceClient(ctx context.Context, host string) (*httpapi.WorkerClient, error) {
+	id, workerHost := strings.CutPrefix(host, "worker-")
+	if workerHost {
+		paused, err := n.database.PausedRegistration(ctx, n.PlanningUser(), id)
+		if err != nil || paused {
+			return nil, errors.New("worker is paused or its registration is unavailable")
+		}
+	}
 	return n.cachedWorker(ctx, host, func() (*httpapi.WorkerClient, error) {
 		return n.projectHost(ctx, host)
 	})

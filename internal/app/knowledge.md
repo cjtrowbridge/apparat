@@ -10,7 +10,7 @@ apparat runs the graphical console. apparatd runs a headless cluster worker. Bot
 
 ## knowledge/apparat/nodes
 Install, claim and verify workers, including workers intended to serve models.
-A worker can be enrolled before it owns a repository or serves inference. An SSH destination is a transport address. A worker fingerprint identifies its installation.
+A worker can be enrolled before it owns a repository or serves inference. An SSH destination is a transport address. A worker fingerprint identifies its installation. The device detail in Cluster lets an administrator pause that identity while it is offline. Keep the enrollment for a later resume. Pause removes the device from active work and replication as workers acknowledge the signed change. Each inference pool also has its own Devices eligibility toggle. Disabling only a pool keeps the worker available for synchronization.
 
 ## knowledge/apparat/nodes/how-to-add-a-node
 Set up a named worker from an admin workstation, claim it, then validate its requested role.

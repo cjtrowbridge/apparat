@@ -89,18 +89,18 @@ func (db *DB) AcknowledgePacket(ctx context.Context, job string) error {
 }
 
 // Keep existing transcript writers and replay pending packets to newly joined replicas.
-func (db *DB) PrepareMembershipChange(ctx context.Context, previous domain.InferenceRoster) error {
+func (db *DB) PrepareMembershipChange(ctx context.Context, previous domain.InferenceRoster, participation ...bool) error {
 	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 	var busy bool
-	err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM inference_jobs WHERE state IN ('owned','dispatching') OR state='finished' AND delivered=0 AND json_extract(claim,'$.Executor')=(SELECT worker FROM worker_cluster))").Scan(&busy)
+	err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM inference_jobs WHERE state IN ('owned','dispatching') OR state='finished' AND delivered=0 AND active_delivered=0 AND json_extract(claim,'$.Executor')=(SELECT worker FROM worker_cluster))").Scan(&busy)
 	if err != nil {
 		return err
 	}
-	if busy {
+	if busy && !(len(participation) > 0 && participation[0]) {
 		return errors.New("worker has outstanding ownership receipts")
 	}
 	rows, err := tx.QueryContext(ctx, "SELECT user,session FROM global_chats")

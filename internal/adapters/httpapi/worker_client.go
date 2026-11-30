@@ -111,6 +111,7 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 		return err
 	}
 	req.Header.Set("Apparat-Device-Directory", "1")
+	req.Header.Set("Apparat-Participation", "1")
 	req.Header.Set("Apparat-Thinking-Default", "1")
 	cursor, isSync := input.(persistence.SyncCursor)
 	if isSync && cursor.UsageHead != "" {
@@ -231,4 +232,31 @@ func (c *WorkerClient) ChangeThinkingPolicyAsAuthority(ctx context.Context, p *i
 	}
 	var event persistence.PolicyEvent
 	return c.call(ctx, "POST", "/v1/admin/thinking-default", signed, &event)
+}
+
+func (c *WorkerClient) SetInferencePool(ctx context.Context, p *identity.Personal, d *identity.Session, e identity.PolicyEdit, authority, previous string) error {
+	if authority != identity.Fingerprint(d.Public()) {
+		_, err := c.ChangePolicy(ctx, p, d, e, previous)
+		return err
+	}
+	proposal, err := p.Propose(d, e)
+	if err != nil {
+		return err
+	}
+	event, err := persistence.SignInferencePool(proposal, previous, d)
+	if err != nil {
+		return err
+	}
+	var receipt persistence.PolicyEvent
+	return c.call(ctx, "POST", "/v1/admin/inference-pool", event, &receipt)
+}
+
+func (c *WorkerClient) Participation(ctx context.Context, change *identity.Proposal) ([]identity.Proposal, error) {
+	var out []identity.Proposal
+	method := "GET"
+	if change != nil {
+		method = "POST"
+	}
+	err := c.call(ctx, method, "/v1/participation", change, &out)
+	return out, err
 }

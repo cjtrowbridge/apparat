@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
@@ -46,9 +47,12 @@ func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 		user := n.Personal.Fingerprint()
 		next := time.Now().Add(5 * time.Minute)
 		if user != "" && len(n.Keys.Public()) > 0 {
-			workers, err := db.KnownWorkers(ctx, user)
+			workers, err := n.WorkerDirectory(ctx)
 			if err == nil {
 				for _, worker := range workers {
+					if worker.Paused && !worker.Joining {
+						continue
+					}
 					key := user + "/" + worker.Fingerprint
 					s := peers[key]
 					now := time.Now()
@@ -78,12 +82,26 @@ func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 }
 
 func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.ClusterDevice, user string) (time.Duration, error) {
+	if w.Joining {
+		return time.Second, n.finishRejoin(ctx, w)
+	}
 	a := persistence.Access{Cluster: w.Cluster, User: user, Device: identity.Fingerprint(n.Keys.Public())}
 	c, err := n.openSavedWorker(ctx, w)
 	if err == nil && c.Access.Cluster == a.Cluster && c.Access.User == a.User && c.Access.Device == a.Device {
 		if c.Access.Admission != "approved" {
 			err = httpapi.ErrDenied
 		} else {
+			if slices.ContainsFunc(w.Roster, func(d domain.PoolDevice) bool {
+				return d.Worker && d.PoolControls
+			}) {
+				err = syncParticipation(ctx, db, c)
+				if err != nil {
+					return 0, err
+				}
+				if n.pausedPeer(ctx, w.Cluster, w.Fingerprint) {
+					return time.Minute, nil
+				}
+			}
 			_, _ = n.syncGlobalModel(ctx, c)
 			for range 8 {
 				var seconds int

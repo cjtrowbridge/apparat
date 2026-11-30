@@ -75,7 +75,9 @@ func (g *Game) poolTabs(c *widget.Container, f *clusterFrame) {
 			g.poolSpeedTable(c, p)
 		} else {
 			for _, opt := range p.Devices {
-				g.projectButton(c, opt.Label, func() {
+				row := controlRow(c)
+				row.AddChild(g.poolToggle(opt))
+				g.projectButton(row, opt.Label, func() {
 					g.clusterOpen(opt.Route)
 				})
 			}
@@ -193,6 +195,11 @@ func (g *Game) poolActions(add registerAction, index int, f *clusterFrame) {
 	switch cmp.Or(f.poolTab, poolViews[0].name) {
 	case "Devices":
 		for _, o := range p.Devices {
+			if o.PoolToggle.Run != nil {
+				nav("pool-enrollment", o.Route.Target, o.PoolToggle.Label, func() {
+					g.clusterSelect(o.PoolToggle)
+				})
+			}
 			nav("pool-worker", o.Route.Target, o.Label, func() {
 				g.clusterOpen(o.Route)
 			})
@@ -264,7 +271,22 @@ func (g *Game) poolSpeedTable(c *widget.Container, p *domain.PoolOverview) {
 			g.clusterOpen(d.Route)
 		})
 		button.GetWidget().LayoutData = widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true}
-		rows = append(rows, tableRow{cell, g.detailText(format(d.Speed.Prefill) + " / " + format(d.Speed.Eval)), g.detailText(format(d.ProjectSpeed.Prefill) + " / " + format(d.ProjectSpeed.Eval))})
+		rows = append(rows, tableRow{g.poolToggle(d), cell, g.detailText(format(d.Speed.Prefill) + " / " + format(d.Speed.Eval)), g.detailText(format(d.ProjectSpeed.Prefill) + " / " + format(d.ProjectSpeed.Eval))})
 	}
-	c.AddChild(g.borderedTable(tableRow{g.detailText("Device"), g.detailText("tps prefill/eval\nGlobal default"), g.detailText("tps prefill/eval\nProject default")}, rows...))
+	c.AddChild(g.borderedTable(tableRow{g.detailText("Enabled"), g.detailText("Device"), g.detailText("tps prefill/eval\nGlobal default"), g.detailText("tps prefill/eval\nProject default")}, rows...))
+}
+
+func (g *Game) poolToggle(d domain.PoolDeviceRow) *widget.Button {
+	icon := "2753"
+	switch d.PoolStatus {
+	case "enabled":
+		icon = "2705"
+	case "disabled":
+		icon = "274c"
+	}
+	b := g.hudIcon(icon, func() {
+		g.clusterSelect(d.PoolToggle)
+	})
+	b.GetWidget().Disabled = d.PoolToggle.Run == nil
+	return b
 }

@@ -73,6 +73,7 @@ ALTER TABLE claimed_workers ADD COLUMN hardware BLOB;`},
     ALTER TABLE worker_cluster ADD COLUMN thinking TEXT NOT NULL DEFAULT '';
     ALTER TABLE worker_cluster ADD COLUMN thinking_revision INTEGER NOT NULL DEFAULT 0;`},
 	{Version: 41, Name: "successful_device_completions", SQL: "DROP TRIGGER completed_inference_usage; DELETE FROM inference_usage;" + strings.ReplaceAll(populateUsage, "NOT IN ('error','indeterminate')", "IN ('stop','length','tool_calls')")},
+	{Version: 42, Name: "worker_participation", SQL: participationSchema},
 }
 
 func (db *DB) Migrate(ctx context.Context) error {

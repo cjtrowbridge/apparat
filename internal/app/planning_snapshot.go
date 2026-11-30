@@ -110,5 +110,14 @@ func (n *Runtime) savedPlanning(ctx context.Context, user, id string, history bo
 			v.Session.Description = h.Description
 		}
 	}
+	if v.Session != nil && v.Session.Home != "" {
+		paused, readErr := n.database.PausedRegistration(ctx, user, v.Session.Home)
+		if readErr != nil {
+			return readErr
+		}
+		if paused {
+			v.SyncReason = "This session’s home device is paused. Saved messages are available. Resume the device to continue."
+		}
+	}
 	return err
 }

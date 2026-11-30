@@ -1,0 +1,173 @@
+// Replicates independently signed administrator choices over pinned worker connections.
+// Directory entries and keys stay available while routine contact is suspended.
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
+)
+
+func (n *Runtime) participationPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
+	rows, err := n.WorkerDirectory(ctx)
+	if err != nil {
+		return domain.ClusterPage{}, err
+	}
+	for _, w := range rows {
+		if w.Fingerprint != r.Worker || !w.Admin {
+			continue
+		}
+		page := domain.ClusterPage{Title: w.DisplayName(), Detail: "Pause suspends cluster participation and keeps this device enrolled."}
+		desired, label := "paused", "Pause device"
+		if w.Paused {
+			desired, label = "joining", "Resume device"
+			if w.Joining {
+				desired, label = "paused", "Cancel resume"
+			}
+		}
+		if r.Target != "" && r.Target != desired {
+			return page, nil
+		}
+		page.Options = []domain.ClusterOption{{Label: label, Run: func(ctx context.Context, _ string) error {
+			changes, err := n.database.DeviceParticipation(ctx, w.Cluster)
+			if err != nil {
+				return err
+			}
+			var generation uint64 = 1
+			for _, p := range changes {
+				if p.Edit.Target == w.Fingerprint {
+					if p.Edit.Value == desired {
+						return nil
+					}
+					generation = p.Edit.Base + 1
+				}
+			}
+			edit := identity.PolicyEdit{Kind: "device_participation", Cluster: w.Cluster, Target: w.Fingerprint, ID: commandID(), Base: generation, Value: desired}
+			if desired == "joining" {
+				roster := membershipFor(w.Cluster, domain.ActiveWorkers(rows))
+				raw, e := json.Marshal(roster.Peers)
+				if e != nil {
+					return e
+				}
+				edit.Service = string(raw)
+			}
+			p, err := n.Personal.Propose(n.Keys, edit)
+			if err != nil {
+				return err
+			}
+			err = n.database.SaveParticipation(ctx, p, false)
+			n.RequestSync()
+			n.notifyInventory()
+			return err
+		}}}
+		return page, nil
+	}
+	return domain.ClusterPage{}, errors.New("device administrator access required")
+}
+
+func syncParticipation(ctx context.Context, db *persistence.DB, c *httpapi.WorkerClient) error {
+	changes, err := c.Participation(ctx, nil)
+	if err != nil {
+		return err
+	}
+	remote := map[string]string{}
+	for _, p := range changes {
+		if p.Edit.Cluster != c.Access.Cluster {
+			return errors.New("unexpected participation cluster")
+		}
+		err = db.SaveParticipation(ctx, p, false)
+		if err != nil {
+			return err
+		}
+		err = db.AcknowledgeParticipation(ctx, c.Worker, p)
+		if err != nil {
+			return err
+		}
+		remote[p.Edit.Target] = p.Edit.ID
+	}
+	if !c.Access.Admin {
+		return nil
+	}
+	local, err := db.DeviceParticipation(ctx, c.Access.Cluster)
+	if err != nil {
+		return err
+	}
+	for _, p := range local {
+		if remote[p.Edit.Target] != p.Edit.ID {
+			confirmed, sendErr := c.Participation(ctx, &p)
+			if sendErr != nil {
+				return sendErr
+			}
+			for _, result := range confirmed {
+				if result.Edit.Target == p.Edit.Target && result.Edit.ID == p.Edit.ID {
+					err = db.AcknowledgeParticipation(ctx, c.Worker, p)
+					if err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (n *Runtime) pausedPeer(ctx context.Context, cluster, id string) bool {
+	n.mu.Lock()
+	db := n.database
+	n.mu.Unlock()
+	if db == nil {
+		return true
+	}
+	paused, err := db.IsPaused(ctx, cluster, id)
+	return err != nil || paused
+}
+
+func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice) error {
+	if !w.Admin {
+		return errors.New("resume requires an administrator")
+	}
+	entries, err := n.database.DeviceParticipation(ctx, w.Cluster)
+	if err != nil {
+		return err
+	}
+	for _, join := range entries {
+		e := join.Edit
+		if e.Target != w.Fingerprint || e.Value != "joining" {
+			continue
+		}
+		c, err := n.openSavedWorker(ctx, w)
+		if err != nil {
+			return err
+		}
+		// Explicitly requested control traffic is the only route to this pin during rejoin.
+		_, err = c.Participation(ctx, &join)
+		if err != nil {
+			return err
+		}
+		e.Base++
+		e.ID = "play-" + join.Edit.ID
+		e.Value = "active"
+		e.Service = join.Edit.ID
+		play, err := n.Personal.Propose(n.Keys, e)
+		if err != nil {
+			return err
+		}
+		confirmed, err := c.Participation(ctx, &play)
+		if err != nil {
+			return err
+		}
+		for _, p := range confirmed {
+			if p.Edit.Target == w.Fingerprint && p.Edit.ID == e.ID {
+				err = n.database.SaveParticipation(ctx, p, false)
+				n.RequestSync()
+				return err
+			}
+		}
+		return errors.New("resume superseded by another participation change")
+	}
+	return nil
+}

@@ -221,7 +221,41 @@ func TestGlobalChatSkipsUnreachableReplica(t *testing.T) {
 	if reply.Answer.State != "reserved" || owner.p.dispatchNext(ctx) {
 		t.Fatal("expected one recheck of the disconnected proposer")
 	}
-	if !owner.p.dispatchNext(ctx) || owner.p.deliverPendingResults(ctx) {
+	if owner.p.dispatchNext(ctx) {
+		t.Fatal("isolated executor authorized itself before administrative pause")
+	}
+	change := identity.PolicyEdit{Kind: "device_participation", Cluster: roster.Cluster, Target: replica.peer.ID, ID: commandID(), Base: 1, Value: "paused"}
+	pause, err := user.Propose(device, change)
+	mustInference(t, err)
+	_, err = owner.c.Participation(ctx, &pause)
+	mustInference(t, err)
+	if !owner.p.dispatchNext(ctx) {
+		t.Fatal("explicit pause did not release the remaining worker")
+	}
+	_ = owner.p.deliverPendingResults(ctx)
+	change.ID = commandID()
+	change.Base++
+	change.Value = "joining"
+	peers, err := json.Marshal([]domain.InferencePeer{owner.peer})
+	mustInference(t, err)
+	change.Service = string(peers)
+	join, err := user.Propose(device, change)
+	mustInference(t, err)
+	for _, w := range []inferenceFixture{owner, replica} {
+		_, err = w.c.Participation(ctx, &join)
+		mustInference(t, err)
+	}
+	change.Value = "active"
+	change.Base++
+	change.Service = join.Edit.ID
+	change.ID = "play-" + join.Edit.ID
+	play, err := user.Propose(device, change)
+	mustInference(t, err)
+	for _, w := range []inferenceFixture{replica, owner} {
+		_, err = w.c.Participation(ctx, &play)
+		mustInference(t, err)
+	}
+	if provider.calls.Load() != 1 {
 		t.Fatal("owner must finish locally and retain the undelivered receipt")
 	}
 	mustInference(t, owner.p.install(ctx, roster))

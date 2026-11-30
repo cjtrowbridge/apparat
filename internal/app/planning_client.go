@@ -206,7 +206,7 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 	waitingFor, executor := "", ""
 	if v.Session != nil && v.Session.Pending() != "" {
 		t := v.Session.Turns[len(v.Session.Turns)-1]
-		if v.Acknowledged {
+		if v.Acknowledged && !strings.HasPrefix(v.SyncReason, "This session’s home device is paused") {
 			v.SyncReason = ""
 		}
 		job := t.PendingJob()
@@ -239,8 +239,18 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 			}
 		}
 		if v.Progress.Phase == domain.PlanningQueued && len(roster.Peers) > 0 {
+			disabled := 0
+			workers, _ := n.KnownWorkers(ctx)
 			checked, available := 0, false
 			for _, peer := range roster.Peers {
+				if slices.ContainsFunc(workers, func(w domain.ClusterDevice) bool {
+					return w.Fingerprint == peer.ID && slices.ContainsFunc(w.Roster, func(d domain.PoolDevice) bool {
+						return d.Worker && slices.Contains(d.DisabledPools, "Chat Pool")
+					})
+				}) {
+					disabled++
+					continue
+				}
 				cached, ok := n.peerInventory.Load(user + "/" + peer.ID)
 				if !ok {
 					continue
@@ -254,7 +264,8 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 					available = true
 				}
 			}
-			if checked == len(roster.Peers) && !available {
+			v.Progress.NoEnabledWorker = disabled == len(roster.Peers)
+			if checked > 0 && checked+disabled == len(roster.Peers) && !available {
 				v.Progress.MissingModel = true
 			}
 		}

@@ -3,6 +3,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -28,8 +29,12 @@ func (a *workerAuth) admin(w http.ResponseWriter, r *http.Request, access persis
 			return
 		}
 		event = ordered
-	case "/v1/admin/thinking-default":
-		if !boundedJSON(w, r, &event) || !sameActor(access, event.Proposal) || event.Proposal.Edit.Kind != "thinking_default" {
+	case "/v1/admin/thinking-default", "/v1/admin/inference-pool":
+		kind := "thinking_default"
+		if r.URL.Path == "/v1/admin/inference-pool" {
+			kind = "inference_pool"
+		}
+		if !boundedJSON(w, r, &event) || !sameActor(access, event.Proposal) || event.Proposal.Edit.Kind != kind {
 			respond(w, 403, map[string]string{"error": "invalid_actor"})
 			return
 		}
@@ -54,4 +59,46 @@ func (a *workerAuth) admin(w http.ResponseWriter, r *http.Request, access persis
 
 func sameActor(a persistence.Access, p identity.Proposal) bool {
 	return p.Edit.Cluster == a.Cluster && identity.Fingerprint(p.Device.Binding.User) == a.User && identity.Fingerprint(p.Device.Binding.Device) == a.Device
+}
+
+func (a *workerAuth) participation(w http.ResponseWriter, r *http.Request, access persistence.Access) {
+	if r.Method == http.MethodPost && access.Admin {
+		var p identity.Proposal
+		if !boundedJSON(w, r, &p) || p.Edit.Cluster != access.Cluster {
+			respond(w, 403, "invalid participation change")
+			return
+		}
+		rejoin, ok := a.inference.(interface {
+			PrepareRejoin(context.Context, identity.Proposal) error
+		})
+		if ok && p.Edit.Value == "active" {
+			err := rejoin.PrepareRejoin(r.Context(), p)
+			if err != nil {
+				respond(w, 409, "waiting for replica catch-up")
+				return
+			}
+		}
+		err := a.db.SaveParticipation(r.Context(), p, true)
+		if err != nil {
+			respond(w, 409, "participation change rejected")
+			return
+		}
+	} else if r.Method != http.MethodGet {
+		respond(w, 403, "administrator required")
+		return
+	}
+	pool, ready := a.inference.(interface{ RefreshParticipation(context.Context) error })
+	if ready {
+		err := pool.RefreshParticipation(r.Context())
+		if err != nil {
+			respond(w, 409, "participation pending")
+			return
+		}
+	}
+	changes, err := a.db.DeviceParticipation(r.Context(), access.Cluster)
+	if err != nil {
+		respond(w, 503, "participation unavailable")
+		return
+	}
+	respond(w, 200, changes)
 }

@@ -71,6 +71,10 @@ func (db *DB) InstallInferenceRoster(ctx context.Context, r domain.InferenceRost
 	if err != nil {
 		return err
 	}
+	_, err = db.sql.ExecContext(ctx, "INSERT OR IGNORE INTO roster_history VALUES(?,?)", r.Revision(), b)
+	if err != nil {
+		return err
+	}
 	_, err = db.sql.ExecContext(ctx, "INSERT INTO inference_membership VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET body=excluded.body,revision=excluded.revision", r.Revision(), b)
 	return err
 }
@@ -188,7 +192,9 @@ func (db *DB) InferenceAccess(ctx context.Context, cluster, user, pool, worker s
 	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM cluster_users u WHERE u.cluster=? AND u.user_id=? AND u.admission='approved'
  AND (u.admin=1 OR EXISTS(SELECT 1 FROM effective_pool_grants g WHERE g.cluster=u.cluster AND g.pool=? AND g.service='text-generation' AND g.principal IN (u.user_id,'public')))
 
- AND (?='' OR NOT EXISTS(SELECT 1 FROM local_runtime WHERE (key='worker_update_installing' OR (key='worker_update_drain_requested' AND ?=0)) AND value='1')))`, cluster, user, pool, worker, owned).Scan(&yes)
+ AND (?='' OR ? OR NOT EXISTS(SELECT 1 FROM device_participation WHERE cluster=u.cluster AND target=? AND paused=1))
+ AND (?='' OR ? OR NOT EXISTS(SELECT 1 FROM inference_pool_settings s WHERE s.cluster=u.cluster AND s.worker=? AND s.pool=? AND s.enabled=0))
+ AND (?='' OR NOT EXISTS(SELECT 1 FROM local_runtime WHERE (key='worker_update_installing' OR (key='worker_update_drain_requested' AND ?=0)) AND value='1')))`, cluster, user, pool, worker, owned, worker, worker, owned, worker, pool, worker, owned).Scan(&yes)
 	return yes, err
 }
 
@@ -212,14 +218,6 @@ func (db *DB) RunnableInference(ctx context.Context, self string, ready bool, of
 		out = append(out, r)
 	}
 	return out, rows.Err()
-}
-func (db *DB) InferenceDelivered(ctx context.Context, c domain.InferenceClaim) error {
-	b, err := json.Marshal(c)
-	if err != nil {
-		return err
-	}
-	_, err = db.sql.ExecContext(ctx, "UPDATE inference_jobs SET delivered=1 WHERE id=? AND claim=? AND state='finished'", c.Job, b)
-	return err
 }
 
 // Tasks returns a bounded user-scoped metadata page for the pool browser.
@@ -294,7 +292,7 @@ func (db *DB) DeviceUsage(ctx context.Context, executor string) (*domain.DeviceU
 
 // PendingInferenceResults pages the executor's durable delivery backlog independently of its model slot.
 func (db *DB) PendingInferenceResults(ctx context.Context, self, after string) ([]domain.InferenceRecord, error) {
-	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE state='finished' AND delivered=0 AND json_extract(claim,'$.Executor')=? AND id>? ORDER BY id LIMIT 16`, self, after)
+	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE state='finished' AND delivered=0 AND (active_delivered=0 OR EXISTS(SELECT 1 FROM deferred_results d JOIN device_participation p ON p.target=d.worker AND p.paused=0 WHERE d.job=inference_jobs.id)) AND json_extract(claim,'$.Executor')=? AND id>? ORDER BY id LIMIT 16`, self, after)
 	if err != nil {
 		return nil, err
 	}

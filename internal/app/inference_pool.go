@@ -42,6 +42,7 @@ type inferencePool struct {
 	table             *domain.ClaimTable
 	timing            domain.InferenceTiming
 	wake              chan struct{}
+	executing         int
 	active            map[string]domain.InferenceClaim
 }
 
@@ -252,10 +253,33 @@ func (p *inferencePool) admit(ctx context.Context, j domain.InferenceJob) error 
 func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
 	p.mu.RLock()
 	table := p.table
+	cluster := p.roster.Cluster
 	valid := table != nil && table.Member(caller)
 	p.mu.RUnlock()
-	if !valid {
+	if q.Operation == "rejoin-ledger" {
+		return p.rejoinLedger(ctx, caller, q)
+	}
+	if q.Operation == "participation-state" {
+		return p.peerParticipation(ctx, caller)
+	}
+	paused, readErr := p.db.IsPaused(ctx, cluster, p.self)
+	callerPaused, callerErr := p.db.IsPaused(ctx, cluster, caller)
+	if !valid || paused || readErr != nil || callerPaused || callerErr != nil {
 		return v, httpapi.ErrDenied
+	}
+	if q.Operation == "sealed-receipt" {
+		if q.Claim.Executor != caller {
+			return v, httpapi.ErrDenied
+		}
+		row, e := p.db.InferenceRecord(ctx, q.Claim.Job)
+		if e != nil || row.Claim != q.Claim {
+			return v, httpapi.ErrDenied
+		}
+		v.State = row.State
+		return v, nil
+	}
+	if q.Operation == "restore-result" {
+		return p.restoreResult(ctx, caller, q)
 	}
 	if q.Operation == "cancel-generation" {
 		return p.cancelGeneration(ctx, caller, q.Job.User, q.ID)

@@ -205,6 +205,13 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 				g.clusterOpen(opt.Route)
 			})
 		}
+		opt := g.participationLink(s.ActionID)
+		if tab.ID() == hud.TabCluster && opt.Label != "" {
+			add("device-participation", owner, s.ActionID, opt.Label+" "+s.Title, path+" / "+opt.Label, func() {
+				g.selectTab(index, nil)
+				g.applyParticipation(opt)
+			})
+		}
 		check := g.workerAction(s.ActionID, g.runtimeInfo.CheckWorker)
 		if tab.ID() == hud.TabCluster && check != nil {
 			add("check-worker-access", owner, s.ActionID, "Check my access to "+s.Title, path+" / Check my access", check)

@@ -1,0 +1,172 @@
+// Stores worker execution preferences independently of hash-service assignment.
+// Missing pool preferences preserve eligibility on existing installations.
+package persistence
+
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+
+	"github.com/cjtrowbridge/apparat/internal/identity"
+)
+
+const participationSchema = `CREATE TABLE inference_pool_settings(cluster TEXT NOT NULL,worker TEXT NOT NULL,pool TEXT NOT NULL,enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),PRIMARY KEY(cluster,worker,pool),FOREIGN KEY(cluster,pool) REFERENCES cluster_pools(cluster,pool));
+ALTER TABLE inference_jobs ADD COLUMN active_delivered INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE roster_history(revision TEXT PRIMARY KEY,body BLOB NOT NULL);
+INSERT INTO roster_history SELECT revision,body FROM inference_membership;
+CREATE TABLE deferred_results(job TEXT NOT NULL,worker TEXT NOT NULL,PRIMARY KEY(job,worker));
+CREATE TABLE rejoin_ready(target TEXT PRIMARY KEY,command TEXT NOT NULL);
+CREATE TABLE participation_ack(cluster TEXT NOT NULL,target TEXT NOT NULL,worker TEXT NOT NULL,command TEXT NOT NULL,PRIMARY KEY(cluster,target,worker));
+CREATE TABLE device_participation(cluster TEXT NOT NULL,target TEXT NOT NULL,generation INTEGER NOT NULL,id TEXT NOT NULL,paused INTEGER NOT NULL,body BLOB NOT NULL,PRIMARY KEY(cluster,target));
+UPDATE view_revision SET revision=revision+1;`
+
+func setInferencePool(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
+	if e.Value != "enabled" && e.Value != "disabled" {
+		return errors.New("invalid pool execution setting")
+	}
+	result, err := tx.ExecContext(ctx, `INSERT INTO inference_pool_settings SELECT cluster,worker,?,? FROM worker_cluster WHERE cluster=? AND worker=? 
+ ON CONFLICT(cluster,worker,pool) DO UPDATE SET enabled=excluded.enabled`, e.Pool, e.Value == "enabled", e.Cluster, e.Target)
+	return inferenceChange(result, err)
+}
+
+func SignInferencePool(proposal identity.Proposal, previous string, authority *identity.Session) (PolicyEvent, error) {
+	if !proposal.Valid() || proposal.Edit.Kind != "inference_pool" || !bytes.Equal(proposal.Device.Binding.Device, authority.Public()) {
+		return PolicyEvent{}, errors.New("invalid pool execution proposal")
+	}
+	return signPolicyEvent(PolicyEvent{Proposal: proposal, Previous: previous}, authority)
+}
+
+// DeviceParticipation is ordered independently for each target. A retry carries the same
+// signed command. Concurrent administrative edits converge by sequence and command ID.
+func (db *DB) DeviceParticipation(ctx context.Context, cluster string) ([]identity.Proposal, error) {
+	rows, err := db.sql.QueryContext(ctx, "SELECT body FROM device_participation WHERE cluster=? ORDER BY target", cluster)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []identity.Proposal
+	for rows.Next() {
+		var raw []byte
+		err = rows.Scan(&raw)
+		if err != nil {
+			return nil, err
+		}
+		var p identity.Proposal
+		err = json.Unmarshal(raw, &p)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
+// A worker independently checks the original signer's current administrator grant.
+// An authenticated GUI stores the accepted snapshot in its personal directory.
+func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker bool) error {
+	e := p.Edit
+	if !p.Valid() || e.Kind != "device_participation" || len(e.Target) != 43 || e.Base == 0 || e.Base > 1<<60 || e.Value != "paused" && e.Value != "joining" && e.Value != "active" {
+		return errors.New("invalid signed participation change")
+	}
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if worker {
+		if e.Value == "active" {
+			var allowed bool
+			err = tx.QueryRowContext(ctx, `SELECT NOT EXISTS(SELECT 1 FROM worker_cluster WHERE cluster=? AND worker=?)
+ OR EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND target=? AND id=? AND paused=0)
+ OR EXISTS(SELECT 1 FROM device_participation t JOIN rejoin_ready r ON r.target=t.target AND r.command=t.id WHERE t.cluster=? AND t.target=? AND t.id=? AND t.generation+1=?)`, e.Cluster, e.Target, e.Cluster, e.Target, e.ID, e.Cluster, e.Target, e.Service, e.Base).Scan(&allowed)
+			if err != nil || !allowed {
+				return errors.New("device must catch up before resuming")
+			}
+		}
+		err = authorizeEdit(ctx, tx, p)
+		if err != nil {
+			return err
+		}
+	}
+	raw, err := json.Marshal(p)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO device_participation VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,target) DO UPDATE SET generation=excluded.generation,id=excluded.id,paused=excluded.paused,body=excluded.body WHERE (excluded.generation,excluded.id)>(device_participation.generation,device_participation.id)`, e.Cluster, e.Target, e.Base, e.ID, e.Value != "active", raw)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+func (db *DB) IsPaused(ctx context.Context, cluster, target string) (bool, error) {
+	var paused bool
+	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND target=? AND paused=1)", cluster, target).Scan(&paused)
+	return paused, err
+}
+
+func (db *DB) WorkerTrafficPaused(ctx context.Context, self, peer string) (bool, error) {
+	var paused bool
+	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM worker_cluster w JOIN device_participation p ON p.cluster=w.cluster WHERE w.worker=? AND p.target IN (?,?) AND p.paused=1)", self, self, peer).Scan(&paused)
+	return paused, err
+}
+
+func (db *DB) PausedRegistration(ctx context.Context, user, id string) (bool, error) {
+	var paused bool
+	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM claimed_workers w JOIN device_participation p ON p.cluster=w.cluster AND p.target=w.worker WHERE w.owner=? AND w.worker=? AND p.paused=1)`, user, id).Scan(&paused)
+	return paused, err
+}
+
+// A finished call stays undelivered until each deferred replica receives its receipt.
+func (db *DB) InferenceDelivered(ctx context.Context, c domain.InferenceClaim, rosters ...domain.InferenceRoster) error {
+	raw, err := json.Marshal(c)
+	if err != nil {
+		return err
+	}
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, r := range rosters {
+		for _, peer := range r.Inactive {
+			_, err = tx.ExecContext(ctx, "INSERT OR IGNORE INTO deferred_results VALUES(?,?)", c.Job, peer.ID)
+			if err != nil {
+				return err
+			}
+		}
+		for _, peer := range r.Peers {
+			_, err = tx.ExecContext(ctx, "DELETE FROM deferred_results WHERE job=? AND worker=?", c.Job, peer.ID)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE inference_jobs SET active_delivered=1, delivered=NOT EXISTS(SELECT 1 FROM deferred_results WHERE job=?) WHERE id=? AND claim=? AND state='finished'`, c.Job, c.Job, raw)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (db *DB) RejoinReady(ctx context.Context, target, id string) error {
+	_, err := db.sql.ExecContext(ctx, "INSERT INTO rejoin_ready VALUES(?,?) ON CONFLICT(target) DO UPDATE SET command=excluded.command", target, id)
+	return err
+}
+
+func (db *DB) AcknowledgeParticipation(ctx context.Context, worker string, p identity.Proposal) error {
+	_, err := db.sql.ExecContext(ctx, "INSERT INTO participation_ack VALUES(?,?,?,?) ON CONFLICT(cluster,target,worker) DO UPDATE SET command=excluded.command", p.Edit.Cluster, p.Edit.Target, worker, p.Edit.ID)
+	return err
+}
+
+func (db *DB) RosterAt(ctx context.Context, revision string) (domain.InferenceRoster, error) {
+	var r domain.InferenceRoster
+	var raw []byte
+	err := db.sql.QueryRowContext(ctx, "SELECT body FROM roster_history WHERE revision=?", revision).Scan(&raw)
+	if err == nil {
+		err = json.Unmarshal(raw, &r)
+	}
+	return r, err
+}

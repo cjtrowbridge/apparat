@@ -39,9 +39,11 @@ func DefaultPools() []PoolDefault {
 
 // PoolDevice is a worker's authorized roster entry. Empty OS denotes a legacy GUI.
 type PoolDevice struct {
-	ID, Host, OS string
-	Worker       bool
-	Pools        []string
+	ID, Host, OS  string
+	PoolControls  bool     `json:",omitempty"`
+	DisabledPools []string `json:",omitempty"`
+	Worker        bool
+	Pools         []string
 }
 
 func (d PoolDevice) DisplayName(workerHost string) string {
@@ -69,6 +71,8 @@ type PoolOverview struct {
 }
 type PoolDeviceRow struct {
 	ClusterOption
+	PoolToggle          ClusterOption
+	PoolStatus          string
 	Speed, ProjectSpeed ModelSpeed
 }
 

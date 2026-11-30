@@ -103,7 +103,9 @@ func sendMilestones(t domain.ChatTurn, received bool, reason string, progress do
 	claim := sendRow{"future", "A worker with " + model + " will claim the request."}
 	if phase == domain.PlanningQueued {
 		claim = sendRow{"active", "Chat Pool is waiting for a worker with " + model + " to claim the request."}
-		if progress.MissingModel {
+		if progress.NoEnabledWorker {
+			claim.text = "Waiting for an enabled Chat Pool worker."
+		} else if progress.MissingModel {
 			claim.text = "Chat Pool is waiting for " + model + ". No worker currently reports a matching tag or digest."
 			if t.Thinking != "" {
 				claim.text = "Waiting for a worker offering " + model + " with thinking set to " + t.Thinking.Label() + "."

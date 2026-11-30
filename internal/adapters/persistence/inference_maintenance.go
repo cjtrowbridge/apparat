@@ -51,6 +51,6 @@ func (db *DB) RestoreInferenceRecord(ctx context.Context, r domain.InferenceReco
 	if err != nil {
 		return err
 	}
-	result, err := db.sql.ExecContext(ctx, `UPDATE inference_jobs SET state='finished',claim=?,output=?,delivered=1 WHERE id=? AND (state='queued' OR state='finished' AND claim=? AND output=?)`, claim, output, r.Job.Packet.Job, claim, output)
+	result, err := db.sql.ExecContext(ctx, `UPDATE inference_jobs SET state='finished',claim=?,output=?,delivered=CASE WHEN json_extract(?,'$.Executor')=(SELECT worker FROM worker_cluster LIMIT 1) THEN delivered ELSE 1 END WHERE id=? AND (state='queued' OR state='owned' AND claim=? OR state='finished' AND claim=? AND output=?)`, claim, output, claim, r.Job.Packet.Job, claim, claim, output)
 	return inferenceChange(result, err)
 }

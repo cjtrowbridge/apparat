@@ -15,8 +15,10 @@ import (
 
 type InferencePeer struct{ ID, Address string }
 type InferenceRoster struct {
-	Cluster string
-	Peers   []InferencePeer
+	Generation string          `json:",omitempty"`
+	Inactive   []InferencePeer `json:",omitempty"`
+	Cluster    string
+	Peers      []InferencePeer
 }
 
 func (r InferenceRoster) IDs() []string {
@@ -29,6 +31,9 @@ func (r InferenceRoster) IDs() []string {
 func (r InferenceRoster) Revision() string {
 	ids := r.IDs()
 	slices.Sort(ids)
+	if r.Generation != "" {
+		return InferenceDigest([]any{r.Cluster, ids, r.Generation})
+	}
 	return InferenceDigest(struct {
 		Cluster string
 		Members []string
@@ -136,19 +141,20 @@ type TaskObservation struct {
 }
 
 type InferenceReply struct {
-	Speed    *ModelSpeed   `json:",omitempty"`
-	Executor InferencePeer `json:",omitzero"`
-	Protocol int           `json:",omitempty"`
-	Projects []ChatProject
-	Cursor   string
-	Chunk    *GlobalChunk
-	Tasks    []PoolTaskRow
-	Task     *InferenceRecord
-	Headers  []ChatHeader
-	Artifact *GlobalArtifact
-	Roster   InferenceRoster
-	Status   InferenceStatus
-	State    string
-	Answer   ClaimAnswer
-	Output   *ChatOutput
+	Participation json.RawMessage `json:",omitempty"`
+	Speed         *ModelSpeed     `json:",omitempty"`
+	Executor      InferencePeer   `json:",omitzero"`
+	Protocol      int             `json:",omitempty"`
+	Projects      []ChatProject
+	Cursor        string
+	Chunk         *GlobalChunk
+	Tasks         []PoolTaskRow
+	Task          *InferenceRecord
+	Headers       []ChatHeader
+	Artifact      *GlobalArtifact
+	Roster        InferenceRoster
+	Status        InferenceStatus
+	State         string
+	Answer        ClaimAnswer
+	Output        *ChatOutput
 }

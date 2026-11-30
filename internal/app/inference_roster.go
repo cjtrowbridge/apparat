@@ -25,7 +25,7 @@ func membershipFor(cluster string, workers []domain.ClusterDevice) domain.Infere
 // Called under the inference lock. Never rewrite the participants of an owned attempt.
 func (p *inferencePool) mergeMembership(ctx context.Context, r domain.InferenceRoster) (domain.InferenceRoster, error) {
 	if p.table == nil {
-		return r, nil
+		return p.filterMembership(ctx, r)
 	}
 	if r.Cluster != p.roster.Cluster {
 		return r, errors.New("cluster identity mismatch")
@@ -35,7 +35,7 @@ func (p *inferencePool) mergeMembership(ctx context.Context, r domain.InferenceR
 	for _, peer := range peers {
 		seen[peer.ID] = true
 	}
-	for _, peer := range p.roster.Peers {
+	for _, peer := range append(slices.Clone(p.roster.Peers), p.roster.Inactive...) {
 		if !seen[peer.ID] {
 			peers = append(peers, peer)
 		}
@@ -44,11 +44,19 @@ func (p *inferencePool) mergeMembership(ctx context.Context, r domain.InferenceR
 		return strings.Compare(a.ID, b.ID)
 	})
 	r.Peers = peers
+	var err error
+	r, err = p.filterMembership(ctx, r)
+	if err != nil {
+		return r, err
+	}
 	if r.Revision() != p.roster.Revision() {
-		if p.withdrawal.Phase != "" || len(p.active) != 0 || p.table.Reserved() {
+		if p.withdrawal.Phase != "" || p.executing != 0 || (r.Generation == p.roster.Generation && (len(p.active) != 0 || p.table.Reserved())) {
 			return r, errors.New("retry membership after active claim")
 		}
-		err := p.db.PrepareMembershipChange(ctx, p.roster)
+		if r.Generation != p.roster.Generation {
+			clear(p.active)
+		}
+		err := p.db.PrepareMembershipChange(ctx, p.roster, r.Generation != p.roster.Generation)
 		if err != nil {
 			return r, err
 		}
@@ -67,7 +75,7 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 	}
 	for _, r := range views {
 		for _, p := range r.Peers {
-			if clients[p.ID] != nil {
+			if clients[p.ID] != nil || n.pausedPeer(ctx, r.Cluster, p.ID) {
 				continue
 			}
 			c, e := n.cachedWorker(ctx, p.ID+"/"+p.Address, func() (*httpapi.WorkerClient, error) {

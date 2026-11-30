@@ -30,6 +30,12 @@ func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access pe
 			view.Thinking = ""
 			view.ThinkingRevision = 0
 		}
+		if r.Header.Get("Apparat-Participation") != "1" {
+			for i := range view.Devices {
+				view.Devices[i].PoolControls = false
+				view.Devices[i].DisabledPools = nil
+			}
+		}
 		body, err := json.Marshal(view)
 		if err != nil {
 			respond(w, 500, map[string]string{"error": "snapshot_unavailable"})

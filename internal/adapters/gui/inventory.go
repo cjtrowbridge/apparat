@@ -5,6 +5,8 @@
 package gui
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -138,6 +140,9 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 			config = d.Fingerprint
 		}
 		devices["worker-"+d.Fingerprint] = source{d.DisplayName(), config, d.Inventory}
+		if d.Paused {
+			devices["worker-"+d.Fingerprint] = source{d.DisplayName() + " · Paused", "", nil}
+		}
 	}
 	var textRows []hud.Row
 	for i := range sections {
@@ -288,4 +293,62 @@ func (g *Game) clusterRetryMessage(worker string) string {
 		}
 	}
 	return workerRetryMessage("worker", nil, time.Now())
+}
+
+func (g *Game) participationLink(action string) domain.ClusterOption {
+	for _, w := range g.serviceProjection.Devices {
+		if action == "worker-"+w.Fingerprint && w.Admin {
+			label := "Pause device"
+			if w.Paused {
+				label = "Resume device"
+			}
+			if w.Joining {
+				label = "Cancel resume · Pending"
+			} else if w.ParticipationPending {
+				label += " · Pending sync"
+			}
+			desired := "paused"
+			if w.Paused && !w.Joining {
+				desired = "joining"
+			}
+			return domain.ClusterOption{Label: label, Route: domain.ClusterRoute{Page: "device-participation", Worker: w.Fingerprint, Target: desired}}
+		}
+	}
+	return domain.ClusterOption{}
+}
+
+func (g *Game) applyParticipation(opt domain.ClusterOption) {
+	source, ok := g.runtimeInfo.Queries.(clusterSource)
+	if !ok || g.cluster.pending != nil {
+		return
+	}
+	target := "worker-" + opt.Route.Worker
+	top := g.clusterTop()
+	if top == nil || top.route.Page != "device-detail" || top.route.Target != target {
+		g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "device-detail", Target: target}})
+	}
+	g.clusterRequest(func(ctx context.Context) clusterResponse {
+		page, err := source.ClusterPage(ctx, opt.Route)
+		if err != nil {
+			return clusterResponse{err: err}
+		}
+		if len(page.Options) == 0 {
+			return clusterResponse{edited: true}
+		}
+		if page.Options[0].Run == nil {
+			return clusterResponse{err: errors.New("device control unavailable")}
+		}
+		return clusterResponse{edited: true, err: page.Options[0].Run(ctx, "")}
+	})
+}
+
+func (g *Game) workerPage(action, page string, admin bool) func() {
+	for _, d := range g.serviceProjection.Devices {
+		if action == "worker-"+d.Fingerprint && d.ReplicaRevision > 0 && (admin && d.Admin || !admin && d.PoolCount > 0) {
+			return func() {
+				g.clusterOpen(domain.ClusterRoute{Worker: d.Fingerprint, Page: page})
+			}
+		}
+	}
+	return nil
 }

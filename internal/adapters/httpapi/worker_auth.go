@@ -137,7 +137,7 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		respond(w, 200, map[string]any{"access": access, "token": token})
 	case "/v1/inference/peer":
 		a.inferenceRoute(w, r, nil)
-	case "/v1/inference/preview", "/v1/inference/live", "/v1/inference", "/v1/chat/models/live", "/v1/chat/models", "/v1/inventory/hardware", "/v1/inventory", "/v1/admin/inventory/ollama", "/v1/workspace/catalog", "/v1/workspace/live", "/v1/workspace", "/v1/admin/git/projects", "/v1/admin/git/providers", "/v1/admin/git/operation", "/v1/admin/git/accounts", "/v1/sync", "/v1/admin/view", "/v1/tasks/submit", "/v1/tasks/changes", "/v1/tasks/cancel", "/v1/tasks/result", "/v1/me", "/v1/admin/propose", "/v1/admin/thinking-default", "/v1/admin/order-on-worker", "/v1/admin/policy":
+	case "/v1/participation", "/v1/inference/preview", "/v1/inference/live", "/v1/inference", "/v1/chat/models/live", "/v1/chat/models", "/v1/inventory/hardware", "/v1/inventory", "/v1/admin/inventory/ollama", "/v1/workspace/catalog", "/v1/workspace/live", "/v1/workspace", "/v1/admin/git/projects", "/v1/admin/git/providers", "/v1/admin/git/operation", "/v1/admin/git/accounts", "/v1/sync", "/v1/admin/view", "/v1/tasks/submit", "/v1/tasks/changes", "/v1/tasks/cancel", "/v1/tasks/result", "/v1/me", "/v1/admin/propose", "/v1/admin/inference-pool", "/v1/admin/thinking-default", "/v1/admin/order-on-worker", "/v1/admin/policy":
 		raw := r.Header.Get("Authorization")
 		token, ok := strings.CutPrefix(raw, "Bearer ")
 		a.Lock()
@@ -150,6 +150,15 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		access, err := a.db.CurrentAccess(r.Context(), record.access.Cluster, record.access.User, record.access.Device)
 		if err != nil {
 			respond(w, 403, map[string]string{"error": "membership_required"})
+			return true
+		}
+		if r.URL.Path == "/v1/participation" {
+			a.participation(w, r, access)
+			return true
+		}
+		paused, pauseErr := a.db.IsPaused(r.Context(), access.Cluster, worker)
+		if pauseErr != nil || paused {
+			respond(w, http.StatusLocked, "worker participation paused")
 			return true
 		}
 		if r.URL.Path == "/v1/inference" {
@@ -244,7 +253,7 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 			respond(w, 200, access)
 			return true
 		}
-		if r.URL.Path == "/v1/admin/thinking-default" || r.URL.Path == "/v1/admin/propose" || r.URL.Path == "/v1/admin/order-on-worker" {
+		if r.URL.Path == "/v1/admin/inference-pool" || r.URL.Path == "/v1/admin/thinking-default" || r.URL.Path == "/v1/admin/propose" || r.URL.Path == "/v1/admin/order-on-worker" {
 			a.admin(w, r, access, keys)
 			return true
 		}

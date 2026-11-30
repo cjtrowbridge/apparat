@@ -39,10 +39,10 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 			var devices []domain.ClusterDevice
 			var deviceErr error
 			q, ok := queries.(interface {
-				KnownWorkers(context.Context) ([]domain.ClusterDevice, error)
+				WorkerDirectory(context.Context) ([]domain.ClusterDevice, error)
 			})
 			if ok {
-				devices, deviceErr = q.KnownWorkers(queryCtx)
+				devices, deviceErr = q.WorkerDirectory(queryCtx)
 			}
 			var peers []domain.PoolDevice
 			var peerErr error

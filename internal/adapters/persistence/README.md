@@ -90,3 +90,4 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 - `planning_checks.go`: persists observed host checklist items by user, session, turn, inference job and operation. Refresh updates each row in place.
 
 - `recent_benchmarks.go`: Timestamps completed jobs once and summarizes the five most recent successful tasks per user and executor. Older rows retain measurements without a completion time.
+- `participation.go`: Persists worker execution preferences and validates signed settings.

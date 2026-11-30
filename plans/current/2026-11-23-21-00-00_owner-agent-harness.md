@@ -290,3 +290,5 @@ Phase 12 Cluster Status and Text Generation: match the shared table inset to win
 Phase 12 hardware inventory: exclude emulated display adapters and connector entries, retain physical cards and deduplicate driver counters. Verify the reported KVM/V100 topology in a sysfs fixture and on the enrolled worker.
 
 Phase 12 pool navigation: open every pool on Devices, followed by Tasks and Authorized users. Keep the action directory aligned with the visible tab and verify narrow and wide navigation.
+
+Phases 11C, 12 and 14 — Device participation. Keep worker enrollment and trust across pause/resume, exclude paused workers from routine contact and active membership, and preserve outstanding results. Give administrators independent per-pool execution choices. Verify signed edits, offline removal, stale claims, recovery, pool isolation, UI actions and qualified delivery before declaring the feature ready.

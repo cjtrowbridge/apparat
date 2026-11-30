@@ -49,27 +49,7 @@ func (p *inferencePool) maintenance(ctx context.Context, caller string, q domain
 		if w.Phase != "closing" {
 			return v, errors.New("worker is still accepting claims")
 		}
-		r, e := p.db.NextInferenceRecord(ctx, q.Global.Cursor)
-		if errors.Is(e, sql.ErrNoRows) {
-			return v, nil
-		}
-		if e != nil {
-			return v, e
-		}
-		raw, e := json.Marshal(r)
-		if e != nil {
-			return v, e
-		}
-		offset := q.Chunk.Offset
-		if offset < 0 || offset >= len(raw) {
-			return v, errors.New("invalid record offset")
-		}
-		v.State = r.Job.Packet.Job
-		if q.Global.Turn != "" && q.Global.Turn != v.State {
-			return v, errors.New("record page changed")
-		}
-		v.Chunk = &domain.GlobalChunk{Offset: offset, Total: len(raw), Bytes: raw[offset:min(offset+domain.GlobalChunkBytes, len(raw))]}
-		return v, nil
+		return p.ledgerPage(ctx, q)
 	}
 	phase := map[string]string{"maintenance-prepare": "prepared", "maintenance-away": "away", "maintenance-close": "closing", "maintenance-release": "released"}[q.Operation]
 	if phase == "" {
@@ -278,4 +258,28 @@ func maintenanceRecord(ctx context.Context, c *httpapi.InferenceClient, q domain
 		q.Chunk.Offset = len(raw)
 		q.Global.Turn = v.State
 	}
+}
+
+func (p *inferencePool) ledgerPage(ctx context.Context, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
+	r, e := p.db.NextInferenceRecord(ctx, q.Global.Cursor)
+	if errors.Is(e, sql.ErrNoRows) {
+		return v, nil
+	}
+	if e != nil {
+		return v, e
+	}
+	raw, e := json.Marshal(r)
+	if e != nil {
+		return v, e
+	}
+	offset := q.Chunk.Offset
+	if offset < 0 || offset >= len(raw) {
+		return v, errors.New("invalid record offset")
+	}
+	v.State = r.Job.Packet.Job
+	if q.Global.Turn != "" && q.Global.Turn != v.State {
+		return v, errors.New("record page changed")
+	}
+	v.Chunk = &domain.GlobalChunk{Offset: offset, Total: len(raw), Bytes: raw[offset:min(offset+domain.GlobalChunkBytes, len(raw))]}
+	return v, nil
 }

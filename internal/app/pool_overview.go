@@ -75,6 +75,10 @@ func (n *Runtime) poolOverview(ctx context.Context, r domain.ClusterRoute) (doma
 			}
 		}
 	}
+	workers, err = n.WorkerDirectory(ctx)
+	if err != nil {
+		return page, err
+	}
 	user := n.Personal.Fingerprint()
 	device := n.LocalClusterDevice().ID
 	users := map[string]string{}
@@ -91,13 +95,28 @@ func (n *Runtime) poolOverview(ctx context.Context, r domain.ClusterRoute) (doma
 			return page, err
 		}
 		v := replica.View
+		var device domain.PoolDevice
+		for _, d := range v.Devices {
+			if d.Worker && d.ID == w.Fingerprint {
+				device = d
+				break
+			}
+		}
+		row := domain.PoolDeviceRow{ClusterOption: domain.ClusterOption{Label: w.DisplayName(), Route: domain.ClusterRoute{Page: "device-detail", Target: "worker-" + w.Fingerprint}}, Speed: speeds[overview.GlobalModel], ProjectSpeed: speeds[overview.ProjectModel]}
+		if v.Revision == 0 {
+			row.Label += " · Awaiting sync"
+		} else {
+			n.configurePoolRow(&row, w, device, r.Pool, v.Admin, v.Governance)
+		}
+		if w.Paused {
+			row.Label += " · Paused"
+			row.PoolToggle.Run = nil
+		} else if w.Inference != nil && w.Inference.OfflineSince > 0 {
+			row.Label += " · Offline"
+		}
+		overview.Devices = append(overview.Devices, row)
 		if v.Revision == 0 {
 			continue
-		}
-		for _, d := range v.Devices {
-			if d.Worker && d.ID == w.Fingerprint && slices.Contains(d.Pools, r.Pool) {
-				overview.Devices = append(overview.Devices, domain.PoolDeviceRow{ClusterOption: domain.ClusterOption{Label: w.DisplayName(), Route: domain.ClusterRoute{Page: "device-detail", Target: "worker-" + d.ID}}, Speed: speeds[overview.GlobalModel], ProjectSpeed: speeds[overview.ProjectModel]})
-			}
 		}
 		if slices.Contains(v.Pools, r.Pool) {
 			users[user] = n.ScreenName()

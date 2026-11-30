@@ -124,3 +124,5 @@ Select terminal output by dragging with a mouse or holding a word and dragging o
 Wide desktop Global Planning keeps the session directory, conversation and terminal visible. Activate a session to select its conversation and terminal. Focus either divider, activate it, and use Left/Right to resize the adjacent panes. Activate or press Back to finish resizing. Narrow windows and mobile keep the existing session-history page.
 
 Thinking and Context open within the conversation column. Use the standard focus route to select a level, restore the global default, or close the panel. Settings → Default thinking level opens the system choices with Back first.
+
+On a cluster device, **Pause device**, **Resume device** or **Cancel resume** appears above system resources. Activate with touch, Enter or controller confirm. Each pool’s Devices rows begin with the eligibility control, followed by the device detail button. The command directory exposes the same administrator actions for the selected worker and pool.

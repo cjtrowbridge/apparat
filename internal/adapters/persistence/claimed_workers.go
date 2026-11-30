@@ -44,13 +44,14 @@ func (db *DB) SaveWorkerAccess(ctx context.Context, host, address, worker string
 }
 
 func (db *DB) KnownWorkers(ctx context.Context, user string) ([]domain.ClusterDevice, error) {
-	return db.WorkerSummaries(ctx, user, "")
+	workers, err := db.WorkerSummaries(ctx, user, "")
+	return domain.ActiveWorkers(workers), err
 }
 
 func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domain.ClusterDevice, error) {
 	rows, err := db.sql.QueryContext(ctx, `SELECT w.worker,w.host,w.address,w.cluster,coalesce(r.revision,0),coalesce(json_extract(r.body,'$.View.Thinking'),''),coalesce(json_extract(r.body,'$.View.ThinkingRevision'),0),
  coalesce(json_extract(r.body,'$.View.Governance.Head.Revision'),0),coalesce(json_extract(r.body,'$.View.Admin'),0),
- coalesce(json_array_length(r.body,'$.View.Pools'),0),coalesce(json_extract(r.body,'$.View.PollSeconds'),0),coalesce(json_extract(r.body,'$.View.Devices'),'[]'),coalesce(json_extract(r.body,'$.View.Governance.Pools'),json_extract(r.body,'$.View.Pools'),'[]'),w.hardware,w.inventory,w.heard,w.usage,w.roster_hardware
+ coalesce(json_array_length(r.body,'$.View.Pools'),0),coalesce(json_extract(r.body,'$.View.PollSeconds'),0),coalesce(json_extract(r.body,'$.View.Devices'),'[]'),coalesce(json_extract(r.body,'$.View.Governance.Pools'),json_extract(r.body,'$.View.Pools'),'[]'),w.hardware,w.inventory,w.heard,w.usage,w.roster_hardware,EXISTS(SELECT 1 FROM device_participation p WHERE p.cluster=w.cluster AND p.target=w.worker AND p.paused=1), EXISTS(SELECT 1 FROM device_participation t JOIN claimed_workers peer ON peer.cluster=t.cluster AND peer.owner=w.owner WHERE t.cluster=w.cluster AND t.target=w.worker AND NOT EXISTS(SELECT 1 FROM device_participation q WHERE q.cluster=t.cluster AND q.target=peer.worker AND q.paused=1) AND NOT EXISTS(SELECT 1 FROM participation_ack ack WHERE ack.cluster=t.cluster AND ack.target=t.target AND ack.command=t.id AND ack.worker=peer.worker)),EXISTS(SELECT 1 FROM device_participation t WHERE t.cluster=w.cluster AND t.target=w.worker AND json_extract(t.body,'$.Edit.Value')='joining')
  FROM claimed_workers w LEFT JOIN worker_replicas r ON r.worker=w.worker AND r.user=w.owner AND r.device=?
  WHERE w.owner=? ORDER BY host COLLATE NOCASE,w.worker`, device, user)
 	if err != nil {
@@ -63,7 +64,7 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 		var roster, pools string
 		var hardware, inventory, usage, indirect []byte
 		var heard int64
-		err = rows.Scan(&d.Fingerprint, &d.Host, &d.Address, &d.Cluster, &d.ReplicaRevision, &d.SystemThinking, &d.ThinkingRevision, &d.PolicyRevision, &d.Admin, &d.PoolCount, &d.PollSeconds, &roster, &pools, &hardware, &inventory, &heard, &usage, &indirect)
+		err = rows.Scan(&d.Fingerprint, &d.Host, &d.Address, &d.Cluster, &d.ReplicaRevision, &d.SystemThinking, &d.ThinkingRevision, &d.PolicyRevision, &d.Admin, &d.PoolCount, &d.PollSeconds, &roster, &pools, &hardware, &inventory, &heard, &usage, &indirect, &d.Paused, &d.ParticipationPending, &d.Joining)
 		if err == nil {
 			err = json.Unmarshal([]byte(roster), &d.Roster)
 		}

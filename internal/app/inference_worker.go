@@ -62,6 +62,9 @@ func (p *inferencePool) dispatchNext(ctx context.Context) bool {
 }
 func (p *inferencePool) tryInference(ctx context.Context, roster domain.InferenceRoster, inventory domain.WorkerInventory, r domain.InferenceRecord, blocked map[string]bool) bool {
 	j := r.Job
+	if r.State == "queued" && !p.canRepropose(ctx, roster, j) {
+		return false
+	}
 	if !inventory.HasText(time.Now()) {
 		return false
 	}
@@ -71,6 +74,9 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 	}
 	allowed, e := p.db.InferenceAccess(ctx, roster.Cluster, j.User, j.Pool, p.self, r.State == "owned")
 	if e != nil || !allowed {
+		return false
+	}
+	if r.State == "queued" && j.Owner == p.self && !p.confirmParticipation(ctx, roster) {
 		return false
 	}
 	provider, e := chatprovider.NewCompletions(fmt.Sprintf("http://127.0.0.1:%d/api/chat", inventory.Port), local.Name, "")
@@ -102,6 +108,9 @@ func allReplies(roster domain.InferenceRoster, replies map[string]domain.Inferen
 	return true
 }
 func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRoster, r domain.InferenceRecord, served domain.ModelRef, provider domain.ChatProvider) bool {
+	if r.State == "owned" && r.Claim.Revision != roster.Revision() {
+		return p.resumeOwned(ctx, roster, r, served, provider)
+	}
 	voters := claimVoters(roster, r.Job.Owner, p.self)
 	c := r.Claim
 	if r.State == "queued" {
@@ -122,6 +131,11 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 		c = domain.InferenceClaim{Job: r.Job.Packet.Job, Revision: revision, Digest: domain.InferenceDigest(r.Job), Executor: p.self, Attempt: attempt}
 	}
 	p.mu.Lock()
+	if c.Revision != p.roster.Revision() || roster.Generation != p.roster.Generation {
+		p.mu.Unlock()
+		return false
+	}
+	p.executing++
 	previous, retained := p.active[c.Job]
 	if retained {
 		c = previous
@@ -130,11 +144,11 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	p.mu.Unlock()
 	keep := false
 	defer func() {
-		if keep {
-			return
-		}
 		p.mu.Lock()
-		delete(p.active, c.Job)
+		p.executing--
+		if !keep {
+			delete(p.active, c.Job)
+		}
 		p.mu.Unlock()
 	}()
 	q := domain.InferenceCommand{Operation: "confirm", Claim: c}
@@ -235,7 +249,11 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	if !allReplies(voters, replies, c, "owned") {
 		return false
 	}
-	err = p.db.StartInference(ctx, c, served)
+	return p.runOwned(ctx, roster, r, c, served, provider)
+}
+
+func (p *inferencePool) runOwned(ctx context.Context, roster domain.InferenceRoster, r domain.InferenceRecord, c domain.InferenceClaim, served domain.ModelRef, provider domain.ChatProvider) bool {
+	err := p.db.StartInference(ctx, c, served)
 	if err != nil {
 		return false
 	}
@@ -253,7 +271,7 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	if err != nil {
 		return false
 	}
-	voters = claimVoters(roster, r.Job.Owner, p.self)
+	voters := claimVoters(roster, r.Job.Owner, p.self)
 	if len(voters.Peers) == len(roster.Peers) {
 		return p.publishResult(ctx, roster, c, *output)
 	}
@@ -267,7 +285,7 @@ func (p *inferencePool) publishResult(ctx context.Context, roster domain.Inferen
 	if !allReplies(roster, replies, c, "finished") {
 		return false
 	}
-	return p.db.InferenceDelivered(ctx, c) == nil
+	return p.db.InferenceDelivered(ctx, c, roster) == nil
 }
 
 // A contender can disappear between reserving and sealing. Only the job owner can

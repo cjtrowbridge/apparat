@@ -267,6 +267,9 @@ func (g *Game) clusterContent(c *widget.Container) {
 	f := g.clusterTop()
 	c.AddChild(g.hudIcon("1f519", g.clusterBack))
 	if f.route.Page == "device-detail" {
+		if f.notice != "" {
+			c.AddChild(g.detailText(f.notice))
+		}
 		g.poolDeviceDetail(c, f.route.Target)
 		return
 	}
@@ -320,17 +323,6 @@ func (g *Game) clusterContent(c *widget.Container) {
 		}
 	}
 }
-func (g *Game) workerPage(action, page string, admin bool) func() {
-	for _, d := range g.serviceProjection.Devices {
-		if action == "worker-"+d.Fingerprint && d.ReplicaRevision > 0 && (admin && d.Admin || !admin && d.PoolCount > 0) {
-			return func() {
-				g.clusterOpen(domain.ClusterRoute{Worker: d.Fingerprint, Page: page})
-			}
-		}
-	}
-	return nil
-}
-
 func (game *Game) addHeading(shell *widget.Container, title string, id hud.TabID) {
 	if id == hud.TabGlobalSession {
 		title = "Global Planning Agent"

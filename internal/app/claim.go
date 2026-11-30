@@ -139,6 +139,11 @@ func (node *Runtime) EditScreenName(ctx context.Context, dialog identity.Dialog)
 }
 
 func (node *Runtime) KnownWorkers(ctx context.Context) ([]domain.ClusterDevice, error) {
+	workers, err := node.WorkerDirectory(ctx)
+	return domain.ActiveWorkers(workers), err
+}
+
+func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice, error) {
 	node.mu.Lock()
 	defer node.mu.Unlock()
 	if node.database == nil {

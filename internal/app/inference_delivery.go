@@ -31,6 +31,9 @@ func claimVoters(roster domain.InferenceRoster, owner, executor string) domain.I
 
 func (p *inferencePool) startWorkers(ctx context.Context, workers *sync.WaitGroup) {
 	workers.Go(func() {
+		p.watchParticipation(ctx)
+	})
+	workers.Go(func() {
 		p.run(ctx)
 	})
 	workers.Go(func() {
@@ -74,6 +77,26 @@ func (p *inferencePool) deliverPendingResults(ctx context.Context) bool {
 }
 
 func (p *inferencePool) deliverReceipt(ctx context.Context, roster domain.InferenceRoster, r domain.InferenceRecord) bool {
+	if roster.Generation != "" && r.Claim.Revision != roster.Revision() {
+		cmd := domain.InferenceCommand{Operation: "restore-result", Job: r.Job, Claim: r.Claim, Output: r.Output}
+		targets := roster
+		targets.Peers = nil
+		for _, peer := range roster.Peers {
+			if peer.ID != p.self {
+				targets.Peers = append(targets.Peers, peer)
+			}
+		}
+		replies := p.fanout(ctx, targets, cmd)
+		if len(replies) != len(targets.Peers) {
+			return false
+		}
+		for _, reply := range replies {
+			if reply.State != "finished" {
+				return false
+			}
+		}
+		return p.db.InferenceDelivered(ctx, r.Claim, roster) == nil
+	}
 	q := domain.InferenceCommand{Operation: "finish", Claim: r.Claim, Output: r.Output}
 	replies := p.fanout(ctx, roster, q)
 	for _, peer := range roster.Peers {
@@ -106,7 +129,7 @@ func (p *inferencePool) deliverReceipt(ctx context.Context, roster domain.Infere
 	if !allReplies(roster, replies, r.Claim, "finished") {
 		return false
 	}
-	return p.db.InferenceDelivered(ctx, r.Claim) == nil
+	return p.db.InferenceDelivered(ctx, r.Claim, roster) == nil
 }
 
 // Each request is authenticated independently. A missing peer leaves the job pending.

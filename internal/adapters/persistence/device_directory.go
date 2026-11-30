@@ -43,7 +43,7 @@ func readDirectory(ctx context.Context, db directoryReader, a Access, worker str
  SELECT DISTINCT d.device_id,d.hostname,d.platform,0 `+approvedDevices+` AND (? OR d.user_id=?)
  UNION ALL SELECT ?,'','',1), assignments(id,pool) AS (
  SELECT worker,pool FROM pool_services WHERE cluster=? AND service=?)
- SELECT devices.id,coalesce(n.name,host),os,worker,coalesce(pool,'') FROM devices LEFT JOIN cluster_device_names n ON n.cluster=? AND n.device=devices.id LEFT JOIN assignments ON assignments.id=devices.id AND (? OR EXISTS(SELECT 1 FROM effective_pool_grants g WHERE g.cluster=? AND g.pool=assignments.pool AND g.service=? AND g.principal IN (?,'public'))) ORDER BY worker,host COLLATE NOCASE,devices.id,pool`, a.Cluster, admin, a.User, worker, a.Cluster, HashService, a.Cluster, admin, a.Cluster, HashService, a.User)
+ SELECT devices.id,coalesce(n.name,host),os,worker,coalesce(pool,''), coalesce((SELECT json_group_array(s.pool) FROM inference_pool_settings s WHERE s.cluster=? AND s.worker=devices.id AND s.enabled=0),'[]') FROM devices LEFT JOIN cluster_device_names n ON n.cluster=? AND n.device=devices.id LEFT JOIN assignments ON assignments.id=devices.id AND (? OR EXISTS(SELECT 1 FROM effective_pool_grants g WHERE g.cluster=? AND g.pool=assignments.pool AND g.service=? AND g.principal IN (?,'public'))) ORDER BY worker,host COLLATE NOCASE,devices.id,pool`, a.Cluster, admin, a.User, worker, a.Cluster, HashService, a.Cluster, a.Cluster, admin, a.Cluster, HashService, a.User)
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,13 @@ func readDirectory(ctx context.Context, db directoryReader, a Access, worker str
 	for rows.Next() {
 		var d domain.PoolDevice
 		var pool string
-		err = rows.Scan(&d.ID, &d.Host, &d.OS, &d.Worker, &pool)
+		var disabled string
+		err = rows.Scan(&d.ID, &d.Host, &d.OS, &d.Worker, &pool, &disabled)
+		if err != nil {
+			return nil, err
+		}
+		d.PoolControls = d.Worker
+		err = json.Unmarshal([]byte(disabled), &d.DisabledPools)
 		if err != nil {
 			return nil, err
 		}

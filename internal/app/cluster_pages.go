@@ -29,6 +29,9 @@ type clusterPageBuilder struct {
 }
 
 func (n *Runtime) ClusterPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
+	if r.Page == "device-participation" {
+		return n.participationPage(ctx, r)
+	}
 	if r.Page == "inference-task" {
 		return n.inferenceTaskPage(ctx, r)
 	}

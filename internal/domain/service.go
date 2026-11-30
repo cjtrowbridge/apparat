@@ -67,23 +67,37 @@ type RosterInventory struct {
 }
 
 type ClusterDevice struct {
-	RosterUsage      map[string]DeviceUsage      `json:"-"`
-	Usage            *DeviceUsage                `json:"-"`
-	RosterHardware   map[string]HardwareCapacity `json:"-"`
-	Hardware         map[string]HardwareCapacity `json:"-"`
-	Inference        *InferenceStatus            `json:"-"`
-	Inventory        *WorkerInventory            `json:"-"`
-	Fingerprint      string
-	Host             string
-	Address          string
-	Cluster          string
-	PoolNames        []string      `json:"-"`
-	Roster           []PoolDevice  `json:"-"`
-	ReplicaRevision  uint64        `json:"-"`
-	PolicyRevision   uint64        `json:"-"`
-	Admin            bool          `json:"-"`
-	PoolCount        int           `json:"-"`
-	SystemThinking   ThinkingLevel `json:"-"`
-	ThinkingRevision uint64        `json:"-"`
-	PollSeconds      int           `json:"-"`
+	Joining              bool                        `json:",omitempty"`
+	ParticipationPending bool                        `json:",omitempty"`
+	Paused               bool                        `json:",omitempty"`
+	RosterUsage          map[string]DeviceUsage      `json:"-"`
+	Usage                *DeviceUsage                `json:"-"`
+	RosterHardware       map[string]HardwareCapacity `json:"-"`
+	Hardware             map[string]HardwareCapacity `json:"-"`
+	Inference            *InferenceStatus            `json:"-"`
+	Inventory            *WorkerInventory            `json:"-"`
+	Fingerprint          string
+	Host                 string
+	Address              string
+	Cluster              string
+	PoolNames            []string      `json:"-"`
+	Roster               []PoolDevice  `json:"-"`
+	ReplicaRevision      uint64        `json:"-"`
+	PolicyRevision       uint64        `json:"-"`
+	Admin                bool          `json:"-"`
+	PoolCount            int           `json:"-"`
+	SystemThinking       ThinkingLevel `json:"-"`
+	ThinkingRevision     uint64        `json:"-"`
+	PollSeconds          int           `json:"-"`
+}
+
+// ActiveWorkers builds the network contact list without mutating the saved directory.
+func ActiveWorkers(workers []ClusterDevice) []ClusterDevice {
+	var active []ClusterDevice
+	for _, w := range workers {
+		if !w.Paused {
+			active = append(active, w)
+		}
+	}
+	return active
 }

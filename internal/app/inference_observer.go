@@ -3,6 +3,7 @@
 package app
 
 import (
+	"context"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"slices"
@@ -86,6 +87,14 @@ func (o *inferenceObserver) populate(user string, v *domain.InferenceStatus) {
 	}
 }
 func (p *inferencePool) peerClient(peer domain.InferencePeer) (*httpapi.InferenceClient, error) {
+	blocked, err := p.db.WorkerTrafficPaused(context.Background(), p.self, peer.ID)
+	if err != nil || blocked {
+		return nil, httpapi.ErrDenied
+	}
+	return p.pinnedClient(peer)
+}
+
+func (p *inferencePool) pinnedClient(peer domain.InferencePeer) (*httpapi.InferenceClient, error) {
 	p.clientsMu.Lock()
 	defer p.clientsMu.Unlock()
 	c := p.clients[peer.ID]

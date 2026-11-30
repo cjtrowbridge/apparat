@@ -60,7 +60,7 @@ func (n *Runtime) planningReadClients(ctx context.Context, user string, names, i
 		clients[w.Fingerprint] = c
 	}
 	for _, peer := range roster.Peers {
-		if clients[peer.ID] != nil {
+		if clients[peer.ID] != nil || n.pausedPeer(ctx, roster.Cluster, peer.ID) {
 			continue
 		}
 		if names != nil && names[peer.ID] == "" {
