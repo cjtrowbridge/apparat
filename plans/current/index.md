@@ -2,6 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
+2026-11-30-13-15-58 | plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md | Serial Ollama GPU host setup | Apply single-slot scheduling and target and draft Q8 settings to the supported Docker GPU deployment.
 2026-11-29-19-03-54 | plans/current/2026-11-22-12-00-00_node-identity-and-rest.md | Node setup, key protection and authenticated REST | Deliver persistent node identities, optional OS unlock and an authenticated local API before cluster enrollment.
 2026-11-29-18-40-28 | plans/current/2026-11-23-21-00-00_owner-agent-harness.md | Build the owner-hosted Go chat harness against the pinned Pi tool protocol | Deliver repo-owned conversations, deterministic commands, durable inference waits and a scoped global PTT session with measured Pi compatibility.
 2026-11-29-16-03-33 | plans/current/2026-11-22-15-00-00_personal-cluster.md | Personal identities, replicated policy and first pool queue | Administer the installed worker from either personal device and recover missing policy and job revisions.
