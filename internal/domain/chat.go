@@ -24,7 +24,7 @@ func ChatShellMode(mode string) string {
 	switch mode {
 	case "isolated", "Isolated shell · read-only checkout · offline":
 		return "isolated"
-	case "host-account", "Local host account":
+	case "host-account", "Host account", "Local host account":
 		return "host-account"
 	}
 	return ""

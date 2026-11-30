@@ -8,7 +8,7 @@ Every approved cluster member using an enrolled device can browse registered rep
 
 On the owning worker, the service account can inspect effective permissions with `apparatd workspace-access status PROJECT_ID USER_FINGERPRINT`. For a missing repository, check its registration and the user’s admission. For a denied save, check the current administrator role. Reopen Files after correcting the registration or membership.
 
-Task execution and terminal use have separate permissions for ordinary members. Grant or revoke `tasks`, `terminal-view` or `terminal-control` with `apparatd workspace-access grant|revoke PROJECT_ID USER_FINGERPRINT SCOPE`. Terminal control also requires terminal view.
+Task execution and terminal use have separate permissions for ordinary members. Grant or revoke `tasks`, `terminal-view` or `terminal-control` with `apparatd workspace-access grant|revoke PROJECT_ID USER_FINGERPRINT SCOPE`. Terminal control also requires terminal view. Global chat uses a real host-account shell. On a bound worker, run `apparatd workspace-access grant PROJECT_ID USER_FINGERPRINT host-account` to authorize access as the worker service’s OS account. This grant is required even for cluster administrators. Revoking it blocks new access and terminates the active shell on the next admission check.
 
 ## Files, tasks and sessions
 

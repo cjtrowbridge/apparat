@@ -84,7 +84,7 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "7699ec754b807c34964e208a82cd3c4df26709eae8066c863c66b951b79ccdce" {
+	if got != "85c699ad9810c41dbe1f598eeaff6d2d1486d82d04b6cf7ad810ee453e326e28" {
 		t.Fatalf("shared prefix changed: %s", got)
 	}
 }
@@ -111,15 +111,15 @@ func TestGlobalShellPlacement(t *testing.T) {
 	gui := strings.Repeat("A", 43)
 	writer := strings.Repeat("B", 42) + "A"
 	executor := strings.Repeat("C", 42) + "A"
-	session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat, Home: writer, TerminalHost: gui, Bindings: domain.ChatBindings{Sender: gui, Host: gui, Checkout: "local clone directory", Mode: "isolated"}}}
+	session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat, Home: writer, TerminalHost: gui, Bindings: domain.ChatBindings{Sender: gui, Host: gui, Checkout: "local clone directory", Mode: "host-account"}}}
 	turn := domain.ChatTurn{Input: "I want to set up apparatd on two new hosts. Use the existing project called steam-machine as a reference. What does the terminal survey establish, and what is the next useful step?"}
 	receipt := func(name, args, content string) {
 		id := fmt.Sprint(len(turn.Steps))
 		turn.Steps = append(turn.Steps, domain.ChatStep{Output: &domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{{ID: id, Name: name, Arguments: args}}}, Results: []domain.ToolResult{{CallID: id, Name: name, Content: content}}})
 	}
 	receipt("projects", `{"explanation":"Identify the registered checkout owner."}`, `{"projects":[{"name":"steam-machine","owner":"`+writer+`"}]}`)
-	receipt("terminal_open", `{"explanation":"Recover the ended shell."}`, "Opened a fresh isolated shell on the selected host. The terminal is running.")
-	receipt("terminal_command", `{"command":"pwd; ls -A; command -v apparatd","timeout_seconds":"10","explanation":"Inspect the current checkout."}`, "Exited 1\n/project\n")
+	receipt("terminal_open", `{"explanation":"Recover the ended shell."}`, "Opened a fresh shell on the selected host. Host account. The terminal is running.")
+	receipt("terminal_command", `{"command":"pwd; ls -A; command -v apparatd","timeout_seconds":"10","explanation":"Inspect the current checkout."}`, "Exited 1\n/home/fixture/apparat/data/repos\n")
 	session.Turns = []domain.ChatTurn{turn}
 	n := &Runtime{}
 	packet, err := n.chatPacket(t.Context(), domain.ChatAddress{Project: "global/" + gui}, "cluster", "fixture", session, false)
@@ -128,7 +128,7 @@ func TestGlobalShellPlacement(t *testing.T) {
 	}
 	before := packet.System
 	packet = executorPacket(packet, executor)
-	for _, fact := range []string{roleMap, "no selected worker checkout", `"selected_terminal_host":"` + gui + `"`, `"transcript_writer":"` + writer + `"`, `"inference_executor":"` + executor + `"`, `"last_observed_shell_mode":"isolated"`} {
+	for _, fact := range []string{roleMap, "no selected worker checkout", `"selected_terminal_host":"` + gui + `"`, `"transcript_writer":"` + writer + `"`, `"inference_executor":"` + executor + `"`, `"last_observed_shell_mode":"host-account"`} {
 		if !strings.Contains(packet.System, fact) {
 			t.Fatal("missing role or binding", fact)
 		}

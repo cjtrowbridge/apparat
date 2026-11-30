@@ -16,6 +16,9 @@ import (
 )
 
 func terminalScope(action string) string {
+	if strings.HasPrefix(action, "global-chat-terminal-") {
+		action = strings.TrimPrefix(action, "global-")
+	}
 	switch action {
 	case "chat-terminal-permissions", "chat-terminal-result", "chat-terminal-observe":
 		return "terminal-view"
@@ -43,11 +46,24 @@ func (n *Runtime) ownerTerminal(ctx context.Context, caller persistence.Access, 
 	if err != nil {
 		return domain.WorkspaceView{}, err
 	}
+	globalHost := strings.HasPrefix(q.Action, "global-chat-terminal-")
+	if globalHost {
+		_, err = n.grantedLocation(ctx, q.ProjectID, caller.User, "host-account")
+		if err != nil {
+			return domain.WorkspaceView{}, err
+		}
+	}
 	db := n.database
 	return n.terminals.Do(ctx, filepath.Join(n.config.RootDir, "terminal"), location, caller.User, caller.Device, q, func() bool {
 		access, err := db.CurrentAccess(context.Background(), caller.Cluster, caller.User, caller.Device)
 		if err != nil || access.Admission != "approved" {
 			return false
+		}
+		if globalHost {
+			_, err = db.WorkspaceLocation(context.Background(), q.ProjectID, caller.User, "host-account")
+			if err != nil {
+				return false
+			}
 		}
 		_, err = db.WorkspaceLocation(context.Background(), q.ProjectID, caller.User, "terminal-control")
 		if err != nil {
@@ -58,6 +74,9 @@ func (n *Runtime) ownerTerminal(ctx context.Context, caller persistence.Access, 
 	})
 }
 func (n *Runtime) localTerminal(ctx context.Context, location string, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+	if strings.HasPrefix(q.Action, "global-chat-terminal-") {
+		return domain.WorkspaceView{}, httpapi.ErrDenied
+	}
 	if strings.HasPrefix(location, "content://") {
 		return domain.WorkspaceView{}, errors.New("Select a Linux terminal host")
 	}
@@ -127,7 +146,7 @@ func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceReque
 			return domain.WorkspaceView{}, errors.New("select a worker checkout")
 		}
 		probe := q
-		probe.Action = "chat-terminal-permissions"
+		probe.Action = "global-chat-terminal-permissions"
 		probe.ProjectID = q.Argument
 		_, err := n.Workspace(ctx, probe)
 		if err != nil {
@@ -144,6 +163,7 @@ func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceReque
 	}
 	if host != "" {
 		q.ProjectID = host
+		q.Action = "global-" + q.Action
 		v, err := n.Workspace(ctx, q)
 		v.Base = host
 		return v, err
@@ -156,6 +176,7 @@ func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceReque
 		}
 	}
 	q.ProjectID = "global"
+	q.Action = "global-" + q.Action
 	return n.terminals.Do(ctx, filepath.Join(n.config.RootDir, "terminal"), location, user, "local", q, func() bool {
 		return n.PlanningUser() == user
 	})

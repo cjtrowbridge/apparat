@@ -186,3 +186,72 @@ func TestLocalHostShellGrantsAndRecovery(t *testing.T) {
 	}
 
 }
+
+func TestGlobalHostTerminalStartAndRecovery(t *testing.T) {
+	root, checkout := filepath.Join(t.TempDir(), "terminal"), t.TempDir()
+	h := &Host{}
+	defer h.Close()
+	thread, _ := domain.NewID(time.Now(), nil)
+	job, _ := domain.NewID(time.Now(), nil)
+	q := domain.WorkspaceRequest{ProjectID: "global", Thread: thread, ID: thread}
+	alive := func() bool {
+		return true
+	}
+	call := func(action, arg string) domain.WorkspaceView {
+		t.Helper()
+		q.Action, q.Argument = "global-chat-terminal-"+action, arg
+		v, err := h.Do(t.Context(), root, checkout, "user", "test-device", q, alive)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	old := filepath.Join(root, "global", "user", "chats", thread)
+	err := setChatPermission(old, "yolo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := call("permissions", "")
+	if v.Detail != "read-only" {
+		t.Fatal("sandbox permission reused", v)
+	}
+	v = call("start", "")
+	if domain.ChatShellMode(v.ComparedBase) != "host-account" {
+		t.Fatal(v)
+	}
+	call("permission-set", "always-ask")
+	q.ID, q.RelatedRun, q.Approved, q.Deadline = job, thread, true, time.Now().Add(time.Minute)
+	command := "pwd > global-host-check"
+	for i := 0; i < 100; i++ {
+		q.Action, q.Argument = "global-chat-terminal-shared-command", command
+		_, err := h.Do(t.Context(), root, checkout, "user", "test-device", q, alive)
+		if err == nil {
+			break
+		}
+		if !strings.Contains(err.Error(), "busy") {
+			t.Fatal(err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	for i := 0; i < 100; i++ {
+		v = call("result", command)
+		if v.Detail == "Exited 0" {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	data, err := os.ReadFile(filepath.Join(checkout, "global-host-check"))
+	if err != nil || strings.TrimSpace(string(data)) != checkout {
+		t.Fatal("command did not use real host checkout", err, string(data))
+	}
+	h.Close()
+	h = &Host{}
+	defer h.Close()
+	q.ID, _ = domain.NewID(time.Now(), nil)
+	for range 2 {
+		v = call("open", "")
+		if v.Detail != "Running" || domain.ChatShellMode(v.ComparedBase) != "host-account" {
+			t.Fatal("recovery", v)
+		}
+	}
+}

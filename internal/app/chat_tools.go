@@ -22,9 +22,9 @@ type chatTool struct {
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
 	{"knowledge", "Always-permitted read-only knowledge directory. Use operation list or read, and path (default knowledge). Read knowledge/apparat/nodes/how-to-add-a-node for worker setup. Follow returned paths; cursor pages project records.", []string{"operation", "path", "cursor"}, readKnowledge},
-	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh isolated shell on the same host. After it succeeds, continue with terminal_command.", nil, nil},
+	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh shell on the same host (host-account shell in global chat). After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
-	{"terminal_command", "Request user approval for one command in an isolated terminal in this chat. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
+	{"terminal_command", "Request user approval for one command in this chat’s selected terminal. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
 	{"projects", "List registered projects visible in this session on this owner. Filter by project ID or name; use cursor to continue.", []string{"project", "cursor"}, func(n *Runtime, ctx context.Context, project string, session *domain.ChatSession, args map[string]string) (string, error) {
 		return n.chatProjectList(ctx, project, session.ID, session.Scope, args["project"], args["cursor"])
 	}},

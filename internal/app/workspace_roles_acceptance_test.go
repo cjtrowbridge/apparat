@@ -68,6 +68,8 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
 	pin := identity.Fingerprint(key.Public())
 	requireWorkspaceOK(t, db.ConfirmOwner(ctx, pin, owner.person.Fingerprint()))
 	node := Runtime{database: db}
+	node.config.RootDir = root
+	defer node.terminals.Close()
 	defer node.pages.Close()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	requireWorkspaceOK(t, err)
@@ -104,6 +106,7 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
 	checkMatrixCatalog(t, admin, paths, true)
 	checkModelRoles(t, admin, reader, owner, db)
 	id := "remote-fixture"
+	checkGlobalHostGrant(t, db, admin, id)
 	file := filepath.Join(paths[id], "nested", "note")
 	fixture, err := sql.Open("sqlite", path)
 	requireWorkspaceOK(t, err)

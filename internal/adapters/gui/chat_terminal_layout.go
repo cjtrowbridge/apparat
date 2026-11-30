@@ -186,6 +186,14 @@ func (g *Game) terminalActions(add registerAction) {
 	if (t.view == "" && !g.desktopPlanning()) || t.pending != nil || a.project == "" && !g.ownsPlanningTerminal() {
 		return
 	}
+	if a.project == "" {
+		add("chat-terminal", owner, "new-host-account", "New terminal", "Chat / New terminal", func() {
+			id, err := domain.NewID(time.Now(), nil)
+			if err == nil {
+				g.requestChatTerminal(a, t, "start", id, "")
+			}
+		})
+	}
 	add("chat-terminal", owner, "sessions", "Terminal sessions", "Chat / Terminal sessions", func() {
 		t.chooser = true
 		g.requestChatTerminal(a, t, "list", "", "")

@@ -65,6 +65,13 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 	if h.closing {
 		return v, errors.New("terminal host closed")
 	}
+	legacyRoot := dir
+	globalHost := strings.HasPrefix(q.Action, "global-chat-terminal-")
+	if globalHost {
+		// Keep sandbox approvals and selections out of the host-account namespace.
+		dir = filepath.Join(dir+"-host-account", device)
+		q.Action = strings.TrimPrefix(q.Action, "global-")
+	}
 	dir = filepath.Join(dir, q.ProjectID, user)
 	chat := strings.HasPrefix(q.Action, "chat-terminal-")
 	if chat {
@@ -105,7 +112,7 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		}
 		if selected == q.ID {
 			shell := h.sessions[filepath.Join(dir, selected)]
-			if shell != nil && shell.control == device && !shell.personal && shell.screen().Detail == "Running" {
+			if shell != nil && shell.control == device && shell.personal == globalHost && shell.screen().Detail == "Running" {
 				return shell.screen(), nil
 			}
 			return v, errors.New("the previously opened terminal is no longer available")
@@ -129,7 +136,9 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		}
 	}
 	if q.Action == "terminal-list" {
-		v.Report = prerequisite()
+		if !globalHost {
+			v.Report = prerequisite()
+		}
 		page, e := h.pages.Page(dir+"/"+device, dir, ".", q.Argument)
 		if os.IsNotExist(e) {
 			return v, nil
@@ -162,6 +171,12 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		return v, os.ErrPermission
 	}
 	if tracked || chat && q.Action == "terminal-result" {
+		if globalHost && domain.ValidID(q.RelatedRun) {
+			previous, found, readErr := legacyCommandResult(legacyRoot, user, device, q)
+			if found || readErr != nil {
+				return previous, readErr
+			}
+		}
 		if !tracked && q.RelatedRun == "" {
 			return commandStatus(dir, q)
 		}
@@ -181,7 +196,7 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		if s != nil {
 			return s.screen(), nil
 		}
-		personal := q.Argument == "host-account" && chat && device == "local"
+		personal := globalHost || q.Argument == "host-account" && chat && device == "local"
 		if q.Argument == "host-account" && !personal {
 			return v, os.ErrPermission
 		}
@@ -199,7 +214,7 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		if err != nil {
 			return v, err
 		}
-		if personal {
+		if personal && !globalHost {
 			err = os.WriteFile(filepath.Join(dir, "host-account"), nil, 0600)
 			if err != nil {
 				return v, err
@@ -280,7 +295,7 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 }
 func (s *Session) environment() string {
 	if s.personal {
-		return "Local host account"
+		return "Host account"
 	}
 	return "Isolated shell · read-only checkout · offline"
 }

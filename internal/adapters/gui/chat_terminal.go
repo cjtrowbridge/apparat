@@ -389,5 +389,5 @@ func (g *Game) chatTerminalKeys(c *widget.Container, a modelAddress, t *chatTerm
 }
 
 func localHostTerminalAvailable(a modelAddress, t *chatTerminalPane) bool {
-	return runtime.GOOS == "linux" && !strings.HasPrefix(a.project, "worker-") && t.host == ""
+	return runtime.GOOS == "linux" && a.project != "" && !strings.HasPrefix(a.project, "worker-") && t.host == ""
 }

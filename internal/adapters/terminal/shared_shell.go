@@ -78,7 +78,7 @@ func (h *Host) sharedCommand(chat string, q domain.WorkspaceRequest, device stri
 		return v, err
 	}
 	if shell == nil {
-		return v, errors.New("the selected terminal has ended; call terminal_open to start a fresh isolated shell on this host")
+		return v, errors.New("the selected terminal has ended; call terminal_open to start a fresh shell on this host")
 	}
 	if shell.control != device {
 		return v, errors.New("the running terminal is controlled by another device")

@@ -20,9 +20,9 @@ func (db *DB) WorkspaceGrant(ctx context.Context, project, user, scope string, e
 		if enable {
 			return errors.New("cluster membership controls file access: approved members read, administrators edit")
 		}
-	case "tasks", "terminal-view", "terminal-control":
+	case "tasks", "terminal-view", "terminal-control", "host-account":
 	default:
-		return errors.New("choose read, write, tasks, terminal-view or terminal-control")
+		return errors.New("choose read, write, tasks, terminal-view, terminal-control or host-account")
 	}
 	if !enable {
 		_, err := db.sql.ExecContext(ctx, "DELETE FROM workspace_grants WHERE project=? AND user=? AND scope=?", project, user, scope)
@@ -34,8 +34,8 @@ func (db *DB) WorkspaceGrant(ctx context.Context, project, user, scope string, e
 func (db *DB) WorkspaceLocation(ctx context.Context, project, user, scope string) (string, error) {
 	var location string
 	err := db.sql.QueryRowContext(ctx, `SELECT p.location FROM project_registry p JOIN cluster_users u ON u.user_id=?
- WHERE p.id=? AND u.admission='approved' AND (u.admin=1 OR ?='read' OR (? IN ('tasks','terminal-view','terminal-control') AND EXISTS
- (SELECT 1 FROM workspace_grants g WHERE g.project=p.id AND g.user=u.user_id AND g.scope=?)))`, user, project, scope, scope, scope).Scan(&location)
+ WHERE p.id=? AND u.admission='approved' AND ((u.admin=1 AND ?!='host-account') OR ?='read' OR (? IN ('tasks','terminal-view','terminal-control','host-account') AND EXISTS
+ (SELECT 1 FROM workspace_grants g WHERE g.project=p.id AND g.user=u.user_id AND g.scope=?)))`, user, project, scope, scope, scope, scope).Scan(&location)
 	return location, err
 }
 func (db *DB) ProjectLocation(ctx context.Context, id string) (string, error) {
@@ -85,7 +85,7 @@ func (db *DB) WorkspaceScopes(ctx context.Context, project, user string) ([]stri
 		return nil, err
 	}
 	var scopes []string
-	for _, scope := range []string{"read", "write", "tasks", "terminal-view", "terminal-control"} {
+	for _, scope := range []string{"read", "write", "tasks", "terminal-view", "terminal-control", "host-account"} {
 		_, err = db.WorkspaceLocation(ctx, project, user, scope)
 		if errors.Is(err, sql.ErrNoRows) {
 			continue

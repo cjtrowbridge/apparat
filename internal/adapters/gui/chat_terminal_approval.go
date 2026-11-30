@@ -132,8 +132,8 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 		} else if w.Open {
 			t.selected, t.state, t.screen = w.Job, r.view.Detail, r.view.Report
 			t.queue, t.size, t.notice = "", "", ""
-			t.environment, t.chooser, t.readingHistory = "Isolated shell · read-only checkout · offline", false, false
-			g.terminalResult(a, t, w.Job, "Opened a fresh isolated shell on the selected host. The terminal is running.", false)
+			t.environment, t.chooser, t.readingHistory = r.view.ComparedBase, false, false
+			g.terminalResult(a, t, w.Job, "Opened a fresh shell on the selected host. "+t.environment+". The terminal is running.", false)
 		} else if w.Observe || r.view.Detail != "Running" {
 			g.terminalResult(a, t, w.Job, r.view.Detail+"\n"+r.view.Report, !w.Observe && r.view.Detail != "Exited 0")
 		} else {
@@ -204,7 +204,7 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 	for _, o := range []struct{ label, icon, mode, help string }{
 		{"Read-Only", "1f512", "read-only", "You control the terminal. The agent can observe its screen."},
 		{"Always Ask", "1f50d", "always-ask", "Review commands before they run. You can remember an exact command for this terminal."},
-		{"Yolo", "1f985", "yolo", "Run agent commands automatically in this chat’s selected terminal without per-command approval. The isolated shell stays offline; the host-account shell runs with your account’s privileges and network."},
+		{"Yolo", "1f985", "yolo", "Run agent commands automatically in this chat’s selected terminal without per-command approval. Global chat uses the terminal host account’s privileges and network."},
 	} {
 		row := controlRow(c)
 		b := g.planningIcon(o.icon, o.label, func() {
@@ -308,7 +308,10 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	title, tool, body := "Terminal command needs your approval", "terminal_command", w.Command
 	if w.Open {
-		title, tool, body = "Open a new terminal?", "terminal_open", "Start a fresh isolated shell on this host."
+		title, tool, body = "Open a new terminal?", "terminal_open", "Start a fresh isolated project shell."
+		if a.project == "" {
+			body = "Start a fresh Bash shell as the selected host’s OS account."
+		}
 	}
 	if t.tracking != w.Job && !w.Dispatched {
 		face := mdStyle{bold: true, size: float64(max(16, g.prefs.Font))}.face()

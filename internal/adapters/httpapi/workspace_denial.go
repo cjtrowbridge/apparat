@@ -76,7 +76,7 @@ func workspaceDenial(status int, body io.Reader, q domain.WorkspaceRequest, acce
 			advice = "Check that the project is still registered on the worker and your account is an approved cluster member, then reopen Files."
 		case "write":
 			advice = "Only a current cluster administrator can save files on this node. Ask an administrator to make the change or verify your cluster role, then reopen the file."
-		case "tasks", "terminal-view", "terminal-control":
+		case "tasks", "terminal-view", "terminal-control", "host-account":
 			project := q.ProjectID
 			if !commandID.MatchString(project) {
 				project = "PROJECT_ID"

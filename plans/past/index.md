@@ -2,6 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
+2026-11-29-20-34-35 | plans/past/2026-11-30-00-00-00_global-host-terminal.md | Real host terminals for global chat | Start and recover host-account shells for global sessions on their selected Linux host.
 2026-11-29-20-16-58 | plans/past/2026-11-29-23-30-00_context-button-ratio.md | Show context budget arithmetic | Display used tokens plus reply reserve against the selected model window on the composer button.
 2026-11-29-20-06-55 | plans/past/2026-11-29-23-00-00_linux-arm64-gui.md | Linux ARM64 GUI release | Cross-build the speech-enabled Linux GUI and qualify its AArch64 executable on the Debian release host.
 2026-11-29-19-43-36 | plans/past/2026-11-29-22-00-00_vertical-scrollbars.md | Visible vertical pane scrollbars | Show and operate independent overflow scrollbars in the responsive HUD.

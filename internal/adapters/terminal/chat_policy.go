@@ -121,3 +121,19 @@ func commandAllowed(chat, device string, q domain.WorkspaceRequest) bool {
 func selectionFile(chat, device string) string {
 	return filepath.Join(chat, fmt.Sprintf("selected-%x", sha256.Sum256([]byte(device))))
 }
+
+// A callback saved before the global host-shell migration can read its original receipt.
+func legacyCommandResult(root, user, device string, q domain.WorkspaceRequest) (domain.WorkspaceView, bool, error) {
+	var v domain.WorkspaceView
+	chat := filepath.Join(root, q.ProjectID, user, "chats", q.Thread)
+	job := filepath.Join(chat, "jobs", q.ID)
+	_, err := os.Stat(job)
+	if os.IsNotExist(err) {
+		return v, false, nil
+	}
+	if err != nil || !canAccessShell(filepath.Join(chat, q.RelatedRun), device) {
+		return v, true, os.ErrPermission
+	}
+	v, err = commandStatus(job, q)
+	return v, true, err
+}

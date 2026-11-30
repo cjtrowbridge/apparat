@@ -165,3 +165,5 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `device_participation.go`: Reconciles signed device participation changes and handles offline pause and pinned resume.
 - `inference_participation.go`: Computes the active voting revision from signed choices and restores completed calls without a provider dispatch.
 - `pool_enrollment_test.go`: Exercises signed pool changes at the initial GUI authority and verifies independent execution and submission eligibility.
+
+- `global_host_grant_test.go`: Verifies worker-side denial, explicit grant, real terminal startup and revocation for global chat through the authenticated workspace role matrix.
