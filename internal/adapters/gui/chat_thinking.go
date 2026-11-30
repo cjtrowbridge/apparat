@@ -108,9 +108,13 @@ func (g *Game) addThinkingPicker(row *widget.Container, a modelAddress, levels [
 	open := func() {
 		g.actions.contextBounds = g.planning.meter.bounds
 		g.actions.panelTitle = "Thinking"
-		g.actions.panelDescription = "Choose how much reasoning the model uses before answering. Higher levels can take longer."
+		g.actions.panelDescription = "Choose how much reasoning the model uses before answering. Higher levels can take longer. Change the global default in Settings → Default thinking level."
 		g.actions.contextDetails = func() string {
-			return "Current level: " + g.chatThinking(a, model).Label() + " · " + model.Name + "\nGlobal default: " + g.defaultThinking().Label()
+			choices[0].Name = "Use global default (" + g.defaultThinking().Label() + ")"
+			if g.thinkingOverride(a) == "" {
+				choices[0].Name += " ✓"
+			}
+			return "Current level: " + g.chatThinking(a, model).Label() + " · " + model.Name
 		}
 		g.actionNotice(g.actions.contextDetails(), choices)
 	}

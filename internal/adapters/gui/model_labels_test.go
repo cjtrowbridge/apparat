@@ -206,6 +206,14 @@ func TestThinkingButtonInRenderedChat(t *testing.T) {
 		if len(g.actions.choices) != 3 || g.actions.choices[1].Name != "Off" {
 			t.Fatal("picker lost advertised choices")
 		}
+		if g.actions.choices[0].Name != "Use global default (medium) ✓" || !strings.Contains(g.actions.panelDescription, "Settings → Default thinking level") {
+			t.Fatal("missing configured default or settings path", g.actions.choices[0].Name)
+		}
+		g.prefs.Thinking = "false"
+		g.actions.contextDetails()
+		if g.actions.choices[0].Name != "Use global default (Off) ✓" {
+			t.Fatal("open menu retained the old default")
+		}
 		g.invokeAction(g.actions.choices[2].Address)
 		if g.chatThinking(address, model) != `"high"` {
 			t.Fatal("selection lost")
