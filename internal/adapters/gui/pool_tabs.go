@@ -276,13 +276,15 @@ func (g *Game) poolSpeedTable(c *widget.Container, p *domain.PoolOverview) {
 	c.AddChild(g.borderedTable(tableRow{g.detailText("Enabled"), g.detailText("Device"), g.detailText("tps prefill/eval\nGlobal default"), g.detailText("tps prefill/eval\nProject default")}, rows...))
 }
 
-func (g *Game) poolToggle(d domain.PoolDeviceRow) *widget.Button {
-	icon := "2753"
+func (g *Game) poolToggle(d domain.PoolDeviceRow) widget.PreferredSizeLocateableWidget {
+	var icon string
 	switch d.PoolStatus {
 	case "enabled":
 		icon = "2705"
 	case "disabled":
 		icon = "274c"
+	default:
+		return g.detailText("—")
 	}
 	b := g.hudIcon(icon, func() {
 		g.clusterSelect(d.PoolToggle)

@@ -25,13 +25,14 @@ import (
 var ErrDenied = errors.New("worker denied current access")
 
 type WorkerClient struct {
-	metrics   *telemetry.Ring
-	http      *http.Client
-	directory bool
-	base      string
-	token     string
-	Worker    string
-	Access    persistence.Access
+	metrics                *telemetry.Ring
+	http                   *http.Client
+	directory              bool
+	ParticipationSupported bool
+	base                   string
+	token                  string
+	Worker                 string
+	Access                 persistence.Access
 }
 
 func OpenWorker(ctx context.Context, addr, pin string, person *identity.Personal, device *identity.Session, observers ...*telemetry.Ring) (*WorkerClient, error) {
@@ -54,7 +55,7 @@ func OpenWorker(ctx context.Context, addr, pin string, person *identity.Personal
 	if len(observers) > 0 {
 		client.metrics = observers[0]
 	}
-	var challenge struct{ Worker, Challenge, Directory string }
+	var challenge struct{ Worker, Challenge, Directory, Participation string }
 	err = client.call(ctx, "GET", "/v1/auth/challenge", nil, &challenge)
 	if err != nil {
 		return nil, err
@@ -81,6 +82,7 @@ func OpenWorker(ctx context.Context, addr, pin string, person *identity.Personal
 	if response.Access.User != identity.Fingerprint(proof.Profile.Profile.Public) || response.Access.Device != identity.Fingerprint(proof.Device.Binding.Device) {
 		return nil, errors.New("wrong authenticated identity")
 	}
+	client.ParticipationSupported = challenge.Participation == "1"
 	client.directory = challenge.Directory == "1"
 	client.Worker = pin
 	client.token = response.Token

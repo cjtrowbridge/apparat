@@ -91,7 +91,7 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 		if c.Access.Admission != "approved" {
 			err = httpapi.ErrDenied
 		} else {
-			if slices.ContainsFunc(w.Roster, func(d domain.PoolDevice) bool {
+			if c.ParticipationSupported || slices.ContainsFunc(w.Roster, func(d domain.PoolDevice) bool {
 				return d.Worker && d.PoolControls
 			}) {
 				err = syncParticipation(ctx, db, c)

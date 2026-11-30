@@ -352,3 +352,28 @@ func (g *Game) workerPage(action, page string, admin bool) func() {
 	}
 	return nil
 }
+
+func (g *Game) deviceParticipationControl(parent *widget.Container, opt domain.ClusterOption) {
+	for _, w := range g.serviceProjection.Devices {
+		if w.Fingerprint != opt.Route.Worker {
+			continue
+		}
+		icon, status := "25b6", "Serving requests."
+		switch {
+		case w.Joining:
+			icon, status = "23f8", "Not serving requests. Waiting for replica catch-up."
+		case w.Paused:
+			icon, status = "23f8", "Not serving requests."
+		case w.Inference != nil && w.Inference.OfflineSince > 0:
+			status = "Enabled. Waiting for the worker to reconnect."
+		}
+		if w.ParticipationPending && !w.Joining {
+			status += " Synchronizing with active workers."
+		}
+		row := controlRow(parent)
+		row.AddChild(g.hudIcon(icon, func() {
+			g.applyParticipation(opt)
+		}), g.detailText(status))
+		return
+	}
+}

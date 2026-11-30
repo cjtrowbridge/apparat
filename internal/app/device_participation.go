@@ -144,7 +144,7 @@ func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice) erro
 			return err
 		}
 		// Explicitly requested control traffic is the only route to this pin during rejoin.
-		_, err = c.Participation(ctx, &join)
+		err = syncParticipation(ctx, n.database, c)
 		if err != nil {
 			return err
 		}

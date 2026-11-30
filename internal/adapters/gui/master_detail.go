@@ -363,9 +363,7 @@ func (game *Game) sectionDetail(detailContainer *widget.Container, tabID hud.Tab
 	detailContainer.AddChild(game.buildSectionContainer(section))
 	opt := game.participationLink(section.ActionID)
 	if tabID == hud.TabCluster && opt.Label != "" {
-		game.projectButton(controlRow(detailContainer), opt.Label, func() {
-			game.applyParticipation(opt)
-		})
+		game.deviceParticipationControl(detailContainer, opt)
 	}
 	game.addInventoryCards(detailContainer, section.DetailSections)
 	for _, opt := range game.deviceManagementLinks(section.ActionID) {

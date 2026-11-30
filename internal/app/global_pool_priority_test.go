@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -236,7 +237,8 @@ func TestGlobalChatSkipsUnreachableReplica(t *testing.T) {
 	change.ID = commandID()
 	change.Base++
 	change.Value = "joining"
-	peers, err := json.Marshal([]domain.InferencePeer{owner.peer})
+	gone := domain.InferencePeer{ID: strings.Repeat("x", 43), Address: offline}
+	peers, err := json.Marshal([]domain.InferencePeer{gone, owner.peer})
 	mustInference(t, err)
 	change.Service = string(peers)
 	join, err := user.Propose(device, change)
@@ -245,6 +247,10 @@ func TestGlobalChatSkipsUnreachableReplica(t *testing.T) {
 		_, err = w.c.Participation(ctx, &join)
 		mustInference(t, err)
 	}
+	later, err := user.Propose(device, identity.PolicyEdit{Kind: "device_participation", Cluster: roster.Cluster, Target: gone.ID, ID: commandID(), Base: 1, Value: "paused"})
+	mustInference(t, err)
+	_, err = owner.c.Participation(ctx, &later)
+	mustInference(t, err)
 	change.Value = "active"
 	change.Base++
 	change.Service = join.Edit.ID

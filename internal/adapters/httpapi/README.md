@@ -49,3 +49,4 @@ Worker clients probe TLS without client credentials and require an approved devi
 - `global_chunks.go`: Verifies offsets, session identity and revision while reading large global transcripts in bounded chunks.
 
 - `preview.go`: Streams private per-job text deltas with live authorization and reconnect snapshots.
+- `participation_test.go`: Replays a signed same-revision directory from an older GUI and checks automatic recovery of pool eligibility.

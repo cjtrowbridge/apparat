@@ -5,7 +5,9 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 
@@ -87,7 +89,10 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 		if batch.UsageHead == "" {
 			batch.UsageHead = "unknown"
 		}
-		if c.directory && len(r.View.Devices) == 0 {
+		hasControls := slices.ContainsFunc(r.View.Devices, func(d domain.PoolDevice) bool {
+			return d.ID == c.Worker && d.PoolControls
+		})
+		if c.ParticipationSupported && !hasControls || c.directory && len(r.View.Devices) == 0 {
 			batch.Revision = 0
 		}
 		for _, pool := range pools[start:min(start+32, len(pools))] {

@@ -202,6 +202,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil || !cached.Valid(other.Worker, other.Access) || cursor.Revision == 0 || cached.View.Governance.Head != page.Head {
 		t.Fatal("invalid restored governance", err)
 	}
+	checkPoolDirectoryUpgrade(t, worker, other, replicaDB, cached, cursor)
 	cached.View.PollSeconds++
 	err = replicaDB.ApplyReplica(ctx, other.Worker, other.Access, cursor, persistence.SyncPage{Snapshot: &cached})
 	if err == nil {

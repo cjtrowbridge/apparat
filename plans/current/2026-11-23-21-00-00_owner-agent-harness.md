@@ -292,3 +292,5 @@ Phase 12 hardware inventory: exclude emulated display adapters and connector ent
 Phase 12 pool navigation: open every pool on Devices, followed by Tasks and Authorized users. Keep the action directory aligned with the visible tab and verify narrow and wide navigation.
 
 Phases 11C, 12 and 14 — Device participation. Keep worker enrollment and trust across pause/resume, exclude paused workers from routine contact and active membership, and preserve outstanding results. Give administrators independent per-pool execution choices. Verify signed edits, offline removal, stale claims, recovery, pool isolation, UI actions and qualified delivery before declaring the feature ready.
+
+Phase 12 participation recovery. Refresh pre-capability signed views, reconcile authorized changes to joining workers, exclude subsequently paused ledger sources, and show device participation with play/pause artwork and state text. Verify the existing mixed-revision and offline-peer case before release.

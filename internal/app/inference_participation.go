@@ -8,6 +8,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
+	"golang.org/x/sync/errgroup"
 	"slices"
 	"time"
 )
@@ -180,6 +181,10 @@ func (p *inferencePool) PrepareRejoin(ctx context.Context, play identity.Proposa
 		if err != nil {
 			return err
 		}
+		peers, err = p.resumeSources(ctx, play.Edit.Cluster, peers, entries)
+		if err != nil {
+			return err
+		}
 		for _, peer := range peers {
 			if peer.ID == p.self {
 				continue
@@ -280,4 +285,61 @@ func (p *inferencePool) canRepropose(ctx context.Context, active domain.Inferenc
 	}
 	old, err := p.db.RosterAt(ctx, j.Revision)
 	return err == nil && !slices.Contains(old.IDs(), j.Owner) && slices.Contains(old.IDs(), p.self)
+}
+
+// A resume may predate a signed pause. Only a verified administrative decision
+// removes a required source, including when the returning GUI has an older directory.
+func (p *inferencePool) resumeSources(ctx context.Context, cluster string, peers []domain.InferencePeer, changes []identity.Proposal) ([]domain.InferencePeer, error) {
+	filter := func(entries []identity.Proposal) {
+		for _, entry := range entries {
+			if entry.Edit.Value != "active" {
+				peers = slices.DeleteFunc(peers, func(peer domain.InferencePeer) bool {
+					return peer.ID == entry.Edit.Target
+				})
+			}
+		}
+	}
+	filter(changes)
+	probe, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	var group errgroup.Group
+	for _, peer := range peers {
+		if peer.ID == p.self {
+			continue
+		}
+		group.Go(func() error {
+			client, err := p.pinnedClient(peer)
+			if err != nil {
+				return nil
+			}
+			reply, err := client.Call(probe, domain.InferenceCommand{Operation: "participation-state"})
+			if err != nil {
+				return nil
+			}
+			var entries []identity.Proposal
+			err = json.Unmarshal(reply.Participation, &entries)
+			if err != nil {
+				return err
+			}
+			for _, e := range entries {
+				if e.Edit.Cluster == cluster && e.Edit.Value == "paused" {
+					err = p.db.SaveParticipation(ctx, e, true)
+					if err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	err := group.Wait()
+	if err != nil {
+		return nil, err
+	}
+	latest, err := p.db.DeviceParticipation(ctx, cluster)
+	if err != nil {
+		return nil, err
+	}
+	filter(latest)
+	return peers, nil
 }
