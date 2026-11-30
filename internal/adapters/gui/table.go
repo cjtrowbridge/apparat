@@ -52,19 +52,13 @@ func (game *Game) addTableRow(table *widget.Container, columns int, row tableRow
 	for _, value := range row {
 		cell := widget.NewContainer(
 			widget.ContainerOpts.BackgroundImage(tableBorderImage(panelColor)),
-			widget.ContainerOpts.Layout(widget.NewAnchorLayout(widget.AnchorLayoutOpts.Padding(&widget.Insets{Left: 1, Right: 1, Top: 1, Bottom: 1}))),
+			widget.ContainerOpts.Layout(widget.NewAnchorLayout(widget.AnchorLayoutOpts.Padding(widget.NewInsetsSimple(windowMargin)))),
 			widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(0, 44)),
 		)
 		value.GetWidget().LayoutData = widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true}
 		cell.AddChild(value)
 		table.AddChild(cell)
 	}
-}
-
-func (game *Game) tableText(value string) *widget.Container {
-	cell := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewAnchorLayout(widget.AnchorLayoutOpts.Padding(&widget.Insets{Left: 11, Right: 11, Top: 7, Bottom: 7}))))
-	cell.AddChild(game.detailText(value))
-	return cell
 }
 
 func tableBorderImage(fill color.Color) *uiimage.NineSlice {

@@ -2,7 +2,10 @@
 // The original Phase 3 SQL bytes remain unchanged to preserve its checksum.
 package persistence
 
-import "context"
+import (
+	"context"
+	"strings"
+)
 
 const phase3Schema = `
 CREATE TABLE IF NOT EXISTS local_runtime (
@@ -69,6 +72,7 @@ ALTER TABLE claimed_workers ADD COLUMN hardware BLOB;`},
 	{Version: 40, Name: "thinking_defaults", SQL: `ALTER TABLE preferences ADD COLUMN thinking TEXT NOT NULL DEFAULT '"medium"';
     ALTER TABLE worker_cluster ADD COLUMN thinking TEXT NOT NULL DEFAULT '';
     ALTER TABLE worker_cluster ADD COLUMN thinking_revision INTEGER NOT NULL DEFAULT 0;`},
+	{Version: 41, Name: "successful_device_completions", SQL: "DROP TRIGGER completed_inference_usage; DELETE FROM inference_usage;" + strings.ReplaceAll(populateUsage, "NOT IN ('error','indeterminate')", "IN ('stop','length','tool_calls')")},
 }
 
 func (db *DB) Migrate(ctx context.Context) error {

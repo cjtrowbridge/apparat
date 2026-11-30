@@ -155,6 +155,7 @@ func TestCaptureInventoryDevice(t *testing.T) {
 		rate := 12.5
 		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
 		v := g.serviceProjection.Devices[0].Inventory
+		v.Usage = &domain.DeviceUsage{Prompts: 87}
 		v.Resources.PhysicalCores = 6
 		v.Resources.CPUFP32PerSecond = 56e9
 		v.Resources.GPUComputeReports = 2
@@ -180,6 +181,21 @@ func TestCaptureInventoryDevice(t *testing.T) {
 	}
 }
 
+func TestTextBenchmarkLifetimeAndModelRows(t *testing.T) {
+	g := inventoryGame(t, 390, 844)
+	d := &g.serviceProjection.Devices[0]
+	d.Usage = &domain.DeviceUsage{Prompts: 87}
+	rate := 1.6
+	d.Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{
+		{Tasks: 5}, {Model: d.Inventory.Models[0].Name, Tasks: 2, ModelSpeed: domain.ModelSpeed{Eval: &rate}},
+	}}
+	c := textBenchmarkCards(g.serviceProjection)[0]
+	if !strings.Contains(c.Description, "Tasks Completed: 87") || len(c.Cells) != 1 || c.Cells[0][2] != "1.6" {
+		t.Fatal("expected lifetime count and one model row", c)
+	}
+	g.Close()
+}
+
 func TestClusterStatusCards(t *testing.T) {
 	for _, size := range []image.Point{{390, 844}, {1280, 800}} {
 		g := inventoryGame(t, size.X, size.Y)
@@ -195,7 +211,7 @@ func TestClusterStatusCards(t *testing.T) {
 			found = true
 			g.selectSection(hud.TabCluster, i)
 			renderNavigation(g)
-			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 || len(s.DetailSections[2].Columns) != 6 || s.DetailSections[2].Columns[4] != "Samples" {
+			if len(s.DetailSections) != 2 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 {
 				t.Fatal("missing cluster hardware or report tables")
 			}
 			g.detailScroll.pane.ScrollTop = .63

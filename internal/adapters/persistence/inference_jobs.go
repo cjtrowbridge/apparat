@@ -273,7 +273,9 @@ const usageSchema = `
 ALTER TABLE claimed_workers ADD COLUMN usage BLOB;
 ALTER TABLE claimed_workers ADD COLUMN roster_hardware BLOB;
 CREATE TABLE inference_usage(executor TEXT PRIMARY KEY, prompts INTEGER NOT NULL, tokens INTEGER NOT NULL);
-INSERT INTO inference_usage SELECT json_extract(claim,'$.Executor'),count(*),sum(max(0,coalesce(CAST(json_extract(output,'$.metrics.eval_count') AS INTEGER),0)))
+` + populateUsage
+
+const populateUsage = `INSERT INTO inference_usage SELECT json_extract(claim,'$.Executor'),count(*),sum(max(0,coalesce(CAST(json_extract(output,'$.metrics.eval_count') AS INTEGER),0)))
  FROM inference_jobs WHERE state='finished' AND json_extract(output,'$.finish') NOT IN ('error','indeterminate')
  AND json_extract(claim,'$.Executor') IS NOT NULL GROUP BY json_extract(claim,'$.Executor');
 CREATE TRIGGER completed_inference_usage AFTER UPDATE OF state ON inference_jobs

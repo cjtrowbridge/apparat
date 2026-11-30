@@ -20,7 +20,7 @@ func (game *Game) researchContributionTable(section hud.Section) *widget.Contain
 	container.AddChild(game.detailText("Friend Contributions (Mock)"))
 	rows := make([]tableRow, 0, len(section.FriendContributions))
 	for _, entry := range hud.SortedFriendContributions(section.FriendContributions, game.researchContributionSort, game.researchContributionDescending) {
-		rows = append(rows, tableRow{game.tableText(entry.Friend), game.tableText(fmt.Sprintf("%.1f gflops", entry.GFlops))})
+		rows = append(rows, tableRow{game.detailText(entry.Friend), game.detailText(fmt.Sprintf("%.1f gflops", entry.GFlops))})
 	}
 	container.AddChild(game.borderedTable(
 		tableRow{game.contributionHeader("Friend", hud.ContributionSortFriend), game.contributionHeader("Contribution", hud.ContributionSortGFlops)},

@@ -78,7 +78,7 @@ func (game *Game) liveServicesSection() hud.Section {
 	if len(game.serviceProjection.Devices) == 0 {
 		section.Description = "No saved inference workers."
 	}
-	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, time.Now())}
+	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), deviceUsageCard(game.serviceProjection)}
 	return section
 }
 

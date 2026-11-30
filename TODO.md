@@ -4,12 +4,6 @@ This file is an asynchronous inbox for user-captured tasks and questions. It is 
 
 Key: `[ ]` pending, `[-]` in progress, `[x]` complete
 
-- [x] remove the squiggly equal sign at the begining of the context button
-- [x] figure out why cluster status (and some other pages) constantly scrolls back to the top no matter how many times you keep scrolling down and trying to read something below.
-- [x] remove inference tasks section from cluster status. change devices to a table. 
-- [x] add a list of sections to the text generation page under inference types. It should have a heading for each hostname, briefly listing the cpu/ram/vram/gpu specs of the machine, and then under that a table of moving-average tps benchmarks for prefill and eval on the last five tasks.
-- [x] Make the "Cluster Status" heading actually be a heading. its normal font sized.
-- [x] remove the claim agreement and text inference providers sections from the cluster status page
-- [x] Add a table to the clsuter status page that with columns showing gpu, hostname, moving average last five prefill tps, moving average last five eval tps, how long since last task completed task
-- [x] in the tool call box, the reason for the tool call is being showin in the code block as though it's part of the code. it should be above the "Tool Call:" heading, and in the same style as the heading but not bold.
-- [x] the draggable column dividers should have a little padding next to them. it should match the padding between the edge ot the screen and the contents of the rest of the app.
+- [x] the inside of table cells should have a little padding around the inside of them. it should match the padding between the edge ot the screen and the contents of the rest of the app.
+- [x] remove the worker performance table from the cluster status page
+- [x] remove the "last five" row from the text generation tables. I want the all-time total "Tasks Completed" by that device and then a moving average of the last five prefill tps and eval tps of each model to be displayed for the two tps values

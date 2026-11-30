@@ -1,6 +1,6 @@
 //go:build gui
 
-// Displays last-five completion reports in the cluster overview and text-generation detail.
+// Displays last-five completion reports for each model in text-generation detail.
 // Rates come from the reporting executor. Missing measurements remain visible as dashes.
 package gui
 
@@ -9,9 +9,9 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
+	"maps"
 	"slices"
 	"strings"
-	"time"
 )
 
 func benchmarkRate(v *float64) string {
@@ -37,28 +37,9 @@ func gpuNames(v *domain.WorkerInventory) string {
 	}
 	return strings.Join(names, ", ")
 }
-func workerPerformanceCard(devices []domain.ClusterDevice, now time.Time) hud.Section {
-	card := hud.Section{Title: "Worker performance", Description: "Rates use up to five recent successful calls with over 100 uncached prefill tokens and over 100 generated tokens each.", Columns: []string{"GPU", "Hostname", "Prefill TPS", "Eval TPS", "Samples", "Last qualifying call"}}
-	for _, d := range devices {
-		var b domain.WorkerBenchmark
-		if d.Inference != nil && len(d.Inference.Benchmarks) > 0 {
-			b = d.Inference.Benchmarks[0]
-		}
-		since := "—"
-		if b.CompletedMS > 0 {
-			since = max(time.Duration(0), now.Sub(time.UnixMilli(b.CompletedMS))).Truncate(time.Second).String() + " ago"
-		}
-		card.Cells = append(card.Cells, []string{gpuNames(d.Inventory), d.DisplayName(), benchmarkRate(b.Prefill), benchmarkRate(b.Eval), fmt.Sprint(b.Tasks), since})
-	}
-	slices.SortStableFunc(card.Cells, func(a, b []string) int {
-		return strings.Compare(a[1], b[1])
-	})
-	return card
-}
-
 func textBenchmarkCards(p ServiceProjection) []hud.Section {
 	var cards []hud.Section
-	add := func(host string, v *domain.WorkerInventory, status *domain.InferenceStatus) {
+	add := func(host string, v *domain.WorkerInventory, status *domain.InferenceStatus, usage *domain.DeviceUsage) {
 		if v == nil || !v.ReportedText() {
 			return
 		}
@@ -69,28 +50,40 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 			}
 			return hardwareUnits(float64(n), 1024, []string{"B", "KiB", "MiB", "GiB", "TiB"})
 		}
-		c := hud.Section{Title: host, Description: fmt.Sprintf("%d CPU threads · RAM %s · VRAM %s · GPU %s", h.Threads, size(h.RAM), size(h.VRAM), gpuNames(v)), Columns: []string{"Model", "Tasks", "Prefill TPS", "Eval TPS"}}
-		if status != nil {
-			for _, b := range status.Benchmarks {
-				model := b.Model
-				if model == "" {
-					model = "Last five"
-				}
-				c.Cells = append(c.Cells, []string{model, fmt.Sprint(b.Tasks), benchmarkRate(b.Prefill), benchmarkRate(b.Eval)})
+		tasks := "—"
+		if v.Usage != nil && (usage == nil || v.Usage.Prompts > usage.Prompts) {
+			usage = v.Usage
+		}
+		if usage != nil {
+			tasks = fmt.Sprint(usage.Prompts)
+		}
+		c := hud.Section{Title: host, Description: fmt.Sprintf("%d CPU threads · RAM %s · VRAM %s · GPU %s\nTasks Completed: %s", h.Threads, size(h.RAM), size(h.VRAM), gpuNames(v), tasks), Columns: []string{"Model", "Prefill TPS", "Eval TPS"}}
+		models := map[string]domain.ModelSpeed{}
+		for _, m := range v.Models {
+			if m.Text {
+				models[m.Name] = domain.ModelSpeed{}
 			}
 		}
-		if len(c.Cells) == 0 {
-			c.Cells = [][]string{{"Awaiting samples", "—", "—", "—"}}
+		if status != nil {
+			for _, b := range status.Benchmarks {
+				if b.Model != "" {
+					models[b.Model] = b.ModelSpeed
+				}
+			}
+		}
+		for _, model := range slices.Sorted(maps.Keys(models)) {
+			speed := models[model]
+			c.Cells = append(c.Cells, []string{model, benchmarkRate(speed.Prefill), benchmarkRate(speed.Eval)})
 		}
 		cards = append(cards, c)
 	}
 	for _, d := range p.Devices {
-		add(d.DisplayName(), d.Inventory, d.Inference)
+		add(d.DisplayName(), d.Inventory, d.Inference, d.Usage)
 	}
 	if !slices.ContainsFunc(p.Devices, func(d domain.ClusterDevice) bool {
 		return d.Fingerprint == p.LocalDevice.ID || d.DisplayName() == p.LocalDevice.DisplayName("")
 	}) {
-		add(p.LocalDevice.DisplayName(""), &p.LocalInventory, nil)
+		add(p.LocalDevice.DisplayName(""), &p.LocalInventory, nil, nil)
 	}
 	slices.SortStableFunc(cards, func(a, b hud.Section) int {
 		return strings.Compare(a.Title, b.Title)
@@ -98,7 +91,7 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 	return cards
 }
 func (g *Game) benchmarkTable(s hud.Section) *widget.Container {
-	width := max(20, (g.detailPanePreferredWidth()-60)/len(s.Columns)-8)
+	width := max(20, (g.detailPanePreferredWidth()-60)/len(s.Columns)-2*windowMargin-2)
 	cells := func(values []string, heading bool) tableRow {
 		var row tableRow
 		face := g.theme.ButtonTheme.TextFace

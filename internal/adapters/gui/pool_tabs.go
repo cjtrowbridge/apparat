@@ -266,7 +266,7 @@ func (g *Game) poolSpeedTable(c *widget.Container, p *domain.PoolOverview) {
 			g.clusterOpen(d.Route)
 		})
 		button.GetWidget().LayoutData = widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true}
-		rows = append(rows, tableRow{cell, g.tableText(format(d.Speed.Prefill) + " / " + format(d.Speed.Eval)), g.tableText(format(d.ProjectSpeed.Prefill) + " / " + format(d.ProjectSpeed.Eval))})
+		rows = append(rows, tableRow{cell, g.detailText(format(d.Speed.Prefill) + " / " + format(d.Speed.Eval)), g.detailText(format(d.ProjectSpeed.Prefill) + " / " + format(d.ProjectSpeed.Eval))})
 	}
-	c.AddChild(g.borderedTable(tableRow{g.tableText("Device"), g.tableText("tps prefill/eval\nGlobal default"), g.tableText("tps prefill/eval\nProject default")}, rows...))
+	c.AddChild(g.borderedTable(tableRow{g.detailText("Device"), g.detailText("tps prefill/eval\nGlobal default"), g.detailText("tps prefill/eval\nProject default")}, rows...))
 }

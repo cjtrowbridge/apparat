@@ -90,8 +90,10 @@ func TestModelSpeed(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	other.Name = "second"
+	record("older-model-sample", "worker", other, m)
 	recent, err := db.RecentBenchmarks(ctx, "", "worker")
-	if err != nil || len(recent) != 2 || recent[0].Tasks != 5 || recent[0].CompletedMS != 9876543210000 || recent[0].Prefill == nil || *recent[0].Prefill != 201 || *recent[0].Eval != 60 || recent[1].Model != "a" {
+	if err != nil || len(recent) != 2 || recent[0].Tasks != 5 || recent[0].CompletedMS != 9876543210000 || recent[0].Prefill == nil || *recent[0].Prefill != 201 || *recent[0].Eval != 60 || recent[0].Model != "a" || recent[1].Model != "second" || recent[1].Tasks != 1 {
 		t.Fatal("last five executor tasks", recent, err)
 	}
 	v, err = db.ModelSpeed(ctx, "unused", model)

@@ -34,7 +34,7 @@ Tab-strip drag and swipe gestures scroll only. They must not select a tab and mu
 
 `selector_panel_test.go` proves Cluster selector headings remain non-selectable text and that its Tasks selector owns the Tasks content panel. Keep it focused on selector/content-panel semantics; ordinary shell coverage remains in `ebiten_shell_test.go`.
 
-`table.go` owns the reusable `borderedTable` routine for HUD data tables. Give it one header `tableRow` and same-width data rows; it applies one shared grid, a table perimeter, and a border around every header/data cell. Use `tableText` for padded plain-text cells. Do not recreate tables as independent header and row grids: each grid calculates columns independently and will misalign. Interactive header widgets remain ordinary EbitenUI controls supplied to the table routine.
+`table.go` owns the reusable `borderedTable` routine for HUD data tables. Give it one header `tableRow` and same-width data rows; it applies one shared grid, a table perimeter, and a border around every header/data cell. All cells receive the shared window margin as internal padding. Pass plain text widgets directly. Do not recreate tables as independent header and row grids: each grid calculates columns independently and will misalign. Interactive header widgets remain ordinary EbitenUI controls supplied to the table routine.
 
 If additional custom Ebitengine rendering is required for dense visualizations or platform diagnostics, document the reason here and keep authoritative state in HUD view models. Do not reintroduce custom coordinate layout loops for ordinary tab bodies or controls.
 
