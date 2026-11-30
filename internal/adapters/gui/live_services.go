@@ -152,7 +152,7 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 		}
 	}
 	for id, usage := range indirect {
-		details[id] = fmt.Sprintf("%d tokens generated · %d prompts served", usage.Tokens, usage.Prompts)
+		details[id] = fmt.Sprintf("%d tokens generated\n%d prompts served", usage.Tokens, usage.Prompts)
 	}
 	for _, peer := range p.Peers {
 		names[peer.ID] = peer.DisplayName("")
@@ -170,11 +170,9 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 			usage = d.Inventory.Usage
 		}
 		if usage != nil {
-			details[d.Fingerprint] = fmt.Sprintf("%d tokens generated · %d prompts served", usage.Tokens, usage.Prompts)
+			details[d.Fingerprint] = fmt.Sprintf("%d tokens generated\n%d prompts served", usage.Tokens, usage.Prompts)
 		}
-		if d.Inventory != nil && d.Inventory.Retrying {
-			details[d.Fingerprint] = strings.TrimSpace(details[d.Fingerprint] + " " + workerRetryMessage(d.DisplayName(), d.Inventory, time.Now()))
-		}
+
 	}
 	ids := slices.Sorted(maps.Keys(members))
 	for _, id := range ids {

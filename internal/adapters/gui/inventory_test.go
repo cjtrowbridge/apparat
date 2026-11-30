@@ -201,6 +201,8 @@ func TestClusterStatusCards(t *testing.T) {
 		g := inventoryGame(t, size.X, size.Y)
 		now := time.Now().UnixMilli()
 		d := &g.serviceProjection.Devices[0]
+		d.Inventory.Usage = &domain.DeviceUsage{Tokens: 12345, Prompts: 32}
+		d.Inventory.Retrying = true
 		d.Inference = &domain.InferenceStatus{Queued: 1, Validators: 2, BlockedSince: now, Timing: domain.AgreementTiming{Recheck: 3 * time.Second}}
 		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
 		found := false
@@ -213,6 +215,15 @@ func TestClusterStatusCards(t *testing.T) {
 			renderNavigation(g)
 			if len(s.DetailSections) != 2 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 {
 				t.Fatal("missing cluster hardware or report tables")
+			}
+			sawTotals := false
+			for _, row := range s.DetailSections[1].Cells {
+				if row[0] == d.DisplayName() {
+					sawTotals = row[2] == "12345 tokens generated\n32 prompts served"
+				}
+			}
+			if !sawTotals {
+				t.Fatal("expected separate inference totals for retrying device", s.DetailSections[1].Cells)
 			}
 			g.detailScroll.pane.ScrollTop = .63
 			g.rebuildUI(g.shell.Snapshot())

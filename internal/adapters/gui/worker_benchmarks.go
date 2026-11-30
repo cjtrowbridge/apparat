@@ -99,7 +99,11 @@ func (g *Game) benchmarkTable(s hud.Section) *widget.Container {
 			face = g.formLabelFace
 		}
 		for _, v := range values {
-			value := wrapSelectorLabel(v, *face, width)
+			lines := strings.Split(v, "\n")
+			for i, line := range lines {
+				lines[i] = wrapSelectorLabel(line, *face, width)
+			}
+			value := strings.Join(lines, "\n")
 			row = append(row, widget.NewText(widget.TextOpts.Text(value, face, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(float64(width))))
 		}
 		return row
