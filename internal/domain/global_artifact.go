@@ -15,6 +15,8 @@ type GlobalArtifact struct {
 }
 
 type GlobalRequest struct {
+	ContextSize                               int               `json:",omitempty" yaml:",omitempty"`
+	ContextOverride                           int               `json:",omitempty" yaml:"context_override,omitempty"`
 	ThinkingOverride                          ThinkingLevel     `json:",omitempty"`
 	Thinking                                  ThinkingLevel     `json:",omitempty" yaml:",omitempty"`
 	Knowledge                                 *ChatKnowledge    `json:",omitempty" yaml:",omitempty"`

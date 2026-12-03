@@ -155,3 +155,11 @@ func (db *DB) OwnerConfirmed(ctx context.Context, worker string) bool {
 	ON r.key='confirmed_worker_owner' AND r.value=w.worker||'/'||w.owner_user WHERE w.worker=?)`, worker).Scan(&confirmed)
 	return err == nil && confirmed
 }
+
+// A session writer authenticated the deciding device. The execution host checks its
+// own membership and revocation records even when that device has only visited the writer.
+func (db *DB) TerminalApproverAllowed(ctx context.Context, cluster, user, device string) (bool, error) {
+	var allowed bool
+	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM cluster_users WHERE cluster=? AND user_id=? AND admission='approved' AND NOT EXISTS(SELECT 1 FROM revoked_devices WHERE cluster=? AND device=?))`, cluster, user, cluster, device).Scan(&allowed)
+	return allowed, err
+}

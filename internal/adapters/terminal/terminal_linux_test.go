@@ -104,7 +104,23 @@ func TestIsolatedSession(t *testing.T) {
 	}
 	input("\r")
 	waitFor("paste-517")
+	ready := filepath.Join(root, id, "owner", id, "integration", "ready")
+	previous, err := os.ReadFile(ready)
+	if err != nil {
+		t.Fatal(err)
+	}
 	input("\x03")
+	until := time.Now().Add(5 * time.Second)
+	for {
+		now, readErr := os.ReadFile(ready)
+		if readErr == nil && len(now) > 0 && string(now) != string(previous) {
+			break
+		}
+		if time.Now().After(until) {
+			t.Fatal("shell did not return to its prompt after interrupt")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 	input("printf 'interrupt-%d\\n' 518\r")
 	waitFor("interrupt-518")
 	q.Action = "terminal-resize"

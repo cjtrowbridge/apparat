@@ -46,7 +46,12 @@ func collectTargets(node widget.PreferredSizeLocateableWidget, targets *[]focusT
 			collectTargets(child, targets)
 		}
 	case *widget.ScrollContainer:
-		for _, f := range w.GetFocusers() {
+		focusers := w.GetFocusers()
+		bounded, ok := w.GetWidget().CustomData.(*boundedPreferredWidget)
+		if ok {
+			focusers = bounded.GetFocusers()
+		}
+		for _, f := range focusers {
 			*targets = append(*targets, focusTarget{f, w})
 		}
 	case widget.Focuser:

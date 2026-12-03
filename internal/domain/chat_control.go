@@ -7,7 +7,10 @@ import "errors"
 const UserStopped = "Cancelled by user"
 const UserSteered = "Superseded by user steering"
 
-func (s *ChatSession) ControlTurn(target, next, guidance string, thinking ThinkingLevel) (bool, error) {
+func (s *ChatSession) ControlTurn(target, next, guidance string, thinking ThinkingLevel, size int) (bool, error) {
+	if !ValidContextSize(size) {
+		return false, errors.New("invalid context size")
+	}
 	steer := next != ""
 	if !thinking.Valid() || !ValidID(target) || steer && (!ValidID(next) || !chatText(guidance)) || !steer && guidance != "" {
 		return false, errors.New("invalid chat control")
@@ -20,7 +23,7 @@ func (s *ChatSession) ControlTurn(target, next, guidance string, thinking Thinki
 		if !steer && t.Stopped == UserStopped {
 			return false, nil
 		}
-		if steer && t.Stopped == UserSteered && i+1 < len(s.Turns) && s.Turns[i+1].ID == next && s.Turns[i+1].Input == guidance && s.Turns[i+1].Thinking == thinking {
+		if steer && t.Stopped == UserSteered && i+1 < len(s.Turns) && s.Turns[i+1].ID == next && s.Turns[i+1].Input == guidance && s.Turns[i+1].Thinking == thinking && s.Turns[i+1].ContextSize == size {
 			return false, nil
 		}
 		if s.Pending() != target {
@@ -40,7 +43,7 @@ func (s *ChatSession) ControlTurn(target, next, guidance string, thinking Thinki
 		t.Stopped = UserStopped
 		if steer {
 			t.Stopped = UserSteered
-			s.Turns = append(s.Turns, ChatTurn{ID: next, Input: guidance, Knowledge: t.Knowledge, Model: t.Model, Thinking: thinking})
+			s.Turns = append(s.Turns, ChatTurn{ID: next, Input: guidance, Knowledge: t.Knowledge, Model: t.Model, ContextSize: size, Thinking: thinking})
 		}
 		return true, nil
 	}

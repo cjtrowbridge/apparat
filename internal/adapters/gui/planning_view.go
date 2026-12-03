@@ -22,6 +22,10 @@ func planningColumn() *widget.Container {
 
 func (g *Game) planningScroll(content widget.PreferredSizeLocateableWidget) *widget.ScrollContainer {
 	pane := widget.NewScrollContainer(widget.ScrollContainerOpts.Content(content), widget.ScrollContainerOpts.Image(createScrollContainerImage()), widget.ScrollContainerOpts.StretchContentWidth(), widget.ScrollContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: 0})))
+	bounded, ok := content.(*boundedPreferredWidget)
+	if ok {
+		pane.GetWidget().CustomData = bounded
+	}
 	g.registerVerticalScroll(pane)
 	return pane
 }

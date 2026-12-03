@@ -59,6 +59,9 @@ func (n *Runtime) withGlobal(ctx context.Context, user, id string, h *domain.Cha
 
 func (p *inferencePool) globalOperation(ctx context.Context, access persistence.Access, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
 	g := q.Global
+	if q.Operation == "global-post" && access.Device != "" {
+		g.TerminalHost = access.Device
+	}
 	if q.Operation == "global-list" {
 		v.Headers, err = p.db.GlobalHeaders(ctx, access.User, g.Cursor)
 		return
@@ -85,15 +88,26 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 	if err != nil {
 		return v, err
 	}
-	h := domain.ChatHeader{Version: 1, ID: g.Session, Scope: domain.GlobalChat, TerminalHost: g.TerminalHost, Home: writer, Started: start, Description: g.Title, Model: g.Model, ThinkingOverride: g.ThinkingOverride}
+	h := domain.ChatHeader{Version: 1, ID: g.Session, Scope: domain.GlobalChat, TerminalHost: g.TerminalHost, Home: writer, Started: start, Description: g.Title, Model: g.Model, ContextOverride: g.ContextOverride, ThinkingOverride: g.ThinkingOverride}
 	var initial *domain.ChatHeader
 	if q.Operation == "global-post" {
 		initial = &h
 	}
 	s, err := p.runtime.withChat(ctx, project, g.Session, initial, func(s *domain.ChatSession) (bool, error) {
+		if q.Operation == "global-terminal-decide" {
+			return s.DecideTerminal(g.Turn, g.Input, access.Device, g.Decision)
+		}
 		if q.Operation == "global-terminal-result" || q.Operation == "global-terminal-started" {
 			if s.TerminalHost != access.Device || !domain.ValidID(g.Turn) || len(g.Input) > 4096 {
 				return false, httpapi.ErrDenied
+			}
+			w := s.TerminalWait()
+			if w != nil && w.Approver != "" {
+				turn := s.Turns[len(s.Turns)-1]
+				saved := turn.Steps[len(turn.Steps)-1].Decision
+				if g.Decision == nil || saved == nil || *g.Decision != *saved || q.Operation != "global-terminal-result" || w.Job != g.Turn || domain.ValidID(s.Bindings.Checkout) {
+					return false, nil
+				}
 			}
 			s.RecordTerminalDecision(g.Turn, g.Decision)
 			if q.Operation == "global-terminal-started" {
@@ -112,7 +126,12 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 			return finished, nil
 		}
 		if q.Operation == "global-control" {
-			return s.ControlTurn(g.Turn, g.Destination, g.Input, g.Thinking)
+			return s.ControlTurn(g.Turn, g.Destination, g.Input, g.Thinking, g.ContextSize)
+		}
+		if q.Operation == "global-context" {
+			changed := s.ContextOverride != g.ContextOverride
+			s.ContextOverride = g.ContextOverride
+			return changed, s.Validate()
 		}
 		if q.Operation == "global-thinking" {
 			changed := s.ThinkingOverride != g.ThinkingOverride
@@ -150,7 +169,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && len(s.Turns) > 0 && s.Turns[len(s.Turns)-1].ID != *g.Parent {
 			for _, t := range s.Turns {
 				if t.ID == g.Turn {
-					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge, g.Thinking)
+					return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge, g.Thinking, g.ContextSize)
 				}
 			}
 			if *g.Parent != "" && !slices.ContainsFunc(s.Turns, func(t domain.ChatTurn) bool {
@@ -167,7 +186,7 @@ func (p *inferencePool) globalOperation(ctx context.Context, access persistence.
 		if g.Parent != nil && *g.Parent != "" && len(s.Turns) == 0 {
 			return false, errors.New("waiting for previous turn")
 		}
-		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge, g.Thinking)
+		return p.runtime.queueChatTurn(ctx, project, access.User, s, g.Turn, g.Input, g.TitleModel, g.Bindings, g.Knowledge, g.Thinking, g.ContextSize)
 	})
 	if err == nil {
 		v.Artifact = &domain.GlobalArtifact{User: access.User, Session: domain.ChatSession{ChatHeader: s.ChatHeader}}

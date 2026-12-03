@@ -87,12 +87,22 @@ func TestModelScopeAndSessionIsolation(t *testing.T) {
 	if err != nil || retry != saved {
 		t.Fatal("lost acknowledgement", retry, err)
 	}
+	limit := 32768
+	contextID, err := domain.NewID(time.Now(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	contextEdit := domain.ModelEdit{Project: "project-a", Session: "old", Default: true, ContextSize: &limit, Operation: contextID, Expected: saved.Default}
+	updated, err := db.SaveChatModel(ctx, "", contextEdit)
+	if err != nil || updated.Session != a || updated.Default.Model != b || updated.Default.ContextSize != limit {
+		t.Fatal(updated, err)
+	}
 	for _, tc := range []struct {
 		scope, project, session string
 		want                    domain.ModelRef
 	}{{"", "project-a", "new", b}, {"", "project-a", "old", a}, {"", "project-b", "new", a}, {"cluster", "", "new", a}} {
 		got, err := db.BindChatModel(ctx, tc.scope, tc.project, tc.session, a)
-		if err != nil || got.Session != tc.want {
+		if err != nil || got.Session != tc.want || (got.Default.ContextSize == limit) != (tc.project == "project-a") {
 			t.Fatal(tc, got, err)
 		}
 	}

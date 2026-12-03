@@ -17,7 +17,6 @@ import (
 )
 
 type terminalDecisionState struct {
-	dispatch    func()
 	job, status string
 	value       domain.TerminalDecision
 	retry       func()
@@ -189,4 +188,21 @@ func (g *Game) chatShellMode(a modelAddress) string {
 		return ""
 	}
 	return domain.ChatShellMode(pane.environment)
+}
+
+type sharedDecisionStore interface {
+	DecideChatTerminal(context.Context, domain.ChatAddress, string, domain.TerminalDecision) error
+}
+
+func (g *Game) submitChatDecision(store sharedDecisionStore, a modelAddress, t *chatTerminalPane, w *domain.ChatTerminalWait) {
+	address := domain.ChatAddress{Project: a.project, Session: a.session, Turn: w.Job}
+	call, d := w.CallID, t.decision.value
+	ch := make(chan workspaceReply, 1)
+	t.decisionPending = ch
+	g.projects.workers.Go(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		err := store.DecideChatTerminal(ctx, address, call, d)
+		ch <- workspaceReply{request: domain.WorkspaceRequest{Action: "shared-decision", ID: address.Turn}, err: err}
+	})
 }

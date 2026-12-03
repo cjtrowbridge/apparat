@@ -192,7 +192,7 @@ def desktop_gui(binary, directory, runner=()):
             for state in (1, 0):
                 xt.XTestFakeKeyEvent(display, code, state, 0)
                 x.XSync(display, 0)
-                time.sleep(.15 * pace)
+                time.sleep((.15 if state else .4) * pace)
         alt = x.XKeysymToKeycode(display, 0xffe9)
         xt.XTestFakeKeyEvent(display, alt, 1, 0)
         press(0x35)
@@ -203,12 +203,21 @@ def desktop_gui(binary, directory, runner=()):
         # Enter the gallery toolbar, then move down into the first game tile.
         press(0xff0d)
         press(0xff54)
-        run('import','-window',found[1],directory/'gallery-focus.png')
         from PIL import Image
-        with Image.open(directory/'gallery-focus.png') as frame:
-            gold = frame.convert('RGB').getdata()
-            if sum(pixel == (255, 216, 96) for pixel in gold) < 100:
-                raise ValueError('Directional gallery focus outline missing')
+        focus = directory/'gallery-focus.png'
+        deadline = time.monotonic() + 4 * pace
+        while True:
+            run('import', '-window', found[1], focus)
+            with Image.open(focus) as frame:
+                tile = frame.crop((0, frame.height//10, frame.width//3, frame.height//4))
+                if sum(pixel == (255, 216, 96) for pixel in tile.convert('RGB').getdata()) >= 100:
+                    break
+                toolbar = frame.crop((0, 0, frame.width//5, frame.height//18))
+                if sum(pixel == (255, 216, 96) for pixel in toolbar.convert('RGB').getdata()) >= 100:
+                    press(0xff54)
+            if time.monotonic() >= deadline:
+                raise ValueError('First game tile did not receive directional focus')
+            time.sleep(.25 * pace)
         press(0xff0d)
         press(0xff0d)
         for direction in (0xff51, 0xff52, 0xff53, 0xff54):

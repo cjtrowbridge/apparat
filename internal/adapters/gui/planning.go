@@ -182,7 +182,7 @@ func (g *Game) submitPlanning() {
 		title = domain.PromptTitle(g.globalDraft, 512)
 	}
 	level := g.chatThinking(modelAddress{session: s.ID}, model)
-	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model, Thinking: level, ThinkingOverride: s.ThinkingOverride}) {
+	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model, Thinking: level, ContextSize: g.chatContextSize(modelAddress{"", s.ID}), ContextOverride: s.ContextOverride, ThinkingOverride: s.ThinkingOverride}) {
 		return
 	}
 	s.Description = title

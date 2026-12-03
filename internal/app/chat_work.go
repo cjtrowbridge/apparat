@@ -20,7 +20,10 @@ func (queuedProvider) Dispatch(context.Context, domain.ChatRequest) (*domain.Cha
 	return nil, nil
 }
 
-func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *domain.ChatSession, id, input string, titleModel domain.ModelRef, bindings domain.ChatBindings, knowledge *domain.ChatKnowledge, thinking domain.ThinkingLevel) (bool, error) {
+func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *domain.ChatSession, id, input string, titleModel domain.ModelRef, bindings domain.ChatBindings, knowledge *domain.ChatKnowledge, thinking domain.ThinkingLevel, size int) (bool, error) {
+	if !domain.ValidContextSize(size) {
+		return false, errors.New("invalid context size")
+	}
 	if !thinking.Valid() {
 		return false, errors.New("invalid thinking level")
 	}
@@ -29,6 +32,7 @@ func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *do
 	}
 	changed, err := n.applyChatInput(ctx, project, s, id, input)
 	if err == nil && changed {
+		s.Turns[len(s.Turns)-1].ContextSize = size
 		s.Bindings = bindings
 		s.Turns[len(s.Turns)-1].Thinking = thinking
 		s.Turns[len(s.Turns)-1].Knowledge = knowledge
@@ -133,6 +137,11 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 	}
 	s, err = n.DriveChat(ctx, w.ChatAddress, "cluster", queuedProvider{})
 	if err != nil || s.Pending() != w.Turn {
+		return
+	}
+	wait := s.TerminalWait()
+	if wait != nil && wait.Approver != "" {
+		n.driveApprovedTerminal(ctx, w, s)
 		return
 	}
 	steps := s.Turns[len(s.Turns)-1].Steps

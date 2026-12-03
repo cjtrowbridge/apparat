@@ -72,13 +72,19 @@ func (n *Runtime) savedPlanning(ctx context.Context, user, id string, history bo
 		at, _ := domain.ChatTime(g.Session)
 		h, exists := headers[g.Session]
 		if !exists {
-			h = domain.ChatHeader{Version: 1, ID: g.Session, TerminalHost: g.TerminalHost, Scope: domain.GlobalChat, Started: at, Model: g.Model, Description: g.Title, ThinkingOverride: g.ThinkingOverride}
+			h = domain.ChatHeader{Version: 1, ID: g.Session, TerminalHost: g.TerminalHost, Scope: domain.GlobalChat, Started: at, Model: g.Model, Description: g.Title, ContextOverride: g.ContextOverride, ThinkingOverride: g.ThinkingOverride}
 		}
 		if entry.Operation == "global-post" && (!exists || !entry.Received) {
 			h.Status = "working"
 			updated, _ := domain.ChatTime(g.Turn)
 			if updated.After(h.Updated) {
 				h.Updated = updated
+			}
+		}
+		if entry.Operation == "global-context" {
+			h.ContextOverride = g.ContextOverride
+			if g.Session == id && v.Session != nil {
+				v.Session.ContextOverride = g.ContextOverride
 			}
 		}
 		if entry.Operation == "global-thinking" {
@@ -100,6 +106,7 @@ func (n *Runtime) savedPlanning(ctx context.Context, user, id string, history bo
 				changed, _ := v.Session.Apply(g.Turn, g.Input, false)
 				if changed {
 					v.Session.Turns[len(v.Session.Turns)-1].Model = g.Model
+					v.Session.Turns[len(v.Session.Turns)-1].ContextSize = g.ContextSize
 					v.Session.Turns[len(v.Session.Turns)-1].Thinking = g.Thinking
 				}
 				if v.Session.Pending() == g.Turn {

@@ -66,17 +66,20 @@ type ModelOption struct {
 	Fresh         bool
 }
 type ModelDefault struct {
-	Proof     string `json:",omitempty"`
-	Model     ModelRef
-	Revision  int64
-	Operation string
+	ContextSize int    `json:",omitempty" yaml:",omitempty"`
+	Proof       string `json:",omitempty"`
+	Model       ModelRef
+	Revision    int64
+	Operation   string
 }
 type ModelSettings struct {
-	CanDefault bool
-	Default    ModelDefault
-	Session    ModelRef
+	CanDefaultContext bool `json:",omitempty"`
+	CanDefault        bool
+	Default           ModelDefault
+	Session           ModelRef
 }
 type ModelEdit struct {
+	ContextSize      *int   `json:",omitempty"`
 	Proof            string `json:",omitempty"`
 	Project, Session string
 	Model            ModelRef
@@ -186,4 +189,17 @@ func ResolveGlobalModel(saved ModelRef, options []ModelOption) ModelRef {
 		return match
 	}
 	return saved
+}
+
+// NextDefault preserves the other setting when changing a scoped default.
+func (e ModelEdit) NextDefault() ModelDefault {
+	d := e.Expected
+	if e.ContextSize != nil {
+		d.ContextSize = *e.ContextSize
+	} else {
+		d.Model = e.Model
+	}
+	d.Revision++
+	d.Operation, d.Proof = e.Operation, e.Proof
+	return d
 }

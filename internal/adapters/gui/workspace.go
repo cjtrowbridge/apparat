@@ -26,6 +26,7 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	contextOverride                              int
 	thinkingOverride                             domain.ThinkingLevel
 	contextUsage                                 domain.ContextUsage
 	historyCursor                                string
@@ -74,8 +75,12 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 	if file == "" {
 		file = w.dir
 	}
-	q := domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, ThinkingOverride: level, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
+	q := domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, ContextOverride: w.contextOverride, ThinkingOverride: level, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
 	if action == "post" || action == "post-with-run" {
+		pane := g.planning.terminals[modelAddress{w.id, w.thread}]
+		if pane != nil {
+			q.Bindings.Terminal, q.Bindings.Permission = pane.selected, pane.permission
+		}
 		q.Bindings.Mode = g.chatShellMode(modelAddress{project: w.id, session: w.thread})
 		q.Model = g.planning.picker.settings.Session
 	}
@@ -92,6 +97,7 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 			q.Action = "agent-chat"
 		case "post":
 			q.Action = "agent-post"
+			q.ContextSize = g.chatContextSize(modelAddress{w.id, w.thread})
 			q.Thinking = g.chatThinking(modelAddress{project: w.id, session: w.thread}, q.Model)
 			q.Knowledge = g.chatKnowledge(false)
 		}
@@ -165,7 +171,7 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 }
 func (g *Game) applyWorkspace(r *workspaceReply) {
 	w := &g.projects.workspace
-	if w.id != r.request.ProjectID || r.request.Action == "agent-thinking" && w.thread != r.request.Thread {
+	if w.id != r.request.ProjectID || (r.request.Action == "agent-thinking" || r.request.Action == "agent-context") && w.thread != r.request.Thread {
 		return
 	}
 	if r.request.Action == w.readingChat {
@@ -244,7 +250,8 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.threadTitle = v.Detail
 		w.mode = "conversation"
 		w.choices = v.Choices
-	case "agent-chat", "agent-thinking", "agent-rename", "agent-post":
+	case "agent-chat", "agent-context", "agent-thinking", "agent-rename", "agent-post":
+		w.contextOverride = v.ContextOverride
 		w.thinkingOverride = v.ThinkingOverride
 		w.contextUsage = v.ContextUsage
 		w.terminalWait = v.TerminalWait

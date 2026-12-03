@@ -55,3 +55,5 @@ The canonical delivery allocates the number in release.txt before compilation. R
 
 - `chat_control.go`: fences stop and steering requests to a specific pending turn. Duplicate steering delivery preserves the same replacement turn and history.
 - `thinking.go`: preserves optional typed thinking values and checks them against the executor's advertised controls.
+
+- `chat_approval.go`: Validates the pending job and tool call and records the first operator decision.

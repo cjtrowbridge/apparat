@@ -72,7 +72,12 @@ func (h *Host) sharedCommand(chat string, q domain.WorkspaceRequest, device stri
 		if err != nil || shell == nil || shell.job != job {
 			return result, err
 		}
-		return h.refreshShared(shell), nil
+		receiptDeadline := result.TerminalDeadline
+		result = h.refreshShared(shell)
+		if q.Action == "terminal-result" && q.Deadline.IsZero() && result.Detail == "Running" && time.Now().After(receiptDeadline) {
+			result.Detail = "Command timed out. Inspect the terminal for its current process state."
+		}
+		return result, nil
 	}
 	if !os.IsNotExist(err) || !submit {
 		return v, err

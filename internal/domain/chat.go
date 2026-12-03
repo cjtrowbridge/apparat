@@ -17,6 +17,8 @@ const (
 )
 
 type ChatBindings struct {
+	Terminal                     string `json:",omitempty" yaml:",omitempty"`
+	Permission                   string `json:",omitempty" yaml:",omitempty"`
 	Sender, Host, Checkout, Mode string
 }
 
@@ -31,6 +33,7 @@ func ChatShellMode(mode string) string {
 }
 
 type ChatHeader struct {
+	ContextOverride  int           `json:",omitempty" yaml:"context_override,omitempty"`
 	ThinkingOverride ThinkingLevel `yaml:"thinking_override,omitempty" json:",omitempty"`
 	Updated          time.Time     `yaml:"updated_at,omitempty" json:",omitzero"`
 	Bindings         ChatBindings  `yaml:"bindings,omitempty" json:",omitzero"`
@@ -48,6 +51,7 @@ type ChatHeader struct {
 }
 
 type ChatTurn struct {
+	ContextSize      int            `json:",omitempty" yaml:",omitempty"`
 	Thinking         ThinkingLevel  `json:",omitempty" yaml:",omitempty"`
 	Knowledge        *ChatKnowledge `json:",omitempty" yaml:",omitempty"`
 	Model            ModelRef
@@ -75,7 +79,7 @@ func ChatTime(id string) (time.Time, error) {
 
 func (s ChatHeader) Validate() error {
 	t, err := ChatTime(s.ID)
-	if !s.ThinkingOverride.Valid() || err != nil || s.Version != 1 || !t.Equal(s.Started) || (s.Scope != ProjectChat && s.Scope != GlobalChat) {
+	if (s.ContextOverride != -1 && !ValidContextSize(s.ContextOverride)) || !s.ThinkingOverride.Valid() || err != nil || s.Version != 1 || !t.Equal(s.Started) || (s.Scope != ProjectChat && s.Scope != GlobalChat) {
 		return errors.New("invalid session header")
 	}
 	if s.Model != (ModelRef{}) && !s.Model.Valid() {
@@ -125,7 +129,7 @@ func (s ChatSession) SessionStatus() string {
 		return "done"
 	}
 	w := s.TerminalWait()
-	if w != nil && !w.Observe && !w.Dispatched {
+	if w != nil && !w.Observe && !w.Dispatched && w.Approver == "" {
 		return "question"
 	}
 	return "working"
@@ -197,4 +201,9 @@ func LocalThreadChoice(key string) WorkspaceChoice {
 		title = key
 	}
 	return WorkspaceChoice{ID: key, Label: title}
+}
+
+// Zero requests the model maximum. Positive windows reserve space for a reply.
+func ValidContextSize(n int) bool {
+	return n == 0 || n >= 8192 && n <= 1<<24
 }

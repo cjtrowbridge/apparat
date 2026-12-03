@@ -100,6 +100,7 @@ func (n *Runtime) ChatModelSettings(ctx context.Context, project, session string
 	}
 	s, err := n.database.BindChatModel(ctx, cluster, project, session, fallback, options...)
 	s.CanDefault = admin
+	s.CanDefaultContext = admin || (active == "" && len(workers) == 0)
 	return s, err
 }
 func (n *Runtime) SaveChatModel(ctx context.Context, e domain.ModelEdit) (domain.ModelSettings, error) {
@@ -136,7 +137,7 @@ func (n *Runtime) SaveChatModel(ctx context.Context, e domain.ModelEdit) (domain
 				if err != nil {
 					return s, err
 				}
-				e.Proof, err = n.Personal.SignModelDefault(n.Keys, cluster, domain.ModelDefault{Model: e.Model, Revision: e.Expected.Revision + 1, Operation: e.Operation})
+				e.Proof, err = n.Personal.SignModelDefault(n.Keys, cluster, e.NextDefault())
 				if err != nil {
 					return s, err
 				}
@@ -149,14 +150,21 @@ func (n *Runtime) SaveChatModel(ctx context.Context, e domain.ModelEdit) (domain
 					n.mu.Unlock()
 					return s, domain.ErrUnavailable
 				}
-				s, err = n.database.AcceptGlobalChoice(ctx, cluster, e.Session, result.Default)
+				if e.ContextSize != nil {
+					err = n.database.MergeGlobalModel(ctx, cluster, result.Default)
+					if err == nil {
+						s, err = n.database.ChatModels(ctx, cluster, "", e.Session)
+					}
+				} else {
+					s, err = n.database.AcceptGlobalChoice(ctx, cluster, e.Session, result.Default)
+				}
 				n.mu.Unlock()
 				n.RequestSync()
 				return s, err
 			}
 			break
 		}
-		if !authorized {
+		if !authorized && !(e.ContextSize != nil && cluster == "" && len(workers) == 0) {
 			return s, errors.New("a connected cluster administrator is required to change defaults")
 		}
 	}
@@ -185,7 +193,7 @@ func (n *Runtime) syncGlobalModel(ctx context.Context, c *httpapi.WorkerClient) 
 		return domain.ModelDefault{}, err
 	}
 	cluster := c.Access.Cluster
-	if remote.Default.Model.Valid() {
+	if remote.Default.Revision > 0 {
 		err = n.cacheGlobalModel(ctx, cluster, remote.Default)
 		if err != nil {
 			return remote.Default, err
@@ -198,7 +206,7 @@ func (n *Runtime) syncGlobalModel(ctx context.Context, c *httpapi.WorkerClient) 
 	}
 	local, err := n.database.ChatModels(ctx, cluster, "", "")
 	n.mu.Unlock()
-	if err == nil && local.Default != remote.Default && local.Default.Model.Valid() {
+	if err == nil && local.Default != remote.Default && local.Default.Revision > 0 {
 		_, err = c.ModelCommand(ctx, httpapi.ModelCommand{Action: "merge", Replica: local.Default})
 	}
 	return local.Default, err

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -34,6 +35,9 @@ func chatBytes(s domain.ChatSession) ([]byte, error) {
 				return nil, err
 			}
 			write("Knowledge", t.ID, string(data))
+		}
+		if t.ContextSize != 0 {
+			write("Context", t.ID, strconv.Itoa(t.ContextSize))
 		}
 		if t.Thinking != "" {
 			write("Thinking", t.ID, string(t.Thinking))
@@ -122,6 +126,12 @@ func parseChat(raw []byte, id string) (s domain.ChatSession, err error) {
 			if t.Knowledge != nil || json.Unmarshal([]byte(text), &t.Knowledge) != nil || t.Knowledge == nil || !t.Knowledge.Valid() {
 				return s, bad
 			}
+		case "Context":
+			size, err := strconv.Atoi(text)
+			if s.Pending() != turn || err != nil || size == 0 || !domain.ValidContextSize(size) || s.Turns[len(s.Turns)-1].ContextSize != 0 {
+				return s, bad
+			}
+			s.Turns[len(s.Turns)-1].ContextSize = size
 		case "Thinking":
 			level := domain.ThinkingLevel(text)
 			if s.Pending() != turn || !level.Valid() || s.Turns[len(s.Turns)-1].Thinking != "" {

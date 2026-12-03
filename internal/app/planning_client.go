@@ -44,7 +44,9 @@ func (n *Runtime) SavePlanning(ctx context.Context, user, op string, q domain.Gl
 		}
 	}
 	if op == "global-post" || op == "global-terminal-result" {
-		q.Bindings = n.globalBindings(ctx, user, q.Session, q.Bindings.Mode)
+		binding := n.globalBindings(ctx, user, q.Session, q.Bindings.Mode)
+		binding.Terminal, binding.Permission = q.Bindings.Terminal, q.Bindings.Permission
+		q.Bindings = binding
 	}
 	return n.database.SavePlanning(ctx, user, op, q)
 }
@@ -54,7 +56,7 @@ func (n *Runtime) syncPlanning(ctx context.Context, user string, entries []persi
 	for _, e := range entries {
 		id := e.Request.Session
 		home, _ := n.database.SessionHome(ctx, user, id, "")
-		if home == "" && e.Operation == "global-thinking" {
+		if home == "" && (e.Operation == "global-thinking" || e.Operation == "global-context") {
 			artifact, err := n.database.GlobalArtifact(ctx, user, id)
 			if err == nil {
 				home = artifact.Session.Home
@@ -324,7 +326,11 @@ func (n *Runtime) syncPersonalPlanning(ctx context.Context) {
 	}
 	for id, known := range pending {
 		for _, c := range clients {
-			known, _ = n.refreshGlobalRevision(ctx, c, user, id, known)
+			var refreshErr error
+			known, refreshErr = n.refreshGlobalRevision(ctx, c, user, id, known)
+			if refreshErr == nil {
+				n.drivePersonalApproval(ctx, user, id, c)
+			}
 		}
 	}
 }

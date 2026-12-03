@@ -62,6 +62,7 @@ func forkTranscript(source domain.ChatSession, turn, id string, list func(string
 		}
 	}
 	source.Bindings = domain.ChatBindings{}
+	source.ContextOverride = 0
 	source.ThinkingOverride = ""
 	source.ForkSource = source.ID
 	source.ForkTurn = turn
@@ -200,9 +201,9 @@ func (n *Runtime) globalWriterClient(ctx context.Context, user, session string) 
 }
 
 // ControlChat addresses the turn observed by the initiating client, including on remote checkouts.
-func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, guidance string, thinking domain.ThinkingLevel) error {
+func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, guidance string, thinking domain.ThinkingLevel, size int) error {
 	if a.Project != "" {
-		_, err := n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-control", Path: ".", Thread: a.Session, ProjectID: a.Project, Base: a.Turn, ID: next, Argument: guidance, Thinking: thinking})
+		_, err := n.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-control", Path: ".", Thread: a.Session, ProjectID: a.Project, Base: a.Turn, ID: next, Argument: guidance, ContextSize: size, Thinking: thinking})
 		return err
 	}
 	user := n.PlanningUser()
@@ -210,7 +211,7 @@ func (n *Runtime) ControlChat(ctx context.Context, a domain.ChatAddress, next, g
 	if err != nil {
 		return err
 	}
-	v, err := c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: next, Input: guidance, Thinking: thinking}})
+	v, err := c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Destination: next, Input: guidance, ContextSize: size, Thinking: thinking}})
 	if err != nil {
 		return err
 	}

@@ -167,3 +167,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `pool_enrollment_test.go`: Exercises signed pool changes at the initial GUI authority and verifies independent execution and submission eligibility.
 
 - `global_host_grant_test.go`: Verifies worker-side denial, explicit grant, real terminal startup and revocation for global chat through the authenticated workspace role matrix.
+
+- `chat_approval.go`: Routes chat decisions to the transcript writer and reconciles execution on the terminal host.
+
+- `chat_approval_test.go`: Checks authenticated device handoff, competing decisions and one real shell execution on a separate worker.

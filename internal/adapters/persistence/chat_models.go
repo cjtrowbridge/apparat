@@ -24,7 +24,12 @@ func readModelSettings(ctx context.Context, r modelReader, cluster, project, ses
 	var raw []byte
 	err = r.QueryRowContext(ctx, "SELECT model,revision,operation,proof FROM chat_model_defaults WHERE cluster=? AND project=?", cluster, project).Scan(&raw, &s.Default.Revision, &s.Default.Operation, &s.Default.Proof)
 	if err == nil {
-		err = json.Unmarshal(raw, &s.Default.Model)
+		var record struct {
+			domain.ModelRef
+			ContextSize int
+		}
+		err = json.Unmarshal(raw, &record)
+		s.Default.Model, s.Default.ContextSize = record.ModelRef, record.ContextSize
 	}
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return s, err
@@ -42,7 +47,7 @@ func (db *DB) ChatModels(ctx context.Context, cluster, project, session string) 
 	return readModelSettings(ctx, db.sql, cluster, project, session)
 }
 func (db *DB) SaveChatModel(ctx context.Context, cluster string, e domain.ModelEdit) (s domain.ModelSettings, err error) {
-	if !e.Model.Valid() || e.Session == "" || len(e.Session) > 256 || !domain.ValidID(e.Operation) {
+	if (e.ContextSize == nil && !e.Model.Valid() || e.ContextSize != nil && (!e.Default || !domain.ValidContextSize(*e.ContextSize))) || e.Session == "" || len(e.Session) > 256 || !domain.ValidID(e.Operation) {
 		return s, errors.New("invalid chat model choice")
 	}
 	tx, err := db.sql.BeginTx(ctx, nil)
@@ -59,17 +64,24 @@ func (db *DB) SaveChatModel(ctx context.Context, cluster string, e domain.ModelE
 		return s, err
 	}
 	if e.Default {
-		if s.Default.Operation == e.Operation && s.Default.Model == e.Model {
+		if s.Default.Operation == e.Operation && s.Default == e.NextDefault() {
 			return s, nil
 		}
 		if s.Default != e.Expected {
 			return s, domain.ErrModelConflict
 		}
-		s.Default = domain.ModelDefault{Model: e.Model, Revision: s.Default.Revision + 1, Operation: e.Operation, Proof: e.Proof}
-		_, err = tx.ExecContext(ctx, "INSERT INTO chat_model_defaults VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,project) DO UPDATE SET model=excluded.model,revision=excluded.revision,operation=excluded.operation,proof=excluded.proof", cluster, e.Project, raw, s.Default.Revision, e.Operation, e.Proof)
+		s.Default = e.NextDefault()
+		defaultRaw, err := modelDefaultBytes(s.Default)
 		if err != nil {
 			return s, err
 		}
+		_, err = tx.ExecContext(ctx, "INSERT INTO chat_model_defaults VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,project) DO UPDATE SET model=excluded.model,revision=excluded.revision,operation=excluded.operation,proof=excluded.proof", cluster, e.Project, defaultRaw, s.Default.Revision, e.Operation, e.Proof)
+		if err != nil {
+			return s, err
+		}
+	}
+	if e.ContextSize != nil {
+		return s, tx.Commit()
 	}
 	_, err = tx.ExecContext(ctx, "INSERT INTO chat_session_models VALUES(?,?,?,?) ON CONFLICT(cluster,project,session) DO UPDATE SET model=excluded.model", cluster, e.Project, e.Session, raw)
 	if err != nil {
@@ -89,11 +101,18 @@ type modelExecutor interface {
 	ExecContext(context.Context, string, ...any) (sql.Result, error)
 }
 
+func modelDefaultBytes(d domain.ModelDefault) ([]byte, error) {
+	return json.Marshal(struct {
+		domain.ModelRef
+		ContextSize int `json:",omitempty"`
+	}{d.Model, d.ContextSize})
+}
+
 func mergeGlobalModel(ctx context.Context, exec modelExecutor, cluster string, d domain.ModelDefault) error {
-	if !d.Model.Valid() || !domain.ValidID(d.Operation) || d.Revision <= 0 || d.Revision >= 1<<53 {
+	if !domain.ValidContextSize(d.ContextSize) || (d.Model != (domain.ModelRef{}) && !d.Model.Valid()) || !domain.ValidID(d.Operation) || d.Revision <= 0 || d.Revision >= 1<<53 {
 		return errors.New("invalid replicated default")
 	}
-	raw, err := json.Marshal(d.Model)
+	raw, err := modelDefaultBytes(d)
 	if err != nil {
 		return err
 	}

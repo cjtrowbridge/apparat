@@ -24,10 +24,11 @@ type modelStore interface {
 }
 type modelAddress struct{ project, session string }
 type modelReply struct {
-	settings domain.ModelSettings
-	options  []domain.ModelOption
-	err      error
-	saved    bool
+	settings       domain.ModelSettings
+	options        []domain.ModelOption
+	err            error
+	saved          bool
+	contextDefault bool
 }
 type modelPicker struct {
 	expected                domain.ModelDefault
@@ -94,6 +95,9 @@ func (g *Game) pollChatModels() {
 			p.saving = false
 			if r.err != nil {
 				p.notice = r.err.Error()
+				if r.contextDefault {
+					g.actionNotice(p.notice, nil)
+				}
 				if errors.Is(r.err, domain.ErrModelConflict) {
 					p.op = ""
 				}
@@ -105,8 +109,18 @@ func (g *Game) pollChatModels() {
 			p.loaded = true
 			if r.saved {
 				r.settings.CanDefault = p.settings.CanDefault
+				r.settings.CanDefaultContext = p.settings.CanDefaultContext
 			}
 			p.settings = r.settings
+			if r.contextDefault {
+				if addr.project != "" {
+					g.projects.workspace.contextOverride = 0
+					g.projects.chatRead = nil
+				} else {
+					g.planning.current.ContextOverride = 0
+					g.planning.sync.next = time.Time{}
+				}
+			}
 			if !r.saved {
 				p.options = r.options
 			}
@@ -232,7 +246,7 @@ func (g *Game) addModelButton(c *widget.Container, permission bool) {
 		if width+2*pttRadius+48 >= 440 && len(g.thinkingLevels(g.planning.picker.address)) > 0 {
 			width -= 90
 		}
-		width -= 110
+		width -= 160
 	}
 	if permission {
 		width -= 52

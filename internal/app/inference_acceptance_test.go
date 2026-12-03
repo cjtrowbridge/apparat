@@ -232,6 +232,7 @@ func TestInferenceAgreement(t *testing.T) {
 		}
 	}
 	checkClusterTerminalToolContinuation(t, nodes, r, user, device)
+	checkWorkerApprovalHandoff(t, nodes, user)
 }
 
 func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.ModelRef) {

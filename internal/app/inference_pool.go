@@ -160,7 +160,7 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		}
 		v.Chunk = &domain.GlobalChunk{Revision: rev}
 		return v, e
-	case "global-control", "global-fork", "global-get", "global-list", "global-thinking", "global-post", "global-rename", "global-terminal-result", "global-terminal-started":
+	case "global-control", "global-fork", "global-get", "global-list", "global-context", "global-thinking", "global-post", "global-rename", "global-terminal-result", "global-terminal-decide", "global-terminal-started":
 		return p.globalOperation(ctx, a, q)
 	case "status":
 		if len(q.Roster.Peers) != 0 && a.Admin && q.Roster.Cluster == a.Cluster {
@@ -266,6 +266,9 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 	callerPaused, callerErr := p.db.IsPaused(ctx, cluster, caller)
 	if !valid || paused || readErr != nil || callerPaused || callerErr != nil {
 		return v, httpapi.ErrDenied
+	}
+	if q.Operation == "approved-terminal" {
+		return p.approvedTerminalPeer(ctx, caller, q)
 	}
 	if q.Operation == "sealed-receipt" {
 		if q.Claim.Executor != caller {

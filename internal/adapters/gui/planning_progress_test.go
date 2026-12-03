@@ -86,7 +86,7 @@ func TestCompletedTurnProgressToggle(t *testing.T) {
 				}
 			}
 			if bubble == nil {
-				t.Fatal("reply missing")
+				t.Fatal("reply missing", width)
 			}
 			before := bubble.GetWidget().Rect
 			bubble.(interface{ Click() }).Click()
@@ -214,19 +214,22 @@ func TestExactCommandApproval(t *testing.T) {
 		}
 		r := <-pane.decisionPending
 		pane.decisionPending = nil
-		if !r.request.Approved || r.request.Action != "chat-terminal-remember-command" {
+		if store.saved.Decision == nil || store.saved.Decision.Kind != "always" || r.request.Action != "shared-decision" {
 			t.Fatal("incorrect approval", r.request.Action)
 		}
 		g.applyChatTerminalCallback(a, pane, w, r)
+		pane.exactCommands = map[string]bool{domain.TerminalCommandKey(pane.selected, w.Command): true}
 		w.Job = "second"
 		if !g.serviceChatTerminalWait(a, pane, w) || pane.decisionPending == nil {
 			t.Fatal("saved command prompted again")
 		}
 		r = <-pane.decisionPending
 		pane.decisionPending = nil
-		if r.request.Approved || r.request.Action != "chat-terminal-repeat-command" || r.request.RelatedRun != pane.selected {
+		if r.request.Action != "shared-decision" || store.saved.Decision.Kind != "automatic" || store.saved.Turn != w.Job {
 			t.Fatal("repeat bypassed saved-rule check")
 		}
+		g.applyChatTerminalCallback(a, pane, w, r)
+		w.Job = "third"
 		w.Command += " "
 		if g.serviceChatTerminalWait(a, pane, w) {
 			t.Fatal("changed command skipped approval")
@@ -258,7 +261,7 @@ func TestDenyWithMessage(t *testing.T) {
 	selectTabThroughStrip(t, g, hud.TabGlobalSession)
 	store := attachPlanningTestStore(g)
 	s := g.planning.current
-	s.TerminalHost = "test-device"
+	s.TerminalHost = "other-device"
 	_, p := g.currentChatTerminal()
 	p.permission = "always-ask"
 	w := &domain.ChatTerminalWait{Job: "pending-job", CallID: "request", Command: "pwd"}
@@ -301,7 +304,7 @@ func TestDenyWithMessage(t *testing.T) {
 	r := <-p.decisionPending
 	p.decisionPending = nil
 	g.applyChatTerminalCallback(modelAddress{session: s.ID}, p, w, r)
-	if store.saved.Turn != w.Job || store.saved.Base != "failed" || store.saved.Input != "Denied by user. Message: Use the project checkout instead." || p.handled != w.Job {
+	if store.saved.Turn != w.Job || store.saved.Decision == nil || store.saved.Decision.Reply != "Use the project checkout instead." || store.saved.Input != w.CallID || p.handled != w.Job {
 		t.Fatal("missing denial and reply in tool result", store.saved)
 	}
 }

@@ -55,6 +55,10 @@ func (g *Game) savePlanningOperation(op string, q domain.GlobalRequest) bool {
 		q.Knowledge = g.chatKnowledge(true)
 	}
 	if op == "global-post" || op == "global-terminal-result" {
+		pane := g.planning.terminals[modelAddress{session: q.Session}]
+		if pane != nil {
+			q.Bindings.Terminal, q.Bindings.Permission = pane.selected, pane.permission
+		}
 		q.Bindings.Mode = g.chatShellMode(modelAddress{session: q.Session})
 	}
 	err := store.SavePlanning(context.Background(), user, op, q)

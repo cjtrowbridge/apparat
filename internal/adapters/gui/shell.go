@@ -42,13 +42,3 @@ func NewAdapter() Adapter {
 func (adapter Adapter) Snapshot() hud.Snapshot {
 	return adapter.shell.Snapshot()
 }
-
-func (game *Game) ActiveTabID() string {
-	{
-		id, ok := game.activeTabID.Load().(string)
-		if ok {
-			return id
-		}
-	}
-	return ""
-}

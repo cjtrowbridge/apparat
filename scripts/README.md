@@ -155,7 +155,7 @@ Host formatting is scoped to `cmd/` and `internal/`; `make fmt` must not format 
 - `build_delivery.py`: Publishes under the exclusive canonical build lock. Stage intended source changes, authenticate Git and the GitHub CLI for the private repository, and run `python3 scripts/build.py`. It fetches the published Android baseline, assigns the next version, validates the APK with the retained signing key and uses the Pixel 4a when available, commits the reviewed index plus qualified outputs, pushes main, then reads the artifact bytes back from GitHub using the authenticated contents API. Re-run the same command after interrupted publication. A non-fast-forward requires reconciling main. An unchanged input set with matching qualified artifacts reuses them and verifies the downloads. The build requires network access and fails if remote verification is incomplete. Other hosts' artifacts remain intact. See `python3 scripts/build.py --help`.
 
 - `checkout_identity.py`: Read-only main/root check. On first setup from the intended Apparat main only, run `python3 scripts/checkout_identity.py --register`. Registration lives in ~/.config/apparat-build/checkout.json and is never replaced automatically.
-- `artifact_acceptance.py`: Internal artifact tests locate the 24-pixel Projects divider in the rendered desktop frame before dragging it. Linux uses Xvfb, xwininfo, libXtst, ImageMagick and Pillow. Android uses system ADB and one unlocked, authorized Pixel 4a with existing Apparat signing continuity. Reinstalls the ordinary package in place and opens Projects. Captures stay private in the run directory. A failed test prevents promotion.
+- `artifact_acceptance.py`: Internal artifact tests locate the 24-pixel Projects divider in the rendered desktop frame before dragging it. The gallery check waits for the first tile’s rendered focus outline before opening the game. Linux uses Xvfb, xwininfo, libXtst, ImageMagick and Pillow. Android uses system ADB and one unlocked, authorized Pixel 4a with existing Apparat signing continuity. Reinstalls the ordinary package in place and opens Projects. Captures stay private in the run directory. A failed test prevents promotion.
 
 - `build_evidence.py`: Stages per-run candidates under .tmp/build-runs on the same filesystem, records checksums/tests, and promotes only complete runs. An interrupted promotion restores backups before the next build. The per-machine report is private; keep release metadata free of credentials.
 Desktop and Android read the same upstream STMPCK module directly from `third_party/stmpck`. The build gate checks that its importable surface is present and the checkout matches the staged pin. Initialize it with `git submodule update --init third_party/stmpck`.
@@ -204,4 +204,16 @@ The canonical delivery runs the offline TestKnowledge graph and prompt-declarati
 
 The no-flag build adds `linux/arm64/apparat` on Linux amd64. Its CGo compilation uses the ARM64 pkg-config directory and builds Whisper in `.tmp/whisper-linux-arm64`. Qualification checks the actual ELF machine, runs the release doctor, and exercises the candidate GUI under QEMU on a virtual X display. An unavailable cross prerequisite or a failed smoke test blocks delivery.
 
-- `setup_ollama.py`: On a Linux NVIDIA host with Docker GPU support and a compatible Ollama runner, run `python3 scripts/setup_ollama.py --image IMAGE --publish HOST_IP:11434:11434` for a fresh service. Choose the approved interface(s) and repeat --publish if both loopback and a LAN interface are required; behind an existing nginx LAN proxy keep its loopback upstream. The service uses persistent volume ollama, one parallel request, one loaded model, Flash Attention and Q8 target and MTP draft K/V caches. The optional --cache-ram-mib is hardware-specific. For an existing standalone R720-style deployment omit --image and --publish. The script compares the replacement configuration before stopping the old service, starts the new service, checks model listing and retains the stopped original. Unexpected configuration or unavailable Docker access stops setup. Verify real inference, access from intended clients, and target and draft allocations on each new GPU/runner combination.
+- `setup_ollama.py`: Configures standalone NVIDIA Docker workers. Docker must support
+  CDI and resolve `--device nvidia.com/gpu=all`. The script probes the same image with
+  `nvidia-smi -L` before replacing a service. On a new worker, supply `--image IMAGE`
+  and `--publish HOST_IP:11434:11434` (repeatable). On existing workers omit both.
+  It migrates the standard all-GPU configuration and rejects other device selections.
+  The persistent model volume, image, ports, single-slot settings and Q8 caches are
+  preserved during migration. Use `--cache-ram-mib` for a hardware-specific cache limit.
+  Supply `--api-url http://NODE:11434` for an nginx endpoint. Otherwise the check uses
+  a Docker-published port. Choose a model that fits fully on GPU with `--model TAG`
+  (default `qwen3.8:27b`). Preload it or pass `--pull-model` to download it.
+  Setup sends a short chat and checks the matching model's VRAM allocation on every run,
+  including after maintenance. Failure during replacement restores the previous service.
+  After success its stopped container remains available for rollback.

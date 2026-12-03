@@ -34,13 +34,25 @@ func TestTerminalConversation(t *testing.T) {
 			Tools []json.RawMessage
 		}
 		err := json.NewDecoder(r.Body).Decode(&packet)
-		if err != nil || r.Method != "POST" || r.Header.Get("Authorization") != "Bearer test-only" || packet.Model != "test-model" || len(packet.Tools) != 2 || len(packet.Messages) < 3 || packet.Messages[1].Role != "assistant" || packet.Messages[1].Content != "Ready for prompt." {
+		if err == nil && len(packet.Tools) == 1 && strings.Contains(string(packet.Tools[0]), `"excerpt"`) {
+			fmt.Fprint(w, `{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","tool_calls":[{"id":"e1","type":"function","function":{"name":"excerpt","arguments":"{\"first\":1,\"last\":1}"}}]}}]}`)
+			return
+		}
+		if err == nil && len(packet.Tools) == 0 && len(packet.Messages) > 0 {
+			answer := `{"found":true,"answer":"The checkout is registered."}`
+			if strings.Contains(packet.Messages[0].Content, "main chat agent") {
+				answer = `{"correct":true,"reason":"Matches the excerpt."}`
+			}
+			fmt.Fprintf(w, `{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":%q}}]}`, answer)
+			return
+		}
+		if err != nil || r.Method != "POST" || r.Header.Get("Authorization") != "Bearer test-only" || packet.Model != "test-model" || len(packet.Tools) != 3 || len(packet.Messages) < 3 || packet.Messages[1].Role != "assistant" || packet.Messages[1].Content != "Ready for prompt." {
 			t.Error("invalid request")
 			return
 		}
 		i := calls.Add(1)
 		if i == 1 {
-			fmt.Fprint(w, `{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","tool_calls":[{"id":"c1","type":"function","function":{"name":"projects","arguments":"{}"}}]}}]}`)
+			fmt.Fprint(w, `{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","tool_calls":[{"id":"c1","type":"function","function":{"name":"projects","arguments":"{\"explanation\":\"List registered projects.\"}"}}]}}]}`)
 			return
 		}
 		if i == 2 && (len(packet.Messages) != 5 || packet.Messages[4].Role != "tool" || packet.Messages[4].CallID != "c1") {

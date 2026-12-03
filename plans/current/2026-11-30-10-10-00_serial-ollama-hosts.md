@@ -12,3 +12,5 @@ Roadmap worker onboarding and inference inventory. Preserve existing ports, mode
 
 - [x] Added the standalone Docker setup command and updated the saved R720 installer and cache-tuning copies. Fresh-host defaults, no-op reruns and rejection of port drift passed automated tests.
 - [?] Live rollout on both workers requires their local Docker administrative authorization. Verify readiness and generation after container replacement.
+
+- [x] Use CDI for fresh and migrated all-GPU deployments. Probe Docker device access before replacement and require published API inference with full GPU placement on setup and reruns. Cover rollback and CPU fallback in setup tests.

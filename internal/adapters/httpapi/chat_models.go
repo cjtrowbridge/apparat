@@ -65,7 +65,7 @@ func (a *workerAuth) chatModels(w http.ResponseWriter, r *http.Request, access p
 			return
 		}
 		if q.Project == "" {
-			d := domain.ModelDefault{Model: q.Edit.Model, Revision: q.Edit.Expected.Revision + 1, Operation: q.Edit.Operation, Proof: q.Edit.Proof}
+			d := q.Edit.NextDefault()
 			u, dev, err := identity.ModelDefaultAuthor(cluster, d)
 			if err != nil || u != access.User || dev != access.Device {
 				respond(w, 403, "invalid administrator proof")

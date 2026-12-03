@@ -19,11 +19,11 @@ import (
 type contextMeter struct {
 	*widget.Button
 	domain.ContextUsage
-	capacity, maximum int
-	displayed         string
-	column            *widget.Widget
-	transcript        *widget.Widget
-	draft             *string
+	selected, capacity, maximum int
+	displayed                   string
+	column                      *widget.Widget
+	transcript                  *widget.Widget
+	draft                       *string
 }
 
 func (m *contextMeter) draftCost() int {
@@ -36,6 +36,9 @@ func (m *contextMeter) total() int {
 	return m.used() + domain.ChatReplyReserve
 }
 func (m *contextMeter) limit() int {
+	if m.selected > 0 && (m.maximum == 0 || m.selected < m.maximum) {
+		return m.selected
+	}
 	if m.maximum > 0 {
 		return m.maximum
 	}
@@ -46,6 +49,9 @@ func (m *contextMeter) overflow() bool {
 }
 func (m *contextMeter) details() string {
 	capacity := m.capacityText()
+	if m.selected > 0 {
+		capacity += fmt.Sprintf(" Selected context: %d tokens.", m.limit())
+	}
 	if !m.Reported {
 		return capacity + " Measured token usage is unavailable."
 	}
@@ -139,7 +145,7 @@ func (m *contextMeter) readCapacity(p *modelPicker, a modelAddress) {
 	}
 }
 func (g *Game) addContextMeter(c *widget.Container, a modelAddress) {
-	m := &contextMeter{draft: g.composerDraft(a)}
+	m := &contextMeter{selected: g.chatContextSize(a), draft: g.composerDraft(a)}
 	m.readCapacity(&g.planning.picker, a)
 	if a.project != "" {
 		m.ContextUsage = g.projects.workspace.contextUsage

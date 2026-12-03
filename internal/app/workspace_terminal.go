@@ -168,6 +168,13 @@ func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceReque
 		v.Base = host
 		return v, err
 	}
+	return n.personalGlobalTerminal(ctx, user, q)
+}
+
+func (n *Runtime) personalGlobalTerminal(ctx context.Context, user string, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+	if user == "" || n.PlanningUser() != user {
+		return domain.WorkspaceView{}, httpapi.ErrDenied
+	}
 	location := filepath.Join(n.config.RootDir, "data", "repos")
 	if q.Action == "chat-terminal-open" || q.Action == "chat-terminal-start" || q.Action == "chat-terminal-shared-command" {
 		err := os.MkdirAll(location, 0700)

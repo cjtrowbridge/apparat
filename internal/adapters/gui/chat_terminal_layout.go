@@ -142,6 +142,14 @@ func (g *Game) terminalActions(add registerAction) {
 		})
 	}
 	wait := g.currentTerminalWait(a)
+	if wait != nil && t.approveButton != nil && !t.permissionPage && wait.Approver == "" && !wait.Dispatched {
+		button := t.approveButton
+		add("chat-terminal", owner, "review-"+wait.Job, "Review pending command", "Chat / Review pending command", func() {
+			if t.approveButton == button {
+				g.ui.SetFocusedWidget(button)
+			}
+		})
+	}
 	if wait != nil && wait.Job == t.decision.job && t.decision.retry != nil {
 		job := wait.Job
 		add("chat-terminal", owner, "retry-decision-"+job, "Retry decision delivery", "Chat / Retry decision delivery", func() {
@@ -150,7 +158,7 @@ func (g *Game) terminalActions(add registerAction) {
 			}
 		})
 	}
-	if wait != nil && t.denialButton != nil && !t.permissionPage && t.permission == "always-ask" && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
+	if wait != nil && t.denialButton != nil && !t.permissionPage && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
 		button := t.denialButton
 		add("chat-terminal", owner, "denial-message-"+wait.Job, "Deny with message", "Chat / Deny with message", func() {
 			if t.denialButton == button {
@@ -158,7 +166,7 @@ func (g *Game) terminalActions(add registerAction) {
 			}
 		})
 	}
-	if wait != nil && !wait.Open && !wait.Observe && !t.permissionPage && t.allowButton != nil && t.permission == "always-ask" && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
+	if wait != nil && !wait.Open && !wait.Observe && !t.permissionPage && t.allowButton != nil && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
 		button := t.allowButton
 		add("chat-terminal", owner, "review-exact-"+wait.Job, "Review exact command approval", "Chat / Review exact command approval", func() {
 			if t.allowButton == button {
@@ -229,12 +237,12 @@ func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *
 	if a.project == "" || g.projects.workspace.agentThread {
 		levels := g.thinkingLevels(a)
 		if len(levels) > 0 || g.thinkingOverride(a) != "" {
-			width := g.chatSplitAvailable(a)
-			if width < 440 {
+			if g.chatSplitAvailable(a) < 600 {
 				controls = controlRow(left)
 			}
 			g.addThinkingPicker(controls, a, levels)
 		}
+		g.addContextSizePicker(controls, a)
 		g.addContextMeter(controls, a)
 		width, _ := controls.PreferredSize()
 		if width+2*pttRadius > g.chatSplitAvailable(a) {

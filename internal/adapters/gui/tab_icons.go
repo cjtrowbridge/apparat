@@ -66,3 +66,13 @@ func emojiIcon(name string) *ebiten.Image {
 	}
 	return icon
 }
+
+func (game *Game) ActiveTabID() string {
+	{
+		id, ok := game.activeTabID.Load().(string)
+		if ok {
+			return id
+		}
+	}
+	return ""
+}

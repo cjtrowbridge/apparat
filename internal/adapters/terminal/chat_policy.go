@@ -54,10 +54,11 @@ func commandStatus(dir string, q domain.WorkspaceRequest) (domain.WorkspaceView,
 	}
 	var receipt commandReceipt
 	err = json.Unmarshal(data, &receipt)
-	if err != nil || receipt.Terminal != q.RelatedRun || receipt.Command != q.Argument || !receipt.Deadline.Equal(q.Deadline) {
+	if err != nil || receipt.Terminal != q.RelatedRun || receipt.Command != q.Argument || (!q.Deadline.IsZero() || q.Action != "terminal-result") && !receipt.Deadline.Equal(q.Deadline) {
 		return v, errors.New("command request changed")
 	}
 	v.ComparedBase = receipt.Environment
+	v.TerminalDeadline = receipt.Deadline
 	screen, err := os.ReadFile(filepath.Join(dir, "screen"))
 	if err == nil {
 		v.Report = string(screen)

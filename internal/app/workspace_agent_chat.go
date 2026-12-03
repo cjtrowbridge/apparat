@@ -33,16 +33,26 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		if s.Scope != domain.ProjectChat {
 			return false, errors.New("expected a project session")
 		}
-		if q.Action == "agent-terminal-result" || q.Action == "agent-terminal-started" {
+		if q.Action == "agent-terminal-decide" || q.Action == "agent-terminal-result" || q.Action == "agent-terminal-started" {
 			if len(q.Argument) > 4096 || !domain.ValidID(q.ID) {
 				return false, errors.New("invalid terminal callback")
 			}
 			if s.TerminalWait() == nil {
+				if q.Action == "agent-terminal-decide" {
+					return false, errors.New("terminal request has changed")
+				}
 				return false, nil
 			}
 			allowed, e := n.database.OwnsChatWork(ctx, user, domain.ChatAddress{Project: q.ProjectID, Session: id, Turn: s.Pending()})
 			if e != nil || !allowed {
 				return false, errors.New("terminal callback belongs to another user")
+			}
+			if q.Action == "agent-terminal-decide" {
+				return s.DecideTerminal(q.ID, q.Argument, q.Bindings.Sender, q.Decision)
+			}
+			wait := s.TerminalWait()
+			if wait.Approver != "" {
+				return false, nil
 			}
 			s.RecordTerminalDecision(q.ID, q.Decision)
 			if q.Action == "agent-terminal-started" {
@@ -66,11 +76,16 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 					return false, errors.New("turn belongs to another user")
 				}
 			}
-			changed, err := s.ControlTurn(q.Base, q.ID, q.Argument, q.Thinking)
+			changed, err := s.ControlTurn(q.Base, q.ID, q.Argument, q.Thinking, q.ContextSize)
 			if err == nil && q.ID != "" && s.Pending() == q.ID {
 				err = n.database.AddChatWork(ctx, persistence.ChatWork{ChatAddress: domain.ChatAddress{Project: q.ProjectID, Session: id, Turn: q.ID}, User: user, Pool: "Project Pool"})
 			}
 			return changed, err
+		}
+		if q.Action == "agent-context" {
+			changed := s.ContextOverride != q.ContextOverride
+			s.ContextOverride = q.ContextOverride
+			return changed, s.Validate()
 		}
 		if q.Action == "agent-thinking" {
 			changed := s.ThinkingOverride != q.ThinkingOverride
@@ -104,8 +119,8 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		}
 		s.Model = q.Model
 		host := n.ChatTerminalDevice()
-		bindings := domain.ChatBindings{Sender: q.Bindings.Sender, Host: host, Checkout: q.ProjectID, Mode: domain.ChatShellMode(q.Bindings.Mode)}
-		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings, q.Knowledge, q.Thinking)
+		bindings := domain.ChatBindings{Terminal: q.Bindings.Terminal, Permission: q.Bindings.Permission, Sender: q.Bindings.Sender, Host: host, Checkout: q.ProjectID, Mode: domain.ChatShellMode(q.Bindings.Mode)}
+		return n.queueChatTurn(ctx, q.ProjectID, user, s, q.ID, text, q.TitleModel, bindings, q.Knowledge, q.Thinking, q.ContextSize)
 	}
 	s, err := projectgit.WithChat(location, id, initial, apply)
 	if q.Action == "agent-post" && q.ID == id && errors.Is(err, os.ErrNotExist) {
@@ -113,7 +128,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 		if timeErr != nil {
 			return v, timeErr
 		}
-		header := domain.ChatHeader{Version: 1, Scope: domain.ProjectChat, ID: id, Started: at, Description: domain.PromptTitle(q.Argument, 512), Model: q.Model, ThinkingOverride: q.ThinkingOverride}
+		header := domain.ChatHeader{Version: 1, Scope: domain.ProjectChat, ID: id, Started: at, Description: domain.PromptTitle(q.Argument, 512), Model: q.Model, ContextOverride: q.ContextOverride, ThinkingOverride: q.ThinkingOverride}
 		s, err = projectgit.WithChat(location, id, &header, apply)
 	}
 	if err != nil {
@@ -128,6 +143,7 @@ func (n *Runtime) workspaceAgentChat(ctx context.Context, location, user string,
 			v.TerminalWait = s.TerminalWait()
 		}
 	}
+	v.ContextOverride = s.ContextOverride
 	v.ThinkingOverride = s.ThinkingOverride
 	v.ContextUsage = s.LastContextUsage()
 	v.Detail = s.Description

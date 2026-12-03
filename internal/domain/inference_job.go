@@ -69,7 +69,7 @@ type InferenceJob struct {
 }
 
 func (j InferenceJob) Valid() bool {
-	return ValidID(j.Packet.Job) && ValidID(j.Packet.Session) && ValidID(j.Packet.Turn) && j.Owner != "" && j.User != "" && j.Revision != "" && j.Packet.Thinking.Valid() && j.Packet.Model.Valid() && j.Packet.MaxOutputTokens > 0 && j.Packet.MaxOutputTokens <= 4096 && slices.ContainsFunc(DefaultPools(), func(p PoolDefault) bool {
+	return ValidID(j.Packet.Job) && ValidID(j.Packet.Session) && ValidID(j.Packet.Turn) && j.Owner != "" && j.User != "" && j.Revision != "" && ValidContextSize(j.Packet.ContextSize) && j.Packet.Thinking.Valid() && j.Packet.Model.Valid() && j.Packet.MaxOutputTokens > 0 && j.Packet.MaxOutputTokens <= 4096 && slices.ContainsFunc(DefaultPools(), func(p PoolDefault) bool {
 		return p.Name == j.Pool
 	})
 }
@@ -141,6 +141,7 @@ type TaskObservation struct {
 }
 
 type InferenceReply struct {
+	Terminal      *WorkspaceView  `json:",omitempty"`
 	Participation json.RawMessage `json:",omitempty"`
 	Speed         *ModelSpeed     `json:",omitempty"`
 	Executor      InferencePeer   `json:",omitzero"`

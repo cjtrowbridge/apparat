@@ -3,24 +3,16 @@
 package app
 
 import (
-	"context"
 	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
-
-type blockingProvider chan struct{}
-
-func (p blockingProvider) Dispatch(ctx context.Context, _ domain.ChatRequest) (*domain.ChatOutput, error) {
-	close(p)
-	<-ctx.Done()
-	return nil, ctx.Err()
-}
 
 func finishToolReview(t *testing.T, n *Runtime, a domain.ChatAddress, s domain.ChatSession, body string) domain.ChatSession {
 	t.Helper()
@@ -79,6 +71,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		q := domain.WorkspaceRequest{Action: "agent-post", Path: ".", ProjectID: project, Thread: a.Session, ID: a.Session, Argument: "Read the terminal screen", Model: model}
 		a.Turn = a.Session
 		g := domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Input: q.Argument, Title: "Terminal fixture", Model: model, TerminalHost: identity.Fingerprint(device.Public())}
+		q.ContextSize, g.ContextSize = 32768, 32768
 		q.Thinking, g.Thinking = `"low"`, `"low"`
 		q.Knowledge = &domain.ChatKnowledge{Actions: []string{"terminal"}}
 		g.Knowledge = &domain.ChatKnowledge{Actions: []string{"Chat / Terminal"}}
@@ -109,7 +102,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		}
 		request, e := n.OutstandingChatRequest(ctx, a)
 		mustInference(t, e)
-		if request.Thinking != `"low"` || s.Turns[0].Thinking != request.Thinking {
+		if request.ContextSize != 32768 || s.Turns[0].ContextSize != 32768 || request.Thinking != `"low"` || s.Turns[0].Thinking != request.Thinking {
 			t.Fatal("chat thinking choice lost across owner or packet boundary")
 		}
 		source := s.Turns[0].Knowledge
@@ -205,23 +198,36 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		mustInference(t, e)
 		_, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
-		const message = "Denied by user. Message: Use the project checkout instead."
+
 		g.Decision = &domain.TerminalDecision{Kind: "reply", Reply: "Use the project checkout instead."}
 		q.Decision = g.Decision
+		phone, err := httpapi.OpenWorker(ctx, w.peer.Address, w.peer.ID, user, fixtureDevice(t))
+		mustInference(t, err)
+		if phone.Access.Device == w.c.Access.Device {
+			t.Fatal("expected a separate phone identity")
+		}
 		if global {
-			g.Turn, g.Input, g.Base = job, message, "failed"
-			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})
+			g.Turn, g.Input = job, "denied"
+			_, err = phone.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-decide", Global: g})
+			mustInference(t, err)
+			g.Decision = &domain.TerminalDecision{Kind: "approve"}
+			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-decide", Global: g})
 		} else {
-			q.ID, q.Argument, q.Approved = job, message, false
+			q.Action, q.ID, q.Argument = "agent-terminal-decide", job, "denied"
+			_, err = phone.Workspace(ctx, q)
+			mustInference(t, err)
+			q.Decision = &domain.TerminalDecision{Kind: "approve"}
 			_, err = w.c.Workspace(ctx, q)
 		}
-		mustInference(t, err)
+		if err == nil {
+			t.Fatal("stale approval accepted")
+		}
 		s, e = n.DriveChat(ctx, a, "cluster", queuedProvider{})
 		mustInference(t, e)
 		s = finishToolReview(t, n, a, s, `{"denied":"The user declined the command and asked to use the project checkout."}`)
 		for i, kind := range []string{"always", "approve", "reply"} {
 			d := s.Turns[0].Steps[i].Decision
-			if d == nil || d.Kind != kind || kind == "reply" && d.Reply != q.Decision.Reply {
+			if d == nil || d.Kind != kind || kind == "reply" && d.Reply != "Use the project checkout instead." {
 				t.Fatalf("missing durable %s decision", kind)
 			}
 		}

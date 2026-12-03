@@ -36,7 +36,7 @@ func (p *Personal) SignModelDefault(s *Session, cluster string, d domain.ModelDe
 }
 func ModelDefaultAuthor(cluster string, d domain.ModelDefault) (user, device string, err error) {
 	var proof modelProof
-	if !d.Model.Valid() || d.Revision <= 0 || d.Revision >= 1<<53 || !domain.ValidID(d.Operation) || len(d.Proof) > 2048 || json.Unmarshal([]byte(d.Proof), &proof) != nil || !proof.Binding.Valid() {
+	if !domain.ValidContextSize(d.ContextSize) || (d.Model != (domain.ModelRef{}) && !d.Model.Valid()) || d.Revision <= 0 || d.Revision >= 1<<53 || !domain.ValidID(d.Operation) || len(d.Proof) > 2048 || json.Unmarshal([]byte(d.Proof), &proof) != nil || !proof.Binding.Valid() {
 		return "", "", errors.New("invalid model default proof")
 	}
 	binding := proof.Binding.Binding

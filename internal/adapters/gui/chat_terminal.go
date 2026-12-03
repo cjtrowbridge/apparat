@@ -26,7 +26,7 @@ type chatTerminalPane struct {
 	denialField                                          *widget.TextInput
 	denialButton                                         *widget.Button
 	exactCommands                                        map[string]bool
-	allowButton                                          *widget.Button
+	approveButton, allowButton                           *widget.Button
 	deferred                                             func()
 	modal                                                *widget.Window
 	permissionButton                                     *widget.Button
@@ -40,7 +40,7 @@ type chatTerminalPane struct {
 	host                                                 string
 	split                                                int
 	view, selected, draft, screen, state, notice, cursor string
-	permission, handled, tracking                        string
+	permissionJob, permission, handled, tracking         string
 	permissionPage                                       bool
 	chooser, initialized                                 bool
 	choices                                              []domain.WorkspaceChoice
@@ -120,9 +120,6 @@ func (g *Game) pollChatTerminal() {
 	if t == nil {
 		return
 	}
-	if a.project == "" && !g.ownsPlanningTerminal() {
-		return
-	}
 	wait := g.currentTerminalWait(a)
 	if t.decisionPending != nil {
 		select {
@@ -131,6 +128,9 @@ func (g *Game) pollChatTerminal() {
 			g.applyChatTerminalCallback(a, t, wait, r)
 		default:
 		}
+		return
+	}
+	if a.project == "" && !g.ownsPlanningTerminal() {
 		return
 	}
 	if t.pending != nil {
@@ -203,13 +203,10 @@ func (g *Game) pollChatTerminal() {
 		send()
 		return
 	}
-	if t.decision.dispatch != nil {
-		send := t.decision.dispatch
-		t.decision.dispatch = nil
-		send()
-		return
-	}
-	if t.permission == "" {
+	if t.permission == "" || wait != nil && wait.Job != t.permissionJob {
+		if wait != nil {
+			t.permissionJob = wait.Job
+		}
 		g.requestChatTerminal(a, t, "permissions", "", "")
 		return
 	}

@@ -222,6 +222,10 @@ func (n *Runtime) DeliverChatOutput(ctx context.Context, a domain.ChatAddress, j
 				case "tool_calls":
 					wait := terminalWait(job, out.Calls, time.Now())
 					if wait != nil && step.Route == "cluster" {
+						wait.Controller, wait.Terminal = s.Bindings.Sender, s.Bindings.Terminal
+						if s.Scope == domain.GlobalChat {
+							wait.Controller = s.TerminalHost
+						}
 						step.Wait = wait
 						step.Output = &out
 						return true, nil

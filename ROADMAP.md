@@ -2686,3 +2686,8 @@ Worker claiming uses the existing unlocked credentials directly from discovery. 
 Personal pairing now has a Linux sender and a recipient path for Android or Linux. Hardware acceptance requires the owner's real identity in the primary Pixel profile and a protected operation on the already-claimed trashcan0.
 
 Phase 10 worker trust includes host-confirmed owner enrollment, manual approval of signing-key changes, and administrator-only retrieval of GitHub usernames for the Phase 9 picker. Cluster-wide signed key succession and ordering-authority recovery remain separate from local certificate approval.
+
+### Chat context and approval handoff
+
+- [x] Add per-project and global context defaults, chat overrides and per-turn context selection.
+- [x] Resolve pending project and global chat approvals across authorized devices and retain the selected terminal host.

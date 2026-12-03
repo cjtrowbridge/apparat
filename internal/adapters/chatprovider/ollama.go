@@ -52,6 +52,12 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 	if p.ModelContextTokens > 0 {
 		options["num_ctx"] = p.ModelContextTokens
 	}
+	if !domain.ValidContextSize(r.ContextSize) {
+		return nil, errors.New("invalid context size")
+	}
+	if r.ContextSize > 0 {
+		options["num_ctx"] = r.ContextSize
+	}
 	request := map[string]any{"model": p.model, "messages": messages, "tools": tools, "stream": true, "options": options}
 	if r.Thinking != "" {
 		if !r.Thinking.Valid() {
