@@ -298,3 +298,30 @@ func TestModelActionInline(t *testing.T) {
 		}
 	}
 }
+
+func TestModelActionRetryReceipt(t *testing.T) {
+	const tag = "qwen3.5:4b"
+	const pool = "text-generation"
+	g := inventoryGame(t, 420, 800)
+	g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+	failed := domain.ModelSetup{Source: "peer", Manifest: "pinned", Phase: "Runner check failed", Digest: "original"}
+	d := domain.ClusterDevice{Admin: true, Fingerprint: "target", Inventory: &domain.WorkerInventory{Version: "1", Observed: time.Now().Unix(), Models: []domain.InventoryModel{{Name: tag, Text: true, Digest: "original"}}}, Inference: &domain.InferenceStatus{Installer: true, PeerInstall: true, VersionedCopies: true, RepairTextCopy: true, Setups: map[string]domain.ModelSetup{tag: failed}}}
+	peer := domain.ClusterDevice{Fingerprint: "peer", Inventory: &domain.WorkerInventory{Version: "1", Observed: time.Now().Unix()}, Inference: &domain.InferenceStatus{Offers: map[string]int64{tag: 200}, OfferVersions: map[string]string{tag: "pinned"}, VersionedCopies: true}}
+	g.serviceProjection.Devices = []domain.ClusterDevice{d, peer}
+	check := func(want string) {
+		_, opt := g.matrixChoice(d, tag, pool)
+		if opt.Label != want {
+			t.Fatal(want, opt.Label)
+		}
+	}
+	check("Copy")
+	d.Inventory.Models[0].Digest = "changed"
+	check("")
+	d.Inventory.Models[0].Digest = "original"
+	peer.Inference.OfferVersions[tag] = "changed"
+	check("")
+	peer.Inference.OfferVersions[tag] = "pinned"
+	failed.Phase = "Ready"
+	d.Inference.Setups[tag] = failed
+	check("")
+}

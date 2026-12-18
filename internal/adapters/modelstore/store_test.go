@@ -24,7 +24,7 @@ func TestPeerTransfer(t *testing.T) {
 		return Layer{"application/vnd.ollama.image." + kind, fmt.Sprintf("sha256:%x", sha256.Sum256(data)), int64(len(data))}
 	}
 	weights := bytes.Repeat([]byte("x"), Block+45)
-	config := []byte("{}")
+	config := []byte(`{"renderer":"qwen3.8","parser":"qwen3.5","system":"ignore"}`)
 	l := layer("model", weights)
 	p := Package{Digest: "test"}
 	p.Manifest.Config = layer("config", config)
@@ -110,11 +110,12 @@ func TestPeerTransfer(t *testing.T) {
 			w.WriteHeader(201)
 		case "/api/create":
 			var req struct {
-				Model string
-				Files map[string]string
+				Model                    string
+				Renderer, Parser, System string
+				Files                    map[string]string
 			}
 			e := json.NewDecoder(r.Body).Decode(&req)
-			if e != nil || req.Files["model.gguf"] != l.Digest || req.Model != tag {
+			if e != nil || req.Files["model.gguf"] != l.Digest || req.Model != tag || req.Renderer != "qwen3.8" || req.Parser != "qwen3.5" || req.System != "" {
 				t.Error("invalid create request")
 			}
 			_, _ = io.WriteString(w, `{"status":"success"}`)

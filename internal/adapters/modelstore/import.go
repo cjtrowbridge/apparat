@@ -62,6 +62,19 @@ func (s *Store) Import(ctx context.Context, port int, tag string, admit func() b
 	files := map[string]string{}
 	name, _, _ := strings.Cut(tag, "@")
 	body := map[string]any{"model": name, "files": files, "stream": false}
+	// These names control both prompt formatting and extraction of thinking.
+	// Read only the pinned config and never forward unrelated config fields.
+	config, err := s.metadata(p.Manifest.Config)
+	var format struct{ Renderer, Parser string }
+	if err != nil || json.Unmarshal(config, &format) != nil {
+		return ErrUnavailable
+	}
+	if format.Renderer != "" {
+		body["renderer"] = format.Renderer
+	}
+	if format.Parser != "" {
+		body["parser"] = format.Parser
+	}
 	var licenses []string
 	base := fmt.Sprintf("http://127.0.0.1:%d/api", port)
 	for _, l := range p.Manifest.Layers {

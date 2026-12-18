@@ -123,3 +123,9 @@ func ModelErrorLabel(err error) string {
 	}
 	return ErrSetupUnavailable.Error()
 }
+
+// Only the failed import itself can be retried in place. The receiver checks
+// the manifest and current provider digest again before writing the tag.
+func (v ModelSetup) RetryTextCopy(ref ModelRef, kind string) bool {
+	return kind == "text-generation" && v.Phase == "Runner check failed" && v.Source != "" && v.Manifest != "" && ref.Digest != "" && v.Digest == ref.Digest && ApprovedModel(ref.Name, kind) > 0
+}

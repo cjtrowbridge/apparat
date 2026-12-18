@@ -45,6 +45,7 @@ func (p *inferencePool) modelStatus(status *domain.InferenceStatus) {
 	if p.setup.store != nil {
 		status.PeerInstall = true
 		status.VersionedCopies = true
+		status.RepairTextCopy = true
 		installedTags := map[string]string{}
 		for _, m := range p.inventory.Snapshot().Models {
 			installedTags[domain.CatalogTag(m.Name)] = m.Digest
@@ -185,7 +186,7 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 	progress("Importing")
 	admit := func() bool {
 		v, e := p.inventory.RefreshForSetup(ctx)
-		return e == nil && v.Port == port && installed(v, q.Model.Name).Name == "" && allowed()
+		return e == nil && v.Port == port && matchesCopyTarget(installed(v, q.Model.Name), q.Model) && allowed()
 	}
 	err = p.setup.store.Import(ctx, port, key, admit)
 	if err != nil {

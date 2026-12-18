@@ -136,6 +136,7 @@ type WorkerBenchmark struct {
 }
 type InferenceStatus struct {
 	OfferVersions                        map[string]string     `json:",omitempty"`
+	RepairTextCopy                       bool                  `json:",omitempty"`
 	VersionedCopies                      bool                  `json:",omitempty"`
 	CheckingPackages                     []string              `json:",omitempty"`
 	Offers                               map[string]int64      `json:",omitempty"`

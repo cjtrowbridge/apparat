@@ -94,6 +94,9 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 	if status.Phase != "" && status.Phase != "Ready" {
 		label = status.Phase
 	}
+	if d.Admin && d.Inference.RepairTextCopy && d.Inference.CanInstall(tag, kind) && status.RetryTextCopy(ref, kind) {
+		action = "Download"
+	}
 	if status.Phase == "Ready" && ref.Digest == "" && status.Revision > time.Now().Add(-15*time.Second).UnixMilli() {
 		return "Refreshing inventory", "", ref
 	}
@@ -109,7 +112,11 @@ func transferLabel(state domain.ModelSetup) string {
 
 func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDevice, int64) {
 	var pending, installed domain.ClusterDevice
+	required := d.Inference.Setups[tag]
 	for _, peer := range g.serviceProjection.Devices {
+		if required.Phase == "Runner check failed" && required.Source != "" && required.Source != peer.Fingerprint {
+			continue
+		}
 		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || peer.Paused || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {
 			continue
 		}
@@ -169,6 +176,9 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 			}
 			q.Registry = peer.Inference.VersionedCopies && d.Inference.VersionedCopies
 			q.Variant = peer.Inference.OfferVersions[tag]
+			if ref.Digest != "" && q.Variant != "" && q.Variant != d.Inference.Setups[tag].Manifest {
+				return label, domain.ClusterOption{}
+			}
 			if q.Variant != "" && !d.Inference.VersionedCopies {
 				return "Update worker", domain.ClusterOption{}
 			}

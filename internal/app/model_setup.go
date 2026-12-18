@@ -90,6 +90,12 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 		s.results = map[string]domain.ModelSetup{}
 	}
 	state := initialSetup(q)
+	if q.Operation == "install-model" && q.Model.Digest != "" {
+		if !old.RetryTextCopy(q.Model, q.Pool) || q.Source != old.Source || state.Manifest != old.Manifest {
+			return domain.ErrSetupChanged
+		}
+		state.Digest = q.Model.Digest
+	}
 	if (q.Registry || q.Variant != "") && q.Source == "" || q.Source != "" && (q.Operation != "install-model" || s.store == nil || state.Total <= 0 || len(q.Source) != 43 || q.Source == p.self) {
 		return httpapi.ErrDenied
 	}
@@ -152,6 +158,13 @@ func installed(v domain.WorkerInventory, name string) domain.InventoryModel {
 	}
 	return domain.InventoryModel{}
 }
+func matchesCopyTarget(m domain.InventoryModel, ref domain.ModelRef) bool {
+	if ref.Digest == "" {
+		return m.Name == ""
+	}
+	return m.Digest == ref.Digest && domain.CatalogTag(m.Name) == ref.Name
+}
+
 func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, q domain.InferenceCommand, result *domain.ModelSetup, progress func(string)) string {
 	v, err := p.inventory.RefreshForSetup(ctx)
 	if err != nil || v.Version == "" || !p.setupAllowed(ctx, a) {
@@ -162,7 +175,7 @@ func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, 
 	port := v.Port
 	if q.Operation == "install-model" {
 		required := domain.ApprovedModel(name, q.Pool)
-		if required == 0 || m.Name != "" {
+		if required == 0 || !matchesCopyTarget(m, q.Model) {
 			return "Inventory changed"
 		}
 		if q.Source != "" {
