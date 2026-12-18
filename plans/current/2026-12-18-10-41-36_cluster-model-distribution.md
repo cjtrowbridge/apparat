@@ -14,10 +14,10 @@ Approved by the operator on 2026-12-18. [Product](../../README.md) · [Roadmap P
 
 ## Delivery checks
 
-- [ ] A. Reproduce GUI failure from the ordinary launch path and menu. Preserve the sole daemon, Tailscale transit, device key and personal unlock prompt. Exercise open, close, reopen and unavailable service. Never launch a second owner, bypass approval or reset identity.
-- [ ] B. Acquire the [exact Clef-2 file](https://huggingface.co/ggml-org/Clef-2-GGUF/blob/main/Clef-2-Q4_K_M.gguf) over the internet on trashcan0 only. Verify source manifest, installed digest, architecture, decision capability, native window, available memory and a synthetic System One result separately. Report runner limitations. No unapproved replacement, independent weight downloads or user payloads.
-- [ ] C. Publish canonical recommendations and authenticated per-worker source availability. Select among exact verified versions. Implement bounded peer transfer, verification, native import and destination-owned setup. Test missing, corrupt, unauthorized, changed and unavailable sources.
-- [ ] D. Persist and replicate transfer state. Expose source, bytes, percentage, cancellation, failure, retry and readiness on every authorized GUI. Confirm convergence after restart and verify that a cancelled attempt cannot be revived by delayed messages.
+- [x] A. Reproduce GUI failure from the ordinary launch path and menu. Preserve the sole daemon, Tailscale transit, device key and personal unlock prompt. Exercise open, close, reopen and unavailable service. Never launch a second owner, bypass approval or reset identity.
+- [x] B. Acquire the [exact Clef-2 file](https://huggingface.co/ggml-org/Clef-2-GGUF/blob/main/Clef-2-Q4_K_M.gguf) over the internet on trashcan0 only. Verify source manifest, installed digest, architecture, decision capability, native window, available memory and a synthetic System One result separately. Report runner limitations. No unapproved replacement, independent weight downloads or user payloads.
+- [?] C. Publish canonical recommendations and authenticated per-worker source availability. Select among exact verified versions. Implement bounded peer transfer, verification, native import and destination-owned setup. Test missing, corrupt, unauthorized, changed and unavailable sources.
+- [?] D. Persist and replicate transfer state. Expose source, bytes, percentage, cancellation, failure, retry and readiness on every authorized GUI. Confirm convergence after restart and verify that a cancelled attempt cannot be revived by delayed messages.
 - [ ] E. Qualify the controlled rollout, push the actual grid buttons, capture progress and cancellation, repeat to completion and verify usable inference on one named recipient. Leave another eligible host missing the test model for operator acceptance. Publish and verify through the ordinary build and document results, including gaps.
 
 ## Transfer contract
@@ -57,3 +57,7 @@ Outstanding scope includes the live evidence above, unattended cold-miss lease c
 ### First signed rollout
 
 Published 0.2.2 at a1d3ca979ebb171b71a4ce8692c3849967c41429 with all artifact downloads verified. The ordinary installed personal GUI opened and rendered the actual grid without the process prompt. Steam Machine retained active transit and all three workers verified the same daemon hash. The exact Clef-2 manifest, all components, capability metadata and 1,048,576 native default verified on trashcan0. The synthetic execution failed on unsupported architecture clef2 in Ollama 0.40.21. No substitution. The live grid initially offered internet acquisition during lengthy source hashing. Prioritize small packages and publish pending source checks to close this gap before acceptance.
+
+### Full-block qualification
+
+0.2.3 delivered the smaller package first. The V100 Copy confirmation named trashcan0, 0.79 GiB and no internet fallback. The first live transfer accepted 148 configuration bytes and all four databases converged to Copy failed at revision 1797621681825. The generic 1 MiB JSON cap rejected a 2 MiB weight block. Keep the default cap and qualify a separate bounded response for this authenticated worker operation. Exercise the full encoded size in addition to the small config test.

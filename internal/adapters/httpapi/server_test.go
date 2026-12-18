@@ -3,9 +3,11 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"net/http"
 	"net/http/httptest"
@@ -242,5 +244,22 @@ func TestNegotiationAndResponseLimit(t *testing.T) {
 	respond(response, 200, strings.Repeat("private", 1<<20))
 	if response.Code != 500 || strings.Contains(response.Body.String(), "private") {
 		t.Fatal("unbounded response")
+	}
+}
+
+func TestModelBlockResponseLimit(t *testing.T) {
+	data := bytes.Repeat([]byte("x"), modelstore.Block)
+	full := httptest.NewRecorder()
+	respondBlock(full, data)
+	var v domain.InferenceReply
+	if full.Code != 200 || full.Body.Len() > blockResponseLimit || json.Unmarshal(full.Body.Bytes(), &v) != nil || !bytes.Equal(v.Block, data) {
+		t.Fatal("full model block did not survive the HTTP envelope", full.Code, full.Body.Len())
+	}
+	ordinary := httptest.NewRecorder()
+	respond(ordinary, 200, domain.InferenceReply{Block: data})
+	tooLarge := httptest.NewRecorder()
+	respondBlock(tooLarge, append(data, 0))
+	if ordinary.Code != 500 || tooLarge.Code != 409 {
+		t.Fatal("unbounded response", ordinary.Code, tooLarge.Code)
 	}
 }

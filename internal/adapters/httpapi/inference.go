@@ -66,6 +66,10 @@ func (a *workerAuth) inferenceRoute(w http.ResponseWriter, r *http.Request, user
 		respond(w, 409, map[string]string{"error": "inference_operation_rejected"})
 		return
 	}
+	if user == nil && q.Operation == "model-block" {
+		respondBlock(w, reply.Block)
+		return
+	}
 	respond(w, 200, reply)
 }
 func (c *WorkerClient) Inference(ctx context.Context, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
@@ -121,7 +125,7 @@ func (c *InferenceClient) Call(ctx context.Context, q domain.InferenceCommand) (
 	}
 	limit := int64(512 << 10)
 	if q.Operation == "model-block" {
-		limit = 3 << 20
+		limit = blockResponseLimit
 	}
 	err = json.NewDecoder(io.LimitReader(resp.Body, limit)).Decode(&v)
 	return
@@ -130,4 +134,16 @@ func (c *InferenceClient) Call(ctx context.Context, q domain.InferenceCommand) (
 // Close releases the separate connection pool after a bulk operation.
 func (c *InferenceClient) Close() {
 	c.client.CloseIdleConnections()
+}
+
+// Allow the base64 expansion of a full block only on the authenticated
+// worker operation. Ordinary responses retain the one MiB limit.
+const blockResponseLimit = 3 << 20
+
+func respondBlock(w http.ResponseWriter, block []byte) {
+	if len(block) == 0 || len(block) > 2<<20 {
+		respond(w, 409, map[string]string{"error": "invalid_model_block"})
+		return
+	}
+	respondBounded(w, 200, domain.InferenceReply{Block: block}, blockResponseLimit)
 }

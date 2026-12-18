@@ -153,8 +153,12 @@ func route(ctx context.Context, path string, queries Queries) (any, error) {
 	return nil, domain.ErrNotFound
 }
 func respond(writer http.ResponseWriter, status int, value any) {
+	respondBounded(writer, status, value, 1<<20)
+}
+
+func respondBounded(writer http.ResponseWriter, status int, value any, limit int) {
 	data, err := json.Marshal(value)
-	if err != nil || len(data) > 1<<20 {
+	if err != nil || len(data) > limit {
 		status = 500
 		data = []byte(`{"error":"response_unavailable"}`)
 	}

@@ -54,3 +54,5 @@ Worker clients probe TLS without client credentials and require an approved devi
 The worker leaves live WebSocket routes, including the inference preview, outside the HTTP byte counter so they can upgrade the connection. The production-metrics fixture in the inference integration tests checks delivery before completion and replay on reconnect.
 
 OpenRoutedWorker and NewInferenceClient accept a raw stream dialer. Worker TLS, pin validation, account authorization and redirect checks remain in the HTTP client. Live workspace, model and inference upgrades share the dialer. Check TestMeshReconnect in internal/app with the worker fixture and rerun the HTTP suite for direct clients.
+
+TestModelBlockResponseLimit checks the dedicated worker model-block envelope with a full 2 MiB block. Ordinary responses remain capped at 1 MiB. Only the authenticated model-block response uses a 3 MiB encoded ceiling.
