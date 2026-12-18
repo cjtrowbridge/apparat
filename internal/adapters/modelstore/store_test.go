@@ -41,7 +41,16 @@ func TestPeerTransfer(t *testing.T) {
 		}
 	}
 	source := New(t.TempDir(), dir)
-	source.Scan(ctx)
+	var pulses int
+	source.ScanOffers(ctx, func() {
+		pulses++
+		if pulses == 1 && (len(source.Checking()) != 1 || source.Offers()[tag] != 0) {
+			t.Fatal("pending file was offered early")
+		}
+	})
+	if pulses != 2 || len(source.Checking()) != 0 {
+		t.Fatal("missing package announcements")
+	}
 	if source.Offers()[tag] != p.Size() {
 		t.Fatal("missing source")
 	}

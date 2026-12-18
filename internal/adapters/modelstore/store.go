@@ -3,6 +3,7 @@
 package modelstore
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	_ "embed"
@@ -10,8 +11,10 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -69,11 +72,12 @@ type file struct {
 	info os.FileInfo
 }
 type Store struct {
-	cache  string
-	source string
-	mu     sync.RWMutex
-	files  map[string]file
-	slots  chan struct{}
+	cache    string
+	source   string
+	mu       sync.RWMutex
+	files    map[string]file
+	checking map[string]bool
+	slots    chan struct{}
 }
 
 func New(cache, source string) *Store {
@@ -165,7 +169,29 @@ func (s *Store) available(l Layer) bool {
 }
 
 func (s *Store) Scan(ctx context.Context) {
-	for _, p := range packages {
+	s.ScanOffers(ctx, func() {})
+}
+
+// Announce possible local matches before hashing. Only fully authenticated
+// packages become offers, and a large package cannot delay smaller ones.
+func (s *Store) ScanOffers(ctx context.Context, notify func()) {
+	pending := map[string]bool{}
+	for tag, p := range packages {
+		if s.candidate(p) {
+			pending[tag] = true
+		}
+	}
+	tags := slices.SortedFunc(maps.Keys(packages), func(a, b string) int {
+		return cmp.Compare(packages[a].Size(), packages[b].Size())
+	})
+	s.mu.Lock()
+	s.checking = pending
+	s.mu.Unlock()
+	if len(pending) > 0 {
+		notify()
+	}
+	for _, tag := range tags {
+		p := packages[tag]
 		for _, l := range p.Layers() {
 			if ctx.Err() != nil || s.available(l) {
 				continue
@@ -181,7 +207,44 @@ func (s *Store) Scan(ctx context.Context) {
 				}
 			}
 		}
+		s.mu.Lock()
+		announced := s.checking[tag]
+		delete(s.checking, tag)
+		s.mu.Unlock()
+		if announced {
+			notify()
+		}
 	}
+}
+
+func (s *Store) Checking() []string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return slices.Sorted(maps.Keys(s.checking))
+}
+
+func (s *Store) candidate(p Package) bool {
+	needed := false
+	for _, l := range p.Layers() {
+		if s.available(l) {
+			continue
+		}
+		found := false
+		for _, dir := range []string{s.cache, s.source} {
+			if filepath.IsAbs(dir) {
+				info, err := os.Lstat(filepath.Join(dir, l.name()))
+				if err == nil && info.Mode().IsRegular() && info.Size() == l.Size {
+					found = true
+					break
+				}
+			}
+		}
+		if !found {
+			return false
+		}
+		needed = true
+	}
+	return needed
 }
 
 func (s *Store) Offers() map[string]int64 {

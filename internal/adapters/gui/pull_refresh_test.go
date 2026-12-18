@@ -174,6 +174,13 @@ func TestRecommendedMatrix(t *testing.T) {
 	src := &matrixSetupFixture{projectionSource: &projectionSource{}}
 	g.runtimeInfo.Queries = src
 	g.serviceProjection.Devices = []domain.ClusterDevice{d, peer}
+	peer.Inference.Offers = nil
+	peer.Inference.CheckingPackages = []string{clef}
+	pending, wait := g.matrixChoice(d, clef, decision)
+	if wait.Run != nil || !strings.Contains(pending, "Checking source") {
+		t.Fatal("registry offered while indexing", pending)
+	}
+	peer.Inference.Offers = map[string]int64{clef: 100}
 	_, copyOption := g.matrixChoice(d, clef, decision)
 	if copyOption.Label != "Copy" || copyOption.Run(t.Context(), "") != nil || src.command.Source != "source" {
 		t.Fatal("missing peer request")

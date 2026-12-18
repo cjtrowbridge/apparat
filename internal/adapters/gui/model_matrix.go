@@ -108,16 +108,20 @@ func transferLabel(state domain.ModelSetup) string {
 }
 
 func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDevice, int64) {
+	var pending domain.ClusterDevice
 	for _, peer := range g.serviceProjection.Devices {
 		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || peer.Paused || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {
 			continue
+		}
+		if slices.Contains(peer.Inference.CheckingPackages, tag) {
+			pending = peer
 		}
 		size := peer.Inference.Offers[tag]
 		if size > 0 {
 			return peer, size
 		}
 	}
-	return domain.ClusterDevice{}, 0
+	return pending, 0
 }
 
 func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, domain.ClusterOption) {
@@ -146,6 +150,9 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 			disk += uint64(size>>30) + 1
 			detail += fmt.Sprintf(" Copy %.2f GiB over the LAN from %s. Verify every component before local import. No internet fallback.", float64(size)/(1<<30), hostHeading(peer))
 		} else {
+			if peer.Fingerprint != "" {
+				return "Checking source · " + peer.DisplayName(), domain.ClusterOption{}
+			}
 			if d.Inference.Setups[tag].Source != "" {
 				return label + " · No source", domain.ClusterOption{}
 			}

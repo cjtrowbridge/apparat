@@ -133,6 +133,7 @@ type WorkerBenchmark struct {
 	CompletedMS int64
 }
 type InferenceStatus struct {
+	CheckingPackages                     []string              `json:",omitempty"`
 	Offers                               map[string]int64      `json:",omitempty"`
 	PeerInstall                          bool                  `json:",omitempty"`
 	Host                                 string                `json:",omitempty"`

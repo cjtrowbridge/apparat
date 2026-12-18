@@ -30,3 +30,9 @@ Workers use the existing authenticated inference listener. Model bytes stay on t
 The embedded manifest descriptors fix the permitted components. A peer cannot supply arbitrary locations or revise a pin. The source verifies files before advertising. The recipient checks aligned lengths, SHA-256 and size before atomic promotion into its cache. It sends verified GGUF files and package metadata to loopback Ollama. The local manifest can differ after native context setup. Preserve the source manifest identifier separately. Memory, provider version and architecture support can still prevent execution.
 
 Run TestPeerTransfer, TestPeerModelEndpoint, TestRegistryProgress, TestTransferReplicaAndMaintenance and TestRecommendedMatrix through the build gate. For live acceptance observe a missing cell, cancel mid-copy, compare observer state, retry to Ready, inspect the provider context and submit a synthetic decision. Leave another worker missing that tag for a second operator. See the [execution plan](../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md).
+
+### Startup and runner checks
+
+At startup the source checks smaller packages first. **Checking source** means the files are present and integrity checks are running. Wait for Copy, or for Download if verification fails and no other source is available. A complete verified source takes precedence over any pending checks. TestPeerTransfer and TestRecommendedMatrix cover both transitions.
+
+On December 18 the exact Clef-2 Q4_K_M manifest 7bc019d806ea9d3278de3a24bbeefea84362b4e4c336f8b0c2a1415a84ee2796 and all five components verified on trashcan0. Ollama 0.40.21 recognized decision and vision, but the local llama.cpp runner rejected architecture clef2. The local tag now has a separately staged native default of 1,048,576 instead of 130,000. This does not establish runner support. Keep the original cached package for sharing.

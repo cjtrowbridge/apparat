@@ -6,3 +6,5 @@ packages.json pins public registry manifests, including the raw upstream digest 
 - `transfer.go`: Resumes by digest, verifies whole files and keeps complete layers for reuse.
 - `import.go`: Uploads verified GGUF components to the local Ollama API and constructs the package without a registry pull. See the tests for corruption, bounds and import behavior and scripts/model_seed.py for Docker sources.
 - `store_test.go`: Exercises bounded reads, integrity, cancelled partial reuse and Ollama import in isolation.
+
+ScanOffers inspects file sizes, announces pending packages and verifies small packages first. TestPeerTransfer checks that a pending package cannot serve as a verified offer.

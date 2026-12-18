@@ -39,6 +39,7 @@ func (p *inferencePool) modelStatus(status *domain.InferenceStatus) {
 	status.Setups = p.setup.snapshot()
 	if p.setup.store != nil {
 		status.PeerInstall = true
+		status.CheckingPackages = p.setup.store.Checking()
 		status.Offers = p.setup.store.Offers()
 	}
 }
@@ -157,8 +158,7 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 
 func (p *inferencePool) scanModels(ctx context.Context) {
 	for p.setup.store != nil && ctx.Err() == nil {
-		p.setup.store.Scan(ctx)
-		p.observer.pulse()
+		p.setup.store.ScanOffers(ctx, p.observer.pulse)
 		select {
 		case <-ctx.Done():
 			return
