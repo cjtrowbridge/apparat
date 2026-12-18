@@ -178,6 +178,8 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `model_setup.go`: Serializes administrator model orders, checks, status and cancellation. A restart drops volatile readiness and requires a fresh check.
 - `model_native.go`: Stages and compares text manifests before applying a native default to a new download. Verify source digest, readback and temporary tag cleanup with a loopback fixture.
 - `decision_tool_test.go`: Runs synthetic System One jobs over the authenticated worker API. Check single dispatch and setup deduplication with TestDecisionAgreement.
-- `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. Run TestMeshReconnect with loopback available.
+- `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. Run TestMeshReconnect and TestMeshAgreement with loopback available. The latter exercises four pools, contention, restart, global and project recovery through an isolated GUI. TestDecisionAgreement uses the same route for synthetic decisions and setup orders.
 - `mesh.go`: Accepts scoped transit streams, verifies neighbor keys and limits stream lifetime, request size, duplicate IDs and concurrency.
 - `mesh_routes.go`: Derives transient paths from local membership and signed device bindings. Run TestMeshReconnect with isolated endpoints to check final worker authorization after a saved address fails.
+
+Model setup stores terminal phases in local_runtime. TestDecisionAgreement checks durable readiness and rejects unsafe sources. The delivery loop handles roster skew by replaying only authenticated terminal records. Exercise TestMeshAgreement and compare receipt IDs before and after reconnection.

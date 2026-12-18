@@ -136,6 +136,11 @@ class FirstStartTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 discovery.interfaces(db, state)
             self.assertEqual(discovery.grants(db), [self.overlay])
+            self.assertEqual(state["Transit"], [self.overlay])
+            discovery.save(db, [self.overlay])
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                discovery.interfaces(db)
+            state = json.loads(out.getvalue())
             self.assertEqual(state["Transit"], [])
             state["Selected"] = [self.overlay]
             state["Transit"] = [self.lan]

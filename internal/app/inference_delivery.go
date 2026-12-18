@@ -108,6 +108,21 @@ func (p *inferencePool) deliverReceipt(ctx context.Context, roster domain.Infere
 		if err != nil {
 			continue
 		}
+		// A peer may have expanded its roster before receiving this terminal result.
+		// Replay only the sealed output when the peer confirms a different revision.
+		if reply.Answer.State == "invalid" {
+			state, e := client.Call(ctx, domain.InferenceCommand{Operation: "participation-state"})
+			if e != nil || state.State == "" || state.State == r.Claim.Revision {
+				continue
+			}
+			ack, e := client.Call(ctx, domain.InferenceCommand{Operation: "restore-result", Job: r.Job, Claim: r.Claim, Output: r.Output})
+			if e == nil && ack.State == "finished" {
+				reply.Answer.State = "finished"
+				reply.Answer.Holder = r.Claim
+				replies[peer.ID] = reply
+			}
+			continue
+		}
 		if reply.Answer.State == "missing" {
 			_, err = client.Call(ctx, domain.InferenceCommand{Operation: "replicate-queued", Job: r.Job})
 			if err != nil {

@@ -1754,7 +1754,7 @@ completed prototype checklists retain R2 as historical evidence of the old bindi
 
 ### Network configuration and trusted directory
 
-The [authenticated cluster mesh and inference plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14.
+The [authenticated cluster mesh and inference plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14. Include the [regression checks](docs/cluster-regression-review.md) for directory convergence, direct inference tables, single network selection and touch controls in acceptance.
 
 - [ ] **First dependency for the remaining cluster work — authenticated Apparat mesh.** Complete Stage 0 of the linked plan before resuming the interrupted retirement, connectivity, decision inference, model management and list refresh work. Existing direct endpoint and worker replication support is the baseline.
   - [ ] Reproduce stale listener ports and missing intermediate paths. Establish authenticated GUI and worker adjacency across approved interfaces, automatic discovery, bounded route exchange, withdrawal, multi-hop forwarding and failover.

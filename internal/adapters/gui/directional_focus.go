@@ -103,6 +103,7 @@ func (g *Game) focusBody(targets []focusTarget, i int) {
 		g.nav.memory[g.nav.owner] = focusBookmark{i, focusLabel(targets[i].w)}
 	}
 	t := targets[i]
+	g.revealCell(t.w)
 	if t.pane != nil {
 		r := t.w.GetWidget().Rect
 		v := t.pane.ViewRect()

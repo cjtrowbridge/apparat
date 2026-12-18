@@ -86,8 +86,7 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 			}
 		}
 	}
-	// A second GUI can learn a worker through a pinned roster before it has a
-	// direct registration. Count it only while an authenticated roster lists it.
+	// Promote a roster hint only after independent device login and a matching worker status.
 	local := map[string]domain.ClusterDevice{}
 	for _, w := range workers {
 		local[w.Fingerprint] = w
@@ -100,6 +99,20 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 		report, e := c.Inventory(ctx)
 		if e == nil {
 			samples[id] = report
+			peer := known[id]
+			if peer.ID != id || c.Access.User != n.Personal.Fingerprint() || n.pausedPeer(ctx, c.Access.Cluster, id) {
+				continue
+			}
+			reply, statusErr := c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
+			if statusErr != nil || reply.Roster.Cluster != c.Access.Cluster || !slices.Contains(reply.Roster.IDs(), id) || !domain.ValidDeviceName(reply.Status.Host) {
+				continue
+			}
+			err := n.database.SaveWorkerAccess(ctx, reply.Status.Host, peer.Address, id, c.Access)
+			if err == nil {
+				n.rememberInventory(ctx, c.Access.User, id, report)
+				n.peerInference.Store(c.Access.User+"/"+id, reply.Status)
+				n.RequestSync()
+			}
 		}
 	}
 	for id, r := range views {

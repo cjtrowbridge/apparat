@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"net"
+	"strconv"
 	"testing"
 	"time"
 
@@ -73,6 +74,35 @@ func TestMeshReconnect(t *testing.T) {
 	if err == nil {
 		t.Fatal("unknown target accepted")
 	}
+	watch, stop := context.WithTimeout(ctx, 6*time.Second)
+	defer stop()
+	received := make(chan struct{}, 1)
+	done := make(chan error, 1)
+	go func() {
+		done <- client.WatchInference(watch, func() {
+			select {
+			case received <- struct{}{}:
+			default:
+			}
+		})
+	}()
+	select {
+	case <-received:
+	case e := <-done:
+		t.Fatal("routed subscription failed", e)
+	case <-watch.Done():
+		t.Fatal("no subscription hint")
+	}
+	bridge.Keys.Lock()
+	select {
+	case <-done:
+		if watch.Err() != nil {
+			t.Fatal("subscription ended only at deadline")
+		}
+	case <-watch.Done():
+		t.Fatal("locked relay kept stream open")
+	}
+	mustInference(t, bridge.Keys.Unlock(""))
 	second := workerFixture(t, user, key, provider.port)
 	mustInference(t, second.p.db.SaveWorkerAccess(ctx, "target", c.peer.Address, w.Fingerprint, c.c.Access))
 	mustInference(t, second.p.db.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: b.peer.ID, Host: "bridge"}))
@@ -104,6 +134,38 @@ func TestMeshReconnect(t *testing.T) {
 	if err == nil {
 		t.Fatal("wrong bridge key accepted")
 	}
+	mustInference(t, n.database.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: second.peer.ID, Host: "neighbor"}))
+	mustInference(t, second.p.db.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: identity.Fingerprint(key.Public()), Host: "client"}))
+	n.mesh.fixture[second.peer.ID] = next.Addr().String()
+	access, err = client.WhoAmI(ctx)
+	mustInference(t, err)
+	if access.Device != identity.Fingerprint(key.Public()) {
+		t.Fatal("alternate path changed identity")
+	}
+	headless := workerFixture(t, user, key, provider.port)
+	mustInference(t, headless.p.install(ctx, domain.InferenceRoster{Cluster: w.Cluster, Peers: []domain.InferencePeer{headless.peer, c.peer}}))
+	via, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = via.Close()
+	}()
+	headless.p.runtime.mesh.fixture = map[string]string{c.peer.ID: c.peer.Address}
+	go headless.p.runtime.acceptMesh(ctx, via)
+	mustInference(t, n.database.SaveWorkerAccess(ctx, "worker-relay", "192.0.2.1:44571", headless.peer.ID, headless.c.Access))
+	n.mesh.fixture = map[string]string{headless.peer.ID: via.Addr().String()}
+	access, err = client.WhoAmI(ctx)
+	mustInference(t, err)
+	if access.Device != identity.Fingerprint(key.Public()) {
+		t.Fatal("headless relay changed caller")
+	}
+	stranger := identity.NewSession(t.TempDir())
+	mustInference(t, stranger.Install(nil, "", "plain", "", "", true))
+	unregistered := Runtime{Keys: stranger, Personal: user, database: n.database}
+	unregistered.mesh.fixture = n.mesh.fixture
+	_, err = unregistered.meshDial(ctx, w.Cluster, c.peer.ID)
+	if err == nil {
+		t.Fatal("unregistered device bypassed headless admission")
+	}
 }
 
 func TestMeshBounds(t *testing.T) {
@@ -120,8 +182,49 @@ func TestMeshBounds(t *testing.T) {
 		}
 	}
 	q.Path = []string{"client"}
+	q.Version = 2
+	if m.admit(q, "client", "bridge") {
+		t.Fatal("incompatible route accepted")
+	}
+	q.Version = 1
 	q.Expires = time.Now().Unix() - 1
 	if m.admit(q, "client", "bridge") || stableAddress("127.0.0.1:11434", "44571") != "" {
 		t.Fatal("expired or local route accepted")
+	}
+}
+
+// Exercise the ordinary pool and recovery suite with the two worker endpoints
+// accessible to the requesting console only through a separate GUI.
+func routeFixtureClients(t *testing.T, user *identity.Personal, key *identity.Session, port int, targets ...*inferenceFixture) {
+	t.Helper()
+	ctx := t.Context()
+	origin := workerFixture(t, user, key, port)
+	intermediary := workerFixture(t, user, key, port)
+	n := Runtime{Keys: key, Personal: user, database: origin.p.db}
+	b := Runtime{Keys: intermediary.p.keys, Personal: user, database: intermediary.p.db}
+	mustInference(t, n.database.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: intermediary.peer.ID, Host: "relay"}))
+	mustInference(t, b.database.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: identity.Fingerprint(key.Public()), Host: "sender"}))
+	b.mesh.fixture = map[string]string{}
+	for _, target := range targets {
+		b.mesh.fixture[target.peer.ID] = target.peer.Address
+		mustInference(t, b.database.SaveWorkerAccess(ctx, target.peer.ID, target.peer.Address, target.peer.ID, target.c.Access))
+	}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	n.mesh.fixture = map[string]string{intermediary.peer.ID: listener.Addr().String()}
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		b.acceptMesh(ctx, listener)
+	}()
+	t.Cleanup(func() {
+		_ = listener.Close()
+		<-stopped
+	})
+	for i, target := range targets {
+		w := domain.ClusterDevice{Fingerprint: target.peer.ID, Cluster: target.c.Access.Cluster, Address: net.JoinHostPort("127.0.0.1", strconv.Itoa(i+1))}
+		mustInference(t, n.database.SaveWorkerAccess(ctx, target.peer.ID, w.Address, w.Fingerprint, target.c.Access))
+		target.c, err = n.openWorkerPaths(ctx, w)
+		mustInference(t, err)
 	}
 }

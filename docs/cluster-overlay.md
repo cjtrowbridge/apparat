@@ -2,7 +2,7 @@
 
 ## Using authenticated transit
 
-On Linux, open Settings → Select network interfaces for Apparat to use. The same form appears at first GUI setup and in Worker settings for an authorized Linux worker. Preserve required incoming networks. Select the interface facing the remote client, enable **Allow Apparat transit** on that interface, then **Save selection**. Selecting only the interface permits the ordinary listener. Upgrades keep existing grants and leave transit off. Terminal setup selects ordinary incoming interfaces only. Enable worker transit separately from an administrator console. Keep the app running and unlocked.
+On Linux open Settings → Select network interfaces for Apparat to use. The same page appears at first GUI setup and in Worker settings for authorized administrators. One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Explicit terminal selection on a new worker grants both functions too. Keep the intermediate peer running and unlocked.
 
 A phone on separate Wi-Fi can use its VPN to reach a Linux GUI with both VPN and LAN access. The GUI needs to know the requesting device and worker. The phone needs the worker pin and a known neighbor whose device name resolves, for example via MagicDNS. The LAN worker needs its usual network grant. Check Cluster Status for a fresh **Connected via Apparat mesh** observation and read a project or queue from its owner. A second eligible peer with its own grant can take over when a new stream opens. There is no preferred gateway setting. Client-only installations initiate traffic. Only Linux currently accepts transit.
 
@@ -14,7 +14,7 @@ A phone on separate Wi-Fi can use its VPN to reach a Linux GUI with both VPN and
 | Paused, stale or retrying | Verify the worker's intended participation and refresh its inventory. Loss of contact leaves membership and history intact. |
 | Queue pending | Locate the session home or project owner, required validators and eligible executors. Check the job receipt before taking further action. |
 
-To withdraw transit, clear its checkbox and save. Removing the interface also removes transit. Reload after simultaneous edits. Check that further routed reads fail without another bridge and verify a direct read where available. Retain the current identity and durable database during rollback. Restoring a direct-only installation removes transit capability. Avoid restoring old membership snapshots.
+To withdraw a network clear its selection and save. This removes both services. Reload after simultaneous edits. Keep an independent access path when editing a remote worker.
 
 ## Required mesh milestone
 

@@ -134,6 +134,7 @@ type chatReadingPosition struct {
 }
 
 func (g *Game) prepareScrollRebuild() {
+	g.resetTables()
 	defer g.bubbleText.reset()
 	g.reading = chatReadingPosition{}
 	p := g.planning.jumpPane

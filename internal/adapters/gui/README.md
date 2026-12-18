@@ -312,9 +312,10 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 
 - `chat_context_picker.go`: Shows supported context limits and saves chat overrides or scoped defaults.
 - `chat_context_picker_test.go`: Exercises scope selection, inheritance and bounded rendered context dialogs at phone and desktop widths.
-- `network_interfaces.go`: Renders local and worker network grants in the Apparat modal. Save checks the revision, Cancel discards the selection. Verify keyboard, controller and pointer input with TestNetworkSelection.
+- `network_interfaces.go`: Renders a full network page at first setup and from local and worker settings. Back discards edits. Save checks the revision.
 - `pull_refresh.go`: Captures top-edge drags on remote lists and shares read handlers with Refresh buttons. Test short lists, reversals and excluded conversation panes.
 - `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. Check narrow and wide layouts and stale digest handling.
 - `pull_refresh_test.go`: Exercises gesture exclusions, network modal and model verification display on two layouts.
 
-In network_interfaces.go the selected profile gates a separate transit choice. Removing the parent clears both. Save uses the displayed revision. Check stale saves with tests/discovery_test.py and verify narrow and wide Settings with the controller map. live_services.go displays the path of the last successful worker login alongside the age of its inventory contact.
+One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Run discovery_test.py to check stale writes.
+- `cluster_tables.go`: Preserves cell borders and column widths on narrow screens. Horizontal drags and arrow controls move columns. Verify vertical scrolling, focus recovery and touch release in the rendered Cluster views.

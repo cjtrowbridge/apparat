@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	uiimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
@@ -361,7 +362,12 @@ func (game *Game) selectedSectionIndex(tabData hud.Tab) int {
 
 func (game *Game) sectionDetail(detailContainer *widget.Container, tabID hud.TabID, section hud.Section) {
 	if tabID == hud.TabCluster {
-		game.matrixButton(detailContainer, section.ActionID)
+		for _, kind := range inferenceKinds {
+			if kind.id == section.ActionID {
+				game.modelMatrix(detailContainer, domain.ClusterRoute{Pool: kind.id})
+				return
+			}
+		}
 	}
 	detailContainer.AddChild(game.buildSectionContainer(section))
 	opt := game.participationLink(section.ActionID)

@@ -189,7 +189,12 @@ func (g *Game) buildActionScreen() {
 	if a.contextBounds != nil {
 		c.GetWidget().MinWidth = 0
 	}
-	if a.mode == "browse" {
+	if a.mode == "networks" {
+		g.projectButton(c, "← Back", g.backActionScreen)
+		c.AddChild(g.hudText(networkTitle))
+		c.AddChild(g.detailText(a.panelDescription))
+		g.networkForm(c, a.networks)
+	} else if a.mode == "browse" {
 		c.AddChild(g.hudText("Command directory"))
 		g.projectButton(c, "Back to Settings", g.backActionScreen)
 		c.AddChild(g.hudText("Try “open Projects” or “switch to Settings”."))

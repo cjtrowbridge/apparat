@@ -3,10 +3,14 @@
 package app
 
 import (
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -43,6 +47,7 @@ func TestDecisionAgreement(t *testing.T) {
 	device := identity.NewSession(t.TempDir())
 	mustInference(t, device.Install(nil, "", "plain", "", "", true))
 	a := workerFixture(t, user, device, provider.Listener.Addr().(*net.TCPAddr).Port)
+	routeFixtureClients(t, user, device, provider.Listener.Addr().(*net.TCPAddr).Port, &a)
 	roster := domain.InferenceRoster{Cluster: a.c.Access.Cluster, Peers: []domain.InferencePeer{a.peer}}
 	_, err := a.c.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: roster})
 	mustInference(t, err)
@@ -81,11 +86,47 @@ func TestDecisionAgreement(t *testing.T) {
 	if !a.p.nextSetup(ctx) || a.p.nextSetup(ctx) || starts.Load() != 2 || a.p.setup.snapshot()[ref.Name].Phase != "Ready" {
 		t.Fatal("verification", a.p.setup.snapshot(), starts.Load())
 	}
+	saved, err := a.p.db.LoadModelSetups(ctx)
+	mustInference(t, err)
+	if saved[ref.Name].Phase != "Ready" || saved[ref.Name].Digest != ref.Digest {
+		t.Fatal("lost completed setup")
+	}
+	if modelSpace([]domain.Capacity{{Available: 1 << 30}, {Available: 128 << 30}}, 24) {
+		t.Fatal("unrelated volume admitted a large download")
+	}
 	q.Operation = "install-model"
 	q.Model.Name = "https://example.invalid/arbitrary"
 	q.ID = commandID()
 	_, err = a.c.Inference(ctx, q)
 	if err == nil {
 		t.Fatal("accepted arbitrary model source")
+	}
+}
+
+func TestDecisionGuide(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/decision-generation.md")
+	mustInference(t, err)
+	blocks := strings.Split(string(raw), "```jsonl\n")[1:]
+	if len(blocks) != 4 {
+		t.Fatal("expected four examples")
+	}
+	for _, block := range blocks {
+		lines := strings.SplitN(block, "\n", 4)
+		if len(lines) != 4 {
+			t.Fatal("incomplete example")
+		}
+		var tool map[string]string
+		var req, decoded domain.DecisionRequest
+		var answer domain.DecisionResult
+		mustInference(t, json.Unmarshal([]byte(lines[0]), &tool))
+		mustInference(t, json.Unmarshal([]byte(lines[1]), &req))
+		mustInference(t, json.Unmarshal([]byte(lines[2]), &answer))
+		decoded.Model = tool["model"]
+		decoded.State, err = json.Marshal(tool["state"])
+		mustInference(t, err)
+		mustInference(t, json.Unmarshal([]byte(tool["questions"]), &decoded.Questions))
+		if !reflect.DeepEqual(req, decoded) || tool["explanation"] == "" || !req.Accepts(answer) {
+			t.Fatal("inconsistent decision example")
+		}
 	}
 }

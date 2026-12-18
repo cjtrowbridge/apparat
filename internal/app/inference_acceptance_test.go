@@ -69,6 +69,14 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 	return inferenceFixture{p, client, peer}
 }
 func TestInferenceAgreement(t *testing.T) {
+	exerciseAgreement(t, false)
+}
+
+func TestMeshAgreement(t *testing.T) {
+	exerciseAgreement(t, true)
+}
+
+func exerciseAgreement(t *testing.T, routed bool) {
 	var starts atomic.Int32
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -92,6 +100,9 @@ func TestInferenceAgreement(t *testing.T) {
 	var peerPort int
 	model := "fixture"
 	live := os.Getenv("APPARAT_QUALIFY_OLLAMA_PORT")
+	if routed {
+		live = ""
+	}
 	if live != "" {
 		var err error
 		port, err = strconv.Atoi(live)
@@ -110,6 +121,9 @@ func TestInferenceAgreement(t *testing.T) {
 	mustInference(t, device.Install(nil, "", "plain", "", "", true))
 	a := workerFixture(t, user, device, port)
 	b := workerFixture(t, user, device, peerPort)
+	if routed {
+		routeFixtureClients(t, user, device, port, &a, &b)
+	}
 	nodes := []inferenceFixture{a, b}
 	r := domain.InferenceRoster{Cluster: a.c.Access.Cluster, Peers: []domain.InferencePeer{a.peer, b.peer}}
 	for _, w := range nodes {

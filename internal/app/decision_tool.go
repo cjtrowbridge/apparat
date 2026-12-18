@@ -91,7 +91,7 @@ func (p *inferencePool) checkDecision(ctx context.Context, cluster, user string,
 	inventory := p.inventory.Snapshot()
 	if err == nil && allowed && inventory.HasDecision(time.Now()) {
 		m := installed(inventory, q.Model.Name)
-		if m.Decision && m.Digest != "" {
+		if m.Decision && m.Digest != "" && !p.setup.blocked(m.Name, m.Digest) {
 			v.State = "available"
 		}
 	}

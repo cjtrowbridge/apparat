@@ -140,12 +140,12 @@ func (g *Game) workspaceRow(c *widget.Container, label string, click func()) {
 			}
 		})))
 }
-func (g *Game) workspaceNavButton(c *widget.Container, label string, active bool, click func()) {
+func (g *Game) workspaceNavButton(c *widget.Container, label, icon string, active bool, click func()) {
 	images := tabButtonImage()
 	if active {
 		images.Idle = images.Pressed
 	}
-	button := widget.NewButton(widget.ButtonOpts.Graphic(&widget.GraphicImage{Idle: emojiIcon(label)}), widget.ButtonOpts.Image(images), widget.ButtonOpts.GraphicPadding(widget.Insets{}), widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(44, 44)), widget.ButtonOpts.ClickedHandler(func(*widget.ButtonClickedEventArgs) {
+	button := widget.NewButton(widget.ButtonOpts.TextAndImage(label, g.theme.ButtonTheme.TextFace, &widget.GraphicImage{Idle: emojiIcon(icon)}, g.theme.ButtonTheme.TextColor), widget.ButtonOpts.TextPadding(&widget.Insets{Left: 8, Right: 8}), widget.ButtonOpts.Image(images), widget.ButtonOpts.GraphicPadding(widget.Insets{Right: 8}), widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(44, 44)), widget.ButtonOpts.ClickedHandler(func(*widget.ButtonClickedEventArgs) {
 		if !g.bodySelectionSuppressed() && g.projects.pending == nil {
 			click()
 		}

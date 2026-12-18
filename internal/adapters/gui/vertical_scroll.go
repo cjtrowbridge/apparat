@@ -58,6 +58,7 @@ func (game *Game) updateBodyScrollMouse(x int, y int) {
 			if scroll != nil && game.claimGesture(gestureBody, false, 0) {
 				game.bodyScroll = scroll
 				game.beginPull(x, y)
+				game.startTableDrag(x, y)
 				// One owner captures the complete press/drag/release sequence.
 				game.bodyScrollLastY = y
 				game.bodyScrollDragDistance = 0
@@ -67,6 +68,9 @@ func (game *Game) updateBodyScrollMouse(x int, y int) {
 		}
 	}
 	if game.gesture.Owner == gestureBody && ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+		if game.moveTableDrag(x, y) {
+			return
+		}
 		game.pull.move(x, y, len(ebiten.AppendTouchIDs(nil)) <= 1 && ebiten.IsFocused())
 		game.moveVerticalPointer(y)
 	}
@@ -93,6 +97,7 @@ func (game *Game) beginBodyTouch(id ebiten.TouchID, x int, y int) bool {
 	}
 	game.bodyScroll = scroll
 	game.beginPull(x, y)
+	game.startTableDrag(x, y)
 
 	game.bodyScrollLastY = y
 	game.bodyScrollDragDistance = 0
@@ -109,6 +114,9 @@ func (game *Game) updateBodyTouch() {
 		return
 	}
 	x, y := ebiten.TouchPosition(game.gesture.ID)
+	if game.moveTableDrag(x, y) {
+		return
+	}
 	game.pull.move(x, y, len(ebiten.AppendTouchIDs(nil)) <= 1 && ebiten.IsFocused())
 	game.moveVerticalPointer(y)
 }
@@ -141,6 +149,7 @@ func moveBodyScroll(s *widget.ScrollContainer, delta float64) {
 	}
 }
 func (game *Game) finishBodyScroll() {
+	game.cluster.tables.drag = nil
 	game.pull = pullGesture{}
 	if game.bodyScrollDragMoved {
 		game.bodyScrollCancelUpdates = bodyScrollCancelUpdateFrames

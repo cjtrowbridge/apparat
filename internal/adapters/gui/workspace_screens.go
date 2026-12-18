@@ -141,8 +141,8 @@ func (g *Game) workspaceScreen(c *widget.Container, w *workspacePanel) {
 		})
 	}
 	// Leave room for the detail panel padding and the scroll gutter on narrow layouts.
-	columns := max(1, min(1+len(workspaceDestinations), (g.detailPanePreferredWidth()-52)/44))
-	nav := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(columns))))
+	columns := max(1, min(1+len(workspaceDestinations), (g.detailPanePreferredWidth()-44)/max(142, 7*g.prefs.Font+54)))
+	nav := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(columns), widget.GridLayoutOpts.Spacing(8, 8))))
 	back := widget.NewButton(
 		widget.ButtonOpts.Image(tabButtonImage()),
 		widget.ButtonOpts.Graphic(&widget.GraphicImage{Idle: emojiIcon("1f519")}),
@@ -160,7 +160,7 @@ func (g *Game) workspaceScreen(c *widget.Container, w *workspacePanel) {
 	roots := w.mode != "registration"
 	if roots {
 		for _, dest := range workspaceDestinations {
-			g.workspaceNavButton(nav, dest.icon, w.mode == dest.mode || dest.mode == "chat" && w.mode == "conversation" || dest.mode == "editor" && w.mode == "file", func() {
+			g.workspaceNavButton(nav, dest.label, dest.icon, w.mode == dest.mode || dest.mode == "chat" && w.mode == "conversation" || dest.mode == "editor" && w.mode == "file", func() {
 				g.openWorkspaceTab(dest.mode, dest.action)
 			})
 		}

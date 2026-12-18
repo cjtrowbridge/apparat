@@ -69,7 +69,7 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 		return false
 	}
 	local := inventory.ServeModel(j.Packet, time.Now())
-	if !local.Valid() {
+	if !local.Valid() || p.setup.blocked(local.Name, local.Digest) {
 		return false
 	}
 	allowed, e := p.db.InferenceAccess(ctx, roster.Cluster, j.User, j.Pool, p.self, r.State == "owned", j.Packet.Decision != nil)

@@ -143,3 +143,10 @@ func (n *Runtime) ProjectHostname() string {
 	name, _ := n.Keys.Hostname()
 	return name
 }
+
+func (n *Runtime) DirectoryOwner() string {
+	if n.Personal == nil {
+		return ""
+	}
+	return n.Personal.Fingerprint()
+}

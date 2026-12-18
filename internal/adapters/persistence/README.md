@@ -91,3 +91,5 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 
 - `recent_benchmarks.go`: Timestamps completed jobs once and summarizes the five most recent successful tasks per user and executor. Older rows retain measurements without a completion time.
 - `participation.go`: Persists worker execution preferences and validates signed settings.
+
+The model_setups local_runtime entry holds the latest completed operation per tag. A failed write must surface in setup status. Check persistence with TestDecisionAgreement.

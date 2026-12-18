@@ -130,6 +130,7 @@ type WorkerBenchmark struct {
 	CompletedMS int64
 }
 type InferenceStatus struct {
+	Host                                 string                `json:",omitempty"`
 	Installer                            bool                  `json:",omitempty"`
 	Setups                               map[string]ModelSetup `json:",omitempty"`
 	Benchmarks                           []WorkerBenchmark     `json:",omitempty"`

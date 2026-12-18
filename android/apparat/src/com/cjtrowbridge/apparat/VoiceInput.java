@@ -110,6 +110,8 @@ final class VoiceInput {
 
     private void bindDrag(Dialog dialog) {
         float travel = button.getLayoutParams().width * 0.75f;
+        float radius = button.getLayoutParams().width / 2f;
+        int[] home = new int[2];
         homeTarget = target("PTT", 0, 0);
         lockTarget = target("Lock", 0, -travel);
         agentTarget = target("Agent", -travel, 0);
@@ -120,6 +122,7 @@ final class VoiceInput {
                 float y = event.getRawY();
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
+                        homeTarget.getLocationOnScreen(home);
                         startX = x;
                         startY = y;
                         view.getParent().requestDisallowInterceptTouchEvent(true);
@@ -130,16 +133,21 @@ final class VoiceInput {
                         agentTarget.setVisibility(View.VISIBLE);
                         break;
                     case MotionEvent.ACTION_MOVE:
+                    case MotionEvent.ACTION_UP:
+                        float horizontal = x - home[0] - radius;
+                        float vertical = y - home[1] - radius;
                         float dx = x - startX;
                         float dy = y - startY;
-                        if (slideLocked && Math.hypot(dx, dy-travel) < travel/2) {
+                        if (slideLocked && dy >= travel/5 && vertical >= -travel/2 && Math.abs(horizontal) <= radius) {
                             resetDrag();
                             stop("stop");
+                            view.getParent().requestDisallowInterceptTouchEvent(false);
+                            return true;
                         } else if (!slideLocked && !agentDrag) {
-                            if (Math.hypot(dx+travel,dy) < travel/2) {
+                            if (dx <= -travel/5 && horizontal <= -travel/2 && Math.abs(vertical) <= radius && horizontal < vertical) {
                                 agentDrag = true;
                                 button.setTranslationX(-travel);
-                            } else if (listening && Math.hypot(dx,dy+travel) < travel/2) {
+                            } else if (listening && dy <= -travel/5 && vertical <= -travel/2 && Math.abs(horizontal) <= radius) {
                                 slideLocked = true;
                                 startX = x;
                                 startY = y;
@@ -147,8 +155,7 @@ final class VoiceInput {
                                 receive(Apparatmobile.voice("slide-lock"));
                             }
                         }
-                        break;
-                    case MotionEvent.ACTION_UP:
+                        if (event.getActionMasked() != MotionEvent.ACTION_UP) break;
                         view.getParent().requestDisallowInterceptTouchEvent(false);
                         if (agentDrag) {
                             String origin = Apparatmobile.activeTab();

@@ -49,6 +49,11 @@ type inferencePool struct {
 
 func newInferencePool(ctx context.Context, db *persistence.DB, keys *identity.Session, inventory *inventory.Monitor) (*inferencePool, error) {
 	p := &inferencePool{titleDownloads: make(chan string, 1), db: db, keys: keys, inventory: inventory, self: identity.Fingerprint(keys.Public()), wake: make(chan struct{}, 1), active: map[string]domain.InferenceClaim{}}
+	results, err := db.LoadModelSetups(ctx)
+	if err != nil {
+		return nil, err
+	}
+	p.setup.results = results
 	r, err := db.InferenceRoster(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, nil
@@ -183,6 +188,7 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		}
 		p.mu.RLock()
 		v.Protocol = 2
+		v.Status.Host, _ = p.keys.Hostname()
 		v.Status.Installer = true
 		v.Status.Setups = p.setup.snapshot()
 		v.Roster = p.roster

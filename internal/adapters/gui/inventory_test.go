@@ -218,13 +218,13 @@ func TestClusterStatusCards(t *testing.T) {
 			found = true
 			g.selectSection(hud.TabCluster, i)
 			renderNavigation(g)
-			if len(s.DetailSections) != 2 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 4 {
+			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 14 || s.DetailSections[2].Title != "Worker performance" {
 				t.Fatal("missing cluster hardware or report tables")
 			}
 			sawTotals := false
 			for _, row := range s.DetailSections[1].Cells {
 				if row[0] == d.DisplayName() {
-					sawTotals = row[1] == "Retrying · Unavailable" && row[3] == "12345 tokens generated\n32 prompts served"
+					sawTotals = row[1] == "Retrying" && row[2] == "Unavailable" && row[12] == "12345" && row[13] == "32"
 				}
 			}
 			if !sawTotals {

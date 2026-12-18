@@ -67,7 +67,8 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 		}
 		if status != nil {
 			for _, b := range status.Benchmarks {
-				if b.Model != "" {
+				_, present := models[b.Model]
+				if present {
 					models[b.Model] = b.ModelSpeed
 				}
 			}
@@ -92,7 +93,7 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 	return cards
 }
 func (g *Game) benchmarkTable(s hud.Section) *widget.Container {
-	width := max(20, (g.detailPanePreferredWidth()-60)/len(s.Columns)-2*windowMargin-2)
+	width := max(124, (g.detailPanePreferredWidth()-60)/len(s.Columns)-2*windowMargin-2)
 	cells := func(values []string, heading bool) tableRow {
 		var row tableRow
 		face := g.theme.ButtonTheme.TextFace
@@ -123,7 +124,7 @@ func decisionCard(v *domain.WorkerInventory, now time.Time) hud.Section {
 	}
 	for _, m := range v.Models {
 		if m.Decision {
-			s.Rows = append(s.Rows, hud.Row{Label: m.Name, Detail: fmt.Sprintf("Installed · %.2f GiB", float64(m.Size)/(1<<30))})
+			modelRow(&s, m)
 		}
 	}
 	if v.HasDecision(now) {
@@ -132,4 +133,79 @@ func decisionCard(v *domain.WorkerInventory, now time.Time) hud.Section {
 		s.Description = "Last reported · availability unknown"
 	}
 	return s
+}
+
+func capacityGiB(n uint64) string {
+	if n == 0 {
+		return "—"
+	}
+	return fmt.Sprintf("%.2f", float64(n)/(1<<30))
+}
+
+func resourceCells(s *hud.Section, r domain.NodeResources) {
+	s.Columns = []string{"Resource", "Used GiB", "Available GiB", "Total GiB"}
+	s.Description += fmt.Sprintf(" · %d logical CPUs · %s/%s", r.CPUs, r.OS, r.Arch)
+	if r.CPUPercent != nil {
+		s.Description += fmt.Sprintf(" · %.0f%% CPU used", *r.CPUPercent)
+	}
+	add := func(label string, c *domain.Capacity) {
+		row := []string{label, "—", "—", "—"}
+		if c != nil && c.Total > 0 {
+			row = []string{label, fmt.Sprintf("%.2f", float64(c.Used)/(1<<30)), fmt.Sprintf("%.2f", float64(c.Available)/(1<<30)), capacityGiB(c.Total)}
+		}
+		s.Cells = append(s.Cells, row)
+	}
+	add("RAM", r.RAM)
+	add("Swap", r.Swap)
+	for _, gpu := range r.GPUs {
+		add(gpu.Name+" VRAM", &gpu)
+	}
+	for _, disk := range r.Disks {
+		add(disk.Name, &disk)
+	}
+}
+
+func modelRow(s *hud.Section, m domain.InventoryModel) {
+	state := "Installed"
+	if m.Loaded {
+		state = "Loaded"
+	}
+	s.Columns = []string{"Model", "Status", "Size GiB", "Default context", "Native context", "Loaded context"}
+	count := func(n int) string {
+		if n <= 0 {
+			return "—"
+		}
+		return fmt.Sprint(n)
+	}
+	loaded := "—"
+	if m.Loaded {
+		loaded = count(m.ContextTokens)
+	}
+	s.Cells = append(s.Cells, []string{m.Name, state, capacityGiB(uint64(max(0, m.Size))), count(m.ConfiguredContext), count(m.MaxContextTokens), loaded})
+	s.Rows = append(s.Rows, hud.Row{Label: m.Name, Detail: state})
+}
+
+func workerPerformanceCard(devices []domain.ClusterDevice, now time.Time) hud.Section {
+	card := hud.Section{Title: "Worker performance", Description: "Up to five recent successful executions per model with more than 100 uncached input and 100 generated tokens.", Columns: []string{"Hostname", "GPU", "Model", "Prefill TPS", "Eval TPS", "Samples", "Last qualifying call"}}
+	for _, d := range domain.ActiveWorkers(devices) {
+		before := len(card.Cells)
+		if d.Inventory != nil && d.Inference != nil {
+			for _, b := range d.Inference.Benchmarks {
+				if !slices.ContainsFunc(d.Inventory.Models, func(m domain.InventoryModel) bool {
+					return m.Name == b.Model
+				}) {
+					continue
+				}
+				since := "—"
+				if b.CompletedMS > 0 {
+					since = max(time.Duration(0), now.Sub(time.UnixMilli(b.CompletedMS))).Truncate(time.Second).String() + " ago"
+				}
+				card.Cells = append(card.Cells, []string{d.DisplayName(), gpuNames(d.Inventory), b.Model, benchmarkRate(b.Prefill), benchmarkRate(b.Eval), fmt.Sprint(b.Tasks), since})
+			}
+		}
+		if before == len(card.Cells) {
+			card.Cells = append(card.Cells, []string{d.DisplayName(), gpuNames(d.Inventory), "—", "—", "—", "—", "—"})
+		}
+	}
+	return card
 }

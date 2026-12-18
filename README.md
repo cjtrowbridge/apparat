@@ -216,7 +216,7 @@ The worker uses the loaded context first, then Ollama’s reported serving windo
 
 See the [Decision Generation guide](docs/decision-generation.md) for typed scoring and model availability, and the [overlay investigation](docs/cluster-overlay.md) for current reachability limits.
 
-Open **Cluster → an inference type → Models by Host** to inspect compatible tags, check an existing installation or order an approved download on one worker. Narrow layouts list hosts after you choose a model. A checkmark requires a successful worker verification. Download and Verify can consume substantial disk, memory and time. Only text generation uses the full native context default. Decision Generation has its own checkmark icon and uses structured scoring. See the guide above for failure recovery.
+Open **Cluster → an inference type** for three tables with the same host columns and model rows. Models by Host offers Download for missing approved tags on compatible workers you administer. Prefill TPS and Eval TPS show measured rates. A dash means no qualifying measurement. Swipe sideways or use the column arrows on smaller displays. Cluster Status shows connection, availability, resources and performance. Device details include installed and loaded context sizes. Setup requests the full native window for new Ollama installations. Actual capacity depends on memory and runner support. See the guide above for decision model limitations.
 
 For a saved node, open **Worker settings**. **Alternate endpoint** verifies a second address against the existing identity. For a first connection use **Add New Device → Worker host and port → Check worker identity** and compare the fingerprint independently. A directly enrolled Tailscale worker with the tunnel selected uses port 44571. A routed LAN connection uses the LAN listener port. A client still needs a working route.
 
@@ -591,7 +591,7 @@ The next connectivity milestone is an authenticated application mesh across appr
 
 For example, a phone on separate Wi-Fi should reach LAN workers through a desktop connected to both Tailscale and the LAN. Only the desktop needs access to both networks. The mesh carries Apparat traffic within the cluster. Each destination verifies the original caller. Intermediaries gain no access to private payloads, queue ownership or additional service permissions. Preserve client-only defaults, explicit network grants and the [queue agreement rules](#queues-and-jobs).
 
-**Transit implementation under qualification.** Linux Settings → Select network interfaces for Apparat to use offers an explicit **Allow Apparat transit** choice per incoming interface. Keep existing grants and enable transit only where intended. See the [setup and recovery guide](docs/cluster-overlay.md). Selecting a network alone leaves transit disabled by default.
+On Linux open Settings → Select network interfaces for Apparat to use. One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. See the [setup and recovery guide](docs/cluster-overlay.md).
 
 | Path | What happens |
 | --- | --- |

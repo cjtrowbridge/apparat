@@ -36,6 +36,7 @@ type clusterResponse struct {
 	edited bool
 }
 type clusterNavigation struct {
+	tables         tableViewport
 	stack          []clusterFrame
 	pending        chan clusterResponse
 	pane           *widget.ScrollContainer

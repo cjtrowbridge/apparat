@@ -1,6 +1,6 @@
 //go:build gui
 
-// Edits a snapshot of one device's network grants in the shared in-app modal.
+// Edits a snapshot of one device's network grants in the full-screen network page.
 // Reads and writes leave the render thread and only explicit Save changes the listener.
 package gui
 
@@ -47,7 +47,7 @@ func (g *Game) configureAPI() {
 
 func (g *Game) selectNetworks(worker string) {
 	s := &interfaceSelection{worker: worker}
-	g.actions.networks = s
+	g.actions = actionScreen{mode: "networks", networks: s, returnStrip: g.nav.strip, returnToBrowser: g.actions.mode == "browse", query: g.actions.query}
 	g.actions.panelTitle = networkTitle
 	name := "this device"
 	for _, w := range g.serviceProjection.Devices {
@@ -55,12 +55,12 @@ func (g *Game) selectNetworks(worker string) {
 			name = w.DisplayName()
 		}
 	}
-	g.actions.panelDescription = "Allow incoming Apparat connections on " + name + ". Leave all unchecked for client only. Transit lets authorized peers reach other Apparat workers through this device. Removing a network can disconnect you."
+	g.actions.panelDescription = "Select networks for incoming connections and authenticated Apparat transit on " + name + ". Leave all unchecked for client only. Transit lets authorized peers reach other Apparat workers through this device. Removing a network can disconnect you."
 	g.actions.panelBody = func(c *widget.Container) {
 		g.networkForm(c, s)
 	}
 	g.loadNetworks(s, nil)
-	g.actionNotice(networkTitle, nil)
+	g.resetActionFocus()
 }
 
 func (g *Game) loadNetworks(s *interfaceSelection, save *domain.NetworkInterfaces) {
@@ -117,7 +117,7 @@ func (g *Game) pollNetworkSelection() {
 }
 
 func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
-	width := float64(max(48, g.choiceBounds().Dx()-52))
+	width := float64(max(48, g.hudPreferredWidth()-52))
 	text := func(value string) {
 		c.AddChild(widget.NewText(widget.TextOpts.Text(value, g.theme.ButtonTheme.TextFace, g.theme.LabelTheme.Color.Idle), widget.TextOpts.MaxWidth(width)))
 	}
@@ -164,27 +164,11 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 				}
 				g.layoutDirty = true
 			})
-			if checked {
-				transit := slices.Contains(s.state.Transit, key)
-				name := "[  ] Allow Apparat transit on " + fields[0]
-				if transit {
-					name = "[✓] Allow Apparat transit on " + fields[0]
-				}
-				g.projectButton(c, wrapSelectorLabel(name, *g.theme.ButtonTheme.TextFace, int(width)-32), func() {
-					if transit {
-						s.state.Transit = slices.DeleteFunc(s.state.Transit, func(v string) bool {
-							return v == key
-						})
-					} else {
-						s.state.Transit = append(s.state.Transit, key)
-					}
-					g.layoutDirty = true
-				})
-			}
 		}
 		g.projectButton(c, "Save selection", func() {
 			snapshot := s.state
 			snapshot.Selected = append([]string{}, s.state.Selected...)
+			snapshot.Transit = slices.Clone(snapshot.Selected)
 			g.loadNetworks(s, &snapshot)
 		})
 	}

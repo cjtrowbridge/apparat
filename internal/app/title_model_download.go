@@ -46,7 +46,11 @@ func (p *inferencePool) runTitleDownloads(ctx context.Context) {
 				continue
 			}
 			if pullTitleModel(ctx, v.Port, name) == nil {
-				_, _ = p.inventory.Refresh(ctx, 0)
+				fresh, err := p.inventory.Refresh(ctx, 0)
+				model := installed(fresh, name)
+				if err == nil && fresh.Port == v.Port && model.Text && model.ConfiguredContext != model.MaxContextTokens && configureNative(ctx, v.Port, model) {
+					_, _ = p.inventory.Refresh(ctx, 0)
+				}
 			}
 		}
 	}

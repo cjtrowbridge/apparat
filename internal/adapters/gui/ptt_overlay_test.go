@@ -91,10 +91,10 @@ func TestSlideLockSurvivesReleaseUntilDraggedHome(t *testing.T) {
 	g := NewGame()
 	defer g.Close()
 	cx, cy := g.pttCenter()
-	g.pressPTTPointer(cx, cy, true, 2)
+	g.pressPTTPointer(cx+pttRadius-2, cy, true, 2)
 	g.voice.tap = pttLock{source: "floating-ptt"}
 	g.shell.StartVoiceCapture("floating-ptt")
-	g.dragPTTPointer(cx, cy-pttTravel)
+	g.dragPTTPointer(cx, cy-pttTravel-pttRadius)
 	g.setPTTHeld(false)
 	g.releaseGesture(gesturePTT)
 	if !g.voice.tap.slideLocked || !g.pointInPTT(cx, cy-pttTravel) || g.pointInPTT(cx, cy) {

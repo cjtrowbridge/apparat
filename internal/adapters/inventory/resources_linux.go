@@ -87,6 +87,9 @@ func resources(ctx context.Context) domain.NodeResources {
 		}
 		unit := uint64(st.Bsize)
 		label := "Disk " + f[2]
+		if mount == "/boot" || strings.HasPrefix(mount, "/boot/") {
+			continue
+		}
 		if mount == "/" {
 			label += " (system)"
 		}

@@ -68,7 +68,7 @@ func TestKnowledge(t *testing.T) {
 			return rows[0]
 		}
 		for path, want := range map[string]string{
-			"nodes/mesh":            "Allow Apparat transit",
+			"nodes/mesh":            "One selection per interface enables incoming connections and authenticated Apparat transit",
 			"nodes/troubleshooting": "setup from scratch",
 			"queues":                "eligible executor",
 			"queues/recovery":       "Do not duplicate",

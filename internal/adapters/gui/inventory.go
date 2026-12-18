@@ -56,33 +56,8 @@ func inventoryDetail(v *domain.WorkerInventory, configure string) []hud.Section 
 		if !v.Fresh(now) {
 			capacity.Description += " · stale"
 		}
-		cpu := fmt.Sprintf("%d logical CPUs · %s/%s", r.CPUs, r.OS, r.Arch)
-		if r.CPUPercent != nil {
-			cpu += fmt.Sprintf(" · %.0f%% used", *r.CPUPercent)
-		}
-		capacity.Rows = append(capacity.Rows, hud.Row{Label: "Processor", Detail: cpu})
-		add := func(label string, c *domain.Capacity) {
-			detail := "Unavailable"
-			if c != nil && c.Total > 0 {
-				const gib = 1 << 30
-				detail = fmt.Sprintf("%.2f GiB used · %.2f GiB available · %.2f GiB total", float64(c.Used)/gib, float64(c.Available)/gib, float64(c.Total)/gib)
-			}
-			capacity.Rows = append(capacity.Rows, hud.Row{Label: label, Detail: detail})
-		}
-		add("RAM", r.RAM)
-		add("Swap", r.Swap)
-		if len(r.GPUs) == 0 {
-			add("VRAM", nil)
-		}
-		for _, g := range r.GPUs {
-			add(g.Name+" VRAM", &g)
-		}
-		if len(r.Disks) == 0 {
-			add("Disk", nil)
-		}
-		for _, d := range r.Disks {
-			add(d.Name, &d)
-		}
+		resourceCells(&capacity, r)
+
 	}
 	details := []hud.Section{capacity}
 	for _, kind := range inferenceKinds {
@@ -113,14 +88,8 @@ func inventoryDetail(v *domain.WorkerInventory, configure string) []hud.Section 
 						if !model.Text || model.Decision {
 							continue
 						}
-						status := "Installed"
-						if model.Loaded {
-							status = "Loaded"
-						}
-						if model.Text {
-							status += " · text generation"
-						}
-						s.Rows = append(s.Rows, hud.Row{Label: model.Name, Detail: status + fmt.Sprintf(" · %.2f GiB", float64(model.Size)/(1<<30))})
+						modelRow(&s, model)
+
 					}
 				}
 			}
@@ -177,6 +146,8 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 			if d.v != nil && (d.v.HasText(time.Now()) || d.v.LastContact > 0 && d.v.ReportedText()) {
 				if s.CapabilityIcon == "" {
 					s.CapabilityIcon = inferenceKinds[0].icon
+				} else if s.SelectorIcon == "" {
+					s.SelectorIcon = inferenceKinds[0].icon
 				}
 				status := "Ollama " + d.v.Version
 				if contact != "" {
@@ -246,13 +217,8 @@ func (g *Game) addInventoryCards(pane *widget.Container, sections []hud.Section)
 		if s.Description != "" {
 			card.AddChild(g.detailText(s.Description))
 		}
-		if s.ContentKind == "cluster-devices" && g.detailPanePreferredWidth() < 680 {
-			for _, cells := range s.Cells {
-				card.AddChild(widget.NewText(widget.TextOpts.Text(cells[0], g.formLabelFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(g.detailTextMaxWidth())))
-				card.AddChild(g.detailText(strings.Join(cells[1:], "\n")))
-			}
-		} else if len(s.Columns) > 0 {
-			card.AddChild(g.benchmarkTable(s))
+		if len(s.Columns) > 0 {
+			g.tableViewport(card, s.Title, g.benchmarkTable(s), len(s.Columns))
 		}
 		if s.ContentKind == "cluster-hardware" {
 			card.AddChild(g.hardwareGrid(s.Rows))
@@ -260,6 +226,10 @@ func (g *Game) addInventoryCards(pane *widget.Container, sections []hud.Section)
 			continue
 		}
 		g.addInventoryControl(card, s.ActionID)
+		if len(s.Columns) > 0 {
+			pane.AddChild(card)
+			continue
+		}
 		for _, row := range s.Rows {
 			label := wrapSelectorLabel(row.Label, *g.formLabelFace, int(g.detailTextMaxWidth()))
 			card.AddChild(widget.NewText(widget.TextOpts.Text(label, g.formLabelFace, g.theme.ButtonTheme.TextColor.Idle)))

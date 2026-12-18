@@ -184,3 +184,22 @@ Finish when Stage 0 and all six subsequent outcomes have recorded acceptance, bi
 - **0.1–0.4 in progress.** The failing stale-port test now authenticates through one and two intermediate GUIs. See the [journal](../../journal/2026-12-17.md) for direct and routed timings. Linux workers bind 44571. Transit on 44572 requires a separate grant. The implementation uses demand-driven requests with authenticated immediate neighbors and volatile next-hop hints. Sequenced advertisements, partition convergence, collisions and complete revocation coverage remain open.
 - **0.5–0.7 in progress.** The shared worker transport covers saved connections, roster peers, previews, planning, peer calls and live subscriptions. Fixture checks cover identity, inventory, project listing and inference status. Reconnect and queue fault matrices, physical mobile and alternate path tests, handbook model replay and full documentation scenarios are pending.
 - **0.8 open.** Owner approved enabling transit through rendered Settings on the dual-network desktop while retaining other grants. Keep the paused stages untouched until the physical gate passes.
+
+### Release 0.1.179 physical gate progress
+
+Delivery a756b5b was verified on main. All three workers retained grants and regained authenticated direct desktop inventory on the stable port. The rendered interface form persisted transit solely on the approved VPN and kept prior LAN access. The phone could reach that listener by name and timed out at each worker directly. The phone needs local biometric unlock after qualification. A successful TCP connection alone does not close 0.8.
+
+The post-release isolated suite exercises alternate GUI and headless paths, lock-triggered stream closure, an unregistered device, four-pool job ordering, single-start contention, crash handling, chat replication and decision setup. Live phone inventory, projects, owner and executor receipts, mobile recovery, broader protocol convergence and remaining matrix checks stay open. All later stages remain paused.
+
+### Approved regression correction before continuing physical acceptance
+
+The owner requested all corrections in the [regression review](../../docs/cluster-regression-review.md) and completion of the interrupted plan. Execute these corrections as part of 0.2, 0.5, 0.7 and 0.8, bringing forward the corresponding UI and setup work from stages 3–5. Preserve the explicit on-screen retirement gate.
+
+- [ ] Reconcile a second GUI's authenticated worker directory and distinguish transient outages. Verify direct and routed reads on the authorized test phone. Its initial view showed one freshly authenticated routed worker and two unnamed hardware entries.
+- [ ] Restore performance, one value per cell, and equal desktop and mobile tables. Each inference page shows installation, prefill and eval directly. Restore device detail tables. Keep stale aliases out of active inventory and permit supported missing downloads. Persist setup outcomes without a manual Verify action.
+- [ ] Use one navigable interface page with a single choice per network, preserve prior grants on upgrade, label and space Project navigation and verify PTT drag lock with real gesture inputs.
+- [ ] Verify the native defaults and recovery paths, update human and embedded guidance, run focused and broad checks, and qualify and publish through the canonical pipeline.
+
+## Regression correction and live qualification
+
+Updated network selection, cluster and inference tables, project controls, PTT gesture geometry, authenticated directory reconciliation, model installation and receipt recovery. See [regression review](../../docs/cluster-regression-review.md) for acceptance. The Pixel 4a reached three workers. Two recorded the same synthetic queued turn while one worker retained an older voting roster. Await live result recovery before retirement. All three decision serving defaults were migrated and checked on trashcan0. Nemotron runner qualification remains outstanding.

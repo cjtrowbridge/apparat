@@ -5,6 +5,7 @@
     "version": "0.1.0",
     "description": "Phase 8 implements only the six read-only loopback operations marked x-phase: 8. Worker Git operations use a separate granted TLS listener, pinned worker identity and device-bound administrator session. Operations marked future are planned."
   },
+  "x-apparat-inference-status": {"Host":"Worker display name, never a trust anchor","Setups":"Terminal setup phases by model tag survive restart"},
   "x-apparat-transit": {"version": 1, "port": 44572, "transport": "Mutual TLS carrying a JSON route request, binary acknowledgement and original worker TLS. See docs/api.md. No HTTP proxy endpoint."},
   "servers": [{"url": "http://127.0.0.1:{port}", "variables": {"port": {"default": "8080", "description": "Use the actual runtime-reported ephemeral port."}}}],
   "paths": {

@@ -117,6 +117,11 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 	}
 	cancel()
 	s.results[name] = result
+	err := p.db.SaveModelSetups(parent, s.results)
+	if err != nil {
+		result.Phase = "Cannot save setup"
+		s.results[name] = result
+	}
 	s.pending = nil
 	s.cancel = nil
 	return true
@@ -142,11 +147,7 @@ func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, 
 		if required == 0 || m.Name != "" {
 			return "Inventory changed"
 		}
-		enough := false
-		for _, disk := range v.Resources.Disks {
-			enough = enough || disk.Available>>30 >= required
-		}
-		if !enough {
+		if !modelSpace(v.Resources.Disks, required) {
 			return "Insufficient disk"
 		}
 		progress("Downloading")
@@ -166,12 +167,14 @@ func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, 
 		return "Incompatible or denied"
 	}
 	progress("Verifying")
-	if !m.Decision && (m.MaxContextTokens <= 0 || m.ConfiguredContext != m.MaxContextTokens) {
+	result.Digest = m.Digest
+	if (!m.Decision || q.Operation == "install-model") && (m.MaxContextTokens <= 0 || m.ConfiguredContext != m.MaxContextTokens) {
 		if q.Operation != "install-model" || !configureNative(ctx, port, m) {
 			return "Native context unverified"
 		}
 		v, err = p.inventory.Refresh(ctx, 0)
 		m = installed(v, name)
+		result.Digest = m.Digest
 		if err != nil || v.Port != port || m.ConfiguredContext <= 0 || m.ConfiguredContext != m.MaxContextTokens {
 			return "Check native context"
 		}
@@ -196,4 +199,22 @@ func smokeModel(ctx context.Context, port int, m domain.InventoryModel) bool {
 	}
 	out, err := p.Dispatch(ctx, request)
 	return err == nil && out != nil && out.Finish != "error" && (m.Decision && out.Decision != nil || !m.Decision && strings.TrimSpace(out.Text) != "")
+}
+
+func (s *setupQueue) blocked(name, digest string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	r := s.results[name]
+	return r.Phase != "" && r.Phase != "Ready" && r.Digest != "" && r.Digest == digest
+}
+
+// Ollama may run in a container with no host-visible model path.
+// Use the smallest reported data volume so an unrelated large disk cannot admit a pull.
+func modelSpace(disks []domain.Capacity, required uint64) bool {
+	for _, disk := range disks {
+		if disk.Available>>30 < required {
+			return false
+		}
+	}
+	return len(disks) > 0 && required > 0
 }

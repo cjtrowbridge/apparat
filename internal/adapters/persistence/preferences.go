@@ -5,6 +5,7 @@ package persistence
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"math"
@@ -107,4 +108,27 @@ func (db *DB) CPUBaseline(ctx context.Context, measure func() float64) (float64,
 		return 0, err
 	}
 	return rate, tx.Commit()
+}
+
+func (db *DB) LoadModelSetups(ctx context.Context) (map[string]domain.ModelSetup, error) {
+	var data string
+	err := db.sql.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key='model_setups'").Scan(&data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]domain.ModelSetup
+	err = json.Unmarshal([]byte(data), &out)
+	return out, err
+}
+
+func (db *DB) SaveModelSetups(ctx context.Context, results map[string]domain.ModelSetup) error {
+	data, err := json.Marshal(results)
+	if err != nil {
+		return err
+	}
+	_, err = db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime(key,value,updated_at_ms) VALUES('model_setups',?,0)", string(data))
+	return err
 }

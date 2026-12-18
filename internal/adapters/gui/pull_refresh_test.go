@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
 )
 
 func TestRefreshGesture(t *testing.T) {
@@ -37,14 +38,20 @@ func TestRefreshGesture(t *testing.T) {
 func TestClusterModelMatrix(t *testing.T) {
 	for _, width := range []int{400, 1500} {
 		g := inventoryGame(t, width, 800)
-		r := domain.ClusterRoute{Page: "models-by-host", Pool: "decision-generation"}
-		g.clusterOpen(r)
-		g.rebuildUI(g.shell.Snapshot())
-		g.clusterBack()
+		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+		for i, section := range tab.Sections {
+			if section.ActionID == "decision-generation" {
+				g.selectSection(hud.TabCluster, i)
+			}
+		}
+		renderNavigation(g)
+		if g.clusterTop() != nil || width == 400 && len(g.cluster.tables.panes) != 3 {
+			t.Fatalf("expected three tables on parent, got %d scrolling tables", len(g.cluster.tables.panes))
+		}
 		g.selectNetworks("")
 		g.rebuildUI(g.shell.Snapshot())
-		if g.actions.networks == nil || g.actions.mode != "choose" || g.actions.panelTitle != networkTitle {
-			t.Fatal("missing network modal")
+		if g.actions.networks == nil || g.actions.mode != "networks" || g.actions.panelTitle != networkTitle {
+			t.Fatal("missing network page")
 		}
 		g.backActionScreen()
 	}

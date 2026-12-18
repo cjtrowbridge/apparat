@@ -14,6 +14,7 @@ type ServiceQueries interface {
 	Changed() <-chan struct{}
 }
 type ServiceProjection struct {
+	identity        string
 	LocalInventory  domain.WorkerInventory
 	Devices         []domain.ClusterDevice
 	Peers           []domain.PoolDevice
@@ -81,6 +82,18 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 			local, hasLocal := queries.(interface{ LocalClusterDevice() domain.PoolDevice })
 			if hasLocal {
 				projection.LocalDevice = local.LocalClusterDevice()
+				owner, available := queries.(interface{ DirectoryOwner() string })
+				if available {
+					projection.identity = owner.DirectoryOwner()
+				}
+				if projection.identity != "" && projection.identity == previous.identity && projection.LocalDevice.ID != "" && projection.LocalDevice.ID == previous.LocalDevice.ID {
+					if deviceErr != nil {
+						projection.Devices = previous.Devices
+					}
+					if peerErr != nil {
+						projection.Peers = previous.Peers
+					}
+				}
 			}
 			profile, hasProfile := queries.(interface{ ScreenName() string })
 			if hasProfile {

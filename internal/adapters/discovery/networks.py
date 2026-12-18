@@ -10,12 +10,13 @@ def setup_networks(db, requested):
             print("Select network interfaces for Apparat to use", file=out)
             for dev, addr in choices.values():
                 print(dev, addr, file=out)
-            print("Enter space-separated names, or none for client only", file=out, flush=True)
+            print("Enter names for incoming Apparat connections and authenticated transit, or none for client only", file=out, flush=True)
             requested = inp.readline().split()
     if requested == ["none"]:
         save(db, [])
     elif requested and set(requested).issubset({dev for dev, _ in choices.values()}):
-        save(db, [rule for rule, (dev, _) in choices.items() if dev in requested])
+        rules = [rule for rule, (dev, _) in choices.items() if dev in requested]
+        save(db, rules, forward=rules)
     else:
         raise ValueError("Choose available network interfaces or none")
 

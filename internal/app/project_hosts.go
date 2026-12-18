@@ -68,7 +68,7 @@ func (n *Runtime) remoteCatalog(ctx context.Context) ([]domain.Project, string) 
 	if len(workers) == 0 {
 		return nil, "Only this device was checked. No cluster workers are saved."
 	}
-	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 18*time.Second)
 	defer cancel()
 	pages := make([][]domain.Project, len(workers))
 	failures := make([]string, len(workers))

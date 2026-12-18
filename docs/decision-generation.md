@@ -54,24 +54,62 @@ The local driver sends text or structured JSON state, with 1–64 named question
 
 ## Cluster operation
 
-The Ollama probe classifies the decision capability before completion. The checkmark identifies the type. In Models by Host it indicates a passed verification for the reported digest, port and Ollama version. For a narrow layout select the tag first. Pool permission is independent. Unsupported inference types have no installer.
+Open **Cluster → an inference type** for three tables with the same host columns and model rows. Models by Host offers Download for missing approved tags on compatible workers you administer. Prefill TPS and Eval TPS show measured rates. A dash means no qualifying measurement. Swipe sideways or use the column arrows on smaller displays. Cluster Status shows connection, availability, resources and performance. Device details include installed and loaded context sizes. The decision checkmark distinguishes scoring from text generation. System One does not supply ordinary chat generation rates. Pool authorization is separate.
 
 | Cell | Meaning and permitted action |
 | --- | --- |
-| ✓ Ready | Fresh reachable worker, enabled service, compatible verified model and successful type-specific smoke test |
-| Installed | Qualification pending, stale, insufficient memory or paused. Show the reason |
+| ✓ Ready | A fresh report includes the compatible tag and digest without a known setup failure or reported context restriction. This does not guarantee a successful load. |
+| Installed | Digest missing or changed since the recorded setup. Inspect worker inventory. |
 | Download | Confirmed absent, compatible and allowed for this administrator |
 | Pulling / Failed | Show progress or safe failure and explicit retry |
 | Unknown / Unsupported | No reliable inventory or no compatible provider. Disable installation |
 
-Confirm the host and tag before ordering a download. The disk threshold is an estimate across reported volumes. Check the actual Ollama volume before large downloads. One explicit setup at a time runs on the worker dispatch loop. Refresh for queued, downloading, verifying or failed status. Cancelling may leave partial data in the provider cache. Restart clears the in-memory operation and verification record. Recheck inventory and use Verify on existing tags. Never assume the worker can load the whole advertised window.
+Confirm the worker and exact model. Setup serializes pulls with inference, checks the disk threshold against each reported data volume and runs a type-specific smoke request once. Check the provider volume separately when using external storage. Refresh to see progress. Cancellation can leave cached data. Terminal setup results persist locally across restarts. Active pulls are interrupted on shutdown. Inspect inventory and the runner after a failure before attempting recovery.
 
-For new text installations, the worker stages a manifest with the architecture maximum, compares layers and settings and checks the source digest before promotion. It checks serving_context_length separately from the loaded window. If setup fails, inspect /api/show and /api/ps before retrying. Existing installations are checked without automatic replacement. A failed promotion or interrupted cleanup may require manual inspection. Decisions use the System One runner without generation knobs.
+For new text and decision installs with a different default, the worker stages a manifest with the architecture maximum. It compares layers, parameters and the source digest before promotion. Check serving_context_length in /api/show and the loaded window separately in /api/ps. Partial promotion or cleanup needs inspection. Decisions still use System One without generation knobs.
 
 ## December 17 qualification
 
-Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. Its runner exited during startup with a quantized cache and flash-attention diagnostic. It remains unverified. Clef qualification is pending. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.
+Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. Its runner exited during startup with a quantized cache and flash-attention diagnostic. It remains unverified. Clef also answered a synthetic request. After staging equivalent manifests, the serving limits on trashcan0 matched the architecture lengths for Laya (8192), Clef (262144) and Nemotron (131072). A metadata change does not resolve the Nemotron startup failure. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.
 
 ## Routed access
 
 A routed Cluster Status observation verifies a connection to a worker. In Models by Host verify the actual executor, installed tag and digest, decision capability and current readiness. Check local free space and available runtime memory there before ordering a setup. A successful relay has no bearing on model capacity. A failed runner remains unverified even after a successful download. Reconnect and inspect setup state before repeating any order. See [transport recovery](cluster-overlay.md).
+
+## Validated examples for the decision tool
+
+These are synthetic fixtures. Each block contains the chat tool arguments, the corresponding local provider request and a possible response, in that order. Send only the first object to the decision tool. The worker parses the questions string once. The model name must resolve to the verified local tag. The usage values demonstrate the schema. They do not estimate capacity.
+
+The combined request evaluates independent questions from the same observation. For impact, weighting levels 0, 1 and 2 by 0.2, 0.7 and 0.1 gives 0.9. Confidence is a separate field. Route selection is a prediction and carries no authority to close a report.
+
+### Noul
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did service recover?\"}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"resolved":{"type":"noul","instructions":"Did service recover?"}}}
+{"model":"laya:latest","answers":{"resolved":{"type":"noul","noul":0.95}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
+
+### Choice
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"route\":{\"type\":\"choice\",\"instructions\":\"Choose a queue.\",\"criteria\":{\"review\":\"Unresolved\",\"closed\":\"Recovered\"}}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"route":{"type":"choice","instructions":"Choose a queue.","criteria":{"review":"Unresolved","closed":"Recovered"}}}}
+{"model":"laya:latest","answers":{"route":{"type":"choice","choice":"closed","confidence":0.86,"probabilities":{"review":0.1,"closed":0.9}}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
+
+### Score
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"impact\":{\"type\":\"score\",\"instructions\":\"Rate disruption.\",\"criteria\":[\"None\",\"Temporary\",\"Ongoing\"]}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"impact":{"type":"score","instructions":"Rate disruption.","criteria":["None","Temporary","Ongoing"]}}}
+{"model":"laya:latest","answers":{"impact":{"type":"score","score":0.9,"legend":{"0":"None","1":"Temporary","2":"Ongoing"},"probabilities":{"0":0.2,"1":0.7,"2":0.1},"confidence":0.8}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
+
+### Combined
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did service recover?\"},\"route\":{\"type\":\"choice\",\"instructions\":\"Choose a queue.\",\"criteria\":{\"review\":\"Unresolved\",\"closed\":\"Recovered\"}},\"impact\":{\"type\":\"score\",\"instructions\":\"Rate disruption.\",\"criteria\":[\"None\",\"Temporary\",\"Ongoing\"]}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"resolved":{"type":"noul","instructions":"Did service recover?"},"route":{"type":"choice","instructions":"Choose a queue.","criteria":{"review":"Unresolved","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate disruption.","criteria":["None","Temporary","Ongoing"]}}}
+{"model":"laya:latest","answers":{"resolved":{"type":"noul","noul":0.95},"route":{"type":"choice","choice":"closed","confidence":0.86,"probabilities":{"review":0.1,"closed":0.9}},"impact":{"type":"score","score":0.9,"legend":{"0":"None","1":"Temporary","2":"Ongoing"},"probabilities":{"0":0.2,"1":0.7,"2":0.1},"confidence":0.8}},"usage":{"input_tokens":112,"output_tokens":0}}
+```

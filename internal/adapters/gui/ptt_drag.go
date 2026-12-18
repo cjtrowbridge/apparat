@@ -61,16 +61,15 @@ func (g *Game) pressPTTPointer(x, y int, touch bool, id ebiten.TouchID) bool {
 
 func (g *Game) dragPTTPointer(x, y int) {
 	dx, dy := x-g.gesture.startX, y-g.gesture.startY
-	near := func(x, y int) bool {
-		return x*x+y*y <= pttRadius*pttRadius/2
-	}
+	originX, originY := g.pttCenter()
 	lock := &g.voice.tap
 	if lock.slideLocked {
-		homeX, homeY := 0, pttTravel
+		x -= lock.originX
+		y -= lock.originY
 		if lock.global {
-			homeX, homeY = pttTravel, 0
+			x, y, dy = y, x, dx
 		}
-		if near(dx-homeX, dy-homeY) {
+		if dy >= 10 && y >= -pttTravel/2 && x >= -pttRadius && x <= pttRadius {
 			*lock = pttLock{}
 			g.endPTT()
 			g.pttHeld = false
@@ -80,8 +79,8 @@ func (g *Game) dragPTTPointer(x, y int) {
 	if !g.pttHeld {
 		return
 	}
-	originX, originY := g.pttCenter()
-	if near(dx+pttTravel, dy) {
+	x, y = x-originX, y-originY
+	if dx <= -10 && x <= -pttTravel/2 && y >= -pttRadius && y <= pttRadius && x < y {
 		if !g.gesture.globalOpened {
 			g.enterPlanningVoice()
 			g.gesture.globalOpened = true
@@ -91,7 +90,7 @@ func (g *Game) dragPTTPointer(x, y int) {
 		} else {
 			return
 		}
-	} else if !near(dx, dy+pttTravel) || lock.source != "floating-ptt" {
+	} else if dy > -10 || y > -pttTravel/2 || x < -pttRadius || x > pttRadius || lock.source != "floating-ptt" {
 		return
 	}
 

@@ -72,6 +72,12 @@ func (p *inferencePool) restoreResult(ctx context.Context, caller string, q doma
 	if p.table == nil || !p.table.Member(caller) {
 		return v, httpapi.ErrDenied
 	}
+	current := q.Claim
+	current.Revision = p.roster.Revision()
+	existing := p.table.Transition(caller, "inspect", current)
+	if existing.Holder.Job != "" && existing.Holder != current && existing.Holder != q.Claim {
+		return v, httpapi.ErrDenied
+	}
 	record := domain.InferenceRecord{Job: q.Job, Claim: q.Claim, State: "finished", Output: q.Output}
 	err := p.db.RestoreInferenceRecord(ctx, record)
 	if err != nil {

@@ -1,4 +1,4 @@
-// Stages a native default only for an explicitly ordered new text model.
+// Stages a native default only for an explicitly ordered new Ollama model.
 // Promotion requires unchanged source digest and equivalent provider metadata.
 package app
 
@@ -47,7 +47,7 @@ func (m modelManifest) normalized() modelManifest {
 	return m
 }
 func configureNative(ctx context.Context, port int, m domain.InventoryModel) bool {
-	if m.MaxContextTokens <= 0 || m.Decision || !m.Text || m.Digest == "" {
+	if m.MaxContextTokens <= 0 || !m.Decision && !m.Text || m.Digest == "" {
 		return false
 	}
 	client := http.Client{Timeout: 90 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {

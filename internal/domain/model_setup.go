@@ -14,8 +14,12 @@ type RegistryEntry struct {
 func ModelCatalog() []RegistryEntry {
 	return []RegistryEntry{
 		{"laya:latest", "decision-generation", 2},
-		{"clef:latest", "decision-generation", 12},
+		{"clef:latest", "decision-generation", 24},
 		{"nemotron-3.5-decision:latest", "decision-generation", 32},
+		{"qwen3.8:27b-mtp-q4_K_M", "text-generation", 20},
+		{"qwen3.8:27b-mtp-q8_0", "text-generation", 32},
+		{"qwen3.6:35b-a3b-mtp-q8_0", "text-generation", 42},
+		{"qwen3.8-flash-next:125b-a6b-q4_K_M", "text-generation", 125},
 		{"qwen3.5:4b", "text-generation", 5},
 		{"qwen3.8:27b", "text-generation", 24},
 		{"qwen4:35b-a3b-q4_K_M", "text-generation", 42},

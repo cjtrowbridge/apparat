@@ -13,3 +13,5 @@ Headless responders notify the owner after a flushed API response wins the SQLit
 - `networks.py`: Embedded first-install worker interface selection. Explicit names must exist, none disables hosting, and existing grants always win. Test via discovery_test.py.
 
 The supervisor starts ordinary Linux worker listeners on 44571. A separate explicit mesh_transit grant on an active profile selects a 44572 TLS forwarder to the private mesh.sock backend. No transit listener advertises through Avahi. A conflicting bind fails closed. Verify grant version conflicts and withdrawal with tests/discovery_test.py.
+
+One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save.

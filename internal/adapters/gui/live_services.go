@@ -78,7 +78,7 @@ func (game *Game) liveServicesSection() hud.Section {
 	if len(game.serviceProjection.Devices) == 0 {
 		section.Description = "No saved inference workers."
 	}
-	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), deviceUsageCard(game.serviceProjection)}
+	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, time.Now())}
 	return section
 }
 
@@ -141,9 +141,9 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 	card := hud.Section{ContentKind: "cluster-devices", Title: "Devices", Description: "Connection, inference availability, installed hardware and lifetime totals."}
 	members := hardwareMembers(p)
 	now := time.Now()
-	status := map[string]string{}
+	status := map[string]domain.ClusterDevice{}
 	names := map[string]string{}
-	details := map[string]string{}
+	details := map[string]domain.DeviceUsage{}
 	indirect := map[string]domain.DeviceUsage{}
 	for _, d := range p.Devices {
 		for id, usage := range d.RosterUsage {
@@ -154,7 +154,7 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 		}
 	}
 	for id, usage := range indirect {
-		details[id] = fmt.Sprintf("%d tokens generated\n%d prompts served", usage.Tokens, usage.Prompts)
+		details[id] = usage
 	}
 	for _, peer := range p.Peers {
 		names[peer.ID] = peer.DisplayName("")
@@ -167,13 +167,13 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 	}
 	for _, d := range p.Devices {
 		names[d.Fingerprint] = d.DisplayName()
-		status[d.Fingerprint] = workerPresence(d, now)
+		status[d.Fingerprint] = d
 		usage := d.Usage
 		if d.Inventory != nil && d.Inventory.Usage != nil && (usage == nil || usage.Prompts < d.Inventory.Usage.Prompts) {
 			usage = d.Inventory.Usage
 		}
 		if usage != nil {
-			details[d.Fingerprint] = fmt.Sprintf("%d tokens generated\n%d prompts served", usage.Tokens, usage.Prompts)
+			details[d.Fingerprint] = *usage
 		}
 
 	}
@@ -184,30 +184,42 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 		if name == "" {
 			name = "Device " + id[:min(8, len(id))]
 		}
-		desc := "Awaiting hardware report"
-		if h != (domain.HardwareCapacity{}) {
-			desc = fmt.Sprintf("%d CPU threads", h.Threads)
-			if h.GPUs > 0 || h.UnratedGPUs > 0 {
-				desc += fmt.Sprintf(" · %d GPUs", max(h.GPUs, h.UnratedGPUs))
+		connection, route, age, available := "Unknown", "—", "—", "No direct report"
+		d, known := status[id]
+		if known {
+			presence := workerPresence(d, now)
+			connection, available, _ = strings.Cut(presence, " · ")
+			connection, _, _ = strings.Cut(connection, " via ")
+			if d.Path != "" {
+				route = d.Path
 			}
-			if h.UnratedGPUs > 0 {
-				desc += fmt.Sprintf(" (%d awaiting compute measurements)", h.UnratedGPUs)
+			if d.Inventory != nil && d.Inventory.LastContact > 0 {
+				age = time.Duration(max(int64(0), now.Unix()-d.Inventory.LastContact) * int64(time.Second)).String()
 			}
-		}
-		detail := details[id]
-		if detail == "" {
-			detail = "Inference totals unreported"
-		}
-		presence := status[id]
-		if presence == "" {
-			presence = "Unknown · No direct report"
+			if d.Paused {
+				connection = "Paused"
+				route = "—"
+			}
 		}
 		if id == p.LocalDevice.ID || p.LocalDevice.ID == "" && id == "local" {
-			presence = "This device · " + inferenceAvailability(&p.LocalInventory, now)
+			connection = "This device"
+			available = inferenceAvailability(&p.LocalInventory, now)
 		}
-		card.Cells = append(card.Cells, []string{name, presence, desc, detail})
+		row := []string{name, connection, available, route, age}
+		if h == (domain.HardwareCapacity{}) {
+			row = append(row, "—", "—", "—", "—", "—", "—", "—")
+		} else {
+			row = append(row, fmt.Sprint(h.Cores), fmt.Sprint(h.Threads), fmt.Sprint(max(h.GPUs, h.UnratedGPUs)), fmt.Sprint(h.UnratedGPUs), capacityGiB(h.RAM), capacityGiB(h.VRAM), capacityGiB(h.Disk))
+		}
+		usage, reported := details[id]
+		if reported {
+			row = append(row, fmt.Sprint(usage.Tokens), fmt.Sprint(usage.Prompts))
+		} else {
+			row = append(row, "—", "—")
+		}
+		card.Cells = append(card.Cells, row)
 	}
-	card.Columns = []string{"Device", "Connection · Inference", "Hardware", "Inference totals"}
+	card.Columns = []string{"Device", "Connection", "Inference", "Route", "Last contact", "CPU cores", "CPU threads", "GPUs", "GPUs unrated", "RAM GiB", "VRAM GiB", "Disk GiB", "Tokens generated", "Prompts served"}
 	slices.SortStableFunc(card.Cells, func(a, b []string) int {
 		return strings.Compare(a[0], b[0])
 	})
@@ -226,9 +238,7 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 		age := now.Unix() - v.LastContact
 		if age >= 0 && age <= 120 {
 			connection = "Connected"
-			if d.Path != "" {
-				connection += fmt.Sprintf(" via %s · %ds ago", d.Path, age)
-			}
+
 			available = inferenceAvailability(v, now)
 		} else {
 			connection = "Stale"
