@@ -1754,6 +1754,10 @@ completed prototype checklists retain R2 as historical evidence of the old bindi
 
 ### Network configuration and trusted directory
 
+The [cluster retirement, connectivity and inference plan](plans/future/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14.
+
+- [ ] Let an administrator permanently retire an offline worker by verified identity. Reconcile outstanding claims before changing voting membership, preserve history and prevent stale replicas from restoring access.
+
 - [ ] Qualify [overlay reconnection](docs/cluster-overlay.md) across LAN and cellular with durable port discovery and existing network grants.
 - [ ] Apply [pull-to-refresh acceptance](docs/controller-map.md#pull-to-refresh) to remote lists across Phases 10–13, starting with Projects.
 
@@ -1985,6 +1989,8 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 **Deferred:** Distributed queue execution to Phase 13 and route/pool selection to Phase 14.
 
 - [ ] Review [Decision Generation and the per-type model matrix](docs/decision-generation.md) before adding typed dispatch or worker installation actions.
+- [ ] Qualify decision models separately from text generation, including typed System One calls, agent knowledge and routing through Phases 13–14.
+- [ ] Provide a model-by-host view per inference type with authorized installation, native context configuration where supported and verified readiness.
 - [x] Initial single-port loopback Ollama metadata discovery, authorized worker inventory, persistent administrator port trials and Cluster capability views.
 
 - [x] Publish per-worker model context windows, architecture limits and ordered reasoning settings in the available-model catalog.
