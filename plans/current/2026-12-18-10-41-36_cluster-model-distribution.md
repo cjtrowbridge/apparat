@@ -78,7 +78,7 @@ The operator reported that text generation still offered Download for models pre
 
 - [x] Provide scoped, read-only worker access to installed provider components without mounting keys, exposing Docker to the daemon or opening ports. Compare the installed public variant descriptors with independent package pins. Support all approved text variants. Avoid a second source copy and preserve existing cache and provider state. Track which workers actually have access.
 - [x] Route Copy and Cancel setup directly through the shared controls. Preserve registry cost confirmation. Render request, busy, progress and actionable failures in the exact cell. Keep the operation bound to its displayed worker, model and source. Recheck stale actions and membership. Do not disrupt the operator's running Clef transfer.
-- [ ] Test source integrity, package selection, local request errors, keyboard and pointer operations, cancellation and rendered updates. Verify actual versions and report remaining gaps. Keep the operator's P40 Laya test available.
+- [x] Test source integrity, package selection, local request errors, keyboard and pointer operations, cancellation and rendered updates. Verify actual versions and report remaining gaps. Keep the operator's P40 Laya test available.
 
 ### Registry on the existing authenticated worker listener
 
@@ -91,3 +91,11 @@ December 18 follow-up. Both R720s and trashcan0 report enabled, active, read-onl
 The P40 transfer exposed a configuration defect. Preserve renderer and parser names only from the verified pinned config. Keep full native context. Test inline recovery only for a failed text copy with the exact original source, manifest and still-installed digest, preserving the previous tag until the replacement is admitted. Reuse verified blobs. Never expose re-verification or replacement for a Ready or unrelated tag. Compare actual provider behavior and database convergence after recovery.
 
 0.2.6 rendered the original failure and permitted the exact retry. The P40 reported Import failed immediately after all components were reused. Ollama HEAD confirms the weight already exists. Check provider presence before upload when the source is a locally verified provider blob. Preserve the failed attempt's bound identity through recovery and test the existing and absent cases with a private loopback fixture. Surface bounded stage errors.
+
+### Verified 0.2.7 result
+
+The signed delivery at 07c61dcee5ed83e2d5efbb693b716b18802a7edf passed make verify, automated Pixel 4a qualification and authenticated main read-back. Checked the running executable hashes on all three workers and the Steam Machine relay. The installed menu opened the signed GUI with transit listening. The worker blob views survived daemon restarts.
+
+The rendered P40 Qwen3.5 4B cell displayed the previous import failure. Clicking Copy in that cell reused the 3,389,983,454 verified bytes, entered import and verification and reached Ready. The source and target template hashes, renderer, parser and thinking choices matched. The P40 ran the synthetic text request on CPU at 262,144 tokens. All four SQLite databases showed the same final revision 1797628673145. The earlier cancellation, restart of the GUI, narrow 425-pixel view and failure were also exercised. Decision Generation still offered Copy for Laya on the P40 from the V100. Leave that cell for the operator.
+
+This qualifies the tested desktop path. Separate manual Android grid interaction, active daemon restart mid-transfer and deliberate delayed-message injection on production devices remain unverified. Do not infer GPU execution or Clef compatibility from successful Qwen setup.
