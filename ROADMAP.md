@@ -2031,7 +2031,7 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 - [x] Review [Decision Generation and the per-type model matrix](docs/decision-generation.md) before adding typed dispatch or worker installation actions.
 - [ ] Qualify typed dispatch, model setup and cancellation on the surviving workers, including native context and runtime failure recovery.
 - [ ] Qualify decision models separately from text generation, including typed System One calls, agent knowledge and routing through Phases 13–14.
-- [ ] Qualify [authenticated peer model distribution](plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) with destination verification, replicated progress, cancellation and a rendered installation test.
+- [x] Qualify [authenticated peer model distribution](plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) with destination verification, replicated progress, cancellation and a rendered installation test.
 - [ ] Provide a model-by-host view per inference type with authorized installation, native context configuration where supported and verified readiness.
 - [x] Initial single-port loopback Ollama metadata discovery, authorized worker inventory, persistent administrator port trials and Cluster capability views.
 
