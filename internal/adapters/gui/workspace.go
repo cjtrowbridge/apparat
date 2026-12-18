@@ -331,6 +331,9 @@ func (g *Game) workspaceControlsFor(c *widget.Container, id string) bool {
 		return false
 	}
 	g.workspaceScreen(c, w)
+	if workspaceRead(w) != "" {
+		g.projectButton(c, "Refresh", g.refreshWorkspace)
+	}
 	return true
 }
 func (g *Game) workspaceActions(c *widget.Container, labels ...string) {

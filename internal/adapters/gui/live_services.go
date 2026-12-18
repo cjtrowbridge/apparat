@@ -226,6 +226,9 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 		age := now.Unix() - v.LastContact
 		if age >= 0 && age <= 120 {
 			connection = "Connected"
+			if d.Path != "" {
+				connection += " via " + d.Path
+			}
 			available = inferenceAvailability(v, now)
 		} else {
 			connection = "Stale"
@@ -247,6 +250,12 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 func inferenceAvailability(v *domain.WorkerInventory, now time.Time) string {
 	if !v.Fresh(now) || v.Retrying {
 		return "Unknown"
+	}
+	if v.HasDecision(now) && v.HasText(now) {
+		return "Text and decisions available"
+	}
+	if v.HasDecision(now) {
+		return "Decisions available"
 	}
 	if v.HasText(now) {
 		return "Text available"

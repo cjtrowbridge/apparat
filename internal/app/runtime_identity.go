@@ -12,7 +12,11 @@ func (node *Runtime) SetupIdentities(dialog identity.Dialog) {
 	node.trustDialog = dialog
 	node.trustMu.Unlock()
 	defer node.RequestSync()
+	fresh := node.Keys.State() == "missing"
 	node.Keys.Setup(dialog)
+	if fresh && node.Keys.State() == "unlocked" {
+		node.openNetworks.Store(true)
+	}
 	if node.Personal != nil && node.Keys.State() == "unlocked" {
 		node.Keys.SetupHostname(dialog)
 		if node.Personal.Setup(dialog, node.Keys) {
@@ -51,3 +55,15 @@ func (node *Runtime) LockIdentities() {
 func (node *Runtime) TakePairingDiscoveryRequest() bool {
 	return node.openDiscovery.Swap(false)
 }
+
+func (node *Runtime) TakeNetworkSetupRequest() bool {
+	return node.openNetworks.Swap(false)
+}
+
+type Mode string
+
+const (
+	ModeGUI      Mode = "gui"
+	ModeHeadless Mode = "headless"
+	ModeAuto     Mode = "auto"
+)

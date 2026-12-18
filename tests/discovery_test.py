@@ -119,6 +119,32 @@ class FirstStartTest(unittest.TestCase):
             self.assertFalse(discovery.enabled(db))
 
 
+    def test_network_selection_and_upgrade(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("create table local_runtime(key text primary key,value text,rev integer)")
+        choices = {self.overlay: ("tailscale0", "100.64.0.1"), self.lan: ("ens18", "192.168.1.130")}
+        exec(source.with_name("networks.py").read_text(), discovery.__dict__)
+        with patch.object(discovery, "profiles", return_value=choices):
+            discovery.setup_networks(db, ["tailscale0"])
+            discovery.setup_networks(db, ["ens18"])
+            self.assertEqual(discovery.grants(db), [self.overlay])
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                discovery.interfaces(db)
+            state = json.loads(out.getvalue())
+            state["Selected"] = ["unknown"]
+            with self.assertRaises(ValueError):
+                discovery.interfaces(db, state)
+            self.assertEqual(discovery.grants(db), [self.overlay])
+            state["Selected"] = []
+            discovery.interfaces(db, state)
+            self.assertFalse(discovery.enabled(db))
+            state["Selected"] = [self.lan]
+            with self.assertRaises(ValueError):
+                discovery.interfaces(db, state)
+            self.assertFalse(discovery.enabled(db))
+
+
 class ScheduleTest(unittest.TestCase):
     def test_request_cadence_and_owner_controls(self):
         db = sqlite3.connect(":memory:")

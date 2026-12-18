@@ -47,6 +47,10 @@ func (node *Runtime) authenticateWorker(ctx context.Context, network, host strin
 	if err != nil {
 		return "", err
 	}
+	retired, err := db.RetiredPin(ctx, observed)
+	if err != nil || retired {
+		return "", errors.New("cannot reconnect a retired worker identity")
+	}
 	if pin != "" && pin != observed {
 		return "Updated the approved worker identity.", node.reviewReplacement(ctx, dialog, pin, observed, address)
 	}
@@ -145,6 +149,10 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 	user := node.Personal.Fingerprint()
 	rows, err := node.database.WorkerSummaries(ctx, user, identity.Fingerprint(node.Keys.Public()))
 	for i, w := range rows {
+		path, known := node.workerPaths.Load(user + "/" + w.Fingerprint)
+		if known {
+			rows[i].Path = path.(string)
+		}
 		status, present := node.peerInference.Load(user + "/" + w.Fingerprint)
 		if present {
 			v := status.(domain.InferenceStatus)
@@ -196,6 +204,13 @@ func (n *Runtime) CheckWorker(ctx context.Context, id string, dialog identity.Di
 }
 
 func (node *Runtime) resolvePeer(ctx context.Context, network, host string) (string, error) {
+	if network == "manual-endpoint" {
+		endpoints, err := endpointAddresses(ctx, host)
+		if err != nil {
+			return "", err
+		}
+		return endpoints[0], nil
+	}
 	if node.ResolvePeer != nil {
 		return node.ResolvePeer(ctx, network, host)
 	}
@@ -203,7 +218,7 @@ func (node *Runtime) resolvePeer(ctx context.Context, network, host string) (str
 }
 
 func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevice) (*httpapi.WorkerClient, error) {
-	client, err := httpapi.OpenWorker(ctx, worker.Address, worker.Fingerprint, n.Personal, n.Keys, &n.observations)
+	client, err := n.openWorkerPaths(ctx, worker)
 	if err == nil {
 		if client.Access.Cluster != worker.Cluster || client.Access.User != n.Personal.Fingerprint() {
 			return nil, errors.New("unexpected worker cluster or user")
@@ -211,7 +226,7 @@ func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevi
 		return client, nil
 	}
 	var changed *httpapi.ChangedWorker
-	if errors.As(err, &changed) || errors.Is(err, httpapi.ErrDenied) {
+	if !domain.ContactInterrupted(err) || errors.As(err, &changed) || errors.Is(err, httpapi.ErrDenied) {
 		return nil, err
 	}
 	resolver := n.ResolveSaved
@@ -235,6 +250,7 @@ func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevi
 	if n.database == nil {
 		return nil, domain.ErrUnavailable
 	}
+	n.workerPaths.Store(client.Access.User+"/"+worker.Fingerprint, "LAN")
 	err = n.database.UpdateWorkerAddress(ctx, worker.Fingerprint, client.Access.User, address)
 	if err == nil && n.serviceManager != nil {
 		n.serviceManager.notify()

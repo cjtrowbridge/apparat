@@ -1,0 +1,199 @@
+// Serializes explicit model setup with the worker dispatch loop.
+// Disconnected consoles can query the same operation through authenticated status.
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/adapters/chatprovider"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+)
+
+type setupQueue struct {
+	mu      sync.Mutex
+	results map[string]domain.ModelSetup
+	pending *domain.InferenceCommand
+	access  persistence.Access
+	cancel  context.CancelFunc
+}
+
+func (s *setupQueue) snapshot() map[string]domain.ModelSetup {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return maps.Clone(s.results)
+}
+func (n *Runtime) ModelOperation(ctx context.Context, worker string, q domain.InferenceCommand) error {
+	c, err := n.workspaceClient(ctx, "worker-"+worker)
+	if err != nil {
+		return err
+	}
+	if !c.Access.Admin || q.Model.Worker != worker {
+		return httpapi.ErrDenied
+	}
+	if q.Operation != "cancel-model" {
+		q.ID = commandID()
+	}
+	_, err = c.Inference(ctx, q)
+	n.RequestSync()
+	return err
+}
+func (p *inferencePool) setupAllowed(ctx context.Context, a persistence.Access) bool {
+	paused, err := p.db.IsPaused(ctx, a.Cluster, p.self)
+	return err == nil && !paused && a.Admin && p.db.ModelAdmin(ctx, a.Cluster, a.User, a.Device)
+}
+func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q domain.InferenceCommand) error {
+	if !p.setupAllowed(ctx, a) || q.Model.Worker != p.self || q.Model.Provider != "ollama" || !q.Model.Valid() || q.ID == "" || len(q.ID) > 128 {
+		return httpapi.ErrDenied
+	}
+	s := &p.setup
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	name := q.Model.Name
+	old := s.results[name]
+	if q.Operation == "cancel-model" {
+		if s.pending == nil || s.pending.ID != q.ID || old.ID != q.ID || s.pending.Model.Name != name {
+			return errors.New("no matching setup")
+		}
+		if s.cancel != nil {
+			s.cancel()
+		} else {
+			old.Phase = "Cancelled"
+			s.results[name] = old
+			s.pending = nil
+		}
+		return nil
+	}
+	if old.ID == q.ID {
+		return nil
+	}
+	if s.pending != nil {
+		return errors.New("another setup is in progress")
+	}
+	if q.Operation == "install-model" && domain.ApprovedModel(name, q.Pool) == 0 || q.Operation == "check-model" && q.Model.Digest == "" || strings.Contains(strings.ToLower(name), "cloud") {
+		return httpapi.ErrDenied
+	}
+	if s.results == nil {
+		s.results = map[string]domain.ModelSetup{}
+	}
+	s.results[name] = domain.ModelSetup{ID: q.ID, Phase: "Queued"}
+	s.pending = &domain.InferenceCommand{ID: q.ID, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
+	s.access = a
+	p.signal()
+	return nil
+}
+func (p *inferencePool) nextSetup(parent context.Context) bool {
+	s := &p.setup
+	s.mu.Lock()
+	q, a := s.pending, s.access
+	if q == nil || s.cancel != nil {
+		s.mu.Unlock()
+		return false
+	}
+	ctx, cancel := context.WithTimeout(parent, 45*time.Minute)
+	s.cancel = cancel
+	name := q.Model.Name
+	result := s.results[name]
+	s.mu.Unlock()
+	progress := func(phase string) {
+		s.mu.Lock()
+		result.Phase = phase
+		s.results[name] = result
+		s.mu.Unlock()
+	}
+	phase := p.executeSetup(ctx, a, *q, &result, progress)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	result.Phase = phase
+	if ctx.Err() != nil {
+		result.Phase = "Interrupted"
+	}
+	cancel()
+	s.results[name] = result
+	s.pending = nil
+	s.cancel = nil
+	return true
+}
+func installed(v domain.WorkerInventory, name string) domain.InventoryModel {
+	for _, m := range v.Models {
+		if m.Name == name {
+			return m
+		}
+	}
+	return domain.InventoryModel{}
+}
+func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, q domain.InferenceCommand, result *domain.ModelSetup, progress func(string)) string {
+	v, err := p.inventory.Refresh(ctx, 0)
+	if err != nil || v.Version == "" || !p.setupAllowed(ctx, a) {
+		return "Check access and service"
+	}
+	name := q.Model.Name
+	m := installed(v, name)
+	port := v.Port
+	if q.Operation == "install-model" {
+		required := domain.ApprovedModel(name, q.Pool)
+		if required == 0 || m.Name != "" {
+			return "Inventory changed"
+		}
+		enough := false
+		for _, disk := range v.Resources.Disks {
+			enough = enough || disk.Available>>30 >= required
+		}
+		if !enough {
+			return "Insufficient disk"
+		}
+		progress("Downloading")
+		err = pullTitleModel(ctx, port, name)
+		if err != nil {
+			return "Download failed"
+		}
+		v, err = p.inventory.Refresh(ctx, 0)
+		m = installed(v, name)
+		if err != nil || v.Port != port || m.Digest == "" {
+			return "Check installation"
+		}
+	} else if m.Digest != q.Model.Digest {
+		return "Inventory changed"
+	}
+	if !p.setupAllowed(ctx, a) || m.Decision != (q.Pool == "decision-generation") || !m.Decision && !m.Text {
+		return "Incompatible or denied"
+	}
+	progress("Verifying")
+	if !m.Decision && (m.MaxContextTokens <= 0 || m.ConfiguredContext != m.MaxContextTokens) {
+		if q.Operation != "install-model" || !configureNative(ctx, port, m) {
+			return "Native context unverified"
+		}
+		v, err = p.inventory.Refresh(ctx, 0)
+		m = installed(v, name)
+		if err != nil || v.Port != port || m.ConfiguredContext <= 0 || m.ConfiguredContext != m.MaxContextTokens {
+			return "Check native context"
+		}
+	}
+	result.Digest = m.Digest
+	result.Port = port
+	result.Version = v.Version
+	if !smokeModel(ctx, port, m) {
+		return "Runner check failed"
+	}
+	return "Ready"
+}
+func smokeModel(ctx context.Context, port int, m domain.InventoryModel) bool {
+	p, err := chatprovider.NewCompletions(fmt.Sprintf("http://127.0.0.1:%d/api/chat", port), m.Name, "")
+	if err != nil {
+		return false
+	}
+	request := domain.ChatRequest{Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}, MaxOutputTokens: 64}
+	p.ModelContextTokens = m.MaxContextTokens
+	if m.Decision {
+		request = domain.ChatRequest{Decision: &domain.DecisionRequest{Model: m.Name, State: []byte(`"The test passed."`), Questions: map[string]domain.DecisionQuestion{"passed": {Type: "noul", Instructions: "Did the test pass?"}}}}
+	}
+	out, err := p.Dispatch(ctx, request)
+	return err == nil && out != nil && out.Finish != "error" && (m.Decision && out.Decision != nil || !m.Decision && strings.TrimSpace(out.Text) != "")
+}

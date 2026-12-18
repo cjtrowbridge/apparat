@@ -78,6 +78,7 @@ func (g *Game) planningHistory(width int) *widget.Container {
 	head.AddChild(g.planningIcon("2795", "New session", g.newPlanning), g.detailText("Session history"))
 	list := planningColumn()
 	message, busy := g.planningReadStatus(true)
+	g.projectButton(list, "Refresh", g.refreshHistory)
 	g.historyMessage(list, message, busy, width-40)
 	for i := len(p.sessions) - 1; i >= 0; i-- {
 		session := p.sessions[i]
@@ -99,8 +100,8 @@ func (g *Game) planningHistory(width int) *widget.Container {
 		if p.historyPane != nil {
 			pane.ScrollTop = p.historyPane.ScrollTop
 		}
-		p.historyPane = pane
 	}
+	p.historyPane = pane
 	body.AddChild(head, pane)
 	return body
 }

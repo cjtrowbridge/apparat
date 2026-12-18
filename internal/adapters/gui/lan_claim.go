@@ -36,10 +36,23 @@ func (g *Game) beginClaim(host string) {
 		return
 	}
 	g.openPeer(host)
+	g.startClaim(g.lan.device, host)
+}
+func (g *Game) directClaim() {
+	host := strings.TrimSpace(g.lan.endpoint)
+	if host == "" || g.lan.claim != nil || g.runtimeInfo.ClaimHost == nil {
+		return
+	}
+	g.lan.selected = host
+	g.lan.direct = true
+	g.startClaim("manual-endpoint", host)
+}
+func (g *Game) startClaim(network, host string) {
+	run := g.runtimeInfo.ClaimHost
 	ctx, cancel := context.WithCancel(g.projects.ctx)
 	c := &inlineClaim{cancel: cancel, questions: make(chan *claimQuestion), result: make(chan string, 1), status: "Checking worker identity…"}
 	g.lan.claim = c
-	network := g.lan.device
+
 	g.projects.workers.Go(func() {
 		status, err := run(ctx, network, host, func(request string) string {
 			return c.ask(ctx, request)
@@ -129,6 +142,9 @@ func (g *Game) registerClaimStart(add registerAction, owner, path, name, label s
 
 func (g *Game) claimActions(add registerAction, owner, path string) {
 	c := g.lan.claim
+	if c == nil && g.runtimeInfo.ClaimHost != nil && strings.TrimSpace(g.lan.endpoint) != "" && g.lan.selected == "" {
+		add("claim-dialog", owner, "manual-endpoint", "Check worker identity", path+" / Check worker identity", g.directClaim)
+	}
 	if c == nil || c.current == nil {
 		return
 	}

@@ -17,6 +17,7 @@ import (
 
 var inferenceKinds = []struct{ id, title, icon string }{
 	{"text-generation", "Text Generation", "1f4ac"},
+	{"decision-generation", "Decision Generation", "2705"},
 	{"image-generation", "Image Generation", "1f5bc"},
 	{"text-to-speech", "Text-to-Speech", "1f50a"},
 	{"speech-to-text", "Speech-to-Text", "1f3a4"},
@@ -86,6 +87,9 @@ func inventoryDetail(v *domain.WorkerInventory, configure string) []hud.Section 
 	details := []hud.Section{capacity}
 	for _, kind := range inferenceKinds {
 		s := hud.Section{Title: kind.title, Description: "Unavailable · discovery is not implemented."}
+		if kind.id == "decision-generation" {
+			s = decisionCard(v, now)
+		}
 		if kind.id == "text-generation" {
 			s.Description = "Awaiting the worker’s Ollama inventory."
 			if v != nil && v.Configured {
@@ -106,6 +110,9 @@ func inventoryDetail(v *domain.WorkerInventory, configure string) []hud.Section 
 						s.Description += " · no text-generation models reported"
 					}
 					for _, model := range v.Models {
+						if !model.Text || model.Decision {
+							continue
+						}
 						status := "Installed"
 						if model.Loaded {
 							status = "Loaded"
@@ -144,7 +151,7 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 			devices["worker-"+d.Fingerprint] = source{d.DisplayName() + " · Paused", "", nil}
 		}
 	}
-	var textRows []hud.Row
+	var textRows, decisionRows []hud.Row
 	for i := range sections {
 		s := &sections[i]
 		d, ok := devices[s.ActionID]
@@ -157,6 +164,10 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 				}
 				s.DetailSections = append(s.DetailSections, services)
 			}
+			if d.v != nil && d.v.HasDecision(time.Now()) {
+				decisionRows = append(decisionRows, hud.Row{Label: d.name, Detail: "Ollama " + d.v.Version})
+				s.CapabilityIcon = "2705"
+			}
 			contact := ""
 			if d.v != nil && d.v.Retrying {
 				contact = workerRetryMessage(d.name, d.v, time.Now())
@@ -164,7 +175,9 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 				s.DetailSections[1].Description += " · " + contact
 			}
 			if d.v != nil && (d.v.HasText(time.Now()) || d.v.LastContact > 0 && d.v.ReportedText()) {
-				s.CapabilityIcon = inferenceKinds[0].icon
+				if s.CapabilityIcon == "" {
+					s.CapabilityIcon = inferenceKinds[0].icon
+				}
 				status := "Ollama " + d.v.Version
 				if contact != "" {
 					status += " · " + contact
@@ -182,6 +195,10 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 			s.CenterIcon = k.icon
 			s.Rows = nil
 			s.Description = "Unavailable · discovery is not implemented."
+			if k.id == "decision-generation" {
+				s.Description = "Local Ollama models for choices, probabilities and scores."
+				s.Rows = decisionRows
+			}
 			if k.id == "text-generation" {
 				s.Description = "No device currently advertises text generation."
 				if len(textRows) > 0 {
@@ -194,7 +211,6 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 	}
 	return sections
 }
-
 func (g *Game) addInventoryControl(c *widget.Container, action string) {
 	worker, ok := strings.CutPrefix(action, "configure-ollama/")
 	if ok {
@@ -207,7 +223,6 @@ func (g *Game) addInventoryControl(c *widget.Container, action string) {
 		})
 	}
 }
-
 func (g *Game) applyInventoryFocus() {
 	f := g.clusterTop()
 	if f == nil || !f.focusInput || f.input == nil || g.nav.owner != hud.TabCluster || g.actions.mode != "" {
@@ -253,7 +268,6 @@ func (g *Game) addInventoryCards(pane *widget.Container, sections []hud.Section)
 		pane.AddChild(card)
 	}
 }
-
 func workerRetryMessage(host string, v *domain.WorkerInventory, now time.Time) string {
 	if host == "" {
 		host = "worker"
@@ -290,7 +304,6 @@ func (g *Game) tickWorkerPresence(now time.Time) {
 		}
 	}
 }
-
 func (g *Game) clusterRetryMessage(worker string) string {
 	for _, d := range g.serviceProjection.Devices {
 		if d.Fingerprint == worker {
@@ -299,7 +312,6 @@ func (g *Game) clusterRetryMessage(worker string) string {
 	}
 	return workerRetryMessage("worker", nil, time.Now())
 }
-
 func (g *Game) participationLink(action string) domain.ClusterOption {
 	for _, w := range g.serviceProjection.Devices {
 		if action == "worker-"+w.Fingerprint && w.Admin {
@@ -321,7 +333,6 @@ func (g *Game) participationLink(action string) domain.ClusterOption {
 	}
 	return domain.ClusterOption{}
 }
-
 func (g *Game) applyParticipation(opt domain.ClusterOption) {
 	source, ok := g.runtimeInfo.Queries.(clusterSource)
 	if !ok || g.cluster.pending != nil {
@@ -346,10 +357,9 @@ func (g *Game) applyParticipation(opt domain.ClusterOption) {
 		return clusterResponse{edited: true, err: page.Options[0].Run(ctx, "")}
 	})
 }
-
 func (g *Game) workerPage(action, page string, admin bool) func() {
 	for _, d := range g.serviceProjection.Devices {
-		if action == "worker-"+d.Fingerprint && d.ReplicaRevision > 0 && (admin && d.Admin || !admin && d.PoolCount > 0) {
+		if action == "worker-"+d.Fingerprint && (page == "worker-settings" || d.ReplicaRevision > 0) && (admin && d.Admin || !admin && d.PoolCount > 0) {
 			return func() {
 				g.clusterOpen(domain.ClusterRoute{Worker: d.Fingerprint, Page: page})
 			}
@@ -357,7 +367,6 @@ func (g *Game) workerPage(action, page string, admin bool) func() {
 	}
 	return nil
 }
-
 func (g *Game) deviceParticipationControl(parent *widget.Container, opt domain.ClusterOption) {
 	for _, w := range g.serviceProjection.Devices {
 		if w.Fingerprint != opt.Route.Worker {

@@ -151,6 +151,13 @@ func (n *Runtime) reconcileChatWork(ctx context.Context, w persistence.ChatWork)
 	job := steps[len(steps)-1].Job
 	out := n.clusterChatOutput(ctx, w, job)
 	if out != nil {
+		if out.Finish == "tool_calls" && len(out.Calls) == 1 && out.Calls[0].Name == "decision" {
+			receipt := n.decisionReceipt(ctx, w, job, out.Calls[0])
+			if receipt == nil {
+				return
+			}
+			ctx = context.WithValue(ctx, decisionReceiptKey{}, receipt)
+		}
 		_, _ = n.DeliverChatOutput(ctx, w.ChatAddress, job, *out)
 	}
 }

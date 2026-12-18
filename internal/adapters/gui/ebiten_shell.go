@@ -6,14 +6,13 @@ package gui
 
 import (
 	"context"
-	"image/color"
-	"sync/atomic"
-
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	ebitentext "github.com/hajimehoshi/ebiten/v2/text/v2"
+	"image/color"
+	"sync/atomic"
 )
 
 var (
@@ -102,6 +101,7 @@ type Game struct {
 	tabDragCancelUpdates           int
 	masterScroll, detailScroll     rememberedScroll
 	verticalScrolls                []*widget.ScrollContainer
+	pull                           pullGesture
 	bodyScroll                     *widget.ScrollContainer
 	bodyScrollLastY                int
 	bodyScrollDragDistance         int

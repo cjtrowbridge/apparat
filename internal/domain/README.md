@@ -57,3 +57,5 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `thinking.go`: preserves optional typed thinking values and checks them against the executor's advertised controls.
 
 - `chat_approval.go`: Validates the pending job and tool call and records the first operator decision.
+- `decision.go`: Validate System One inputs, answers, probabilities and type-specific eligibility. Exercise TestDecision cases before routing new variants.
+- `model_setup.go`: Shared installer allowlist, disk thresholds and worker verification reports. Unlisted tags can only be checked after installation.

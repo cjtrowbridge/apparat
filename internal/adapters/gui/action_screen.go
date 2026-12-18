@@ -21,6 +21,7 @@ import (
 )
 
 type actionScreen struct {
+	networks                     *interfaceSelection
 	panelTitle, panelDescription string
 	panelBody                    func(*widget.Container)
 	contextDetails               func() string
@@ -292,7 +293,7 @@ func (g *Game) settingsCardControls(c *widget.Container, id string) {
 		}
 	case "api-configuration":
 		if runtime.GOOS == "linux" {
-			g.projectButton(c, "Configure API hosting", g.configureAPI)
+			g.projectButton(c, networkTitle, g.configureAPI)
 		} else {
 			c.AddChild(g.detailText("Client only · scoped hosting unavailable on this platform"))
 		}

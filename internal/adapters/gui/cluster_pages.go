@@ -84,6 +84,10 @@ func (g *Game) clusterLoad() {
 	if f == nil || g.cluster.pending != nil {
 		return
 	}
+	if f.route.Page == "models-by-host" {
+		g.layoutDirty = true
+		return
+	}
 	if f.route.Page == "device-detail" {
 		g.layoutDirty = true
 		return
@@ -151,6 +155,10 @@ func (g *Game) pollCluster() {
 			} else {
 				f.notice = response.err.Error()
 			}
+		case response.edited && f.route.Page == "remove-worker":
+			g.cluster.stack = nil
+			g.selectedSections[hud.TabCluster] = 0
+			g.detailOpen[hud.TabCluster] = true
 		case response.edited && f.page.SavePools != nil:
 			g.clusterBack()
 		case response.edited:
@@ -167,11 +175,11 @@ func (g *Game) pollCluster() {
 					f.selectedPools[pool] = true
 				}
 			}
-			if f.route.Page == "ollama" {
+			if f.route.Page == "ollama" || f.route.Page == "worker-endpoint" {
 				f.draft = f.page.InitialValue
 				f.focusInput = true
 			}
-			if (f.route.Page == "ollama" || f.route.Page == "rename" || f.route.Page == "rename-local") && len(f.page.Options) == 1 {
+			if (f.route.Page == "worker-endpoint" || f.route.Page == "ollama" || f.route.Page == "rename" || f.route.Page == "rename-local") && len(f.page.Options) == 1 {
 				f.form = &f.page.Options[0]
 			}
 			f.notice = ""
@@ -212,6 +220,10 @@ func (g *Game) clusterBack() {
 }
 func (g *Game) clusterSelect(opt domain.ClusterOption) {
 	if g.cluster.pending != nil {
+		return
+	}
+	if opt.Route.Page == "network-interfaces" {
+		g.selectNetworks(opt.Route.Worker)
 		return
 	}
 	if opt.Run == nil {
@@ -265,7 +277,11 @@ func (g *Game) openClusterSettings() {
 }
 func (g *Game) clusterContent(c *widget.Container) {
 	f := g.clusterTop()
-	c.AddChild(g.hudIcon("1f519", g.clusterBack))
+	g.clusterBackControl(c, f)
+	if f.route.Page == "models-by-host" {
+		g.modelMatrix(c, f.route)
+		return
+	}
 	if f.route.Page == "device-detail" {
 		if f.notice != "" {
 			c.AddChild(g.detailText(f.notice))
@@ -318,33 +334,11 @@ func (g *Game) clusterContent(c *widget.Container) {
 				g.clusterSelect(opt)
 			})
 		}
-		if f.route.Page != "" {
+		if f.route.Page != "" && f.route.Page != "remove-worker" {
 			g.projectButton(c, "Refresh", g.clusterLoad)
 		}
 	}
 }
-func (game *Game) addHeading(shell *widget.Container, title string, id hud.TabID) {
-	if id == hud.TabGlobalSession {
-		title = "Global Planning Agent"
-	}
-	heading := widget.NewText(
-		widget.TextOpts.Text(title, game.pageTitleFace, game.theme.ButtonTheme.TextColor.Idle),
-		widget.TextOpts.MaxWidth(float64(game.hudPreferredWidth())),
-	)
-	if id == hud.TabCluster {
-		shell.AddChild(game.clusterHeader(heading))
-	} else {
-		game.cluster.gear = nil
-		if id == hud.TabGlobalSession {
-			group := planningColumn()
-			group.AddChild(heading, widget.NewText(widget.TextOpts.Text("Ask what’s happening across every project and node in your cluster.", game.theme.ButtonTheme.TextFace, game.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(game.hudPreferredWidth()))))
-			shell.AddChild(group)
-			return
-		}
-		shell.AddChild(heading)
-	}
-}
-
 func (g *Game) poolControls(c *widget.Container, f *clusterFrame) {
 	for _, pool := range f.page.Pools {
 		label := wrapSelectorLabel(pool, *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth())-36)

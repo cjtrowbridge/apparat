@@ -312,3 +312,7 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 
 - `chat_context_picker.go`: Shows supported context limits and saves chat overrides or scoped defaults.
 - `chat_context_picker_test.go`: Exercises scope selection, inheritance and bounded rendered context dialogs at phone and desktop widths.
+- `network_interfaces.go`: Renders local and worker network grants in the Apparat modal. Save checks the revision, Cancel discards the selection. Verify keyboard, controller and pointer input with TestNetworkSelection.
+- `pull_refresh.go`: Captures top-edge drags on remote lists and shares read handlers with Refresh buttons. Test short lists, reversals and excluded conversation panes.
+- `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. Check narrow and wide layouts and stale digest handling.
+- `pull_refresh_test.go`: Exercises gesture exclusions, network modal and model verification display on two layouts.

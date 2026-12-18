@@ -57,6 +57,7 @@ func (game *Game) updateBodyScrollMouse(x int, y int) {
 			scroll := game.verticalScrollAt(x, y)
 			if scroll != nil && game.claimGesture(gestureBody, false, 0) {
 				game.bodyScroll = scroll
+				game.beginPull(x, y)
 				// One owner captures the complete press/drag/release sequence.
 				game.bodyScrollLastY = y
 				game.bodyScrollDragDistance = 0
@@ -66,9 +67,11 @@ func (game *Game) updateBodyScrollMouse(x int, y int) {
 		}
 	}
 	if game.gesture.Owner == gestureBody && ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+		game.pull.move(x, y, len(ebiten.AppendTouchIDs(nil)) <= 1 && ebiten.IsFocused())
 		game.moveVerticalPointer(y)
 	}
 	if inpututil.IsMouseButtonJustReleased(ebiten.MouseButtonLeft) {
+		game.releasePull()
 		game.finishBodyScroll()
 	}
 	{
@@ -89,6 +92,7 @@ func (game *Game) beginBodyTouch(id ebiten.TouchID, x int, y int) bool {
 		return false
 	}
 	game.bodyScroll = scroll
+	game.beginPull(x, y)
 
 	game.bodyScrollLastY = y
 	game.bodyScrollDragDistance = 0
@@ -99,11 +103,13 @@ func (game *Game) beginBodyTouch(id ebiten.TouchID, x int, y int) bool {
 
 func (game *Game) updateBodyTouch() {
 	if inpututil.IsTouchJustReleased(game.gesture.ID) || game.bodyScroll == nil {
+		game.releasePull()
 		game.finishBodyScroll()
 		game.releaseGesture(gestureBody)
 		return
 	}
-	_, y := ebiten.TouchPosition(game.gesture.ID)
+	x, y := ebiten.TouchPosition(game.gesture.ID)
+	game.pull.move(x, y, len(ebiten.AppendTouchIDs(nil)) <= 1 && ebiten.IsFocused())
 	game.moveVerticalPointer(y)
 }
 
@@ -135,6 +141,7 @@ func moveBodyScroll(s *widget.ScrollContainer, delta float64) {
 	}
 }
 func (game *Game) finishBodyScroll() {
+	game.pull = pullGesture{}
 	if game.bodyScrollDragMoved {
 		game.bodyScrollCancelUpdates = bodyScrollCancelUpdateFrames
 	} else {
@@ -177,7 +184,7 @@ func (game *Game) enforceBodyTabScrollLock() {
 func (game *Game) restoreDetailPane(tabData hud.Tab, scroll *widget.ScrollContainer, child bool) {
 	game.registerVerticalScroll(scroll)
 	if tabData.ID() == hud.TabProjects && game.inWorkspace() {
-		game.detailScroll = rememberedScroll{}
+		game.detailScroll = rememberedScroll{pane: scroll}
 		return
 	}
 	key := string(tabData.ID())

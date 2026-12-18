@@ -19,10 +19,16 @@ func (p *inferencePool) filterMembership(ctx context.Context, r domain.Inference
 		return r, err
 	}
 	paused := map[string]bool{}
+	retired := map[string]bool{}
 	var generations []string
 	for _, entry := range entries {
+		retired[entry.Edit.Target] = entry.Edit.Value == "retired"
 		paused[entry.Edit.Target] = entry.Edit.Value != "active"
-		generations = append(generations, entry.Edit.ID)
+		if entry.Edit.Value == "retired" {
+			generations = append(generations, "retired-"+entry.Edit.Target)
+		} else {
+			generations = append(generations, entry.Edit.ID)
+		}
 	}
 	r.Generation = ""
 	if len(generations) > 0 {
@@ -33,7 +39,7 @@ func (p *inferencePool) filterMembership(ctx context.Context, r domain.Inference
 	r.Inactive = nil
 	seen := map[string]bool{}
 	for _, peer := range all {
-		if seen[peer.ID] {
+		if seen[peer.ID] || retired[peer.ID] {
 			continue
 		}
 		seen[peer.ID] = true

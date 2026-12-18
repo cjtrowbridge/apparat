@@ -29,6 +29,15 @@ type clusterPageBuilder struct {
 }
 
 func (n *Runtime) ClusterPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
+	if r.Page == "worker-endpoint" {
+		return n.endpointPage(ctx, r)
+	}
+	if r.Page == "worker-settings" {
+		return n.workerSettings(ctx, r)
+	}
+	if r.Page == "remove-worker" {
+		return n.retirementPage(ctx, r)
+	}
 	if r.Page == "device-participation" {
 		return n.participationPage(ctx, r)
 	}
@@ -227,7 +236,7 @@ func toggle(on bool, add, remove string) (string, string) {
 func (b *clusterPageBuilder) poolAccess() {
 	v, r := b.view, b.route
 	option := func(label, id string) {
-		for _, svc := range []string{persistence.HashService, "text-generation"} {
+		for _, svc := range []string{persistence.HashService, "text-generation", "decision-generation"} {
 			m := persistence.Membership{Pool: r.Pool, Service: svc, Principal: id}
 			action, value := toggle(slices.Contains(v.Grants, m), "Grant", "Remove")
 			description := action + " " + svc + " access · " + label

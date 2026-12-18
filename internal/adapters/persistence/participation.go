@@ -68,7 +68,7 @@ func (db *DB) DeviceParticipation(ctx context.Context, cluster string) ([]identi
 // An authenticated GUI stores the accepted snapshot in its personal directory.
 func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker bool) error {
 	e := p.Edit
-	if !p.Valid() || e.Kind != "device_participation" || len(e.Target) != 43 || e.Base == 0 || e.Base > 1<<60 || e.Value != "paused" && e.Value != "joining" && e.Value != "active" {
+	if !p.Valid() || e.Kind != "device_participation" || len(e.Target) != 43 || e.Base == 0 || e.Base > 1<<60 || e.Value != "paused" && e.Value != "joining" && e.Value != "active" && e.Value != "retired" {
 		return errors.New("invalid signed participation change")
 	}
 	tx, err := db.sql.BeginTx(ctx, nil)
@@ -77,6 +77,13 @@ func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker
 	}
 	defer tx.Rollback()
 	if worker {
+		if e.Value == "retired" {
+			var protected bool
+			err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM worker_cluster WHERE cluster=? AND (worker=? OR authority_device=?))", e.Cluster, e.Target, e.Target).Scan(&protected)
+			if err != nil || protected {
+				return errors.New("cannot retire this worker or its policy authority")
+			}
+		}
 		if e.Value == "active" {
 			var allowed bool
 			err = tx.QueryRowContext(ctx, `SELECT NOT EXISTS(SELECT 1 FROM worker_cluster WHERE cluster=? AND worker=?)
@@ -91,11 +98,20 @@ func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker
 			return err
 		}
 	}
+	// A permanent retirement dominates every pause or rejoin, even if received out of order.
+	var previous string
+	err = tx.QueryRowContext(ctx, "SELECT id FROM device_participation WHERE cluster=? AND target=? AND json_extract(body,'$.Edit.Value')='retired'", e.Cluster, e.Target).Scan(&previous)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if previous != "" && (e.Value != "retired" || e.ID <= previous) {
+		return nil
+	}
 	raw, err := json.Marshal(p)
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO device_participation VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,target) DO UPDATE SET generation=excluded.generation,id=excluded.id,paused=excluded.paused,body=excluded.body WHERE (excluded.generation,excluded.id)>(device_participation.generation,device_participation.id)`, e.Cluster, e.Target, e.Base, e.ID, e.Value != "active", raw)
+	_, err = tx.ExecContext(ctx, `INSERT INTO device_participation VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,target) DO UPDATE SET generation=excluded.generation,id=excluded.id,paused=excluded.paused,body=excluded.body WHERE json_extract(excluded.body,'$.Edit.Value')='retired' OR (excluded.generation,excluded.id)>(device_participation.generation,device_participation.id)`, e.Cluster, e.Target, e.Base, e.ID, e.Value != "active", raw)
 	if err != nil {
 		return err
 	}

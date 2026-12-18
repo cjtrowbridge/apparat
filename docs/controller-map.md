@@ -131,7 +131,7 @@ Overflowing vertical panes display a proportional scrollbar. Drag the thumb with
 
 ## Pull to refresh
 
-This is a UI requirement for independently changing lists. Coverage is pending. Apply it to the list that owns the gesture, including short and empty results. A list can update automatically and still benefit from an explicit read.
+This is a UI requirement for independently changing lists. Start at offset zero with a primary pointer or one finger. Release at 76 logical pixels after the release prompt. A reversal beyond 18 pixels, horizontal drift beyond 42 pixels, another touch or loss of focus cancels the pull. Use the focusable Refresh action for the same read. Apply it to the list that owns the gesture, including short and empty results. A list can update automatically and still benefit from an explicit read.
 
 | Surface | Refresh scope and boundary |
 | --- | --- |
@@ -139,7 +139,7 @@ This is a UI requirement for independently changing lists. Coverage is pending. 
 | Workspace directories, branches, changes and task lists | Read the current directory, ref, working status or task filter. Coalesce with workspace_live.go watch events. Never fetch Git objects, checkout, stage, or overwrite an editor. |
 | Global and project session histories | Refresh the newest list page, merge by session ID, retain loaded history. Opening a conversation ends this gesture's scope. |
 | Cluster Status, saved devices and discovery | Request current authenticated inventory or rescan candidates as appropriate. Retain stale reports with their age. Never pair, approve or change a grant. |
-| Inference types, benchmarks and future model availability | Recheck the selected type across authorized hosts. Never pull a model, run a benchmark or start inference. |
+| Inference types, benchmarks and Models by Host | Recheck the selected type across authorized hosts. Never pull a model, run a benchmark or start inference. |
 | Pool devices, queue status, task results and performance samples | Use the same read as Refresh in cluster_pages.go and pool_tabs.go where applicable. Preserve filters, sort, drafts and pagination. Never retry a task or start a capture. |
 | Remote resource pickers and provider lists | Reload only the displayed choices. Keep stable selections and flag a removed choice. Never apply changes. |
 
@@ -150,3 +150,8 @@ A single downward touch drag or primary-pointer drag starting at scroll offset z
 Provide a visible focusable Refresh action through the same handler for keyboard, D-pad, pointer and command discovery. Show progress in the pane. Coalesce repeated requests and background reads. Ignore late results for an old user, route, filter or owner. Preserve existing rows on failure with a stale indication and retry. Distinguish a successful empty response from a failed read. Preserve focus, selection and scroll anchor by stable identity, with a nearby fallback when removed. Never discard edits.
 
 Verify on narrow and wide layouts with touch, mouse, keyboard and controller. Cover short, empty, long, filtered, partial, offline and reconnecting lists. Check one read per release, no writes, no accidental activation, no focus loss, cancellation during navigation and no gesture on excluded surfaces.
+
+
+### List verification status
+
+Projects uses the catalog read and matches selection by project ID. The workspace reuses list, threads, terminal-list, tasks, runs, branches, history and changes reads. The global history schedules its existing synchronizer. Cluster requests a sync and reloads an open read page. Discovery restarts browsing only outside claim review. Pool assignment forms and confirmations cannot be submitted by a pull. Run TestRefreshGesture and the HUD navigation suite. Physical touch, every remote picker, retained pagination, partial results and cancellation during user changes still require individual acceptance.

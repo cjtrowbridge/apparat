@@ -10,6 +10,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 if __package__:
@@ -40,6 +41,10 @@ if ! systemctl --user is-active --quiet apparatd.service; then
     "$tmp/apparatd" --services >/dev/null
 fi
 "$tmp/apparatd" trust-host --install "$2"
+if [ "$#" -gt 3 ]; then
+    shift 3
+    "$tmp/apparatd" network-setup "$@"
+fi
 changed=0
 if ! cmp -s "$tmp/apparatd" apparatd; then
     mv -f "$tmp/apparatd" apparatd
@@ -106,6 +111,7 @@ def installer_ssh(host):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", help="SSH destination for the worker service account")
+    parser.add_argument("--interface", action="append", default=[], help="First setup only. Repeat for each worker interface, or specify none for client only. Existing grants are preserved.")
     args = parser.parse_args()
     ssh, env = installer_ssh(args.host)
     remote = subprocess.check_output([*ssh, "uname -sm"], env=env, stdin=subprocess.DEVNULL, text=True).strip()
@@ -118,7 +124,14 @@ def main():
     owner = subprocess.check_output([local, "user-fingerprint"], text=True).strip()
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}", owner):
         parser.exit(1, "Invalid installing identity.\n")
-    command = shlex.join(["sh", "-c", INSTALL, "install-worker", digest, owner, remote])
+    if not args.interface and sys.stdin.isatty():
+        probe = 'if ! "$HOME/.local/bin/apparatd" trust-host >/dev/null 2>&1; then ip -brief -4 addr show; fi'
+        choices = subprocess.check_output([*ssh, probe], env=env, stdin=subprocess.DEVNULL, text=True).strip()
+        if choices:
+            print("Select network interfaces for Apparat to use on", args.host)
+            print(choices)
+            args.interface = input("Space-separated interface names, none, or Enter for the first eligible LAN: ").split()
+    command = shlex.join(["sh", "-c", INSTALL, "install-worker", digest, owner, remote, *args.interface])
     with binary.open("rb") as stream:
         subprocess.run([*ssh, command], stdin=stream, env=env, check=True)
     print("Worker installed. Open Cluster → Add New Device to claim it.")

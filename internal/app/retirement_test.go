@@ -1,0 +1,106 @@
+// Verifies permanent retirement through the authenticated production worker service.
+// A stale pause or higher-generation resume cannot restore the removed voter.
+package app
+
+import (
+	"testing"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
+)
+
+func TestPermanentWorkerRetirement(t *testing.T) {
+	ctx := t.Context()
+	u := identity.NewPersonal(t.TempDir())
+	mustInference(t, u.Create("Owner", []byte("test password")))
+	k := identity.NewSession(t.TempDir())
+	mustInference(t, k.Install(nil, "", "plain", "", "", true))
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	a := workerFixture(t, u, k, provider.port)
+	b := workerFixture(t, u, k, provider.port)
+	r := domain.InferenceRoster{Cluster: a.c.Access.Cluster, Peers: []domain.InferencePeer{a.peer, b.peer}}
+	mustInference(t, a.p.install(ctx, r))
+	mustInference(t, a.p.db.SaveWorkerAccess(ctx, "gone", b.peer.Address, b.peer.ID, a.c.Access))
+	e := identity.PolicyEdit{Kind: "device_participation", Cluster: r.Cluster, Target: b.peer.ID, ID: commandID(), Base: 1, Value: "retired"}
+	p, err := u.Propose(k, e)
+	mustInference(t, err)
+	for range 2 {
+		_, err = a.c.Participation(ctx, &p)
+		mustInference(t, err)
+	}
+	e.Value = "active"
+	e.Base = 100
+	e.ID = commandID()
+	stale, err := u.Propose(k, e)
+	mustInference(t, err)
+	_, err = a.c.Participation(ctx, &stale)
+	mustInference(t, err)
+	mustInference(t, a.p.install(ctx, r))
+	got, err := a.p.db.InferenceRoster(ctx)
+	mustInference(t, err)
+	if len(got.Peers) != 1 || got.Peers[0].ID != a.peer.ID || len(got.Inactive) != 0 {
+		t.Fatal("retired voter returned")
+	}
+	rows, err := a.p.db.WorkerSummaries(ctx, a.c.Access.User, "")
+	mustInference(t, err)
+	if len(rows) != 0 || a.p.db.SaveWorkerAccess(ctx, "gone", b.peer.Address, b.peer.ID, a.c.Access) == nil {
+		t.Fatal("retired registration was visible or accepted")
+	}
+	pin, err := a.p.db.WorkerPin(ctx, "gone", b.peer.Address)
+	mustInference(t, err)
+	if pin != "" {
+		t.Fatal("retired address remains reserved")
+	}
+	blocked, err := a.p.db.RetiredPin(ctx, b.peer.ID)
+	mustInference(t, err)
+	if !blocked {
+		t.Fatal("retired pin no longer protected")
+	}
+	e.Target = a.peer.ID
+	e.ID = commandID()
+	e.Value = "retired"
+	self, err := u.Propose(k, e)
+	mustInference(t, err)
+	_, err = a.c.Participation(ctx, &self)
+	if err == nil {
+		t.Fatal("worker accepted self retirement")
+	}
+}
+
+func TestOverlayFallback(t *testing.T) {
+	ctx := t.Context()
+	u := identity.NewPersonal(t.TempDir())
+	mustInference(t, u.Create("Owner", []byte("test password")))
+	k := identity.NewSession(t.TempDir())
+	mustInference(t, k.Install(nil, "", "plain", "", "", true))
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	a := workerFixture(t, u, k, provider.port)
+	b := workerFixture(t, u, k, provider.port)
+	n := Runtime{Keys: k, Personal: u, database: a.p.db}
+	w := domain.ClusterDevice{Fingerprint: b.peer.ID, Address: "127.0.0.1:1", Cluster: b.c.Access.Cluster, Alternate: b.peer.Address}
+	mustInference(t, n.database.SaveWorkerAccess(ctx, "peer", w.Address, w.Fingerprint, b.c.Access))
+	mustInference(t, n.database.SaveAlternate(ctx, u.Fingerprint(), w, w.Alternate))
+	rows, err := n.KnownWorkers(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].Alternate != w.Alternate {
+		t.Fatal("alternate lost")
+	}
+	client, err := n.openSavedWorker(ctx, rows[0])
+	mustInference(t, err)
+	if client.Worker != b.peer.ID {
+		t.Fatal("wrong worker")
+	}
+	w.Address = a.peer.Address
+	_, err = n.openSavedWorker(ctx, w)
+	if err == nil {
+		t.Fatal("changed pin must stop fallback")
+	}
+	for _, input := range []string{"", "host:0", "host:65536", "http://host:80", "[::]:1"} {
+		_, err = endpointAddresses(ctx, input)
+		if err == nil {
+			t.Fatal(input)
+		}
+	}
+	_, err = endpointAddresses(ctx, "[::1]:44571")
+	mustInference(t, err)
+}

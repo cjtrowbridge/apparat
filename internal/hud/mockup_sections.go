@@ -50,6 +50,7 @@ func clusterMockSections() []Section {
 		mockSection("webhooks", "Webhooks", "Mock authenticated task triggers.", ContentStandard, SelectorPalette[2], "Endpoint|not configured", "State|disabled"),
 		selectorHeading("Inference Types", "Which devices in your cluster are set up for each kind of inference.", SelectorPalette[3]),
 		mockSection("text-generation", "Text Generation", "Mock text capability inventory.", ContentStandard, SelectorPalette[3], "Devices|Pixel 2 AI Server", "State|mock available"),
+		mockSection("decision-generation", "Decision Generation", "Typed local decisions.", ContentStandard, SelectorPalette[3]),
 		mockSection("image-generation", "Image Generation", "Mock image capability inventory.", ContentStandard, SelectorPalette[3], "Devices|Trash Can Mac Pro", "State|mock available"),
 		mockSection("text-to-speech", "Text-to-Speech", "Mock TTS capability inventory.", ContentStandard, SelectorPalette[3], "Devices|Pixel 2 AI Server", "State|mock available"),
 		mockSection("speech-to-text", "Speech-to-Text", "Mock STT capability inventory.", ContentStandard, SelectorPalette[3], "Devices|Pixel 2 AI Server", "State|mock available"),

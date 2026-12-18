@@ -360,6 +360,9 @@ func (game *Game) selectedSectionIndex(tabData hud.Tab) int {
 }
 
 func (game *Game) sectionDetail(detailContainer *widget.Container, tabID hud.TabID, section hud.Section) {
+	if tabID == hud.TabCluster {
+		game.matrixButton(detailContainer, section.ActionID)
+	}
 	detailContainer.AddChild(game.buildSectionContainer(section))
 	opt := game.participationLink(section.ActionID)
 	if tabID == hud.TabCluster && opt.Label != "" {
@@ -367,7 +370,7 @@ func (game *Game) sectionDetail(detailContainer *widget.Container, tabID hud.Tab
 	}
 	game.addInventoryCards(detailContainer, section.DetailSections)
 	for _, opt := range game.deviceManagementLinks(section.ActionID) {
-		if opt.Route.Page == "ollama" {
+		if opt.Route.Page == "ollama" || opt.Route.Page == "remove-worker" || opt.Route.Page == "worker-endpoint" {
 			continue
 		}
 		game.projectButton(detailContainer, opt.Label, func() {
@@ -382,7 +385,7 @@ func (game *Game) sectionDetail(detailContainer *widget.Container, tabID hud.Tab
 	if tabID == hud.TabCluster && pool != nil {
 		game.projectButton(detailContainer, "Pool tasks", pool)
 	}
-	manage := game.workerPage(section.ActionID, "machine", true)
+	manage := game.workerPage(section.ActionID, "worker-settings", true)
 	if tabID == hud.TabCluster && manage != nil {
 		game.projectButton(detailContainer, "Worker settings", manage)
 	}

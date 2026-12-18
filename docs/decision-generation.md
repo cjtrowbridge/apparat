@@ -1,6 +1,6 @@
 # Decision Generation in Apparat
 
-This is an integration proposal. The embedded agent guide is available at `knowledge/apparat/inference/decision-generation`. There is no decision job or model installation action yet.
+The embedded agent guide is available at `knowledge/apparat/inference/decision-generation`. Cluster chats can call the decision tool. Worker administrators can order approved installations from Models by Host.
 
 ## Choosing a contract
 
@@ -42,11 +42,19 @@ Read `answers.recovered.noul` as a probability from zero to one. For example, 0.
 
 Validate exact question keys and matching types, finite bounds, option coverage and distribution sums within rounding tolerance. Check the returned model against the resolved tag. Reject malformed or partial results. Test missing answers, unknown labels, reversed criteria, oversize input, unavailable workers and unsupported versions. Capture versioned synthetic wire fixtures for all three models before freezing the decoder. Treat 413 as a request-size failure, 404 as a reason to check route and model, and transport loss after dispatch as an uncertain outcome. Keep existing durable claim and cancellation rules. Log only safe identifiers, timing, counts and error categories.
 
-## Cluster proposal
+## Calling from chat
 
-Extend the existing inventory probe in internal/adapters/inventory/ollama.go. Inspect /api/show capabilities by digest and version. Confirm the actual decision marker with fixtures before enabling it. A decision capability takes precedence over completion. Exclude these tags from text counts, pickers, benchmarks, defaults, title selection and text claims. Unknown capabilities stay unclassified. Keep the same port, authentication, queue ownership and worker scheduling. Add a typed request and result boundary with no chat transcript or token stream.
+Call `decision` alone. The tool takes four strings. Keep the state private to the authorized cluster. Encode questions as JSON inside the string. The owner freezes a separate child packet tied to this tool step and waits for a validated receipt. The knowledge reader has no execution authority.
 
-Place ✓ Decision Generation immediately after Text Generation. Inside each inference type offer **Models by host** beside the current device view. On wide screens freeze model names and show one column per authorized worker. On narrow screens select a model and list hosts with Back first. Keep current benchmarks intact. Rows combine compatible approved catalog entries with reported installations, including models absent everywhere. Distinguish tags, quantizations and divergent digests.
+```json
+{"explanation":"Assess the synthetic recovery report.","model":"laya:latest","state":"Checkout failed twice and recovered.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did checkout recover?\"}}"}
+```
+
+The local driver sends text or structured JSON state, with 1–64 named questions and a 64 KiB encoded request cap. It accepts choice maps with 2–26 labels and ordered score lists of 2–10 levels. The distribution and expected score tolerance is 0.001. Vision input and automatic token-fit checks remain pending. Avoid large inputs. Preflight checks each validator and requires an eligible host before submitting private state. Changes in availability after admission can leave a request pending. Inspect the pool before retrying and use Stop in the originating chat. A decision never approves an action.
+
+## Cluster operation
+
+The Ollama probe classifies the decision capability before completion. The checkmark identifies the type. In Models by Host it indicates a passed verification for the reported digest, port and Ollama version. For a narrow layout select the tag first. Pool permission is independent. Unsupported inference types have no installer.
 
 | Cell | Meaning and permitted action |
 | --- | --- |
@@ -56,4 +64,10 @@ Place ✓ Decision Generation immediately after Text Generation. Inside each inf
 | Pulling / Failed | Show progress or safe failure and explicit retry |
 | Unknown / Unsupported | No reliable inventory or no compatible provider. Disable installation |
 
-Confirm target, tag, expected size and memory implications. Reauthorize on the worker, check disk and deduplicate concurrent requests. Pull only approved references through the local provider, verify digest before customization and retain provenance if the manifest changes. For generative models set the architecture-specific native maximum, preserving explicit chat overrides. Verify configured and loaded windows separately. Recheck after pulls. A model may exceed available memory. Report failure without silently reducing the requested window. For decisions verify supported input capacity through System One. Refresh authenticated inventory before displaying readiness. Keep install authority separate from navigation and pool eligibility.
+Confirm the host and tag before ordering a download. The disk threshold is an estimate across reported volumes. Check the actual Ollama volume before large downloads. One explicit setup at a time runs on the worker dispatch loop. Refresh for queued, downloading, verifying or failed status. Cancelling may leave partial data in the provider cache. Restart clears the in-memory operation and verification record. Recheck inventory and use Verify on existing tags. Never assume the worker can load the whole advertised window.
+
+For new text installations, the worker stages a manifest with the architecture maximum, compares layers and settings and checks the source digest before promotion. It checks serving_context_length separately from the loaded window. If setup fails, inspect /api/show and /api/ps before retrying. Existing installations are checked without automatic replacement. A failed promotion or interrupted cleanup may require manual inspection. Decisions use the System One runner without generation knobs.
+
+## December 17 qualification
+
+Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. Its runner exited during startup with a quantized cache and flash-attention diagnostic. It remains unverified. Clef qualification is pending. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.

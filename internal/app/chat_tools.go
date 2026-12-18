@@ -21,6 +21,7 @@ type chatTool struct {
 
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
+	decisionTool,
 	{"knowledge", "Always-permitted read-only knowledge directory. Use operation list or read, and path (default knowledge). Read knowledge/apparat/nodes/how-to-add-a-node for worker setup. Follow returned paths; cursor pages project records.", []string{"operation", "path", "cursor"}, readKnowledge},
 	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh shell on the same host (host-account shell in global chat). After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
@@ -44,6 +45,9 @@ func (t chatTool) declaration() domain.ChatTool {
 		properties[field] = map[string]any{"type": "string"}
 	}
 	required := []string{"explanation"}
+	if t.name == "decision" {
+		required = append(required, t.fields...)
+	}
 	if t.name == "knowledge" {
 		required = append(required, "operation")
 		properties["operation"]["enum"] = []string{"list", "read"}
@@ -176,6 +180,14 @@ func (n *Runtime) chatToolBatch(ctx context.Context, project string, session *do
 			args, valid := t.arguments(c.Arguments)
 			if !valid {
 				r.Content = "Invalid arguments. Include a specific explanation of why this call is necessary (up to 4096 bytes), use the declared string fields, and supply a valid cursor when continuing."
+				break
+			}
+			if t.name == "decision" {
+				r.Content = "Request one decision at a time from a cluster session."
+				receipt, ok := ctx.Value(decisionReceiptKey{}).(*domain.ToolResult)
+				if ok && receipt.CallID == c.ID && len(calls) == 1 {
+					r = *receipt
+				}
 				break
 			}
 			if t.query == nil {

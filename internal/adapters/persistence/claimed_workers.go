@@ -9,6 +9,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 
 	"errors"
+	"slices"
 )
 
 const claimReceiptSchema = `
@@ -19,7 +20,7 @@ CREATE TABLE claim_receipts(worker TEXT PRIMARY KEY,digest TEXT NOT NULL);
 func (db *DB) WorkerPin(ctx context.Context, host, address string) (string, error) {
 	var pin string
 	var count int
-	err := db.sql.QueryRowContext(ctx, "SELECT coalesce(min(worker),''),count(*) FROM claimed_workers WHERE host=? COLLATE NOCASE OR address=?", host, address).Scan(&pin, &count)
+	err := db.sql.QueryRowContext(ctx, "SELECT coalesce(min(worker),''),count(*) FROM claimed_workers w WHERE (host=? COLLATE NOCASE OR address=?) AND NOT EXISTS(SELECT 1 FROM device_participation t WHERE t.cluster=w.cluster AND t.target=w.worker AND json_extract(t.body,'$.Edit.Value')='retired')", host, address).Scan(&pin, &count)
 	if count > 1 {
 		return "", errors.New("ambiguous saved worker identity")
 	}
@@ -30,9 +31,10 @@ func (db *DB) WorkerPin(ctx context.Context, host, address string) (string, erro
 }
 func (db *DB) SaveWorkerAccess(ctx context.Context, host, address, worker string, a Access) error {
 	result, err := db.sql.ExecContext(ctx, `INSERT INTO claimed_workers(worker,cluster,owner,host,address) SELECT ?,?,?,?,?
-	WHERE NOT EXISTS(SELECT 1 FROM claimed_workers WHERE worker<>? AND (host=? COLLATE NOCASE OR address=?))
+	WHERE NOT EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND target=? AND json_extract(body,'$.Edit.Value')='retired')
+	AND NOT EXISTS(SELECT 1 FROM claimed_workers w WHERE worker<>? AND (host=? COLLATE NOCASE OR address=?) AND NOT EXISTS(SELECT 1 FROM device_participation t WHERE t.cluster=w.cluster AND t.target=w.worker AND json_extract(t.body,'$.Edit.Value')='retired'))
 	ON CONFLICT(worker) DO UPDATE SET address=excluded.address,host=excluded.host
-	WHERE owner=excluded.owner AND cluster=excluded.cluster`, worker, a.Cluster, a.User, host, address, worker, host, address)
+	WHERE owner=excluded.owner AND cluster=excluded.cluster`, worker, a.Cluster, a.User, host, address, a.Cluster, worker, worker, host, address)
 	if err != nil {
 		return err
 	}
@@ -49,11 +51,11 @@ func (db *DB) KnownWorkers(ctx context.Context, user string) ([]domain.ClusterDe
 }
 
 func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domain.ClusterDevice, error) {
-	rows, err := db.sql.QueryContext(ctx, `SELECT w.worker,w.host,w.address,w.cluster,coalesce(r.revision,0),coalesce(json_extract(r.body,'$.View.Thinking'),''),coalesce(json_extract(r.body,'$.View.ThinkingRevision'),0),
+	rows, err := db.sql.QueryContext(ctx, `SELECT w.worker,w.host,w.address,w.cluster,coalesce((SELECT value FROM local_runtime WHERE key='alternate/'||w.owner||'/'||w.cluster||'/'||w.worker),''),coalesce(r.revision,0),coalesce(json_extract(r.body,'$.View.Thinking'),''),coalesce(json_extract(r.body,'$.View.ThinkingRevision'),0),
  coalesce(json_extract(r.body,'$.View.Governance.Head.Revision'),0),coalesce(json_extract(r.body,'$.View.Admin'),0),
  coalesce(json_array_length(r.body,'$.View.Pools'),0),coalesce(json_extract(r.body,'$.View.PollSeconds'),0),coalesce(json_extract(r.body,'$.View.Devices'),'[]'),coalesce(json_extract(r.body,'$.View.Governance.Pools'),json_extract(r.body,'$.View.Pools'),'[]'),w.hardware,w.inventory,w.heard,w.usage,w.roster_hardware,EXISTS(SELECT 1 FROM device_participation p WHERE p.cluster=w.cluster AND p.target=w.worker AND p.paused=1), EXISTS(SELECT 1 FROM device_participation t JOIN claimed_workers peer ON peer.cluster=t.cluster AND peer.owner=w.owner WHERE t.cluster=w.cluster AND t.target=w.worker AND NOT EXISTS(SELECT 1 FROM device_participation q WHERE q.cluster=t.cluster AND q.target=peer.worker AND q.paused=1) AND NOT EXISTS(SELECT 1 FROM participation_ack ack WHERE ack.cluster=t.cluster AND ack.target=t.target AND ack.command=t.id AND ack.worker=peer.worker)),EXISTS(SELECT 1 FROM device_participation t WHERE t.cluster=w.cluster AND t.target=w.worker AND json_extract(t.body,'$.Edit.Value')='joining')
  FROM claimed_workers w LEFT JOIN worker_replicas r ON r.worker=w.worker AND r.user=w.owner AND r.device=?
- WHERE w.owner=? ORDER BY host COLLATE NOCASE,w.worker`, device, user)
+ WHERE w.owner=? AND NOT EXISTS(SELECT 1 FROM device_participation t WHERE t.cluster=w.cluster AND t.target=w.worker AND json_extract(t.body,'$.Edit.Value')='retired') ORDER BY host COLLATE NOCASE,w.worker`, device, user)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +66,7 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 		var roster, pools string
 		var hardware, inventory, usage, indirect []byte
 		var heard int64
-		err = rows.Scan(&d.Fingerprint, &d.Host, &d.Address, &d.Cluster, &d.ReplicaRevision, &d.SystemThinking, &d.ThinkingRevision, &d.PolicyRevision, &d.Admin, &d.PoolCount, &d.PollSeconds, &roster, &pools, &hardware, &inventory, &heard, &usage, &indirect, &d.Paused, &d.ParticipationPending, &d.Joining)
+		err = rows.Scan(&d.Fingerprint, &d.Host, &d.Address, &d.Cluster, &d.Alternate, &d.ReplicaRevision, &d.SystemThinking, &d.ThinkingRevision, &d.PolicyRevision, &d.Admin, &d.PoolCount, &d.PollSeconds, &roster, &pools, &hardware, &inventory, &heard, &usage, &indirect, &d.Paused, &d.ParticipationPending, &d.Joining)
 		if err == nil {
 			err = json.Unmarshal([]byte(roster), &d.Roster)
 		}
@@ -108,7 +110,32 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 		}
 		devices = append(devices, d)
 	}
-	return devices, rows.Err()
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+	retired, err := db.sql.QueryContext(ctx, "SELECT cluster,target FROM device_participation WHERE json_extract(body,'$.Edit.Value')='retired'")
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = retired.Close()
+	}()
+	for retired.Next() {
+		var cluster, target string
+		err = retired.Scan(&cluster, &target)
+		if err != nil {
+			return nil, err
+		}
+		for i, d := range devices {
+			if d.Cluster == cluster {
+				delete(d.RosterHardware, target)
+				devices[i].Roster = slices.DeleteFunc(d.Roster, func(item domain.PoolDevice) bool {
+					return item.ID == target
+				})
+			}
+		}
+	}
+	return devices, retired.Err()
 }
 
 func (db *DB) UpdateWorkerAddress(ctx context.Context, pin, user, address string) error {
@@ -143,4 +170,20 @@ func (db *DB) RememberInventory(ctx context.Context, user, worker string, v *dom
 	}
 	_, err = db.sql.ExecContext(ctx, "UPDATE claimed_workers SET inventory=?,heard=? WHERE owner=? AND worker=? AND heard<=?", raw, v.LastContact, user, worker, v.LastContact)
 	return err
+}
+
+// SaveAlternate scopes an independently verified endpoint to this console's saved pin.
+func (db *DB) SaveAlternate(ctx context.Context, user string, w domain.ClusterDevice, endpoint string) error {
+	res, err := db.sql.ExecContext(ctx, `INSERT INTO local_runtime
+	SELECT 'alternate/'||owner||'/'||cluster||'/'||worker,?,0 FROM claimed_workers
+	WHERE worker=? AND cluster=? AND owner=? AND NOT EXISTS
+	(SELECT 1 FROM device_participation WHERE target=? AND cluster=? AND paused=1)
+	ON CONFLICT(key) DO UPDATE SET value=excluded.value`, endpoint, w.Fingerprint, w.Cluster, user, w.Fingerprint, w.Cluster)
+	return inferenceChange(res, err)
+}
+
+func (db *DB) RetiredPin(ctx context.Context, id string) (bool, error) {
+	var exists bool
+	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM device_participation WHERE target=? AND json_extract(body,'$.Edit.Value')='retired')", id).Scan(&exists)
+	return exists, err
 }

@@ -12,6 +12,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 )
 
 func benchmarkRate(v *float64) string {
@@ -60,7 +61,7 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 		c := hud.Section{Title: host, Description: fmt.Sprintf("%d CPU threads · RAM %s · VRAM %s · GPU %s\nTasks Completed: %s", h.Threads, size(h.RAM), size(h.VRAM), gpuNames(v), tasks), Columns: []string{"Model", "Prefill TPS", "Eval TPS"}}
 		models := map[string]domain.ModelSpeed{}
 		for _, m := range v.Models {
-			if m.Text {
+			if m.Text && !m.Decision {
 				models[m.Name] = domain.ModelSpeed{}
 			}
 		}
@@ -113,4 +114,22 @@ func (g *Game) benchmarkTable(s hud.Section) *widget.Container {
 		rows = append(rows, cells(r, false))
 	}
 	return g.borderedTable(cells(s.Columns, true), rows...)
+}
+
+func decisionCard(v *domain.WorkerInventory, now time.Time) hud.Section {
+	s := hud.Section{Title: "Decision Generation", Description: "No decision models reported."}
+	if v == nil {
+		return s
+	}
+	for _, m := range v.Models {
+		if m.Decision {
+			s.Rows = append(s.Rows, hud.Row{Label: m.Name, Detail: fmt.Sprintf("Installed · %.2f GiB", float64(m.Size)/(1<<30))})
+		}
+	}
+	if v.HasDecision(now) {
+		s.Description = "Ollama · choices, probabilities and scores"
+	} else if len(s.Rows) > 0 {
+		s.Description = "Last reported · availability unknown"
+	}
+	return s
 }

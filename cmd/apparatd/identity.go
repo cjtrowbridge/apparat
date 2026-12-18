@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -90,8 +91,12 @@ func setupIdentity(args []string) int {
 		fmt.Println("Created worker identity", identity.Fingerprint(session.Public()))
 		return 0
 	}
+	fresh := session.State() == "missing"
 	session.Setup(dialog)
 	fmt.Println("Node identity:", session.State())
+	if fresh && session.State() == "unlocked" {
+		return setupNetworks(cfg, nil)
+	}
 	return 0
 }
 
@@ -185,5 +190,26 @@ func workspaceAccess(args []string) int {
 		return 1
 	}
 	fmt.Println("Workspace access updated")
+	return 0
+}
+
+// First-install selection runs before the worker starts accepting connections.
+func setupNetworks(cfg config.Config, names []string) int {
+	ctx := context.Background()
+	db, err := persistence.Open(ctx, cfg.DatabasePath)
+	if err != nil {
+		return 1
+	}
+	err = db.Migrate(ctx)
+	_ = db.Close()
+	if err != nil {
+		return 1
+	}
+	cmd := discovery.Command(ctx, append([]string{"setup-networks", cfg.DatabasePath}, names...)...)
+	cmd.Stderr = os.Stderr
+	if cmd.Run() != nil {
+		fmt.Fprintln(os.Stderr, "Use apparatd network-setup INTERFACE... or network-setup none")
+		return 1
+	}
 	return 0
 }

@@ -16,6 +16,9 @@ import (
 
 func (p *inferencePool) run(ctx context.Context) {
 	for ctx.Err() == nil {
+		if p.nextSetup(ctx) {
+			continue
+		}
 		progress := p.dispatchNext(ctx)
 		if progress {
 			continue
@@ -41,7 +44,7 @@ func (p *inferencePool) dispatchNext(ctx context.Context) bool {
 	blocked := map[string]bool{}
 	const batch = 16
 	for offset := 0; ctx.Err() == nil; offset += batch {
-		rows, err := p.db.RunnableInference(ctx, p.self, inventory.HasText(time.Now()), offset, batch)
+		rows, err := p.db.RunnableInference(ctx, p.self, inventory.HasText(time.Now()) || inventory.HasDecision(time.Now()), offset, batch)
 		if err != nil {
 			return false
 		}
@@ -65,14 +68,11 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 	if r.State == "queued" && !p.canRepropose(ctx, roster, j) {
 		return false
 	}
-	if !inventory.HasText(time.Now()) {
-		return false
-	}
-	local := inventory.OllamaModelForThinking(j.Packet.Model, j.Packet.Thinking)
+	local := inventory.ServeModel(j.Packet, time.Now())
 	if !local.Valid() {
 		return false
 	}
-	allowed, e := p.db.InferenceAccess(ctx, roster.Cluster, j.User, j.Pool, p.self, r.State == "owned")
+	allowed, e := p.db.InferenceAccess(ctx, roster.Cluster, j.User, j.Pool, p.self, r.State == "owned", j.Packet.Decision != nil)
 	if e != nil || !allowed {
 		return false
 	}

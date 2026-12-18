@@ -12,7 +12,6 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
 	"net"
-	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
@@ -21,6 +20,8 @@ import (
 )
 
 type lanView struct {
+	endpoint                  string
+	direct                    bool
 	claim                     *inlineClaim
 	device, message, selected string
 	names                     []string
@@ -50,6 +51,10 @@ func (g *Game) discoveryContent(c *widget.Container) {
 		}
 		g.projectButton(c, "Back to discovery", g.leavePeer)
 		return
+	}
+	if g.runtimeInfo.ClaimHost != nil {
+		g.projectField(c, "Worker host and port", &g.lan.endpoint)
+		g.projectButton(c, "Check worker identity", g.directClaim)
 	}
 	c.AddChild(g.detailText("Local network discovery"))
 	if runtime.GOOS != "android" {
@@ -163,6 +168,7 @@ func (g *Game) receiveLAN(msg string) {
 	g.lan.names = names
 	if g.lan.claim == nil && !slices.Contains(names, g.lan.selected) {
 		g.lan.selected = ""
+		g.lan.direct = false
 	}
 	g.layoutDirty = true
 }
@@ -183,6 +189,7 @@ func (g *Game) leavePeer() {
 		g.lan.claim = nil
 	}
 	g.lan.selected = ""
+	g.lan.direct = false
 	g.layoutDirty = true
 }
 
@@ -219,7 +226,7 @@ func (g *Game) pollLAN() {
 			Hosts   []string
 		}
 		if json.Unmarshal([]byte(msg), &result) == nil && result.Network != "" {
-			if g.lan.claim != nil && g.lan.device != result.Network {
+			if g.lan.claim != nil && !g.lan.direct && g.lan.device != result.Network {
 				g.leavePeer()
 			}
 			g.lan.device = result.Network
@@ -231,15 +238,6 @@ func (g *Game) pollLAN() {
 	case msg := <-g.lan.updates:
 		g.receiveLAN(msg)
 	default:
-	}
-}
-
-func (g *Game) configureAPI() {
-	if runtime.GOOS == "linux" {
-		cmd := discovery.Command(g.projects.ctx, "configure", filepath.Join(g.runtimeInfo.RuntimePath, "data", "apparat.db"))
-		go func() {
-			_ = cmd.Run()
-		}()
 	}
 }
 
@@ -259,6 +257,10 @@ func (g *Game) pairFrom(host string) {
 
 // Enter the normal receiver workflow after the missing-user setup dialog closes.
 func (g *Game) openRequestedDiscovery() {
+	g.pollNetworkSelection()
+	if g.actions.networks != nil {
+		return
+	}
 	source, ok := g.runtimeInfo.Queries.(interface{ TakePairingDiscoveryRequest() bool })
 	if !ok || !source.TakePairingDiscoveryRequest() {
 		return

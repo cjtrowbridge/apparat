@@ -44,3 +44,4 @@ Enter a line and press Return. Use /quit to detach. List transcripts with `appar
 - `chat_test.go`: verifies the terminal entrypoint, actual JSON/HTTP tool round trip, session listing and resumed conversation against a local fixture.
 
 The installer calls `user-fingerprint` locally to verify the stored signed user profile and `trust-host --install OWNER_FINGERPRINT` on the worker to reserve its first login. A repeat with the same admin succeeds. A conflicting reservation stops the installer.
+Use `network-setup INTERFACE...` or `network-setup none` for first-time grants. Interactive identity setup offers the same choice. Existing settings are preserved. Use api-list to verify, and Worker settings to edit later.

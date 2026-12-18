@@ -19,6 +19,7 @@ import (
 )
 
 type inferencePool struct {
+	setup             setupQueue
 	titleDownloads    chan string
 	previews          sync.Map
 	generationCancels sync.Map
@@ -136,6 +137,17 @@ func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRos
 }
 func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
 	switch q.Operation {
+	case "decision-check":
+		return p.checkDecision(ctx, a.Cluster, a.User, q)
+	case "install-model", "check-model", "cancel-model":
+		return v, p.orderModel(ctx, a, q)
+	case "network-interfaces":
+		if p.runtime == nil || !p.setupAllowed(ctx, a) {
+			return v, httpapi.ErrDenied
+		}
+		info, e := p.runtime.NetworkInterfaces(ctx, "", q.Interfaces)
+		v.Interfaces = &info
+		return v, e
 	case "cancel-generation":
 		return p.cancelGeneration(ctx, a.Device, a.User, q.ID)
 	case "ensure-title-model":
@@ -171,6 +183,8 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		}
 		p.mu.RLock()
 		v.Protocol = 2
+		v.Status.Installer = true
+		v.Status.Setups = p.setup.snapshot()
 		v.Roster = p.roster
 		v.Status.Validators = len(p.roster.Peers)
 		v.Status.Updating = p.withdrawal.Worker
@@ -238,7 +252,7 @@ func (p *inferencePool) admit(ctx context.Context, j domain.InferenceJob) error 
 	if p.table == nil || !j.Valid() {
 		return errors.New("incompatible inference job")
 	}
-	ok, err := p.db.InferenceAccess(ctx, p.roster.Cluster, j.User, j.Pool, "", false)
+	ok, err := p.db.InferenceAccess(ctx, p.roster.Cluster, j.User, j.Pool, "", false, j.Packet.Decision != nil)
 	if err != nil || !ok {
 		return httpapi.ErrDenied
 	}
@@ -266,6 +280,9 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 	callerPaused, callerErr := p.db.IsPaused(ctx, cluster, caller)
 	if !valid || paused || readErr != nil || callerPaused || callerErr != nil {
 		return v, httpapi.ErrDenied
+	}
+	if q.Operation == "decision-check" {
+		return p.checkDecision(ctx, cluster, q.Job.User, q)
 	}
 	if q.Operation == "approved-terminal" {
 		return p.approvedTerminalPeer(ctx, caller, q)

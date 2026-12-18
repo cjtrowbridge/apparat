@@ -69,6 +69,7 @@ func (cause ModelInterruption) Error() string {
 }
 
 type ChatOutput struct {
+	Decision     *DecisionResult    `json:"decision,omitempty"`
 	Interruption ModelInterruption  `json:"interruption,omitempty"`
 	Finish       string             `json:"finish"`
 	Metrics      map[string]float64 `json:"metrics,omitempty"`
@@ -119,10 +120,11 @@ type ChatTool struct {
 }
 
 type ChatRequest struct {
-	ContextSize    int             `json:",omitempty" yaml:",omitempty"`
-	Thinking       ThinkingLevel   `json:",omitempty" yaml:",omitempty"`
-	ForkStage      string          `json:"forkStage,omitempty"`
-	ResponseSchema json.RawMessage `json:"responseSchema,omitempty"`
+	Decision       *DecisionRequest `json:"decision,omitempty"`
+	ContextSize    int              `json:",omitempty" yaml:",omitempty"`
+	Thinking       ThinkingLevel    `json:",omitempty" yaml:",omitempty"`
+	ForkStage      string           `json:"forkStage,omitempty"`
+	ResponseSchema json.RawMessage  `json:"responseSchema,omitempty"`
 	ChatAddress
 	Model              ModelRef `json:"model,omitzero"`
 	Job, Route, System string

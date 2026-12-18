@@ -93,6 +93,14 @@ func (g *Game) deviceManagementLinks(action string) []domain.ClusterOption {
 			options = append(options, opt)
 		}
 	}
+	for _, w := range g.serviceProjection.Devices {
+		if action == "worker-"+w.Fingerprint && w.Admin && w.Fingerprint != local.ID {
+			if !w.Paused {
+				options = append(options, domain.ClusterOption{Label: "Alternate endpoint", Route: domain.ClusterRoute{Page: "worker-endpoint", Worker: w.Fingerprint, Target: w.Cluster}})
+			}
+			options = append(options, domain.ClusterOption{Label: "Remove from cluster", Route: domain.ClusterRoute{Page: "remove-worker", Worker: w.Fingerprint, Target: w.Cluster}})
+		}
+	}
 	return options
 }
 

@@ -69,7 +69,15 @@ type InferenceJob struct {
 }
 
 func (j InferenceJob) Valid() bool {
-	return ValidID(j.Packet.Job) && ValidID(j.Packet.Session) && ValidID(j.Packet.Turn) && j.Owner != "" && j.User != "" && j.Revision != "" && ValidContextSize(j.Packet.ContextSize) && j.Packet.Thinking.Valid() && j.Packet.Model.Valid() && j.Packet.MaxOutputTokens > 0 && j.Packet.MaxOutputTokens <= 4096 && slices.ContainsFunc(DefaultPools(), func(p PoolDefault) bool {
+	if j.Packet.Decision != nil {
+		d := j.Packet.Decision
+		if !d.Valid() || d.Model != j.Packet.Model.Name || j.Packet.Model.Provider != "ollama" || j.Packet.Route != DecisionGeneration || len(j.Packet.Messages)+len(j.Packet.Tools)+len(j.Packet.ResponseSchema) != 0 || j.Packet.MaxOutputTokens != 0 || j.Packet.ContextSize != 0 || j.Packet.Thinking != "" || j.Packet.System != "" || j.Packet.ForkStage != "" {
+			return false
+		}
+	} else if j.Packet.Route == DecisionGeneration {
+		return false
+	}
+	return ValidID(j.Packet.Job) && ValidID(j.Packet.Session) && ValidID(j.Packet.Turn) && j.Owner != "" && j.User != "" && j.Revision != "" && ValidContextSize(j.Packet.ContextSize) && j.Packet.Thinking.Valid() && j.Packet.Model.Valid() && (j.Packet.Decision != nil || j.Packet.MaxOutputTokens > 0) && j.Packet.MaxOutputTokens <= 4096 && slices.ContainsFunc(DefaultPools(), func(p PoolDefault) bool {
 		return p.Name == j.Pool
 	})
 }
@@ -97,17 +105,18 @@ func OrderInferenceJobs(jobs []InferenceJob) {
 
 // InferenceCommand carries either a user-authorized submission or a pinned worker transition.
 type InferenceCommand struct {
-	Model     ModelRef `json:",omitzero"`
-	Chunk     GlobalChunk
-	Pool      string
-	Global    GlobalRequest
-	Artifact  *GlobalArtifact
-	Operation string
-	Roster    InferenceRoster
-	Job       InferenceJob
-	Claim     InferenceClaim
-	Output    *ChatOutput
-	ID        string
+	Interfaces *NetworkInterfaces `json:",omitempty"`
+	Model      ModelRef           `json:",omitzero"`
+	Chunk      GlobalChunk
+	Pool       string
+	Global     GlobalRequest
+	Artifact   *GlobalArtifact
+	Operation  string
+	Roster     InferenceRoster
+	Job        InferenceJob
+	Claim      InferenceClaim
+	Output     *ChatOutput
+	ID         string
 }
 type PeerObservation struct {
 	Received bool
@@ -121,8 +130,10 @@ type WorkerBenchmark struct {
 	CompletedMS int64
 }
 type InferenceStatus struct {
-	Benchmarks                           []WorkerBenchmark `json:",omitempty"`
-	Recent                               []TaskObservation `json:",omitempty"`
+	Installer                            bool                  `json:",omitempty"`
+	Setups                               map[string]ModelSetup `json:",omitempty"`
+	Benchmarks                           []WorkerBenchmark     `json:",omitempty"`
+	Recent                               []TaskObservation     `json:",omitempty"`
 	Received                             int
 	OldestQueuedMS                       int64
 	Updating                             string
@@ -141,11 +152,12 @@ type TaskObservation struct {
 }
 
 type InferenceReply struct {
-	Terminal      *WorkspaceView  `json:",omitempty"`
-	Participation json.RawMessage `json:",omitempty"`
-	Speed         *ModelSpeed     `json:",omitempty"`
-	Executor      InferencePeer   `json:",omitzero"`
-	Protocol      int             `json:",omitempty"`
+	Interfaces    *NetworkInterfaces `json:",omitempty"`
+	Terminal      *WorkspaceView     `json:",omitempty"`
+	Participation json.RawMessage    `json:",omitempty"`
+	Speed         *ModelSpeed        `json:",omitempty"`
+	Executor      InferencePeer      `json:",omitzero"`
+	Protocol      int                `json:",omitempty"`
 	Projects      []ChatProject
 	Cursor        string
 	Chunk         *GlobalChunk

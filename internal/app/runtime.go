@@ -26,14 +26,6 @@ import (
 	"time"
 )
 
-type Mode string
-
-const (
-	ModeGUI      Mode = "gui"
-	ModeHeadless Mode = "headless"
-	ModeAuto     Mode = "auto"
-)
-
 type Runtime struct {
 	inference           *inferencePool
 	inventory           *inventory.Monitor
@@ -43,40 +35,41 @@ type Runtime struct {
 	workspaceCache      workspaceCache
 	terminals           terminal.Host
 	// WorkerEvents is set by the standalone daemon before initialization.
-	WorkerEvents     io.Writer
-	ResolveSaved     func(context.Context, string, string) (string, error)
-	ResolvePeer      func(context.Context, string, string) (string, error)
-	syncHint         chan struct{}
-	inventoryHint    chan struct{}
-	discoveryWorkers sync.WaitGroup
-	Keys             *identity.Session
-	Personal         *identity.Personal
-	openDiscovery    atomic.Bool
-	trustMu          sync.Mutex
-	trustDialog      identity.Dialog
-	reviewedPins     map[string]string
-	claimMu          sync.Mutex
-	workspaceMu      sync.Mutex
-	pages            projectgit.DirectoryPages
-	observations     telemetry.Ring
-	recording        captureSession
-	documents        ProjectDocuments
-	mu               sync.Mutex
-	lifecycle        sync.Mutex
-	mode             Mode
-	config           config.Config
-	database         *persistence.DB
-	lock             *platform.Lock
-	lastRun          logging.LastRun
-	logger           logging.Logger
-	serviceManager   *Services
-	drivers          map[string]Probe
-	claimServer      *httpapi.Server
-	server           *httpapi.Server
-	state            string
-	cancel           context.CancelFunc
-	stopped          chan struct{}
-	hook             func(string) error
+	WorkerEvents                io.Writer
+	workerPaths                 sync.Map
+	ResolveSaved                func(context.Context, string, string) (string, error)
+	ResolvePeer                 func(context.Context, string, string) (string, error)
+	syncHint                    chan struct{}
+	inventoryHint               chan struct{}
+	discoveryWorkers            sync.WaitGroup
+	Keys                        *identity.Session
+	Personal                    *identity.Personal
+	openDiscovery, openNetworks atomic.Bool
+	trustMu                     sync.Mutex
+	trustDialog                 identity.Dialog
+	reviewedPins                map[string]string
+	claimMu                     sync.Mutex
+	workspaceMu                 sync.Mutex
+	pages                       projectgit.DirectoryPages
+	observations                telemetry.Ring
+	recording                   captureSession
+	documents                   ProjectDocuments
+	mu                          sync.Mutex
+	lifecycle                   sync.Mutex
+	mode                        Mode
+	config                      config.Config
+	database                    *persistence.DB
+	lock                        *platform.Lock
+	lastRun                     logging.LastRun
+	logger                      logging.Logger
+	serviceManager              *Services
+	drivers                     map[string]Probe
+	claimServer                 *httpapi.Server
+	server                      *httpapi.Server
+	state                       string
+	cancel                      context.CancelFunc
+	stopped                     chan struct{}
+	hook                        func(string) error
 }
 
 func NewRuntime(mode Mode) (*Runtime, error) {

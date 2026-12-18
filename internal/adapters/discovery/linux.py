@@ -270,7 +270,8 @@ def serve(db, rule, headless=False):
             finally:
                 self.slots.release()
 
-    with ScopedServer((addr, 0), Handler, bind_and_activate=False) as listener:
+    port = 44571 if dev == "tailscale0" and headless else 0
+    with ScopedServer((addr, port), Handler, bind_and_activate=False) as listener:
         listener.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, dev.encode()+b"\0")
         listener.server_bind()
         listener.server_activate()
@@ -337,33 +338,22 @@ def supervise(db, path, *options):
             worker.wait()
 
 
-def configure(db):
-    import gi
-    gi.require_version("Gtk", "3.0")
-    from gi.repository import Gtk
-    dialog = Gtk.Dialog(title="API configuration")
-    dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-    dialog.add_button("Save", Gtk.ResponseType.OK)
-    box = dialog.get_content_area()
-    box.add(Gtk.Label(label="Allow API hosting on these networks and interfaces"))
-    switch = Gtk.CheckButton(label="Enable API server")
-    switch.set_active(enabled(db))
-    box.add(switch)
-    previous = saved(db)
-    active = profiles()
-    checks = {}
-    for rule in sorted(set(previous).union(active)):
-        dev, uuid, gateway, address = rule.split("/")
-        label = f"{dev} · {address} · gateway {gateway}"
-        if rule not in active:
-            label += " (unavailable)"
-        checks[rule] = Gtk.CheckButton(label=label)
-        checks[rule].set_active(rule in previous)
-        box.add(checks[rule])
-    dialog.show_all()
-    if dialog.run() == Gtk.ResponseType.OK:
-        save(db, [key for key, check in checks.items() if check.get_active()], switch.get_active())
-    dialog.destroy()
+def interfaces(db, selection=None):
+    available = profiles()
+    db.execute("BEGIN IMMEDIATE" if selection is not None else "BEGIN")
+    with db:
+        active = grants(db)
+        current = saved(db)
+        version = hashlib.sha256(json.dumps([active, current]).encode()).hexdigest()
+        if selection is not None:
+            if selection["Revision"] != version:
+                raise ValueError("Interface settings changed, reload")
+            rules = sorted(set(selection["Selected"]))
+            if not set(rules).issubset(set(available).union(active)):
+                raise ValueError("Interface unavailable, reload")
+            save(db, rules)
+            return
+        print(json.dumps(dict(Revision=version, Available=sorted(available), Selected=active)))
 
 
 def main():
@@ -374,8 +364,10 @@ def main():
     with contextlib.closing(sqlite3.connect(path)) as db:
         if mode.startswith("updates-"):
             update_command(db, mode[8:], args)
-        elif mode == "configure":
-            configure(db)
+        elif mode == "interfaces":
+            interfaces(db, json.load(sys.stdin) if args else None)
+        elif mode == "setup-networks":
+            setup_networks(db, args)
         elif mode == "serve":
             # Exit if the supervisor dies, including abrupt app shutdown.
             import ctypes

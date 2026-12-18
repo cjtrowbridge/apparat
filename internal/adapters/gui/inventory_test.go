@@ -38,7 +38,7 @@ func inventoryGame(t *testing.T, width, height int) *Game {
 		}
 		if s.ActionID == "worker-fixture" {
 			selected = i
-			if s.CapabilityIcon == "" || len(s.DetailSections) != 6 {
+			if s.CapabilityIcon == "" || len(s.DetailSections) != 7 {
 				t.Fatal("missing device inventory or badge")
 			}
 			pane := widget.NewContainer()
@@ -58,7 +58,7 @@ func inventoryGame(t *testing.T, width, height int) *Game {
 			}
 		}
 	}
-	if selected < 0 || icons != 5 {
+	if selected < 0 || icons != 6 {
 		t.Fatal(selected, icons)
 	}
 	g.selectSection(hud.TabCluster, selected)

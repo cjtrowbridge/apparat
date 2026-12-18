@@ -154,7 +154,7 @@ func (g *Game) pollProjects() {
 		}
 		if r.reload {
 			f.catalogLoaded = true
-			f.rows = r.rows
+			g.replaceProjects(r.rows)
 			f.olderPages = nil
 
 			f.defaultAccount = r.defaultAccount

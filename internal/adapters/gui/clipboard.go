@@ -29,6 +29,12 @@ func (g *Game) clipboardError(message string) {
 
 func (g *Game) drawClipboardNotice(dst *ebiten.Image) {
 	n := g.clipboardNotice
+	if g.pull.scope != "" && g.pull.distance >= bodyScrollDragThreshold {
+		n = clipboardNotice{"Pull to refresh", time.Now().Add(time.Second)}
+		if g.pull.distance >= pullThreshold {
+			n.message = "Release to refresh"
+		}
+	}
 	if time.Now().Before(n.until) {
 		words := strings.Fields(n.message)
 		width := max(1, (dst.Bounds().Dx()-16)/6)

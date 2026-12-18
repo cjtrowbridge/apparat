@@ -51,6 +51,13 @@ func run() (code int) {
 	if len(os.Args) > 1 && os.Args[1] == "trust-host" {
 		return trustHost(os.Args[2:])
 	}
+	if len(os.Args) > 1 && os.Args[1] == "network-setup" {
+		cfg, err := config.Load(config.Options{DefaultMode: config.ModeHeadless})
+		if err != nil {
+			return 1
+		}
+		return setupNetworks(cfg, os.Args[2:])
+	}
 	if len(os.Args) > 1 && os.Args[1] == "identity-setup" {
 		return setupIdentity(os.Args[2:])
 	}

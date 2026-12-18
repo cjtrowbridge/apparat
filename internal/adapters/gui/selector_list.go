@@ -32,6 +32,11 @@ func (game *Game) selectorRows() *widget.Container {
 
 func (game *Game) buildMasterList(tabData hud.Tab, layoutData interface{}) widget.PreferredSizeLocateableWidget {
 	listContainer := game.selectorRows()
+	if tabData.ID() == hud.TabProjects && game.projects.store != nil {
+		game.projectButton(listContainer, "Refresh", game.refreshProjects)
+	} else if tabData.ID() == hud.TabCluster {
+		game.projectButton(listContainer, "Refresh", game.refreshCluster)
+	}
 	var actions *widget.Container
 	for index, section := range tabData.Sections {
 		if section.IsSelectorHeading() {
@@ -164,4 +169,25 @@ func (game *Game) selectSection(tabID hud.TabID, index int) {
 		game.detailOpen[tabID] = true
 	}
 	game.rebuildUI(game.shell.Snapshot())
+}
+func (game *Game) addHeading(shell *widget.Container, title string, id hud.TabID) {
+	if id == hud.TabGlobalSession {
+		title = "Global Planning Agent"
+	}
+	heading := widget.NewText(
+		widget.TextOpts.Text(title, game.pageTitleFace, game.theme.ButtonTheme.TextColor.Idle),
+		widget.TextOpts.MaxWidth(float64(game.hudPreferredWidth())),
+	)
+	if id == hud.TabCluster {
+		shell.AddChild(game.clusterHeader(heading))
+	} else {
+		game.cluster.gear = nil
+		if id == hud.TabGlobalSession {
+			group := planningColumn()
+			group.AddChild(heading, widget.NewText(widget.TextOpts.Text("Ask what’s happening across every project and node in your cluster.", game.theme.ButtonTheme.TextFace, game.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(game.hudPreferredWidth()))))
+			shell.AddChild(group)
+			return
+		}
+		shell.AddChild(heading)
+	}
 }

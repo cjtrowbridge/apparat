@@ -1745,7 +1745,7 @@ completed prototype checklists retain R2 as historical evidence of the old bindi
 
 ### Local identity and authenticated loopback REST
 
-- [ ] Replace Phase 8 automatic loopback startup with client-only GUI defaults, a Settings API configuration modal and equivalent Linux headless CLI. Initialize unconfigured Linux headless workers on their first eligible LAN so installation makes them discoverable. Preserve explicit settings and require a saved network/interface pair for each listener, including loopback. Verify outbound client use with zero inbound listeners.
+- [ ] Replace Phase 8 automatic loopback startup with client-only GUI defaults, an in-app network interface selection modal during setup and in Settings, and an equivalent Linux headless setup choice. Initialize unconfigured Linux headless workers on their first eligible LAN so installation makes them discoverable. Preserve explicit settings and require a saved network/interface pair for each listener, including loopback. Verify outbound client use with zero inbound listeners.
 - [ ] Qualify binding, roaming, VPN loss, revocation and active-stream shutdown with allowed and denied ingress paths on IPv4 and IPv6. Apply the same restriction to discovery advertisements, public-key lookup and future inference serving. The first discovery milestone permits only the explicitly scoped anonymous bootstrap responder and advertisement. Protected non-loopback routes require the Phase 10 network authorization gates.
 - [ ] Before network enrollment, complete the [local node identity and REST plan](plans/current/2026-11-22-12-00-00_node-identity-and-rest.md). Demonstrate first-run setup, reuse, recovery and reversible protection changes across GUI and headless ownership.
 - [ ] On Linux and Pixel 4a, read the public key while locked, receive an anonymous JSON 401, then issue a local credential and successfully query the protected API. Verify restart preserves the fingerprint and invalidates the token.
@@ -1754,7 +1754,7 @@ completed prototype checklists retain R2 as historical evidence of the old bindi
 
 ### Network configuration and trusted directory
 
-The [cluster retirement, connectivity and inference plan](plans/future/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14.
+The [cluster retirement, connectivity and inference plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14.
 
 - [ ] Let an administrator permanently retire an offline worker by verified identity. Reconcile outstanding claims before changing voting membership, preserve history and prevent stale replicas from restoring access.
 
@@ -1988,7 +1988,8 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 
 **Deferred:** Distributed queue execution to Phase 13 and route/pool selection to Phase 14.
 
-- [ ] Review [Decision Generation and the per-type model matrix](docs/decision-generation.md) before adding typed dispatch or worker installation actions.
+- [x] Review [Decision Generation and the per-type model matrix](docs/decision-generation.md) before adding typed dispatch or worker installation actions.
+- [ ] Qualify typed dispatch, model setup and cancellation on the surviving workers, including native context and runtime failure recovery.
 - [ ] Qualify decision models separately from text generation, including typed System One calls, agent knowledge and routing through Phases 13–14.
 - [ ] Provide a model-by-host view per inference type with authorized installation, native context configuration where supported and verified readiness.
 - [x] Initial single-port loopback Ollama metadata discovery, authorized worker inventory, persistent administrator port trials and Cluster capability views.

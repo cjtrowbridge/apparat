@@ -187,14 +187,18 @@ func inferenceChange(result sql.Result, err error) error {
 }
 
 // InferenceAccess checks present user and pool policy before accepting or executing work.
-func (db *DB) InferenceAccess(ctx context.Context, cluster, user, pool, worker string, owned bool) (bool, error) {
+func (db *DB) InferenceAccess(ctx context.Context, cluster, user, pool, worker string, owned bool, decisions ...bool) (bool, error) {
+	service := "text-generation"
+	if len(decisions) > 0 && decisions[0] {
+		service = "decision-generation"
+	}
 	var yes bool
 	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM cluster_users u WHERE u.cluster=? AND u.user_id=? AND u.admission='approved'
- AND (u.admin=1 OR EXISTS(SELECT 1 FROM effective_pool_grants g WHERE g.cluster=u.cluster AND g.pool=? AND g.service='text-generation' AND g.principal IN (u.user_id,'public')))
+ AND (u.admin=1 OR EXISTS(SELECT 1 FROM effective_pool_grants g WHERE g.cluster=u.cluster AND g.pool=? AND g.service=? AND g.principal IN (u.user_id,'public')))
 
  AND (?='' OR ? OR NOT EXISTS(SELECT 1 FROM device_participation WHERE cluster=u.cluster AND target=? AND paused=1))
  AND (?='' OR ? OR NOT EXISTS(SELECT 1 FROM inference_pool_settings s WHERE s.cluster=u.cluster AND s.worker=? AND s.pool=? AND s.enabled=0))
- AND (?='' OR NOT EXISTS(SELECT 1 FROM local_runtime WHERE (key='worker_update_installing' OR (key='worker_update_drain_requested' AND ?=0)) AND value='1')))`, cluster, user, pool, worker, owned, worker, worker, owned, worker, pool, worker, owned).Scan(&yes)
+ AND (?='' OR NOT EXISTS(SELECT 1 FROM local_runtime WHERE (key='worker_update_installing' OR (key='worker_update_drain_requested' AND ?=0)) AND value='1')))`, cluster, user, pool, service, worker, owned, worker, worker, owned, worker, pool, worker, owned).Scan(&yes)
 	return yes, err
 }
 

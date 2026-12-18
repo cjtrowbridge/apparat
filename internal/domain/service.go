@@ -38,6 +38,11 @@ type NodeHealth struct {
 	State   string `json:"state"`
 	Ready   bool   `json:"ready"`
 }
+type NetworkInterfaces struct {
+	Revision            string
+	Available, Selected []string
+}
+
 type Device struct {
 	OS             string `json:"os"`
 	Architecture   string `json:"architecture"`
@@ -67,6 +72,8 @@ type RosterInventory struct {
 }
 
 type ClusterDevice struct {
+	Alternate            string                      `json:"-"`
+	Path                 string                      `json:"-"`
 	Joining              bool                        `json:",omitempty"`
 	ParticipationPending bool                        `json:",omitempty"`
 	Paused               bool                        `json:",omitempty"`

@@ -33,6 +33,8 @@ func (g *Game) actionCatalog() []catalogAction {
 		actions = append(actions, catalogAction{hud.Destination{Address: key, Name: name, Path: path}, open})
 	}
 	g.bubbleActions(add)
+	g.refreshActions(add)
+	g.matrixActions(add)
 	g.modelActions(add)
 	g.terminalActions(add)
 	for index, tab := range g.shell.Snapshot().Tabs {
@@ -56,7 +58,6 @@ func (g *Game) actionCatalog() []catalogAction {
 	}
 	return actions
 }
-
 func (g *Game) registerGameActions(add registerAction, index int, owner string) {
 	for id, name := range surface.GameNames() {
 		add("game", owner, strconv.Itoa(id), name, "STMPCK / "+name, func() {
@@ -70,7 +71,6 @@ func (g *Game) registerGameActions(add registerAction, index int, owner string) 
 		})
 	}
 }
-
 func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Tab) {
 	owner := string(tab.ID())
 	for _, section := range tab.Sections {
@@ -102,11 +102,10 @@ func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Ta
 		add("screen", owner, "edit-name", "Edit screen name", "Settings / Personal identity / Edit screen name", g.editName)
 	}
 	if runtime.GOOS == "linux" {
-		add("screen", owner, "api-hosting", "Configure API hosting", "Settings / API configuration / Configure API hosting", g.configureAPI)
+		add("screen", owner, "api-hosting", networkTitle, "Settings / Network interfaces / "+networkTitle, g.configureAPI)
 	}
 	add("screen", owner, "actions", "Command directory", "Settings / Voice Commands / Command directory", g.openActionBrowser)
 }
-
 func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab) {
 	owner := string(tab.ID())
 	if tab.ID() == hud.TabCluster {
@@ -134,7 +133,7 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 					key, _ := json.Marshal(r)
 					add("cluster-page", r.Worker, string(key), o.Label, "Cluster / "+f.page.Title+" / "+o.Label, func() {
 						g.selectTab(index, nil)
-						g.clusterOpen(r)
+						g.clusterSelect(o)
 					})
 				}
 			}
@@ -190,6 +189,9 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 		for _, opt := range g.deviceManagementLinks(s.ActionID) {
 			key, _ := json.Marshal(opt.Route)
 			kind := "device-pools"
+			if opt.Route.Page == "remove-worker" || opt.Route.Page == "worker-endpoint" {
+				kind = opt.Route.Page
+			}
 			if opt.Route.Page == "ollama" {
 				kind = "configure-ollama"
 			}
@@ -224,7 +226,7 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 				pool()
 			})
 		}
-		manage := g.workerPage(s.ActionID, "machine", true)
+		manage := g.workerPage(s.ActionID, "worker-settings", true)
 		if tab.ID() == hud.TabCluster && manage != nil {
 			add("manage-worker", owner, s.ActionID, "Manage "+s.Title, path+" / Worker settings", func() {
 				g.selectTab(index, nil)
@@ -272,7 +274,6 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 		})
 	}
 }
-
 func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p domain.Project, path string) {
 	selectWorkspace := func() {
 		if g.projects.workspace.id != p.ID {
@@ -342,7 +343,6 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 		})
 	}
 }
-
 func (g *Game) openConversation(id string) {
 	g.projects.workspace.chatDraft = false
 	g.projects.workspace.threadTitle = domain.LocalThreadChoice(id).Label
@@ -350,7 +350,6 @@ func (g *Game) openConversation(id string) {
 	g.projects.workspace.setThread(id)
 	g.workspaceGo("conversation", "chat")
 }
-
 func (g *Game) queryActions(query string, voice bool) hud.ActionMatches {
 	actions := g.actionCatalog()
 	destinations := make([]hud.Destination, 0, len(actions))
@@ -359,7 +358,6 @@ func (g *Game) queryActions(query string, voice bool) hud.ActionMatches {
 	}
 	return hud.QueryActions(destinations, query, voice)
 }
-
 func (g *Game) invokeAction(id hud.ActionAddress) {
 	for _, a := range g.actionCatalog() {
 		if a.Address != id {
@@ -389,7 +387,6 @@ func (g *Game) awaitProjectCatalog() bool {
 	}
 	return true
 }
-
 func (g *Game) openProjectConversation(item domain.WorkspaceChoice) {
 	g.projects.workspace.chatDraft = false
 	g.projects.workspace.setThread(item.ID)

@@ -56,6 +56,9 @@ type message struct {
 }
 
 func (p *Completions) Dispatch(ctx context.Context, r domain.ChatRequest) (*domain.ChatOutput, error) {
+	if r.Decision != nil {
+		return p.decide(ctx, *r.Decision)
+	}
 	// Older saved continuations end in an assistant-authored takeaway. On the wire,
 	// explicitly request the next action so the model does not continue that prefill with EOS.
 	if len(r.Messages) > 1 && r.Route == "cluster" && r.ForkStage == "" && len(r.ResponseSchema) == 0 {
@@ -169,4 +172,26 @@ func (p *Completions) open(ctx context.Context, body []byte) (*http.Response, *d
 		return nil, nil, domain.ModelService
 	}
 	return resp, nil, nil
+}
+
+// System One is a single bounded response. It accepts no generation controls.
+func (p *Completions) decide(ctx context.Context, d domain.DecisionRequest) (*domain.ChatOutput, error) {
+	if !d.Valid() || p.model != d.Model || !strings.HasPrefix(p.endpoint, "http://127.0.0.1:") || !strings.HasSuffix(p.endpoint, "/api/chat") {
+		return nil, errors.New("invalid local decision request")
+	}
+	local := *p
+	local.endpoint = strings.TrimSuffix(p.endpoint, "/api/chat") + "/v1/systemone"
+	body, err := json.Marshal(d)
+	if err != nil {
+		return nil, err
+	}
+	raw, failure, err := local.send(ctx, body)
+	if err != nil || failure != nil {
+		return failure, err
+	}
+	var result domain.DecisionResult
+	if json.Unmarshal(raw, &result) != nil || !d.Accepts(result) {
+		return &domain.ChatOutput{Finish: "error", Text: "Invalid decision response"}, nil
+	}
+	return &domain.ChatOutput{Finish: "decision", Decision: &result}, nil
 }

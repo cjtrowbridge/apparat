@@ -53,7 +53,17 @@ func (n *Runtime) cancelStoppedGeneration(ctx context.Context, w persistence.Cha
 	if step.Output != nil || step.Route != "cluster" {
 		return true
 	}
-	q := domain.InferenceCommand{Operation: "cancel-generation", ID: step.Job, Job: domain.InferenceJob{User: w.User}}
+	complete := n.cancelChatJob(ctx, w, step.Job)
+	child := decisionChildID(step.Job)
+	_, err := n.database.FrozenChatPacket(ctx, child)
+	if err == nil {
+		return n.cancelChatJob(ctx, w, child) && complete
+	}
+	return complete
+}
+
+func (n *Runtime) cancelChatJob(ctx context.Context, w persistence.ChatWork, job string) bool {
+	q := domain.InferenceCommand{Operation: "cancel-generation", ID: job, Job: domain.InferenceJob{User: w.User}}
 	p := n.inference
 	if p != nil {
 		roster := p.votingRoster()

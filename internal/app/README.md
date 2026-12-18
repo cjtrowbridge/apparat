@@ -171,3 +171,10 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `chat_approval.go`: Routes chat decisions to the transcript writer and reconciles execution on the terminal host.
 
 - `chat_approval_test.go`: Checks authenticated device handoff, competing decisions and one real shell execution on a separate worker.
+- `retirement.go`: Confirm an exact saved worker, require signed acceptance on a survivor and test stale replay, membership and self-protection. An unavailable survivor leaves the operation unconfirmed. Run TestPermanentWorkerRetirement.
+- `retirement_test.go`: Verify irreversible voter withdrawal against a pinned worker fixture.
+- `worker_paths.go`: Verify an alternate address per saved worker. TestOverlayFallback exercises a failed primary path and identity mismatch.
+- `decision_tool.go`: Freeze a deterministic System One child job on the chat owner and verify typed results before handing them to the agent. TestDecision covers durable execution.
+- `model_setup.go`: Serializes administrator model orders, checks, status and cancellation. A restart drops volatile readiness and requires a fresh check.
+- `model_native.go`: Stages and compares text manifests before applying a native default to a new download. Verify source digest, readback and temporary tag cleanup with a loopback fixture.
+- `decision_tool_test.go`: Runs synthetic System One jobs over the authenticated worker API. Check single dispatch and setup deduplication with TestDecisionAgreement.

@@ -217,3 +217,4 @@ The no-flag build adds `linux/arm64/apparat` on Linux amd64. Its CGo compilation
   Setup sends a short chat and checks the matching model's VRAM allocation on every run,
   including after maintenance. Failure during replacement restores the previous service.
   After success its stopped container remains available for rollback.
+On first installation `install_worker.py HOST --interface ens18 --interface tailscale0` selects existing interfaces before service startup. Use `--interface none` for client only. Interactive installs prompt on a fresh host. Unattended installs without options retain first-LAN provisioning. Existing grants are preserved. Missing interfaces stop setup. Check `apparatd api-list` on the worker.

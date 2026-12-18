@@ -66,6 +66,7 @@ func safeName(s string, limit int) bool {
 }
 
 type modelMetadata struct {
+	decision bool
 	text     bool
 	context  int
 	maximum  int
@@ -115,6 +116,9 @@ func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domai
 			model.maximum = info.maximumContext()
 			model.thinking = info.thinkingOptions(version.Version)
 			for _, kind := range info.Capabilities {
+				if kind == "decision" {
+					model.decision = true
+				}
 				if kind == "completion" {
 					model.text = true
 				}
@@ -139,7 +143,7 @@ func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domai
 		if window <= 0 {
 			window = model.context
 		}
-		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ContextTokens: window, Text: model.text, MaxContextTokens: model.maximum, Thinking: model.thinking})
+		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ConfiguredContext: model.context, ContextTokens: window, Text: model.text && !model.decision, Decision: model.decision, MaxContextTokens: model.maximum, Thinking: model.thinking})
 	}
 	clear(cache)
 	for k, b := range next {
