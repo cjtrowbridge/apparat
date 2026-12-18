@@ -70,7 +70,7 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 		}
 		ref.Digest = m.Digest
 		label = "✓ Ready"
-		if m.Digest == "" || status.Phase == "Ready" && status.Digest != m.Digest {
+		if m.Digest == "" || status.Phase == "Ready" && status.Digest != m.Digest || m.Decision && !m.Loaded && status.Phase == "" {
 			label = "Installed"
 		}
 		if m.MaxContextTokens > 0 && m.ConfiguredContext != m.MaxContextTokens {

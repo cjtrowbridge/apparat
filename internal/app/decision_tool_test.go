@@ -76,6 +76,9 @@ func TestDecisionAgreement(t *testing.T) {
 	if !a.p.runtime.canDecide(ctx, work, ref) || a.p.runtime.canDecide(ctx, work, domain.ModelRef{Name: "missing", Provider: "ollama"}) {
 		t.Fatal("decision preflight did not distinguish installed tag")
 	}
+	if a.p.setup.snapshot()[ref.Name].Phase != "Ready" {
+		t.Fatal("a validated decision did not establish readiness")
+	}
 	ref.Worker = a.peer.ID
 	ref.Digest = "abc"
 	q := domain.InferenceCommand{ID: commandID(), Model: ref, Operation: "check-model", Pool: "decision-generation"}

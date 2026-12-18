@@ -46,7 +46,7 @@ func (db *DB) SaveWindowState(ctx context.Context, w domain.WindowState) error {
 	if w.Width <= 0 || w.Height <= 0 {
 		return errors.New("invalid window size")
 	}
-	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO desktop_window VALUES(1,?,?,?,?,?,?,?)", w.Width, w.Height, w.X, w.Y, w.Maximized, w.Monitor)
+	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO desktop_window VALUES(1,?,?,?,?,?,?)", w.Width, w.Height, w.X, w.Y, w.Maximized, w.Monitor)
 	return err
 }
 

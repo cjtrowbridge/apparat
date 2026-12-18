@@ -62,8 +62,12 @@ func TestClusterModelMatrix(t *testing.T) {
 		t.Fatal(action)
 	}
 	d.Inventory.Models = []domain.InventoryModel{{Name: tag, Decision: true, Digest: "abc"}}
+	label, action, _ := modelCell(d, tag, "decision-generation")
+	if label != "Installed" || action != "" {
+		t.Fatal("decision metadata alone cannot prove runner support", label, action)
+	}
 	d.Inference.Setups = map[string]domain.ModelSetup{tag: {Phase: "Ready", Digest: "abc", Version: "1", Port: 1}}
-	label, _, _ := modelCell(d, tag, "decision-generation")
+	label, _, _ = modelCell(d, tag, "decision-generation")
 	if !strings.Contains(label, "Ready") {
 		t.Fatal(label)
 	}

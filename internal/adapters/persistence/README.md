@@ -93,3 +93,5 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 - `participation.go`: Persists worker execution preferences and validates signed settings.
 
 The model_setups local_runtime entry holds the latest completed operation per tag. A failed write must surface in setup status. Check persistence with TestDecisionAgreement.
+
+Keep the cancellation marker and immutable job separate. Exclude cancelled queued rows from dispatch and queue totals and display their cancelled state in history. TestCancelledUnservedRequest covers this even without an eligible worker. TestDesktopPlacement checks all six window values.

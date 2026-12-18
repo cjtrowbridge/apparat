@@ -29,6 +29,19 @@ func (p *modelPicker) optionLabel(m domain.ModelRef, options []domain.ModelOptio
 		}
 		return m.Name
 	}
+	suffix := ""
+	for _, o := range options {
+		if o.Model != m || len(o.Offerings) == 0 {
+			continue
+		}
+		suffix = " · No enabled Chat Pool worker"
+		for _, offer := range o.Offerings {
+			if !offer.ChatDisabled {
+				suffix = ""
+				break
+			}
+		}
+	}
 	digest := strings.TrimPrefix(m.Digest, "sha256:")
 	size := min(8, len(digest))
 	duplicate := false
@@ -44,9 +57,9 @@ func (p *modelPicker) optionLabel(m domain.ModelRef, options []domain.ModelOptio
 		}
 	}
 	if duplicate && size > 0 {
-		return m.Name + " · " + digest[:size]
+		return m.Name + " · " + digest[:size] + suffix
 	}
-	return m.Name
+	return m.Name + suffix
 }
 func (g *Game) modelActions(add registerAction) {
 	addr, active := g.modelAddress()

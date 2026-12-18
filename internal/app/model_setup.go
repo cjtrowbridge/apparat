@@ -218,3 +218,25 @@ func modelSpace(disks []domain.Capacity, required uint64) bool {
 	}
 	return len(disks) > 0 && required > 0
 }
+
+// A normal validated answer also establishes readiness for manually installed models.
+// Never run an extra verification prompt or overwrite an in-flight setup.
+func (p *inferencePool) recordDecisionReady(ctx context.Context, m domain.ModelRef) {
+	s := &p.setup
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	old := s.results[m.Name]
+	if m.Digest == "" || s.pending != nil || old.Digest == m.Digest && old.Phase == "Ready" {
+		return
+	}
+	next := maps.Clone(s.results)
+	if next == nil {
+		next = map[string]domain.ModelSetup{}
+	}
+	v := p.inventory.Snapshot()
+	next[m.Name] = domain.ModelSetup{Phase: "Ready", Digest: m.Digest, Port: v.Port, Version: v.Version}
+	err := p.db.SaveModelSetups(ctx, next)
+	if err == nil {
+		s.results = next
+	}
+}

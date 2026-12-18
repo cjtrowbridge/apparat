@@ -30,14 +30,18 @@ func (p *inferencePool) mergeMembership(ctx context.Context, r domain.InferenceR
 	if r.Cluster != p.roster.Cluster {
 		return r, errors.New("cluster identity mismatch")
 	}
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	peers := slices.Clone(r.Peers)
-	for _, peer := range peers {
-		seen[peer.ID] = true
+	for i, peer := range peers {
+		seen[peer.ID] = i
 	}
 	for _, peer := range append(slices.Clone(p.roster.Peers), p.roster.Inactive...) {
-		if !seen[peer.ID] {
+		i, known := seen[peer.ID]
+		if !known {
 			peers = append(peers, peer)
+		} else if stableAddress(peers[i].Address, "44571") == peer.Address && peer.Address != "" {
+			// A routed console can retain an obsolete dynamic port for the same LAN host.
+			peers[i].Address = peer.Address
 		}
 	}
 	slices.SortFunc(peers, func(a, b domain.InferencePeer) int {

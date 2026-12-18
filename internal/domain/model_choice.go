@@ -4,6 +4,7 @@ package domain
 
 import (
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -50,6 +51,7 @@ func (m ModelRef) MatchRank(candidate ModelRef) int {
 var ErrModelConflict = errors.New("the default changed on another device; review the new default and retry")
 
 type ModelOffering struct {
+	ChatDisabled     bool `json:",omitempty"`
 	Worker           string
 	Host             string
 	Fresh            bool
@@ -90,7 +92,7 @@ type ModelEdit struct {
 
 func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterDevice, now time.Time) []ModelOption {
 	groups := map[ModelRef]ModelOption{}
-	add := func(v WorkerInventory, id, host string) {
+	add := func(v WorkerInventory, id, host string, disabled bool) {
 		fresh := v.HasText(now)
 		if !fresh && !(v.LastContact > 0 && v.ReportedText()) {
 			return
@@ -108,7 +110,7 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 			}
 			option := groups[ref]
 			option.Model = ref
-			option.Offerings = append(option.Offerings, ModelOffering{Worker: id, Host: host, Fresh: fresh, ContextTokens: m.ContextTokens, MaxContextTokens: m.MaxContextTokens, Thinking: m.Thinking})
+			option.Offerings = append(option.Offerings, ModelOffering{ChatDisabled: disabled, Worker: id, Host: host, Fresh: fresh, ContextTokens: m.ContextTokens, MaxContextTokens: m.MaxContextTokens, Thinking: m.Thinking})
 			if fresh && m.ContextTokens > 0 && (option.ContextTokens == 0 || m.ContextTokens < option.ContextTokens) {
 				option.ContextTokens = m.ContextTokens
 			}
@@ -127,10 +129,13 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 			groups[ref] = option
 		}
 	}
-	add(local, device.ID, device.DisplayName(""))
+	add(local, device.ID, device.DisplayName(""), false)
 	for _, p := range peers {
 		if p.Inventory != nil {
-			add(*p.Inventory, p.Fingerprint, p.Host)
+			disabled := slices.ContainsFunc(p.Roster, func(d PoolDevice) bool {
+				return d.Worker && d.ID == p.Fingerprint && slices.Contains(d.DisabledPools, "Chat Pool")
+			})
+			add(*p.Inventory, p.Fingerprint, p.Host, disabled)
 		}
 	}
 	var result []ModelOption

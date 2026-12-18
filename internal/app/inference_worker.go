@@ -277,6 +277,9 @@ func (p *inferencePool) runOwned(ctx context.Context, roster domain.InferenceRos
 	if err != nil {
 		return false
 	}
+	if output.Decision != nil && output.Finish == "decision" && r.Job.Packet.Decision != nil && r.Job.Packet.Decision.Accepts(*output.Decision) {
+		p.recordDecisionReady(ctx, served)
+	}
 	voters := claimVoters(roster, r.Job.Owner, p.self)
 	if len(voters.Peers) == len(roster.Peers) {
 		return p.publishResult(ctx, roster, c, *output)

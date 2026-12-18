@@ -319,3 +319,5 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 
 One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Run discovery_test.py to check stale writes.
 - `cluster_tables.go`: Preserves cell borders and column widths on narrow screens. Horizontal drags and arrow controls move columns. Verify vertical scrolling, focus recovery and touch release in the rendered Cluster views.
+
+TestSlideLockSurvivesReleaseUntilDraggedHome holds the pointer on the overlapping boundary before overshooting Lock. Use absolute press coordinates for return motion. TestDisabledPoolModelLabel checks the global model picker warning for a version with no enabled worker.

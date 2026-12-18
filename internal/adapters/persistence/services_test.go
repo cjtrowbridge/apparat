@@ -267,3 +267,43 @@ func BenchmarkThreeServiceQuery(b *testing.B) {
 		}
 	}
 }
+
+func TestDesktopPlacement(t *testing.T) {
+	db := serviceDB(t)
+	want := domain.WindowState{Width: 880, Height: 760, X: -1200, Y: 28, Monitor: "test"}
+	err := db.SaveWindowState(t.Context(), want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.WindowState(t.Context())
+	if err != nil || got != want {
+		t.Fatal(got, err)
+	}
+}
+
+func TestCancelledUnservedRequest(t *testing.T) {
+	ctx := t.Context()
+	db := serviceDB(t)
+	j := domain.InferenceJob{Owner: "owner", User: "user", Pool: "Chat Pool", Packet: domain.ChatRequest{Job: "test"}}
+	err := db.AdmitInference(ctx, j)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.CancelGeneration(ctx, j.Owner, j.User, j.Packet.Job)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s domain.InferenceStatus
+	err = db.InferenceCounts(ctx, j.User, &s)
+	if err != nil || s.Queued != 0 || len(s.Recent) != 1 || s.Recent[0].State != "cancelled" {
+		t.Fatal(s, err)
+	}
+	rows, err := db.RunnableInference(ctx, "self", true, 0, 10)
+	if err != nil || len(rows) != 0 {
+		t.Fatal(rows, err)
+	}
+	tasks, err := db.InferenceTasks(ctx, j.User, j.Pool, "")
+	if err != nil || len(tasks) != 1 || tasks[0].State != "cancelled" {
+		t.Fatal(tasks, err)
+	}
+}

@@ -15,9 +15,14 @@ CREATE TABLE inference_roster(singleton INTEGER PRIMARY KEY CHECK(singleton=1),r
 CREATE TABLE inference_jobs(id TEXT PRIMARY KEY,digest TEXT NOT NULL,body BLOB NOT NULL,state TEXT NOT NULL DEFAULT 'queued',claim BLOB,output BLOB,delivered INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX inference_pending ON inference_jobs(state,id);`
 
+// Cancellations are durable even when no worker can serve the queued model.
+const cancelledJob = `EXISTS(SELECT 1 FROM generation_cancel c WHERE c.job=inference_jobs.id AND c.owner=json_extract(inference_jobs.body,'$.Owner') AND c.user=json_extract(inference_jobs.body,'$.User'))`
+
+const displayedJobState = `CASE WHEN state='queued' AND ` + cancelledJob + ` THEN 'cancelled' ELSE state END AS state`
+
 // InferenceCounts scopes task totals to the admitted user viewing the status page.
 func (db *DB) InferenceCounts(ctx context.Context, user string, s *domain.InferenceStatus) error {
-	err := db.sql.QueryRowContext(ctx, `SELECT count(*) FILTER(WHERE state='queued'),
+	err := db.sql.QueryRowContext(ctx, `SELECT count(*) FILTER(WHERE state='queued' AND NOT `+cancelledJob+`),
 	count(*) FILTER(WHERE state='owned'),count(*) FILTER(WHERE state='dispatching'),
 	count(*) FILTER(WHERE state='finished') FROM inference_jobs WHERE json_extract(CAST(body AS TEXT),'$.User')=?`, user).Scan(&s.Queued, &s.Owned, &s.Dispatching, &s.Finished)
 	if err != nil {
@@ -28,7 +33,7 @@ func (db *DB) InferenceCounts(ctx context.Context, user string, s *domain.Infere
 	if err != nil {
 		return err
 	}
-	err = db.sql.QueryRowContext(ctx, `SELECT coalesce(min(id),'') FROM inference_jobs WHERE state='queued' AND json_extract(body,'$.User')=?`, user).Scan(&oldest)
+	err = db.sql.QueryRowContext(ctx, `SELECT coalesce(min(id),'') FROM inference_jobs WHERE state='queued' AND NOT `+cancelledJob+` AND json_extract(body,'$.User')=?`, user).Scan(&oldest)
 	if oldest != "" {
 		at, e := domain.ChatTime(oldest)
 		if e == nil && (s.OldestQueuedMS == 0 || at.UnixMilli() < s.OldestQueuedMS) {
@@ -39,7 +44,7 @@ func (db *DB) InferenceCounts(ctx context.Context, user string, s *domain.Infere
 		return err
 	}
 	rows, err := db.sql.QueryContext(ctx, `SELECT id,turn,pool,state FROM (
- SELECT id,json_extract(body,'$.Packet.Turn') AS turn,json_extract(body,'$.Pool') AS pool,state
+ SELECT id,json_extract(body,'$.Packet.Turn') AS turn,json_extract(body,'$.Pool') AS pool,`+displayedJobState+`
  FROM inference_jobs WHERE json_extract(body,'$.User')=?1
  UNION ALL SELECT turn,turn,'Chat Pool','received' FROM inference_intake WHERE user=?1 AND applied=0)
  ORDER BY id DESC LIMIT 32`, user)
@@ -203,7 +208,7 @@ func (db *DB) InferenceAccess(ctx context.Context, cluster, user, pool, worker s
 }
 
 func (db *DB) RunnableInference(ctx context.Context, self string, ready bool, offset, limit int) ([]domain.InferenceRecord, error) {
-	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE (? AND state='queued') OR
+	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE (? AND state='queued' AND NOT `+cancelledJob+`) OR
  (json_extract(claim,'$.Executor')=? AND ? AND state='owned')
  ORDER BY CASE state WHEN 'owned' THEN 0 ELSE 1 END,
  CASE json_extract(body,'$.Pool') WHEN 'Chat Pool' THEN 0 WHEN 'Project Pool' THEN 1 WHEN 'Comrade Pool' THEN 2 ELSE 3 END,id LIMIT ? OFFSET ?`, ready, self, ready, limit, offset)
@@ -227,7 +232,7 @@ func (db *DB) RunnableInference(ctx context.Context, self string, ready bool, of
 // Tasks returns a bounded user-scoped metadata page for the pool browser.
 func (db *DB) InferenceTasks(ctx context.Context, user, pool, cursor string) ([]domain.PoolTaskRow, error) {
 	rows, err := db.sql.QueryContext(ctx, `SELECT id,state FROM (
- SELECT id,state FROM inference_jobs WHERE json_extract(body,'$.User')=?1 AND json_extract(body,'$.Pool')=?2
+ SELECT id,`+displayedJobState+` FROM inference_jobs WHERE json_extract(body,'$.User')=?1 AND json_extract(body,'$.Pool')=?2
  UNION ALL
  SELECT turn,'queued' FROM inference_intake r WHERE user=?1 AND ?2='Chat Pool' AND (applied=0 OR EXISTS(SELECT 1 FROM chat_work w WHERE w.user=r.user AND w.session=r.session AND w.turn=r.turn))
  AND NOT EXISTS(SELECT 1 FROM inference_jobs j WHERE json_extract(j.body,'$.User')=r.user AND json_extract(j.body,'$.Packet.Turn')=r.turn))

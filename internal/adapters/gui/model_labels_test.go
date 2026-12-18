@@ -308,3 +308,14 @@ func TestDesktopTranscriptBoundsWithLongNotice(t *testing.T) {
 		t.Fatal("outgoing messages align beyond the chat column", pane.ContentRect(), pane.ViewRect())
 	}
 }
+
+func TestDisabledPoolModelLabel(t *testing.T) {
+	now := time.Now()
+	v := domain.WorkerInventory{Version: "1", Observed: now.Unix(), Models: []domain.InventoryModel{{Name: "local", Text: true, Digest: "abc"}}}
+	w := domain.ClusterDevice{Fingerprint: "worker", Inventory: &v, Roster: []domain.PoolDevice{{ID: "worker", Worker: true, DisabledPools: []string{"Chat Pool"}}}}
+	list := domain.ChatModelCatalog(domain.WorkerInventory{}, domain.PoolDevice{}, []domain.ClusterDevice{w}, now)
+	var picker modelPicker
+	if len(list) != 1 || !strings.Contains(picker.optionLabel(list[0].Model, list, true), "No enabled Chat Pool worker") {
+		t.Fatal(list)
+	}
+}

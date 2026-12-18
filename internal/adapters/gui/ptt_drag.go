@@ -97,7 +97,7 @@ func (g *Game) dragPTTPointer(x, y int) {
 	lock.locked = true
 	lock.slideLocked = true
 	lock.originX, lock.originY = originX, originY
-	g.gesture.startX, g.gesture.startY = x, y
+	g.gesture.startX, g.gesture.startY = originX+x, originY+y
 }
 
 func (g *Game) updatePTTPointer() bool {

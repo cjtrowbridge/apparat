@@ -59,7 +59,7 @@ Open **Cluster → an inference type** for three tables with the same host colum
 | Cell | Meaning and permitted action |
 | --- | --- |
 | ✓ Ready | A fresh report includes the compatible tag and digest without a known setup failure or reported context restriction. This does not guarantee a successful load. |
-| Installed | Digest missing or changed since the recorded setup. Inspect worker inventory. |
+| Installed | Digest missing or changed, or an unloaded decision tag has no recorded success. A validated answer or completed setup establishes readiness without another verification request. |
 | Download | Confirmed absent, compatible and allowed for this administrator |
 | Pulling / Failed | Show progress or safe failure and explicit retry |
 | Unknown / Unsupported | No reliable inventory or no compatible provider. Disable installation |
@@ -70,7 +70,7 @@ For new text and decision installs with a different default, the worker stages a
 
 ## December 17 qualification
 
-Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. Its runner exited during startup with a quantized cache and flash-attention diagnostic. It remains unverified. Clef also answered a synthetic request. After staging equivalent manifests, the serving limits on trashcan0 matched the architecture lengths for Laya (8192), Clef (262144) and Nemotron (131072). A metadata change does not resolve the Nemotron startup failure. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.
+Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. The active runner on trashcan0 rejected nvidia-nemotron-decision as an unsupported model type. The preceding flash attention message was informational. Treat this installation as unavailable until the provider supports it. Clef also answered a synthetic request. After staging equivalent manifests, the serving limits on trashcan0 matched the architecture lengths for Laya (8192), Clef (262144) and Nemotron (131072). A metadata change does not resolve the Nemotron startup failure. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.
 
 ## Routed access
 
