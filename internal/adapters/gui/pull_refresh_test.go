@@ -110,6 +110,8 @@ func TestMatrixClearance(t *testing.T) {
 }
 
 type matrixSetupFixture struct {
+	failure error
+	calls   int
 	*projectionSource
 	host    string
 	command domain.InferenceCommand
@@ -118,7 +120,8 @@ type matrixSetupFixture struct {
 func (s *matrixSetupFixture) ModelOperation(_ context.Context, host string, q domain.InferenceCommand) error {
 	s.host = host
 	s.command = q
-	return nil
+	s.calls++
+	return s.failure
 }
 
 func TestRecommendedMatrix(t *testing.T) {
@@ -217,5 +220,81 @@ func TestRecommendedMatrix(t *testing.T) {
 	_, action, _ = modelCell(d, wantText[0], text)
 	if action != "" {
 		t.Fatal("stale inventory cannot offer a download")
+	}
+}
+
+func TestModelActionInline(t *testing.T) {
+	const tag = "qwen3.5:4b"
+	const pool = "text-generation"
+	for _, width := range []int{400, 1500} {
+		g := inventoryGame(t, width, 800)
+		src := &matrixSetupFixture{projectionSource: &projectionSource{}, failure: domain.ErrSetupBusy}
+		g.runtimeInfo.Queries = src
+		inv := domain.WorkerInventory{Version: "1", Observed: time.Now().Unix()}
+		d := domain.ClusterDevice{Admin: true, Fingerprint: "target", Inventory: &inv, Inference: &domain.InferenceStatus{Installer: true, PeerInstall: true, VersionedCopies: true}}
+		other := inv
+		other.Models = []domain.InventoryModel{{Name: tag, Text: true}}
+		peer := domain.ClusterDevice{Fingerprint: "source", Inventory: &other, Inference: &domain.InferenceStatus{}}
+		g.serviceProjection.Devices = []domain.ClusterDevice{d, peer}
+		label, opt := g.matrixChoice(d, tag, pool)
+		if opt.Run != nil || !strings.Contains(label, "Source unavailable") {
+			t.Fatal("unsafe fallback", label)
+		}
+		peer.Inference.Offers = map[string]int64{tag: 100}
+		peer.Inference.OfferVersions = map[string]string{tag: "version"}
+		_, opt = g.matrixChoice(d, tag, pool)
+		if opt.Label != "Copy" {
+			t.Fatal(opt.Label)
+		}
+		peer.Inference.OfferVersions[tag] = "changed"
+		g.activateModel(d, tag, pool, opt)
+		if len(g.cluster.orders) != 0 {
+			t.Fatal("stale activation")
+		}
+		peer.Inference.OfferVersions[tag] = "version"
+		key := modelActionKey{d.Fingerprint, tag}
+		run := func(action domain.ClusterOption, want string) {
+			t.Helper()
+			g.activateModel(d, tag, pool, action)
+			g.activateModel(d, tag, pool, action)
+			text, pending := g.matrixChoice(d, tag, pool)
+			if text != want || pending.Run != nil || g.clusterTop() != nil {
+				t.Fatal("unexpected navigation or action", text)
+			}
+			limit := time.Now().Add(2 * time.Second)
+			for g.cluster.orders[key] != nil && g.cluster.orders[key].done != nil {
+				if time.Now().After(limit) {
+					t.Fatal("request stalled")
+				}
+				time.Sleep(time.Millisecond)
+				g.pollModelActions()
+			}
+		}
+		run(opt, "Starting copy…")
+		label, retry := g.matrixChoice(d, tag, pool)
+		if label != domain.ErrSetupBusy.Error() || retry.Label != "Copy" || src.calls != 1 || src.command.Variant != "version" {
+			t.Fatal(label, src.calls, src.command)
+		}
+		src.failure = nil
+		run(retry, "Starting copy…")
+		d.Inference.Setups = map[string]domain.ModelSetup{tag: {ID: "job", Phase: "Copying", Completed: 34, Total: 100}}
+		g.pollModelActions()
+		label, cancel := g.matrixChoice(d, tag, pool)
+		if label != "Copying 34%" || cancel.Label != "Cancel setup" {
+			t.Fatal(label)
+		}
+		_, busy := g.matrixChoice(d, "qwen3.8:27b", pool)
+		if busy.Run != nil {
+			t.Fatal("busy worker accepts setup")
+		}
+		run(cancel, "Cancelling…")
+		if src.command.ID != "job" || src.command.Operation != "cancel-model" || src.calls != 3 {
+			t.Fatal(src.command)
+		}
+		d.Inference.Setups[tag] = domain.ModelSetup{ID: "job", Phase: "Cancelled"}
+		g.pollModelActions()
+		if len(g.cluster.orders) != 0 {
+			t.Fatal("pending survived cancellation")
+		}
 	}
 }

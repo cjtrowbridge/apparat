@@ -224,3 +224,11 @@ An administrator sends install-model with the destination Model.Worker and optio
 Active worker peers use POST /v1/inference/peer with model-progress for setup snapshots or model-block for a catalog Model.Name, Pool, Blob digest and aligned Offset. Each response carries at most 2 MiB of binary data as base64 Block. Membership, participation and file availability are rechecked. Reject broken transfers. See [source policy](model-distribution.md).
 
 CheckingPackages lists tags with candidate files under inspection. Suppress a redundant Download while a matching source checks its files. An existing verified Offers entry from another eligible source can still be used.
+
+### Authenticated peer model registry
+
+Workers advertising VersionedCopies can read from another capable worker on the same pinned HTTPS listener. OfferVersions maps catalog tags to approved installed manifest digests. A missing version selects the original catalog package. The install command binds Registry, Variant, Source, Pool and Model to a single destination attempt. Unknown versions fail. Copy never invokes an external pull. Earlier nodes can use the original model-block path for original pins only.
+
+* GET or HEAD `/v2/apparat/<package digest>/manifests/latest` returns the compact local catalog representation with a trailing newline. The repository identifier is the 64-character package pin. Docker-Content-Digest describes the transmitted representation, whose formatting may differ from the upstream bytes. The client compares all bytes to its independent copy.
+* GET or HEAD `/v2/apparat/<package digest>/blobs/<sha256:digest>` selects a component within that package. GET requires one aligned Range of 2 MiB or the final shorter remainder. Validate status 206, Content-Range, length and digest header. Hash the complete assembled file before import. HEAD reports full length.
+* This is a read-only Apparat subset. There are no anonymous requests, arbitrary uploads, registry credentials or redirects. Both endpoints enforce node certificates, active roster, participation and LAN policy. Invalid ranges return 416. Authorization or unavailable content can return 403. Setup conflicts return 409 with a bounded reason. Only recognized reasons cross the personal session boundary.

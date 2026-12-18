@@ -8,3 +8,6 @@ packages.json pins public registry manifests, including the raw upstream digest 
 - `store_test.go`: Exercises bounded reads, integrity, cancelled partial reuse and Ollama import in isolation.
 
 ScanOffers inspects file sizes, announces pending packages and verifies small packages first. TestPeerTransfer checks that a pending package cannot serve as a verified offer.
+
+- `installed.go`: Selects installed revisions by digest, keeps the precise component identity across hops and releases newly staged large files only after independent verification in a separate provider directory.
+- `installed.json`: Additional approved public package snapshots for native context variants and alternate quantizations. The exact local manifest digest must match the descriptor key. Review layer hashes, licenses and the installed tag before extending this file.

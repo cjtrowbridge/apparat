@@ -60,7 +60,8 @@ func (s *Store) metadata(l Layer) ([]byte, error) {
 func (s *Store) Import(ctx context.Context, port int, tag string, admit func() bool) error {
 	p := Lookup(tag)
 	files := map[string]string{}
-	body := map[string]any{"model": tag, "files": files, "stream": false}
+	name, _, _ := strings.Cut(tag, "@")
+	body := map[string]any{"model": name, "files": files, "stream": false}
 	var licenses []string
 	base := fmt.Sprintf("http://127.0.0.1:%d/api", port)
 	for _, l := range p.Manifest.Layers {

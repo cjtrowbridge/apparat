@@ -326,3 +326,4 @@ TestSlideLockSurvivesReleaseUntilDraggedHome holds the pointer on the overlappin
 The narrow Cluster and Projects lists and Cluster detail panes include trailing space for the floating microphone. Scroll the last row clear before selecting its rightmost control. TestMatrixClearance draws both top and bottom placements. Keep fixed action toolbars and chat anchoring independent of list clearance.
 
 TestRecommendedMatrix exercises recommended tags, Copy and Download confirmation, progress and attempt-specific cancellation at the grid boundary.
+- `model_actions.go`: Sends direct peer and cancellation requests asynchronously. The cell retains progress or a safe failure until the next worker event. Test stale actions and repeated clicks in the matrix fixture.

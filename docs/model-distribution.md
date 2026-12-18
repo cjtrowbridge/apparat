@@ -1,10 +1,10 @@
 # Copying models within a cluster
 
-Open Cluster, then Text Generation or Decision Generation. In Models by Host, choose the cell under the **destination**. Compare the host name and fingerprint before confirming.
+Open Cluster, then Text Generation or Decision Generation. In Models by Host, choose the cell under the **destination**. Compare the host name and fingerprint before selecting Copy.
 
-* **Copy** names a source and estimates the total transfer and free space needed. The destination pulls from a worker on the LAN. It can finish after the GUI closes. A lost source stops the copy. No registry fallback occurs.
+* **Copy** starts immediately. Starting copy, percentage, cancellation and errors appear in the destination cell. If the worker reports another setup in progress, wait for it to finish. If confirmation is lost, refresh before retrying. The destination pulls from a worker on the LAN. It can finish after the GUI closes. A lost source stops the copy. No registry fallback occurs.
 * **Download** requests a separate internet transfer through the destination's Ollama. If you expected Copy, go back and check the source first. Avoid simultaneous downloads while waiting for a source to become available. There is no cluster-wide lock for independent registry orders yet.
-* **Cancel setup** targets the displayed attempt. Cancellation cannot undo a completed provider operation. A partial copy can reuse full blocks on an explicit retry. If import succeeded but context setup or inference failed, inspect the local tag and runner before taking further action. Apparat never removes an existing tag to retry.
+* **Cancel setup** acts immediately on the displayed attempt. Cancellation cannot undo a completed provider operation. A partial copy can reuse full blocks on an explicit retry. If import succeeded but context setup or inference failed, inspect the local tag and runner before taking further action. Apparat never removes an existing tag to retry.
 * Percentages measure component bytes, including reused data. Registry totals can change as layers are discovered. Import and verification follow copying. Even 100% copied does not mean Ready. Confirm a successful result on the intended executor and check its pool permissions.
 
 The administrator initiates setup. Authorized observers follow the destination's persisted state via authenticated worker status. Other active workers poll for changes and retain newer revisions in SQLite. Last seen progress is historical when offline. Restart interrupts unfinished work. The next explicit Copy rechecks the package and resumes partial files. The latest attempt per destination and tag replaces the preceding summary. A replica cannot take over a job.
@@ -13,9 +13,18 @@ The administrator initiates setup. Authorized observers follow the destination's
 
 Use [the catalog](../internal/domain/model_setup.go) and the [pinned package list](../internal/adapters/modelstore/packages.json). Text recommendations are qwen4:35b-a3b-q4_K_M, qwen3.8:27b and qwen3.5:4b. Decision recommendations are laya:latest, clef:latest, nemotron-3.5-decision:latest and hf.co/ggml-org/Clef-2-GGUF:Q4_K_M. The [Clef-2 Q4_K_M file](https://huggingface.co/ggml-org/Clef-2-GGUF/blob/main/Clef-2-Q4_K_M.gguf) has SHA-256 `3ec0af46ba4bec685f87e26980a3a3e76504f415673ad13d8318d78de63ea66b`. A similar tag from another repository can contain different weights.
 
-Use only packages you may redistribute to the members of this cluster. A worker offers complete matching packages in its private cache or its readable local Ollama blob directory. The daemon checks APPARAT_OLLAMA_BLOBS, otherwise the blobs subdirectory of OLLAMA_MODELS or ~/.ollama/models. Point it only at a trusted local directory. Copied packages can serve subsequent copies. Private caches remain after removing an Ollama tag. Stop sharing by removing access to the source directory and copies from the cache while the worker is stopped.
+Use only packages you may redistribute to the members of this cluster. A worker offers complete matching packages in its private cache or its readable local Ollama blob directory. The daemon checks APPARAT_OLLAMA_BLOBS, otherwise /run/apparat-models/UID/blobs and the blobs subdirectory of OLLAMA_MODELS or the default user and system Ollama model directories. Point it only at a trusted local directory. Copied packages can serve subsequent copies. Private caches remain after removing an Ollama tag. Stop sharing by removing access to the source directory and copies from the cache while the worker is stopped.
 
-A Docker volume may be inaccessible or native context tuning may have replaced an original parameters layer. From a trusted checkout on that host, run the following with the actual container name and approved tag. Use Python 3.11+ and the existing container operator account. Keep Docker access away from the daemon.
+For the standard Docker named volume, install a read-only view once on each worker. Replace cj with the daemon account.
+
+```sh
+sudo python3 -I scripts/model_access.py --user cj --install
+sudo python3 -I scripts/model_access.py --user cj
+```
+
+This enables a systemd mount of only models/blobs. The account can read all blobs locally. The API only serves independently pinned components. No Ollama credentials, Docker socket access, provider restart or second source cache is needed. Use only a trusted daemon account with a private primary group. See [script requirements and removal](../scripts/README.md). A new mount is discovered on the next scan. The daemon recognizes [installed revisions](../internal/adapters/modelstore/installed.json) by the full inventory digest, including native-context variants. Source unavailable indicates an installed tag with no verified offer. Check permissions, version and component hashes before changing anything. Do not substitute a different file under the same name.
+
+If a custom Docker layout prevents direct access, an operator may optionally seed the cache. From a trusted checkout on that host, run the following with the actual container name and approved tag. Use Python 3.11+ and the existing container operator account. Keep Docker access away from the daemon.
 
 ```sh
 python3 scripts/model_seed.py --container ollama --allow-metadata laya:latest
@@ -29,10 +38,14 @@ Workers use the existing authenticated inference listener. Model bytes stay on t
 
 The embedded manifest descriptors fix the permitted components. A peer cannot supply arbitrary locations or revise a pin. The source verifies files before advertising. The recipient checks aligned lengths, SHA-256 and size before atomic promotion into its cache. It sends verified GGUF files and package metadata to loopback Ollama. The local manifest can differ after native context setup. Preserve the source manifest identifier separately. Memory, provider version and architecture support can still prevent execution.
 
-Run TestPeerTransfer, TestPeerModelEndpoint, TestRegistryProgress, TestTransferReplicaAndMaintenance and TestRecommendedMatrix through the build gate. For live acceptance observe a missing cell, cancel mid-copy, compare observer state, retry to Ready, inspect the provider context and submit a synthetic decision. Leave another worker missing that tag for a second operator. See the [execution plan](../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md).
+After local import a separate verified provider file allows deletion of the newly received large staging file. Pre-existing cache files remain. Reserve space for both copies during setup.
+
+Run TestModelActionInline, TestInstalledPackageView, TestInstalledPackagePins, TestPeerTransfer, TestPeerModelEndpoint, TestRegistryProgress, TestTransferReplicaAndMaintenance and TestRecommendedMatrix through the build gate. For live acceptance observe a missing cell, cancel mid-copy, compare observer state, retry to Ready, inspect the provider context and submit a synthetic decision. Leave another worker missing that tag for a second operator. See the [execution plan](../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md).
 
 ### Startup and runner checks
 
-At startup the source checks smaller packages first. **Checking source** means the files are present and integrity checks are running. Wait for Copy, or for Download if verification fails and no other source is available. A complete verified source takes precedence over any pending checks. TestPeerTransfer and TestRecommendedMatrix cover both transitions.
+At startup the source checks smaller packages first. **Checking source** means the files are present and integrity checks are running. Wait for Copy. An installed but unverified tag suppresses an automatic switch to Download. A complete verified source takes precedence over any pending checks. TestPeerTransfer and TestRecommendedMatrix cover both transitions.
 
 On December 18 the exact Clef-2 Q4_K_M manifest 7bc019d806ea9d3278de3a24bbeefea84362b4e4c336f8b0c2a1415a84ee2796 and all five components verified on trashcan0. Ollama 0.40.21 recognized decision and vision, but the local llama.cpp runner rejected architecture clef2. The local tag now has a separately staged native default of 1,048,576 instead of 130,000. This does not establish runner support. Keep the original cached package for sharing.
+
+On the R720 V100, the original clef:latest copied all 20,163,365,656 bytes and imported with the native 262,144-token context. Its synthetic System One check failed. The local Ollama runner requested a 5,186,326,757,472-byte compute buffer and returned HTTP 500. Repeating the same tiny question directly reproduced the failure. This is a runner allocation failure after transfer. Preserve the native default and investigate runner compatibility before routing work there.

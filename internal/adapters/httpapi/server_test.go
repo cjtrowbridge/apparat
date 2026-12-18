@@ -5,10 +5,13 @@ package httpapi
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -261,5 +264,82 @@ func TestModelBlockResponseLimit(t *testing.T) {
 	respondBlock(tooLarge, append(data, 0))
 	if ordinary.Code != 500 || tooLarge.Code != 409 {
 		t.Fatal("unbounded response", ordinary.Code, tooLarge.Code)
+	}
+}
+
+type registryFixture struct {
+	InferenceAPI
+	member string
+}
+
+func (f registryFixture) InferencePeer(_ context.Context, caller string, q domain.InferenceCommand) (domain.InferenceReply, error) {
+	if caller != f.member || q.Operation != "model-manifest" || q.Pool != "text-generation" || q.Model.Name != "qwen3.5:4b" || q.Variant == "" {
+		return domain.InferenceReply{}, ErrDenied
+	}
+	return domain.InferenceReply{}, nil
+}
+
+func TestModelBlockResponseLimitRegistry(t *testing.T) {
+	device := func() *identity.Session {
+		d := identity.NewSession(t.TempDir())
+		err := d.Install(nil, "", "plain", "", "", true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	worker, reader := device(), device()
+	cert, err := nodeCertificate(worker, x509.ExtKeyUsageServerAuth)
+	if err != nil {
+		t.Fatal(err)
+	}
+	auth := workerAuth{inference: registryFixture{member: identity.Fingerprint(reader.Public())}}
+	server := httptest.NewUnstartedServer(http.HandlerFunc(auth.modelRegistry))
+	server.TLS = &tls.Config{Certificates: []tls.Certificate{cert}, ClientAuth: tls.RequestClientCert, MinVersion: tls.VersionTLS13}
+	server.StartTLS()
+	defer server.Close()
+	peer := domain.InferencePeer{ID: identity.Fingerprint(worker.Public()), Address: server.Listener.Addr().String()}
+	client, err := NewInferenceClient(peer, reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	const revision = "7192bf4168d4b84a5bd16e1ce4a88ee0c1ebef2f6f28913b7ebe9130e89ffc92"
+	key := modelstore.Key("qwen3.5:4b", revision)
+	raw, err := client.RegistryRead(t.Context(), key, modelstore.Layer{}, 0)
+	if err != nil || !json.Valid(raw) {
+		t.Fatal("manifest read", err)
+	}
+	for _, check := range []struct {
+		method, path string
+		status       int
+	}{
+		{"HEAD", "manifests/latest", 200},
+		{"HEAD", "blobs/" + modelstore.Lookup(key).Manifest.Config.Digest, 200},
+		{"GET", "blobs/" + modelstore.Lookup(key).Manifest.Config.Digest, 416},
+		{"PUT", "manifests/latest", 405},
+		{"GET", "blobs/unknown", 404},
+	} {
+		req, e := http.NewRequestWithContext(t.Context(), check.method, server.URL+registryPrefix+revision+"/"+check.path, nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		resp, e := client.client.Do(req)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != check.status {
+			t.Error(check, resp.StatusCode)
+		}
+	}
+	stranger, err := NewInferenceClient(peer, device())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stranger.Close()
+	_, err = stranger.RegistryRead(t.Context(), key, modelstore.Layer{}, 0)
+	if err == nil {
+		t.Fatal("unrecognized reader")
 	}
 }

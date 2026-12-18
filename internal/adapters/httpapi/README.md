@@ -56,3 +56,5 @@ The worker leaves live WebSocket routes, including the inference preview, outsid
 OpenRoutedWorker and NewInferenceClient accept a raw stream dialer. Worker TLS, pin validation, account authorization and redirect checks remain in the HTTP client. Live workspace, model and inference upgrades share the dialer. Check TestMeshReconnect in internal/app with the worker fixture and rerun the HTTP suite for direct clients.
 
 TestModelBlockResponseLimit checks the dedicated worker model-block envelope with a full 2 MiB block. Ordinary responses remain capped at 1 MiB. Only the authenticated model-block response uses a 3 MiB encoded ceiling.
+
+- `model_registry.go`: Pull-only HTTPS manifest and bounded range reads on the existing worker listener. Requires the pinned device chain and active roster at every read. TestPeerModelEndpoint checks both transports.

@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,18 +20,22 @@ import (
 
 func (p *inferencePool) initStore() {
 	if p.runtime != nil && p.runtime.config.CacheDir != "" {
-		source := os.Getenv("APPARAT_OLLAMA_BLOBS")
-		if source == "" {
+		sources := []string{os.Getenv("APPARAT_OLLAMA_BLOBS")}
+		if sources[0] == "" {
+			sources = []string{filepath.Join("/run/apparat-models", strconv.Itoa(os.Getuid()), "blobs")}
 			dir := os.Getenv("OLLAMA_MODELS")
-			home, err := os.UserHomeDir()
-			if dir == "" && err == nil {
-				dir = filepath.Join(home, ".ollama", "models")
+			if dir == "" {
+				sources = append(sources, "/usr/share/ollama/.ollama/models/blobs")
+				home, err := os.UserHomeDir()
+				if err == nil {
+					dir = filepath.Join(home, ".ollama", "models")
+				}
 			}
 			if filepath.IsAbs(dir) {
-				source = filepath.Join(dir, "blobs")
+				sources = append(sources, filepath.Join(dir, "blobs"))
 			}
 		}
-		p.setup.store = modelstore.New(p.runtime.config.CacheDir, source)
+		p.setup.store = modelstore.New(p.runtime.config.CacheDir, sources...)
 	}
 }
 
@@ -39,8 +44,17 @@ func (p *inferencePool) modelStatus(status *domain.InferenceStatus) {
 	status.Setups = p.setup.snapshot()
 	if p.setup.store != nil {
 		status.PeerInstall = true
-		status.CheckingPackages = p.setup.store.Checking()
-		status.Offers = p.setup.store.Offers()
+		status.VersionedCopies = true
+		installedTags := map[string]string{}
+		for _, m := range p.inventory.Snapshot().Models {
+			installedTags[domain.CatalogTag(m.Name)] = m.Digest
+		}
+		for tag, r := range status.Setups {
+			if r.Phase == "Ready" && r.Manifest != "" && r.Digest != "" && r.Digest == installedTags[tag] && modelstore.Key(tag, r.Manifest) != "" {
+				installedTags[tag] = r.Manifest
+			}
+		}
+		status.Offers, status.OfferVersions, status.CheckingPackages = p.setup.store.Select(installedTags)
 	}
 }
 
@@ -94,7 +108,14 @@ func (p *inferencePool) serveModelPeer(_ context.Context, caller string, q domai
 	if p.setup.store == nil || !localLink(p.modelPeer(caller).Address) || domain.ApprovedModel(q.Model.Name, q.Pool) == 0 {
 		return v, httpapi.ErrDenied
 	}
-	v.Block, err = p.setup.store.Read(q.Model.Name, q.Blob, q.Offset)
+	if q.Operation == "model-manifest" {
+		key := modelstore.Key(q.Model.Name, q.Variant)
+		if key == "" || p.setup.store.Offers()[key] <= 0 {
+			return v, httpapi.ErrDenied
+		}
+		return v, nil
+	}
+	v.Block, err = p.setup.store.Read(modelstore.Key(q.Model.Name, q.Variant), q.Blob, q.Offset)
 	return v, err
 }
 
@@ -112,14 +133,30 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 	allowed := func() bool {
 		return ctx.Err() == nil && p.modelPeer(q.Source) == peer && p.setupAllowed(ctx, a)
 	}
+	key := modelstore.Key(q.Model.Name, q.Variant)
+	if q.Registry {
+		blocked, e := p.db.WorkerTrafficPaused(ctx, p.self, peer.ID)
+		if e != nil || blocked || !allowed() {
+			return "Source unavailable"
+		}
+		_, e = client.RegistryRead(ctx, key, modelstore.Layer{}, 0)
+		if e != nil {
+			return "Manifest unavailable"
+		}
+	}
 	fetch := func(ctx context.Context, l modelstore.Layer, offset int64) ([]byte, error) {
-		req := domain.InferenceCommand{Operation: "model-block", Model: q.Model, Pool: q.Pool, Blob: l.Digest, Offset: offset}
+		req := domain.InferenceCommand{Operation: "model-block", Variant: q.Variant, Model: q.Model, Pool: q.Pool, Blob: l.Digest, Offset: offset}
 		for retry := 0; retry < 3; retry++ {
 			blocked, e := p.db.WorkerTrafficPaused(ctx, p.self, peer.ID)
 			if e != nil || blocked || !allowed() || !localLink(peer.Address) {
 				return nil, httpapi.ErrDenied
 			}
-			reply, e := client.Call(ctx, req)
+			var reply domain.InferenceReply
+			if q.Registry {
+				reply.Block, e = client.RegistryRead(ctx, key, l, offset)
+			} else {
+				reply, e = client.Call(ctx, req)
+			}
 			if e == nil {
 				return reply.Block, nil
 			}
@@ -133,7 +170,8 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 	}
 	last := time.Time{}
 	progress("Copying")
-	err = p.setup.store.Receive(ctx, q.Model.Name, fetch, func(done, total int64) {
+	received := p.setup.store.Missing(key)
+	err = p.setup.store.Receive(ctx, key, fetch, func(done, total int64) {
 		result.Completed = done
 		result.Total = total
 		if time.Since(last) > 500*time.Millisecond || done == total {
@@ -149,10 +187,11 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 		v, e := p.inventory.RefreshForSetup(ctx)
 		return e == nil && v.Port == port && installed(v, q.Model.Name).Name == "" && allowed()
 	}
-	err = p.setup.store.Import(ctx, port, q.Model.Name, admit)
+	err = p.setup.store.Import(ctx, port, key, admit)
 	if err != nil {
 		return "Import failed"
 	}
+	p.setup.store.ReleaseStaging(ctx, key, received)
 	return ""
 }
 

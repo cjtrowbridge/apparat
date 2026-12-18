@@ -14,6 +14,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -128,5 +129,77 @@ func TestPeerTransfer(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestInstalledPackagePins(t *testing.T) {
+	var pins map[string]struct{ Manifest json.RawMessage }
+	err := json.Unmarshal(installed, &pins)
+	if err != nil || len(pins) == 0 {
+		t.Fatal(err)
+	}
+	for key, pin := range pins {
+		var out bytes.Buffer
+		err = json.Compact(&out, pin.Manifest)
+		tag, revision, _ := strings.Cut(key, "@")
+		raw := out.Bytes()
+		if err != nil || Key(tag, revision) != key || Key(tag, strings.Repeat("0", 64)) != "" ||
+			(fmt.Sprintf("%x", sha256.Sum256(raw)) != revision && fmt.Sprintf("%x", sha256.Sum256(append(raw, '\n'))) != revision) {
+			t.Error(key, "digest mismatch")
+		}
+	}
+}
+
+func TestInstalledPackageView(t *testing.T) {
+	ctx := t.Context()
+	revision := strings.Repeat("a", 64)
+	key := "fixture@" + revision
+	data := bytes.Repeat([]byte("q"), 1<<20)
+	l := Layer{Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data)), Size: int64(len(data))}
+	p := Package{Digest: revision}
+	p.Manifest.Config = l
+	packages[key] = p
+	defer delete(packages, key)
+	view := filepath.Join(t.TempDir(), "blobs")
+	s := New(t.TempDir(), t.TempDir(), view)
+	s.Scan(ctx)
+	received := s.Missing(key)
+	err := s.Receive(ctx, key, func(context.Context, Layer, int64) ([]byte, error) {
+		return data, nil
+	}, func(int64, int64) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cached := filepath.Join(s.cache, l.name())
+	if os.Mkdir(view, 0700) != nil {
+		t.Fatal("view unavailable")
+	}
+	dest := filepath.Join(view, l.name())
+	if os.Symlink(cached, dest) != nil {
+		t.Fatal("symlink unavailable")
+	}
+	s.ReleaseStaging(ctx, key, received)
+	if !s.available(l) || os.Remove(dest) != nil || os.WriteFile(dest, data, 0600) != nil {
+		t.Fatal("unsafe deletion")
+	}
+	s.ReleaseStaging(ctx, key, s.Missing(key))
+	_, err = os.Stat(cached)
+	if err != nil {
+		t.Fatal("pre-existing file removed")
+	}
+	s.ReleaseStaging(ctx, key, received)
+	_, err = os.Stat(cached)
+	if !os.IsNotExist(err) || !s.available(l) {
+		t.Fatal("staging cleanup")
+	}
+	s = New(t.TempDir(), view)
+	s.Scan(ctx)
+	offers, _, _ := s.Select(nil)
+	if len(offers) != 0 {
+		t.Fatal("uninstalled variant")
+	}
+	offers, versions, _ := s.Select(map[string]string{"fixture": revision})
+	if offers["fixture"] != l.Size || versions["fixture"] != revision {
+		t.Fatal("missing verified variant")
 	}
 }

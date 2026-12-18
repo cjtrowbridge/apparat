@@ -36,6 +36,7 @@ type clusterResponse struct {
 	edited bool
 }
 type clusterNavigation struct {
+	orders         map[modelActionKey]*modelAction
 	tables         tableViewport
 	stack          []clusterFrame
 	pending        chan clusterResponse
@@ -137,6 +138,7 @@ func (g *Game) clusterRequest(run func(context.Context) clusterResponse) {
 	}()
 }
 func (g *Game) pollCluster() {
+	g.pollModelActions()
 	g.tickWorkerPresence(time.Now())
 	select {
 	case response := <-g.cluster.pending:

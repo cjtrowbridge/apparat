@@ -1,7 +1,7 @@
 //go:build gui
 
 // Builds the inference host matrix from current authenticated reports.
-// All operations enter a confirmation page before sending a worker command.
+// Peer copies and cancellations run inline. Registry downloads require confirmation.
 package gui
 
 import (
@@ -108,7 +108,7 @@ func transferLabel(state domain.ModelSetup) string {
 }
 
 func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDevice, int64) {
-	var pending domain.ClusterDevice
+	var pending, installed domain.ClusterDevice
 	for _, peer := range g.serviceProjection.Devices {
 		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || peer.Paused || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {
 			continue
@@ -116,16 +116,38 @@ func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDe
 		if slices.Contains(peer.Inference.CheckingPackages, tag) {
 			pending = peer
 		}
+		for _, m := range peer.Inventory.Models {
+			if domain.CatalogTag(m.Name) == tag {
+				installed = peer
+			}
+		}
 		size := peer.Inference.Offers[tag]
 		if size > 0 {
 			return peer, size
 		}
+	}
+	if pending.Fingerprint == "" && installed.Fingerprint != "" {
+		return installed, -1
 	}
 	return pending, 0
 }
 
 func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, domain.ClusterOption) {
 	label, action, ref := modelCell(d, tag, kind)
+	notice, pending := g.modelActionState(d, tag, action)
+	if pending {
+		return notice, domain.ClusterOption{}
+	}
+	if action == "Download" {
+		for other, state := range d.Inference.Setups {
+			if other != tag && state.Active() {
+				return "Busy · " + other, domain.ClusterOption{}
+			}
+		}
+	}
+	if notice != "" && action != "" {
+		label = notice
+	}
 	src, ok := g.runtimeInfo.Queries.(setupSource)
 	if action == "" || !ok {
 		return label, domain.ClusterOption{}
@@ -145,15 +167,29 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 			if !d.Inference.PeerInstall {
 				return "Update worker", domain.ClusterOption{}
 			}
+			q.Registry = peer.Inference.VersionedCopies && d.Inference.VersionedCopies
+			q.Variant = peer.Inference.OfferVersions[tag]
+			if q.Variant != "" && !d.Inference.VersionedCopies {
+				return "Update worker", domain.ClusterOption{}
+			}
 			action = "Copy"
 			q.Source = peer.Fingerprint
+			if label == "Missing" {
+				label = "From " + peer.DisplayName()
+			}
+			if q.Variant != "" {
+				detail += " Revision " + q.Variant + "."
+			}
 			disk += uint64(size>>30) + 1
 			detail += fmt.Sprintf(" Copy %.2f GiB over the LAN from %s. Verify every component before local import. No internet fallback.", float64(size)/(1<<30), hostHeading(peer))
 		} else {
+			if size < 0 {
+				return "Source unavailable · " + peer.DisplayName(), domain.ClusterOption{}
+			}
 			if peer.Fingerprint != "" {
 				return "Checking source · " + peer.DisplayName(), domain.ClusterOption{}
 			}
-			if d.Inference.Setups[tag].Source != "" {
+			if notice != "" || d.Inference.Setups[tag].Source != "" {
 				return label + " · No source", domain.ClusterOption{}
 			}
 			detail += fmt.Sprintf(" Download from %s over the internet.", source)
@@ -194,8 +230,15 @@ func (g *Game) matrixActions(add registerAction) {
 				for _, d := range devices {
 					_, opt := g.matrixChoice(d, name, k.id)
 					if opt.Run != nil {
-						add("model-confirm", d.Fingerprint, k.id+"/"+name+"/"+opt.Label, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label, func() {
-							g.clusterSelect(opt)
+						operation := "model-confirm"
+						switch opt.Label {
+						case "Copy":
+							operation = "model-copy"
+						case "Cancel setup":
+							operation = "model-cancel"
+						}
+						add(operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label, func() {
+							g.activateModel(d, name, k.id, opt)
 						})
 					}
 				}
@@ -240,7 +283,7 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 				cell := planningColumn()
 				if opt.Run != nil {
 					g.projectButton(cell, opt.Label, func() {
-						g.clusterSelect(opt)
+						g.activateModel(d, tag, r.Pool, opt)
 					})
 				}
 				if label != "Missing" {

@@ -10,6 +10,8 @@ import (
 )
 
 type personalRequest struct {
+	Registry               bool   `json:",omitempty"`
+	Variant                string `json:",omitempty"`
 	Source                 string `json:",omitempty"`
 	Action                 string
 	ID, Name, Host, Cursor string
@@ -163,7 +165,10 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 	case "thinking":
 		err = n.SaveSystemThinking(ctx, q.Thinking)
 	case "install-model", "cancel-model":
-		err = n.ModelOperation(ctx, q.Host, domain.InferenceCommand{Operation: q.Action, Source: q.Source, Model: q.Model, Pool: q.Name, ID: q.ID})
+		err = n.ModelOperation(ctx, q.Host, domain.InferenceCommand{Operation: q.Action, Source: q.Source, Variant: q.Variant, Registry: q.Registry, Model: q.Model, Pool: q.Name, ID: q.ID})
+		if err != nil {
+			r.Notice = domain.ModelErrorLabel(err)
+		}
 	case "control":
 		err = n.ControlChat(ctx, q.Address, q.Name, q.ID, q.Thinking, q.Size)
 	case "fork":
@@ -286,7 +291,10 @@ func (p *Personal) ModelOperation(ctx context.Context, worker string, q domain.I
 	if q.Operation != "install-model" && q.Operation != "cancel-model" {
 		return errors.New("unsupported local model operation")
 	}
-	_, err := p.call(ctx, personalRequest{Action: q.Operation, Source: q.Source, Host: worker, Model: q.Model, Name: q.Pool, ID: q.ID})
+	r, err := p.call(ctx, personalRequest{Action: q.Operation, Source: q.Source, Variant: q.Variant, Registry: q.Registry, Host: worker, Model: q.Model, Name: q.Pool, ID: q.ID})
+	if err != nil {
+		return domain.ModelError(r.Notice)
+	}
 	return err
 }
 

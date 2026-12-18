@@ -102,6 +102,10 @@ func boundedJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 
 func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identity.Session) bool {
+	if strings.HasPrefix(r.URL.Path, registryPrefix) {
+		a.modelRegistry(w, r)
+		return true
+	}
 	worker := identity.Fingerprint(keys.Public())
 	switch r.URL.Path {
 	case "/v1/auth/challenge":

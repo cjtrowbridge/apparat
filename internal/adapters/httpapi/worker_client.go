@@ -163,6 +163,13 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20+1))
 	bytesIn = len(body)
+	command, modelRequest := input.(domain.InferenceCommand)
+	if modelRequest && (command.Operation == "install-model" || command.Operation == "cancel-model") && resp.StatusCode == 409 && err == nil {
+		var detail struct{ Error string }
+		if json.Unmarshal(body, &detail) == nil {
+			return domain.ModelError(detail.Error)
+		}
+	}
 	if err != nil || len(body) > 1<<20 || resp.StatusCode != 200 {
 		return errors.New("worker denied the operation or returned an invalid response")
 	}

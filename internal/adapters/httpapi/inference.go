@@ -58,6 +58,10 @@ func (a *workerAuth) inferenceRoute(w http.ResponseWriter, r *http.Request, user
 		}
 		reply, err = a.inference.InferencePeer(r.Context(), identity.Fingerprint(pub), q)
 	}
+	if errors.Is(err, domain.ErrSetupBusy) || errors.Is(err, domain.ErrSetupChanged) {
+		respond(w, 409, map[string]string{"error": domain.ModelErrorLabel(err)})
+		return
+	}
 	if errors.Is(err, ErrDenied) {
 		respond(w, 403, map[string]string{"error": "inference_access_denied"})
 		return

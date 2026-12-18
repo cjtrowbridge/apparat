@@ -283,7 +283,7 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 	if !valid || paused || readErr != nil || callerPaused || callerErr != nil {
 		return v, httpapi.ErrDenied
 	}
-	if q.Operation == "model-block" || q.Operation == "model-progress" {
+	if q.Operation == "model-manifest" || q.Operation == "model-block" || q.Operation == "model-progress" {
 		return p.serveModelPeer(ctx, caller, q)
 	}
 	if q.Operation == "decision-check" {

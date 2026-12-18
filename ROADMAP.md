@@ -2032,6 +2032,7 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 - [ ] Qualify typed dispatch, model setup and cancellation on the surviving workers, including native context and runtime failure recovery.
 - [ ] Qualify decision models separately from text generation, including typed System One calls, agent knowledge and routing through Phases 13–14.
 - [x] Qualify [authenticated peer model distribution](plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) with destination verification, replicated progress, cancellation and a rendered installation test.
+- [ ] Extend the [distribution qualification](plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) to installed Ollama packages and immediate in-cell Copy, cancellation and error handling.
 - [ ] Provide a model-by-host view per inference type with authorized installation, native context configuration where supported and verified readiness.
 - [x] Initial single-port loopback Ollama metadata discovery, authorized worker inventory, persistent administrator port trials and Cluster capability views.
 

@@ -99,3 +99,35 @@ func TestLeasePageReferences(t *testing.T) {
 		t.Fatal("expired action executed")
 	}
 }
+
+type modelSessionFixture struct {
+	domain.WindowService
+	personalService
+	job  domain.InferenceCommand
+	fail error
+}
+
+func (s *modelSessionFixture) DirectoryOwner() string {
+	return "fixture"
+}
+
+func (s *modelSessionFixture) ModelOperation(_ context.Context, _ string, q domain.InferenceCommand) error {
+	s.job = q
+	return s.fail
+}
+
+func TestPersonalSessionBoundaryModelAction(t *testing.T) {
+	fixture := &modelSessionFixture{fail: domain.ErrSetupBusy}
+	server := Server{service: fixture}
+	req := personalRequest{Action: "install-model", Source: "peer", Variant: "pin", Registry: true}
+	reply := server.handlePersonal(t.Context(), nil, req)
+	if !reply.Failed || reply.Notice != domain.ErrSetupBusy.Error() || fixture.job.Variant != "pin" || !fixture.job.Registry || fixture.job.Source != "peer" {
+		t.Fatal(reply.Notice, fixture.job)
+	}
+	fixture.fail = errors.New("private provider details")
+	req = personalRequest{Action: "cancel-model", ID: "attempt"}
+	reply = server.handlePersonal(t.Context(), nil, req)
+	if !reply.Failed || reply.Notice != domain.ErrSetupUnavailable.Error() || fixture.job.ID != "attempt" {
+		t.Fatal("unexpected detail or lost cancel target")
+	}
+}

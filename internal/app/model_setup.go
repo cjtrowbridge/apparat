@@ -39,12 +39,15 @@ func (n *Runtime) ModelOperation(ctx context.Context, worker string, q domain.In
 		return err
 	}
 	if !c.Access.Admin || q.Model.Worker != worker {
-		return httpapi.ErrDenied
+		return domain.ErrSetupDenied
 	}
 	if q.Operation != "cancel-model" {
 		q.ID = commandID()
 	}
 	_, err = c.Inference(ctx, q)
+	if errors.Is(err, httpapi.ErrDenied) {
+		err = domain.ErrSetupDenied
+	}
 	n.RequestSync()
 	return err
 }
@@ -63,7 +66,7 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	old := s.results[name]
 	if q.Operation == "cancel-model" {
 		if s.pending == nil || s.pending.ID != q.ID || old.ID != q.ID || s.pending.Model.Name != name {
-			return errors.New("no matching setup")
+			return domain.ErrSetupChanged
 		}
 		if s.cancel != nil {
 			s.cancel()
@@ -78,7 +81,7 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 		return nil
 	}
 	if s.paused || s.pending != nil {
-		return errors.New("another setup is in progress")
+		return domain.ErrSetupBusy
 	}
 	if q.Operation == "install-model" && domain.ApprovedModel(name, q.Pool) == 0 || q.Operation == "check-model" && q.Model.Digest == "" || strings.Contains(strings.ToLower(name), "cloud") {
 		return httpapi.ErrDenied
@@ -87,14 +90,14 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 		s.results = map[string]domain.ModelSetup{}
 	}
 	state := initialSetup(q)
-	if q.Source != "" && (q.Operation != "install-model" || s.store == nil || state.Total <= 0 || len(q.Source) != 43 || q.Source == p.self) {
+	if (q.Registry || q.Variant != "") && q.Source == "" || q.Source != "" && (q.Operation != "install-model" || s.store == nil || state.Total <= 0 || len(q.Source) != 43 || q.Source == p.self) {
 		return httpapi.ErrDenied
 	}
 	err := p.saveProgress(ctx, name, &state)
 	if err != nil {
 		return err
 	}
-	s.pending = &domain.InferenceCommand{ID: q.ID, Source: q.Source, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
+	s.pending = &domain.InferenceCommand{ID: q.ID, Source: q.Source, Variant: q.Variant, Registry: q.Registry, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
 	s.access = a
 	p.signal()
 	return nil
@@ -223,6 +226,9 @@ func smokeModel(ctx context.Context, port int, m domain.InventoryModel) bool {
 	}
 	request := domain.ChatRequest{Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}, MaxOutputTokens: 64}
 	p.ModelContextTokens = m.MaxContextTokens
+	if m.Thinking.Supports("false") {
+		request.Thinking = "false"
+	}
 	if m.Decision {
 		request = domain.ChatRequest{Decision: &domain.DecisionRequest{Model: m.Name, State: []byte(`"The test passed."`), Questions: map[string]domain.DecisionQuestion{"passed": {Type: "noul", Instructions: "Did the test pass?"}}}}
 	}

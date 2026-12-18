@@ -3,6 +3,7 @@
 package domain
 
 import (
+	"errors"
 	"slices"
 	"strings"
 )
@@ -97,4 +98,28 @@ func (v ModelSetup) Active() bool {
 		return true
 	}
 	return false
+}
+
+// Do not surface transport strings or provider payloads to another session.
+var ErrSetupBusy = errors.New("worker busy · wait for current setup")
+var ErrSetupChanged = errors.New("setup changed · refresh")
+var ErrSetupDenied = errors.New("check worker admin access")
+var ErrSetupUnavailable = errors.New("no confirmation · check connection and refresh")
+
+func ModelError(label string) error {
+	for _, e := range []error{ErrSetupBusy, ErrSetupChanged, ErrSetupDenied} {
+		if label == e.Error() {
+			return e
+		}
+	}
+	return ErrSetupUnavailable
+}
+
+func ModelErrorLabel(err error) string {
+	for _, e := range []error{ErrSetupBusy, ErrSetupChanged, ErrSetupDenied} {
+		if errors.Is(err, e) {
+			return e.Error()
+		}
+	}
+	return ErrSetupUnavailable.Error()
 }

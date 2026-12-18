@@ -46,7 +46,7 @@ func (p *inferencePool) saveProgress(ctx context.Context, name string, v *domain
 func initialSetup(q domain.InferenceCommand) domain.ModelSetup {
 	setup := domain.ModelSetup{ID: q.ID, Phase: "Queued", Source: q.Source}
 	if q.Source != "" {
-		pack := modelstore.Lookup(q.Model.Name)
+		pack := modelstore.Lookup(modelstore.Key(q.Model.Name, q.Variant))
 		setup.Manifest = pack.Digest
 		setup.Total = pack.Size()
 	}

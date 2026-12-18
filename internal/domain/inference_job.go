@@ -105,6 +105,8 @@ func OrderInferenceJobs(jobs []InferenceJob) {
 
 // InferenceCommand carries either a user-authorized submission or a pinned worker transition.
 type InferenceCommand struct {
+	Registry   bool               `json:",omitempty"`
+	Variant    string             `json:",omitempty"`
 	Source     string             `json:",omitempty"`
 	Blob       string             `json:",omitempty"`
 	Offset     int64              `json:",omitempty"`
@@ -133,6 +135,8 @@ type WorkerBenchmark struct {
 	CompletedMS int64
 }
 type InferenceStatus struct {
+	OfferVersions                        map[string]string     `json:",omitempty"`
+	VersionedCopies                      bool                  `json:",omitempty"`
 	CheckingPackages                     []string              `json:",omitempty"`
 	Offers                               map[string]int64      `json:",omitempty"`
 	PeerInstall                          bool                  `json:",omitempty"`

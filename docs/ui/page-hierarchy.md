@@ -78,7 +78,7 @@ Use [Decision Generation](../decision-generation.md) as the API authority. Apply
 | UI-CL-DG-003 | Models form rows and authorized hosts form columns with stable identities, including eligible hosts missing every model. |
 | UI-CL-DG-004 | Clef, Clef-2, Nemotron 3.5 Decision and Laya variants appear in their own catalog and stay out of Text Generation and ordinary chat selection. |
 | UI-CL-DG-005 | A verified ready installation shows a checkmark and accessible status. No repeat Verify operation or verification download. |
-| UI-CL-DG-006 | A confirmed missing model on an eligible host exposes Copy for a verified peer or Download in that cell. Unknown inventory never implies missing. |
+| UI-CL-DG-006 | A missing approved model offers immediate Copy for a verified peer, Checking source during hashing or Source unavailable for an installed but unverified peer. Download requires cost confirmation. Cancel setup acts in the same cell. Unknown inventory never implies missing. |
 | UI-CL-DG-007 | Denied, unreachable, paused, incompatible, unsupported and full hosts explain the blocking reason without offering a misleading action. |
 | UI-CL-DG-008 | Activation identifies model, tag, host, provider, storage and context implications. Revalidate entitlement and capacity at dispatch. |
 | UI-CL-DG-009 | Deduplicate repeated orders. Show queued, copying or downloading with percent when known, Cancel setup, import, verification, ready, failure and retry on the correct cell, including after reconnect. |

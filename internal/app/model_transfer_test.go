@@ -40,6 +40,10 @@ func TestPeerModelEndpoint(t *testing.T) {
 	mustInference(t, os.WriteFile(file, []byte(content), 0600))
 	a.p.setup.store.Scan(ctx)
 	q := domain.InferenceCommand{Operation: "model-block", Pool: "decision-generation", Model: domain.ModelRef{Name: tag}, Blob: config.Digest}
+	_, err = client.RegistryRead(ctx, tag, config, 0)
+	if err == nil {
+		t.Fatal("unregistered registry read or removed file")
+	}
 	_, err = client.Call(ctx, q)
 	if err == nil {
 		t.Fatal("unregistered peer read a blob")
@@ -52,7 +56,24 @@ func TestPeerModelEndpoint(t *testing.T) {
 	if string(reply.Block) != content {
 		t.Fatal("invalid block")
 	}
+	raw, err := client.RegistryRead(ctx, tag, config, 0)
+	mustInference(t, err)
+	if string(raw) != content {
+		t.Fatal("invalid range")
+	}
+	_, err = client.RegistryRead(ctx, tag, config, 1)
+	if err == nil {
+		t.Fatal("unaligned range")
+	}
+	_, err = client.RegistryRead(ctx, tag, modelstore.Layer{}, 0)
+	if err == nil {
+		t.Fatal("incomplete manifest offered")
+	}
 	mustInference(t, os.Remove(file))
+	_, err = client.RegistryRead(ctx, tag, config, 0)
+	if err == nil {
+		t.Fatal("unregistered registry read or removed file")
+	}
 	_, err = client.Call(ctx, q)
 	if err == nil {
 		t.Fatal("stale offer")

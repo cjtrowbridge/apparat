@@ -73,15 +73,16 @@ type file struct {
 }
 type Store struct {
 	cache    string
-	source   string
+	dirs     []string
 	mu       sync.RWMutex
 	files    map[string]file
 	checking map[string]bool
 	slots    chan struct{}
 }
 
-func New(cache, source string) *Store {
-	return &Store{cache: filepath.Join(cache, "model-blobs"), source: source, files: map[string]file{}, slots: make(chan struct{}, 2)}
+func New(cache string, sources ...string) *Store {
+	cache = filepath.Join(cache, "model-blobs")
+	return &Store{cache: cache, dirs: append(slices.Clone(sources), cache), files: map[string]file{}, slots: make(chan struct{}, 2)}
 }
 
 func (l Layer) open(path string) (*os.File, error) {
@@ -196,7 +197,7 @@ func (s *Store) ScanOffers(ctx context.Context, notify func()) {
 			if ctx.Err() != nil || s.available(l) {
 				continue
 			}
-			for _, dir := range []string{s.cache, s.source} {
+			for _, dir := range s.dirs {
 				if !filepath.IsAbs(dir) {
 					continue
 				}
@@ -230,7 +231,7 @@ func (s *Store) candidate(p Package) bool {
 			continue
 		}
 		found := false
-		for _, dir := range []string{s.cache, s.source} {
+		for _, dir := range s.dirs {
 			if filepath.IsAbs(dir) {
 				info, err := os.Lstat(filepath.Join(dir, l.name()))
 				if err == nil && info.Mode().IsRegular() && info.Size() == l.Size {
