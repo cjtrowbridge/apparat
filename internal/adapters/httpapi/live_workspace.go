@@ -171,7 +171,7 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 	config.TlsConfig = c.http.Transport.(*http.Transport).TLSClientConfig.Clone()
 	config.TlsConfig.MinVersion = tls.VersionTLS13
 	config.Header.Set("Authorization", "Bearer "+c.token)
-	ws, err := config.DialContext(ctx)
+	ws, err := c.dialSocket(ctx, config)
 	if err != nil {
 		return err
 	}

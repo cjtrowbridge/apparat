@@ -69,8 +69,9 @@ def grants(db):
     return saved(db) if enabled(db) else []
 
 
-def save(db, rules, on=True):
+def save(db, rules, on=True, forward=()):
     with db:
+        db.execute("insert or replace into local_runtime values('mesh_transit',?,0)", (json.dumps(forward),))
         db.execute("insert or replace into local_runtime values(?,?,0)", (KEY, json.dumps(rules)))
         db.execute("insert or replace into local_runtime values(?,?,0)", ("bootstrap_enabled", "1" if on and rules else "0"))
 
@@ -177,7 +178,7 @@ def update_command(db, action, args):
             raise ValueError("Unknown update operation")
 
 
-def serve(db, rule, headless=False):
+def serve(db, rule, headless=False, mesh=False):
     dev, addr = profiles()[rule]
     index = socket.if_nametoindex(dev)
     database_path = db.execute("pragma database_list").fetchone()[2]
@@ -186,14 +187,26 @@ def serve(db, rule, headless=False):
     def local_db():
         return getattr(connections, "db", db)
 
+    valid_until = 0
+
     def permitted():
-        return rule in grants(local_db()) and rule in profiles() and socket.if_nametoindex(dev) == index
+        nonlocal valid_until
+        if rule not in grants(local_db()) or (mesh and rule not in transit(local_db())):
+            return False
+        now = time.monotonic()
+        if now >= valid_until:
+            if rule not in profiles():
+                return False
+            valid_until = now + 0.25
+        return socket.if_nametoindex(dev) == index
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def handle(self):
             self.connection.settimeout(3)
             if self.connection.recv(1, socket.MSG_PEEK) != b"\x16":
-                return super().handle()
+                if not mesh:
+                    super().handle()
+                return
             if not permitted():
                 return
             # TLS terminates in the Go worker. Revalidate grants before forwarding
@@ -203,12 +216,12 @@ def serve(db, rule, headless=False):
                 backend.settimeout(3)
                 name = "worker-claims.sock" if headless else "pair-" + hashlib.sha256(rule.encode()).hexdigest()[:16] + ".sock"
                 try:
-                    backend.connect(os.path.join(os.path.dirname(path), name))
+                    backend.connect(os.path.join(os.path.dirname(path), "mesh.sock" if mesh else name))
                 except OSError:
                     return
                 sockets = [self.connection, backend]
-                deadline = time.monotonic() + (300 if headless else 90)
-                remaining = (64 << 20) if headless else 400000
+                deadline = time.monotonic() + (300 if headless or mesh else 90)
+                remaining = (64 << 20) if headless or mesh else 400000
                 while remaining > 0 and time.monotonic() < deadline:
                     ready, _, _ = select.select(sockets, [], [], 0.5)
                     for src in ready:
@@ -270,14 +283,14 @@ def serve(db, rule, headless=False):
             finally:
                 self.slots.release()
 
-    port = 44571 if dev == "tailscale0" and headless else 0
+    port = 44572 if mesh else 44571 if headless else 0
     with ScopedServer((addr, port), Handler, bind_and_activate=False) as listener:
         listener.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, dev.encode()+b"\0")
         listener.server_bind()
         listener.server_activate()
         listener.timeout = 1
         Handler.timeout = 2
-        if dev not in ("lo", "tailscale0"):
+        if not mesh and dev not in ("lo", "tailscale0"):
             import dbus
             bus, server = avahi()
             group = dbus.Interface(bus.get_object("org.freedesktop.Avahi", server.EntryGroupNew()), "org.freedesktop.Avahi.EntryGroup")
@@ -286,7 +299,7 @@ def serve(db, rule, headless=False):
                 return
         advertised = None
         while permitted():
-            if dev not in ("lo", "tailscale0"):
+            if not mesh and dev not in ("lo", "tailscale0"):
                 claimed = headless and db.execute("SELECT EXISTS(SELECT 1 FROM worker_cluster)").fetchone()[0]
                 if advertised != claimed:
                     if advertised is not None:
@@ -325,35 +338,18 @@ def supervise(db, path, *options):
                     initialize_lan(db, available)
             except (OSError, subprocess.SubprocessError, ValueError):
                 available = {}
-            rules = set(grants(db))
+            active = set(grants(db)).intersection(available)
+            rules = {(key, "") for key in active} | {(key, "mesh") for key in active.intersection(transit(db))}
             for rule in list(workers):
-                if workers[rule].poll() is not None or rule not in rules or rule not in available:
+                if workers[rule].poll() is not None or rule not in rules:
                     workers.pop(rule).terminate()
-            for rule in rules.intersection(available).difference(workers):
-                workers[rule] = subprocess.Popen([sys.executable,"-c","import sys;SOURCE=sys.argv.pop(1);exec(SOURCE)",SOURCE,"serve",path,rule,*options])
+            for rule in rules.difference(workers):
+                workers[rule] = subprocess.Popen([sys.executable,"-c","import sys;SOURCE=sys.argv.pop(1);exec(SOURCE)",SOURCE,"serve",path,rule[0],*options,*filter(bool,rule[1:])])
             time.sleep(2)
     finally:
         for worker in workers.values():
             worker.terminate()
             worker.wait()
-
-
-def interfaces(db, selection=None):
-    available = profiles()
-    db.execute("BEGIN IMMEDIATE" if selection is not None else "BEGIN")
-    with db:
-        active = grants(db)
-        current = saved(db)
-        version = hashlib.sha256(json.dumps([active, current]).encode()).hexdigest()
-        if selection is not None:
-            if selection["Revision"] != version:
-                raise ValueError("Interface settings changed, reload")
-            rules = sorted(set(selection["Selected"]))
-            if not set(rules).issubset(set(available).union(active)):
-                raise ValueError("Interface unavailable, reload")
-            save(db, rules)
-            return
-        print(json.dumps(dict(Revision=version, Available=sorted(available), Selected=active)))
 
 
 def main():
@@ -374,7 +370,7 @@ def main():
             parent = os.getppid()
             ctypes.CDLL(None).prctl(1, 15, 0, 0, 0)
             if parent != 1 and parent == os.getppid():
-                serve(db, args[0], args[1:] == ["headless"])
+                serve(db, args[0], "headless" in args[1:], "mesh" in args[1:])
         elif mode == "supervise":
             supervise(db, path, *args)
         elif mode == "list":

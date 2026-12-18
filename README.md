@@ -585,6 +585,23 @@ Initial TTS should use an OS-native or lightweight service-backed adapter. Qwen3
 
 ## Connection Layer
 
+### Required Apparat mesh
+
+The next connectivity milestone is an authenticated application mesh across approved networks. Every authorized GUI must be able to discover and use the queues and resources permitted to its user and device. GUI and headless nodes with permission to forward traffic must automatically offer reachable paths to other authorized members. A request may cross several peers. Prefer healthy direct connections and recover through alternate paths without a permanent gateway or manual routing rules.
+
+For example, a phone on separate Wi-Fi should reach LAN workers through a desktop connected to both Tailscale and the LAN. Only the desktop needs access to both networks. The mesh carries Apparat traffic within the cluster. Each destination verifies the original caller. Intermediaries gain no access to private payloads, queue ownership or additional service permissions. Preserve client-only defaults, explicit network grants and the [queue agreement rules](#queues-and-jobs).
+
+**Transit implementation under qualification.** Linux Settings → Select network interfaces for Apparat to use offers an explicit **Allow Apparat transit** choice per incoming interface. Keep existing grants and enable transit only where intended. See the [setup and recovery guide](docs/cluster-overlay.md). Selecting a network alone leaves transit disabled by default.
+
+| Path | What happens |
+| --- | --- |
+| Local | The console reads its own state. |
+| Direct | Console → pinned owner. Linux workers use port 44571 on approved addresses. |
+| Routed | Console → authorized Linux peer(s) → pinned owner. Cluster Status shows the path after sign-in. The session home or project owner retains the queue, validators confirm claims and an eligible executor runs work. |
+| Disconnected | Saved permissions and history persist. In-memory route hints expire. Recover by the original job ID once an authorized path returns. |
+
+**Limitation in 0.1.178.** Clients still depend on direct worker endpoints for general operations. Selected worker operations support replication and forwarding. General multi-hop routing remains pending. The [mesh acceptance plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) requires a physical off-LAN demonstration before the remaining cluster work resumes.
+
 ### Primary Transport
 
 The primary online connection layer is a versioned, authenticated HTTPS REST API used over:
@@ -1002,7 +1019,6 @@ Cross-platform support is claimed only after target-specific builds and behavior
 - Active Research/BOINC integration or validation gameplay beyond a HUD placeholder.
 - Anonymous public networking.
 - Embedded WireGuard provisioning.
-- Automatic mesh control-plane negotiation.
 - CRDT collaboration.
 - Multi-owner authoritative queues.
 - Automatic scheduler election.

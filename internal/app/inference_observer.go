@@ -101,7 +101,7 @@ func (p *inferencePool) pinnedClient(peer domain.InferencePeer) (*httpapi.Infere
 	if c.peer == peer && time.Now().Before(c.expires) {
 		return c.client, nil
 	}
-	client, err := httpapi.NewInferenceClient(peer, p.keys)
+	client, err := httpapi.NewInferenceClient(peer, p.keys, p.peerRoute(peer))
 	if err != nil {
 		return nil, err
 	}

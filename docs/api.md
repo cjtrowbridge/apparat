@@ -181,3 +181,19 @@ For an initial project workspace `agent-post`, use the same new ID for the threa
 Authenticated inference operation `model-speed` takes a ModelRef and returns the responding executor’s aggregate prefill and eval tokens per second across completed jobs for that model. Each missing rate is null. The response contains no job inputs or outputs.
 
 `POST /v1/inventory/hardware` exchanges installed capacity on the existing authenticated worker connection. A GUI can update only the device bound to its session. The worker returns reports for visible approved GUI devices, excluding revoked devices. Live utilization and model availability still use timestamped inventory.
+
+## Apparat transit v1
+
+Transit is a connection layer below the existing HTTPS and WebSocket APIs. It has no URL. A Linux peer accepts mutually authenticated TLS 1.3 on an explicitly granted interface at TCP 44572. Each neighbor verifies the node certificate chain and checks the peer key against its own directory. Discovery uses already authenticated device names or roster IPs. DNS answers supply candidates only.
+
+The client sends one JSON object of at most 4096 bytes. The following schematic uses placeholders for keys, time and signatures. See the production encoder in [mesh.go](../internal/app/mesh.go) and [round trips](../internal/app/mesh_test.go).
+
+```json
+{"Version":1,"Cluster":"cluster-id","Target":"worker-pin","Nonce":"0123456789abcdef0123456789abcdef","Expires":1893456000,"Path":["caller-pin"],"Binding":{"Binding":{},"Signature":"..."}}
+```
+
+Use a random 128-bit hex nonce and Unix expiry nine seconds ahead. Each forwarder appends its own pin and supplies its own signed GUI binding or uses worker membership. The last entry must match the TLS peer. Each receiver checks local scope, active target and caller. Unknown fields, expired or over-15-second requests, repeated IDs, duplicate paths, loops, unknown targets and unsupported versions close the stream. Addresses, URLs and ports are never request parameters. A relay uses the locally registered unicast worker address on TCP 44571 or tries another authorized peer. Ordinary direct connections can still use explicit ports.
+
+A single byte 0x01 acknowledges connection setup. The client then negotiates a separate worker TLS session with the expected pin and sends its ordinary signed challenge response. Only the destination processes application credentials and checks operations. A rejected inner request retains its usual HTTP status. A dropped connection after POST /v1/inference with Operation submit can leave an unknown outcome. Reconnect and read job-state for the original ID, then fetch result. An acknowledged connection says nothing about admission, claim, provider start or completion. Use the owner's existing cancellation action and read its result before treating a job as cancelled.
+
+Each peer tries up to four candidates with a four-entry path limit. The initiating route budget is seven seconds. Recent successes are hints for 30 seconds across at most 256 keys. Up to 2048 unexpired nonces and 16 concurrent forwarding streams are accepted. Streams close after five minutes or 32 MiB in either direction. Local authority is checked again every two seconds. The Linux listener checks grants on every chunk. A new subscription uses the original authenticated API. Route hints are volatile and cannot change durable membership. Periodic route advertisements and cross-version forwarding are outside this protocol.

@@ -39,8 +39,8 @@ type NodeHealth struct {
 	Ready   bool   `json:"ready"`
 }
 type NetworkInterfaces struct {
-	Revision            string
-	Available, Selected []string
+	Revision                     string
+	Available, Selected, Transit []string
 }
 
 type Device struct {

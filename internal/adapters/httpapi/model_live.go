@@ -4,6 +4,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"golang.org/x/net/websocket"
 	"net/http"
@@ -102,9 +103,32 @@ func (c *WorkerClient) openSocket(ctx context.Context, path string) (*websocket.
 	}
 	config.TlsConfig = c.http.Transport.(*http.Transport).TLSClientConfig.Clone()
 	config.Header.Set("Authorization", "Bearer "+c.token)
-	ws, err := config.DialContext(ctx)
+	ws, err := c.dialSocket(ctx, config)
 	if err != nil {
 		return nil, err
 	}
+	return ws, nil
+}
+
+func (c *WorkerClient) dialSocket(ctx context.Context, config *websocket.Config) (*websocket.Conn, error) {
+	dial := c.http.Transport.(*http.Transport).DialContext
+	if dial == nil {
+		return config.DialContext(ctx)
+	}
+	conn, err := dial(ctx, "tcp", config.Location.Host)
+	if err != nil {
+		return nil, err
+	}
+	stop := context.AfterFunc(ctx, func() {
+		_ = conn.Close()
+	})
+	defer stop()
+	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
+	ws, err := websocket.NewClient(config, tls.Client(conn, config.TlsConfig))
+	if err != nil {
+		_ = conn.Close()
+		return nil, err
+	}
+	_ = conn.SetDeadline(time.Time{})
 	return ws, nil
 }

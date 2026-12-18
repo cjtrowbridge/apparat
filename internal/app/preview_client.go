@@ -31,7 +31,7 @@ func (n *Runtime) WatchChatPreview(ctx context.Context, user, job string, update
 		}
 		if peer.ID != w.Fingerprint {
 			c, e = n.cachedWorker(ctx, peer.ID+"/"+peer.Address, func() (*httpapi.WorkerClient, error) {
-				return httpapi.OpenWorker(ctx, peer.Address, peer.ID, n.Personal, n.Keys, &n.observations)
+				return n.openWorkerPaths(ctx, domain.ClusterDevice{Fingerprint: peer.ID, Address: peer.Address, Cluster: w.Cluster})
 			})
 		}
 		if e != nil || c.Access.User != user || c.Access.Cluster != w.Cluster {

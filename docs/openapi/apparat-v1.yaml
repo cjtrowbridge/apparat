@@ -5,6 +5,7 @@
     "version": "0.1.0",
     "description": "Phase 8 implements only the six read-only loopback operations marked x-phase: 8. Worker Git operations use a separate granted TLS listener, pinned worker identity and device-bound administrator session. Operations marked future are planned."
   },
+  "x-apparat-transit": {"version": 1, "port": 44572, "transport": "Mutual TLS carrying a JSON route request, binary acknowledgement and original worker TLS. See docs/api.md. No HTTP proxy endpoint."},
   "servers": [{"url": "http://127.0.0.1:{port}", "variables": {"port": {"default": "8080", "description": "Use the actual runtime-reported ephemeral port."}}}],
   "paths": {
     "/v1/inference": {"servers": [{"url": "https://{authority}", "variables": {"authority": {"default": "worker.example.invalid", "description": "Use the approved interface address and port of the pinned worker."}}}], "post": {"x-phase": "worker", "summary": "Inspect and submit user-scoped inference and global chat operations", "security": [{"mutualTLS": [], "workerBearer": []}], "responses": {"200": {"description": "Authenticated operation reply"}, "403": {"description": "Access denied"}, "409": {"description": "Operation rejected"}}, "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["Operation"], "properties": {"Operation": {"enum": ["session-home", "job-state", "global-intake", "status", "submit", "result", "tasks", "task", "global-post", "global-rename", "global-list", "global-get", "global-version", "global-chunk"]}}}}}}}},

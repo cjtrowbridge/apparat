@@ -79,7 +79,7 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 				continue
 			}
 			c, e := n.cachedWorker(ctx, p.ID+"/"+p.Address, func() (*httpapi.WorkerClient, error) {
-				return httpapi.OpenWorker(ctx, p.Address, p.ID, n.Personal, n.Keys, &n.observations)
+				return n.openWorkerPaths(ctx, domain.ClusterDevice{Fingerprint: p.ID, Address: p.Address, Cluster: r.Cluster})
 			})
 			if e == nil && c.Access.Cluster == r.Cluster && c.Access.Admission == "approved" {
 				clients[p.ID] = c

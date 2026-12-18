@@ -20,6 +20,7 @@ source = Path(__file__).resolve().parents[1] / "internal/adapters/discovery/linu
 spec = importlib.util.spec_from_file_location("linux_discovery", source)
 discovery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(discovery)
+exec(source.with_name("networks.py").read_text(), discovery.__dict__)
 
 
 @unittest.skipUnless(hasattr(socket, "SO_BINDTODEVICE"), "Linux device binding required")
@@ -124,7 +125,6 @@ class FirstStartTest(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute("create table local_runtime(key text primary key,value text,rev integer)")
         choices = {self.overlay: ("tailscale0", "100.64.0.1"), self.lan: ("ens18", "192.168.1.130")}
-        exec(source.with_name("networks.py").read_text(), discovery.__dict__)
         with patch.object(discovery, "profiles", return_value=choices):
             discovery.setup_networks(db, ["tailscale0"])
             discovery.setup_networks(db, ["ens18"])
@@ -136,9 +136,24 @@ class FirstStartTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 discovery.interfaces(db, state)
             self.assertEqual(discovery.grants(db), [self.overlay])
+            self.assertEqual(state["Transit"], [])
+            state["Selected"] = [self.overlay]
+            state["Transit"] = [self.lan]
+            with self.assertRaises(ValueError):
+                discovery.interfaces(db, state)
+            state["Transit"] = [self.overlay]
+            discovery.interfaces(db, state)
+            self.assertEqual(discovery.transit(db), [self.overlay])
+            with self.assertRaises(ValueError):
+                discovery.interfaces(db, state)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                discovery.interfaces(db)
+            state = json.loads(out.getvalue())
             state["Selected"] = []
+            state["Transit"] = []
             discovery.interfaces(db, state)
             self.assertFalse(discovery.enabled(db))
+            self.assertEqual(discovery.transit(db), [])
             state["Selected"] = [self.lan]
             with self.assertRaises(ValueError):
                 discovery.interfaces(db, state)

@@ -37,6 +37,7 @@ type Runtime struct {
 	// WorkerEvents is set by the standalone daemon before initialization.
 	WorkerEvents                io.Writer
 	workerPaths                 sync.Map
+	mesh                        meshState
 	ResolveSaved                func(context.Context, string, string) (string, error)
 	ResolvePeer                 func(context.Context, string, string) (string, error)
 	syncHint                    chan struct{}
@@ -260,6 +261,9 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 		})
 	}
 	if runtime.GOOS == "linux" && !node.config.SmokeTest && !node.config.Inspect && !node.config.Doctor {
+		node.discoveryWorkers.Go(func() {
+			node.serveMesh(workCtx)
+		})
 		args := []string{"supervise", node.config.DatabasePath}
 		if node.WorkerEvents != nil {
 			args = append(args, "headless")

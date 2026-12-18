@@ -316,3 +316,5 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 - `pull_refresh.go`: Captures top-edge drags on remote lists and shares read handlers with Refresh buttons. Test short lists, reversals and excluded conversation panes.
 - `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. Check narrow and wide layouts and stale digest handling.
 - `pull_refresh_test.go`: Exercises gesture exclusions, network modal and model verification display on two layouts.
+
+In network_interfaces.go the selected profile gates a separate transit choice. Removing the parent clears both. Save uses the displayed revision. Check stale saves with tests/discovery_test.py and verify narrow and wide Settings with the controller map. live_services.go displays the path of the last successful worker login alongside the age of its inventory contact.

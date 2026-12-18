@@ -55,7 +55,7 @@ func (g *Game) selectNetworks(worker string) {
 			name = w.DisplayName()
 		}
 	}
-	g.actions.panelDescription = "Allow incoming Apparat connections on " + name + ". Leave all unchecked for client only. Removing a network can disconnect you."
+	g.actions.panelDescription = "Allow incoming Apparat connections on " + name + ". Leave all unchecked for client only. Transit lets authorized peers reach other Apparat workers through this device. Removing a network can disconnect you."
 	g.actions.panelBody = func(c *widget.Container) {
 		g.networkForm(c, s)
 	}
@@ -153,6 +153,9 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 			}
 			g.projectButton(c, wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, int(width)-32), func() {
 				if checked {
+					s.state.Transit = slices.DeleteFunc(s.state.Transit, func(v string) bool {
+						return v == key
+					})
 					s.state.Selected = slices.DeleteFunc(s.state.Selected, func(v string) bool {
 						return v == key
 					})
@@ -161,6 +164,23 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 				}
 				g.layoutDirty = true
 			})
+			if checked {
+				transit := slices.Contains(s.state.Transit, key)
+				name := "[  ] Allow Apparat transit on " + fields[0]
+				if transit {
+					name = "[✓] Allow Apparat transit on " + fields[0]
+				}
+				g.projectButton(c, wrapSelectorLabel(name, *g.theme.ButtonTheme.TextFace, int(width)-32), func() {
+					if transit {
+						s.state.Transit = slices.DeleteFunc(s.state.Transit, func(v string) bool {
+							return v == key
+						})
+					} else {
+						s.state.Transit = append(s.state.Transit, key)
+					}
+					g.layoutDirty = true
+				})
+			}
 		}
 		g.projectButton(c, "Save selection", func() {
 			snapshot := s.state

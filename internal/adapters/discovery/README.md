@@ -11,3 +11,5 @@ Headless responders notify the owner after a flushed API response wins the SQLit
 
 - `publish.py`: Publishes Linux worker discovery records. It is embedded with `linux.py`. A headless worker publishes its browse record until the durable worker_cluster row exists. It then withdraws that record and answers exact-name SRV and TXT lookups for saved clients on the same scoped listener. Restart reads the same claim state.
 - `networks.py`: Embedded first-install worker interface selection. Explicit names must exist, none disables hosting, and existing grants always win. Test via discovery_test.py.
+
+The supervisor starts ordinary Linux worker listeners on 44571. A separate explicit mesh_transit grant on an active profile selects a 44572 TLS forwarder to the private mesh.sock backend. No transit listener advertises through Avahi. A conflicting bind fails closed. Verify grant version conflicts and withdrawal with tests/discovery_test.py.

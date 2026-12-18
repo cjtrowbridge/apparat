@@ -71,3 +71,7 @@ For new text installations, the worker stages a manifest with the architecture m
 ## December 17 qualification
 
 Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. Its runner exited during startup with a quantized cache and flash-attention diagnostic. It remains unverified. Clef qualification is pending. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.
+
+## Routed access
+
+A routed Cluster Status observation verifies a connection to a worker. In Models by Host verify the actual executor, installed tag and digest, decision capability and current readiness. Check local free space and available runtime memory there before ordering a setup. A successful relay has no bearing on model capacity. A failed runner remains unverified even after a successful download. Reconnect and inspect setup state before repeating any order. See [transport recovery](cluster-overlay.md).

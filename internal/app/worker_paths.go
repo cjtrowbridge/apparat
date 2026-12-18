@@ -61,6 +61,10 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 			paths[0], paths[1] = paths[1], paths[0]
 		}
 	}
+	stable := stableAddress(w.Address, "44571")
+	if stable != "" && stable != w.Address && stable != w.Alternate {
+		paths = append(paths, stable)
+	}
 	var last error
 	for _, path := range paths {
 		call, cancel := context.WithTimeout(ctx, 4*time.Second)
@@ -71,6 +75,9 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 			if path == w.Alternate {
 				label = "alternate"
 			}
+			if path == stable && path != w.Address && path != w.Alternate && w.Host != "" && n.database != nil {
+				_ = n.database.UpdateWorkerAddress(ctx, w.Fingerprint, client.Access.User, path)
+			}
 			n.workerPaths.Store(client.Access.User+"/"+w.Fingerprint, label)
 			return client, nil
 		}
@@ -78,6 +85,22 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 			return nil, err
 		}
 		last = err
+	}
+	if n.database != nil && ctx.Err() == nil {
+		dial := func(call context.Context, _, _ string) (net.Conn, error) {
+			return n.meshDial(call, w.Cluster, w.Fingerprint)
+		}
+		client, err := httpapi.OpenRoutedWorker(ctx, w.Address, w.Fingerprint, n.Personal, n.Keys, dial, &n.observations)
+		if err == nil {
+			if client.Access.Cluster != w.Cluster || client.Access.User != n.Personal.Fingerprint() {
+				return nil, httpapi.ErrDenied
+			}
+			n.workerPaths.Store(client.Access.User+"/"+w.Fingerprint, "Apparat mesh")
+			return client, nil
+		}
+		if !errors.Is(err, domain.ErrUnavailable) {
+			return nil, err
+		}
 	}
 	return nil, last
 }
@@ -89,7 +112,8 @@ func (n *Runtime) openEndpoint(ctx context.Context, w domain.ClusterDevice, endp
 	}
 	for _, address := range addresses {
 		var client *httpapi.WorkerClient
-		client, err = httpapi.OpenWorker(ctx, address, w.Fingerprint, n.Personal, n.Keys, &n.observations)
+		dialer := net.Dialer{Timeout: 1200 * time.Millisecond}
+		client, err = httpapi.OpenRoutedWorker(ctx, address, w.Fingerprint, n.Personal, n.Keys, dialer.DialContext, &n.observations)
 		if err == nil {
 			if client.Access.Cluster != w.Cluster || client.Access.User != n.Personal.Fingerprint() {
 				return nil, httpapi.ErrDenied

@@ -1754,7 +1754,14 @@ completed prototype checklists retain R2 as historical evidence of the old bindi
 
 ### Network configuration and trusted directory
 
-The [cluster retirement, connectivity and inference plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14.
+The [authenticated cluster mesh and inference plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) coordinates the following work with Phases 11–14.
+
+- [ ] **First dependency for the remaining cluster work — authenticated Apparat mesh.** Complete Stage 0 of the linked plan before resuming the interrupted retirement, connectivity, decision inference, model management and list refresh work. Existing direct endpoint and worker replication support is the baseline.
+  - [ ] Reproduce stale listener ports and missing intermediate paths. Establish authenticated GUI and worker adjacency across approved interfaces, automatic discovery, bounded route exchange, withdrawal, multi-hop forwarding and failover.
+  - [ ] Resolve authorized destinations by identity for Projects, inventory, policy, subscriptions, terminals, chat, models and queue operations. Preserve end-to-end identity, privacy, owner authority, pool eligibility, claim fencing and duplicate protection across partitions.
+  - [ ] Prove each GUI can use all permitted queues and eligible workers can claim work across the mesh. Validate direct, multiple-hop, alternate and interrupted paths and show route health in Cluster Status.
+  - [ ] Complete the repository guides, protocol examples, embedded handbook and global/project knowledge checks in plan items 0.7a–0.7d. Repeat them as each dependent feature ships.
+  - [ ] Qualify Pixel 4a on separate Wi-Fi through Steam Machine over Tailscale to all three LAN-only workers. Require live Projects and queue access, execution and return of a result, restart and recovery without manual gateway selection, worker VPNs or OS subnet routing.
 
 - [ ] Let an administrator permanently retire an offline worker by verified identity. Reconcile outstanding claims before changing voting membership, preserve history and prevent stale replicas from restoring access.
 

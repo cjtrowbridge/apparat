@@ -13,6 +13,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/telemetry"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"io"
+	"net"
 	"net/http"
 	"net/netip"
 	"runtime"
@@ -36,6 +37,12 @@ type WorkerClient struct {
 }
 
 func OpenWorker(ctx context.Context, addr, pin string, person *identity.Personal, device *identity.Session, observers ...*telemetry.Ring) (*WorkerClient, error) {
+	return OpenRoutedWorker(ctx, addr, pin, person, device, nil, observers...)
+}
+
+type RouteDial func(context.Context, string, string) (net.Conn, error)
+
+func OpenRoutedWorker(ctx context.Context, addr, pin string, person *identity.Personal, device *identity.Session, dial RouteDial, observers ...*telemetry.Ring) (*WorkerClient, error) {
 	address, err := netip.ParseAddrPort(addr)
 	if err != nil || address.Port() == 0 {
 		return nil, errors.New("invalid worker address")
@@ -49,7 +56,7 @@ func OpenWorker(ctx context.Context, addr, pin string, person *identity.Personal
 		return nil, err
 	}
 	config.Certificates = []tls.Certificate{leaf}
-	client := &WorkerClient{base: "https://" + address.String(), http: &http.Client{Timeout: 8 * time.Second, Transport: &http.Transport{TLSClientConfig: config, DisableKeepAlives: true}, CheckRedirect: func(*http.Request, []*http.Request) error {
+	client := &WorkerClient{base: "https://" + address.String(), http: &http.Client{Timeout: 8 * time.Second, Transport: &http.Transport{DialContext: dial, TLSClientConfig: config, DisableKeepAlives: true}, CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}}
 	if len(observers) > 0 {

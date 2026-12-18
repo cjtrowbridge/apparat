@@ -1,12 +1,32 @@
 # Reaching a saved worker over Tailscale
 
-## Connecting a Linux worker
+## Using authenticated transit
+
+On Linux, open Settings → Select network interfaces for Apparat to use. The same form appears at first GUI setup and in Worker settings for an authorized Linux worker. Preserve required incoming networks. Select the interface facing the remote client, enable **Allow Apparat transit** on that interface, then **Save selection**. Selecting only the interface permits the ordinary listener. Upgrades keep existing grants and leave transit off. Terminal setup selects ordinary incoming interfaces only. Enable worker transit separately from an administrator console. Keep the app running and unlocked.
+
+A phone on separate Wi-Fi can use its VPN to reach a Linux GUI with both VPN and LAN access. The GUI needs to know the requesting device and worker. The phone needs the worker pin and a known neighbor whose device name resolves, for example via MagicDNS. The LAN worker needs its usual network grant. Check Cluster Status for a fresh **Connected via Apparat mesh** observation and read a project or queue from its owner. A second eligible peer with its own grant can take over when a new stream opens. There is no preferred gateway setting. Client-only installations initiate traffic. Only Linux currently accepts transit.
+
+| Symptom | Check |
+| --- | --- |
+| Can ping a GUI but no route | Confirm the saved identity, matching name resolution from the phone, running app, interface profile and explicit transit permission. Check port 44572 for a conflict. A pre-mesh release cannot relay. |
+| One worker missing | Check the intermediate peer's active directory and the LAN worker's listener on 44571. An old dynamic address can recover directly on that IP after pinned authentication. A changed IP may require local discovery. |
+| Changed key or denied login | Stop. Compare the installation fingerprint independently and have the owner verify admission, revocation and service permissions. |
+| Paused, stale or retrying | Verify the worker's intended participation and refresh its inventory. Loss of contact leaves membership and history intact. |
+| Queue pending | Locate the session home or project owner, required validators and eligible executors. Check the job receipt before taking further action. |
+
+To withdraw transit, clear its checkbox and save. Removing the interface also removes transit. Reload after simultaneous edits. Check that further routed reads fail without another bridge and verify a direct read where available. Retain the current identity and durable database during rollback. Restoring a direct-only installation removes transit capability. Avoid restoring old membership snapshots.
+
+## Required mesh milestone
+
+[Stage 0 of the active plan](../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) takes priority. Apparat must automatically find a path through authorized GUI or headless peers across approved networks. The primary test keeps the workers LAN-only and reaches them through Steam Machine from the Pixel 4a. Direct connections and operator-managed subnet routes remain optional alternatives. They cannot prove the mesh works.
+
+## Connecting a Linux worker directly in 0.1.178
 
 For a directly joined Linux worker, open Worker settings → Select network interfaces for Apparat to use. Select the Tailscale entry, save, and verify that TCP 44571 is available on that address. A port conflict prevents binding. Keep LAN grants if still required. A missing Tailscale entry means Apparat could not verify a running tunnel, its identity and its IPv4 address. The selector cannot install a VPN or approve routes. The phone remains an outbound client.
 
 For an existing registration, use Worker settings → Alternate endpoint on each console. Enter host:port or [IPv6]:port. Verify and save requires the expected worker pin, cluster, user and administrator access. An empty value removes the alternate. The last successful path is preferred in memory. Each endpoint has a four-second connection budget. Only transport failures allow fallback. For first enrollment, use Add New Device → Worker host and port and compare the displayed fingerprint with the installation record. Multicast remains LAN-only. Cross-worker voting still requires mutually reachable roster addresses.
 
-The separate-Wi-Fi Pixel had a VPN route to a desktop peer but used Wi-Fi for the worker subnet. The advertised subnet was different. No worker had a direct tunnel. An administrator must provide direct membership or an approved route to the actual LAN before an off-LAN test. No temporary relay, router changes or broader listener grants were applied.
+The separate-Wi-Fi Pixel had a VPN route to a desktop peer but used Wi-Fi for the worker subnet. The advertised subnet was different. No worker had a direct tunnel. The released direct-only path would require a reachable worker endpoint. The Pixel did resolve and reach Steam Machine over Tailscale, providing the first hop for the planned mesh. No temporary relay, router changes or broader listener grants were applied.
 
 ## Before these changes
 
@@ -16,7 +36,7 @@ The GUI stored one private LAN IP and port per worker. Three workers answered tr
 * internal/adapters/persistence/claimed_workers.go keeps a single address per fingerprint. internal/app/claim.go tries it and falls back on transport failure. internal/adapters/discovery/reconnect.go requires a multicast-capable local interface covering the previous address. A client roaming to cellular can lose that route entirely.
 * Projects and inventory share worker connection logic through project_hosts.go and workspace_cache.go. A failed cached connection can be evicted, but retrying the same LAN resolver cannot create an overlay endpoint. An unreachable required validator can also delay a claim after the GUI reaches one worker.
 
-## Remaining Phase 10 acceptance and extension work
+## Additional direct-path acceptance after the mesh milestone
 
 1. Establish an operator-managed path. Use approved Tailscale membership on each worker with an explicit overlay listener grant, or an approved [subnet router](https://tailscale.com/docs/features/subnet-routers) to the existing LAN listeners. Check route acceptance, overlapping LAN ranges, grants and host firewall independently. Never expose Ollama or broaden existing Apparat ingress automatically.
 2. Give each approved overlay listener a stable configured port with an explicit collision error. Support manual host and port entry for bootstrap. Retain LAN discovery. Share bounded authenticated endpoint updates by fingerprint, preserving explicit entries across restarts. Record scope, expiry, last success and failure per endpoint.

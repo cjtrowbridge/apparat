@@ -84,14 +84,18 @@ type InferenceClient struct {
 	address string
 }
 
-func NewInferenceClient(p domain.InferencePeer, keys *identity.Session) (*InferenceClient, error) {
+func NewInferenceClient(p domain.InferencePeer, keys *identity.Session, routes ...RouteDial) (*InferenceClient, error) {
 	leaf, err := nodeCertificate(keys, x509.ExtKeyUsageClientAuth)
 	if err != nil {
 		return nil, err
 	}
 	cfg := claimClientTLS(p.ID)
 	cfg.Certificates = []tls.Certificate{leaf}
-	return &InferenceClient{address: "https://" + p.Address + "/v1/inference/peer", client: &http.Client{Timeout: 8 * time.Second, Transport: &http.Transport{TLSClientConfig: cfg}, CheckRedirect: func(*http.Request, []*http.Request) error {
+	var dial RouteDial
+	if len(routes) > 0 {
+		dial = routes[0]
+	}
+	return &InferenceClient{address: "https://" + p.Address + "/v1/inference/peer", client: &http.Client{Timeout: 8 * time.Second, Transport: &http.Transport{DialContext: dial, TLSClientConfig: cfg}, CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}}, nil
 }

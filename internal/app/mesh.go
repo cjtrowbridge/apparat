@@ -1,0 +1,234 @@
+// Carries a pinned worker connection inside authenticated, bounded neighbor streams.
+// The next hop selects its own destination from local membership. No wire address is accepted.
+package app
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"net"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
+)
+
+type meshRequest struct {
+	Version                int
+	Cluster, Target, Nonce string
+	Expires                int64
+	Path                   []string
+	Binding                identity.SignedBinding
+}
+
+type meshState struct {
+	mu     sync.Mutex
+	seen   map[string]int64
+	routes map[string]meshHint
+	// Isolated integration tests use disposable ports on loopback.
+	fixture map[string]string
+}
+
+type meshHint struct {
+	peer  string
+	until time.Time
+}
+
+func (n *Runtime) serveMesh(ctx context.Context) {
+	path := filepath.Join(filepath.Dir(n.config.DatabasePath), "mesh.sock")
+	info, err := os.Lstat(path)
+	if err == nil && info.Mode()&os.ModeSocket != 0 {
+		probe, e := net.DialTimeout("unix", path, time.Second)
+		if e == nil {
+			_ = probe.Close()
+			return
+		}
+		_ = os.Remove(path)
+	}
+	l, err := net.Listen("unix", path)
+	if err != nil {
+		return
+	}
+	defer func() {
+		_ = l.Close()
+	}()
+	err = os.Chmod(path, 0600)
+	if err == nil {
+		n.acceptMesh(ctx, l)
+	}
+}
+
+func (n *Runtime) acceptMesh(ctx context.Context, l net.Listener) {
+	stop := context.AfterFunc(ctx, func() {
+		_ = l.Close()
+	})
+	defer stop()
+	slots := make(chan struct{}, 16)
+	var tasks sync.WaitGroup
+	defer tasks.Wait()
+	for {
+		c, err := l.Accept()
+		if err != nil {
+			return
+		}
+		select {
+		case slots <- struct{}{}:
+			tasks.Go(func() {
+				defer func() {
+					<-slots
+				}()
+				n.forwardMesh(ctx, c)
+			})
+		default:
+			_ = c.Close()
+		}
+	}
+}
+
+func (m *meshState) admit(q meshRequest, caller, self string) bool {
+	now := time.Now().Unix()
+	if q.Version != 1 || q.Expires < now || q.Expires > now+15 || len(q.Nonce) != 32 || len(q.Path) < 1 || len(q.Path) > 4 || q.Path[len(q.Path)-1] != caller || q.Target == self || q.Target == "" || q.Cluster == "" {
+		return false
+	}
+	for i, id := range q.Path {
+		if id == self || id == q.Target || slices.Contains(q.Path[:i], id) {
+			return false
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.seen == nil {
+		m.seen = map[string]int64{}
+	}
+	for id, expires := range m.seen {
+		if expires < now {
+			delete(m.seen, id)
+		}
+	}
+	if len(m.seen) >= 2048 || m.seen[q.Nonce] != 0 {
+		return false
+	}
+	m.seen[q.Nonce] = q.Expires
+	return true
+}
+
+func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
+	defer func() {
+		_ = raw.Close()
+	}()
+	stop := context.AfterFunc(ctx, func() {
+		_ = raw.Close()
+	})
+	defer stop()
+	_ = raw.SetDeadline(time.Now().Add(8 * time.Second))
+	c, err := httpapi.PairTLS(raw, n.Keys, true)
+	if err != nil || c.HandshakeContext(ctx) != nil {
+		return
+	}
+	caller := identity.Fingerprint(httpapi.PairDeviceKey(c))
+	self := identity.Fingerprint(n.Keys.Public())
+	var q meshRequest
+	decoder := json.NewDecoder(io.LimitReader(c, 4096))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&q)
+	if err != nil || !n.mesh.admit(q, caller, self) {
+		return
+	}
+	directory := n.meshDirectory(ctx, q.Cluster)
+	if !n.permitMesh(ctx, q, caller, directory) {
+		return
+	}
+	call, cancel := context.WithDeadline(ctx, time.Unix(q.Expires, 0))
+	next, err := n.meshConnect(call, q, directory, true)
+	cancel()
+	if err != nil {
+		return
+	}
+	defer func() {
+		_ = next.Close()
+	}()
+	_, err = c.Write([]byte{1})
+	if err != nil {
+		return
+	}
+	deadline := time.Now().Add(5 * time.Minute)
+	_ = raw.SetDeadline(deadline)
+	_ = next.SetDeadline(deadline)
+	done := make(chan struct{}, 2)
+	copyStream := func(dst, src net.Conn) {
+		_, _ = io.Copy(dst, io.LimitReader(src, 32<<20))
+		done <- struct{}{}
+	}
+	go copyStream(next, c)
+	go copyStream(c, next)
+	tick := time.NewTicker(2 * time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case <-done:
+			_ = raw.Close()
+			_ = next.Close()
+			<-done
+			return
+		case <-ctx.Done():
+		case <-tick.C:
+			if identity.Fingerprint(n.Keys.Public()) == self && n.permitMesh(ctx, q, caller, n.meshDirectory(ctx, q.Cluster)) {
+				continue
+			}
+		}
+		_ = raw.Close()
+		_ = next.Close()
+		<-done
+		<-done
+		return
+	}
+}
+
+func (n *Runtime) meshDial(ctx context.Context, cluster, target string) (net.Conn, error) {
+	var nonce [16]byte
+	_, err := rand.Read(nonce[:])
+	if err != nil {
+		return nil, err
+	}
+	call, cancel := context.WithTimeout(ctx, 7*time.Second)
+	defer cancel()
+	q := meshRequest{Version: 1, Cluster: cluster, Target: target, Expires: time.Now().Unix() + 9, Nonce: hex.EncodeToString(nonce[:])}
+	return n.meshConnect(call, q, n.meshDirectory(call, cluster), false)
+}
+
+func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address string) (net.Conn, error) {
+	d := net.Dialer{Timeout: 1200 * time.Millisecond}
+	raw, err := d.DialContext(ctx, "tcp", address)
+	if err != nil {
+		return nil, err
+	}
+	stop := context.AfterFunc(ctx, func() {
+		_ = raw.Close()
+	})
+	defer stop()
+	end, _ := ctx.Deadline()
+	_ = raw.SetDeadline(end)
+	c, err := httpapi.PairTLS(raw, n.Keys, false)
+	if err != nil || c.HandshakeContext(ctx) != nil || identity.Fingerprint(httpapi.PairDeviceKey(c)) != id {
+		_ = raw.Close()
+		return nil, httpapi.ErrDenied
+	}
+	err = json.NewEncoder(c).Encode(q)
+	if err == nil {
+		var ack [1]byte
+		_, err = io.ReadFull(c, ack[:])
+		if err == nil && ack[0] == 1 {
+			_ = raw.SetDeadline(time.Time{})
+			return c, nil
+		}
+	}
+	_ = raw.Close()
+	return nil, domain.ErrUnavailable
+}

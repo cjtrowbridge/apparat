@@ -14,7 +14,13 @@ import (
 
 func TestKnowledge(t *testing.T) {
 	const onboarding = "knowledge/apparat/nodes/how-to-add-a-node"
+	if strings.Count(knowledgeText, "\n## ") != len(handbook) {
+		t.Fatal("duplicate article")
+	}
 	for source, page := range handbook {
+		if strings.TrimSpace(page.summary) == "" {
+			t.Fatal("empty summary", source)
+		}
 		if strings.Contains(source, "/") {
 			parent := source[:strings.LastIndexByte(source, '/')]
 			_, exists := handbook[parent]
@@ -60,6 +66,18 @@ func TestKnowledge(t *testing.T) {
 				t.Fatal(rows, err)
 			}
 			return rows[0]
+		}
+		for path, want := range map[string]string{
+			"nodes/mesh":            "Allow Apparat transit",
+			"nodes/troubleshooting": "setup from scratch",
+			"queues":                "eligible executor",
+			"queues/recovery":       "Do not duplicate",
+		} {
+			id := "knowledge/apparat/" + path
+			parent := id[:strings.LastIndexByte(id, '/')]
+			if !strings.Contains(read(parent, "list").Content, id) || !strings.Contains(read(id, "read").Content, want) {
+				t.Fatal("missing guidance", id)
+			}
 		}
 		page := read(onboarding, "read")
 		for _, want := range []string{"Above", "Related", "scripts/install_worker.py HOST", "model-selection", "test-worker-readiness"} {

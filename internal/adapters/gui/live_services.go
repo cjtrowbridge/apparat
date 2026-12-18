@@ -227,7 +227,7 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 		if age >= 0 && age <= 120 {
 			connection = "Connected"
 			if d.Path != "" {
-				connection += " via " + d.Path
+				connection += fmt.Sprintf(" via %s · %ds ago", d.Path, age)
 			}
 			available = inferenceAvailability(v, now)
 		} else {

@@ -1,0 +1,214 @@
+// Builds ephemeral route candidates separately from the durable voting roster.
+// Only a known pin can accept a route request. An authenticated worker still checks each call.
+package app
+
+import (
+	"context"
+	"net"
+	"net/netip"
+	"slices"
+	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
+)
+
+type meshDirectory struct {
+	workers map[string]string
+	gui     map[string]string
+	user    string
+}
+
+func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirectory {
+	d := meshDirectory{workers: map[string]string{}, gui: map[string]string{}}
+	if n.inference != nil {
+		r, err := n.database.InferenceRoster(ctx)
+		if err != nil {
+			return d
+		}
+		if r.Cluster == cluster {
+			for _, p := range r.Peers {
+				d.workers[p.ID] = p.Address
+			}
+		}
+		return d
+	}
+	if n.Personal == nil {
+		return d
+	}
+	d.user = n.Personal.Fingerprint()
+	if d.user == "" {
+		return d
+	}
+	workers, err := n.KnownWorkers(ctx)
+	if err != nil {
+		return d
+	}
+	for _, w := range workers {
+		if w.Cluster != cluster {
+			continue
+		}
+		d.workers[w.Fingerprint] = w.Address
+		for _, p := range w.Roster {
+			if !p.Worker {
+				d.gui[p.ID] = p.Host
+			}
+		}
+	}
+	if len(d.workers) > 0 {
+		peers, _ := n.GUIPeers(ctx)
+		for _, p := range peers {
+			d.gui[p.ID] = p.Host
+		}
+	}
+	return d
+}
+
+func (n *Runtime) permitMesh(ctx context.Context, q meshRequest, caller string, d meshDirectory) bool {
+	if d.workers[q.Target] == "" {
+		return false
+	}
+	if n.inference != nil {
+		paused, err := n.database.WorkerTrafficPaused(ctx, n.inference.self, q.Target)
+		if err != nil || paused {
+			return false
+		}
+	}
+	if d.workers[caller] != "" {
+		if n.inference == nil {
+			return true
+		}
+		paused, err := n.database.WorkerTrafficPaused(ctx, n.inference.self, caller)
+		return err == nil && !paused
+	}
+	if !q.Binding.Valid() || identity.Fingerprint(q.Binding.Binding.Device) != caller {
+		return false
+	}
+	user := identity.Fingerprint(q.Binding.Binding.User)
+	if n.inference != nil {
+		a, err := n.database.CurrentAccess(ctx, q.Cluster, user, caller)
+		return err == nil && a.Admission == "approved"
+	}
+	return user == d.user && d.gui[caller] != ""
+}
+
+func stableAddress(address, port string) string {
+	ap, err := netip.ParseAddrPort(address)
+	if err != nil || !ap.Addr().Unmap().IsGlobalUnicast() {
+		return ""
+	}
+	return net.JoinHostPort(ap.Addr().String(), port)
+}
+
+func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirectory, forward bool) (net.Conn, error) {
+	if forward {
+		address := stableAddress(d.workers[q.Target], "44571")
+		if n.mesh.fixture != nil {
+			address = n.mesh.fixture[q.Target]
+		}
+		if address != "" {
+			dialer := net.Dialer{Timeout: 1200 * time.Millisecond}
+			c, err := dialer.DialContext(ctx, "tcp", address)
+			if err == nil {
+				return c, nil
+			}
+		}
+	}
+	if len(q.Path) >= 4 {
+		return nil, domain.ErrUnavailable
+	}
+	self := identity.Fingerprint(n.Keys.Public())
+	q.Path = append(slices.Clone(q.Path), self)
+	q.Binding = identity.SignedBinding{}
+	if n.Personal != nil {
+		_, binding, err := n.Personal.Credentials(n.Keys.Public())
+		if err != nil || identity.Fingerprint(binding.Binding.User) != d.user {
+			return nil, httpapi.ErrDenied
+		}
+		q.Binding = binding
+	}
+	hosts := map[string]string{}
+	var ids []string
+	for id, name := range d.gui {
+		if domain.ValidDeviceName(name) {
+			hosts[id] = net.JoinHostPort(name, "44572")
+			ids = append(ids, id)
+		}
+	}
+	slices.Sort(ids)
+	var workers []string
+	for id, addr := range d.workers {
+		address := stableAddress(addr, "44572")
+		if address != "" {
+			hosts[id] = address
+			workers = append(workers, id)
+		}
+	}
+	slices.Sort(workers)
+	ids = append(ids, workers...)
+	key := self + "/" + d.user + "/" + q.Cluster + "/" + q.Target
+	n.mesh.mu.Lock()
+	hint := n.mesh.routes[key]
+	n.mesh.mu.Unlock()
+	if time.Now().Before(hint.until) && hosts[hint.peer] != "" {
+		ids = append([]string{hint.peer}, ids...)
+	}
+	count := 0
+	for _, id := range ids {
+		addr := hosts[id]
+		if addr == "" || id == q.Target || slices.Contains(q.Path, id) {
+			continue
+		}
+		delete(hosts, id)
+		if n.mesh.fixture != nil {
+			addr = n.mesh.fixture[id]
+		}
+		if addr == "" {
+			continue
+		}
+		count++
+		if count > 4 || ctx.Err() != nil {
+			break
+		}
+		c, err := n.meshHop(ctx, q, id, addr)
+		if err == nil {
+			n.mesh.mu.Lock()
+			if n.mesh.routes == nil || len(n.mesh.routes) >= 256 {
+				n.mesh.routes = map[string]meshHint{}
+			}
+			n.mesh.routes[key] = meshHint{id, time.Now().Add(30 * time.Second)}
+			n.mesh.mu.Unlock()
+			return c, nil
+		}
+	}
+	return nil, domain.ErrUnavailable
+}
+
+func (p *inferencePool) peerRoute(peer domain.InferencePeer) httpapi.RouteDial {
+	if p.runtime == nil {
+		return nil
+	}
+	return func(ctx context.Context, network, address string) (net.Conn, error) {
+		dialer := net.Dialer{Timeout: 1200 * time.Millisecond}
+		c, err := dialer.DialContext(ctx, network, address)
+		if err == nil || ctx.Err() != nil {
+			return c, err
+		}
+		stable := stableAddress(peer.Address, "44571")
+		if stable != "" && stable != address {
+			c, e := dialer.DialContext(ctx, network, stable)
+			if e == nil {
+				return c, nil
+			}
+		}
+		r, e := p.db.InferenceRoster(ctx)
+		if e == nil && slices.Contains(r.IDs(), peer.ID) {
+			conn, routeErr := p.runtime.meshDial(ctx, r.Cluster, peer.ID)
+			if routeErr == nil {
+				return conn, nil
+			}
+		}
+		return nil, err
+	}
+}

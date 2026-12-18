@@ -155,3 +155,7 @@ Verify on narrow and wide layouts with touch, mouse, keyboard and controller. Co
 ### List verification status
 
 Projects uses the catalog read and matches selection by project ID. The workspace reuses list, threads, terminal-list, tasks, runs, branches, history and changes reads. The global history schedules its existing synchronizer. Cluster requests a sync and reloads an open read page. Discovery restarts browsing only outside claim review. Pool assignment forms and confirmations cannot be submitted by a pull. Run TestRefreshGesture and the HUD navigation suite. Physical touch, every remote picker, retained pagination, partial results and cancellation during user changes still require individual acceptance.
+
+### Network transit
+
+In Settings or Worker settings open Select network interfaces for Apparat to use. Activate a network to reveal its Allow Apparat transit control immediately below. Use the shared focus order and Enter, controller confirm or tap to toggle. Save selection commits the snapshot. Back discards unsaved choices. Reload interfaces refreshes after a conflict. Check both narrow and wide layouts, including removal of an interface with transit selected. The selected network and transit have separate checkmarks.

@@ -2,7 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
-2026-12-17-16-58-26 | plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md | Cluster retirement, connectivity, decision inference and model management | Retire obsolete nodes safely, restore access across networks, run typed decisions, manage models by host and refresh changing lists on demand.
+2026-12-17-17-27-34 | plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md | Authenticated cluster mesh, worker retirement and inference management | Prove automatic routing and authorized queue access through the cluster mesh before resuming retirement, inference, model setup and list refresh.
 2026-12-17-16-30-19 | plans/current/2026-11-22-15-00-00_personal-cluster.md | Personal identities, replicated policy and first pool queue | Administer the installed worker from either personal device and recover missing policy and job revisions.
 2026-12-03-11-28-06 | plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md | Serial Ollama GPU host setup | Apply single-slot scheduling and target and draft Q8 settings to the supported Docker GPU deployment.
 2026-11-29-19-03-54 | plans/current/2026-11-22-12-00-00_node-identity-and-rest.md | Node setup, key protection and authenticated REST | Deliver persistent node identities, optional OS unlock and an authenticated local API before cluster enrollment.
