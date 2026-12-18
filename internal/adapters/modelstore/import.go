@@ -6,9 +6,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -19,6 +21,10 @@ func localClient() *http.Client {
 	}}
 }
 
+var ErrBlobImport = errors.New("local blob import failed")
+var ErrCreate = errors.New("local model creation failed")
+var ErrAdmission = errors.New("local installation changed")
+
 func (s *Store) upload(ctx context.Context, base string, l Layer) error {
 	f, err := s.open(l)
 	if err != nil {
@@ -27,7 +33,27 @@ func (s *Store) upload(ctx context.Context, base string, l Layer) error {
 	defer func() {
 		_ = f.Close()
 	}()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/blobs/"+l.Digest, f)
+	url := base + "/blobs/" + l.Digest
+	// A provider-backed file was already checked against the package pin.
+	// HEAD only checks presence. Never replace hashing with a HEAD result.
+	if filepath.Dir(f.Name()) != s.cache {
+		probe, e := http.NewRequestWithContext(ctx, http.MethodHead, url, nil)
+		if e != nil {
+			return e
+		}
+		present, e := localClient().Do(probe)
+		if e != nil {
+			return e
+		}
+		_ = present.Body.Close()
+		if present.StatusCode == http.StatusOK {
+			return nil
+		}
+		if present.StatusCode != http.StatusNotFound {
+			return ErrUnavailable
+		}
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, f)
 	if err != nil {
 		return err
 	}
@@ -79,13 +105,13 @@ func (s *Store) Import(ctx context.Context, port int, tag string, admit func() b
 	base := fmt.Sprintf("http://127.0.0.1:%d/api", port)
 	for _, l := range p.Manifest.Layers {
 		if ctx.Err() != nil || !admit() {
-			return ErrUnavailable
+			return ErrAdmission
 		}
 		kind := strings.TrimPrefix(l.MediaType, "application/vnd.ollama.image.")
 		if kind == "model" || kind == "projector" {
 			err := s.upload(ctx, base, l)
 			if err != nil {
-				return err
+				return ErrBlobImport
 			}
 			files[kind+".gguf"] = l.Digest
 			continue
@@ -111,7 +137,7 @@ func (s *Store) Import(ctx context.Context, port int, tag string, admit func() b
 		}
 	}
 	if files["model.gguf"] == "" || !admit() {
-		return ErrUnavailable
+		return ErrAdmission
 	}
 	if len(licenses) > 0 {
 		body["license"] = licenses
@@ -122,12 +148,12 @@ func (s *Store) Import(ctx context.Context, port int, tag string, admit func() b
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/create", bytes.NewReader(raw))
 	if err != nil {
-		return err
+		return ErrCreate
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := localClient().Do(req)
 	if err != nil {
-		return err
+		return ErrCreate
 	}
 	defer func() {
 		_ = resp.Body.Close()
@@ -135,7 +161,7 @@ func (s *Store) Import(ctx context.Context, port int, tag string, admit func() b
 	var result struct{ Status string }
 	err = json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&result)
 	if err != nil || resp.StatusCode != 200 || result.Status != "success" {
-		return ErrUnavailable
+		return ErrCreate
 	}
 	return nil
 }

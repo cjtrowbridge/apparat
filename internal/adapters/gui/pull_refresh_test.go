@@ -315,6 +315,9 @@ func TestModelActionRetryReceipt(t *testing.T) {
 		}
 	}
 	check("Copy")
+	failed.Phase = "Import failed"
+	d.Inference.Setups[tag] = failed
+	check("Copy")
 	d.Inventory.Models[0].Digest = "changed"
 	check("")
 	d.Inventory.Models[0].Digest = "original"

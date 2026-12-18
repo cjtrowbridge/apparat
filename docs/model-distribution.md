@@ -59,3 +59,5 @@ Model context capacity, the configured default and the batch the runner actually
 ### Text model recovery
 
 A verified Qwen configuration can declare renderer and parser names. The importer must preserve both, including cases where those names differ. An import that loses them can pass a hash check while changing how generated reasoning is handled. A failed text copy can offer Copy again for its original source and package. The worker rechecks the failed receipt and current local digest before reimport. Existing verified components are reused. A replacement by the operator or a successful check removes retry eligibility. No Ready cell offers a verify action.
+
+For a local provider file already verified against the approved digest, Apparat uses Ollama HEAD to check presence before uploading. A present file needs no second upload. A missing file uses the normal verified upload. Errors in blob handling, creation, metadata or admission stay in the cell. A retry after failed reimport still requires the exact provider digest, original source and package.

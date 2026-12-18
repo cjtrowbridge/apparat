@@ -189,8 +189,16 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 		return e == nil && v.Port == port && matchesCopyTarget(installed(v, q.Model.Name), q.Model) && allowed()
 	}
 	err = p.setup.store.Import(ctx, port, key, admit)
-	if err != nil {
-		return "Import failed"
+	switch err {
+	case nil:
+	case modelstore.ErrBlobImport:
+		return "Import failed · blob"
+	case modelstore.ErrCreate:
+		return "Import failed · create"
+	case modelstore.ErrAdmission:
+		return "Import failed · access or inventory"
+	default:
+		return "Import failed · metadata"
 	}
 	p.setup.store.ReleaseStaging(ctx, key, received)
 	return ""

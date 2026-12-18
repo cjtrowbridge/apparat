@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -100,9 +101,19 @@ func TestPeerTransfer(t *testing.T) {
 	if err == nil || corrupt.Offers()[tag] != 0 {
 		t.Fatal("accepted corrupted response")
 	}
+	var probes, uploads atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/blobs/" + l.Digest:
+			if r.Method == http.MethodHead {
+				if probes.Add(1) == 1 {
+					w.WriteHeader(200)
+				} else {
+					w.WriteHeader(404)
+				}
+				return
+			}
+			uploads.Add(1)
 			raw, e := io.ReadAll(r.Body)
 			if e != nil || !bytes.Equal(raw, weights) {
 				t.Error("wrong blob")
@@ -125,6 +136,14 @@ func TestPeerTransfer(t *testing.T) {
 		}
 	}))
 	defer server.Close()
+	for i := 1; i <= 2; i++ {
+		err = source.Import(ctx, server.Listener.Addr().(*net.TCPAddr).Port, tag, func() bool {
+			return true
+		})
+		if err != nil || int(probes.Load()) != i || int(uploads.Load()) != i-1 {
+			t.Fatal("provider presence check failed", err)
+		}
+	}
 	err = dest.Import(ctx, server.Listener.Addr().(*net.TCPAddr).Port, tag, func() bool {
 		return true
 	})

@@ -114,7 +114,7 @@ func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDe
 	var pending, installed domain.ClusterDevice
 	required := d.Inference.Setups[tag]
 	for _, peer := range g.serviceProjection.Devices {
-		if required.Phase == "Runner check failed" && required.Source != "" && required.Source != peer.Fingerprint {
+		if required.Digest != "" && required.Source != "" && required.Source != peer.Fingerprint {
 			continue
 		}
 		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || peer.Paused || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {

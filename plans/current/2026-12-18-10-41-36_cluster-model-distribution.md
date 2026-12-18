@@ -89,3 +89,5 @@ December 18 follow-up. Both R720s and trashcan0 report enabled, active, read-onl
 ### Native Qwen import correction after live acceptance
 
 The P40 transfer exposed a configuration defect. Preserve renderer and parser names only from the verified pinned config. Keep full native context. Test inline recovery only for a failed text copy with the exact original source, manifest and still-installed digest, preserving the previous tag until the replacement is admitted. Reuse verified blobs. Never expose re-verification or replacement for a Ready or unrelated tag. Compare actual provider behavior and database convergence after recovery.
+
+0.2.6 rendered the original failure and permitted the exact retry. The P40 reported Import failed immediately after all components were reused. Ollama HEAD confirms the weight already exists. Check provider presence before upload when the source is a locally verified provider blob. Preserve the failed attempt's bound identity through recovery and test the existing and absent cases with a private loopback fixture. Surface bounded stage errors.
