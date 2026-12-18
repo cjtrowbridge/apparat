@@ -210,6 +210,12 @@ A Pipeline is not a separate repository or workflow authority. It is a project t
 
 ### Worker resources and Ollama discovery
 
+Cluster Status lists connection and inference separately for each device. Connected means authenticated inventory contact within two minutes. Text available requires a fresh healthy text advertisement. Pool eligibility and model memory capacity are separate checks. Retrying, stale or unknown reports retain historical totals. A roster entry alone gives no direct reachability evidence. Narrow screens stack the device details.
+
+The worker uses the loaded context first, then Ollama’s reported serving window or configured num_ctx. The architecture maximum remains a separate value. A new pull may replace local model defaults. Recheck the serving window and available memory before loading a large context.
+
+See the [Decision Generation proposal](docs/decision-generation.md) for typed scoring and model availability, and the [overlay investigation](docs/cluster-overlay.md) for current reachability limits.
+
 Open **Cluster → Cluster Devices → a worker** to see separate cards for device identity, system resources and each of the five inference types. Linux workers report CPU use, RAM, swap, local disk space and VRAM where the driver exposes it. Unknown counters display as unavailable. Disk figures distinguish used space from space available to the service account.
 
 Each worker checks Ollama on its own `127.0.0.1:11434` at startup and every 45 seconds. An administrator can open **Text Generation → Configure Ollama port**, enter the loopback port and choose **Test and save port**. The worker saves the first verified port, including the default, in its own database. Every authorized device reads this shared configuration on unlock and on opening Cluster. A configured worker offers **Change Ollama port** after a failed check. A successful check hides the port control, including when no text models are installed. A service outage is reported separately and the worker retries the saved port. A failed trial explains which check failed and preserves any working port. The model list distinguishes installed models from those currently loaded. A reported completion-capable model adds 💬 to the worker button and lists the worker under **Inference Types → Text Generation**. During a connection interruption, Cluster keeps the last authenticated service and model list, shows how long ago the worker answered, and retries automatically. An open worker detail retries its failed read every ten seconds. A successful inventory refresh replaces the cached list, including services the worker has removed. Model weights stay on the worker. Discovery reads metadata and issues no generation requests. Image, speech and video sections currently show their unavailable state.
@@ -286,6 +292,8 @@ Project validation will eventually participate in Apparat's gameplay mechanics. 
 The Research tab is visible in the HUD but BOINC integration and gameplay are not actively developed in the MVP. Until then, enrolled-project placeholders show a clearly labeled mock personal contribution and sortable mock friend-contribution table; neither represents a live BOINC account, research result, or social-graph record.
 
 ## Input And Controls
+
+Changing lists must follow the [pull-to-refresh requirements](docs/controller-map.md#pull-to-refresh). Gesture coverage is pending. Chat transcripts and terminals keep their existing scrolling behavior.
 
 All GUI targets use one application action model for tab selection, focus movement, activation, cancellation, contextual actions, scrolling, text entry, and push-to-talk. Controller, keyboard, mouse, and touch bindings dispatch the same actions rather than maintaining separate UI behavior.
 

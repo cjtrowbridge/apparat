@@ -1754,6 +1754,9 @@ completed prototype checklists retain R2 as historical evidence of the old bindi
 
 ### Network configuration and trusted directory
 
+- [ ] Qualify [overlay reconnection](docs/cluster-overlay.md) across LAN and cellular with durable port discovery and existing network grants.
+- [ ] Apply [pull-to-refresh acceptance](docs/controller-map.md#pull-to-refresh) to remote lists across Phases 10–13, starting with Projects.
+
 - [ ] Support externally managed WireGuard and trusted LAN through the same HTTPS API.
   - [ ] Detect expected WireGuard interfaces where possible.
   - [ ] Support explicit peer endpoint configuration for the first proof.
@@ -1981,6 +1984,7 @@ The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent
 
 **Deferred:** Distributed queue execution to Phase 13 and route/pool selection to Phase 14.
 
+- [ ] Review [Decision Generation and the per-type model matrix](docs/decision-generation.md) before adding typed dispatch or worker installation actions.
 - [x] Initial single-port loopback Ollama metadata discovery, authorized worker inventory, persistent administrator port trials and Cluster capability views.
 
 - [x] Publish per-worker model context windows, architecture limits and ordered reasoning settings in the available-model catalog.

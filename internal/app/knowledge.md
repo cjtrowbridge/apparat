@@ -60,3 +60,14 @@ Displayed HUD actions may require interacting with the GUI and have their normal
 ## knowledge/requests
 The current session turn and the most recent recorded tool operation.
 Read this turn's status for orientation. Tool results and individual approval decisions are recorded in the chat. A request to install a worker is not itself evidence of execution.
+
+## knowledge/apparat/inference/decision-generation
+Use a decision model for fixed alternatives, a probability or a rubric. Use chat for prose and tool calls.
+Apparat does not yet dispatch decisions. Never select clef, nemotron-3.5-decision or laya as a chat or title model. The knowledge tool only reads this guidance. Confirm the exact local tag, worker, Ollama version, decision capability and input modalities before proposing a call. Do not send private state to cloud models or expose the worker's loopback port.
+
+An authorized worker adapter sends one POST /v1/systemone to its local Ollama. Example body for synthetic data
+{"model":"laya","state":"Two reports failed. Retry succeeded.","questions":{"resolved":{"type":"noul","instructions":"Did the retry succeed?"},"route":{"type":"choice","instructions":"Select a queue.","criteria":{"review":"Needs investigation","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate observed impact.","criteria":["No failure","Temporary failure","Persistent outage"]}}}
+
+Use a nonempty state string or JSON object or array. Questions share that state and cannot depend on each other's answers. For Clef supply authorized images separately as base64 strings in images. Keep text and schema within 64 KiB, the entire local request within 32 MiB and the input within the model window. No messages, streaming, tools, format, num_ctx or num_predict. Split dependent decisions into separate authorized steps.
+
+Read one JSON object. Match answers by exact question name and type. resolved.noul is P(true), never a Boolean. route.choice must be an offered key. impact.score is the expected zero-based level and can be fractional. Check legend against the ordered criteria. For choice and score inspect probabilities and confidence separately. Reject missing or extra answers, invalid keys, out-of-range probabilities, nonfinite values and malformed distributions. Use an agreed threshold or ask for review. A score cannot grant permission. Never log state, images or answer content. Report unsupported models and oversized requests, without automatic fallback to chat. Verify with synthetic examples per type before claiming readiness.

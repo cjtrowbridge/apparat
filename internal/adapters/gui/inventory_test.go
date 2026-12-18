@@ -218,13 +218,13 @@ func TestClusterStatusCards(t *testing.T) {
 			found = true
 			g.selectSection(hud.TabCluster, i)
 			renderNavigation(g)
-			if len(s.DetailSections) != 2 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 3 {
+			if len(s.DetailSections) != 2 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 4 {
 				t.Fatal("missing cluster hardware or report tables")
 			}
 			sawTotals := false
 			for _, row := range s.DetailSections[1].Cells {
 				if row[0] == d.DisplayName() {
-					sawTotals = row[2] == "12345 tokens generated\n32 prompts served"
+					sawTotals = row[1] == "Retrying · Unavailable" && row[3] == "12345 tokens generated\n32 prompts served"
 				}
 			}
 			if !sawTotals {
@@ -342,4 +342,32 @@ func TestInterruptedWorkerPresentation(t *testing.T) {
 			t.Fatal("failed to recover detail")
 		}
 	}
+}
+
+func TestWorkerPresence(t *testing.T) {
+	now := time.Unix(500, 0)
+	v := domain.WorkerInventory{LastContact: 499, Observed: 480, Version: "1", Models: []domain.InventoryModel{{Text: true}}}
+	d := domain.ClusterDevice{}
+	check := func(want string) {
+		t.Helper()
+		got := workerPresence(d, now)
+		if got != want {
+			t.Fatalf("got %q, want %q", got, want)
+		}
+	}
+	check("Unknown · Unknown")
+	d.Inventory = &v
+	check("Connected · Text available")
+	v.Problem = "failed"
+	check("Connected · Unavailable")
+	v.Observed = 300
+	check("Connected · Unknown")
+	v.LastContact = 300
+	check("Stale · Unknown")
+	d.Paused = true
+	check("Stale · Paused")
+	v.Retrying = true
+	check("Retrying · Paused")
+	d.Joining = true
+	check("Retrying · Catching up")
 }

@@ -128,3 +128,25 @@ Thinking and Context open within the conversation column. Use the standard focus
 On a cluster device, the current-state emoji (▶️ or ⏸️) and its serving status appear above system resources. Activate with touch, Enter or controller confirm. Each pool’s Devices rows begin with the eligibility control, followed by the device detail button. The command directory exposes the same administrator actions for the selected worker and pool.
 
 Overflowing vertical panes display a proportional scrollbar. Drag the thumb with a mouse or touch, or press the track above or below it to move one viewport. Wheel, swipe, keyboard and D-pad focus reveal share the same pane position. The live terminal accepts shell input directly. Open its history to scroll recorded output.
+
+## Pull to refresh
+
+This is a UI requirement for independently changing lists. Coverage is pending. Apply it to the list that owns the gesture, including short and empty results. A list can update automatically and still benefit from an explicit read.
+
+| Surface | Refresh scope and boundary |
+| --- | --- |
+| Projects selector | Reread the combined local and worker catalog, including availability and defaults. Keep the active workspace open. Reuse readProjectCatalog and its partial-result notice. |
+| Workspace directories, branches, changes and task lists | Read the current directory, ref, working status or task filter. Coalesce with workspace_live.go watch events. Never fetch Git objects, checkout, stage, or overwrite an editor. |
+| Global and project session histories | Refresh the newest list page, merge by session ID, retain loaded history. Opening a conversation ends this gesture's scope. |
+| Cluster Status, saved devices and discovery | Request current authenticated inventory or rescan candidates as appropriate. Retain stale reports with their age. Never pair, approve or change a grant. |
+| Inference types, benchmarks and future model availability | Recheck the selected type across authorized hosts. Never pull a model, run a benchmark or start inference. |
+| Pool devices, queue status, task results and performance samples | Use the same read as Refresh in cluster_pages.go and pool_tabs.go where applicable. Preserve filters, sort, drafts and pagination. Never retry a task or start a capture. |
+| Remote resource pickers and provider lists | Reload only the displayed choices. Keep stable selections and flag a removed choice. Never apply changes. |
+
+Exclude chat transcripts, terminal screens, streaming logs, text editors, static settings, local command indexes, games, charts with pan gestures and reorderable or drag-owned surfaces. Keep upward history loading and bottom follow behavior intact.
+
+A single downward touch drag or primary-pointer drag starting at scroll offset zero in the owning pane shows **Pull to refresh**, then **Release to refresh** at the platform threshold. Releasing below threshold, reversing below it, losing focus, a second pointer, Back or changing pages cancels. A scroll reaching the top from mid-list requires a fresh gesture. Respect horizontal movement, text selection, divider drags, nested scroll ownership and modal capture. Consume the release after a drag so it cannot open a row.
+
+Provide a visible focusable Refresh action through the same handler for keyboard, D-pad, pointer and command discovery. Show progress in the pane. Coalesce repeated requests and background reads. Ignore late results for an old user, route, filter or owner. Preserve existing rows on failure with a stale indication and retry. Distinguish a successful empty response from a failed read. Preserve focus, selection and scroll anchor by stable identity, with a nearby fallback when removed. Never discard edits.
+
+Verify on narrow and wide layouts with touch, mouse, keyboard and controller. Cover short, empty, long, filtered, partial, offline and reconnecting lists. Check one read per release, no writes, no accidental activation, no focus loss, cancellation during navigation and no gesture on excluded surfaces.

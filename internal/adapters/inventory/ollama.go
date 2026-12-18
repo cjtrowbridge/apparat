@@ -128,6 +128,10 @@ func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domai
 					}
 				}
 			}
+			// Ollama may print large num_ctx values in scientific notation.
+			if info.ServingContext > 0 {
+				model.context = info.ServingContext
+			}
 		}
 		cache[key] = model
 		next[key] = model

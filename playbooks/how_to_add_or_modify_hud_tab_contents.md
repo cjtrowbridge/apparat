@@ -155,3 +155,7 @@ Place a persistent bold label above multiline input areas and stretch the editor
 - **Traversal.** Keep Tab and Shift+Tab in visual reading order. Move with arrows and the D-pad to adjacent controls through the shared HUD route. Skip headings, hidden controls and disabled controls. Revealed focus scrolls into view. Text editing owns caret movement, clipboard and dictation. Escape or controller B leaves editing before leaving the form.
 - **Submission and recovery.** Run changes on explicit activation. Show progress and prevent duplicate submission. On errors keep usable input and a clear way to retry. On success move focus to the resulting destination.
 - **Verification.** Reuse shared field rows, typography and focus helpers. Check narrow and wide renders, visible focus, forward and reverse order, zero/one/many search results, changing an earlier answer, busy and error states, and return navigation. Exercise the same form by keyboard, controller and touch where supported. Record exceptions alongside the form.
+
+### Refresh acceptance
+
+Classify each list against [Pull to refresh](../docs/controller-map.md#pull-to-refresh). Exercise the owning pane, cancellation, accessible Refresh action, stale and partial responses, and the documented exclusions. Record an exception when a different gesture owns the surface.

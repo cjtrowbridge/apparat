@@ -35,9 +35,9 @@ func TestOllamaInventory(t *testing.T) {
 			var b [128]byte
 			n, _ := r.Body.Read(b[:])
 			if strings.Contains(string(b[:n]), "embed") {
-				fmt.Fprint(w, `{"capabilities":["embedding"],"parameters":"num_ctx 8192"}`)
+				fmt.Fprint(w, `{"capabilities":["embedding"],"parameters":"num_ctx 1.048576e+06","serving_context_length":1048576}`)
 			} else {
-				fmt.Fprint(w, `{"capabilities":["completion","thinking"],"model_info":{"general.architecture":"fixture","fixture.context_length":65536},"thinking":{"values":[false,"low","high"],"default":"low"}}`)
+				fmt.Fprint(w, `{"capabilities":["completion","thinking"],"serving_context_length":65536,"model_info":{"general.architecture":"fixture","fixture.context_length":65536},"thinking":{"values":[false,"low","high"],"default":"low"}}`)
 			}
 		default:
 			t.Error("unexpected request", r.URL.Path)
@@ -58,7 +58,7 @@ func TestOllamaInventory(t *testing.T) {
 	// First discovery at the fallback port must persist it even without a port change.
 	m.port = port
 	v, err := m.Refresh(t.Context(), 0)
-	if err != nil || saved != port || !v.HasText(time.Now()) || v.HasText(time.Now().Add(3*time.Minute)) || len(v.Models) != 2 || v.Models[0].Text || !v.Models[1].Loaded || v.Models[1].ContextTokens != 32768 || v.Models[0].ContextTokens != 8192 || shows.Load() != 2 {
+	if err != nil || saved != port || !v.HasText(time.Now()) || v.HasText(time.Now().Add(3*time.Minute)) || len(v.Models) != 2 || v.Models[0].Text || !v.Models[1].Loaded || v.Models[1].ContextTokens != 32768 || v.Models[0].ContextTokens != 1048576 || shows.Load() != 2 {
 		t.Fatal(v, err)
 	}
 	// Exercise the same JSON boundary used by authenticated inventory readers.

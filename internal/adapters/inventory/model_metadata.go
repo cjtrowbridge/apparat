@@ -11,6 +11,7 @@ import (
 )
 
 type ollamaModelInfo struct {
+	ServingContext        int `json:"serving_context_length"`
 	Capabilities          []string
 	Parameters, Modelfile string
 	ModelInfo             map[string]json.RawMessage `json:"model_info"`

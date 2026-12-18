@@ -138,8 +138,10 @@ func (g *Game) workerAction(action string, callback func(string)) func() {
 }
 
 func deviceUsageCard(p ServiceProjection) hud.Section {
-	card := hud.Section{Title: "Devices", Description: "Installed hardware and lifetime inference totals."}
+	card := hud.Section{ContentKind: "cluster-devices", Title: "Devices", Description: "Connection, inference availability, installed hardware and lifetime totals."}
 	members := hardwareMembers(p)
+	now := time.Now()
+	status := map[string]string{}
 	names := map[string]string{}
 	details := map[string]string{}
 	indirect := map[string]domain.DeviceUsage{}
@@ -165,6 +167,7 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 	}
 	for _, d := range p.Devices {
 		names[d.Fingerprint] = d.DisplayName()
+		status[d.Fingerprint] = workerPresence(d, now)
 		usage := d.Usage
 		if d.Inventory != nil && d.Inventory.Usage != nil && (usage == nil || usage.Prompts < d.Inventory.Usage.Prompts) {
 			usage = d.Inventory.Usage
@@ -195,11 +198,58 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 		if detail == "" {
 			detail = "Inference totals unreported"
 		}
-		card.Cells = append(card.Cells, []string{name, desc, detail})
+		presence := status[id]
+		if presence == "" {
+			presence = "Unknown · No direct report"
+		}
+		if id == p.LocalDevice.ID || p.LocalDevice.ID == "" && id == "local" {
+			presence = "This device · " + inferenceAvailability(&p.LocalInventory, now)
+		}
+		card.Cells = append(card.Cells, []string{name, presence, desc, detail})
 	}
-	card.Columns = []string{"Device", "Hardware", "Inference totals"}
+	card.Columns = []string{"Device", "Connection · Inference", "Hardware", "Inference totals"}
 	slices.SortStableFunc(card.Cells, func(a, b []string) int {
 		return strings.Compare(a[0], b[0])
 	})
 	return card
+}
+
+func workerPresence(d domain.ClusterDevice, now time.Time) string {
+	v := d.Inventory
+	connection := "Unknown"
+	available := "Unknown"
+	switch {
+	case v != nil && v.Retrying:
+		connection = "Retrying"
+		available = "Unavailable"
+	case v != nil && v.LastContact > 0:
+		age := now.Unix() - v.LastContact
+		if age >= 0 && age <= 120 {
+			connection = "Connected"
+			available = inferenceAvailability(v, now)
+		} else {
+			connection = "Stale"
+		}
+	}
+	switch {
+	case d.Joining:
+		available = "Catching up"
+	case d.Paused:
+		available = "Paused"
+	case d.ParticipationPending:
+		available = "Synchronizing"
+	case d.Inference != nil && d.Inference.OfflineSince > 0:
+		available = "Unavailable"
+	}
+	return connection + " · " + available
+}
+
+func inferenceAvailability(v *domain.WorkerInventory, now time.Time) string {
+	if !v.Fresh(now) || v.Retrying {
+		return "Unknown"
+	}
+	if v.HasText(now) {
+		return "Text available"
+	}
+	return "Unavailable"
 }

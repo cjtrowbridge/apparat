@@ -86,3 +86,11 @@ Cluster Status now replaces Local Services on the cluster selector. The local de
 - [x] Phase 10 cluster overview and chat history. List submitted conversations, compare the global and unconfigured-project model rates, retain known hardware offline, present one user-visible task overview, synchronize executor odometers and expose cloud settings placeholders. Verify replica replay and responsive HUD paths before the canonical build.
 
 Phase 12 cluster reporting and navigation: implement the nine November 29 inbox changes across Cluster Status, text-generation benchmarks and chat presentation. Measure each worker’s last five successful completions for this user, retain live-view scroll positions, and verify table rendering, tool call formatting, divider spacing and publication.
+
+### Cluster presence and inference defaults, December 17
+
+- [x] Phase 10 trusted membership and Phase 12 health. Show contact and inference availability in Cluster Status from existing authenticated observations, preserving cached totals, membership and pause policy. Presence state tests and narrow and wide rendering passed. Use the canonical delivery report for publication status.
+- [x] Document decision contracts and remote list refresh acceptance. Verify embedded knowledge traversal and docs. Leave decision routing, model installation controls and overlay failover for design discussion.
+- [?] Verify native model defaults and remove confirmed context aliases on saved inference workers. Preserve base weights and other parameters. Record inaccessible hosts and distinguish configuration from loaded capacity.
+
+All twelve base tags on three reachable workers reported native windows after configuration. Fifteen context aliases removed on trashcan0. Inventory reads numeric serving_context_length for scientific-notation parameters, with loaded windows taking precedence. Full-capacity inference and offline big-ai remain unverified.

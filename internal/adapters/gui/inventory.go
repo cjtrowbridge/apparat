@@ -231,7 +231,12 @@ func (g *Game) addInventoryCards(pane *widget.Container, sections []hud.Section)
 		if s.Description != "" {
 			card.AddChild(g.detailText(s.Description))
 		}
-		if len(s.Columns) > 0 {
+		if s.ContentKind == "cluster-devices" && g.detailPanePreferredWidth() < 680 {
+			for _, cells := range s.Cells {
+				card.AddChild(widget.NewText(widget.TextOpts.Text(cells[0], g.formLabelFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(g.detailTextMaxWidth())))
+				card.AddChild(g.detailText(strings.Join(cells[1:], "\n")))
+			}
+		} else if len(s.Columns) > 0 {
 			card.AddChild(g.benchmarkTable(s))
 		}
 		if s.ContentKind == "cluster-hardware" {
