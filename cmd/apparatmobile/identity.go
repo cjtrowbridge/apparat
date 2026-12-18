@@ -19,7 +19,7 @@ var identitySetup sync.Mutex
 var currentDialogs KeyDialogs
 
 func SetupKeys(dialogs KeyDialogs) {
-	if node == nil || dialogs == nil {
+	if !registered.Load() || dialogs == nil {
 		return
 	}
 	identitySetup.Lock()
@@ -32,7 +32,7 @@ func LockKeys() {
 	identitySetup.Lock()
 	defer identitySetup.Unlock()
 	currentDialogs = nil
-	if node != nil {
+	if registered.Load() {
 		node.LockIdentities()
 	}
 }

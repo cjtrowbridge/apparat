@@ -59,7 +59,9 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var devices []domain.ClusterDevice
 	for rows.Next() {
 		var d domain.ClusterDevice

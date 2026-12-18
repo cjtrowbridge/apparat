@@ -183,6 +183,9 @@ func (n *Runtime) NetworkInterfaces(ctx context.Context, worker string, selectio
 	if runtime.GOOS != "linux" || n.config.DatabasePath == "" {
 		return state, errors.New("interface selection requires Linux")
 	}
+	if n.config.DesktopService || n.config.ManagedWorker {
+		return n.desktopNetworks(ctx, selection)
+	}
 	args := []string{"interfaces", n.config.DatabasePath}
 	if selection != nil {
 		args = append(args, "save")

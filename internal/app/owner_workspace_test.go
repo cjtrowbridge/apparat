@@ -29,7 +29,9 @@ func TestOwnerWorkspaceLifecycle(t *testing.T) {
 		}
 	}
 	check(err)
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	check(db.Migrate(ctx))
 	worker, err := identity.Generate()
 	check(err)
@@ -58,7 +60,9 @@ func TestOwnerWorkspaceLifecycle(t *testing.T) {
 	}
 	fixture, err := sql.Open("sqlite", dbPath)
 	check(err)
-	defer fixture.Close()
+	defer func() {
+		_ = fixture.Close()
+	}()
 	_, err = fixture.Exec("UPDATE cluster_users SET admin=0 WHERE user_id=?", caller.User)
 	check(err)
 	// Legacy checkout write grants must never override the current cluster role.
@@ -127,7 +131,9 @@ func TestRegistryPagesAndReaderVisibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)

@@ -13,13 +13,18 @@ import urllib.parse
 import urllib.request
 
 try:
-    from scripts import trashcan_acceptance, android_release, artifact_acceptance, build, build_evidence as evidence
+    from scripts import linux_manifest, trashcan_acceptance, android_release, artifact_acceptance, build, build_evidence as evidence
 except ImportError:
+    import linux_manifest
     import trashcan_acceptance
     import android_release
     import artifact_acceptance
     import build
     import build_evidence as evidence
+
+# Ordinary delivery resumed for the operator-authorized 0.2.1 release.
+# No environment, CLI or missing-file fallback may enable a migration delivery.
+MIGRATION_HOLD = False
 
 MANIFEST = 'android/apparat/AndroidManifest.xml'
 APK = 'releases/android/arm64/apparat/latest.apk'
@@ -74,6 +79,8 @@ def allocate(root, remote, baseline):
     if not match:
         raise ValueError('Expected three-part published release number')
     name = match[1] + str(int(match[2])+1)
+    if old == '0.1.181':
+        name = '0.2.1'
     (root/VERSION).write_text(name+'\n')
     git(root,'add','--',VERSION)
     if baseline is None:
@@ -124,6 +131,12 @@ def publish(root, rows, verify=verify_download):
 
 
 def deliver(root, plans, compile_target, storage):
+    if MIGRATION_HOLD:
+        if plans:
+            print('Testing migration candidates locally. Deployment and promotion are disabled.',flush=True)
+            if evidence.locked_run(root,plans,compile_target,storage,rehearsal=True):
+                raise ValueError('Migration rehearsal failed. Release held until M11.')
+        raise ValueError('0.2.1 migration in progress. Release and device deployment are held until M11.')
     evidence.restore(root,storage/'promotion.json')
     ensure_inputs_staged(root)
     print("Checking embedded knowledge links and production tool declarations", flush=True)
@@ -175,6 +188,20 @@ def deliver(root, plans, compile_target, storage):
         kept = {r['name'] for r in preserved}
         result['targets'] = [r for r in result['targets'] if r['name'] not in kept] + preserved
         evidence.write(report,result)
+    if any(r['name'].startswith('linux/') and linux_manifest.version(r['version']) >= (0,2,1) for r in rows):
+        print('Authenticating paired Linux release', flush=True)
+        catalog = root/linux_manifest.CATALOG
+        releases = [r for r in rows if r['name'].startswith('linux/')]
+        if reusable and catalog.is_file():
+            signed = linux_manifest.decode(catalog.read_bytes(), releases[0]['version'])
+            if len(releases)!=4 or any(signed['version']!=r['version'] or
+                    signed['files'][r['name']]['sha256']!=r['sha256'] for r in releases):
+                raise ValueError('Staged release does not match the signed catalog')
+        else:
+            blob = linux_manifest.make_catalog(root, rows)
+            evidence.write(catalog,json.loads(blob))
+        rows = [*rows, dict(name='linux-signature', output=linux_manifest.CATALOG,
+                            sha256=evidence.digest(catalog), inputs=current if reusable else result['inputs'])]
     for row in rows:
         if row['name'] == 'linux/amd64/apparatd':
             print('Checking trashcan0 worker installation', flush=True)

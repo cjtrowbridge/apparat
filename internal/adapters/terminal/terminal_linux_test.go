@@ -211,7 +211,6 @@ func TestApprovedChatCommand(t *testing.T) {
 	thread, _ := domain.NewID(time.Now(), nil)
 	job, _ := domain.NewID(time.Now(), nil)
 	q := domain.WorkspaceRequest{ProjectID: thread, Thread: thread, ID: job, Deadline: time.Now().Add(time.Minute), Approved: true, RelatedRun: thread}
-	command := "printf 'verified terminal result\\n'; (exit 7)"
 	call := func(action, arg string) (domain.WorkspaceView, error) {
 		q.Action = "chat-terminal-" + action
 		q.Argument = arg
@@ -248,7 +247,7 @@ func TestApprovedChatCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitPrompt(string(first))
-	command = "printf 'verified terminal result %s %s\\n' \"$PWD\" \"$CHAT_MARKER\"; (exit 7)"
+	command := "printf 'verified terminal result %s %s\\n' \"$PWD\" \"$CHAT_MARKER\"; (exit 7)"
 	q.ID = job
 	_, err = call("shared-command", command)
 	if err == nil {

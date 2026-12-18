@@ -31,6 +31,22 @@ func main() {
 	os.Exit(code)
 }
 func run() (code int) {
+	if len(os.Args) > 1 && os.Args[1] == "attach" {
+		return attach(os.Args[2:], gui.RunWithRuntimeInfo)
+	}
+	dir, err := platform.ManagedDirectory()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Cannot verify this installation. Check the selected release and service.")
+		return 1
+	}
+	if dir != "" {
+		root, resolveErr := platform.ManagedRoot(dir)
+		if resolveErr != nil || len(os.Args) != 1 {
+			fmt.Fprintln(os.Stderr, "Launch the current managed display without arguments after installation and service startup.")
+			return 1
+		}
+		return attach([]string{"--personal", "--runtime-dir", root}, gui.RunWithRuntimeInfo)
+	}
 	cfg, err := config.Load(config.Options{Args: os.Args[1:], DefaultMode: config.ModeGUI, BinaryName: "apparat"})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

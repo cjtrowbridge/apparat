@@ -27,7 +27,7 @@ func (p *DirectoryPages) Close() {
 	defer p.mu.Unlock()
 	for key, c := range p.cursors {
 		c.timer.Stop()
-		c.file.Close()
+		_ = c.file.Close()
 		delete(p.cursors, key)
 	}
 }
@@ -49,12 +49,16 @@ func (p *DirectoryPages) Page(owner, location, path, token string) (v domain.Wor
 		if err != nil {
 			return v, err
 		}
-		defer root.Close()
+		defer func() {
+			_ = root.Close()
+		}()
 		dir, err := workspaceDirectory(root, path)
 		if err != nil {
 			return v, err
 		}
-		defer dir.Close()
+		defer func() {
+			_ = dir.Close()
+		}()
 		file, err := dir.Open(".")
 		if err != nil {
 			return v, err
@@ -68,7 +72,7 @@ func (p *DirectoryPages) Page(owner, location, path, token string) (v domain.Wor
 		}
 	}
 	if err == io.EOF || len(entries) < 64 || err != nil {
-		c.file.Close()
+		_ = c.file.Close()
 		if err == io.EOF {
 			err = nil
 		}
@@ -83,7 +87,7 @@ func (p *DirectoryPages) Page(owner, location, path, token string) (v domain.Wor
 		defer p.mu.Unlock()
 		if p.cursors[key] == c {
 			delete(p.cursors, key)
-			c.file.Close()
+			_ = c.file.Close()
 		}
 	})
 	p.cursors[key] = c

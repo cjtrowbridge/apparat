@@ -46,7 +46,9 @@ func (db *DB) DeviceParticipation(ctx context.Context, cluster string) ([]identi
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var out []identity.Proposal
 	for rows.Next() {
 		var raw []byte
@@ -75,7 +77,9 @@ func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	if worker {
 		if e.Value == "retired" {
 			var protected bool
@@ -145,7 +149,9 @@ func (db *DB) InferenceDelivered(ctx context.Context, c domain.InferenceClaim, r
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	for _, r := range rosters {
 		for _, peer := range r.Inactive {
 			_, err = tx.ExecContext(ctx, "INSERT OR IGNORE INTO deferred_results VALUES(?,?)", c.Job, peer.ID)

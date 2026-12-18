@@ -37,7 +37,9 @@ func (db *DB) PendingInferenceReceipts(ctx context.Context) ([]InferenceReceipt,
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var out []InferenceReceipt
 	for rows.Next() {
 		var r InferenceReceipt

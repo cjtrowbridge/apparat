@@ -1,6 +1,6 @@
 module github.com/cjtrowbridge/apparat
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/bytemare/opaque v0.18.0
@@ -9,7 +9,7 @@ require (
 	github.com/hajimehoshi/ebiten/v2 v2.10.6
 	github.com/pmezard/go-difflib v1.0.0
 	github.com/yuin/goldmark v1.7.16
-	golang.org/x/crypto v0.56.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/image v0.45.0
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.53.1-0.20260625155647-5d243466fa05
@@ -54,9 +54,9 @@ require (
 	github.com/tailscale/hujson v0.0.0-20221223112325-20486734a56a
 	github.com/xanzy/ssh-agent v0.3.3 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect
-	golang.org/x/net v0.57.0 // indirect
-	golang.org/x/sync v0.22.0 // indirect
-	golang.org/x/text v0.41.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 	modernc.org/libc v1.73.4 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
@@ -68,7 +68,7 @@ replace github.com/hajimehoshi/ebiten/v2 => ./third_party/game/ebiten
 require (
 	ebe-boilerplate v0.0.0
 	github.com/go-git/go-git/v5 v5.19.3
-	golang.org/x/sys v0.47.0
+	golang.org/x/sys v0.50.0
 )
 
 require (

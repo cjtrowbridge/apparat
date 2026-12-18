@@ -33,7 +33,9 @@ func TestWorkspaceSessionBoundary(t *testing.T) {
 		}
 	}
 	must(err)
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	must(db.Migrate(ctx))
 	device := func() *identity.Session {
 		d := identity.NewSession(t.TempDir())

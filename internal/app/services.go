@@ -195,3 +195,14 @@ func (services *Services) EnsureDemo(ctx context.Context) error {
 	services.notify()
 	return services.Refresh(ctx)
 }
+
+func (node *Runtime) SetDrivers(drivers map[string]Probe) {
+	node.mu.Lock()
+	defer node.mu.Unlock()
+	if node.state != "stopped" {
+		return
+	}
+	for name, probe := range drivers {
+		node.drivers[name] = probe
+	}
+}

@@ -26,7 +26,9 @@ func (db *DB) QueueAfter(ctx context.Context, a Access, pool string, after int64
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	err = queueAccess(ctx, tx, a, pool)
 	if err != nil {
 		return nil, err
@@ -43,7 +45,9 @@ func (db *DB) QueueAfter(ctx context.Context, a Access, pool string, after int64
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	changes := []QueueChange{}
 	for rows.Next() {
 		var change QueueChange
@@ -61,7 +65,9 @@ func (db *DB) ResultReference(ctx context.Context, a Access, pool, id string) (s
 	if err != nil {
 		return "", err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	err = queueAccess(ctx, tx, a, pool)
 	if err != nil {
 		return "", err
@@ -90,7 +96,9 @@ func (db *DB) LocalPoolTasks(ctx context.Context, worker string, a Access, pool 
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var tasks []QueueChange
 	for rows.Next() {
 		var data []byte

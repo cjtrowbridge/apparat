@@ -59,7 +59,7 @@ func (m *Monitor) Refresh(ctx context.Context, trial int) (domain.WorkerInventor
 	} else if !configured || port != m.port {
 		err = m.save(ctx, port)
 		if err != nil {
-			return m.Snapshot(), errors.New("Ollama responded but its loopback port could not be saved")
+			return m.Snapshot(), errors.New("local Ollama responded but its loopback port could not be saved")
 		}
 		m.port = port
 	}

@@ -112,7 +112,9 @@ func (n *Runtime) recordWindow(ctx context.Context, cancel context.CancelFunc, d
 		if err != nil {
 			return err
 		}
-		defer os.Remove(f.Name())
+		defer func() {
+			_ = os.Remove(f.Name())
+		}()
 		_, err = segment.WriteTo(f)
 		err = errors.Join(err, f.Sync(), f.Close())
 		if err != nil {
@@ -208,7 +210,7 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 				if saveErr != nil {
 					return saveErr
 				}
-				return errors.New("Saved the local capture. Worker capture unavailable.")
+				return errors.New("saved the local capture. Worker capture unavailable")
 			}
 			_, err = telemetry.SavePair(ctx, dir, local, peer.Detail)
 			return err

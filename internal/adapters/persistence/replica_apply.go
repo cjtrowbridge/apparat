@@ -25,7 +25,9 @@ func (db *DB) ApplyReplica(ctx context.Context, w string, a Access, cursor SyncC
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	var stored uint64
 	var raw []byte
 	err = tx.QueryRowContext(ctx, "SELECT revision,body FROM worker_replicas WHERE worker=? AND user=? AND device=?", w, a.User, a.Device).Scan(&stored, &raw)
@@ -111,7 +113,9 @@ func (db *DB) ForgetReplica(ctx context.Context, w string, a Access) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	for _, stmt := range []string{"DELETE FROM replica_policy WHERE worker=? AND user=? AND device=?", "DELETE FROM replica_queue WHERE worker=? AND user=? AND device=?", "DELETE FROM worker_replicas WHERE worker=? AND user=? AND device=?"} {
 		_, err = tx.ExecContext(ctx, stmt, w, a.User, a.Device)
 		if err != nil {

@@ -100,7 +100,9 @@ func Save(ctx context.Context, dir string, c Capture) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer os.Remove(f.Name())
+	defer func() {
+		_ = os.Remove(f.Name())
+	}()
 	err = c.Write(f)
 	err = errors.Join(err, f.Sync(), f.Close(), ctx.Err())
 	if err != nil {
@@ -114,7 +116,9 @@ func ReadPage(path string, offset int64) ([]string, int64, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	_, err = f.Seek(offset, io.SeekStart)
 	if err != nil {
 		return nil, 0, err
@@ -148,7 +152,9 @@ func SavePair(ctx context.Context, dir string, local Capture, worker string) (st
 	if err != nil {
 		return "", err
 	}
-	defer os.Remove(f.Name())
+	defer func() {
+		_ = os.Remove(f.Name())
+	}()
 	err = local.Write(f)
 	if err == nil {
 		_, err = io.WriteString(f, worker)

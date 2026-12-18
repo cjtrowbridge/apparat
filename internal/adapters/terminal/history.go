@@ -81,7 +81,9 @@ func readOutput(dir, cursor string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	data := make([]byte, end-start)
 	n, err := f.ReadAt(data, start%chunkSize)
 	if err != nil && err != io.EOF {

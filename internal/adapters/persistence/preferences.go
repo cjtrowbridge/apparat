@@ -17,8 +17,16 @@ CREATE TABLE preferences(id INTEGER PRIMARY KEY CHECK(id=1), theme TEXT NOT NULL
 CREATE TABLE desktop_window(id INTEGER PRIMARY KEY CHECK(id=1),width INTEGER NOT NULL,height INTEGER NOT NULL,x INTEGER NOT NULL,y INTEGER NOT NULL,maximized INTEGER NOT NULL,monitor TEXT NOT NULL);`
 
 func (db *DB) Preferences(ctx context.Context) (domain.Preferences, error) {
+	return readPreferences(ctx, db.sql)
+}
+
+type preferenceReader interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func readPreferences(ctx context.Context, db preferenceReader) (domain.Preferences, error) {
 	p := domain.DefaultPreferences()
-	err := db.sql.QueryRowContext(ctx, "SELECT theme,font,scale,landing,overlay,placement,spoken_choices,title_model,download_title_model,thinking FROM preferences WHERE id=1").Scan(&p.Theme, &p.Font, &p.Scale, &p.Landing, &p.Overlay, &p.Placement, &p.SpokenChoices, &p.TitleModel, &p.DownloadTitleModel, &p.Thinking)
+	err := db.QueryRowContext(ctx, "SELECT theme,font,scale,landing,overlay,placement,spoken_choices,title_model,download_title_model,thinking FROM preferences WHERE id=1").Scan(&p.Theme, &p.Font, &p.Scale, &p.Landing, &p.Overlay, &p.Placement, &p.SpokenChoices, &p.TitleModel, &p.DownloadTitleModel, &p.Thinking)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.DefaultPreferences(), nil
 	}
@@ -31,7 +39,26 @@ func (db *DB) SavePreferences(ctx context.Context, p domain.Preferences) error {
 	if !p.Valid() {
 		return errors.New("invalid preferences")
 	}
-	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO preferences VALUES(1,?,?,?,?,?,?,?,?,?,?)", p.Theme, p.Font, p.Scale, p.Landing, p.Overlay, p.Placement, p.SpokenChoices, p.TitleModel, p.DownloadTitleModel, p.Thinking)
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	err = writePreferences(ctx, tx, p)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "DELETE FROM local_runtime WHERE key='display_receipt'")
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func writePreferences(ctx context.Context, tx *sql.Tx, p domain.Preferences) error {
+	_, err := tx.ExecContext(ctx, "INSERT OR REPLACE INTO preferences VALUES(1,?,?,?,?,?,?,?,?,?,?)", p.Theme, p.Font, p.Scale, p.Landing, p.Overlay, p.Placement, p.SpokenChoices, p.TitleModel, p.DownloadTitleModel, p.Thinking)
 	return err
 }
 func (db *DB) WindowState(ctx context.Context) (domain.WindowState, error) {
@@ -43,10 +70,7 @@ func (db *DB) WindowState(ctx context.Context) (domain.WindowState, error) {
 	return w, err
 }
 func (db *DB) SaveWindowState(ctx context.Context, w domain.WindowState) error {
-	if w.Width <= 0 || w.Height <= 0 {
-		return errors.New("invalid window size")
-	}
-	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO desktop_window VALUES(1,?,?,?,?,?,?)", w.Width, w.Height, w.X, w.Y, w.Maximized, w.Monitor)
+	_, err := db.writeWindow(ctx, domain.WindowEdit{State: w}, false)
 	return err
 }
 
@@ -85,7 +109,9 @@ func (db *DB) CPUBaseline(ctx context.Context, measure func() float64) (float64,
 	if err != nil {
 		return 0, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	res, err := tx.ExecContext(ctx, "INSERT INTO local_runtime VALUES(?,0,0) ON CONFLICT(key) DO NOTHING", key)
 	if err != nil {
 		return 0, err

@@ -5,7 +5,6 @@ package app
 import (
 	"context"
 	"errors"
-	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/inventory"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -27,6 +26,9 @@ import (
 )
 
 type Runtime struct {
+	desktopState        atomic.Value
+	desktopClients      desktopClients
+	windowEvents        windowEvents
 	inference           *inferencePool
 	inventory           *inventory.Monitor
 	peerInventory       sync.Map
@@ -34,7 +36,7 @@ type Runtime struct {
 	workspaceConnection ownerConnection
 	workspaceCache      workspaceCache
 	terminals           terminal.Host
-	// WorkerEvents is set by the standalone daemon before initialization.
+	// WorkerEvents carries update notifications and grants no worker authority.
 	WorkerEvents                io.Writer
 	workerPaths                 sync.Map
 	mesh                        meshState
@@ -92,20 +94,10 @@ func NewRuntimeWithConfig(cfg config.Config) (*Runtime, error) {
 		cfg = loaded
 	}
 	var personal *identity.Personal
-	if mode == ModeGUI {
+	if mode == ModeGUI || cfg.DesktopService || cfg.ManagedWorker {
 		personal = identity.NewPersonal(filepath.Join(cfg.RootDir, "user-identity"))
 	}
 	return &Runtime{syncHint: make(chan struct{}, 1), inventoryHint: make(chan struct{}, 1), Personal: personal, Keys: identity.NewSession(cfg.IdentityDir), mode: mode, config: cfg, state: "stopped", drivers: map[string]Probe{}}, nil
-}
-func (node *Runtime) SetDrivers(drivers map[string]Probe) {
-	node.mu.Lock()
-	defer node.mu.Unlock()
-	if node.state != "stopped" {
-		return
-	}
-	for name, probe := range drivers {
-		node.drivers[name] = probe
-	}
 }
 func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	node.lifecycle.Lock()
@@ -117,6 +109,18 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	}
 	if node.state != "stopped" {
 		return domain.ErrUnavailable
+	}
+	if node.config.DesktopService && node.mode != ModeHeadless || node.config.WorkerService && !node.config.WorkerEligible() {
+		return errors.New("incompatible node service roles")
+	}
+	if node.config.ManagedWorker {
+		if !node.config.WorkerService || node.Keys.State() != "plain" {
+			return errors.New("managed worker adoption requires an existing unattended worker identity")
+		}
+		info, err := os.Lstat(node.config.DatabasePath)
+		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
+			return errors.New("managed worker adoption requires an existing database")
+		}
 	}
 	node.state = "starting"
 	// The deferred unwind runs under the lifecycle mutex; no observer can use partial resources.
@@ -176,6 +180,13 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	if result != nil {
 		return result
 	}
+	if node.config.ManagedWorker || node.config.DesktopService {
+		node.database.SelectManagedUpdates()
+		result = node.database.ResumeManagedUpdate(ctx)
+		if result != nil {
+			return result
+		}
+	}
 	result = node.database.RecoverWorkspaceRuns(ctx)
 	if result != nil {
 		return result
@@ -187,10 +198,10 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	if node.mode != ModeGUI && identity.Classify(node.config.IdentityDir) == identity.StatusInconsistent {
 		return errors.New("identity files inconsistent; use explicit repair/recovery before startup")
 	}
-	if node.mode == ModeHeadless && node.WorkerEvents != nil {
+	if node.mode == ModeHeadless && node.config.WorkerService {
 		switch node.Keys.State() {
 		case "missing":
-			if os.IsNotExist(priorDB) {
+			if !node.config.ManagedWorker && os.IsNotExist(priorDB) {
 				result = node.Keys.Install(nil, "", "plain", "", "", true)
 			}
 		case "plain":
@@ -199,6 +210,9 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 		if result != nil {
 			return result
 		}
+	}
+	if node.config.ManagedWorker && node.Keys.State() != "unlocked" {
+		return errors.New("managed worker identity unavailable")
 	}
 	result = node.stage("identity")
 	if result != nil {
@@ -235,7 +249,7 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 		return err
 	}
 	node.inventory = inventory.New(port, node.database.SaveOllamaPort, node.database.CPUBaseline)
-	if runtime.GOOS == "linux" && node.WorkerEvents != nil && node.Keys.State() == "unlocked" {
+	if runtime.GOOS == "linux" && node.config.WorkerService && node.Keys.State() == "unlocked" {
 		node.inference, result = newInferencePool(ctx, node.database, node.Keys, node.inventory)
 		if result != nil {
 			return result
@@ -246,47 +260,7 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 			return result
 		}
 	}
-	workCtx, cancel := context.WithCancel(ctx)
-	node.cancel = cancel
-	node.startChatWork(workCtx)
-	if node.inference != nil {
-		node.discoveryWorkers.Go(func() {
-			node.inference.runTitleDownloads(workCtx)
-		})
-		node.inference.startWorkers(workCtx, &node.discoveryWorkers)
-	}
-	if !node.config.SmokeTest && !node.config.Inspect && !node.config.Doctor {
-		node.discoveryWorkers.Go(func() {
-			node.inventory.Run(workCtx)
-		})
-	}
-	if runtime.GOOS == "linux" && !node.config.SmokeTest && !node.config.Inspect && !node.config.Doctor {
-		node.discoveryWorkers.Go(func() {
-			node.serveMesh(workCtx)
-		})
-		args := []string{"supervise", node.config.DatabasePath}
-		if node.WorkerEvents != nil {
-			args = append(args, "headless")
-		}
-		cmd := discovery.Command(workCtx, args...)
-		host, _ := node.Keys.Hostname()
-		cmd.Env = append(cmd.Environ(), "APPARAT_DISCOVERY_NAME="+host, "APPARAT_NAME_FILE="+filepath.Join(node.config.IdentityDir, "hostname"))
-		cmd.Stdout = node.WorkerEvents
-		cmd.WaitDelay = 3 * time.Second
-		node.discoveryWorkers.Add(1)
-		go func() {
-			defer node.discoveryWorkers.Done()
-			_ = cmd.Run()
-		}()
-	}
-	if node.Personal != nil && !node.config.SmokeTest && !node.config.Inspect && !node.config.Doctor {
-		node.discoveryWorkers.Add(1)
-		go node.reconcile(workCtx, node.database)
-		node.discoveryWorkers.Add(1)
-		go node.refreshInventoryPeers(workCtx)
-		node.discoveryWorkers.Add(1)
-		go node.watchModelWorkers(workCtx)
-	}
+	workCtx := node.startBackground(ctx)
 	node.stopped = make(chan struct{})
 	go node.supervise(workCtx, node.serviceManager, node.stopped)
 	result = node.stage("supervision")

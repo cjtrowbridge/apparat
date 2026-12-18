@@ -228,3 +228,16 @@ func routeFixtureClients(t *testing.T, user *identity.Personal, key *identity.Se
 		mustInference(t, err)
 	}
 }
+
+// An offline GUI directory must not become a device grant by accident.
+// A separately authorized daemon path can later satisfy the positive case.
+func TestMeshNoImplicitTransit(t *testing.T) {
+	node := &Runtime{}
+	directory := node.meshDirectory(t.Context(), "cluster")
+	if len(directory.workers) != 0 || len(directory.gui) != 0 || directory.user != "" {
+		t.Fatal("a node with no authority inherited relay access")
+	}
+	if node.permitMesh(t.Context(), meshRequest{Target: "worker"}, "caller", directory) {
+		t.Fatal("unregistered relay authorized traffic")
+	}
+}

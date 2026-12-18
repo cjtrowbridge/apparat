@@ -6,7 +6,7 @@ Read a path using the knowledge tool. Children describe what you can find before
 
 ## knowledge/apparat
 The Apparat handbook explains architecture and supported lifecycle procedures.
-apparat runs the graphical console. apparatd runs a headless cluster worker. Both run the node runtime with an installation identity. A GUI can control a remote worker. The inference executor, checkout owner and terminal host can be different installations.
+On published 0.1.x installations apparat runs the graphical console and apparatd runs a headless worker. Each can own a node root exclusively. On a managed 0.2.1 installation the daemon owns the node and the optional Linux display attaches to it. Check the running version and service role before offering instructions. Read knowledge/apparat/architecture and knowledge/apparat/installation first. A GUI can control a remote worker. The inference executor, checkout owner and terminal host can be different installations.
 
 ## knowledge/apparat/nodes
 Install, claim and verify workers, including workers intended to serve models.
@@ -101,3 +101,135 @@ Use the current Cluster pool and task views to check service grants, enabled dev
 ## knowledge/apparat/queues/recovery
 Reconcile a lost reply, pending vote or uncertain provider start before retrying.
 Record the original job ID and owner. Reconnect using knowledge/apparat/nodes/mesh and request the same job or session again. Transport acknowledgement, durable submission, claim, provider start and committed result are separate events. If the owner is offline, a required validator is missing or a replica is stale, report the last confirmed state. Do not duplicate a submission or change membership to force progress. For an uncertain start ask the operator to reconcile the receipt. Request cancellation only through an available authorized operation and verify the terminal state before reporting success. See knowledge/apparat/queues.
+
+## knowledge/apparat/architecture
+Check runtime capabilities and versions before advising an operator.
+The published 0.1.x desktop GUI owns its runtime. Closing it can withdraw routes. A separate 0.1.x worker owns a different installation or runs while that GUI is stopped. The 0.2.1 design moves node ownership to a supervised daemon with local clients. Treat that change as experimental until the running release and installation prove support. See knowledge/apparat/architecture/daemon and knowledge/apparat/architecture/local-clients.
+
+## knowledge/apparat/architecture/daemon
+Distinguish a running daemon, a reachable service, an unlocked person and an eligible worker.
+One process owns the database and node lock. Never remove the lock to bypass an active owner. A relay can perform no inference. A saved host can be unreachable. Check service state, device-key readiness, network grants, route freshness and an authenticated read separately. A locked OS credential requires normal system unlock. Do not generate a new identity to get around a locked key.
+
+## knowledge/apparat/architecture/local-clients
+Reconnect a local client safely after the service disappears.
+A client connection never authorizes a new installation. Confirm installation identity, negotiated protocol and fresh session. Reopen subscriptions at the last applied revision or request a fresh snapshot. After an interrupted command, check its operation record before considering a retry. A lost reply alone cannot establish failure. Preserve safe drafts. Never repeat terminal input or approve a prompt on the operator’s behalf.
+
+## knowledge/apparat/architecture/replication
+Use the owner and latest authorized revision to resolve partial information.
+A local catalog can contain cached rows while the owner is offline. Report the observed time, owner, missing sources and retry state. Refresh from the authorized host. Never copy a live database file between devices, infer a new owner from a timeout or revive a removed device from an old backup. Review knowledge/apparat/queues/recovery for work with unresolved receipts.
+
+## knowledge/apparat/architecture/capabilities
+Check which work a node can actually perform.
+Hosting, replication, workload execution, voting, inference, personal access and transit are different permissions. Confirm model type, service readiness, pool eligibility, available resources and caller authorization before estimating placement. A permitted route carries traffic only. It cannot grant permission to execute or administer a task.
+
+## knowledge/apparat/networking
+Diagnose the selected interface, peer authentication and end-to-end reachability separately.
+Use knowledge/apparat/networking/interfaces for hosting scope and knowledge/apparat/networking/tailscale for an off-LAN path. Follow knowledge/apparat/nodes/mesh for current operational details.
+
+## knowledge/apparat/networking/interfaces
+Select only the networks intended for incoming Apparat traffic.
+Settings and first run share a network page. An explicit selection covers incoming Apparat and permitted transit. Existing narrower grants stay narrow until reviewed and saved. Client-only operation can still initiate outbound connections. Never infer public exposure or its absence from a saved host list. Inspect effective grants and bound addresses separately for Apparat and each provider.
+
+## knowledge/apparat/networking/tailscale
+Prove a routed read when Wi-Fi cannot reach the destination.
+An intermediate device needs an active tunnel, LAN access, approved Apparat grants, device credentials and a running compatible relay. On legacy GUI transit keep the GUI running and unlocked. On a qualified service check the device key and readiness before recommending a restart. Compare a known remote change with the phone result. Cached names or an online VPN peer alone do not prove reachability. Never expose provider ports to repair relay access.
+
+## knowledge/apparat/networking/mesh
+Check route evidence while preserving end-to-end authorization.
+Use knowledge/apparat/nodes/mesh and knowledge/apparat/networking/troubleshooting. Prefer healthy direct paths, then permitted peers. A relay cannot pick a different project owner. Avoid manual gateways, ad hoc listeners or OS forwarding as substitutes for the approved mesh.
+
+## knowledge/apparat/networking/troubleshooting
+Separate endpoint failure, authentication denial and unavailable work.
+An unknown host may lack fresh evidence. Retrying indicates a pending recovery attempt. Check network handoff, service readiness, current addresses, expected fingerprint, membership, sync and a live owner query. When only one relay exists its loss can isolate the remote network. Preserve results and reconcile by work ID after reconnection.
+
+## knowledge/apparat/lifecycle
+Distinguish inspection, inactive staging and successful activation.
+Use only operations available in the installed version. The development Linux lifecycle tools distinguish signed staging, offline generation selection, supervised startup and live verification. A stopped schema 43 snapshot must be independently verified. An interrupted switch with intervening writes requires reconciliation. Staging does not install a service or complete an upgrade. Do not switch a live installation to experimental binaries.
+
+## knowledge/apparat/lifecycle/verify
+Check installation continuity without exposing secrets.
+Compare installed and running versions, expected fingerprint, active root, service manager, protocol, schema, listener scope and a fresh permitted read. Metadata inspection alone cannot verify private-key access, database integrity or route availability. Record missing and pending checks explicitly. Development verify.py supports --offline-database only for a cleanly stopped schema 43 node. Never remove the lock, journal or WAL to make verification pass.
+
+## knowledge/apparat/lifecycle/update
+Preserve the signing lineage and running state.
+Linux paired catalogs use a dedicated public trust anchor. Never trust a key supplied by an update or bypass a failed signature. Android requires the existing APK signer, same package and increasing version code. An unavailable OS update prompt or cancelled confirmation leaves the old installation in place. Never recommend uninstalling to resolve a signer mismatch.
+
+## knowledge/apparat/lifecycle/backup
+Take coordinated backups before an approved migration.
+Identify the owning process, accepted work, user data, artifact references and external credential dependencies. Use the supported consistent backup operation. A raw copy of a live SQLite file can omit committed data. Verify an isolated restore and expected identity before changing the installation.
+
+## knowledge/apparat/lifecycle/repair
+Keep credentials, independent projects and model volumes intact.
+Stop for incompatible roots, unexpected fingerprints, broken backups, a compromised signing key or unresolved work. Repair of a binary is distinct from replacing an identity. Review knowledge/apparat/lifecycle/recovery before any restore.
+
+## knowledge/apparat/lifecycle/recovery
+Recover from a failed or interrupted update.
+Check which generation activated, whether any new writes were accepted, and whether trust or membership changed. A rollback that loses accepted work, reuses a counter or undoes a revocation is unsafe. Prefer forward repair and obtain an operator decision before destructive recovery. Never treat a damaged node as fresh.
+
+## knowledge/apparat/installation
+Choose the supported installation path for this device and release.
+Check the installed version, OS account, installation root, current owner, identity fingerprint and service role first. A desktop with no inference can relay. Attaching a GUI never approves compute. On 0.1.x follow the published installation procedure. The 0.2.1 lifecycle tools are development tools until release qualification. Review knowledge/apparat/installation/first-run and knowledge/apparat/lifecycle/verify.
+
+## knowledge/apparat/installation/desktop
+Distinguish the published GUI from the supervised desktop design.
+On 0.1.x the GUI process can own the only path to remote workers. Closing it can disconnect the phone. The development display attaches to a separately started local daemon. Its Local daemon section reports process and key state independently of remote reachability. A display-only connection cannot authorize worker changes. Verify an actual owner response with the window closed. If attachment fails, inspect the service and active root. Never start a second owner as a workaround. See knowledge/apparat/architecture/local-clients.
+
+## knowledge/apparat/installation/headless
+Prepare a worker or a non-compute node under its own OS account.
+Check the OS user and privileges, existing installation, boot policy, key protection and available interfaces before setup. Retain the same device identity on adoption. For 0.1.x use knowledge/apparat/nodes/how-to-add-a-node. For each supported release, verify service readiness and the intended cluster role separately. A signature check cannot establish membership.
+
+## knowledge/apparat/installation/inference-server
+Enable compute only on an explicitly selected host.
+Confirm model ownership, GPU inventory, memory limits and available storage. Review existing provider containers, model volumes, drivers and network bindings before changing anything. Preserve shared provider state. Check knowledge/apparat/inference/how-to-install-and-optimize-docker-ollama and knowledge/apparat/inference/test-worker-readiness. Record refused or untested configurations separately from measured capability.
+
+## knowledge/apparat/installation/android
+Keep package identity, protected storage and foreground lifecycle intact.
+Use the in-app verified Android update and OS confirmation. Reopening a view must reuse the current installation. A closed Activity, lost VPN or OS process eviction can interrupt access. Verify the same user and device identity, reauthorize protected operations through Android, refresh Projects and reconcile outstanding receipts. Never clear app data to repair a route. The client-only message concerns incoming listeners. Check knowledge/apparat/networking/tailscale for outbound routes.
+
+## knowledge/apparat/installation/first-run
+Determine whether this is a new identity, adoption or recovery.
+Inspect existing roots and stop on ambiguity. Preserve credentials, OS references, database, artifacts, grants and independent working trees. Have the owner choose whether to create, join or restore. Never ask for a secret in chat. Choose interfaces explicitly, leave compute disabled unless requested, and verify one authorized operation before claiming readiness. Check knowledge/apparat/identity and knowledge/apparat/security.
+
+## knowledge/apparat/identity
+Verify the device and personal identity independently.
+Compare the expected device fingerprint before and after a restart or migration. A changed key requires explicit review. A locked OS store can delay forwarding until login. Keep personal approvals unavailable while the person is locked. Pause is reversible. Removing a device requires confirmation, preserves historical records and requires setup from scratch if it returns. Never retire a host based on a timeout. See knowledge/apparat/nodes/troubleshooting.
+
+## knowledge/apparat/security
+Use the minimum authority required for each action.
+A saved endpoint, peer visibility, local socket and valid package signature each prove different facts. Recheck membership, target, scope and operator approval before a consequential operation. Never paste credentials, client locators, raw model prompts or project contents into diagnostics. If access is revoked stop the action, discard stale views and obtain a fresh authorized read. See knowledge/apparat/architecture/capabilities.
+
+## knowledge/apparat/projects
+Use the checkout owner's current registration and approved working tree.
+Select by host and checkout identity. Matching titles do not establish matching files. Refresh the repository list after remote changes. Distinguish local results from failed remote reads. Reconnect to the same owner and verify revision before overwriting an edit. A lost folder grant must be repaired through its OS picker. See knowledge/apparat/terminals for execution context.
+
+## knowledge/apparat/tasks
+Follow the original job through its queue, execution and result.
+Record the accepted work ID and owner, inspect eligibility and permission, and follow the existing receipt after a disconnect. Never repeat an uncertain external effect. Cancellation can be requested without being confirmed. Check the resulting state and output at the authority before reporting success. See knowledge/apparat/queues/recovery.
+
+## knowledge/apparat/ui
+Find an available destination and preserve user input.
+Use the visible command directory and resolve a destination again when activating it. Refresh changing host lists at the top. Conversation history keeps its own scrolling behavior. Project detail tabs preserve drafts when switching views. Cluster tables scroll horizontally within the table. A focused text field captures dictation exclusively. Hold PTT to record, drag to lock, then finish or cancel. Report unavailable actions and failed reads without guessing. Check knowledge/apparat/networking/troubleshooting for missing hosts.
+
+## knowledge/apparat/architecture/local-clients/personal
+Review a development Linux desktop attachment without exposing an identity.
+Only the experimental attach --personal path asks the operator to approve the local client PID. A display session alone has no personal authority. The operator compares the PID with the process just launched and answers native prompts locally. Never request credentials in chat. A missing desktop session can prevent prompts even when the relay is healthy. A personal connection currently ends after 30 minutes, on disconnect or on identity loss. Save work first. An interrupted action may already have executed. Check authoritative state before retry. The last disconnect locks personal access while a permitted relay may remain available.
+
+## knowledge/apparat/lifecycle/update/catalog
+Distinguish candidate discovery from maintenance of the accepted Linux version.
+A new candidate needs an unexpired signed catalog matching both programs. The service can revalidate an installed generation after catalog expiry only against its exact recorded digest. A changed catalog under the same version requires investigation. Never replace the trust anchor or change the clock to bypass verification. Offline selection still requires a stopped installation, verified recovery copy and separate service health checks.
+
+## knowledge/apparat/installation/first-run/linux
+Recognize the isolated interactive relay and unattended worker setup paths.
+The development Linux installer accepts a version 1 first-run document only for a new node. Approval of unattended storage explicitly allows a fresh worker key under private filesystem permissions. Never use it to change an existing key. The installer requires a public owner fingerprint and exact network profile IDs. Empty grants mean no inbound access. A desktop setup requires local identity confirmation and saving the interface page even when empty. On interruption retain the setup receipt and repeat the same request. Confirm the original fingerprint and supervisor before claiming an online device. Managed workers and desktop relays use the same private attachment protocol. A working GUI does not prove cluster membership, model availability or an accepted inference result.
+
+## knowledge/apparat/lifecycle/update/managed
+Check voluntary exit, paired component selection and post-start health.
+For the development 0.2.1 Linux installation only. Use the local Linux update coordinator for a managed daemon. A remote legacy update request records intent only. Confirm the active signed generation, matching service role, unlocked device, absence of personal sessions, healthy remaining routes and a private unused checkpoint destination. Close clients after saving work. Do not force-stop a busy worker or bypass a missing peer acknowledgement. Temporary transit loss requires explicit approval. After restart check the authenticated owner PID, role, version, original device fingerprint and listeners. Validate an authorized remote read and a completed job separately. A failed health check is a recovery incident. Preserve both generations, receipts and any new writes. Follow knowledge/apparat/lifecycle/recovery.
+
+## knowledge/apparat/architecture/local-clients/authorization
+Distinguish initial pairing, display access and personal approval.
+For the development 0.2.1 Linux installation only. A managed desktop opens the selected local installation. A personal client requires approval of a specific process. A join-only session can receive an identity through the local pairing flow and cannot read projects. Reopen the client and authorize again after pairing. Closing the last personal connection locks the person. The device key and allowed transit can remain available. A locked OS store delays startup until the OS releases the key. Keep the existing protection.
+
+## knowledge/apparat/installation/first-run/provider
+Choose whether to attach a local provider or provision a dedicated container.
+For the development 0.2.1 Linux installation only. Provider configuration is optional for fresh Linux workers. Omission skips provider provisioning. Existing mode checks the selected loopback Ollama version and model list without loading a model or changing its service. Verify external interface exposure separately. New docker-nvidia mode requires an approved immutable Ollama image digest, local Docker and all-GPU NVIDIA CDI access. It can download the image, creates a dedicated persistent model volume and starts a loopback-only container. It never grants a cluster interface, installs a driver or downloads weights. Stop if there is an unexpected volume, container identity or published port. Review the original setup receipt and retry the same selection. Check model readiness and full native context in Cluster separately. Model availability requires a live inventory. GPU execution requires actual placement evidence.

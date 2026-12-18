@@ -62,7 +62,9 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
 	path := filepath.Join(root, "worker.db")
 	db, err := persistence.Open(ctx, path)
 	requireWorkspaceOK(t, err)
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	requireWorkspaceOK(t, db.Migrate(ctx))
 	key := fixtureDevice(t)
 	pin := identity.Fingerprint(key.Public())
@@ -74,7 +76,9 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	requireWorkspaceOK(t, err)
 	server := httpapi.ServeWorkerListener(listener, root, db, key, httpapi.WorkerSurface{Workspace: node.serveWorkspace})
-	defer server.Close()
+	defer func() {
+		_ = server.Close()
+	}()
 	login := func(a workspaceActor) *httpapi.WorkerClient {
 		c, err := httpapi.OpenWorker(ctx, listener.Addr().String(), pin, a.person, a.device)
 		requireWorkspaceOK(t, err)
@@ -110,7 +114,9 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
 	file := filepath.Join(paths[id], "nested", "note")
 	fixture, err := sql.Open("sqlite", path)
 	requireWorkspaceOK(t, err)
-	defer fixture.Close()
+	defer func() {
+		_ = fixture.Close()
+	}()
 	_, err = fixture.Exec("INSERT INTO workspace_grants VALUES(?,?,?)", id, reader.Access.User, "write")
 	requireWorkspaceOK(t, err)
 	read := domain.WorkspaceRequest{ProjectID: id, Path: "nested/note", Action: "read"}
@@ -329,7 +335,7 @@ func TestGlobalModelAcrossWorkers(t *testing.T) {
 		db, err := persistence.Open(ctx, filepath.Join(root, "worker"))
 		requireWorkspaceOK(t, err)
 		t.Cleanup(func() {
-			db.Close()
+			_ = db.Close()
 		})
 		requireWorkspaceOK(t, db.Migrate(ctx))
 		key := fixtureDevice(t)
@@ -339,7 +345,7 @@ func TestGlobalModelAcrossWorkers(t *testing.T) {
 		requireWorkspaceOK(t, err)
 		server := httpapi.ServeWorkerListener(l, root, db, key, httpapi.WorkerSurface{})
 		t.Cleanup(func() {
-			server.Close()
+			_ = server.Close()
 		})
 		c, err := httpapi.OpenWorker(ctx, l.Addr().String(), pin, owner.person, owner.device)
 		requireWorkspaceOK(t, err)
@@ -348,7 +354,9 @@ func TestGlobalModelAcrossWorkers(t *testing.T) {
 	a, b := worker(), worker()
 	db, err := persistence.Open(ctx, filepath.Join(t.TempDir(), "relay"))
 	requireWorkspaceOK(t, err)
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	requireWorkspaceOK(t, db.Migrate(ctx))
 	relay := Runtime{database: db}
 	id, err := domain.NewID(time.Now(), nil)

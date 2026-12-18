@@ -7,6 +7,7 @@ package gui
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -18,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/selfupdate"
 	"github.com/cjtrowbridge/apparat/internal/adapters/speech"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -49,14 +51,32 @@ func TestLinuxUpdateSingleActivation(t *testing.T) {
 	sum := sha256.Sum256(binary)
 	digest := hex.EncodeToString(sum[:])
 	const revision = "1234567890123456789012345678901234567890"
+	const candidateVersion = "0.2.1"
+	public, private, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]any{}
+	for _, arch := range []string{"amd64", "arm64"} {
+		for _, program := range []string{"apparat", "apparatd"} {
+			files["linux/"+arch+"/"+program] = map[string]any{"sha256": digest, "size": len(binary)}
+		}
+	}
+	body, _ := json.Marshal(map[string]any{"format": "apparat-linux-set-v1", "version": candidateVersion,
+		"schema": 43, "api": 1, "issued": time.Now().Unix(), "expires": time.Now().Unix() + 600, "files": files})
+	seal, _ := json.Marshal(map[string][]byte{"body": body, "signature": ed25519.Sign(private, body)})
+	u.client = selfupdate.NewPinnedClient(public)
+	u.client.Arch = "amd64"
 	u.client.HTTP = &http.Client{Transport: updateTransport(func(r *http.Request) (*http.Response, error) {
 		var data []byte
 		switch {
 		case strings.HasSuffix(r.URL.Path, "/commits/main"):
 			data, _ = json.Marshal(map[string]string{"sha": revision})
+		case strings.HasSuffix(r.URL.Path, "/releases/linux/manifest.json"):
+			data = seal
 		case strings.HasSuffix(r.URL.Path, "/releases/verified.json"):
 			data, _ = json.Marshal(map[string]any{"accepted": true, "edition": "ordinary", "ref": "refs/heads/main", "delivery_schema": 1,
-				"targets": []map[string]any{{"name": "linux/amd64/apparat", "output": "releases/linux/amd64/apparat/latest", "state": "passed", "sha256": digest, "version": domain.ReleaseVersion()}}})
+				"targets": []map[string]any{{"name": "linux/amd64/apparat", "output": "releases/linux/amd64/apparat/latest", "state": "passed", "sha256": digest, "version": candidateVersion}}})
 		default:
 			data = binary
 		}
@@ -84,7 +104,7 @@ func TestLinuxUpdateSingleActivation(t *testing.T) {
 	finish()
 	game.applyUpdateStatus()
 	before, err := os.ReadFile(target)
-	if err != nil || string(before) != "old installed binary" || game.UpdateStatus() != "Download update" || game.UpdateStatusDetail() != linuxVersions(domain.ReleaseVersion()) {
+	if err != nil || string(before) != "old installed binary" || game.UpdateStatus() != "Download update" || game.UpdateStatusDetail() != linuxVersions(candidateVersion) {
 		t.Fatal("Settings must compare versions before a user selects the download", game.UpdateStatusDetail())
 	}
 	button.Click()
@@ -104,10 +124,15 @@ func TestLinuxUpdateSingleActivation(t *testing.T) {
 		t.Fatal("previous executable missing")
 	}
 	u.restart = false
-	game.requestUpdateAction()
+	game.startLinuxUpdate(false)
 	finish()
 	game.applyUpdateStatus()
-	if button.Text().Label != "Up to date" || game.UpdateStatusDetail() != linuxVersions(domain.ReleaseVersion()) || button.GetWidget().Disabled || u.restart {
+	label, detail := "Up to date", linuxVersions(candidateVersion)
+	if domain.ReleaseVersion() != candidateVersion {
+		label = "Restart Apparat"
+		detail += "\nThe published executable is already on disk."
+	}
+	if button.Text().Label != label || game.UpdateStatusDetail() != detail || button.GetWidget().Disabled || u.restart {
 		t.Fatalf("current build status: %s", game.UpdateStatusDetail())
 	}
 	u.client.HTTP.Transport = updateTransport(func(*http.Request) (*http.Response, error) {
@@ -156,6 +181,48 @@ func TestGamescopeDetectionAndNativeAspect(t *testing.T) {
 		difference := w*800 - h*1280
 		if difference < -1280 || difference > 1280 {
 			t.Fatalf("layout distorts native display at %d%%: %dx%d", scale, w, h)
+		}
+	}
+}
+
+type attachedProjection struct {
+	projectionSource
+}
+
+func (*attachedProjection) LocalStatus(context.Context) (domain.DesktopStatus, error) {
+	return domain.DesktopStatus{Version: "fixture", Transit: "setup_required"}, nil
+}
+
+func TestAttachedDisplayCatalog(t *testing.T) {
+	g := NewGameWithRuntimeInfo(RuntimeInfo{Queries: &attachedProjection{}})
+	defer g.Close()
+	g.initDesktopUpdates(t.Context())
+	if g.desktopUpdates != nil {
+		t.Fatal("standalone updater on managed client")
+	}
+	for _, width := range []int{440, 1050} {
+		g.Layout(width, 740)
+		tabs := g.shell.Snapshot().Tabs
+		tab := g.presentedTab(tabs[len(tabs)-1])
+		if tab.Sections[0].ActionID != "local-daemon" {
+			t.Fatal("missing status")
+		}
+		content := g.buildSettingsContent(tab)
+		content.Validate()
+		found := false
+		for _, a := range g.actionCatalog() {
+			if a.Address.Owner != "settings" {
+				continue
+			}
+			switch a.Address.Target {
+			case "local-daemon":
+				found = true
+			case "title-model", "title-download", "api-hosting", "session-names", "thinking-default", "speech-recognition":
+				t.Fatal("inaccessible action", a.Address)
+			}
+		}
+		if !found {
+			t.Fatal("missing status action")
 		}
 	}
 }

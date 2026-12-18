@@ -1,0 +1,136 @@
+---
+plan_id: 2026-12-17-21-39-47_universal-daemon-and-lifecycle
+title: Apparat 0.2.1 universal daemon, clients and installation lifecycle
+summary: Move node ownership to apparatd and qualify compatible desktop, headless and packaged mobile clients through recoverable installation, migration and regression gates.
+status: current
+created_at: 2026-12-17-21-39-47
+---
+
+# Apparat 0.2.1 universal daemon, clients and installation lifecycle
+
+Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` closed task
+
+## Outcome and scope
+
+This is the canonical approved 0.2.1 implementation sequence. Execution is active. [Product](../../README.md) · [Roadmap](../../ROADMAP.md#apparat-021) · [Architecture A01–08](../../docs/architecture/daemon-client.md) · [Lifecycle L01–06](../../docs/lifecycle.md) · [UI](../../docs/ui/README.md) · [Page hierarchy](../../docs/ui/page-hierarchy.md) · [Verification V01–23](../../docs/verification/daemon-migration.md). These linked requirements are part of every applicable milestone. The original journal checkpoint records the former future-plan location.
+
+An authorized desktop node can participate in the cluster before any GUI opens and after every GUI closes. A phone on a separate network can read a changed remote project, submit work to an eligible LAN worker and recover the result through any permitted path. The relay can perform zero inference. An upgrade preserves the installation, authority, data and user workflow. A mobile app hosts one equivalent runtime within OS limits. Prove every existing screen and interaction survives.
+
+Preserve the shared Go domain, internal application commands, SQLite stores, provider adapters, overlay, enrollment, data ownership, controller-first HUD and single canonical build. Move responsibility incrementally through existing owners. No parallel product core, central gateway, generic proxy, automatic granting of roles, replacement database, unrelated feature expansion or mandatory inference stack. A mobile package does not promise desktop uptime. Future iOS integration contracts are in scope. Shipping iOS requires separate platform qualification.
+
+[Cluster work](../current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) supplies regression fixtures and outstanding operations. Preserve its Stage 0 precedence over dependent operations. Carry its authorized mesh, receipt, UI, PTT, context and model requirements into M0, M5 and M9. Preserve incomplete live checks as incomplete. This plan supplies no new permission to retire real identities, change grants, deploy, download models or erase data. Keep other phase plans as feature-specific sources of behavior. This plan governs cross-cutting ownership, installation and release order.
+
+## Execution checkpoint
+
+See [measured baseline, ownership register and test evidence](../../docs/verification/migration-baseline.md) and [reviewed static inventory](../../docs/verification/desktop-inventory.md). M0 is still open. Work below includes isolated contract experiments for subsequent gates. No cutover, deployment or release is authorized by a passing experiment.
+
+- [x] Activate the approved plan, record 0.1.181 artifact consistency and block accidental delivery.
+- [x] Capture static desktop surface declarations and add a regression check for changes.
+- [x] Record the operator decision to wait for existing OS device-key access without weakening personal protection.
+- [x] Exercise the display read, conditional edit and resumable watch over a private Linux socket, including process death after commit.
+- [x] Test the isolated non-worker relay with a locked personal identity.
+- [x] Establish the separate pinned Linux release trust anchor and test synthetic catalog rejection.
+- [x] Record the [physical Pixel baseline](../../docs/ui/pixel-baseline.md) and observed loss of worker connectivity with Steam Machine offline.
+- [x] Test isolated CLI dispatch, missing identity, service discovery, SIGTERM, repeated clients, restart, private endpoint rotation and disconnected watches.
+- [x] Exercise signed Linux staging and read-only database inspection on synthetic or disposable installations.
+- [x] Exercise explicit desktop attachment with two clients, stale display writes and owner loss. See the [rehearsal](../../docs/verification/desktop-rehearsal.md).
+- [x] Exercise Linux listener withdrawal on disposable loopback, including profile loss and missing grants.
+- [x] Rehearse stopped-node checkpoint, offline restore, matched generation selection and interruption recovery on synthetic schema 43 data.
+- [x] Validate generated systemd unit syntax and test the managed service boundary with a simulated manager.
+- [x] Test packaged runtime ownership, contention and reattachment under the race detector.
+- [x] Exercise approved personal leases, concurrent clients, ordered workspace and preview messages, one-use page references and scoped revocation in isolation.
+- [x] Preserve existing inbound-only grants when changing unrelated interfaces. Verify stale snapshots and withdrawal using disposable data.
+- [x] Test catalog expiry after offline acceptance and reject fresh staging of expired releases.
+- [x] Record 53 interface families and 278 child keys in the [surface register](../../docs/ui/surface-register.md). Render the seven main tabs at two desktop sizes and inspect the seven published phone destinations.
+- [x] Exercise isolated worker setup, fresh desktop setup, empty grants, repeated installation, GUI addition, voluntary shutdown and restart. Keep simulated service-manager evidence distinct from live credentials, grants and hardware.
+- [x] Restrict first pairing to receive-only before authorization. Test denial of access to unrelated operations.
+- [x] Specify iOS scene lifecycle, storage, authorization, distribution and device requirements. Identify unsupported background modes and desktop platforms.
+- [x] Exercise a transient systemd worker with disposable state. Verify crash restart, stable identity, disabled transit and clean maintenance shutdown.
+- [x] Adopt an isolated published worker and restore a separate offline copy. Compare all original identity files and verify the post-restart database.
+- [x] Verify repeated admission and result retrieval across relay device lock with a locked personal identity and one simulated provider execution.
+- [x] Persist a selected first-run provider port, exercise real loopback metadata and simulate dedicated NVIDIA CDI creation, replay and binding rejection.
+- [x] Inspect timed Pixel 4a tab selection and offline Decision Generation grids. Reproduce and correct last-row PTT overlap in the rendered harness. Physical candidate validation remains open.
+- [x] Record the [API authority register](../../docs/api.md#experimental-linux-local-api-v1) and [storage recovery rules](../../docs/database.md#daemon-migration-ownership-and-recovery). Assert coverage of static local requests and handlers.
+- [x] Verify all five current [held candidate digests](../../docs/verification/migration-baseline.md#held-qualification-after-the-clearance-and-handbook-corrections) and the corresponding source fingerprint. Preserve the published binaries.
+- [ ] Resolve [existing provider listener scope](../../docs/verification/migration-baseline.md#read-only-worker-inspection-on-2026-12-18) before live migration. Preserve the external service configuration pending review. Use the [open V01–23 cases](../../docs/verification/migration-baseline.md#remaining-qualification-by-acceptance-case) to resume qualification.
+- [ ] Run Steam Machine physical logout and reboot only in the operator maintenance window. Continue the independent checks now.
+- [ ] Complete rendered surface and method coverage, platform budgets and remaining M0 gates. Track outstanding checks independently of the subsequent explicit publication instruction.
+
+## Work and acceptance
+
+### M0 · Freeze the baseline before replacing ownership
+
+- [ ] Record published 0.1.181 hashes, version codes, checkout state, current verification failures and platform availability. Capture 0.1.180 regression evidence separately. Inventory `cmd` entry points, `internal/app` mode flags and contexts, GUI callbacks, SQLite access, background workers, network ownership, scripts, service units, key custody, roots, current updater and all platform hooks.
+- [ ] Trace each operation from user input, action provider or background trigger through caller, authority, storage, side effects, cancellation and result. Give every page, menu, modal, native prompt, setting and game its 28-field record. Generate route and action coverage checks. Resolve missing coverage against baseline renders before porting.
+- [ ] Seed disposable legacy fixtures, measure V01–23 baselines, freeze budgets and reproduce the GUI-dependent relay failure. Define independent dev/test isolation and a fail-closed release gate for intermediate commits on designated main before executable changes can reach delivery. Preserve the single no-flag build path.
+- [ ] Exit with reviewable inventory, current failures, measurement protocol, affected versions, recovery rehearsal plan and traceability. No unexplained live path or missing ownership decision.
+
+### M1 · Freeze the contracts
+
+- [x] Record approved architecture, lifecycle, UI and verification specifications and roadmap bindings.
+- [ ] Resolve device key custody at boot, encrypted storage, multi-account isolation, supported interface scope, schema compatibility floor, minimum interoperable versions, manifest trust bootstrap and client transport bounds. Document alternatives and evidence in the relevant specification.
+- [ ] Assign each data family a reader, writer, migration, conflict test, retention and restore policy. Freeze method catalog, authorization matrix, errors, protocol fixtures and fallback limits. Exit when no proposed daemon action implicitly requires a signed-in GUI user.
+
+### M2 · Typed local boundary
+
+- [ ] Extend `internal/app` with transport-neutral queries, commands, subscriptions and operation status. Add direct test and private platform adapters under `internal/adapters` and `internal/platform`. Prove negotiated version, installation binding, peer authentication, revocation, bounded framing, deadlines, backpressure and replay protection.
+- [ ] Deliver a read, accepted mutation and reconnectable stream end to end. Require V02–03 across both adapters before wider conversion. Reject unauthorized and incompatible clients without creating a fallback owner.
+
+### M3 · Standalone node
+
+- [ ] Make `cmd/apparatd` own startup, local API, runtime lock, identity, database, migration, inventory, replication, health, listeners, scheduler, projects, agent and execution lifetimes. Replace GUI-mode branching with explicit capabilities. Separate personal sessions from installation authority.
+- [ ] Implement draining, crash recovery, boot and logout supervision, disabled compute, restricted local setup, degraded state and private diagnostics. Pass V01–04 with no GUI, two clients, lock and restart. Prove no duplicate writers or provider advertisements.
+
+### M4 · Thin desktop client
+
+- [ ] Convert `cmd/apparat`, `internal/adapters/gui` and `internal/hud` family by family. Start with status, setup and settings. Follow with cluster and inference, projects and Git, tasks and terminals, conversations, agents, knowledge and voice. Preserve games, previews, prompt ownership and platform integrations.
+- [ ] Exercise each converted path immediately against M0 records and both adapters. Remove direct durable access, daemon callbacks tied to window lifetime and implicit worker startup. Check reconnect, drafts, in-flight mutations, slow clients, lock and mismatch recovery. Exit on V03, V10 and applicable V19–23.
+
+### M5 · Mesh, replication and execution continuity
+
+- [ ] Move listener lifetime, route advertisement, discovery and authorized relay policy to device scope. Migrate narrow legacy grants without expanding them. Bound cold routing and handoff. Ensure peer visibility never grants queue or project access.
+- [ ] Qualify logical replication, tombstones, membership changes, work admission, eligibility, receipts, agent and provider recovery. Require V04–10 in isolation including alternate paths and denied traffic. Prove the relay scenario with GUI closed before dependent fleet actions.
+
+### M6 · Installer, first run and verification
+
+- [ ] Implement L01–03 and L05 through shared lifecycle logic, existing worker and Ollama tools and the new script front ends. Add `--help`, examples, dry run, versioned configuration, dependency checks, supervised service, preserve-data uninstall and repair. Update `scripts/README.md` and local guides.
+- [ ] Connect rendered and headless first run to the same state. Exercise every profile, skip, permission denial, interruption and recovery. Exit on V11–12, V16 and BO/SE records, including GUI added later without new identity.
+
+### M7 · Recoverable upgrade and release integrity
+
+- [ ] Implement signed release sets, old updater transition, compatibility checks, locked staging, drain, backup, exclusive migration, atomic activation, probation, commit and recovery. Test every transaction boundary. Make new release selection explicit in existing delivery orchestration.
+- [ ] Verify before/after preservation, restore drill, refusal of unsafe rollback and rolling mixed versions. Require V13–16 before any real conversion. Document recovery when only the local administration interface is available.
+
+### M8 · Mobile packaging and platform contracts
+
+- [ ] Adapt `cmd/apparatmobile` to one service-owned runtime with platform-private API semantics. Keep activity, input, permission and signing lifecycles distinct. Finish Android in-place migration, background restrictions, VPN and package qualification under L06 and V17.
+- [x] Document the iOS adapter, lifecycle, signing, storage, capability and V18 hardware gates. Record unsupported desktop platforms and mobile background modes explicitly. No unrelated mobile build engine.
+
+### M9 · Whole-product parity
+
+- [ ] Run V01–23 across applicable platforms, old/new pairs and fault states. Compare inventory and measurements with M0. Investigate every missing action, table, route, label, prompt or recovery state. Revalidate original cluster incidents and known lint baseline against the actual checkout.
+- [ ] Update root, roadmap, API, security, storage, platform, operator, controller, setup and troubleshooting guides throughout each slice. Publish the verification document's complete knowledge map in `internal/app/knowledge.md` as functionality lands. Exercise project and global agent reads, live state and safe failures.
+- [ ] Exit with traceable evidence per applicable record, no unclassified deltas, no security or data-loss exceptions and a documented remaining platform support boundary.
+
+### M10 · Controlled migration rehearsal and live qualification
+
+- [x] Apply the operator’s subsequent instruction to update the accessible nodes with the newest binaries. Record [private rollout evidence and recovery](../../docs/verification/migration-baseline.md#private-rollout-on-2026-12-18). The public release gate stays closed. Pixel 10 follows GitHub.
+
+- [ ] Rehearse on disposable copies and isolated signed candidates. Check authorization, backup, trust, old version compatibility, recovery access, service health, quorum and alternate path before each approved live step. Choose the least disruptive canary. Never remove the last working route accidentally.
+- [ ] Qualify Linux daemon-only and desktop roles, Steam Machine without GUI, authorized Pixel 4a off-LAN, trashcan0 and R720 interactions where available. Verify changed project data, one actual accepted job and result, route loss, recovery, reboot and user lock. Preserve original grants. Record pending hardware and stop on failed reachable qualification.
+- [ ] Follow build-owned deployment boundaries. If a check needs a published artifact, stage the fixture proof first and explicitly track the post-publication check. No direct Pixel 10 installation.
+
+### M11 · Release and close
+
+On 2026-12-18 the operator explicitly requested publication of all changes and binaries following private installation. Resume ordinary signed delivery for 0.2.1 with the canonical target and device checks. Keep the legacy path, remaining acceptance cases, physical reboot and post-upgrade verification open. This publication does not certify a complete migration.
+
+- [ ] Confirm 0.2.1 selection, compatible bundle and recovery documentation, prior evidence and release authorization. Run the canonical no-flag `python3 scripts/build.py` for qualified delivery including the repository's worker and Android checks. Verify installed digests and authenticated origin/main read-back for every artifact and manifest.
+- [ ] Check old-client update discovery, in-place activation, preserved data, post-upgrade peer convergence and recovery channel. Record actual rollout, residual risks and deferred platforms. Retire the legacy ownership path only after compatible migration and recovery pass. Refresh roadmap, indexes and append-only journal.
+
+## Evidence and stopping condition
+
+Bind M0–M4 to Phases 1, 3, 4, 8 and 9–9B, M5 to 10–16, M6–M8 to 3, 5, 8, 10, 12 and 17, and M9–M11 across those phases. Preserve Phase 6–7 evidence discipline and Phase 2 interaction behavior. Later roadmap features remain independently gated.
+
+Before edits run `python3 scripts/checkout_identity.py`. Use `python3 scripts/bootstrap.py --check` for prerequisites. Run targeted tests through `python3 scripts/build_gate.py -- go test ./internal/app -run TestKnowledge` and equivalent affected-package, GUI and race checks under the host gate. Run `make check-code-size`, `make check-docs`, `make verify` and plan-index validation. Package tests alone cannot certify an application. Keep delivery separate from documentation validation.
+
+At each milestone record baseline, change, fixture, result, measured cost, gap and retain or revert decision. Stop advancement on an unsafe migration, unresolved exposure, lost data, duplicated work, broken access, unaccounted UI change or failed release gate. Preserve evidence and recover the last safe generation under L04. Close only after supported installations, upgrades, ordinary usage and recovery meet the linked gates. Never convert a pending physical check into a pass.

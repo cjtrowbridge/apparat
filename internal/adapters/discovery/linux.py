@@ -178,7 +178,7 @@ def update_command(db, action, args):
             raise ValueError("Unknown update operation")
 
 
-def serve(db, rule, headless=False, mesh=False):
+def serve(db, rule, headless=False, mesh=False, managed=False):
     dev, addr = profiles()[rule]
     index = socket.if_nametoindex(dev)
     database_path = db.execute("pragma database_list").fetchone()[2]
@@ -253,7 +253,7 @@ def serve(db, rule, headless=False, mesh=False):
             if self.command != "HEAD":
                 self.wfile.write(body)
             self.wfile.flush()
-            if headless and claim_update(local_db()):
+            if headless and not managed and claim_update(local_db()):
                 print("A", end="", flush=True)
 
         def send_error(self, code, message=None, explain=None):
@@ -320,7 +320,7 @@ def initialize_lan(db, available):
 
 
 def supervise(db, path, *options):
-    if options:
+    if options == ("headless",):
         with db:
             put(db, "installing", 0)
             if value(db, "drain_requested", "0") == "1":
@@ -328,7 +328,7 @@ def supervise(db, path, *options):
     workers = {}
     try:
         while True:
-            if options and value(db, "manual", "0") == "1" and claim_update(db, manual=True):
+            if options == ("headless",) and value(db, "manual", "0") == "1" and claim_update(db, manual=True):
                 print("M", end="", flush=True)
             unconfigured = options == ("headless",) and not db.execute(
                 "SELECT 1 FROM local_runtime WHERE key IN (?, 'bootstrap_enabled')", (KEY,)).fetchone()
@@ -340,6 +340,10 @@ def supervise(db, path, *options):
                 available = {}
             active = set(grants(db)).intersection(available)
             rules = {(key, "") for key in active} | {(key, "mesh") for key in active.intersection(transit(db))}
+            if options == ("managed",):
+                rules = {rule for rule in rules if not rule[1]}
+            if options == ("desktop",):
+                rules = {rule for rule in rules if rule[1] == "mesh"}
             for rule in list(workers):
                 if workers[rule].poll() is not None or rule not in rules:
                     workers.pop(rule).terminate()
@@ -354,6 +358,9 @@ def supervise(db, path, *options):
 
 def main():
     mode, path, *args = sys.argv[1:]
+    if mode == "profiles":
+        print(json.dumps(sorted(profiles())))
+        return
     if mode == "browse":
         browse(path)
         return
@@ -370,7 +377,8 @@ def main():
             parent = os.getppid()
             ctypes.CDLL(None).prctl(1, 15, 0, 0, 0)
             if parent != 1 and parent == os.getppid():
-                serve(db, args[0], "headless" in args[1:], "mesh" in args[1:])
+                managed = "managed" in args[1:]
+                serve(db, args[0], managed or "headless" in args[1:], "mesh" in args[1:], managed)
         elif mode == "supervise":
             supervise(db, path, *args)
         elif mode == "list":

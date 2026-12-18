@@ -26,3 +26,5 @@ Phase 3 entrypoints use platform signals for graceful shutdown and runtime confi
 
 - `restart_linux.go`: Re-execs the updated executable only after GUI and node shutdown, retaining Steam tracking and launch environment.
 - `restart_other.go`: Rejects unsupported native restart outside desktop Linux.
+- `managed.go`: Recognizes lifecycle package directories on Linux. Resolve the accepted private root and catalog only for the current generation, refusing stale pointers and incomplete transactions before GUI launch.
+- `managed_linux_test.go`: Uses private temporary receipt and manifest fixtures to exercise accepted root selection, interrupted activation and changed metadata.

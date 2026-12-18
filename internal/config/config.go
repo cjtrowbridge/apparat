@@ -19,25 +19,28 @@ const (
 )
 
 type Config struct {
-	Mode         Mode
-	BinaryName   string
-	RootDir      string
-	LastRunPath  string
-	DatabasePath string
-	LogsDir      string
-	IdentityDir  string
-	CacheDir     string
-	ArtifactsDir string
-	BackupsDir   string
-	RecoveryDir  string
-	Doctor       bool
-	SmokeTest    bool
-	Listen       string
-	Demo         bool
-	Inspect      bool
-	Backup       string
-	Restore      string
-	LegacyRoots  []string
+	DesktopService bool
+	ManagedWorker  bool
+	WorkerService  bool
+	Mode           Mode
+	BinaryName     string
+	RootDir        string
+	LastRunPath    string
+	DatabasePath   string
+	LogsDir        string
+	IdentityDir    string
+	CacheDir       string
+	ArtifactsDir   string
+	BackupsDir     string
+	RecoveryDir    string
+	Doctor         bool
+	SmokeTest      bool
+	Listen         string
+	Demo           bool
+	Inspect        bool
+	Backup         string
+	Restore        string
+	LegacyRoots    []string
 }
 
 type Options struct {
@@ -70,6 +73,8 @@ func Load(options Options) (Config, error) {
 	flags.Var((*stringMode)(&mode), "mode", "runtime mode: gui, headless, or auto")
 	flags.StringVar(&root, "runtime-dir", root, "runtime data directory")
 
+	managed := flags.Bool("managed-worker", false, "serve an existing Linux worker with private local clients and coordinated package maintenance")
+	desktop := flags.Bool("desktop-service", false, "run a Linux desktop daemon without worker enrollment")
 	demo := false
 	inspect := false
 	backup := ""
@@ -101,25 +106,33 @@ func Load(options Options) (Config, error) {
 		}
 	})
 	root = filepath.Clean(root)
+	if *desktop && (runtime.GOOS != "linux" || binaryName != "apparatd" || mode != ModeHeadless || smoke || doctor || inspect || backup != "" || restore != "" || demo || flags.NArg() != 0) {
+		return Config{}, errors.New("desktop-service requires a standalone Linux apparatd invocation")
+	}
 	cfg := Config{
-		Mode:         mode,
-		BinaryName:   binaryName,
-		RootDir:      root,
-		LastRunPath:  filepath.Join(root, "last_run.log"),
-		DatabasePath: filepath.Join(root, "data", "apparat.db"),
-		LogsDir:      filepath.Join(root, "logs"),
-		IdentityDir:  filepath.Join(root, "identity"),
-		CacheDir:     filepath.Join(root, "cache"),
-		ArtifactsDir: filepath.Join(root, "artifacts"),
-		BackupsDir:   filepath.Join(root, "backups"),
-		RecoveryDir:  filepath.Join(root, "recovery"),
-		Doctor:       doctor,
-		SmokeTest:    smoke,
+		DesktopService: *desktop,
+		ManagedWorker:  *managed,
+		Mode:           mode,
+		BinaryName:     binaryName,
+		RootDir:        root,
+		LastRunPath:    filepath.Join(root, "last_run.log"),
+		DatabasePath:   filepath.Join(root, "data", "apparat.db"),
+		LogsDir:        filepath.Join(root, "logs"),
+		IdentityDir:    filepath.Join(root, "identity"),
+		CacheDir:       filepath.Join(root, "cache"),
+		ArtifactsDir:   filepath.Join(root, "artifacts"),
+		BackupsDir:     filepath.Join(root, "backups"),
+		RecoveryDir:    filepath.Join(root, "recovery"),
+		Doctor:         doctor,
+		SmokeTest:      smoke,
 
 		Demo:    demo,
 		Inspect: inspect,
 		Backup:  backup,
 		Restore: restore,
+	}
+	if *managed && (!cfg.WorkerEligible() || demo || flags.NArg() != 0 || implicit || !filepath.IsAbs(root)) {
+		return Config{}, errors.New("managed-worker requires an existing absolute Linux worker root")
 	}
 	if implicit {
 		cfg.LegacyRoots = []string{filepath.Join(base, "apparat"), filepath.Join(base, "apparatd")}
@@ -210,4 +223,14 @@ func environ() map[string]string {
 		}
 	}
 	return result
+}
+
+// WorkerEligible confines legacy worker enrollment to an explicit daemon launch.
+// Maintenance, display and embedded clients must never acquire this authority.
+func (cfg Config) WorkerEligible() bool {
+	return runtime.GOOS == "linux" && cfg.BinaryName == "apparatd" && cfg.Mode == ModeHeadless && !cfg.DesktopService && !cfg.Maintenance()
+}
+
+func (cfg Config) Maintenance() bool {
+	return cfg.SmokeTest || cfg.Inspect || cfg.Doctor || cfg.Backup != "" || cfg.Restore != ""
 }

@@ -112,7 +112,7 @@ func (n *Runtime) remoteSave(ctx context.Context, user, location string, q domai
 	if err != nil {
 		return v, err
 	}
-	if current.Base != q.Base && !(old && current.Base == digest) {
+	if current.Base != q.Base && (!old || current.Base != digest) {
 		return v, httpapi.ErrWorkspaceConflict
 	}
 	if current.Base != digest {

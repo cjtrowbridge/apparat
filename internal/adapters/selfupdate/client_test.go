@@ -6,6 +6,7 @@ package selfupdate
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const revision = "1234567890123456789012345678901234567890"
@@ -27,8 +29,20 @@ func checksum(data []byte) string {
 func fixture(t *testing.T, data []byte, mutate func(map[string]any)) (*Client, string) {
 	t.Helper()
 	path := "releases/linux/amd64/apparat/latest"
+	public, private, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pair := releaseSet{Format: "apparat-linux-set-v1", Version: "0.2.1", Issued: time.Now().Unix(), Expires: time.Now().Unix() + 600, Schema: 43, API: 1, Files: map[string]component{}}
+	for _, arch := range []string{"amd64", "arm64"} {
+		for _, program := range []string{"apparat", "apparatd"} {
+			pair.Files["linux/"+arch+"/"+program] = component{SHA256: checksum(data), Size: int64(len(data))}
+		}
+	}
+	body, _ := json.Marshal(pair)
+	seal := signedSet{Body: body, Signature: ed25519.Sign(private, body)}
 	m := map[string]any{"accepted": true, "edition": "ordinary", "ref": "refs/heads/main", "delivery_schema": 1,
-		"targets": []map[string]any{{"name": "linux/amd64/apparat", "output": path, "state": "passed", "sha256": checksum(data)}}}
+		"targets": []map[string]any{{"name": "linux/amd64/apparat", "output": path, "state": "passed", "version": "0.2.1", "sha256": checksum(data)}}}
 	if mutate != nil {
 		mutate(m)
 	}
@@ -36,6 +50,8 @@ func fixture(t *testing.T, data []byte, mutate func(map[string]any)) (*Client, s
 		switch r.URL.Path {
 		case "/commits/main":
 			_ = json.NewEncoder(w).Encode(map[string]string{"sha": revision})
+		case "/" + revision + "/releases/linux/manifest.json":
+			_ = json.NewEncoder(w).Encode(seal)
 		case "/" + revision + "/releases/verified.json":
 			_ = json.NewEncoder(w).Encode(m)
 		case "/" + revision + "/" + path:
@@ -46,9 +62,9 @@ func fixture(t *testing.T, data []byte, mutate func(map[string]any)) (*Client, s
 		}
 	}))
 	t.Cleanup(server.Close)
-	client := &Client{HTTP: server.Client(), API: server.URL, Raw: server.URL, Arch: "amd64"}
+	client := &Client{releaseKey: public, HTTP: server.Client(), API: server.URL, Raw: server.URL, Arch: "amd64"}
 	target := filepath.Join(t.TempDir(), "apparat")
-	err := os.WriteFile(target, []byte("installed original"), 0755)
+	err = os.WriteFile(target, []byte("installed original"), 0755)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +97,9 @@ func TestQualifiedUpdatePinnedAndInstalledAtomically(t *testing.T) {
 	}
 	defer candidate.Discard()
 	old, _ := os.Open(target)
-	defer old.Close()
+	defer func() {
+		_ = old.Close()
+	}()
 	err = candidate.Install(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -230,5 +248,24 @@ func TestWorkerRejectsDesktopRelease(t *testing.T) {
 	_, err = client.Download(context.Background(), release, target)
 	if err != ErrMetadata {
 		t.Fatal("worker accepted desktop download path", err)
+	}
+}
+
+func TestPinnedReleaseSigner(t *testing.T) {
+	if len(pinnedKey()) != ed25519.PublicKeySize {
+		t.Fatal("missing release trust anchor")
+	}
+	c, _ := fixture(t, []byte("test"), nil)
+	c.releaseKey = nil
+	_, err := c.Latest(t.Context())
+	if err != ErrVerification {
+		t.Fatal("untrusted key accepted", err)
+	}
+	c, _ = fixture(t, []byte("test"), func(m map[string]any) {
+		m["targets"].([]map[string]any)[0]["sha256"] = checksum([]byte("altered"))
+	})
+	_, err = c.Latest(t.Context())
+	if err != ErrVerification {
+		t.Fatal("substituted component", err)
 	}
 }

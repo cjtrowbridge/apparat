@@ -89,7 +89,9 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 	if err != nil || rejected != nil {
 		return rejected, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	scan := bufio.NewScanner(resp.Body)
 	const limit = 4 << 20
 	scan.Buffer(make([]byte, 8192), limit)
@@ -131,7 +133,7 @@ func (p *Completions) ollama(ctx context.Context, r domain.ChatRequest) (*domain
 			out.Calls = append(out.Calls, domain.ToolCall{ID: fmt.Sprintf("%s-%d", r.Job, len(out.Calls)), Name: c.Function.Name, Arguments: string(c.Function.Arguments)})
 		}
 		if text.Len()+callBytes > limit {
-			return nil, errors.New("Ollama output exceeds size limit")
+			return nil, errors.New("provider output exceeds size limit")
 		}
 		if p.Preview != nil && stage != "" {
 			p.Preview(stage, m.Content)

@@ -164,7 +164,7 @@ func (n *Runtime) SaveChatModel(ctx context.Context, e domain.ModelEdit) (domain
 			}
 			break
 		}
-		if !authorized && !(e.ContextSize != nil && cluster == "" && len(workers) == 0) {
+		if !authorized && (e.ContextSize == nil || cluster != "" || len(workers) != 0) {
 			return s, errors.New("a connected cluster administrator is required to change defaults")
 		}
 	}

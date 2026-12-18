@@ -55,7 +55,9 @@ func (dir Directory) PutDevice(ctx context.Context, profile DeviceProfile) error
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	_, err = tx.ExecContext(ctx, `INSERT INTO cluster_devices(id, profile_json, signature, updated_at_ms) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET profile_json=excluded.profile_json, signature=excluded.signature, updated_at_ms=excluded.updated_at_ms`, profile.ID, string(data), profile.Signature, now)
 	if err != nil {
 		return err

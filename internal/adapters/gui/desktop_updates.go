@@ -36,7 +36,8 @@ type desktopUpdateState struct {
 }
 
 func (g *Game) initDesktopUpdates(ctx context.Context) {
-	if runtime.GOOS != "linux" {
+	_, attached := g.runtimeInfo.Queries.(desktopSource)
+	if runtime.GOOS != "linux" || attached {
 		return
 	}
 	binary, err := os.Executable()

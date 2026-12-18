@@ -51,7 +51,9 @@ func (c *Client) DownloadWithProgress(ctx context.Context, r Release, target str
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	if resp.ContentLength > MaxBinaryBytes {
 		return nil, ErrVerification
 	}
@@ -98,7 +100,9 @@ func nativeELF(path, arch string) bool {
 	if err != nil {
 		return false
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	machine := map[string]elf.Machine{"amd64": elf.EM_X86_64, "arm64": elf.EM_AARCH64}[arch]
 	return machine != 0 && f.Class == elf.ELFCLASS64 && f.Data == elf.ELFDATA2LSB &&
 		f.Machine == machine && (f.Type == elf.ET_EXEC || f.Type == elf.ET_DYN)
@@ -128,7 +132,9 @@ func (c *Candidate) Install(ctx context.Context) error {
 	name := backup.Name()
 	_ = backup.Close()
 	_ = os.Remove(name)
-	defer os.Remove(name)
+	defer func() {
+		_ = os.Remove(name)
+	}()
 	err = os.Link(c.Target, name)
 	if err != nil {
 		return ErrInstall

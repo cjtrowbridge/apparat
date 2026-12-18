@@ -57,7 +57,9 @@ func (db *DB) TerminalCallbacks(ctx context.Context, user string) ([]domain.Work
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var out []domain.WorkspaceRequest
 	for rows.Next() {
 		var raw []byte

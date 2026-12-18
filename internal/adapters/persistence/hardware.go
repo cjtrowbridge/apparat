@@ -23,7 +23,9 @@ func (db *DB) MemberHardware(ctx context.Context, a Access, report domain.Hardwa
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	out := map[string]domain.HardwareCapacity{}
 	for rows.Next() {
 		var id string

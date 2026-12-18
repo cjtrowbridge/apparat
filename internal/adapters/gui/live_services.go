@@ -44,7 +44,7 @@ func (game *Game) receiveServices() {
 		}
 		previousThinking := game.defaultThinking()
 		hostChanged := game.serviceProjection.ProjectHostname != projection.ProjectHostname || game.serviceProjection.LocalDevice.Host != projection.LocalDevice.Host
-		nameChanged := game.serviceProjection.ScreenName != projection.ScreenName
+		nameChanged := game.serviceProjection.ScreenName != projection.ScreenName || game.serviceProjection.Desktop != projection.Desktop
 		for _, tab := range game.shell.Snapshot().Tabs {
 			if tab.ID() != hud.TabCluster {
 				continue
@@ -83,6 +83,9 @@ func (game *Game) liveServicesSection() hud.Section {
 }
 
 func (game *Game) presentedTab(tab hud.Tab) hud.Tab {
+	if tab.ID() == hud.TabSettings {
+		return game.desktopSettings(tab)
+	}
 	if tab.ID() == hud.TabProjects && game.projects.store != nil {
 		return game.projectTab(tab)
 	}
@@ -271,4 +274,49 @@ func inferenceAvailability(v *domain.WorkerInventory, now time.Time) string {
 		return "Text available"
 	}
 	return "Unavailable"
+}
+
+func (g *Game) desktopSettings(tab hud.Tab) hud.Tab {
+	_, attached := g.runtimeInfo.Queries.(desktopSource)
+	if !attached {
+		return tab
+	}
+	summary := g.serviceProjection.Desktop
+	if summary == "" {
+		summary = "Connecting to the local daemon…"
+	}
+	sections := []hud.Section{{ActionID: "local-daemon", Title: "Local daemon", Description: summary}}
+	for _, section := range tab.Sections {
+		switch section.ActionID {
+		case "updates":
+			section.Description = "The installer manages this display and daemon together."
+		case "api-configuration":
+			if g.displayOnly() {
+				section.Description = "This display can read connection status. Changing network permissions requires a local administrator."
+			}
+		case "personal-identity":
+			if g.displayOnly() {
+				section.Description = "This display has no personal session."
+			} else {
+				section.Description = "Personal access active. Close this client to end the session."
+			}
+		case "thinking-default", "session-names":
+			if g.displayOnly() {
+				continue
+			}
+		case "speech-recognition":
+			if g.displayOnly() {
+				continue
+			}
+		}
+		sections = append(sections, section)
+	}
+	tab.Sections = sections
+	return tab
+}
+
+func (g *Game) displayOnly() bool {
+	_, attached := g.runtimeInfo.Queries.(desktopSource)
+	_, personal := g.runtimeInfo.Queries.(networkSource)
+	return attached && !personal
 }

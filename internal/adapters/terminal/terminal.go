@@ -32,7 +32,6 @@ type Session struct {
 	ended                            bool
 	revision                         uint64
 	chunk                            int64
-	bytes                            int64
 }
 type Host struct {
 	pages    projectgit.DirectoryPages
@@ -99,7 +98,7 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 			return v, errors.New("invalid terminal recovery request")
 		}
 		mode, err := chatPermission(dir)
-		if err != nil || !(mode == "always-ask" && q.Approved || mode == "yolo" && !q.Approved) {
+		if err != nil || ((mode != "always-ask" || !q.Approved) && (mode != "yolo" || q.Approved)) {
 			return v, errors.New("opening a terminal was denied by the chat permissions")
 		}
 		selection, err := os.ReadFile(selectionFile(dir, device))

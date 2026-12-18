@@ -42,7 +42,9 @@ func (a *workerAuth) watchChanges(w http.ResponseWriter, r *http.Request, c cred
 		}
 		return nil
 	}, Handler: func(ws *websocket.Conn) {
-		defer ws.Close()
+		defer func() {
+			_ = ws.Close()
+		}()
 		end := time.NewTimer(time.Until(c.until))
 		defer end.Stop()
 		for {
@@ -78,9 +80,11 @@ func (c *WorkerClient) watchChanges(ctx context.Context, path string, hint func(
 	if err != nil {
 		return err
 	}
-	defer ws.Close()
+	defer func() {
+		_ = ws.Close()
+	}()
 	stop := context.AfterFunc(ctx, func() {
-		ws.Close()
+		_ = ws.Close()
 	})
 	defer stop()
 	ws.MaxPayloadBytes = 32

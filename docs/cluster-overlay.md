@@ -1,5 +1,7 @@
 # Reaching a saved worker over Tailscale
 
+These instructions describe 0.1.x. In the [0.2.1 target](architecture/daemon-client.md#a06--connectivity-and-authenticated-transit) a permitted supervised daemon carries traffic after GUI exit. [Route qualification](verification/daemon-migration.md) covers relay loss and recovery.
+
 ## Using authenticated transit
 
 On Linux open Settings → Select network interfaces for Apparat to use. The same page appears at first GUI setup and in Worker settings for authorized administrators. One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Explicit terminal selection on a new worker grants both functions too. Keep the intermediate peer running and unlocked.

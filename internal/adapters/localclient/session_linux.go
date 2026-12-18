@@ -1,0 +1,222 @@
+// A live, approved control connection owns a bounded personal lease.
+// Bind each additional RPC to the same kernel process and authenticated
+// epoch. Never save the lease to disk or reuse it after a disconnect.
+package localclient
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"net"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+type sessionGrant struct {
+	Token, User             string
+	NetworkSetup, Discovery bool
+}
+
+type lease struct {
+	watching, preview atomic.Bool
+	pid               int
+	user              string
+	ctx               context.Context
+	active            sync.WaitGroup
+	pages             pageCommands
+}
+
+type sessionTable struct {
+	sync.Mutex
+	entries map[string]*lease
+}
+
+type consent interface {
+	BeginDesktopSession(context.Context, int) (string, func(), error)
+	DirectoryOwner() string
+}
+
+func (s *Server) personalCall(ctx context.Context, c *net.UnixConn, h greeting, req command) {
+	provider, ok := s.service.(consent)
+	pid := peerPID(c)
+	if !ok || pid <= 0 || req.Edit != nil || req.Display != nil || req.After != 0 {
+		return
+	}
+	if req.Method == "authorize" && req.Access == "" && req.Personal == nil {
+		s.authorize(ctx, c, h, provider, pid)
+		return
+	}
+	if req.Method != "personal" || req.Personal != nil || len(req.Access) != 64 {
+		return
+	}
+	s.sessions.Lock()
+	session := s.sessions.entries[req.Access]
+	if session == nil || session.pid != pid || session.ctx.Err() != nil {
+		s.sessions.Unlock()
+		return
+	}
+	session.active.Add(1)
+	s.sessions.Unlock()
+	defer session.active.Done()
+	if provider.DirectoryOwner() != session.user {
+		return
+	}
+	var body personalRequest
+	err := s.endpoint.readPersonal(c, h, "input", &body)
+	if err != nil || session.ctx.Err() != nil || provider.DirectoryOwner() != session.user {
+		return
+	}
+	op, cancel := context.WithTimeout(session.ctx, 90*time.Second)
+	defer cancel()
+	_ = c.SetDeadline(time.Now().Add(95 * time.Second))
+	go func() {
+		var b [1]byte
+		_, _ = c.Read(b[:])
+		cancel()
+	}()
+	if session.user == "" {
+		reply := s.receiveIdentity(op, provider, body)
+		if op.Err() == nil {
+			_ = s.endpoint.writePersonal(c, h, "output", reply)
+		}
+		return
+	}
+	if body.Action == "watch-directory" || body.Action == "watch-preview" {
+		s.stream(op, c, h, session, body)
+		return
+	}
+	reply := s.handlePersonal(op, session, body)
+	if op.Err() == nil && provider.DirectoryOwner() == session.user {
+		_ = s.endpoint.writePersonal(c, h, "output", reply)
+	}
+}
+
+func (s *Server) authorize(ctx context.Context, c *net.UnixConn, h greeting, provider consent, pid int) {
+	session, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+	_ = c.SetDeadline(time.Now().Add(30 * time.Minute))
+	go func() {
+		var b [1]byte
+		_, _ = c.Read(b[:])
+		cancel()
+	}()
+	prompt, stop := context.WithTimeout(session, 3*time.Minute)
+	user, release, err := provider.BeginDesktopSession(prompt, pid)
+	stop()
+	if err != nil {
+		return
+	}
+	defer release()
+	if session.Err() != nil {
+		return
+	}
+	var key [32]byte
+	_, _ = rand.Read(key[:])
+	token := hex.EncodeToString(key[:])
+	entry := &lease{ctx: session, user: user, pid: pid}
+	s.sessions.Lock()
+	if s.sessions.entries == nil {
+		s.sessions.entries = map[string]*lease{}
+	}
+	if len(s.sessions.entries) >= 4 {
+		s.sessions.Unlock()
+		return
+	}
+	s.sessions.entries[token] = entry
+	s.sessions.Unlock()
+	defer func() {
+		cancel()
+		s.sessions.Lock()
+		delete(s.sessions.entries, token)
+		s.sessions.Unlock()
+		entry.active.Wait()
+	}()
+	grant := &sessionGrant{Token: token, User: user}
+	setup, ok := provider.(identityService)
+	if ok {
+		grant.NetworkSetup = setup.TakeNetworkSetupRequest()
+		grant.Discovery = setup.TakePairingDiscoveryRequest()
+	}
+	if user == "" && !grant.Discovery {
+		return
+	}
+	err = s.endpoint.write(c, "result", h.Nonce[:], result{Code: "ok", Grant: grant})
+	if err != nil {
+		return
+	}
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case <-session.Done():
+			return
+		case <-tick.C:
+			if user != "" && provider.DirectoryOwner() != user {
+				return
+			}
+		}
+	}
+}
+
+type Personal struct {
+	networkSetup, discovery atomic.Bool
+	view                    atomic.Pointer[directoryView]
+	syncing                 atomic.Bool
+	*Display
+	session  context.Context
+	endpoint Endpoint
+	grant    sessionGrant
+}
+
+func (d *Display) Unlock(ctx context.Context) (*Personal, error) {
+	e, err := Discover(d.root)
+	if err != nil {
+		return nil, err
+	}
+	session, cancel := context.WithCancel(ctx)
+	var control net.Conn
+	reply, err := e.request(session, command{Method: "authorize"}, &control, nil)
+	if err != nil || reply.Grant == nil || len(reply.Grant.Token) != 64 || (reply.Grant.User == "" && !reply.Grant.Discovery) || control == nil {
+		cancel()
+		if control != nil {
+			_ = control.Close()
+		}
+		return nil, errors.New("personal session was not authorized")
+	}
+	context.AfterFunc(session, func() {
+		_ = control.Close()
+	})
+	go func() {
+		var b [1]byte
+		_, _ = control.Read(b[:])
+		cancel()
+	}()
+	p := &Personal{Display: d, session: session, endpoint: e, grant: *reply.Grant}
+	p.networkSetup.Store(reply.Grant.NetworkSetup)
+	p.discovery.Store(reply.Grant.Discovery)
+	return p, nil
+}
+
+func (p *Personal) Context() context.Context {
+	return p.session
+}
+
+func (p *Personal) call(ctx context.Context, req personalRequest) (personalResult, error) {
+	if p.session.Err() != nil {
+		return personalResult{}, ErrPeer
+	}
+	op, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := context.AfterFunc(p.session, cancel)
+	defer stop()
+	reply, err := p.endpoint.exchange(op, command{Method: "personal", Access: p.grant.Token, Personal: &req})
+	if err != nil || reply.Personal == nil || p.session.Err() != nil {
+		return personalResult{}, ErrUnavailable
+	}
+	if reply.Personal.Failed {
+		return *reply.Personal, ErrUnavailable
+	}
+	return *reply.Personal, nil
+}

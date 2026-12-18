@@ -41,7 +41,9 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -55,7 +57,9 @@ func TestPinnedWorkerClaim(t *testing.T) {
 		t.Fatal(err)
 	}
 	server := serveWorkerClaims(listener, &tls.Config{MinVersion: tls.VersionTLS13, ClientAuth: tls.RequestClientCert, Certificates: []tls.Certificate{cert}}, db, worker, filepath.Join(t.TempDir(), "artifacts", "pool"), WorkerSurface{Inventory: &inventoryFixture{}})
-	defer server.Close()
+	defer func() {
+		_ = server.Close()
+	}()
 	address := listener.Addr().String()
 	pin := identity.Fingerprint(worker.Public())
 	_, err = OpenWorker(ctx, address, identity.Fingerprint(client.Public()), owner, client)
@@ -182,7 +186,9 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer replicaDB.Close()
+	defer func() {
+		_ = replicaDB.Close()
+	}()
 	err = replicaDB.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)

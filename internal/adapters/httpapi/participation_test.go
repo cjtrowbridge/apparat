@@ -33,7 +33,7 @@ func checkPoolDirectoryUpgrade(t *testing.T, worker *identity.Session, other *Wo
 	if err != nil {
 		t.Fatal(err)
 	}
-	cached, cursor, err = replicaDB.LocalReplica(ctx, other.Worker, other.Access)
+	cached, _, err = replicaDB.LocalReplica(ctx, other.Worker, other.Access)
 	if err != nil || !slices.ContainsFunc(cached.View.Devices, func(d domain.PoolDevice) bool {
 		return d.Worker && d.PoolControls
 	}) {

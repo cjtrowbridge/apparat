@@ -8,6 +8,16 @@ The cluster coordinates projects, typed compute and inference services, durable 
 
 The canonical implementation sequence lives in [ROADMAP.md](./ROADMAP.md). Product implementation proceeds through focused approved execution plans bound to its phase checklist and the detailed contracts linked from this README.
 
+## Apparat 0.2.1
+
+The [approved plan](plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) makes `apparatd` the minimum installation. It owns device identity, storage, replication, authenticated transit, queues and enabled services. A desktop GUI connects locally and can close while the daemon continues authorized work. Compute is optional. Android packages the runtime and GUI together under mobile lifecycle limits. iOS remains a future target.
+
+Read the [architecture specification](docs/architecture/daemon-client.md), [installation, first run and upgrades](docs/lifecycle.md), [UI requirements](docs/ui/README.md), [page hierarchy](docs/ui/page-hierarchy.md) and [verification matrix](docs/verification/daemon-migration.md). The [roadmap](ROADMAP.md#apparat-021) governs migration order. The 0.2.1 release includes the daemon and client alongside the legacy launch path. Installing updated binaries alone does not convert a legacy desktop to a managed service. Keep a legacy transit GUI open and unlocked until you verify the independent relay. See the [rollout and recovery notes](docs/verification/migration-baseline.md#private-rollout-on-2026-12-18) for tested scope and remaining checks.
+
+See the [isolated daemon and client rehearsal](docs/verification/desktop-rehearsal.md) for the implemented subset, test commands, and remaining migration boundaries. The development display has limited permissions. The experimental Linux `attach --personal` mode adds a time-limited approved session. Save edits before disconnect or expiry. Use only an isolated test root.
+
+In an isolated Linux installation, the [managed update rehearsal](docs/verification/desktop-rehearsal.md#managed-update) covers voluntary shutdown, checkpoint verification and local readiness. The installer can explicitly enable a matching user service. VS Code tasks **Inspect Linux node**, **Inspect Linux selection** and **Check Linux setup file** call the read-only helpers with paths you supply. Use Python 3.11 or newer. Check the paths, private permissions and installation receipt if inspection fails. Never paste a key or password into a task prompt.
+
 ## Vision
 
 Personal computing is increasingly distributed across devices with very different strengths: a handheld is convenient, a workstation has storage and a keyboard, a server is always online, a Jetson has inference hardware, an old cell phone is just as capable as a Jetson, only slower.
@@ -385,9 +395,9 @@ An interactive terminal UI is not part of the MVP. Adding one later requires a s
 
 GUI and headless modes share the same domain, persistence, identity, networking, queue, task, and logging layers.
 
-The shared core exposes a transport-neutral internal application API made of typed commands and queries. The GUI calls that API directly in-process; it does not send HTTP requests to its embedded core. The REST server is an external adapter that maps versioned HTTP resources onto selected operations from the same internal API. GUI adapters and REST handlers do not access SQLite directly or maintain parallel product rules.
+The shared core exposes a transport-neutral internal application API made of typed commands and queries. In 0.1.x the GUI calls that API directly in-process. In 0.2.1 the GUI uses a private versioned local client to reach the daemon-owned API. The REST server is an external adapter that maps versioned HTTP resources onto selected operations from the same internal API. GUI adapters and REST handlers do not access SQLite directly or maintain parallel product rules.
 
-SQLite is the authoritative durable store behind the internal application API. Before cluster identity and request signing are established, the REST adapter is loopback-only and exposes selected read operations. The GUI may still use internal commands directly. After authentication, authorization, signing, replay protection, and audit are active, the REST adapter may expose selected existing commands to trusted remote devices without creating REST-specific setters or state transitions.
+SQLite is the authoritative durable store behind the internal application API. Before cluster identity and request signing are established, the REST adapter is loopback-only and exposes selected read operations. Local commands require the applicable session and authorization checks. After authentication, authorization, signing, replay protection, and audit are active, the REST adapter may expose selected existing commands to trusted remote devices without creating REST-specific setters or state transitions.
 
 A device may hold several roles:
 
@@ -587,7 +597,7 @@ Initial TTS should use an OS-native or lightweight service-backed adapter. Qwen3
 
 ### Required Apparat mesh
 
-The next connectivity milestone is an authenticated application mesh across approved networks. Every authorized GUI must be able to discover and use the queues and resources permitted to its user and device. GUI and headless nodes with permission to forward traffic must automatically offer reachable paths to other authorized members. A request may cross several peers. Prefer healthy direct connections and recover through alternate paths without a permanent gateway or manual routing rules.
+The next connectivity milestone is an authenticated application mesh across approved networks. Every authorized GUI must be able to discover and use the queues and resources permitted to its user and device. In 0.2.1 daemon instances with permission to forward traffic must automatically offer reachable paths to other authorized members. A request may cross several peers. Prefer healthy direct connections and recover through alternate paths without a permanent gateway or manual routing rules.
 
 For example, a phone on separate Wi-Fi should reach LAN workers through a desktop connected to both Tailscale and the LAN. Only the desktop needs access to both networks. The mesh carries Apparat traffic within the cluster. Each destination verifies the original caller. Intermediaries gain no access to private payloads, queue ownership or additional service permissions. Preserve client-only defaults, explicit network grants and the [queue agreement rules](#queues-and-jobs).
 
@@ -799,7 +809,7 @@ The root Go module is `github.com/cjtrowbridge/apparat`.
 
 Phase 0 establishes:
 
-- Go toolchain baseline: `1.26.11`.
+- Go toolchain baseline: `1.26.12`.
 - Ebitengine dependency: `github.com/hajimehoshi/ebiten/v2 v2.10.6`, replaced by the matching pinned source checkout.
 - EbitenUI dependency: `github.com/ebitenui/ebitenui v0.7.4-0.20260422023258-b1c31d852489`.
 - SQLite dependency: `modernc.org/sqlite v1.53.1-0.20260625155647-5d243466fa05`.
@@ -828,7 +838,7 @@ and publishes the signed Android APK after automated package, ABI, signer and ve
 Missing prerequisites or failed acceptance leave the verified outputs unchanged.
 See scripts/README.md for dependencies and recovery. Stage the source intended for release before building. The pipeline commits staged changes and qualified outputs together, pushes main, and verifies GitHub downloads using the authenticated GitHub CLI. Apparat is distributed through its public GitHub repository. The Android updater reads the published version and downloads an approved update without a GitHub login. Linux updates pin verification metadata and artifact bytes to one GitHub commit. An unchanged rerun verifies delivery without incrementing the version.
 
-Run `python3 scripts/bootstrap.py --check` to inspect Go and hook prerequisites without changes. `python3 scripts/bootstrap.py` installs/checks the repository hook. Provision Go 1.26.11 on PATH or copy a verified existing distribution with `--go-source /path/to/go`; `--native-source /path/to/sysroot` copies an existing native development sysroot into ignored local tools. These copies are independent of the original project. On Linux amd64, `python3 scripts/bootstrap.py --install-android` installs checksum-verified API 35, build-tools 35.0.0, NDK 27.2.12479018 and Temurin 21 into `.tools`; `--check --android` validates them without installing. Existing `JAVA_HOME` or PATH JDKs must be OpenJDK 21. ADB is the system Debian package, shared across projects.
+Run `python3 scripts/bootstrap.py --check` to inspect Go and hook prerequisites without changes. `python3 scripts/bootstrap.py` installs/checks the repository hook. Provision Go 1.26.12 on PATH or copy a verified existing distribution with `--go-source /path/to/go`; `--native-source /path/to/sysroot` copies an existing native development sysroot into ignored local tools. These copies are independent of the original project. On Linux amd64, `python3 scripts/bootstrap.py --install-android` installs checksum-verified API 35, build-tools 35.0.0, NDK 27.2.12479018 and Temurin 21 into `.tools`; `--check --android` validates them without installing. Existing `JAVA_HOME` or PATH JDKs must be OpenJDK 21. ADB is the system Debian package, shared across projects.
 
 Every supported software-build entrypoint runs the read-only bootstrap probe, canonical source gate and physical-line check before compilation. `source-governance.yaml` declares first-party roots and language rules; local API configuration is unrelated. Build prerequisites fail visibly without automatic system installation. Use `python3 scripts/build_gate.py -- COMMAND` for direct compiler/test/tool commands and approved Git commits so the staged hook inherits the local Go path. Make targets already do this.
 
@@ -847,7 +857,7 @@ Run build and verification commands from the repository root. Prefer Makefile ta
 
 Prerequisites:
 
-- Go `1.26.11` on `PATH`, or use the checked local toolchain path when present.
+- Go `1.26.12` on `PATH`, or use the checked local toolchain path when present.
 - Python 3 for repository scripts.
 - Pinned developer tools installed with `make tools` before full verification.
 - Network access the first time Go modules or vulnerability data must be downloaded.
@@ -895,7 +905,7 @@ Android Settings checks the published version when opened, including when it is 
 
 The APK retains Android 6/API 23 as its minimum; targeting API 35 does not raise that minimum. Newer Android versions apply newer permission, background-execution and layout rules. The wrapper applies system-bar and camera-cutout insets on Android 15+ so HUD controls stay inside usable screen bounds. Reserved areas use the renderer's background color, with light navigation buttons; the current renderer has a fixed dark palette. Newer and older-device operation require separate validation; Pixel 4a Android 13 evidence alone cannot establish either. The current APK is arm64 only.
 
-Android headless is intentionally out of scope for Phase 5: the build report marks `android/arm64/apparatd` impossible with a clear message. Users who want headless behavior on Android should use a future Termux/service-worker strategy rather than expecting an APK for `apparatd`.
+Android headless is intentionally out of scope for Phase 5: the build report marks `android/arm64/apparatd` impossible with a clear message. The [0.2.1 Android target](docs/lifecycle.md#l06--release-and-mobile-lifecycle) packages one managed runtime and the GUI together. It requires no separate daemon APK or Termux installation.
 
 Use `make run-built` for the GUI artifact smoke test and `make run-built-headless` for the headless artifact smoke test.
 
@@ -938,7 +948,7 @@ size rather than stretching a saved desktop rectangle. Desktop sessions retain
 normal resizing and saved placement. The embedded STMPCK gallery centers its
 settings gear immediately after discovery. PTT outside an editable field accepts voice navigation commands.
 
-Phase 8 runs one embedded node behind either GUI or headless presentation. Both default to `~/.local/share/apparat/node` on Linux (respecting `XDG_DATA_HOME`); `APPARAT_RUNTIME_DIR` or `--runtime-dir` selects an independent root. An OS lock rejects competing ownership before writable SQLite, probes or REST start. PID metadata is diagnostic; never delete the lock file to defeat an active owner.
+The following 0.1.x instructions describe Phase 8, which runs one embedded node behind either GUI or headless presentation. Both default to `~/.local/share/apparat/node` on Linux (respecting `XDG_DATA_HOME`); `APPARAT_RUNTIME_DIR` or `--runtime-dir` selects an independent root. An OS lock rejects competing ownership before writable SQLite, probes or REST start. PID metadata is diagnostic; never delete the lock file to defeat an active owner.
 
 Stop older Apparat processes before first startup. Exactly one populated legacy `apparat` or `apparatd` root is renamed atomically to `node`; two populated roots, an existing destination, or a failed rename stop with recovery instructions. Nothing is merged. Choose a root explicitly to inspect a conflict, back up both roots, and make a deliberate offline selection. An interrupted atomic rename leaves the selected root at either its old or new location; inspect both before retrying. Older binaries do not honor the new lock and must remain stopped.
 
@@ -964,7 +974,7 @@ Run `apparatd updates-status` to see the policy, last attempt, result and next d
 
 `last_run.log` is reset on each owning process start; append-only structured history remains in `logs/`. Startup failures unwind initialized resources; shutdown cancels and joins probes, drains REST, closes SQLite and releases ownership. No GUI dependency is loaded by `apparatd`. Source files retain the 400-physical-line gate.
 
-Fast build/test tasks enter the same source gate and keep outputs under ignored `.tmp`; normal `scripts/build.py` remains the release orchestrator. Android eligibility inspection does not compile tools. Actual Android execution prepares the exact engine export and helper tools once before binding. Go 1.26.11 is required; `python3 scripts/bootstrap.py --install-go` installs a checksum-verified Linux amd64 copy locally.
+Fast build/test tasks enter the same source gate and keep outputs under ignored `.tmp`; normal `scripts/build.py` remains the release orchestrator. Android eligibility inspection does not compile tools. Actual Android execution prepares the exact engine export and helper tools once before binding. Go 1.26.12 is required; `python3 scripts/bootstrap.py --install-go` installs a checksum-verified Linux amd64 copy locally.
 
 Android GitHub updates require the retained signing key pinned by `android/apparat/signing-certificate.sha256` and an increasing manifest `versionCode`. The build fails if the key is missing or different. The canonical pipeline assigns the next version and checks the candidate against the signed APK on GitHub main. Keep the key private and securely backed up; do not regenerate it on another build machine. The old GitHub signer is a separate lineage; this channel now follows the currently installed Pixel builds.
 

@@ -1,0 +1,153 @@
+# 0.2.1 migration baseline and decisions
+
+[Active plan](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) · [Desktop inventory](desktop-inventory.md) · [Qualification](daemon-migration.md)
+
+## M0 observations
+
+Measured on Steam Machine from main c49a50f, release 0.1.181, Android code 182. All five passed targets in [the baseline manifest](https://github.com/cjtrowbridge/apparat/blob/c49a50f/releases/verified.json) matched the on-disk SHA-256 values. The manifest's source head precedes the delivery commit. No remote read-back is implied. System ADB reported the authorized Pixel 4a. Steam Machine reported a Tailscale address and no active Apparat user unit. No phone installation, service change or external write was performed.
+
+| Check | Result | Repeat or gate |
+| --- | --- | --- |
+| Host Go tests with uncached execution | Passed after running outside the sandbox which rejects socket creation | Repeat under the build gate with real local sockets |
+| GUI package with gui tag in Xvfb | Passed in 6.166 seconds | Compare rendered controls and live interaction separately |
+| Published amd64 fresh-root smoke, elapsed ms, five sequential invocations | daemon 31, 31, 32, 32, 37 and GUI 49, 39, 38, 42, 40 | Compare median for identical smoke probe. Investigate over 20% increase. This measures process smoke, not window readiness. |
+| TestMeshReconnect, TestMeshBounds and shared-root test, three runs | Direct authenticated reads 5.61, 6.76, 6.51 ms and routed 13.91, 17.57, 16.65 ms | Repeat local fixture. Investigate median increase over 20%. Never infer WAN latency from loopback. |
+| Release hold | Delivery refuses promotion before touching the release journal, allocation, device tests or publication | Keep the hold until reviewed M11 cutover. Test the older delivery mechanics only in disposable fixtures. |
+
+Measure client latency with at least 100 local reads and one outstanding command per client. Start with a 50 ms p95 local read budget and no synchronous I/O in the render loop. Require no lost accepted operation, duplicate authority, misrouted control or private data leak. Physical power, idle memory, frame-time, cold network and real device budgets need measurements on like hardware. Leave those gates open.
+
+## Ownership and authority register
+
+| Legacy path | Migration action | Evidence needed |
+| --- | --- | --- |
+| cmd/apparat creates Runtime and defers Close around the window | Attach local clients. Keep only OS integration callbacks, navigation, capture and rendering client-side. | V01, V02, V19–22 |
+| cmd/apparatd sets WorkerEvents and runtime.go uses that writer as a proxy for worker mode, first-key creation, inference and discovery | Use explicit service roles. Existing installations retain their role. New desktop installs never become workers by attaching. | V01, V09, V11 |
+| mesh_routes.go returns an empty non-worker directory without a personal session. Discovery and mesh listeners follow runtime context. | Persist approved device-scoped, revocable routing records. Do not retain an unlocked user key. | V04–08 with an independent requester and locked relay |
+| GUI ServiceQueries and optional interfaces, native dialogs, folder grants, browser authorization, callbacks and stream channels | Translate ordinary reads, revisioned writes and bounded subscriptions separately. Replace closures with revocable handles. Never encode a function, password or raw platform capability as a generic command. | V02–03, V10, V19–23 |
+| Worker claims and discovery helper use local sockets and helper processes. Legacy setup and maintenance commands access state outside the GUI. | Keep internal worker protocol private. Coordinate legacy maintenance under offline ownership or authenticated local commands. | V01, V05, V11–16 |
+| SQLite schema 43, service and policy projections, durable stores and filesystem artifacts | Retain the schema for first client experiments. Exercise a snapshot held under exclusive ownership before altering schema. | V04, V13–14 |
+| Android Activity, native callbacks and mobile entry point | One service lifecycle with scoped handle transfer. Preserve signing, key storage, permissions and foreground recovery. | V17 |
+
+The static inventory covers tab declarations, Settings IDs, game IDs, source registrations, literal page references, query interfaces and composition dependencies. It detects declaration drift. Runtime-only surface enumeration, physical interactions and per-record evidence remain open. [Page families](../ui/page-hierarchy.md) define the visible acceptance criteria.
+
+## M1 decisions for isolated client qualification
+
+Use the existing OS account and installation root. The daemon holds the sole writer lock. An absent or locked key blocks device networking. Never silently change a passphrase-protected key into an unattended credential. Retain an authorized machine-level grant only when device storage allows it. Legacy personal-only grants need independent enrollment before unattended access.
+
+The first private transport experiment uses Linux Unix sockets, both peer UIDs, private directory and socket permissions, installation binding, a fresh epoch, protocol 1, bounded messages and one authenticated operation per connection. Only local display state is eligible for the OS-account role. This authority cannot access cluster operations, personal records or secrets. GUI credentials, mobile identity and privileged methods need their own grants before widening the allowlist. Use a revisioned complete snapshot for replaceable state and a durable operation record for reconnect. Probe mismatched versions, stale writers, restart and dropped replies. This experiment must not enable a new production listener until review.
+
+Keep personal and device custody, application signing and release signing separate. Do not trust a signing key supplied by the manifest it authenticates. A production update needs a pinned independently authenticated release key, a minimum reader version and tested forward recovery before enabling cutover.
+
+## Implementation evidence in progress
+
+These tests exercise individual contracts before production conversion. They leave the end-to-end client, live deployment and mobile gates open.
+
+- **V01–03**. Direct and private socket window snapshot, conditional edit and revision watch passed three race-enabled runs. TestLocalProcessCrash passed three runs. A competing writer failed to acquire the lock, a child exited after committing but before replying, and a new owner recovered the original revision when the client retried. The fixture passes a fresh capability via a private pipe. The experimental Linux service now publishes a temporary local capability under the private root. Production client provisioning remains open.
+- **V05–06**. The non-compute desktop role skips worker enrollment, provider loops and personal chat. The isolated TestDesktopRelayLockedPerson routed a real authenticated Projects read with no unlocked personal key at the relay. Only the signed public device binding, an authorized user directory and already selected transit interfaces are eligible. TestDeferredDeviceUnlock used a disposable credential lookup to verify the wait and recovery behavior. User decision on 2026-12-17 keeps existing OS protection. No boot bypass. Physical reboot, OS credential release, network turnover and off-LAN tests remain pending.
+- **V10**. The first race suite failed TestApprovedChatCommand at the recovered shell result. The shell wrote a numeric status before the terminal parser reached the final output. This reproduced four times in twenty runs on the unmodified terminal path. The updated shell emits an in-band terminal title marker tied to the job before writing status. Refresh waits for that marker. Thirty race-enabled repetitions passed. Verify prompt customizations, interrupted commands and terminal control handoff separately.
+- **V13**. The operator chose a separate Linux Ed25519 key with the existing Android signing lineage unchanged. A new owner-only file was generated outside the checkout. The release scripts have a pinned public key and a paired Linux catalog. Ephemeral key tests reject wrong keys, changed bytes, missing components, downgrade and expiration. The production key has not signed a release. Operator backup, trust distribution to old clients, paired activation, rollback and independent review remain required.
+- **M9 tooling**. The first successful full race run then reached the historical lint limit. The original count of 64 was capped. Uncapped checks found additional findings. Resolved cleanup handling, unused assignments, condition clarity and stale errors across affected packages. Uncapped lint reported zero. Record full verification and platform results separately.
+
+## 2026-12-17 verification checkpoint
+
+- **P4-A**. [Three 28-field records](../ui/pixel-baseline.md) separate actual observations from target behavior. The operator unlocked the Pixel 4a. Local Projects rows appeared while worker reads were in progress. Cluster Status showed both R720s and trashcan0 retrying. Steam Machine appeared unknown. Tailscale listed the phone as active while Steam Machine had no running Apparat process, user service or observed Apparat listener. This is baseline failure evidence. A cold off-LAN comparison with a fresh owner response remains outstanding.
+- **V01–03**. TestDesktopServiceDiscovery rejected a group/world-readable locator and rejected a previous session after endpoint rotation. TestLocalWindowDisconnect released a dropped subscription within one second. Three sets of 100 sequential authenticated window reads measured median 0.171, 0.199 and 0.187 ms and p95 0.268, 0.343 and 0.260 ms. Each used a real socket and SQLite on Steam Machine in the same process. TestDesktopCLI ran three times under the race detector with two start/stop cycles per run. Independent clients reported setup required, a second owner failed, SIGTERM withdrew the locator, and status before startup created no state. This exercised CLI dispatch via test processes, not a production binary or a boot service.
+- **V11–14**. Seven synthetic Linux catalog and lifecycle tests passed. The offline check also passed against the database generated by the published 0.1.181 amd64 daemon on an empty disposable root. It checked SQLite integrity, references and the 43 version numbers. It does not attest migration contents, prove access to keys or validate restore of artifact dependencies.
+- **Host tooling**. Updated the governed Go toolchain to 1.26.12 and x/net to v0.64.0 after an earlier audit failed. The second full make verify run passed with 92 Python tests, Go tests, race checks, lint, vulnerability audit and Xvfb HUD checks. Uncached GUI tests passed in 6.782 s. After adding the CLI fixture and editing the handbook, the focused CLI and TestKnowledge race checks passed three times. The no-flag build passed the workspace permission fixtures and exited at the migration hold as intended. No target qualified for release.
+
+## Additional isolated evidence
+
+The first held canonical build produced five locally checked candidates. The Linux amd64 GUI opened Settings at 440×740 and 1050×760 through a separate owner under Xvfb. Closing the window left the daemon responsive. These development artifacts retained the baseline version. The first render exposed controls outside the display grant. TestAttachedDisplayCatalog covers the correction. A physical desktop session, off-LAN result and package adoption remain separate gates.
+
+The [private session tests](desktop-rehearsal.md#personal-session) found and fixed a test identifier that did not satisfy the existing job ULID contract. The approved client received both preview fragments in order, a directory invalidation and a 64 KiB terminal screen. Denied consent, a different preview owner, disconnected clients, malformed segments and reused page actions were rejected. The host suite passed with 99 Python tests before the final service-role change. Thirteen signed Linux fixture tests include interrupted selection, owner checks and verification after catalog expiry. No fixture used the production signing key.
+
+The baseline WorkerEvents observation above describes the older implementation. The experimental daemon now sets worker authority separately from update notifications. Backup and restore skip live discovery and background chat. The desktop process uses its database connection for grant selection and passes only profile enumeration to the helper. A legacy inbound-only network remains narrow after unrelated edits. Steam Machine logout and reboot await a maintenance window by operator request.
+
+## Isolated desktop and installation results
+
+The published GUI and an attached development client were rendered under Xvfb at 1050 × 760 and 440 × 740. The seven top-level destinations were inspected using keyboard navigation. Closing the personal client left the daemon responsive, the device unlocked and the personal session locked. No incoming interfaces were granted. This does not exercise a physical controller, full child coverage or an actual relay. The [phone input observations](../ui/pixel-baseline.md#p4-a-input-follow-up) remain a separate baseline.
+
+The disposable worker rehearsal used an owner reservation and empty network selection. An independent desktop rehearsal completed local consent and identity prompts, explicitly saved no interfaces and repeated the installation with the same device fingerprint. The compiled managed worker stopped voluntarily and restarted after adding a GUI to the same node. Its earlier and later fingerprints matched. The systemd manager and unreleased version were simulated. A group-writable unit fixture was rejected and corrected to match the installer's private mode. The [upgrade procedure](desktop-rehearsal.md#managed-update) describes the remaining live checks. Fixture tests refused active leases, mismatched health, unapproved transit loss and changed state during interrupted selection. A failure before selection restarted the original service in the simulation. A listener mismatch after selection preserved both generations and withheld health acceptance.
+
+## 2026-12-18 independent owner checks
+
+- A separate transient systemd user service ran the compiled amd64 candidate under a disposable home and new installation. The test created no inbound grants and used a unique unit name, a 100-second maximum lifetime, private umask and restart on failure. The manager recovered a killed worker with a different PID, the same public fingerprint, the intended executable, an unlocked device and disabled transit. The authenticated maintenance exit stayed stopped after the restart delay. Offline database integrity and schema 43 passed. The transient unit was stopped and the temporary files removed. This checks actual process supervision separately from the simulated upgrade manager. No user unit was enabled, no boot policy changed and the desktop remained logged in.
+- TestDesktopRelayLockedPerson passed three times with the race detector. A client with an unreachable direct worker address used a non-compute relay with the personal identity locked. The intended worker accepted a repeated submission. While the device key was locked at the relay the worker executed once and the caller could not fetch the result. Releasing the device key restored the result without unlocking the person or executing twice. This uses authenticated loopback peers, an explicit dispatch step and a synthetic model provider. Physical Tailscale, provider capacity and unattended boot remain separate checks.
+
+## Candidate comparison on 2026-12-18
+
+The held run `tmp9njf_931` built and locally exercised both Linux programs on amd64 and arm64 and the Android arm64 GUI. The report recorded `local_checks_passed=true` and `accepted=false`. The hold prevented promotion, remote installation and publication. Release metadata still identified 0.1.181. Android tooling reported deprecated Java options and APIs. The host verification run passed with 109 Python tests, race checks, GUI checks, lint and vulnerability scanning. The added [local API authority inventory](../api.md#experimental-linux-local-api-v1) is also checked against client requests and handlers.
+
+Ten alternating fresh-root amd64 smoke runs per program and build used Xvfb and disposable homes on the same machine. Published and candidate medians were 40.65 and 45.59 ms for the daemon, 52.96 and 50.04 ms for the GUI. The daemon difference was about 12%. The non-window probes are below the 20% comparison threshold in this paired run. Three repeat TestMeshReconnect runs had median direct and routed reads of 7.74 and 17.24 ms against the earlier 6.51 and 16.65 ms. These loopback measurements cannot establish WAN recovery time or real first-frame latency.
+
+A second desktop setup run launched the selected GUI without arguments, passed approval and both password prompts, rendered seven tabs at both sizes and left the unlocked device with the personal identity locked after window close. A worker run used an HTTP fixture for existing-provider discovery and a nonstandard loopback port. GPU container tests used simulated Docker responses. No production workload or model was used.
+
+A separate adoption drill verified the published 0.1.181 worker digest, initialized an isolated worker without grants and selected the candidate after a clean checkpoint. The original files matched before first startup. The snapshot restored to a separate offline destination with the same inventory. The selected worker restarted with the same fingerprint and protection, preserved every original identity file, stopped voluntarily and passed offline database verification. The first assertion incorrectly required a hostname file even when the OS supplies the name. The corrected test checks presence and contents against the original. This exercise did not contain real operator data or active work.
+
+## Remaining qualification by acceptance case
+
+Keep this table alongside [the full procedures](daemon-migration.md). Partial evidence does not close a case. A locally passing candidate remains ineligible for deployment while the migration hold is active.
+
+| Case | Evidence already available | Missing proof or correction |
+| --- | --- | --- |
+| V01 | Exclusive writer, simultaneous clients, independent systemd restart | Service under user lock, logout, physical reboot, unavailable home and actual OS key release |
+| V02 | Stale locator and token denial, bounded frames, same-process consent checks | Independent OS accounts, release compatibility combinations, real credential-store failures |
+| V03 | Conditional placement resume after a lost reply, ordered preview and directory streams | General pending mutation lookup, unsaved drafts across expiry, reconnect and large transfers |
+| V04 | Local migration history, policy and queue recovery tests | Full replica divergence, tombstone compaction and outdated restoration under real membership changes |
+| V05 | Loopback profile withdrawal, no wildcard grant, preserved inbound-only selection | Actual LAN and VPN listener combinations and external reachability validation |
+| V06 | Locked personal relay carried project reads and a job with one execution | Changed remote project and result through the supervised Steam Machine from the off-LAN Pixel |
+| V07 | Wrong pin refusal, alternate synthetic relay and device lock | Physical route loss, VPN handoff and latency under changing paths |
+| V08 | Agreement, priority, lease and withdrawal fixtures | Active mixed fleet and restart with outstanding obligations |
+| V09 | Provider inventory, decision dispatch and Docker argument fixtures | Actual GPU placement, installs, interruption and disk pressure with released providers |
+| V10 | Terminal result recovery and workspace authorization tests | Attached GUI approval, pending edits, host migration and task interruption |
+| V11 | New worker, interactive desktop and repeat setup | Remote lifecycle parity, interruption at each choice and permission denial |
+| V12 | GUI addition, transient service crash recovery and simulated CDI setup | Physical logout and reboot, GPU hosts, user manager restrictions and existing Docker deployment |
+| V13 | Disposable signature checks, atomic selection, failed snapshot and mismatched readiness | Release trust transition, interrupted updater at every boundary, clock and filesystem pressure |
+| V14 | Offline restored legacy worker and same-fingerprint restart | Full external volumes, nonempty WAL recovery, revocation and rollback with new writes |
+| V15 | Single-owner simulated upgrade and isolated roster transition | Mixed-version canary, real quorum and last usable relay protection |
+| V16 | Exact owned unit removal with data retained in fixtures | GUI-only removal, retained-state reinstall and explicitly authorized disposable purge |
+| V17 | Android build, packaged ownership tests and published device baseline | Candidate in-place upgrade, process eviction, biometric denial, VPN and background behavior |
+| V18 | Future platform contract documented | Hardware qualification deferred. No iOS support claim |
+| V19 | Desktop tabs, personal prompts, saved empty grants, phone navigation | Full form and PTT matrix with the candidate on hardware |
+| V20 | Catalog, queue, preview and workspace tests | Two real project owners, mixed availability and every child surface on both clients |
+| V21 | Physical baseline tables and rendered final-row regression | Candidate tables with live inventory, downloads and authenticated results across all host classes |
+| V22 | Static game inventory and rendered gallery | Every launch route on target hardware, restoration, input and preview checks |
+| V23 | Handbook cross-links and read dispatcher in both scopes | Installed-model behavior under real permissions and unavailable resources |
+
+## Read-only worker inspection on 2026-12-18
+
+Trusted key-only SSH found the original user service active on all three workers. The managed unit was inactive. Each installed daemon file matched the published amd64 worker SHA-256. The check compared installed files, not a running process image or a remote result. No firewall, route, service or container was changed.
+
+| Device | TCP 44571 | TCP 44572 on worker | TCP 11434 |
+| --- | --- | --- | --- |
+| trashcan0 | Private IPv4 | No observed listener | Wildcard IPv4 and IPv6, also confirmed by the Docker publication |
+| r720-p40-0 | Private IPv4 | No observed listener | Loopback |
+| r720-v100-0 | Private IPv4 | No observed listener | Loopback and private LAN |
+
+These are local listener observations. Internet accessibility was not tested. The prior provider configurations need separate review before deployment. Check intended direct clients and the actual network boundary. Apparat's incoming-interface selector does not change an independently published provider. Follow the [provider exposure guidance](../security.md#provider-listeners-during-migration).
+
+## Held qualification after the clearance and handbook corrections
+
+On 2026-12-18 run `tmp0jaz1mx5` used main at `c49a50f7b3ca4cea32466434a6a2302066f96162` with uncommitted build input fingerprint `dafd3ecc2d002e9f70cd3468b13215ade1a60c978b144605a78d3f00ad204f71`. Each local file was independently rehashed against the run report and the checkout fingerprint rechecked. The canonical build exited 1 at the deliberate M11 hold after all five local checks passed. The Android daemon remains unsupported. These are development digests and confer no release authority.
+
+| Candidate | SHA-256 |
+| --- | --- |
+| linux/amd64/apparat | `dfdee4773439e094a0cb9e766a2dd9717bfc6e9f015e50c62105b1f799c407a0` |
+| linux/amd64/apparatd | `f585bcbe09b907bba8ad59846ac5a90df6ee78950120c8ea365b7e73e58aa838` |
+| linux/arm64/apparat | `8466ed0f242e8155f8b55bf39af7c22eb0a87210befc2a4bcf7885238f786741` |
+| linux/arm64/apparatd | `cce45d41b83bd8f139f1fc9054e996a26ca0dcc627ce016ef93ea417eec6eeb2` |
+| android/arm64/apparat | `b21354f54a91e6730d683fdd5db9d5f730b0088c6419dea9e54aa9e480951969` |
+
+Host verification passed with 110 Python tests, Go tests including race detection, the rendered GUI suite, lint, vulnerability scan, code size and directory documentation checks. The private client inventory test compared the documented operation groups to the actual handler names. The handbook reader tested the authorization, update and provider articles in both scopes. The current compiled worker passed fresh setup with a loopback metadata fixture, GUI addition, voluntary shutdown, preserved identity after restart, published worker adoption and offline recovery. The managed desktop installed, reopened through the default launcher with credentials in the isolated prompts, exercised all seven tabs twice and released the personal session on close.
+
+A fresh unconfigured desktop service on Steam Machine responded to its first authenticated status command in 47.97 ms including startup and polling. For 100 sequential independent CLI processes the median was 5.32 ms and the 95th percentile 6.41 ms. Over the following 15 seconds the daemon's resident set remained 29.36 MiB and its CPU tick count did not measurably advance. This is the empty setup state. Measure again with authorized relay traffic, replication and the actual OS key store before making an operating budget claim.
+
+## Private rollout on 2026-12-18
+
+After the held build, the operator explicitly requested the newest binaries on all nodes and clarified that the published files were insufficient. This supervised installation used the locally checked outputs of `tmp0jaz1mx5` directly. The ordinary delivery pipeline still refuses promotion. These files display 0.1.181 and lack a production 0.2.1 release receipt. Use the hashes above for identification.
+
+- Steam Machine received both Linux programs in `~/.local/bin`. The enabled user unit `apparat-node.service` runs the relay with the existing root. Start **Apparat (local daemon)** from the desktop menu for personal attachment. The OS unlocked the device key, personal access stayed locked and transit listened only on tailscale0 at port 44572 with the GUI closed. User lingering is off. Logout, reboot, personal attachment and an actual off-LAN transaction remain unverified.
+- Both R720s and trashcan0 passed separate isolated smoke checks. Before each change the database passed quick_check at schema 43 with no owned or executing inference and no running pool task. Each existing user unit received `apparatd.service.d/90-apparat-pilot.conf` for managed worker mode. All retained their original private interface on 44571 with transit disabled. Each identity directory compared equal after restart. All four Linux services reported enabled, active, zero automatic restarts and matching live daemon SHA-256.
+- Pixel 4a passed package and signer checks, in-place installation, APK read-back, launch and rendered Projects selection. Remote data access requires a separate authenticated test. Pixel 10 remains on its GitHub channel.
+
+For recovery, first drain work, stop the affected user service and preserve the newer state. Steam Machine has a verified offline checkpoint at `~/.local/share/apparat/pilot-backup`. Disable the pilot unit before reverting to the published embedded GUI. Workers retain `previous` and the stopped `node` copy under `~/.local/share/apparat/qualification/rollout.*` (P40 OZep42L6, V100 N0HHIAje, trashcan0 IpusDzWY). Verify the previous binary against the published digest, remove only the pilot override, restore the binary atomically, reload the user manager and verify startup, identity and listener scope. Preserve newer receipts and reconcile any differences before considering a data restore. Remove or migrate pilot units before adopting the signed installer. No managed package update or rollback was certified by this exercise.

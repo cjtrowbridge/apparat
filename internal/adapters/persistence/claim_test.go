@@ -17,7 +17,9 @@ func TestOnlyOneOwner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -165,7 +167,9 @@ func TestLostOrderingDeviceRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -256,7 +260,9 @@ func TestApprovedWorkerReplacementPersists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -283,7 +289,9 @@ func TestApprovedWorkerReplacementPersists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer reopened.Close()
+	defer func() {
+		_ = reopened.Close()
+	}()
 	pin, err := reopened.WorkerPin(ctx, "alias", "10.0.0.5:9000")
 	if err != nil || pin != "new" {
 		t.Fatal("new pin missing after reopening database")

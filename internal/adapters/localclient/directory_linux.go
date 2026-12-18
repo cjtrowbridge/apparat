@@ -1,0 +1,132 @@
+// Preserve local-only worker details that the public JSON API omits.
+// Replace an entire immutable directory after a successful authorized read.
+package localclient
+
+import (
+	"context"
+	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
+)
+
+type directoryService interface {
+	WorkerDirectory(context.Context) ([]domain.ClusterDevice, error)
+	GUIPeers(context.Context) ([]domain.PoolDevice, error)
+	LocalClusterDevice() domain.PoolDevice
+	LocalInventory() domain.WorkerInventory
+	ScreenName() string
+	ProjectHostname() string
+}
+
+type workerView struct {
+	Device                                            domain.ClusterDevice
+	Alternate, Path                                   string
+	RosterUsage                                       map[string]domain.DeviceUsage
+	Usage                                             *domain.DeviceUsage
+	RosterHardware                                    map[string]domain.HardwareCapacity
+	Hardware                                          map[string]domain.HardwareCapacity
+	Inference                                         *domain.InferenceStatus
+	Inventory                                         *domain.WorkerInventory
+	PoolNames                                         []string
+	Roster                                            []domain.PoolDevice
+	ReplicaRevision, PolicyRevision, ThinkingRevision uint64
+	Admin                                             bool
+	PoolCount, PollSeconds                            int
+	SystemThinking                                    domain.ThinkingLevel
+}
+
+type directoryView struct {
+	Local      domain.PoolDevice
+	Inventory  domain.WorkerInventory
+	Name, Host string
+	Workers    []workerView
+	Peers      []domain.PoolDevice
+}
+
+func loadDirectory(ctx context.Context, n directoryService) (*directoryView, error) {
+	workers, err := n.WorkerDirectory(ctx)
+	if err != nil {
+		return nil, err
+	}
+	peers, err := n.GUIPeers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	v := &directoryView{Local: n.LocalClusterDevice(), Inventory: n.LocalInventory(), Name: n.ScreenName(), Host: n.ProjectHostname(), Peers: peers}
+	for _, w := range workers {
+		v.Workers = append(v.Workers, workerView{Device: w, Alternate: w.Alternate, Path: w.Path, RosterUsage: w.RosterUsage, Usage: w.Usage, RosterHardware: w.RosterHardware, Hardware: w.Hardware, Inference: w.Inference, Inventory: w.Inventory, PoolNames: w.PoolNames, Roster: w.Roster, ReplicaRevision: w.ReplicaRevision, PolicyRevision: w.PolicyRevision, ThinkingRevision: w.ThinkingRevision, Admin: w.Admin, PoolCount: w.PoolCount, PollSeconds: w.PollSeconds, SystemThinking: w.SystemThinking})
+	}
+	return v, nil
+}
+
+func (p *Personal) DirectoryOwner() string {
+	if p.session.Err() != nil {
+		return ""
+	}
+	return p.grant.User
+}
+
+func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice, error) {
+	r, err := p.call(ctx, personalRequest{Action: "directory"})
+	if err != nil || r.Directory == nil {
+		return nil, ErrUnavailable
+	}
+	p.view.Store(r.Directory)
+	var rows []domain.ClusterDevice
+	for _, row := range r.Directory.Workers {
+		w := row.Device
+		w.Alternate, w.Path = row.Alternate, row.Path
+		w.RosterUsage, w.Usage = row.RosterUsage, row.Usage
+		w.RosterHardware, w.Hardware = row.RosterHardware, row.Hardware
+		w.Inference, w.Inventory = row.Inference, row.Inventory
+		w.PoolNames, w.Roster = row.PoolNames, row.Roster
+		w.ReplicaRevision, w.PolicyRevision = row.ReplicaRevision, row.PolicyRevision
+		w.ThinkingRevision, w.SystemThinking = row.ThinkingRevision, row.SystemThinking
+		w.Admin, w.PoolCount, w.PollSeconds = row.Admin, row.PoolCount, row.PollSeconds
+		rows = append(rows, w)
+	}
+	return rows, nil
+}
+
+func (p *Personal) cached() *directoryView {
+	v := p.view.Load()
+	if v == nil || p.session.Err() != nil {
+		return &directoryView{}
+	}
+	return v
+}
+
+func (p *Personal) GUIPeers(ctx context.Context) ([]domain.PoolDevice, error) {
+	if p.session.Err() != nil || ctx.Err() != nil {
+		return nil, ErrPeer
+	}
+	return p.cached().Peers, nil
+}
+
+func (p *Personal) LocalClusterDevice() domain.PoolDevice {
+	return p.cached().Local
+}
+func (p *Personal) ScreenName() string {
+	return p.cached().Name
+}
+func (p *Personal) LocalInventory() domain.WorkerInventory {
+	return p.cached().Inventory
+}
+func (p *Personal) ProjectHostname() string {
+	return p.cached().Host
+}
+func (p *Personal) ChatTerminalDevice() string {
+	return p.cached().Local.ID
+}
+
+func (p *Personal) RequestSync() {
+	if !p.syncing.CompareAndSwap(false, true) {
+		return
+	}
+	go func() {
+		defer p.syncing.Store(false)
+		ctx, cancel := context.WithTimeout(p.session, 3*time.Second)
+		defer cancel()
+		_, _ = p.call(ctx, personalRequest{Action: "refresh"})
+	}()
+}

@@ -101,3 +101,50 @@ class OllamaSetupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "PortBindings"):
             setup.compare({"HostConfig": {"PortBindings": {"11434/tcp": []}}},
                           {"HostConfig": {"PortBindings": {}}})
+
+class ManagedProviderTest(unittest.TestCase):
+    def test_local_provider_options(self):
+        from scripts import node_provider as p
+        spec = dict(mode='existing',port=11434)
+        with patch.object(p,'metadata',side_effect=[dict(version='fixture'),dict(models=[{}])]) as read:
+            self.assertEqual(p.prepare(spec,'node',True)['models_downloaded'],0)
+            read.assert_not_called()
+            self.assertEqual(p.prepare(spec,'node')['models'],1)
+            self.assertEqual(read.call_args_list,[call(11434,'version'),call(11434,'tags')])
+        for change in (dict(port=True),dict(port=65536),dict(url='http://remote'),dict(mode='docker-nvidia')):
+            with self.assertRaises(ValueError):
+                p.validate({**spec,**change})
+
+    def test_private_cdi_and_replay(self):
+        import json
+        from scripts import node_provider as p
+        spec = dict(mode='docker-nvidia',port=12345,gpus='all',image='ollama/ollama@sha256:'+'a'*64)
+        name = 'apparat-ollama-'+'b'*16
+        installation = 'b'*64
+        host = dict(DeviceRequests=[dict(Driver='cdi',DeviceIDs=[setup.CDI_DEVICE])],NetworkMode='bridge',
+                    PortBindings={'11434/tcp':[dict(HostIp='127.0.0.1',HostPort='12345')]})
+        fixture = dict(Name='/'+name,Id='unit',HostConfig=host,State=dict(Running=False),
+                       Config=dict(Image=spec['image'],Labels={'app.apparat.installation':installation},
+                                   Env=[k+'='+v for k,v in setup.SETTINGS.items()]),
+                       Mounts=[dict(Type='volume',Name=name+'-models',Destination='/root/.ollama')])
+        with patch.object(p,'local') as docker,patch.object(p,'inspect_api',return_value=dict(models=0)):
+            p.prepare(spec,installation,True)
+            docker.assert_not_called()
+            docker.side_effect=['','','GPU 0: test','unit',json.dumps([fixture]),'unit']
+            self.assertEqual(p.prepare(spec,installation)['container'],name)
+            creation=docker.call_args_list[3].args
+            self.assertIn('127.0.0.1:12345:11434',creation)
+            self.assertEqual(creation[-1],spec['image'])
+            self.assertEqual(docker.call_args,call('start','unit'))
+            fixture['State']['Running']=True
+            docker.reset_mock()
+            docker.side_effect=['unit',json.dumps([fixture])]
+            p.prepare(spec,installation)
+            self.assertEqual(docker.call_count,2)
+            host['PortBindings']['11434/tcp'][0]['HostIp']='0.0.0.0'
+            docker.side_effect=['unit',json.dumps([fixture])]
+            with self.assertRaises(ValueError):
+                p.prepare(spec,installation)
+        for change in (dict(image='ollama/ollama:latest'),dict(gpus='0'),dict(publish='*')):
+            with self.assertRaises(ValueError):
+                p.validate({**spec,**change})

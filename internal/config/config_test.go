@@ -51,3 +51,16 @@ func TestDefaultRootsAreShared(t *testing.T) {
 		t.Fatalf("expected shared roots, got = %q", gui.RootDir)
 	}
 }
+
+func TestWorkerRoleSeparation(t *testing.T) {
+	for _, args := range [][]string{{"--doctor"}, {"--services"}, {"--smoke-test"}, {"--backup", "target"}, {"--restore-backup", "source"}, {"--mode", "gui"}, {"--desktop-service"}} {
+		cfg, err := Load(Options{DefaultMode: ModeHeadless, BinaryName: "apparatd", Args: args})
+		if err == nil && cfg.WorkerEligible() {
+			t.Fatal("unexpected worker authority", args)
+		}
+	}
+	cfg := Config{BinaryName: "apparat", Mode: ModeHeadless}
+	if cfg.WorkerEligible() {
+		t.Fatal("display cannot self-enroll")
+	}
+}

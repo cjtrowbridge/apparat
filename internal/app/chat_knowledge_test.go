@@ -18,8 +18,8 @@ func TestKnowledge(t *testing.T) {
 		t.Fatal("duplicate article")
 	}
 	for source, page := range handbook {
-		if strings.TrimSpace(page.summary) == "" {
-			t.Fatal("empty summary", source)
+		if strings.TrimSpace(page.summary) == "" || strings.TrimSpace(page.body) == "" {
+			t.Fatal("missing article summary or body", source)
 		}
 		if strings.Contains(source, "/") {
 			parent := source[:strings.LastIndexByte(source, '/')]
@@ -68,10 +68,27 @@ func TestKnowledge(t *testing.T) {
 			return rows[0]
 		}
 		for path, want := range map[string]string{
-			"nodes/mesh":            "One selection per interface enables incoming connections and authenticated Apparat transit",
-			"nodes/troubleshooting": "setup from scratch",
-			"queues":                "eligible executor",
-			"queues/recovery":       "Do not duplicate",
+			"installation/first-run/provider":          "loopback",
+			"architecture/local-clients/authorization": "join-only",
+			"lifecycle/update/managed":                 "peer acknowledgement",
+			"installation/desktop":                     "Local daemon",
+			"installation/headless":                    "boot policy",
+			"installation/inference-server":            "model volumes",
+			"installation/first-run":                   "ambiguity",
+			"installation/first-run/linux":             "Empty grants",
+			"architecture/local-clients/personal":      "personal connection",
+			"lifecycle/update/catalog":                 "expiry",
+			"installation/android":                     "Never clear app data",
+			"identity":                                 "setup from scratch",
+			"security":                                 "client locators",
+			"projects":                                 "checkout identity",
+			"tasks":                                    "accepted work ID",
+			"ui":                                       "drag to lock",
+			"lifecycle":                                "offline generation selection",
+			"nodes/mesh":                               "One selection per interface enables incoming connections and authenticated Apparat transit",
+			"nodes/troubleshooting":                    "setup from scratch",
+			"queues":                                   "eligible executor",
+			"queues/recovery":                          "Do not duplicate",
 		} {
 			id := "knowledge/apparat/" + path
 			parent := id[:strings.LastIndexByte(id, '/')]

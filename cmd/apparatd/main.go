@@ -31,6 +31,12 @@ func main() {
 	os.Exit(code)
 }
 func run() (code int) {
+	if len(os.Args) > 1 && os.Args[1] == "initialize-worker" {
+		return initializeWorker(os.Args[2:])
+	}
+	if len(os.Args) > 1 && (os.Args[1] == "desktop-status" || os.Args[1] == "prepare-upgrade") {
+		return desktopStatus(os.Args[2:])
+	}
 	if len(os.Args) > 1 && os.Args[1] == "chat" {
 		err := terminalChat(os.Args[2:], os.Stdin, os.Stdout)
 		if errors.Is(err, flag.ErrHelp) {
@@ -108,6 +114,12 @@ func run() (code int) {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
 	}
+	dir, detectErr := platform.ManagedDirectory()
+	if detectErr != nil || dir != "" && !cfg.DesktopService && !cfg.ManagedWorker && !cfg.Maintenance() {
+		fmt.Fprintln(os.Stderr, "Use the managed service with its explicit installation and role.")
+		return 2
+	}
+	cfg.WorkerService = cfg.WorkerEligible()
 	node, err := app.NewRuntimeWithConfig(cfg)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -130,7 +142,7 @@ func run() (code int) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	events := &updateEvents{auto: make(chan struct{}, 1), manual: make(chan struct{}, 1)}
-	if runtime.GOOS == "linux" && !cfg.SmokeTest && !cfg.Inspect && !cfg.Doctor && cfg.Backup == "" && cfg.Restore == "" {
+	if cfg.WorkerService && !cfg.ManagedWorker {
 		node.WorkerEvents = events
 	}
 	err = node.Initialize(ctx)
@@ -174,8 +186,11 @@ func run() (code int) {
 		}
 		return 0
 	}
+	if cfg.DesktopService || cfg.ManagedWorker {
+		return desktopService(ctx, node, cfg.RootDir)
+	}
 	fmt.Fprintf(os.Stderr, "apparatd ready root=%s\n", cfg.RootDir)
-	if node.WorkerEvents != nil {
+	if cfg.WorkerService {
 		return events.run(ctx, node)
 	}
 	err = node.Start(ctx)

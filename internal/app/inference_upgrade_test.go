@@ -24,13 +24,13 @@ func TestAutomaticWorkerAndStrandedTurn(t *testing.T) {
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/version":
-			fmt.Fprint(w, `{"version":"local"}`)
+			_, _ = fmt.Fprint(w, `{"version":"local"}`)
 		case "/api/tags":
-			fmt.Fprint(w, `{"models":[{"name":"fixture","digest":"test"}]}`)
+			_, _ = fmt.Fprint(w, `{"models":[{"name":"fixture","digest":"test"}]}`)
 		case "/api/ps":
-			fmt.Fprint(w, `{"models":[]}`)
+			_, _ = fmt.Fprint(w, `{"models":[]}`)
 		case "/api/show":
-			fmt.Fprint(w, `{"capabilities":["completion"]}`)
+			_, _ = fmt.Fprint(w, `{"capabilities":["completion"]}`)
 		case "/api/chat":
 			entered <- struct{}{}
 			select {
@@ -38,14 +38,14 @@ func TestAutomaticWorkerAndStrandedTurn(t *testing.T) {
 			case <-time.After(6 * time.Second):
 				return
 			}
-			fmt.Fprintln(w, `{"message":{"role":"assistant","content":"one "},"done":false}`)
+			_, _ = fmt.Fprintln(w, `{"message":{"role":"assistant","content":"one "},"done":false}`)
 			w.(http.Flusher).Flush()
 			select {
 			case <-finish:
 			case <-time.After(6 * time.Second):
 				return
 			}
-			fmt.Fprint(w, `{"message":{"role":"assistant","content":"reply"},"done_reason":"stop","done":true,"eval_count":2,"eval_duration":100000000}`)
+			_, _ = fmt.Fprint(w, `{"message":{"role":"assistant","content":"reply"},"done_reason":"stop","done":true,"eval_count":2,"eval_duration":100000000}`)
 		}
 	}))
 	defer provider.Close()
@@ -57,7 +57,9 @@ func TestAutomaticWorkerAndStrandedTurn(t *testing.T) {
 	node := workerFixture(t, owner, device, port)
 	db, err := persistence.Open(ctx, filepath.Join(t.TempDir(), "client.db"))
 	mustInference(t, err)
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	mustInference(t, db.Migrate(ctx))
 	mustInference(t, db.SaveWorkerAccess(ctx, "worker", node.peer.Address, node.peer.ID, node.c.Access))
 	gui := &Runtime{database: db, Keys: device, Personal: owner, state: "ready"}

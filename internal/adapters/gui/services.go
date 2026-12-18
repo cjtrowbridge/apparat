@@ -13,7 +13,12 @@ type ServiceQueries interface {
 	List(context.Context) ([]domain.Service, error)
 	Changed() <-chan struct{}
 }
+type desktopSource interface {
+	LocalStatus(context.Context) (domain.DesktopStatus, error)
+}
+
 type ServiceProjection struct {
+	Desktop         string
 	identity        string
 	LocalInventory  domain.WorkerInventory
 	Devices         []domain.ClusterDevice
@@ -36,6 +41,15 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 		changed := queries.Changed()
 		for {
 			queryCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+			var desktop string
+			source, attached := queries.(desktopSource)
+			if attached {
+				desktop = "Disconnected. Retrying automatically."
+				status, readErr := source.LocalStatus(queryCtx)
+				if readErr == nil {
+					desktop = desktopSummary(status)
+				}
+			}
 			list, err := queries.List(queryCtx)
 			var devices []domain.ClusterDevice
 			var deviceErr error
@@ -70,7 +84,7 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 				list[index].ObservedAt = 0
 			}
 
-			projection := ServiceProjection{Devices: devices, Peers: peers, DeviceError: deviceErr != nil || peerErr != nil, Services: list, State: state}
+			projection := ServiceProjection{Desktop: desktop, Devices: devices, Peers: peers, DeviceError: deviceErr != nil || peerErr != nil, Services: list, State: state}
 			inv, hasInventory := queries.(interface{ LocalInventory() domain.WorkerInventory })
 			if hasInventory {
 				projection.LocalInventory = inv.LocalInventory()
@@ -120,4 +134,31 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 		}
 	}()
 	return results
+}
+
+func desktopSummary(s domain.DesktopStatus) string {
+	state := map[string]string{
+		"transit_listening":          "Listening on approved networks",
+		"transit_partial":            "Some approved networks are unavailable",
+		"transit_disabled":           "No network is selected for transit",
+		"transit_unavailable":        "No approved network is available",
+		"transit_bind_failed":        "Cannot bind an approved network",
+		"transit_grant_error":        "Cannot read network permissions",
+		"initializing":               "Starting",
+		"waiting_for_os_key":         "Waiting for the operating system to unlock the device key",
+		"setup_required":             "Identity setup required",
+		"device_ready":               "Device key available",
+		"user_unlock_required":       "Device passphrase required",
+		"identity_recovery":          "Device identity needs recovery",
+		"checking_transit_grants":    "Checking network permissions",
+		"transit_supervisor_stopped": "Network service stopped. Retrying",
+	}[s.Transit]
+	if state == "" {
+		state = "Network status unknown"
+	}
+	person := "Personal identity locked"
+	if s.PersonalUnlocked {
+		person = "Personal identity unlocked"
+	}
+	return "Connected to apparatd " + s.Version + " · " + state + " · " + person
 }

@@ -63,7 +63,9 @@ func TestModelScopeAndSessionIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -150,10 +152,12 @@ func TestCPUBaselineSurvivesConcurrentStartupAndRestart(t *testing.T) {
 		})
 	}
 	wg.Wait()
-	a.Close()
-	b.Close()
+	_ = a.Close()
+	_ = b.Close()
 	c := open()
-	defer c.Close()
+	defer func() {
+		_ = c.Close()
+	}()
 	read(c)
 	if calls.Load() != 1 {
 		t.Fatal("benchmark runs", calls.Load())
@@ -166,7 +170,9 @@ func TestGlobalLegacyModelBinding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -207,7 +213,9 @@ func TestInterruptedWorkUpgrade(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.ApplyMigrations(ctx, migrations[:36])
 	if err != nil {
 		t.Fatal(err)

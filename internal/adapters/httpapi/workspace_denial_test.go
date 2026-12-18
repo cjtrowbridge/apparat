@@ -28,7 +28,7 @@ func TestWorkspaceDenialGuidance(t *testing.T) {
 	} {
 		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(tc.status)
-			io.WriteString(w, tc.body)
+			_, _ = io.WriteString(w, tc.body)
 		}))
 		c := WorkerClient{http: s.Client(), base: s.URL}
 		c.Access.User = "user"

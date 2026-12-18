@@ -31,7 +31,9 @@ func (db *DB) RecentBenchmarks(ctx context.Context, user, executor string) ([]do
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var result []domain.WorkerBenchmark
 	for rows.Next() {
 		var b domain.WorkerBenchmark

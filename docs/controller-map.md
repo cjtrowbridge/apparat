@@ -1,5 +1,7 @@
 # Input And Focus Contract
 
+The [UI requirements](ui/README.md) and [page hierarchy](ui/page-hierarchy.md) apply this input contract to the 0.2.1 migration.
+
 All GUI targets dispatch the same application actions for tabs, focus, activation, cancellation, context, scrolling, text entry, and push-to-talk.
 
 This is the target input contract. The live HUD implements directional navigation on all seven tabs. Phase 17 tracks broader device and accessibility qualification.
@@ -22,8 +24,8 @@ In agent chats, the focused Send button becomes Stop while a turn is pending. Ty
 - `Steam+X`: system on-screen keyboard for text fields.
 
 Holding L2 highlights the on-screen PTT button exactly like pressing it with a
-pointer; release restores idle. Right Ctrl uses the same feedback. With no
-editing target, the press is visible but capture stays silent. Controller loss
+pointer; release restores idle. Right Ctrl uses the same feedback. With an
+editing target, dictate exclusively. Otherwise use command mode when available. Controller loss
 cancels a held capture rather than submitting it.
 
 ## Debian GUI
@@ -101,7 +103,7 @@ New Project exposes the selected host’s provider choices, install, enroll, and
 
 ### Owner workspaces
 
-Select a host-qualified project, then navigate the five emoji buttons in order: Chat, Files, Editor, Terminal and Tasks. Files opens one directory at a time. Back returns to its parent. Save returns to Files after owner acknowledgement. Terminal input belongs to the text field until Send is activated. Take control transfers input between the same user's devices. Task history and retained terminal output each have explicit continuation controls.
+Select a host-qualified project, then navigate the five spaced text-and-icon buttons in order: Chat, Files, Editor, Terminal and Tasks. Files opens one directory at a time. Back returns to its parent. Save returns to Files after owner acknowledgement. Terminal input belongs to the text field until Send is activated. Take control transfers input between the same user's devices. Task history and retained terminal output each have explicit continuation controls.
 
 The Projects Editor opens in view mode. Focus Edit to enable text input in the same pane. Within the document, arrow keys move the caret and Shift extends the selection. Tab leaves the document for its controls. Save and Cancel are available to writers.
 
@@ -161,3 +163,5 @@ Projects uses the catalog read and matches selection by project ID. The workspac
 Open the network page from Settings, Worker settings or initial setup. Back discards the draft. Use shared focus order and Enter, controller confirm or tap to toggle. Reload interfaces after a revision conflict. One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save.
 
 Open **Cluster → an inference type** for three tables with the same host columns and model rows. Models by Host offers Download for missing approved tags on compatible workers you administer. Prefill TPS and Eval TPS show measured rates. A dash means no qualifying measurement. Swipe sideways or use the column arrows on smaller displays. Cluster Status shows connection, availability, resources and performance. Device details include installed and loaded context sizes. Tab and D-pad should bring focused actions into view. Vertical drags scroll the page. A horizontal drag cannot submit a download. Project destinations show text before the icon and have separate hit targets. Test PTT from the edge of the circle, drag up through Lock, release, grab the locked control and drag down to finish. Repeat in the Android editor. Cancel before changing focus to discard input.
+
+At the end of a Cluster detail pane, scroll until the final row is completely above the floating PTT control. Check this with both top and bottom tab placements. On a narrow screen also check the last device, inference destination and project selector. The additional space belongs inside the scrolling list. Fixed action rows keep their height. A chat still anchors new messages at the bottom. See [physical observations](ui/pixel-baseline.md) and TestMatrixClearance.

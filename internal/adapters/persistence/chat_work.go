@@ -94,13 +94,15 @@ func (db *DB) PrepareMembershipChange(ctx context.Context, previous domain.Infer
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	var busy bool
 	err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM inference_jobs WHERE state IN ('owned','dispatching') OR state='finished' AND delivered=0 AND active_delivered=0 AND json_extract(claim,'$.Executor')=(SELECT worker FROM worker_cluster))").Scan(&busy)
 	if err != nil {
 		return err
 	}
-	if busy && !(len(participation) > 0 && participation[0]) {
+	if busy && (len(participation) == 0 || !participation[0]) {
 		return errors.New("worker has outstanding ownership receipts")
 	}
 	rows, err := tx.QueryContext(ctx, "SELECT user,session FROM global_chats")
@@ -112,13 +114,13 @@ func (db *DB) PrepareMembershipChange(ctx context.Context, previous domain.Infer
 		var h [2]string
 		err = rows.Scan(&h[0], &h[1])
 		if err != nil {
-			rows.Close()
+			_ = rows.Close()
 			return err
 		}
 		homes = append(homes, h)
 	}
 	err = rows.Err()
-	rows.Close()
+	err = errors.Join(err, rows.Close())
 	if err != nil {
 		return err
 	}

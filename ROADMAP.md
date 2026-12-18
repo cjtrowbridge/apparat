@@ -1,5 +1,38 @@
 # Apparat Roadmap
 
+## Apparat 0.2.1
+
+The [canonical execution plan](plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) governs the transition from the 0.1.x embedded node to a supervised daemon and optional local GUI. Preserve earlier checkmarks as evidence of earlier releases. This sequence supersedes earlier future-work language about daemon-client approval. It leaves independent feature prerequisites in force. Execution is active, starting with M0.
+
+- [x] Define the [architecture](docs/architecture/daemon-client.md), [lifecycle](docs/lifecycle.md), [UI rules](docs/ui/README.md), [page hierarchy](docs/ui/page-hierarchy.md) and [verification gates](docs/verification/daemon-migration.md).
+- [x] Record the [initial measurements and isolated tests](docs/verification/migration-baseline.md) with the [desktop inventory](docs/verification/desktop-inventory.md) and [first Android field records](docs/ui/pixel-baseline.md).
+- [x] Define the [isolated daemon and client rehearsal](docs/verification/desktop-rehearsal.md) and recovery boundaries.
+- [x] Check the [personal attachment contract](docs/verification/desktop-rehearsal.md#personal-session), legacy network grant preservation and installed catalog expiry in isolation.
+- [x] Rehearse fresh worker and desktop setup with disposable identities, signed test packages, explicit empty network selection, repeated setup and GUI addition. Exercise [voluntary worker exit and restart](docs/verification/desktop-rehearsal.md#managed-update) with a simulated user manager.
+- [x] Specify [mobile packaging, Apple hardware gates and unsupported desktop adapters](docs/lifecycle.md#packaged-owner-and-platform-limits).
+- [x] Record [held candidate checks](docs/verification/migration-baseline.md#held-qualification-after-the-clearance-and-handbook-corrections), [read-only worker findings](docs/verification/migration-baseline.md#read-only-worker-inspection-on-2026-12-18) and [outstanding cases](docs/verification/migration-baseline.md#remaining-qualification-by-acceptance-case). The operator authorized 0.2.1 publication separately from completion of the remaining migration checks. The operator requested a [private rollout](docs/verification/migration-baseline.md#private-rollout-on-2026-12-18) of the newest binaries.
+- [ ] M0 — Inventory ownership, UI records, test fixtures, budgets, legacy installations and publication safeguards.
+- [ ] M1 — Resolve key custody, compatibility, storage, authorization, release trust and transport limits.
+- [ ] M2 — Prove the private versioned local API and reconnect behavior.
+- [ ] M3 — Supervise one daemon with independent device authority and optional compute.
+- [ ] M4 — Convert desktop surfaces to local clients with parity evidence.
+- [ ] M5 — Verify authenticated transit, replication and queue continuity without a GUI.
+- [ ] M6 — Deliver the shared installer, first run, verification, repair and removal.
+- [ ] M7 — Qualify graceful upgrades, state preservation, interrupted migration and recovery.
+- [ ] M8 — Qualify the combined Android package and define future iOS lifecycle gates.
+- [ ] M9 — Reconcile all pages, agents, knowledge, performance and regression evidence.
+- [ ] M10 — Rehearse conversion, then qualify authorized devices and mixed versions.
+- [ ] M11 — Deliver matching artifacts, verify publication and record post-upgrade results.
+
+| Existing phases | Dependency for 0.2.1 |
+| --- | --- |
+| 1–4, 6–8 | Preserve package boundaries, HUD behavior, schema and exclusive ownership. M0–M4 change which process owns the core. |
+| 5, 17 | M6–M11 coordinate signed desktop components and the separate mobile package lifecycle. |
+| 9–9B, 11–11C | M4 and M9 preserve workspace ownership, authentication, Git, terminals, editing and voice. |
+| 10, 12–16 | M5 preserves trust, network scope, provider isolation, durable work, routing and audio privacy. M6 exposes supported choices. M9–M11 requalify them. |
+
+The release requires preserved identity and history, safe recovery and proven authorized access through a desktop with no open GUI. Record pending platform evidence separately. Future features and unsupported roles remain gated by their own phases.
+
 ## Completed submodule remediation checkpoint
 
 The three separately authorized 2026-11-16 remediation plans are complete for Linux builds and Pixel 4a Android 13 validation. Later Pixel checks cover safe-area and readability on the tested configurations. Broader platform qualification continues in Phase 17. See docs/platform-matrix.md for tested behavior and limitations.
@@ -1091,7 +1124,7 @@ Cross-cutting navigation invariant: Settings is always last; new tabs, including
 
 **Dependencies:** Phase 4 HUD shell and Apparat-owned tracked dependencies. Salvagecore may be inspected temporarily, but the final build pipeline must not require it.
 
-**Scope boundary:** This phase builds only the GUI Android APK. It does not build `apparatd` for Android; users who want headless behavior on Android can later run Linux headless builds through Termux-like environments or a separate approved worker strategy.
+**Scope boundary:** This phase builds only the GUI Android APK. The separate Android daemon artifact remains out of scope. M8 adds the runtime inside the signed package.
 
 **Salvagecore retirement boundary:** `third_party/salvagecore` is a temporary ignored reference and will eventually be removed. Android source, scripts, manifests, wrapper code, and tooling required for Apparat must live in Apparat-owned tracked paths or documented external tool prerequisites. The implemented pipeline does not reference `third_party/salvagecore`.
 
@@ -1246,9 +1279,9 @@ Every focused execution plan bound to a remaining phase must identify:
 
 Every functional phase ends in a reviewable vertical slice:
 
-`GUI adapter -> internal application commands/queries -> core state -> SQLite -> GUI projection`
+`GUI adapter -> versioned local client -> daemon commands/queries -> core state -> SQLite -> GUI projection`
 
-When a slice has a network surface, its REST adapter invokes the same internal application commands and queries. The GUI calls those internal APIs directly in-process; it never uses the REST transport to reach its embedded core. REST handlers and GUI adapters do not access SQLite directly or implement parallel product rules.
+When a slice has a network surface, its REST adapter invokes the same internal application commands and queries. The 0.1.x GUI invokes those APIs in-process. The 0.2.1 GUI uses the private local client. REST handlers and GUI adapters do not access SQLite directly or implement parallel product rules.
 
 Shared abstractions grow from completed slices. A phase may not claim support from compilation alone, replace durable state with channels or widget state, expose a provider's localhost endpoint, grant authority through cached records, or bypass Project-owner and queue-owner validation.
 
@@ -1281,9 +1314,9 @@ Shared abstractions grow from completed slices. A phase may not claim support fr
 
 - [x] Record and test-plan the selected one-node process model.
   - [x] `apparat` and `apparatd` embed the same headless-capable core.
-  - [x] They are alternative process forms of one node with one default runtime root, identity, SQLite database, service inventory, and artifact store.
+  - [x] In Phase 8 they were alternative process forms of one node with one default runtime root, identity, SQLite database, service inventory, and artifact store.
   - [x] One exclusive runtime lock permits one authoritative process and SQLite writer.
-  - [x] Simultaneous GUI/daemon use requires a later approved daemon-client mode.
+  - [x] Phase 8 deferred simultaneous GUI/daemon use. The 0.2.1 sequence above now governs it.
   - [x] Independent nodes on one host require explicit roots, identities, ports, and service ownership.
 - [x] Record the selected identity and TLS model.
   - [x] One cluster-local X.509 root fingerprint is verified out of band.
@@ -2428,7 +2461,7 @@ acceptance below. The repeatable procedure is in the
 
 - [ ] User/system service installation choice.
 - [ ] CLI, authenticated API, health, service-manager operations, signals, restart, logs, doctor, permissions, and no display dependency.
-- [ ] Exclusive node ownership or approved daemon-client behavior.
+- [ ] Exclusive daemon ownership with concurrent local clients under the 0.2.1 verification gates.
 - [ ] Local inference provider supervision and same-provider failure isolation.
 - [ ] Upgrade/rollback without corrupting migrations, identity, queues, services, artifacts, or active work.
 
@@ -2460,7 +2493,7 @@ Compact icon tabs are tracked in [the icon-tab plan](plans/past/2026-11-16-14-30
 - [ ] Release signing, versioning, provenance, icons, store/distribution, signed update manifest, installed-versus-latest display, and rollback policy.
 - [ ] Additional ABI only after arm64 proof.
 - [ ] Phone/tablet, portrait/landscape, safe-area, density, keyboard, controller, touch, microphone, audio, scoped storage, background, battery, and network evidence.
-- [ ] Keep Android headless out of scope unless a Termux/service-worker plan is approved.
+- [ ] Qualify the combined Android package under M8 and V17. Keep standalone Android daemon distribution outside this release.
 - [ ] Keep external WireGuard first; app-managed VPN remains Track A.
 - [ ] Do not imply local provider supervision from GUI APK support without provider-specific evidence.
 
@@ -2623,7 +2656,7 @@ Every focused implementation plan includes the applicable items below and its ph
 
 - [x] Shared headless-capable core embedded in GUI and headless artifacts.
 - [x] GUI state excluded from durable core state.
-- [x] One logical node root and exclusive authoritative process/SQLite writer as the target; daemon-client mode is separate future work.
+- [x] One logical node root and exclusive SQLite writer. The 0.2.1 target assigns that role to the daemon.
 - [x] Project owner owns Task definitions, trigger evaluation, runs, and authoritative Project operations.
 - [x] Queue owner validates REST submission; workers pull leases and return outcomes; owner completes.
 - [x] Providers are statically registered drivers; arbitrary endpoints are stable service instances; capabilities are subordinate observations.

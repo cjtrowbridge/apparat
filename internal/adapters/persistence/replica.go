@@ -106,7 +106,9 @@ func (db *DB) ReadReplica(ctx context.Context, a Access, w string, after uint64,
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var pool string
 		err = rows.Scan(&pool)
@@ -140,7 +142,9 @@ func (db *DB) LocalReplica(ctx context.Context, w string, a Access) (SignedRepli
 	if err != nil {
 		return r, cursor, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var pool string
 		var rev int64

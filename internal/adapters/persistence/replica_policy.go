@@ -41,7 +41,9 @@ func (db *DB) ApplyReceiptPage(ctx context.Context, w string, a Access, r Signed
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	var rev uint64
 	err = tx.QueryRowContext(ctx, "SELECT revision FROM worker_replicas WHERE worker=? AND user=? AND device=?", w, a.User, a.Device).Scan(&rev)
 	if err != nil || rev != r.View.Revision {

@@ -1,5 +1,7 @@
 # Security Contract
 
+For 0.2.1 also enforce [separate device and personal authority](architecture/daemon-client.md#a03--device-personal-and-client-authority), [release integrity](lifecycle.md) and [negative tests](verification/daemon-migration.md).
+
 ## Threat Model
 
 Apparat defends against local LAN observers, unauthorized LAN peers, stolen devices, malicious enrolled peers, replay, duplicate delivery, queue abuse, confused deputies, compromised workload services, leaked logs, and lost enrollment material.
@@ -72,3 +74,9 @@ The HTTP listener is numeric loopback-only and read-only, without enrollment or 
 Identity decoding rejects unknown/trailing JSON, invalid lengths/algorithms, inconsistent keys and public Unix private-key permissions. Writes use same-directory temporary files, sync and rename with cleanup on failure. Pair replacement is not a two-file transaction: interrupted rotation is classified inconsistent and requires explicit passphrase-backed repair. Windows ACL enforcement and keychain integration require native platform evidence. Structured field redaction recursively covers sensitive names, errors, byte payloads and bounded nesting, including structs/maps/slices; callers must not put sensitive data into free-form log messages or unclassified fields.
 
 Android updates are user initiated, one download at a time, limited to 128 MiB/two minutes, with connect/read timeouts, no redirects and temporary-file cleanup. Activity destruction disconnects/interrupts work. Package identity, installed signing certificates and strictly increasing version codes are checked before installer handoff and again immediately before opening it. The system package installer remains the final signature/permission authority. Equality hashes alone are not trust. Unknown-source permission is neither granted nor bypassed. Development signing is not release-grade trust; signed manifests, key rotation/custody, production update tests and rollback are Phase 17.
+
+## Provider listeners during migration
+
+Inspect Apparat and model-provider sockets separately on each host. Apparat's interface selection controls its own listeners. It cannot secure a separate Docker publication, native provider, reverse proxy or network gateway. [Docker's publication rules](https://docs.docker.com/engine/network/port-publishing/) explain wildcard IPv4 and IPv6 mappings and the older loopback publication caveat. [Ollama's local API](https://docs.ollama.com/api/authentication) accepts local requests without a sign-in. Never assume a direct client of that API passed Apparat's cluster checks.
+
+Record socket scope, container mapping, owner, approved direct callers and any independent access controls. Confirm the intended interface on both IP families. Check actual ingress policy, forwarding and proxy configuration with the operator before drawing conclusions about external access. A wildcard listener is cause for review. It alone cannot prove an internet path. If an installation needs only local provider access, select a loopback address and keep the intended port. Changing the publication of a running workload requires a maintenance plan covering active jobs, image digest, GPU selection, environment, persistent volumes, known clients and recovery. Never recreate an existing operator service from a generic first-run example.

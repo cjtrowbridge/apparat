@@ -45,7 +45,9 @@ func SavedAccounts() ([]string, error) {
 	if err != nil {
 		return nil, errors.New("GitHub CLI configuration unavailable")
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	info, err := f.Stat()
 	if err != nil || !info.Mode().IsRegular() || info.Size() > 1<<20 {
 		return nil, errors.New("invalid GitHub CLI configuration")

@@ -46,7 +46,9 @@ func resolveWorker(ctx context.Context, iface *net.Interface, local net.IP, host
 	if err != nil {
 		return "", err
 	}
-	defer c.Close()
+	defer func() {
+		_ = c.Close()
+	}()
 	err = ipv4.NewPacketConn(c).SetMulticastInterface(iface)
 	if err != nil {
 		return "", err

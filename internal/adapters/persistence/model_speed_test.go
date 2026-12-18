@@ -14,7 +14,9 @@ func TestModelSpeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)

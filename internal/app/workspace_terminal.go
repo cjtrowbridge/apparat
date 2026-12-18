@@ -78,7 +78,7 @@ func (n *Runtime) localTerminal(ctx context.Context, location string, q domain.W
 		return domain.WorkspaceView{}, httpapi.ErrDenied
 	}
 	if strings.HasPrefix(location, "content://") {
-		return domain.WorkspaceView{}, errors.New("Select a Linux terminal host")
+		return domain.WorkspaceView{}, errors.New("select a Linux terminal host")
 	}
 	user := "local"
 	if strings.HasPrefix(q.Action, "chat-terminal-") {

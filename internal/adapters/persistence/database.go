@@ -19,6 +19,7 @@ import (
 )
 
 type DB struct {
+	managed      bool
 	sql          *sql.DB
 	queueMu      sync.RWMutex
 	queueHeads   map[queueView]int64

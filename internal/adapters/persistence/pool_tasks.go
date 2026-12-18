@@ -61,7 +61,9 @@ func (db *DB) SubmitHash(ctx context.Context, a Access, pool, id, prompt string)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	err = queueAccess(ctx, tx, a, pool)
 	if err != nil {
 		return err
@@ -105,7 +107,9 @@ func (db *DB) LeaseHash(ctx context.Context, cluster, worker string, now time.Ti
 	if err != nil {
 		return t, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	at := now.UnixMilli()
 	until := now.Add(time.Minute).UnixMilli()
 	pools := domain.DefaultPools()
@@ -140,7 +144,9 @@ func (db *DB) completeHash(ctx context.Context, t Task, worker, digest string, n
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	var prompt, creator string
 	err = tx.QueryRowContext(ctx, "SELECT prompt,creator FROM pool_tasks WHERE cluster=? AND pool=? AND id=? AND fence=? AND state='running' AND lease_worker=? AND lease_until>?", t.Cluster, t.Pool, t.ID, t.Fence, worker, now.UnixMilli()).Scan(&prompt, &creator)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -187,7 +193,9 @@ func (db *DB) CancelTask(ctx context.Context, a Access, pool, id string) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	err = queueAccess(ctx, tx, a, pool)
 	if err != nil {
 		return err

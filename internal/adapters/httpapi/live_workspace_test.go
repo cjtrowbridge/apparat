@@ -46,7 +46,8 @@ func exerciseWorkspaceWatch(t *testing.T, c *WorkerClient, db *persistence.DB, d
 		}
 		return Notice{}
 	}
-	if !next().Reset || !next().Reset {
+	first, second := next(), next()
+	if !first.Reset || !second.Reset {
 		t.Fatal("new watch missing snapshot signal")
 	}
 	check(os.WriteFile(filepath.Join(dir, "sub", "new"), []byte("value"), 0600))
@@ -56,7 +57,9 @@ func exerciseWorkspaceWatch(t *testing.T, c *WorkerClient, db *persistence.DB, d
 	}
 	fixture, err := sql.Open("sqlite", dbPath)
 	check(err)
-	defer fixture.Close()
+	defer func() {
+		_ = fixture.Close()
+	}()
 	_, err = fixture.Exec("UPDATE cluster_users SET admin=0 WHERE user_id=?", c.Access.User)
 	check(err)
 	defer func() {

@@ -242,7 +242,7 @@ func (g *Game) pollLAN() {
 }
 
 func (g *Game) canOfferPair() bool {
-	return runtime.GOOS == "linux" && g.runtimeInfo.PairPersonal != nil && g.lan.active && g.lan.device != ""
+	return !g.displayOnly() && runtime.GOOS == "linux" && g.runtimeInfo.PairPersonal != nil && g.lan.active && g.lan.device != ""
 }
 func (g *Game) offerPair() {
 	if g.canOfferPair() {

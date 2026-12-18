@@ -82,7 +82,9 @@ func enrollIn(ctx context.Context, ramDir string, authorized func() bool, progre
 	if err != nil {
 		return "", errors.New("private staging unavailable")
 	}
-	defer os.RemoveAll(stage)
+	defer func() {
+		_ = os.RemoveAll(stage)
+	}()
 	cmd := stagedGH(ctx, stage, true, "auth", "login", "--web", "--hostname", "github.com", "--insecure-storage")
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
@@ -203,7 +205,9 @@ func saveEnrollment(ctx context.Context, stage string, token []byte, authorized 
 	if err != nil {
 		return "", err
 	}
-	defer os.Remove(tmp.Name())
+	defer func() {
+		_ = os.Remove(tmp.Name())
+	}()
 	_, err = tmp.Write(data)
 	err = errors.Join(err, tmp.Close())
 	if err != nil {

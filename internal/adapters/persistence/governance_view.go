@@ -38,7 +38,9 @@ func (db *DB) Governance(ctx context.Context, a Access) (GovernanceView, error) 
 	if err != nil {
 		return v, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	err = tx.QueryRowContext(ctx, `SELECT c.cluster,c.worker,c.owner_user,c.authority_device,c.poll_seconds,c.admission_open,c.authority_epoch FROM worker_cluster c JOIN cluster_users u USING(cluster) JOIN cluster_devices_authorized d USING(cluster,user_id)
  WHERE c.cluster=? AND u.user_id=? AND d.device_id=? AND u.admin=1 AND u.admission='approved' AND NOT EXISTS(SELECT 1 FROM revoked_devices WHERE cluster=c.cluster AND device=d.device_id)`, a.Cluster, a.User, a.Device).Scan(&v.Cluster, &v.Worker, &v.Owner, &v.Authority, &v.PollSeconds, &v.RegistrationOpen, &v.Epoch)
 	if err != nil {
@@ -61,7 +63,9 @@ func (db *DB) Governance(ctx context.Context, a Access) (GovernanceView, error) 
 	if err != nil {
 		return GovernanceView{}, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var m Member
 		var profile identity.SignedProfile
@@ -85,7 +89,9 @@ func (db *DB) Governance(ctx context.Context, a Access) (GovernanceView, error) 
 	if err != nil {
 		return GovernanceView{}, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var name string
 		var limit int
@@ -110,7 +116,9 @@ func (db *DB) Governance(ctx context.Context, a Access) (GovernanceView, error) 
 	if err != nil {
 		return GovernanceView{}, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var m Membership
 		var grant bool

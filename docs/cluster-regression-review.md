@@ -1,5 +1,7 @@
 # Cluster and input regression review for 0.1.179
 
+Use this historical evidence with the [0.2.1 regression matrix](verification/daemon-migration.md). Earlier observations do not qualify the redesign.
+
 The immediate comparison is 0.1.177 (7c8a66e), 0.1.178 (5a28e47) and 0.1.179 (a756b5b). The table history also predates that range. This review records findings and proposed acceptance checks. It does not certify corrections.
 
 ## High priority

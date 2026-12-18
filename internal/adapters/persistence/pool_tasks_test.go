@@ -17,7 +17,9 @@ func TestHashTaskFencing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	err = db.Migrate(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -47,6 +49,9 @@ func TestHashTaskFencing(t *testing.T) {
 	first, err := db.LeaseHash(ctx, "c", "w", now)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if db.FenceManagedUpdate(ctx) == nil {
+		t.Fatal("active lease did not block update")
 	}
 	next := now.Add(2 * time.Minute)
 	second, err := db.LeaseHash(ctx, "c", "w", next)
@@ -94,7 +99,22 @@ func TestHashTaskFencing(t *testing.T) {
 	if db.SubmitHash(ctx, owner, "p", "too-many", "second") == nil {
 		t.Fatal("pool quota exceeded")
 	}
+	err = db.FenceManagedUpdate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.LeaseHash(ctx, "c", "w", next)
+	if err == nil {
+		t.Fatal("managed update admitted a lease")
+	}
+	err = db.ResumeManagedUpdate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	_, err = db.sql.ExecContext(ctx, "INSERT INTO local_runtime VALUES('worker_update_installing','1',0)")
+	if err == nil {
+		err = db.ResumeManagedUpdate(ctx)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

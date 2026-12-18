@@ -95,3 +95,10 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 The model_setups local_runtime entry holds the latest completed operation per tag. A failed write must surface in setup status. Check persistence with TestDecisionAgreement.
 
 Keep the cancellation marker and immutable job separate. Exclude cancelled queued rows from dispatch and queue totals and display their cancelled state in history. TestCancelledUnservedRequest covers this even without an eligible worker. TestDesktopPlacement checks all six window values.
+
+- `local_window.go`: Commits a placement and its latest operation receipt atomically for reconnect.
+- `transit.go`: Reads a verified public device binding and a scoped, active transit directory inside a single transaction.
+- `interfaces.go`: The desktop daemon reads and replaces legacy interface grants in one transaction. Reject changed revisions, newly unavailable networks and transit without inbound permission.
+- `interfaces_test.go`: Exercises narrow legacy selections, stale edits, lost interfaces, unauthorized transit and revocation in a disposable database.
+
+- `managed_update.go`: Atomically check jobs, fence dispatch and recover a managed installation.

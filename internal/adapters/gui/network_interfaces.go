@@ -148,6 +148,9 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 			checked := slices.Contains(s.state.Selected, key)
 			if checked {
 				label = "[✓] " + label
+				if !slices.Contains(s.state.Transit, key) {
+					label += " (existing inbound only, reselect to enable transit)"
+				}
 			} else {
 				label = "[  ] " + label
 			}
@@ -161,6 +164,7 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 					})
 				} else if slices.Contains(s.state.Available, key) {
 					s.state.Selected = append(s.state.Selected, key)
+					s.state.Transit = append(s.state.Transit, key)
 				}
 				g.layoutDirty = true
 			})
@@ -168,7 +172,7 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 		g.projectButton(c, "Save selection", func() {
 			snapshot := s.state
 			snapshot.Selected = append([]string{}, s.state.Selected...)
-			snapshot.Transit = slices.Clone(snapshot.Selected)
+			snapshot.Transit = slices.Clone(s.state.Transit)
 			g.loadNetworks(s, &snapshot)
 		})
 	}

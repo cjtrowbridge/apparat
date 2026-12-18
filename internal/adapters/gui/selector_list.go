@@ -17,12 +17,25 @@ func projectEntryAction(kind hud.ContentKind) bool {
 	return kind == newRepoForm
 }
 
+// Scroll the final row clear of the floating microphone without changing
+// the viewport, chat anchoring or the height of fixed action toolbars.
+func listBottomInset(clearPTT bool, standard int) int {
+	if clearPTT {
+		return 2*pttRadius + pttMargin + bodyGap
+	}
+	return standard
+}
+
 func (game *Game) selectorRows() *widget.Container {
+	return game.selectorRowsWithInset(8)
+}
+
+func (game *Game) selectorRowsWithInset(bottom int) *widget.Container {
 	return widget.NewContainer(
 		widget.ContainerOpts.Layout(widget.NewRowLayout(
 			widget.RowLayoutOpts.Direction(widget.DirectionVertical),
 			widget.RowLayoutOpts.Spacing(4),
-			widget.RowLayoutOpts.Padding(&widget.Insets{Left: selectorListInset, Right: selectorListInset, Top: 8, Bottom: 8}),
+			widget.RowLayoutOpts.Padding(&widget.Insets{Left: selectorListInset, Right: selectorListInset, Top: 8, Bottom: bottom}),
 		)),
 		widget.ContainerOpts.WidgetOpts(
 			widget.WidgetOpts.MinSize(max(0, game.masterListWidth()-scrollbarGutter), 0),
@@ -31,7 +44,8 @@ func (game *Game) selectorRows() *widget.Container {
 }
 
 func (game *Game) buildMasterList(tabData hud.Tab, layoutData interface{}) widget.PreferredSizeLocateableWidget {
-	listContainer := game.selectorRows()
+	clearPTT := game.collapsed() && (tabData.ID() == hud.TabProjects || tabData.ID() == hud.TabCluster)
+	listContainer := game.selectorRowsWithInset(listBottomInset(clearPTT, 8))
 	if tabData.ID() == hud.TabProjects && game.projects.store != nil {
 		game.projectButton(listContainer, "Refresh", game.refreshProjects)
 	} else if tabData.ID() == hud.TabCluster {

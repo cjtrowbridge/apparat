@@ -44,36 +44,53 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 	var listener *net.UnixListener
 	if host == "" {
 		if n.Personal.Fingerprint() == "" {
-			return errors.New("Unlock your personal identity before pairing another device.")
+			return errors.New("unlock your personal identity before pairing another device")
 		}
 		out, err := discovery.Command(ctx, "list", n.config.DatabasePath).Output()
 		var rules struct{ Enabled []string }
 		if err != nil || json.Unmarshal(out, &rules) != nil {
-			return errors.New("Could not read enabled network grants.")
+			return errors.New("could not read enabled network grants")
 		}
 		var rule string
 		for _, item := range rules.Enabled {
 			if strings.HasPrefix(item, network+"/") {
 				if rule != "" {
-					return errors.New("Select one API network grant for this interface.")
+					return errors.New("select one network for this interface")
 				}
 				rule = item
 			}
 		}
 		if rule == "" {
-			return errors.New("Enable API hosting for this network in Settings first.")
+			return errors.New("select this network in Settings first")
 		}
 		hash := sha256.Sum256([]byte(rule))
 		name := "pair-" + hex.EncodeToString(hash[:8]) + ".sock"
 		addr := &net.UnixAddr{Name: filepath.Join(filepath.Dir(n.config.DatabasePath), name), Net: "unix"}
 		listener, err = net.ListenUnix("unix", addr)
 		if err != nil {
-			return errors.New("Could not open a private pairing session.")
+			return errors.New("could not open a private pairing session")
 		}
-		defer listener.Close()
+		defer func() {
+			_ = listener.Close()
+		}()
 		err = os.Chmod(addr.Name, 0600)
 		if err != nil {
 			return err
+		}
+		if n.config.DesktopService || n.config.ManagedWorker {
+			advertise, stop := context.WithTimeout(ctx, 90*time.Second)
+			cmd := discovery.Command(advertise, "serve", n.config.DatabasePath, rule)
+			hostName, _ := n.Keys.Hostname()
+			cmd.Env = append(cmd.Environ(), "APPARAT_DISCOVERY_NAME="+hostName)
+			err = cmd.Start()
+			if err != nil {
+				stop()
+				return err
+			}
+			defer func() {
+				stop()
+				_ = cmd.Wait()
+			}()
 		}
 	}
 	localCtx := ctx
@@ -88,20 +105,25 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 		return nil
 	}
 	if !httpapi.ValidPairCode(other) {
-		return errors.New("Enter all four digits from the other device.")
+		return errors.New("enter all four digits from the other device")
 	}
 	if listener != nil {
 		deadline, _ := ctx.Deadline()
-		listener.SetDeadline(deadline)
+		err = listener.SetDeadline(deadline)
+		if err != nil {
+			return err
+		}
 		stop := context.AfterFunc(ctx, func() {
-			listener.Close()
+			_ = listener.Close()
 		})
 		defer stop()
 		conn, err := listener.Accept()
 		if err != nil {
-			return errors.New("Pairing expired. Start again on both devices.")
+			return errors.New("pairing expired. Start again on both devices")
 		}
-		defer conn.Close()
+		defer func() {
+			_ = conn.Close()
+		}()
 		wire, err := httpapi.PairTLS(conn, n.Keys, true)
 		if err != nil {
 			return err
@@ -129,7 +151,9 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() {
+		_ = conn.Close()
+	}()
 	wire, err := httpapi.PairTLS(conn, n.Keys, false)
 	if err != nil {
 		return err
@@ -154,7 +178,7 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 	n.mu.Lock()
 	if n.database == nil {
 		n.mu.Unlock()
-		return errors.New("Local database unavailable.")
+		return errors.New("local database unavailable")
 	}
 	defer n.RequestSync()
 	err = n.database.RememberPairedDevice(localCtx, profile, binding, devices)

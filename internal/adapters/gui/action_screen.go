@@ -297,6 +297,10 @@ func (g *Game) settingsCardControls(c *widget.Container, id string) {
 			c.AddChild(row)
 		}
 	case "api-configuration":
+		attached := g.displayOnly()
+		if attached {
+			return
+		}
 		if runtime.GOOS == "linux" {
 			g.projectButton(c, networkTitle, g.configureAPI)
 		} else {

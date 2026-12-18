@@ -17,7 +17,9 @@ func (db *DB) loadQueueHeads(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	heads := make(map[queueView]int64)
 	for rows.Next() {
 		var v queueView

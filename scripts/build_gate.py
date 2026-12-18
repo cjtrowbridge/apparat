@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def environment():
     env = dict(os.environ)
-    paths = [ROOT / '.tools/go1.26.11/bin', ROOT / '.tools/bin']
+    paths = [ROOT / '.tools/go1.26.12/bin', ROOT / '.tools/bin']
     native = ROOT / '.tools/native/usr'
     if native.exists():
         paths.append(native / 'bin')

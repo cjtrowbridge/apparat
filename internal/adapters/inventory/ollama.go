@@ -41,15 +41,15 @@ func metadata(ctx context.Context, port int, path string, body []byte, out any) 
 		_ = resp.Body.Close()
 	}()
 	if resp.StatusCode != 200 {
-		return fmt.Errorf("Ollama %s returned HTTP %d on port %d; check the port and server version", path, resp.StatusCode, port)
+		return fmt.Errorf("local Ollama %s returned HTTP %d on port %d; check the port and server version", path, resp.StatusCode, port)
 	}
 	const maxBytes = 4 << 20
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
 	if err != nil || len(data) > maxBytes {
-		return fmt.Errorf("Ollama %s returned an incomplete or oversized inventory", path)
+		return fmt.Errorf("local Ollama %s returned an incomplete or oversized inventory", path)
 	}
 	if !json.Valid(data) {
-		return fmt.Errorf("Ollama %s returned invalid JSON on port %d; another service may be listening", path, port)
+		return fmt.Errorf("local Ollama %s returned invalid JSON on port %d; another service may be listening", path, port)
 	}
 	return json.Unmarshal(data, out)
 }

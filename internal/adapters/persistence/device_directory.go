@@ -47,7 +47,9 @@ func readDirectory(ctx context.Context, db directoryReader, a Access, worker str
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var devices []domain.PoolDevice
 	for rows.Next() {
 		var d domain.PoolDevice
@@ -82,7 +84,9 @@ func (db *DB) GUIPeers(ctx context.Context, user string) ([]domain.PoolDevice, e
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var out []domain.PoolDevice
 	for rows.Next() {
 		var d domain.PoolDevice

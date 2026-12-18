@@ -26,3 +26,6 @@ rejection, cancellation, atomic promotion and preservation of installed bytes.
 - `limits_test.go`: Rejects oversized transfers without payload allocation and verifies installed-byte preservation and staging cleanup.
 
 The headless client pins the apparatd manifest row and download path. A differing digest also requires a published commit ahead of the running build base. Desktop clients continue to select apparat.
+
+- `linux-public.pem`: Public Ed25519 trust anchor for Linux paired release metadata beginning with the planned 0.2.1 release. Keep the signing key off-repository and back it up independently. Android APK signing remains separate.
+- `signed_set.go`: Verifies the signed Linux catalog at the candidate commit and checks version, freshness, API and schema, both component pairs and selected digest. Unauthenticated 0.1.x metadata cannot qualify an update through this client.

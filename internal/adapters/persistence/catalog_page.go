@@ -18,7 +18,9 @@ func (db *DB) RegistryPage(ctx context.Context, before string) ([]domain.Project
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	out := []domain.Project{}
 	for rows.Next() {
 		if len(out) == 32 {

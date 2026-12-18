@@ -104,7 +104,7 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 				return err
 			}
 			for _, h := range headers {
-				fmt.Fprintln(output, h.ID, h.Scope, h.Description)
+				_, _ = fmt.Fprintln(output, h.ID, h.Scope, h.Description)
 			}
 			if len(headers) < 32 {
 				return nil
@@ -129,11 +129,11 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(output, "Session", *session)
+	_, _ = fmt.Fprintln(output, "Session", *session)
 	for _, t := range state.Turns {
-		fmt.Fprintln(output, "You:", t.Input)
+		_, _ = fmt.Fprintln(output, "You:", t.Input)
 		if t.Reply != "" {
-			fmt.Fprintln(output, "Apparat:", t.Reply)
+			_, _ = fmt.Fprintln(output, "Apparat:", t.Reply)
 		}
 		if t.Stopped != "" {
 			printChatStop(output, t)
@@ -150,7 +150,7 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 			state, err = node.DriveChat(runCtx, a, route, provider)
 			stop()
 			if err != nil {
-				fmt.Fprintln(output, "Chat:", err)
+				_, _ = fmt.Fprintln(output, "Chat:", err)
 				state, err = node.Chat(ctx, project, *session)
 				if err != nil {
 					return err
@@ -159,14 +159,14 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 			t := state.Turns[len(state.Turns)-1]
 			switch {
 			case t.Reply != "":
-				fmt.Fprintln(output, "Apparat:", t.Reply)
+				_, _ = fmt.Fprintln(output, "Apparat:", t.Reply)
 			case t.Stopped != "":
 				printChatStop(output, t)
 			default:
-				fmt.Fprintln(output, "Turn pending. Use /cancel to abandon this turn, or /quit.")
+				_, _ = fmt.Fprintln(output, "Turn pending. Use /cancel to abandon this turn, or /quit.")
 			}
 		}
-		fmt.Fprint(output, "> ")
+		_, _ = fmt.Fprint(output, "> ")
 		if !scan.Scan() {
 			return scan.Err()
 		}
@@ -185,7 +185,7 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 			if err == nil {
 				state, err = node.SubmitChatTurn(ctx, project, *session, a.Turn, text)
 				if err == nil && state.Pending() == "" {
-					fmt.Fprintln(output, "Apparat:", state.Turns[len(state.Turns)-1].Reply)
+					_, _ = fmt.Fprintln(output, "Apparat:", state.Turns[len(state.Turns)-1].Reply)
 				}
 			}
 		}
@@ -196,11 +196,11 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 }
 
 func printChatStop(w io.Writer, t domain.ChatTurn) {
-	fmt.Fprintln(w, t.Stopped)
+	_, _ = fmt.Fprintln(w, t.Stopped)
 	if len(t.Steps) > 0 {
 		last := t.Steps[len(t.Steps)-1].Output
 		if last != nil && last.Finish == "error" {
-			fmt.Fprintln(w, last.Text)
+			_, _ = fmt.Fprintln(w, last.Text)
 		}
 	}
 }

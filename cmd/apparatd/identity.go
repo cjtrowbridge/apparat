@@ -140,7 +140,9 @@ func trustHost(args []string) int {
 	ctx := context.Background()
 	db, err := persistence.Open(ctx, cfg.DatabasePath)
 	if err == nil {
-		defer db.Close()
+		defer func() {
+			_ = db.Close()
+		}()
 		if reserve {
 			err = db.ReserveOwner(ctx, pin, args[0])
 		} else {
@@ -169,7 +171,9 @@ func workspaceAccess(args []string) int {
 	ctx := context.Background()
 	db, err := persistence.Open(ctx, cfg.DatabasePath)
 	if err == nil {
-		defer db.Close()
+		defer func() {
+			_ = db.Close()
+		}()
 		if status {
 			var scopes []string
 			scopes, err = db.WorkspaceScopes(ctx, args[1], args[2])

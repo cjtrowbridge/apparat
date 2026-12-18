@@ -31,7 +31,9 @@ func (a *workerAuth) previewSocket(w http.ResponseWriter, r *http.Request, c cre
 		}
 		return nil
 	}, Handler: func(ws *websocket.Conn) {
-		defer ws.Close()
+		defer func() {
+			_ = ws.Close()
+		}()
 		disconnected := make(chan struct{})
 		go func() {
 			var b [1]byte
@@ -74,9 +76,11 @@ func (c *WorkerClient) WatchPreview(ctx context.Context, job string, update func
 	if err != nil {
 		return err
 	}
-	defer ws.Close()
+	defer func() {
+		_ = ws.Close()
+	}()
 	stop := context.AfterFunc(ctx, func() {
-		ws.Close()
+		_ = ws.Close()
 	})
 	defer stop()
 	ws.MaxPayloadBytes = 32 << 20

@@ -97,7 +97,9 @@ func (db *DB) EntryPage(ctx context.Context, project, kind, before string) ([]do
 	if err != nil {
 		return nil, "", err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var result []domain.WorkspaceChoice
 	for rows.Next() {
 		if len(result) == 30 {

@@ -183,3 +183,21 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `mesh_routes.go`: Derives transient paths from local membership and signed device bindings. Run TestMeshReconnect with isolated endpoints to check final worker authorization after a saved address fails.
 
 Model setup stores terminal phases in local_runtime. TestDecisionAgreement checks durable readiness and rejects unsafe sources. The delivery loop handles roster skew by replaying only authenticated terminal records. Exercise TestMeshAgreement and compare receipt IDs before and after reconnection.
+
+- `local_window.go`: Wakes local display subscribers only after committed changes.
+- `local_window_linux_test.go`: Tests direct and socket clients, stale edits, replay after restart and cancellation with temporary SQLite databases.
+- `local_process_linux_test.go`: Kills a disposable second process after commit and verifies root locking, recovery and duplicate suppression through a fresh endpoint.
+- `desktop_service.go`: Supervises OS-protected device unlock and existing transit grants for an explicitly selected non-worker desktop service. Retries without prompting. Driver registration moved from runtime.go to services.go to keep lifecycle code within the size limit.
+- `desktop_service_test.go`: Proves an OS key wait preserves the installation, scoped routing works with a locked person, and invalid desktop service combinations fail.
+- `desktop_transit_linux.go`: Owns Linux desktop transit reconciliation. Intersects active profiles with retained inbound and transit permissions, closes revoked streams and retries unavailable interfaces. No automatic grants or worker listeners.
+- `desktop_transit_other.go`: Keeps desktop forwarding unavailable on unsupported hosts.
+- `desktop_transit_linux_test.go`: Exercises real ephemeral loopback listener ownership, withdrawal and refusal of wildcard and unassigned addresses.
+- `packaged.go`: Owns one app-private runtime across mobile Activity recreation. A failed start is retryable. Refuses another root and keeps process shutdown independent from view pause.
+- `packaged_test.go`: Exercises lock contention, eight concurrent attachments, profile isolation, process shutdown and restart with a temporary database.
+- `desktop_personal.go`: Requires local user consent for each incoming personal client before unlocking identities. Last-client release drops the personal key while retaining existing device protection and relay eligibility.
+
+The standalone daemon selects worker authority explicitly before initialization. The update event writer conveys notifications only. Display, desktop relay, mobile and maintenance modes do not enroll workers. Backup and restore suppress live background operations. Test worker eligibility in internal/config and run the local process tests with the race detector. The Linux personal attachment experiment runs the original key dialogs on the daemon desktop. A user service without graphical access can relay but cannot approve personal clients.
+- `background.go`: Starts authorized inventory, chat, inference, discovery and mesh loops. A managed worker uses its existing explicit grants, the shared transit supervisor and coordinated updates only.
+- `enrollment_linux_test.go`: Exercises pairing-only client admission and forced reauthorization over a private socket using a synthetic receiver and disposable credentials.
+
+- `managed_update.go`: Coordinate maintenance across durable work, model setup, shells and peer claims.

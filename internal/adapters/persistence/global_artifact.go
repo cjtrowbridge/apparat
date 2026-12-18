@@ -29,7 +29,9 @@ func (db *DB) PutGlobalArtifact(ctx context.Context, a domain.GlobalArtifact, pe
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	r, err := tx.ExecContext(ctx, `INSERT INTO global_chats(user,session,revision,digest,body,pending) VALUES(?,?,?,?,?,?) ON CONFLICT(user,session) DO UPDATE SET
 	revision=excluded.revision,digest=excluded.digest,body=excluded.body,pending=excluded.pending
 	WHERE excluded.revision>revision OR (excluded.revision=revision AND excluded.digest=digest)`, a.User, a.Session.ID, a.Version, domain.InferenceDigest(a.Session), b, pending)
@@ -139,7 +141,9 @@ func (db *DB) PendingPlanningRevisions(ctx context.Context, user string) (map[st
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	out := map[string]int64{}
 	for rows.Next() {
 		var id string

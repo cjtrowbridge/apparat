@@ -196,10 +196,12 @@ func (w *pairWire) receiver() error {
 // The supplying callback returns the password-encrypted recovery envelope and public metadata.
 func SendPersonalPair(ctx context.Context, conn *tls.Conn, sender, receiver string, offer func() ([]byte, error)) error {
 	stop := context.AfterFunc(ctx, func() {
-		conn.NetConn().Close()
+		_ = conn.NetConn().Close()
 	})
 	defer stop()
-	defer conn.NetConn().Close()
+	defer func() {
+		_ = conn.NetConn().Close()
+	}()
 	wire, err := startPair(ctx, conn, sender, receiver)
 	if err != nil {
 		return err
@@ -223,10 +225,12 @@ func SendPersonalPair(ctx context.Context, conn *tls.Conn, sender, receiver stri
 // ReceivePersonalPair authenticates the sender before returning the encrypted transfer.
 func ReceivePersonalPair(ctx context.Context, conn *tls.Conn, sender, receiver string) ([]byte, error) {
 	stop := context.AfterFunc(ctx, func() {
-		conn.NetConn().Close()
+		_ = conn.NetConn().Close()
 	})
 	defer stop()
-	defer conn.NetConn().Close()
+	defer func() {
+		_ = conn.NetConn().Close()
+	}()
 	wire, err := startPair(ctx, conn, sender, receiver)
 	if err != nil {
 		return nil, err

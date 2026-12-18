@@ -1,5 +1,7 @@
 # Architecture Contract
 
+The [0.2.1 daemon and client specification](architecture/daemon-client.md) governs process ownership, lifecycle, sessions and replication for the approved redesign. Follow the [migration plan](../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) and [verification gates](verification/daemon-migration.md).
+
 Apparat is a ports-and-adapters Go application with one shared runtime and several presentation, transport, persistence, platform, and workload adapters.
 
 ## Status
@@ -74,12 +76,12 @@ The queue owner never relies on a worker's local database as queue truth. Lease 
 - GUI and headless now share one default node root; the runtime lock rejects competing owners. Explicit roots select independent nodes.
 - `last_run.log` is reset on each process start for immediate debugging, while append-only JSONL logs under `logs/` retain durable structured history.
 
-The implemented one-node contract (with daemon-client mode still deferred) is:
+The implemented 0.1.x ownership contract follows.
 
 - `apparat` and `apparatd` embed the same headless-capable core and are alternative process forms of one logical node.
 - One default node runtime root contains one device identity, SQLite database, service inventory, artifact store, and operational state.
 - An exclusive node-runtime lock enforces one authoritative process/SQLite writer. Starting the other artifact against an owned root fails safely and reports the owner.
-- Simultaneous GUI and daemon operation requires a separately approved daemon-client mode in which the daemon owns the core and database and the GUI is a versioned client.
+- For simultaneous GUI and daemon operation in the approved 0.2.1 design, the daemon owns the core and database and the GUI is a versioned client.
 - Multiple intentionally independent nodes on one host require explicit runtime roots, identities, ports, and local-service ownership. They may not implicitly discover and advertise the same provider endpoint.
 
 GUI navigation, focus, selection, layout, scrolling, gestures, animation, and unsaved editor text remain presentation state. Identity, trust, directories, Projects, durable drafts, Tasks, queues, jobs, services, capabilities, artifacts, retries, backend configuration, and cached remote state belong to the shared core. Audio capture remains platform/presentation state until explicit submission creates a durable core job.

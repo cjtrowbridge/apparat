@@ -22,11 +22,11 @@ func TestOllamaInventory(t *testing.T) {
 	fixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/version":
-			fmt.Fprint(w, `{"version":"0.14.1"}`)
+			_, _ = fmt.Fprint(w, `{"version":"0.14.1"}`)
 		case "/api/tags":
-			fmt.Fprint(w, `{"models":[{"name":"test-model","size":100,"digest":"123"},{"name":"embed","size":45,"digest":"456"}]}`)
+			_, _ = fmt.Fprint(w, `{"models":[{"name":"test-model","size":100,"digest":"123"},{"name":"embed","size":45,"digest":"456"}]}`)
 		case "/api/ps":
-			fmt.Fprint(w, `{"models":[{"name":"test-model","context_length":32768}]}`)
+			_, _ = fmt.Fprint(w, `{"models":[{"name":"test-model","context_length":32768}]}`)
 		case "/api/show":
 			shows.Add(1)
 			if r.Method != "POST" {
@@ -35,9 +35,9 @@ func TestOllamaInventory(t *testing.T) {
 			var b [128]byte
 			n, _ := r.Body.Read(b[:])
 			if strings.Contains(string(b[:n]), "embed") {
-				fmt.Fprint(w, `{"capabilities":["embedding"],"parameters":"num_ctx 1.048576e+06","serving_context_length":1048576}`)
+				_, _ = fmt.Fprint(w, `{"capabilities":["embedding"],"parameters":"num_ctx 1.048576e+06","serving_context_length":1048576}`)
 			} else {
-				fmt.Fprint(w, `{"capabilities":["completion","thinking"],"serving_context_length":65536,"model_info":{"general.architecture":"fixture","fixture.context_length":65536},"thinking":{"values":[false,"low","high"],"default":"low"}}`)
+				_, _ = fmt.Fprint(w, `{"capabilities":["completion","thinking"],"serving_context_length":65536,"model_info":{"general.architecture":"fixture","fixture.context_length":65536},"thinking":{"values":[false,"low","high"],"default":"low"}}`)
 			}
 		default:
 			t.Error("unexpected request", r.URL.Path)

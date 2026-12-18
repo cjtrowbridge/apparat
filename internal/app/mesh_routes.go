@@ -15,6 +15,7 @@ import (
 )
 
 type meshDirectory struct {
+	binding identity.SignedBinding
 	workers map[string]string
 	gui     map[string]string
 	user    string
@@ -36,6 +37,17 @@ func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirecto
 	}
 	if n.Personal == nil {
 		return d
+	}
+	if n.config.DesktopService {
+		user, err := n.Personal.StoredFingerprint()
+		if err != nil || user == "" || n.Keys.State() != "unlocked" {
+			return d
+		}
+		directory, err := n.database.TransitDirectory(ctx, user, identity.Fingerprint(n.Keys.Public()), cluster)
+		if err != nil || len(directory.Workers) == 0 {
+			return d
+		}
+		return meshDirectory{user: user, binding: directory.Binding, workers: directory.Workers, gui: directory.Peers}
 	}
 	d.user = n.Personal.Fingerprint()
 	if d.user == "" {
@@ -120,8 +132,8 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 	}
 	self := identity.Fingerprint(n.Keys.Public())
 	q.Path = append(slices.Clone(q.Path), self)
-	q.Binding = identity.SignedBinding{}
-	if n.Personal != nil {
+	q.Binding = d.binding
+	if n.inference == nil && n.Personal != nil && !n.config.DesktopService {
 		_, binding, err := n.Personal.Credentials(n.Keys.Public())
 		if err != nil || identity.Fingerprint(binding.Binding.User) != d.user {
 			return nil, httpapi.ErrDenied

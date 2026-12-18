@@ -27,7 +27,9 @@ func (db *DB) loadPolicyHeads(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var cluster string
 		var head PolicyCursor
@@ -64,7 +66,9 @@ func (db *DB) AdminPolicyPage(ctx context.Context, user, device, cluster string,
 	if err != nil {
 		return PolicyPage{}, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var body []byte
 		var event PolicyEvent

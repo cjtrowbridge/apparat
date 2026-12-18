@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-GO_VERSION = 'go1.26.11'
+GO_VERSION = 'go1.26.12'
 
 
 def probe(command):
@@ -26,11 +26,11 @@ def probe(command):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Probe without writing or installing')
-    parser.add_argument('--go-source', type=Path, help='Copy an existing Go 1.26.11 distribution into .tools')
+    parser.add_argument('--go-source', type=Path, help='Copy an existing Go 1.26.12 distribution into .tools')
     parser.add_argument('--native-source', type=Path, help='Copy an existing native dependency sysroot into .tools')
     parser.add_argument('--android', action='store_true', help='Require Android SDK, NDK, OpenJDK 21 and system ADB')
     parser.add_argument('--install-android', action='store_true', help='Install verified Linux amd64 SDK/NDK and Temurin 21 locally')
-    parser.add_argument("--install-go", action="store_true", help="Install checksum-verified Go 1.26.11 locally on Linux amd64")
+    parser.add_argument("--install-go", action="store_true", help="Install checksum-verified Go 1.26.12 locally on Linux amd64")
     parser.add_argument('--install-cmake', action='store_true', help='Install verified local CMake on Linux amd64 for Whisper builds')
     parser.add_argument('--install-linux-arm64', action='store_true', help='On Debian amd64, enable arm64 and install cross-compiler, GUI libraries and QEMU via apt')
     args = parser.parse_args()
@@ -56,15 +56,15 @@ def main():
         from linux_arm64 import missing
         issues = missing()
         results.append(('Linux ARM64 GUI', not issues, ', '.join(issues) or 'Cross tools and libraries available'))
-    for source, destination in ((args.go_source, ROOT / '.tools/go1.26.11'), (args.native_source, ROOT / '.tools/native')):
+    for source, destination in ((args.go_source, ROOT / '.tools/go1.26.12'), (args.native_source, ROOT / '.tools/native')):
         if source and not destination.exists() and not args.check:
             print(f'Installing local prerequisite: {destination.name}', flush=True)
             shutil.copytree(source, destination, symlinks=True)
-    go = ROOT / '.tools/go1.26.11/bin/go'
+    go = ROOT / '.tools/go1.26.12/bin/go'
     if not go.exists():
         go = shutil.which('go') or 'go'
     ok, detail = probe([str(go), 'version'])
-    results.append(('Go 1.26.11', ok and GO_VERSION in detail, detail))
+    results.append(('Go 1.26.12', ok and GO_VERSION in detail, detail))
     results.append(('Framework', (ROOT / 'agentic-pipelines/scripts/check_source_governance.py').is_file(), 'Initialize agentic-pipelines if absent'))
     hook = ROOT / 'agentic-pipelines/scripts/install_source_governance_hook.py'
     command = [sys.executable, str(hook), '--repo-root', str(ROOT)]

@@ -236,7 +236,7 @@ def desktop_gui(binary, directory, runner=()):
             proc.wait()
 
 
-def android(binary, directory, digest):
+def android(binary, directory, digest, *, install=True):
     from shutil import which
     try:
         from scripts import android_release, build
@@ -246,6 +246,8 @@ def android(binary, directory, digest):
     metadata = android_release.apk_metadata(build.default_sdk_root()/'build-tools'/build.ANDROID_BUILD_TOOLS,binary)
     if metadata['package'] != android_release.PACKAGE or metadata['signers'] != [android_release.expected_signer()]:
         raise ValueError('Unexpected APK package or signer; refusing installation')
+    if not install:
+        return {'state':'pending','reason':'Migration hold. No device install.'}
     reason = android_device_reason()
     if reason:
         print('Android APK checks passed. Device testing pending: ' + reason, flush=True)

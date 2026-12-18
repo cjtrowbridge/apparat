@@ -9,7 +9,9 @@ import (
 	"errors"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/gui"
 	"github.com/cjtrowbridge/apparat/internal/adapters/mockprovider"
@@ -22,7 +24,9 @@ var game *gui.Game
 var node *app.Runtime
 var bridgeMu sync.Mutex
 
-var initializeOnce sync.Once
+var owner app.PackagedOwner
+var initialization sync.Mutex
+var registered atomic.Bool
 var systemDeviceName string
 
 // SetSystemDeviceName supplies Android's device label before the HUD is created.
@@ -33,39 +37,32 @@ func SetSystemDeviceName(name string) {
 }
 
 func Initialize(filesDir string, resizesForKeyboard bool) bool {
-	initializeOnce.Do(func() {
-		initialize(filesDir, resizesForKeyboard)
-	})
-	return Ready()
-}
-
-func initialize(filesDir string, resizesForKeyboard bool) {
+	initialization.Lock()
+	defer initialization.Unlock()
+	if !filepath.IsAbs(filesDir) || filepath.Clean(filesDir) != filesDir {
+		return false
+	}
 	cfg, err := config.Load(config.Options{Env: map[string]string{"APPARAT_ANDROID_FILES_DIR": filesDir}, DefaultMode: config.ModeGUI, BinaryName: "apparat"})
 	if err != nil {
-		slog.Error("parse android config", "error", err)
-		return
+		slog.Error("parse android config")
+		return false
 	}
-	// The mobile Phase 8 demonstration seeds only a previously empty service store.
 	cfg.Demo = true
-	runtime, err := app.NewRuntimeWithConfig(cfg)
+	runtime, err := owner.Attach(cfg, func(candidate *app.Runtime) {
+		candidate.ResolvePeer = resolveWorker
+		candidate.ResolveSaved = resolveSaved
+		candidate.SetDrivers(mockprovider.Drivers())
+		candidate.SetProjectDocuments(projectDocuments{})
+		nodeCache = cfg.CacheDir
+	})
 	if err != nil {
-		slog.Error("create android runtime", "error", err)
-		return
+		slog.Error("initialize android runtime")
+		return false
 	}
-	runtime.ResolvePeer = resolveWorker
-	runtime.ResolveSaved = resolveSaved
-	runtime.SetDrivers(mockprovider.Drivers())
+	if registered.Load() {
+		return Ready()
+	}
 	node = runtime
-	nodeCache = cfg.CacheDir
-	node.SetProjectDocuments(projectDocuments{})
-	{
-		err := runtime.Initialize(context.Background())
-		if err != nil {
-			slog.Error("initialize android runtime", "error", err)
-			return
-		}
-	}
-	_ = runtime.RecordLastRun("info", "android", "mobile_game_ready", "Ebitengine mobile game registered", map[string]any{"root": cfg.RootDir})
 	binaryPath, _ := os.Executable()
 	workingDir, _ := os.Getwd()
 	bridgeMu.Lock()
@@ -118,11 +115,13 @@ func initialize(filesDir string, resizesForKeyboard bool) {
 		return current.InstalledRelease()
 	})
 	mobile.SetGame(game)
-
+	registered.Store(true)
+	_ = runtime.RecordLastRun("info", "android", "mobile_game_ready", "Ebitengine mobile game registered", nil)
+	return Ready()
 }
 
 func Ready() bool {
-	return game != nil && node != nil && node.Health().Ready
+	return registered.Load() && node.Health().Ready
 }
 
 // BackgroundARGB shares the GUI palette with the Android window.
@@ -131,20 +130,20 @@ func BackgroundARGB() int64 {
 }
 
 func ActiveTab() string {
-	if game == nil {
+	if !registered.Load() {
 		return ""
 	}
 	return game.ActiveTabID()
 }
 
 func ReportUpdateProgress(received, total int64) {
-	if game != nil {
+	if registered.Load() {
 		game.SetUpdateProgress(received, total)
 	}
 }
 
 func ReportUpdateStatus(code string) {
-	if game == nil {
+	if !registered.Load() {
 		slog.Warn("android update status before game registration", "reason", code)
 		return
 	}
@@ -171,7 +170,7 @@ func RegisterUpdater(u Updater) {
 
 // SuspendInput cancels captured input on the next game update after Activity pause.
 func SuspendInput() {
-	if game != nil {
+	if registered.Load() {
 		game.NativeVoice("cancel")
 		game.RequestInputCancellation()
 		game.ArcadeSuspend()
@@ -179,23 +178,26 @@ func SuspendInput() {
 }
 
 func ArcadeBack() {
-	if game != nil {
+	if registered.Load() {
 		game.ArcadeBack()
 	}
 }
 
 func WorkspaceBack() {
-	if game != nil {
+	if registered.Load() {
 		game.RequestWorkspaceBack()
 	}
 }
 
 func WorkspaceBackAvailable() bool {
-	return game != nil && game.WorkspaceBackAvailable()
+	return registered.Load() && game.WorkspaceBackAvailable()
 }
 
 // Voice forwards controls from the active Android text editor to the local decoder.
 func Voice(action string) string {
+	if !registered.Load() {
+		return ""
+	}
 	return game.NativeVoice(action)
 }
 

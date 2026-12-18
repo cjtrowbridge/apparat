@@ -17,3 +17,7 @@ Chat-scoped workspace actions use the `chat-terminal-` prefix and require a cano
 - `chat_policy.go`: Stores the chat's private permission setting and binds a tracked command to its exact bytes and deadline. The job ID names a receipt under the chat’s jobs directory and binds the command to its selected terminal. An interrupted process with no saved exit status has an unknown outcome.
 - `shared_shell.go`: Binds a tracked job to the selected interactive shell and records its completion for reconnecting clients. The host checks the current mode on each dispatch. Always Ask accepts a one-time decision or a saved digest of the terminal ID and exact command bytes in the chat’s private device-specific approval directory.
 - `host_account_linux_test.go`: Checks local host-account shell grants, peer denial, Yolo auto-dispatch, Always Ask approval, persisted selection and one-time command delivery using a disposable checkout.
+
+Shared command completion uses a private terminal title marker containing the job ID after the evaluated output. A numeric exit file alone can race the PTY reader. Capture the persisted result only after the terminal parser reaches that marker. A busy or expired command has no output marker. Exercise `TestApprovedChatCommand` repeatedly with the race detector and verify the recovered shell result includes the expected working directory.
+
+- `maintenance.go`: Refuse updates during a live terminal and prevent new shells while stopping.

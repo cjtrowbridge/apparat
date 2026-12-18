@@ -6,9 +6,11 @@ The shared-core and local-service contracts are platform-independent targets, bu
 
 ## Node Process Ownership
 
-Phase 8 gives `apparat` and `apparatd` one logical default node root protected by an OS lock. GUI and headless are alternative owners of the same shared core and SQLite state. Explicit roots remain available for independent nodes.
+During the [0.2.1 migration](architecture/daemon-client.md), Linux amd64 and arm64 use local candidate checks. Real user-manager crash recovery has been exercised on amd64 with a disposable worker. Logout, reboot, protected-key recovery and actual fleet upgrades remain open. [Packaged owner and platform limits](lifecycle.md#packaged-owner-and-platform-limits) distinguishes the Android process owner from the future iOS adapter.
 
-Starting both artifacts against one node root must fail safely until a separately approved daemon-client mode exists. Multiple intentional nodes on one host require explicit roots, identities, ports, and local inference-service ownership. No platform may claim service-host support until it proves that duplicate processes cannot advertise the same provider endpoint accidentally.
+In the published 0.1.x releases, Phase 8 gives `apparat` and `apparatd` one logical default node root protected by an OS lock. GUI and headless are alternative owners of the same shared core and SQLite state. Explicit roots remain available for independent nodes.
+
+In 0.1.x starting both artifacts against one node root must fail safely. The [0.2.1 target](architecture/daemon-client.md) retains exclusive daemon ownership and allows concurrent clients. See [platform lifecycle](lifecycle.md) and [qualification](verification/daemon-migration.md). Multiple intentional nodes on one host require explicit roots, identities, ports, and local inference-service ownership. No platform may claim service-host support until it proves that duplicate processes cannot advertise the same provider endpoint accidentally.
 
 ## Steam Deck And Linux GUI
 
@@ -132,9 +134,9 @@ Known caveats:
 
 - Additional Android device coverage is still pending for safe-area handling, density/readability hardening, keyboard/controller input, portrait and landscape behavior across form factors, and deeper runtime-path validation.
 - The current APK uses the wrapper/AAR-style path. Future release-hardening still needs signing, icons, store packaging, additional ABI decisions, and broader Android device validation.
-- Android `apparatd` is intentionally unsupported; headless Android work requires a later Termux/service-worker strategy.
+- Standalone Android `apparatd` distribution is unsupported. The [combined package design](lifecycle.md#l06--release-and-mobile-lifecycle) includes one runtime managed by Android.
 - App-managed WireGuard/VPN-service, real microphone capture, broad storage, background execution, release signing, store packaging, signed update manifests, and additional Android ABIs are future work.
-- Android local inference-provider supervision is not implied by the GUI APK. Each supported provider, background/lifecycle mode, accelerator path, credential store, and endpoint assumption requires separate validation; Android headless remains out of scope unless a Termux/service-worker strategy is approved.
+- Android local inference-provider supervision is not implied by the GUI APK. Each supported provider, background/lifecycle mode, accelerator path, credential store, and endpoint assumption requires separate validation. Record the actual background limits for each mode.
 
 ## 2026-11-16 compatibility checkpoint
 

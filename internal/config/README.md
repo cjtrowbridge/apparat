@@ -10,3 +10,5 @@ Configuration code should stay deterministic and testable without opening databa
 
 - `config.go`: Defines configuration values and their defaults.
 - `config_test.go`: Verifies defines configuration values and their defaults.
+
+The experimental Linux `apparatd --desktop-service` mode selects a non-worker role. It rejects GUI, demo, maintenance and smoke combinations. It never implies provider setup. Existing worker invocations are unchanged.

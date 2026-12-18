@@ -1,5 +1,7 @@
 # Decision Generation in Apparat
 
+For 0.2.1 preserve the [inference page requirements](ui/page-hierarchy.md#decision-generation-and-shared-inference-acceptance) and [provider qualification](verification/daemon-migration.md).
+
 The embedded agent guide is available at `knowledge/apparat/inference/decision-generation`. Cluster chats can call the decision tool. Worker administrators can order approved installations from Models by Host.
 
 ## Choosing a contract

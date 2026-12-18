@@ -15,3 +15,8 @@ Headless responders notify the owner after a flushed API response wins the SQLit
 The supervisor starts ordinary Linux worker listeners on 44571. A separate explicit mesh_transit grant on an active profile selects a 44572 TLS forwarder to the private mesh.sock backend. No transit listener advertises through Avahi. A conflicting bind fails closed. Verify grant version conflicts and withdrawal with tests/discovery_test.py.
 
 One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save.
+
+The experimental desktop supervisor only creates mesh listeners for the intersection of current incoming and transit grants. It skips default LAN selection, pairing and worker update processing. A missing interface or withdrawn grant must remove its listener. Recheck the negative cases before release.
+- `transit_linux.go`: Enumerates active profile keys independently of the database. Requires both an assigned IPv4 address and successful device binding. Never falls back to a wildcard address.
+
+In managed worker mode, the helper serves existing approved worker endpoints only. The daemon owns transit and package maintenance. A missing grant never selects a network automatically. Run FirstStartTest in tests/discovery_test.py to compare legacy headless and managed behavior.

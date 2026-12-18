@@ -75,7 +75,9 @@ func pullTitleModel(ctx context.Context, port int, name string) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	var result struct{ Status string }
 	err = json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&result)
 	if err != nil || resp.StatusCode != 200 || result.Status != "success" {

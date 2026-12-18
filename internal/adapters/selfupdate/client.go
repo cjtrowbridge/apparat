@@ -4,6 +4,7 @@ package selfupdate
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -31,6 +32,7 @@ var ErrVerification = errors.New("update verification failed")
 var ErrInstall = errors.New("update installation failed")
 
 type Client struct {
+	releaseKey     ed25519.PublicKey
 	HTTP           *http.Client
 	API, Raw, Arch string
 	worker         bool
@@ -88,7 +90,9 @@ func (c *Client) readJSON(ctx context.Context, url string, value any) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, (2<<20)+1))
 	if err != nil || len(data) > 2<<20 || json.Unmarshal(data, value) != nil {
 		return ErrMetadata
@@ -130,6 +134,10 @@ func (c *Client) Latest(ctx context.Context) (Release, error) {
 	if len(found) != 1 {
 		return Release{}, ErrMetadata
 	}
+	err = c.verifySet(ctx, found[0])
+	if err != nil {
+		return Release{}, err
+	}
 	return found[0], nil
 }
 
@@ -138,7 +146,9 @@ func Digest(path string) (string, error) {
 	if err != nil {
 		return "", ErrVerification
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	h := sha256.New()
 	_, err = io.Copy(h, f)
 	if err != nil {

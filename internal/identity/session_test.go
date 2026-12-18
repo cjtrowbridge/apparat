@@ -105,7 +105,9 @@ func TestStartupUsesSavedProtection(t *testing.T) {
 				if req.Op == "notice" && answer == `"incorrect"` {
 					return "null"
 				}
-				if !(mode == "system" && req.Op == "load" && req.Value == "reference" || mode == "password" && req.Op == "password") {
+				system := mode == "system" && req.Op == "load" && req.Value == "reference"
+				password := mode == "password" && req.Op == "password"
+				if !system && !password {
 					t.Fatalf("%s startup unexpectedly asked %s", mode, req.Op)
 				}
 				return answer

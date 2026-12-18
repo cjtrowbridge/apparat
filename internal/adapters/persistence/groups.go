@@ -45,7 +45,9 @@ func (v *GovernanceView) readGroups(ctx context.Context, tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var m GroupMember
 		err = rows.Scan(&m.Name, &m.User)

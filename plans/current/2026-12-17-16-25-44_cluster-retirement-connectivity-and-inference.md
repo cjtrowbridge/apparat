@@ -10,6 +10,10 @@ created_at: 2026-12-17-16-25-44
 
 Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` closed task
 
+## 0.2.1 handoff
+
+The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) governs future process ownership and lifecycle. Preserve this plan’s Stage 0 checks and outstanding operations. Repeat routed access with the GUI closed under [V06–08](../../docs/verification/daemon-migration.md) before declaring daemon continuity.
+
 ## Outcome and execution boundary
 
 **Current priority — Stage 0 only.** Every authorized GUI must be able to discover and use every queue and resource allowed to that user and device through any available chain of authorized Apparat peers. A node connected to two networks can carry Apparat traffic between them. A compatible, eligible pool member can execute a job regardless of the submitter’s physical network. The user selects a pool or resource without selecting a gateway, executor or intermediate hops.

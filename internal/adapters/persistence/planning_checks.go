@@ -14,7 +14,9 @@ func (db *DB) PlanningChecks(ctx context.Context, user, session string) ([]domai
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var checks []domain.PlanningCheck
 	for rows.Next() {
 		var c domain.PlanningCheck

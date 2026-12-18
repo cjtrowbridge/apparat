@@ -27,7 +27,9 @@ func (db *DB) QueueSessionTitle(ctx context.Context, w SessionTitle, packet doma
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	r, err := tx.ExecContext(ctx, "INSERT OR IGNORE INTO session_titles VALUES(?,?,?,?,?,?,?)", w.Project, w.Session, w.Turn, w.User, w.Pool, w.Job, w.Base)
 	if err != nil {
 		return err
@@ -50,7 +52,9 @@ func (db *DB) SessionTitles(ctx context.Context) ([]SessionTitle, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var out []SessionTitle
 	for rows.Next() {
 		var w SessionTitle

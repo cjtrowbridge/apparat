@@ -133,6 +133,6 @@ func ProbeWorker(ctx context.Context, address string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	conn.Close()
+	_ = conn.Close()
 	return pin, nil
 }

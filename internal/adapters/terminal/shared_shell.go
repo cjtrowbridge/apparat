@@ -42,7 +42,9 @@ _apparat_dispatch() {
     fi
     builtin printf '\n$ %s\n' "$APPARAT_COMMAND"
     builtin eval -- "$APPARAT_COMMAND"
-    builtin printf '%s %s' "$APPARAT_DONE" "$?" > "$APPARAT_CONTROL/status"
+    local result=$?
+    builtin printf '\033]2;apparat-%s\007' "$APPARAT_DONE"
+    builtin printf '%s %s' "$APPARAT_DONE" "$result" > "$APPARAT_CONTROL/status"
 }
 bind -x '"\e[99~":_apparat_dispatch'
 `
@@ -135,13 +137,23 @@ func (h *Host) sharedCommand(chat string, q domain.WorkspaceRequest, device stri
 }
 
 func (h *Host) refreshShared(s *Session) domain.WorkspaceView {
-	v := s.screen()
 	data, _ := os.ReadFile(filepath.Join(s.dir, "integration", "status"))
 	fields := strings.Fields(string(data))
 	if len(fields) != 2 || fields[0] != filepath.Base(s.job) {
-		return v
+		return s.screen()
 	}
 	code, err := strconv.Atoi(fields[1])
+	// The status file can arrive before the PTY parser drains command output.
+	// Wait for the matching in-band marker before freezing the result.
+	if err == nil {
+		s.vt.Lock()
+		parsed := s.vt.Title() == "apparat-"+fields[0]
+		s.vt.Unlock()
+		if !parsed {
+			return s.screen()
+		}
+	}
+	v := s.screen()
 	v.Detail = "Command declined by busy or expired terminal"
 	if err == nil && code >= 0 && code <= 255 {
 		v.Detail = fmt.Sprintf("Exited %d", code)

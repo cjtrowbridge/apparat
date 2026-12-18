@@ -94,7 +94,7 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 	groups := map[ModelRef]ModelOption{}
 	add := func(v WorkerInventory, id, host string, disabled bool) {
 		fresh := v.HasText(now)
-		if !fresh && !(v.LastContact > 0 && v.ReportedText()) {
+		if !fresh && (v.LastContact <= 0 || !v.ReportedText()) {
 			return
 		}
 		for _, m := range v.Models {

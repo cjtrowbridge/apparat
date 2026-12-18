@@ -25,13 +25,13 @@ func TestInventoryRestoredAcrossDevices(t *testing.T) {
 	meta := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/version":
-			fmt.Fprint(w, `{"version":"fixture"}`)
+			_, _ = fmt.Fprint(w, `{"version":"fixture"}`)
 		case "/api/tags":
-			fmt.Fprint(w, `{"models":[{"name":"shared","digest":"abc","size":100}]}`)
+			_, _ = fmt.Fprint(w, `{"models":[{"name":"shared","digest":"abc","size":100}]}`)
 		case "/api/ps":
-			fmt.Fprint(w, `{"models":[]}`)
+			_, _ = fmt.Fprint(w, `{"models":[]}`)
 		case "/api/show":
-			fmt.Fprint(w, `{"capabilities":["completion"]}`)
+			_, _ = fmt.Fprint(w, `{"capabilities":["completion"]}`)
 		default:
 			t.Error("unexpected metadata request", r.URL.Path)
 		}
@@ -67,7 +67,9 @@ func TestInventoryRestoredAcrossDevices(t *testing.T) {
 	requireWorkspaceOK(t, db.Close())
 
 	db, monitor, server, addr := open()
-	defer db.Close()
+	defer func() {
+		_ = db.Close()
+	}()
 	defer func() {
 		if server != nil {
 			_ = server.Close()
@@ -80,7 +82,9 @@ func TestInventoryRestoredAcrossDevices(t *testing.T) {
 	requireWorkspaceOK(t, err)
 	secondDB, err := persistence.Open(ctx, filepath.Join(t.TempDir(), "client.db"))
 	requireWorkspaceOK(t, err)
-	defer secondDB.Close()
+	defer func() {
+		_ = secondDB.Close()
+	}()
 	requireWorkspaceOK(t, secondDB.Migrate(ctx))
 	second := &Runtime{database: secondDB, Personal: actor.person, Keys: fixtureDevice(t), inventoryHint: make(chan struct{}, 1)}
 	var endpoint atomic.Value

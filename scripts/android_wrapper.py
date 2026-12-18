@@ -75,7 +75,7 @@ def wrapper_env(toolchain, settings: dict[str, str]) -> dict[str, str]:
     env = dict(os.environ)
     paths = [
         toolchain.java_home / "bin",
-        ROOT / ".tools" / "go1.26.11" / "bin",
+        ROOT / ".tools" / "go1.26.12" / "bin",
         ROOT / ".tools" / "bin",
         toolchain.sdk_root / "platform-tools",
         toolchain.sdk_root / "build-tools" / settings["build_tools"],
@@ -85,7 +85,7 @@ def wrapper_env(toolchain, settings: dict[str, str]) -> dict[str, str]:
     env["ANDROID_SDK_ROOT"] = str(toolchain.sdk_root)
     env["ANDROID_NDK_HOME"] = str(toolchain.ndk_root)
     env["GOFLAGS"] = "-buildvcs=false"
-    env["GOTOOLCHAIN"] = "go1.26.11"
+    env["GOTOOLCHAIN"] = "go1.26.12"
     env["GOCACHE"] = str(ROOT / ".tmp" / "go-build")
     env["PATH"] = os.pathsep.join(str(path) for path in paths) + os.pathsep + env.get("PATH", "")
     return env

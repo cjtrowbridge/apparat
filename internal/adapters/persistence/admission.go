@@ -37,7 +37,9 @@ func (db *DB) Login(ctx context.Context, l identity.Login) (Access, error) {
 	if err != nil {
 		return a, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	a.User = identity.Fingerprint(l.Device.Binding.User)
 	a.Device = identity.Fingerprint(l.Device.Binding.Device)
 	cluster := identity.ClaimDigest("apparat/personal-cluster/v1/" + a.User)

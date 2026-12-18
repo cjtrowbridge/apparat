@@ -77,3 +77,32 @@ func TestClusterModelMatrix(t *testing.T) {
 		t.Fatal("stale digest")
 	}
 }
+
+func TestMatrixClearance(t *testing.T) {
+	for _, place := range []string{"top", "bottom"} {
+		g := inventoryGame(t, 400, 800)
+		g.prefs.Placement = place
+		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+		for i, section := range tab.Sections {
+			if section.ActionID == "decision-generation" {
+				g.selectSection(hud.TabCluster, i)
+			}
+		}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		pane := g.detailScroll.pane
+		if pane == nil || len(g.cluster.tables.panes) != 3 {
+			t.Fatal("missing matrix")
+		}
+		pane.ScrollTop = 1
+		renderNavigation(g)
+		_, y := g.pttCenter()
+		bottom := 0
+		for _, table := range g.cluster.tables.panes {
+			bottom = max(bottom, table.ViewRect().Max.Y)
+		}
+		if bottom <= pane.ViewRect().Min.Y || bottom > y-pttRadius {
+			t.Fatalf("%s last table edge %d, PTT starts %d, viewport %v", place, bottom, y-pttRadius, pane.ViewRect())
+		}
+	}
+}

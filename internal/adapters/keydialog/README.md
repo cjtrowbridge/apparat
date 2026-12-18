@@ -8,3 +8,5 @@
 
 Cancellation leaves the node locked. Restore and backup operations use a bounded Apparat private-key file. Test on each native platform by cancelling setup, generating an identity in an empty node, restarting and restoring its encrypted backup to a second node.
 - `mac_security.go`: Stores a device-local macOS Keychain credential with user presence through Security.framework.
+
+Linux desktop service lookup uses the noninteractive `load-unlocked` request. It checks the unlocked default collection and requires one matching unlocked item. The [Secret Service search](https://gnome.pages.gitlab.gnome.org/libsecret/method.Service.search_sync.html) omits the unlock flag. Missing credentials, a locked collection or a failed lookup leave transit waiting. The daemon never requests a personal unlock. GTK loads only for interactive operations.

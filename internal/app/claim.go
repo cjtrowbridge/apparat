@@ -15,11 +15,11 @@ import (
 
 func (node *Runtime) ClaimWorker(ctx context.Context, network, host string, setup, review identity.Dialog) (string, error) {
 	if !node.claimMu.TryLock() {
-		return "", errors.New("Another identity operation is in progress. Try again.")
+		return "", errors.New("another identity operation is in progress. Try again")
 	}
 	defer node.claimMu.Unlock()
 	if node.Personal == nil || !node.Keys.SetupHostname(setup) {
-		return "", errors.New("Identity setup is required to claim this worker.")
+		return "", errors.New("identity setup is required to claim this worker")
 	}
 	return node.authenticateWorker(ctx, network, host, review)
 }
@@ -27,7 +27,7 @@ func (node *Runtime) ClaimWorker(ctx context.Context, network, host string, setu
 func (node *Runtime) authenticateWorker(ctx context.Context, network, host string, dialog identity.Dialog) (string, error) {
 	_, _, err := node.Personal.Credentials(node.Keys.Public())
 	if err != nil {
-		return "", errors.New("Unlock your saved Apparat identity to connect.")
+		return "", errors.New("unlock your saved Apparat identity to connect")
 	}
 	address, err := node.resolvePeer(ctx, network, host)
 	if err != nil {

@@ -37,7 +37,9 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 		}
 		return nil
 	}, Handler: func(ws *websocket.Conn) {
-		defer ws.Close()
+		defer func() {
+			_ = ws.Close()
+		}()
 		ws.MaxPayloadBytes = 8192
 		_ = ws.SetDeadline(time.Now().Add(4 * time.Second))
 		var subs []Watch
@@ -48,7 +50,9 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 		if err != nil {
 			return
 		}
-		defer watcher.Close()
+		defer func() {
+			_ = watcher.Close()
+		}()
 		ctx := r.Context()
 		watchers := map[string][]Watch{}
 		for _, sub := range subs {
@@ -175,7 +179,9 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 	if err != nil {
 		return err
 	}
-	defer ws.Close()
+	defer func() {
+		_ = ws.Close()
+	}()
 	stop := context.AfterFunc(ctx, func() {
 		_ = ws.Close()
 	})

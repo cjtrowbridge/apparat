@@ -16,7 +16,7 @@ func (n *Runtime) WatchDirectory(ctx context.Context, id, dir, session string, u
 	for ctx.Err() == nil {
 		client, err := n.workspaceClient(ctx, host)
 		if err == nil {
-			err = client.Watch(ctx, []httpapi.Watch{{Project: project, Directory: dir, Session: session}}, func(note httpapi.Notice) {
+			_ = client.Watch(ctx, []httpapi.Watch{{Project: project, Directory: dir, Session: session}}, func(note httpapi.Notice) {
 				delay = time.Second
 				update(note.Screen)
 			})

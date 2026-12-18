@@ -90,7 +90,9 @@ func (a *workerAuth) runOne(ctx context.Context, cluster string, keys *identity.
 	if err != nil {
 		return err
 	}
-	defer os.Remove(f.Name())
+	defer func() {
+		_ = os.Remove(f.Name())
+	}()
 	_, err = f.Write(body)
 	if err == nil {
 		err = f.Sync()
@@ -121,7 +123,9 @@ func (a *workerAuth) readArtifact(digest string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
+	defer func() {
+		_ = file.Close()
+	}()
 	body, err := io.ReadAll(io.LimitReader(file, 66))
 	actual := sha256.Sum256(body)
 	if err != nil || len(body) != 65 || !bytes.Equal(actual[:], hash) {

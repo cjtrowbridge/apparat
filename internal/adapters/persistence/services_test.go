@@ -307,3 +307,34 @@ func TestCancelledUnservedRequest(t *testing.T) {
 		t.Fatal(tasks, err)
 	}
 }
+
+func TestTransitGrantIntersection(t *testing.T) {
+	db := serviceDB(t)
+	ctx := t.Context()
+	put := func(k, v string) {
+		_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime VALUES(?,?,0)", k, v)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(expected int) {
+		got, err := db.TransitGrants(ctx)
+		if err != nil || len(got) != expected || expected == 1 && !got["a"] {
+			t.Fatal(got, err)
+		}
+	}
+	check(0)
+	put("bootstrap_grants_v1", `["a","b"]`)
+	check(0)
+	put("mesh_transit", `["a","c"]`)
+	check(1)
+	put("bootstrap_enabled", "0")
+	check(0)
+	put("bootstrap_enabled", "1")
+	check(1)
+	put("mesh_transit", "invalid")
+	granted, err := db.TransitGrants(ctx)
+	if err == nil || len(granted) > 0 {
+		t.Fatal("accepted damaged transit metadata")
+	}
+}

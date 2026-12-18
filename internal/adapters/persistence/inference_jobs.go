@@ -51,7 +51,9 @@ func (db *DB) InferenceCounts(ctx context.Context, user string, s *domain.Infere
 	if err != nil {
 		return err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	for rows.Next() {
 		var t domain.TaskObservation
 		err = rows.Scan(&t.ID, &t.Turn, &t.Pool, &t.State)
@@ -305,7 +307,9 @@ func (db *DB) PendingInferenceResults(ctx context.Context, self, after string) (
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() {
+		_ = rows.Close()
+	}()
 	var page []domain.InferenceRecord
 	for rows.Next() {
 		r, e := scanInference(rows)

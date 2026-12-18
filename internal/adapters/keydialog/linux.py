@@ -7,8 +7,7 @@ import os
 import sys
 import uuid
 import gi
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
+
 
 def credentials(req):
     gi.require_version("Secret", "1")
@@ -21,6 +20,15 @@ def credentials(req):
     if req["Op"] == "available":
         return "Use system keyring"
     ref = req["Value"]
+    if req["Op"] == "load-unlocked":
+        if collection.get_locked() or not ref:
+            return None
+        flags = Secret.SearchFlags.ALL | Secret.SearchFlags.LOAD_SECRETS
+        items = service.search_sync(schema, {"id": ref}, flags, None)
+        if len(items) != 1 or items[0].get_locked():
+            return None
+        value = items[0].get_secret()
+        return value.get_text() if value else None
     if req["Op"] == "store":
         ref = str(uuid.uuid4())
         ok = Secret.password_store_sync(schema, {"id":ref}, "default", "Apparat node", req["Value"], None)
@@ -32,8 +40,10 @@ def credentials(req):
 
 def prompt(req):
     op = req["Op"]
-    if op in ("available","store","load","remove"):
+    if op in ("available","store","load","load-unlocked","remove"):
         return credentials(req)
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
     if op in ("file","save"):
         save = op == "save"
         action = Gtk.FileChooserAction.SAVE if save else Gtk.FileChooserAction.OPEN

@@ -39,7 +39,9 @@ func (db *DB) RememberPairedDevice(ctx context.Context, profile identity.SignedP
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	var old []byte
 	var revision uint64
 	err = tx.QueryRowContext(ctx, "SELECT revision,signed_profile FROM personal_profiles WHERE user_id=?", user).Scan(&revision, &old)

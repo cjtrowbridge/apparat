@@ -34,13 +34,13 @@ func newPriorityProvider(t *testing.T, tag, digest string) *priorityProvider {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/version":
-			fmt.Fprint(w, `{"version":"fixture"}`)
+			_, _ = fmt.Fprint(w, `{"version":"fixture"}`)
 		case "/api/ps":
-			fmt.Fprint(w, `{"models":[]}`)
+			_, _ = fmt.Fprint(w, `{"models":[]}`)
 		case "/api/tags":
-			fmt.Fprintf(w, `{"models":[{"name":%q,"digest":%q}]}`, tag, digest)
+			_, _ = fmt.Fprintf(w, `{"models":[{"name":%q,"digest":%q}]}`, tag, digest)
 		case "/api/show":
-			fmt.Fprint(w, `{"capabilities":["completion"]}`)
+			_, _ = fmt.Fprint(w, `{"capabilities":["completion"]}`)
 		case "/api/chat":
 			var request struct{ Model string }
 			err := json.NewDecoder(r.Body).Decode(&request)
@@ -57,7 +57,7 @@ func newPriorityProvider(t *testing.T, tag, digest string) *priorityProvider {
 					return
 				}
 			}
-			fmt.Fprint(w, `{"message":{"role":"assistant","content":"OK"},"done_reason":"stop","done":true}`)
+			_, _ = fmt.Fprint(w, `{"message":{"role":"assistant","content":"OK"},"done_reason":"stop","done":true}`)
 		default:
 			http.NotFound(w, r)
 		}

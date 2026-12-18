@@ -20,7 +20,11 @@ func (n *Runtime) WindowState(ctx context.Context) (domain.WindowState, error) {
 	return n.database.WindowState(ctx)
 }
 func (n *Runtime) SaveWindowState(ctx context.Context, w domain.WindowState) error {
-	return n.database.SaveWindowState(ctx, w)
+	err := n.database.SaveWindowState(ctx, w)
+	if err == nil {
+		n.windowEvents.notify()
+	}
+	return err
 }
 
 func (n *Runtime) SpeechModel(ctx context.Context) (string, error) {
@@ -81,4 +85,15 @@ func (n *Runtime) SaveSystemThinking(ctx context.Context, level domain.ThinkingL
 	}
 	p.Thinking = level
 	return n.database.SavePreferences(ctx, p)
+}
+
+func (n *Runtime) ChangeDisplay(ctx context.Context, edit domain.DisplayEdit) error {
+	return n.database.ChangeDisplay(ctx, edit)
+}
+
+func (n *Runtime) ChangePersonalDisplay(ctx context.Context, edit domain.DisplayEdit) error {
+	if n.DirectoryOwner() == "" {
+		return domain.ErrUnavailable
+	}
+	return n.database.ChangePreferenceSnapshot(ctx, edit, true)
 }

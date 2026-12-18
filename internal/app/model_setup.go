@@ -18,6 +18,7 @@ import (
 )
 
 type setupQueue struct {
+	paused  bool
 	mu      sync.Mutex
 	results map[string]domain.ModelSetup
 	pending *domain.InferenceCommand
@@ -74,7 +75,7 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	if old.ID == q.ID {
 		return nil
 	}
-	if s.pending != nil {
+	if s.paused || s.pending != nil {
 		return errors.New("another setup is in progress")
 	}
 	if q.Operation == "install-model" && domain.ApprovedModel(name, q.Pool) == 0 || q.Operation == "check-model" && q.Model.Digest == "" || strings.Contains(strings.ToLower(name), "cloud") {

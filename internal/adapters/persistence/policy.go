@@ -174,7 +174,9 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	if err != nil {
 		return empty, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	var authority, worker, owner string
 	var epoch uint64
 	err = tx.QueryRowContext(ctx, "SELECT authority_device,worker,owner_user,authority_epoch FROM worker_cluster WHERE cluster=?", p.Edit.Cluster).Scan(&authority, &worker, &owner, &epoch)
@@ -247,7 +249,12 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	if signer != nil && domain.RetiredPool(p.Edit.Pool) {
 		return empty, errors.New("personal pool is retired")
 	}
-	err = applyEdit(ctx, tx, p.Edit)
+	if db.managed && p.Edit.Kind == "update_worker" && p.Edit.Target == worker {
+		// Preserve ordered policy history without activating the old binary updater.
+		_, err = tx.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime VALUES('managed_update_requested',?,0)", p.Edit.ID)
+	} else {
+		err = applyEdit(ctx, tx, p.Edit)
+	}
 	if err != nil {
 		return empty, err
 	}

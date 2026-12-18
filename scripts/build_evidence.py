@@ -93,11 +93,15 @@ def qualify(root, plans, compile_target, *, publish=False):
         return locked_run(root, plans, compile_target, storage)
 
 
-def locked_run(root, plans, compile_target, storage):
+def locked_run(root, plans, compile_target, storage, *, rehearsal=False):
     run = Path(tempfile.mkdtemp(dir=storage))
     print(f'Qualification report: {run}/report.json', flush=True)
     journal = storage/'promotion.json'
-    restore(root, journal)
+    if rehearsal:
+        if journal.exists():
+            raise ValueError('Unresolved promotion before migration rehearsal')
+    else:
+        restore(root, journal)
     manifest = root/'releases/verified.json'
     if manifest.is_symlink() or manifest.parent.resolve() != root/'releases':
         raise ValueError('Noncanonical release directory or manifest')
@@ -110,6 +114,8 @@ def locked_run(root, plans, compile_target, storage):
     report = {'edition':'ordinary', 'root':str(root), 'ref':git(root,'symbolic-ref','HEAD').decode().strip(),
               'head':git(root,'rev-parse','HEAD').decode().strip(), 'inputs':before,
               'go': subprocess.check_output(['go','version'],text=True).strip(), 'targets':[]}
+    if rehearsal:
+        report['edition']='migration-rehearsal'
     good = True
     outputs = []
     for plan in plans:
@@ -133,7 +139,10 @@ def locked_run(root, plans, compile_target, storage):
             print(f'Exercising {plan.name}', flush=True)
             evidence = run/'tests'/plan.name
             evidence.mkdir(parents=True)
-            device = artifact_acceptance.validate(plan,candidate,evidence,row['sha256'])
+            if rehearsal and plan.goos=='android':
+                device = artifact_acceptance.android(candidate,evidence,row['sha256'],install=False)
+            else:
+                device = artifact_acceptance.validate(plan,candidate,evidence,row['sha256'])
             if device is not None:
                 row['device_test'] = device
             if digest(candidate) != row['sha256']:
@@ -147,7 +156,13 @@ def locked_run(root, plans, compile_target, storage):
             print(f'{plan.name}: {exc}', flush=True)
             good = False
         write(run/'report.json',report)
-    report['accepted'] = bool(outputs) and good and before == fingerprint(root)
+    tested = bool(outputs) and good and before == fingerprint(root)
+    if rehearsal:
+        report['accepted'] = False
+        report['local_checks_passed'] = tested
+        write(run/'report.json',report)
+        return 0 if tested else 1
+    report['accepted'] = tested
     write(run/'report.json',report)
     if not report['accepted']:
         return 1

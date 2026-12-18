@@ -120,6 +120,19 @@ class FirstStartTest(unittest.TestCase):
             self.assertFalse(discovery.enabled(db))
 
 
+    def test_managed_worker_uses_only_existing_inbound_selection(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("create table local_runtime(key text primary key,value text,rev integer)")
+        available = {self.lan: ("ens18","192.168.1.130"), self.overlay: ("tailscale0","100.64.0.1")}
+        self.run_supervisor(db, [available], "managed").assert_not_called()
+        self.assertFalse(discovery.grants(db))
+        discovery.save(db,[self.overlay],forward=[self.overlay])
+        spawned = self.run_supervisor(db, [available], "managed")
+        spawned.assert_called_once()
+        self.assertEqual(spawned.call_args.args[0][-2:], [self.overlay,"managed"])
+        self.assertEqual(discovery.grants(db), [self.overlay])
+
     def test_network_selection_and_upgrade(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)

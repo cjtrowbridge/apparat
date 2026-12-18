@@ -45,6 +45,8 @@ public class MainActivity extends Activity {
     private volatile boolean destroyed;
     private volatile HttpURLConnection activeConnection;
     private Thread updateThread;
+    private static long currentBinding;
+    private long binding;
 
     private static class UpdateHttpException extends Exception {
         UpdateHttpException() {
@@ -66,6 +68,7 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
+        binding = ++currentBinding;
         view = new PromptGameView(this);
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
@@ -147,7 +150,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (lanBrowser != null) lanBrowser.foreground(false);
-        Apparatmobile.suspendInput();
+        if (binding != 0 && binding == currentBinding) Apparatmobile.suspendInput();
 
         if (view != null) {
             view.suspendGame();
@@ -159,11 +162,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (nodeKeys!=null) nodeKeys.close();
-        if (isFinishing()) Apparatmobile.lockKeys();
+        if (binding != 0 && binding == currentBinding) {
+            if (isFinishing()) Apparatmobile.lockKeys();
+            Apparatmobile.registerActionSpeech(null);
+            Apparatmobile.registerEditor(null);
+            Apparatmobile.registerDocuments(null);
+            Apparatmobile.registerUpdater(null);
+        }
         destroyed = true;
-        Apparatmobile.registerActionSpeech(null);
         if (voice != null) voice.close();
-        Apparatmobile.registerEditor(null);
         if (editor != null) editor.close();
         HttpURLConnection connection = activeConnection;
         if (connection != null) {
@@ -172,7 +179,6 @@ public class MainActivity extends Activity {
         if (updateThread != null) {
             updateThread.interrupt();
         }
-        Apparatmobile.registerUpdater(null);
         if(documents!=null) documents.closePicker();
         super.onDestroy();
     }

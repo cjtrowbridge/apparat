@@ -53,10 +53,10 @@ class BuildGovernanceTest(unittest.TestCase):
     def test_existing_local_input_is_not_copied_again(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / '.tools/go1.26.11').mkdir(parents=True)
+            (root / '.tools/go1.26.12').mkdir(parents=True)
             with patch('scripts.checkout_identity.check'), patch.object(bootstrap, 'ROOT', root), patch.object(sys, 'argv', [
                 'bootstrap-v1.py', '--go-source', '/unavailable'
-            ]), patch.object(bootstrap, 'probe', return_value=(True, 'go1.26.11')), patch.object(
+            ]), patch.object(bootstrap, 'probe', return_value=(True, 'go1.26.12')), patch.object(
                 bootstrap.shutil, 'copytree'
             ) as copy, contextlib.redirect_stdout(io.StringIO()):
                 bootstrap.main()

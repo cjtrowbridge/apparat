@@ -13,8 +13,19 @@ from scripts import build_delivery as delivery
 from scripts.build_orchestrator import BuildPlan
 
 
+class MigrationHoldTest(unittest.TestCase):
+    def test_hold_precedes_all_delivery_side_effects(self):
+        with patch.object(delivery, 'MIGRATION_HOLD', True), patch.object(delivery.evidence, 'restore') as restore:
+            with self.assertRaisesRegex(ValueError, 'M11'):
+                delivery.deliver(None, [], None, None)
+            restore.assert_not_called()
+
+
 class DeliveryTest(unittest.TestCase):
     def setUp(self):
+        hold = patch.object(delivery, 'MIGRATION_HOLD', False)
+        hold.start()
+        self.addCleanup(hold.stop)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)/'checkout'
@@ -41,6 +52,29 @@ class DeliveryTest(unittest.TestCase):
         self.storage = self.root/'.tmp'
         self.storage.mkdir()
         self.builds = 0
+
+    def test_migration_candidates_never_publish(self):
+        android = BuildPlan('android/arm64/apparat','android','arm64','apparat',
+                            self.root/'releases/android/arm64/apparat/latest.apk',True)
+
+        def compile_target(plan,dest):
+            dest.write_bytes(plan.name.encode())
+            return 0
+
+        acceptance = delivery.evidence.artifact_acceptance
+        with patch.object(delivery.evidence,'fingerprint',return_value='fixture'), patch.object(delivery,'MIGRATION_HOLD',True), patch.object(
+                acceptance,'validate',return_value=None), patch.object(
+                acceptance,'android',return_value={'state':'pending'}) as apk, patch.object(
+                delivery,'publish') as publish, patch.object(delivery.evidence,'restore') as restore:
+            with self.assertRaisesRegex(ValueError,'M11'):
+                delivery.deliver(self.root,[self.plan,android],compile_target,self.storage)
+            self.assertFalse(apk.call_args.kwargs['install'])
+            publish.assert_not_called()
+            restore.assert_not_called()
+        report = json.loads(next(self.storage.glob('*/report.json')).read_text())
+        self.assertFalse(report['accepted'])
+        self.assertTrue(report['local_checks_passed'])
+        self.assertFalse((self.root/'releases').exists())
 
     def git(self,*args):
         return subprocess.check_output(['git','-C',self.root,*args],stderr=subprocess.PIPE).decode().strip()

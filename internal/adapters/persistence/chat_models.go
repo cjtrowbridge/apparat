@@ -54,7 +54,9 @@ func (db *DB) SaveChatModel(ctx context.Context, cluster string, e domain.ModelE
 	if err != nil {
 		return s, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	s, err = readModelSettings(ctx, tx, cluster, e.Project, e.Session)
 	if err != nil {
 		return s, err
@@ -126,7 +128,9 @@ func (db *DB) BindChatModel(ctx context.Context, cluster, project, session strin
 	if err != nil {
 		return domain.ModelSettings{}, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	s, err := readModelSettings(ctx, tx, cluster, project, session)
 	if err != nil {
 		return s, err
@@ -178,7 +182,9 @@ func (db *DB) AddChatEntry(ctx context.Context, q domain.WorkspaceRequest, kind,
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	res, err := tx.ExecContext(ctx, "INSERT INTO project_entries VALUES(?,?,?,?) ON CONFLICT(project,id) DO NOTHING", q.ProjectID, q.ID, kind, body)
 	if err != nil {
 		return err
@@ -225,7 +231,9 @@ func (db *DB) AcceptGlobalChoice(ctx context.Context, cluster, session string, d
 	if err != nil {
 		return s, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 	err = mergeGlobalModel(ctx, tx, cluster, d)
 	if err != nil {
 		return s, err

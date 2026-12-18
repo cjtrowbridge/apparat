@@ -63,7 +63,15 @@ func (n *Runtime) runChatWork(ctx context.Context) {
 	tick := time.NewTicker(2 * time.Second)
 	defer tick.Stop()
 	for ctx.Err() == nil {
-		if n.Personal != nil {
+		if n.config.DesktopService && n.DirectoryOwner() == "" {
+			select {
+			case <-ctx.Done():
+				return
+			case <-tick.C:
+				continue
+			}
+		}
+		if n.Personal != nil && n.DirectoryOwner() != "" {
 			n.reconcileTerminalCallbacks(ctx)
 			n.syncPersonalPlanning(ctx)
 		}

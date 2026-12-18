@@ -32,7 +32,7 @@ func NewCompletions(endpoint, model, key string) (*Completions, error) {
 	}
 	ip := net.ParseIP(u.Hostname())
 	local := u.Hostname() == "localhost" || ip.IsLoopback()
-	if u.Scheme != "https" && !(local && u.Scheme == "http") {
+	if u.Scheme != "https" && (!local || u.Scheme != "http") {
 		return nil, errors.New("chat endpoint requires HTTPS or loopback HTTP")
 	}
 	return &Completions{endpoint: endpoint, model: model, key: key, client: http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
@@ -139,7 +139,9 @@ func (p *Completions) send(ctx context.Context, body []byte) ([]byte, *domain.Ch
 	if err != nil || rejected != nil {
 		return nil, rejected, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	const limit = 4 << 20
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	if err != nil || len(raw) > limit {
@@ -164,11 +166,11 @@ func (p *Completions) open(ctx context.Context, body []byte) (*http.Response, *d
 
 	switch resp.StatusCode {
 	case 400, 401, 403, 404, 405, 413, 415, 422, 429:
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		return nil, &domain.ChatOutput{Finish: "error", Text: fmt.Sprintf("Request rejected (HTTP %d)", resp.StatusCode)}, nil
 	}
 	if resp.StatusCode != http.StatusOK {
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		return nil, nil, domain.ModelService
 	}
 	return resp, nil, nil

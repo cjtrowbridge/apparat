@@ -51,7 +51,7 @@ func (g *Game) actionCatalog() []catalogAction {
 		case "stmpck":
 			g.registerGameActions(add, index, owner)
 		case hud.TabSettings:
-			g.registerSettingsActions(add, index, tab)
+			g.registerSettingsActions(add, index, g.desktopSettings(tab))
 		default:
 			g.registerSectionActions(add, index, tab)
 		}
@@ -81,27 +81,30 @@ func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Ta
 			g.selectTab(index, nil)
 		})
 	}
-	add("screen", owner, "title-model", "Choose naming model", "Settings / Chat session names / Choose naming model", func() {
-		g.selectTab(index, nil)
-		g.openTitleModels()
-	})
-	add("settings", owner, "title-download", "Toggle automatic naming model download", "Settings / Chat session names / Toggle automatic naming model download", func() {
-		p := g.prefs.Preferences
-		p.DownloadTitleModel = !p.DownloadTitleModel
-		g.savePreferences(p)
-	})
-	g.thinkingSettingsActions(add, index)
-	if g.prefs.titlePicker {
-		for _, name := range g.prefs.titleChoices {
-			add("title-model", owner, name, name, "Settings / Chat session names / "+name, func() {
-				g.chooseTitleModel(name)
-			})
+	attached := g.displayOnly()
+	if !attached {
+		add("screen", owner, "title-model", "Choose naming model", "Settings / Chat session names / Choose naming model", func() {
+			g.selectTab(index, nil)
+			g.openTitleModels()
+		})
+		add("settings", owner, "title-download", "Toggle automatic naming model download", "Settings / Chat session names / Toggle automatic naming model download", func() {
+			p := g.prefs.Preferences
+			p.DownloadTitleModel = !p.DownloadTitleModel
+			g.savePreferences(p)
+		})
+		g.thinkingSettingsActions(add, index)
+		if g.prefs.titlePicker {
+			for _, name := range g.prefs.titleChoices {
+				add("title-model", owner, name, name, "Settings / Chat session names / "+name, func() {
+					g.chooseTitleModel(name)
+				})
+			}
 		}
 	}
 	if g.runtimeInfo.EditName != nil && g.serviceProjection.ScreenName != "" {
 		add("screen", owner, "edit-name", "Edit screen name", "Settings / Personal identity / Edit screen name", g.editName)
 	}
-	if runtime.GOOS == "linux" {
+	if runtime.GOOS == "linux" && !attached {
 		add("screen", owner, "api-hosting", networkTitle, "Settings / Network interfaces / "+networkTitle, g.configureAPI)
 	}
 	add("screen", owner, "actions", "Command directory", "Settings / Voice Commands / Command directory", g.openActionBrowser)
