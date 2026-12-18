@@ -1,0 +1,8 @@
+# Local model distribution
+
+packages.json pins public registry manifests, including the raw upstream digest and each content descriptor. Update from the exact catalog tag only after reviewing license, layer types, runner compatibility and independent SHA-256. Never accept metadata supplied by a peer as a new pin.
+
+- `store.go`: Indexes the node's private model-blobs cache and a configured local read-only Ollama blob directory. Only verified files can be offered. A missing source, modified file or invalid offset fails closed.
+- `transfer.go`: Resumes by digest, verifies whole files and keeps complete layers for reuse.
+- `import.go`: Uploads verified GGUF components to the local Ollama API and constructs the package without a registry pull. See the tests for corruption, bounds and import behavior and scripts/model_seed.py for Docker sources.
+- `store_test.go`: Exercises bounded reads, integrity, cancelled partial reuse and Ollama import in isolation.

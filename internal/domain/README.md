@@ -61,3 +61,5 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `model_setup.go`: Shared installer allowlist, disk thresholds and worker verification reports. Unlisted tags can only be checked after installation.
 
 - `local_window.go`: Defines the local window snapshot, edit, conflict and subscription contract.
+
+model_setup.go owns recommendation order, exact admission and progress states. Check matrix tests for catalog changes. Keep the public package pins synchronized.

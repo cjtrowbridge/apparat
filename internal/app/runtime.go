@@ -255,6 +255,7 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 			return result
 		}
 		node.inference.runtime = node
+		node.inference.initStore()
 		node.claimServer, result = httpapi.ListenWorkerClaims(filepath.Join(filepath.Dir(node.config.DatabasePath), "worker-claims.sock"), filepath.Join(node.config.ArtifactsDir, "pool"), node.database, node.Keys, httpapi.WorkerSurface{Inference: node.inference, Inventory: node.inventory, Workspace: node.serveWorkspace, Metrics: &node.observations})
 		if result != nil {
 			return result

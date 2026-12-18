@@ -158,3 +158,29 @@ func (db *DB) SaveModelSetups(ctx context.Context, results map[string]domain.Mod
 	_, err = db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime(key,value,updated_at_ms) VALUES('model_setups',?,0)", string(data))
 	return err
 }
+
+// SaveTransferReplica accepts only a newer revision from the authenticated owner.
+// Each user/device scope is separate. Replica rows never grant installer access.
+func (db *DB) SaveTransferReplica(ctx context.Context, scope, owner, tag string, value domain.ModelSetup) error {
+	if value.Revision <= 0 || len(owner) != 43 || domain.ApprovedModel(tag, "decision-generation")+domain.ApprovedModel(tag, "text-generation") == 0 {
+		return nil
+	}
+	data, err := json.Marshal(value)
+	if err != nil || len(data) > 2048 {
+		return errors.New("invalid transfer status")
+	}
+	key := "model-transfer/" + scope + "/" + owner + "/" + tag
+	_, err = db.sql.ExecContext(ctx, `INSERT INTO local_runtime(key,value,updated_at_ms) VALUES(?,?,?)
+ ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at_ms=excluded.updated_at_ms WHERE excluded.updated_at_ms>local_runtime.updated_at_ms`, key, string(data), value.Revision)
+	return err
+}
+
+func (db *DB) TransferReplica(ctx context.Context, scope, owner, tag string) domain.ModelSetup {
+	var raw string
+	var v domain.ModelSetup
+	err := db.sql.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key=?", "model-transfer/"+scope+"/"+owner+"/"+tag).Scan(&raw)
+	if err == nil {
+		_ = json.Unmarshal([]byte(raw), &v)
+	}
+	return v
+}

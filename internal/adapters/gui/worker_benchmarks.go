@@ -61,7 +61,7 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 		c := hud.Section{Title: host, Description: fmt.Sprintf("%d CPU threads · RAM %s · VRAM %s · GPU %s\nTasks Completed: %s", h.Threads, size(h.RAM), size(h.VRAM), gpuNames(v), tasks), Columns: []string{"Model", "Prefill TPS", "Eval TPS"}}
 		models := map[string]domain.ModelSpeed{}
 		for _, m := range v.Models {
-			if m.Text && !m.Decision {
+			if m.SupportsText() {
 				models[m.Name] = domain.ModelSpeed{}
 			}
 		}

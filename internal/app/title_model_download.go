@@ -59,7 +59,11 @@ func (p *inferencePool) runTitleDownloads(ctx context.Context) {
 func pullTitleModel(ctx context.Context, port int, name string) error {
 	timeout, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	body, err := json.Marshal(map[string]any{"model": name, "stream": false})
+	return pullOllama(timeout, port, name, nil)
+}
+
+func pullOllama(timeout context.Context, port int, name string, progress func(int64, int64)) error {
+	body, err := json.Marshal(map[string]any{"model": name, "stream": progress != nil})
 	if err != nil {
 		return err
 	}
@@ -78,12 +82,39 @@ func pullTitleModel(ctx context.Context, port int, name string) error {
 	defer func() {
 		_ = resp.Body.Close()
 	}()
-	var result struct{ Status string }
-	err = json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&result)
-	if err != nil || resp.StatusCode != 200 || result.Status != "success" {
-		return fmt.Errorf("title model download failed (HTTP %d)", resp.StatusCode)
+	decoder := json.NewDecoder(io.LimitReader(resp.Body, 128<<20))
+	totals := map[string]int64{}
+	completed := map[string]int64{}
+	var total, done int64
+	var last time.Time
+	for resp.StatusCode == 200 {
+		var result struct {
+			Status, Digest, Error string
+			Total, Completed      int64
+		}
+		err = decoder.Decode(&result)
+		if err != nil || result.Error != "" {
+			break
+		}
+		if result.Status == "success" {
+			if progress != nil && total > 0 {
+				progress(total, total)
+			}
+			return nil
+		}
+		if progress == nil || result.Digest == "" || result.Total <= 0 || result.Total > 1<<40 || result.Completed < 0 || result.Completed > result.Total || len(totals) > 128 {
+			continue
+		}
+		total += result.Total - totals[result.Digest]
+		done += result.Completed - completed[result.Digest]
+		totals[result.Digest] = result.Total
+		completed[result.Digest] = result.Completed
+		if time.Since(last) > 500*time.Millisecond {
+			progress(done, total)
+			last = time.Now()
+		}
 	}
-	return nil
+	return fmt.Errorf("model download failed (HTTP %d)", resp.StatusCode)
 }
 
 func (p *inferencePool) ensureTitleModel(admin bool, model domain.ModelRef) error {

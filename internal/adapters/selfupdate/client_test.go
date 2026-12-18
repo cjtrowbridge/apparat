@@ -17,6 +17,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
 const revision = "1234567890123456789012345678901234567890"
@@ -33,7 +35,7 @@ func fixture(t *testing.T, data []byte, mutate func(map[string]any)) (*Client, s
 	if err != nil {
 		t.Fatal(err)
 	}
-	pair := releaseSet{Format: "apparat-linux-set-v1", Version: "0.2.1", Issued: time.Now().Unix(), Expires: time.Now().Unix() + 600, Schema: 43, API: 1, Files: map[string]component{}}
+	pair := releaseSet{Format: "apparat-linux-set-v1", Version: domain.ReleaseVersion(), Issued: time.Now().Unix(), Expires: time.Now().Unix() + 600, Schema: 43, API: 1, Files: map[string]component{}}
 	for _, arch := range []string{"amd64", "arm64"} {
 		for _, program := range []string{"apparat", "apparatd"} {
 			pair.Files["linux/"+arch+"/"+program] = component{SHA256: checksum(data), Size: int64(len(data))}
@@ -42,7 +44,7 @@ func fixture(t *testing.T, data []byte, mutate func(map[string]any)) (*Client, s
 	body, _ := json.Marshal(pair)
 	seal := signedSet{Body: body, Signature: ed25519.Sign(private, body)}
 	m := map[string]any{"accepted": true, "edition": "ordinary", "ref": "refs/heads/main", "delivery_schema": 1,
-		"targets": []map[string]any{{"name": "linux/amd64/apparat", "output": path, "state": "passed", "version": "0.2.1", "sha256": checksum(data)}}}
+		"targets": []map[string]any{{"name": "linux/amd64/apparat", "output": path, "state": "passed", "version": domain.ReleaseVersion(), "sha256": checksum(data)}}}
 	if mutate != nil {
 		mutate(m)
 	}

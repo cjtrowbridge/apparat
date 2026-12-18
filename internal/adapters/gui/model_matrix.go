@@ -20,23 +20,22 @@ type setupSource interface {
 }
 
 func matrixTags(devices []domain.ClusterDevice, kind string) []string {
-	tags := []string{}
-	for _, entry := range domain.ModelCatalog() {
-		if entry.Kind == kind {
-			tags = append(tags, entry.Tag)
-		}
-	}
+	tags := domain.RecommendedModels(kind)
+	recommended := len(tags)
 	for _, d := range devices {
 		if d.Paused || d.Inventory == nil || d.Inventory.Retrying || !d.Inventory.Fresh(time.Now()) {
 			continue
 		}
 		for _, m := range d.Inventory.Models {
-			if kind == "decision-generation" && m.Decision || kind == "text-generation" && m.Text && !m.Decision {
-				tags = append(tags, m.Name)
+			if kind == "decision-generation" && m.Decision || kind == "text-generation" && m.SupportsText() {
+				name := domain.CatalogTag(m.Name)
+				if !slices.Contains(tags[:recommended], name) {
+					tags = append(tags, name)
+				}
 			}
 		}
 	}
-	slices.Sort(tags)
+	slices.Sort(tags[recommended:])
 	return slices.Compact(tags)
 }
 func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain.ModelRef) {
@@ -46,23 +45,26 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 		return "Paused", "", ref
 	}
 	if d.Joining || d.ParticipationPending || v == nil || v.Retrying || !v.Fresh(time.Now()) || v.Problem != "" || v.Version == "" || d.Inference == nil || d.Inference.OfflineSince != 0 {
+		if d.Inference != nil && d.Inference.Setups[tag].Active() {
+			return "Last seen · " + transferLabel(d.Inference.Setups[tag]), "", ref
+		}
 		return "Unknown", "", ref
 	}
 	status := d.Inference.Setups[tag]
 	action := ""
 	label := "Missing"
-	if !d.Admin {
+	switch {
+	case !d.Admin:
 		label = "Admin required"
-	} else if !d.Inference.Installer {
-		label = "Update worker"
-	} else if domain.ApprovedModel(tag, kind) == 0 {
+	case domain.ApprovedModel(tag, kind) == 0:
 		label = "Local only"
-	}
-	if d.Admin && d.Inference.Installer && domain.ApprovedModel(tag, kind) > 0 {
+	case !d.Inference.CanInstall(tag, kind):
+		label = "Update worker"
+	default:
 		action = "Download"
 	}
 	for _, m := range v.Models {
-		if m.Name != tag {
+		if domain.CatalogTag(m.Name) != tag {
 			continue
 		}
 		if m.Decision != (kind == "decision-generation") || !m.Decision && !m.Text {
@@ -82,18 +84,40 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 	if ref.Digest != "" && status.Digest != "" && ref.Digest != status.Digest {
 		return label, action, ref
 	}
-	switch status.Phase {
-	case "Queued", "Downloading", "Verifying":
+	if status.Active() {
 		action = ""
-		if d.Admin {
+		if d.Admin && status.ID != "" {
 			action = "Cancel setup"
 		}
-		return status.Phase, action, ref
-	case "", "Ready":
-	default:
+		return transferLabel(status), action, ref
+	}
+	if status.Phase != "" && status.Phase != "Ready" {
 		label = status.Phase
 	}
+	if status.Phase == "Ready" && ref.Digest == "" && status.Revision > time.Now().Add(-15*time.Second).UnixMilli() {
+		return "Refreshing inventory", "", ref
+	}
 	return label, action, ref
+}
+
+func transferLabel(state domain.ModelSetup) string {
+	if state.Total <= 0 || state.Completed < 0 || state.Completed > state.Total {
+		return state.Phase
+	}
+	return fmt.Sprintf("%s %d%%", state.Phase, int(100*float64(state.Completed)/float64(state.Total)))
+}
+
+func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDevice, int64) {
+	for _, peer := range g.serviceProjection.Devices {
+		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || peer.Paused || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {
+			continue
+		}
+		size := peer.Inference.Offers[tag]
+		if size > 0 {
+			return peer, size
+		}
+	}
+	return domain.ClusterDevice{}, 0
 }
 
 func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, domain.ClusterOption) {
@@ -107,11 +131,31 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 	switch action {
 	case "Download":
 		q.Operation = "install-model"
-		detail += fmt.Sprintf(" Downloads from Ollama. Allow at least %d GiB free. Models use full native context and may exceed available memory.", domain.ApprovedModel(tag, kind))
+		source := "the Ollama library"
+		if tag == domain.Clef2Tag {
+			source = "Hugging Face via Ollama (Clef-2-Q4_K_M.gguf)"
+		}
+		disk := domain.ApprovedModel(tag, kind)
+		peer, size := g.modelSource(d, tag)
+		if size > 0 {
+			if !d.Inference.PeerInstall {
+				return "Update worker", domain.ClusterOption{}
+			}
+			action = "Copy"
+			q.Source = peer.Fingerprint
+			disk += uint64(size>>30) + 1
+			detail += fmt.Sprintf(" Copy %.2f GiB over the LAN from %s. Verify every component before local import. No internet fallback.", float64(size)/(1<<30), hostHeading(peer))
+		} else {
+			if d.Inference.Setups[tag].Source != "" {
+				return label + " · No source", domain.ClusterOption{}
+			}
+			detail += fmt.Sprintf(" Download from %s over the internet.", source)
+		}
+		detail += fmt.Sprintf(" Allow at least %d GiB free. Full native context may exceed memory.", disk)
 	case "Cancel setup":
 		q.Operation = "cancel-model"
 		q.ID = d.Inference.Setups[tag].ID
-		detail = tag + " on " + hostHeading(d) + ". Partial data may remain in the Ollama cache."
+		detail = tag + " on " + hostHeading(d) + ". Partial files may remain for a verified retry."
 	}
 	return label, domain.ClusterOption{Label: action, Confirm: detail, Run: func(ctx context.Context, _ string) error {
 		return src.ModelOperation(ctx, d.Fingerprint, q)
@@ -138,8 +182,9 @@ func (g *Game) matrixActions(add registerAction) {
 			if g.selectedSectionIndex(tab) != i {
 				continue
 			}
-			for _, name := range matrixTags(g.serviceProjection.Devices, k.id) {
-				for _, d := range g.serviceProjection.Devices {
+			devices := domain.ActiveWorkers(g.serviceProjection.Devices)
+			for _, name := range matrixTags(devices, k.id) {
+				for _, d := range devices {
 					_, opt := g.matrixChoice(d, name, k.id)
 					if opt.Run != nil {
 						add("model-confirm", d.Fingerprint, k.id+"/"+name+"/"+opt.Label, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label, func() {
@@ -155,6 +200,7 @@ func (g *Game) matrixActions(add registerAction) {
 func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 	devices := domain.ActiveWorkers(g.serviceProjection.Devices)
 	tags := matrixTags(devices, r.Pool)
+	recommended := domain.RecommendedModels(r.Pool)
 	for _, kind := range inferenceKinds {
 		if kind.id == r.Pool {
 			c.AddChild(g.hudText(kind.title))
@@ -173,7 +219,11 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 		}
 		var rows []tableRow
 		for _, tag := range tags {
-			row := tableRow{text(tag)}
+			name := tag
+			if slices.Contains(recommended, tag) {
+				name = "Recommended · " + tag
+			}
+			row := tableRow{text(name)}
 			for _, d := range devices {
 				if phase != 0 {
 					row = append(row, text(matrixRate(d, tag, r.Pool, phase)))
@@ -186,15 +236,17 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 						g.clusterSelect(opt)
 					})
 				}
-				if opt.Label != "Download" {
+				if label != "Missing" {
 					cell.AddChild(text(label))
 				}
 				row = append(row, cell)
 			}
 			rows = append(rows, row)
 		}
-		if len(tags) == 0 || len(devices) == 0 {
-			card.AddChild(g.detailText("No supported models or active hosts reported."))
+		if len(tags) == 0 {
+			card.AddChild(g.detailText("No supported models reported."))
+		} else if len(devices) == 0 {
+			card.AddChild(g.detailText("No active workers available for setup."))
 		} else if phase > 0 {
 			card.AddChild(g.detailText("—  No qualifying token measurements"))
 		}
@@ -206,11 +258,11 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 func matrixRate(d domain.ClusterDevice, tag, kind string, phase int) string {
 	if d.Inference != nil && d.Inventory != nil {
 		for _, m := range d.Inventory.Models {
-			if m.Name != tag || m.Decision != (kind == "decision-generation") {
+			if domain.CatalogTag(m.Name) != tag || m.Decision != (kind == "decision-generation") {
 				continue
 			}
 			for _, b := range d.Inference.Benchmarks {
-				if b.Model == tag {
+				if domain.CatalogTag(b.Model) == tag {
 					if phase == 1 {
 						return benchmarkRate(b.Prefill)
 					}

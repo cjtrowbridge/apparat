@@ -44,3 +44,5 @@ Check Settings for Local daemon. Closing this client must leave the service runn
 - `attach_linux_test.go`: Starts a disposable owner in another process and connects twice through the GUI entry path. Checks stale writes, prohibited operations and owner loss.
 
 On an isolated Linux desktop use `apparat attach --personal --runtime-dir PATH` for a personal session. Compare the PID printed by the launcher with the daemon's approval prompt. The daemon must have access to the same graphical session. Deny unsolicited prompts. Voice capture, model files and game state use client-side platform adapters. The daemon owns SQLite, identity and authorized worker requests. Exit on loss of authorization. Save unsent work before the current 30-minute experimental limit. See the [rehearsal](../../docs/verification/desktop-rehearsal.md).
+
+With a default Linux daemon locator, ordinary startup follows attach --personal. Test both a live owner and a stale locator with attach_linux_test.go.

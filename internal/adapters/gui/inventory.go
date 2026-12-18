@@ -85,7 +85,7 @@ func inventoryDetail(v *domain.WorkerInventory, configure string) []hud.Section 
 						s.Description += " · no text-generation models reported"
 					}
 					for _, model := range v.Models {
-						if !model.Text || model.Decision {
+						if !model.SupportsText() {
 							continue
 						}
 						modelRow(&s, model)

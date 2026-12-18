@@ -105,6 +105,9 @@ func OrderInferenceJobs(jobs []InferenceJob) {
 
 // InferenceCommand carries either a user-authorized submission or a pinned worker transition.
 type InferenceCommand struct {
+	Source     string             `json:",omitempty"`
+	Blob       string             `json:",omitempty"`
+	Offset     int64              `json:",omitempty"`
 	Interfaces *NetworkInterfaces `json:",omitempty"`
 	Model      ModelRef           `json:",omitzero"`
 	Chunk      GlobalChunk
@@ -130,7 +133,10 @@ type WorkerBenchmark struct {
 	CompletedMS int64
 }
 type InferenceStatus struct {
+	Offers                               map[string]int64      `json:",omitempty"`
+	PeerInstall                          bool                  `json:",omitempty"`
 	Host                                 string                `json:",omitempty"`
+	InstallerTags                        []string              `json:",omitempty"`
 	Installer                            bool                  `json:",omitempty"`
 	Setups                               map[string]ModelSetup `json:",omitempty"`
 	Benchmarks                           []WorkerBenchmark     `json:",omitempty"`
@@ -153,6 +159,7 @@ type TaskObservation struct {
 }
 
 type InferenceReply struct {
+	Block         []byte             `json:",omitempty"`
 	Interfaces    *NetworkInterfaces `json:",omitempty"`
 	Terminal      *WorkspaceView     `json:",omitempty"`
 	Participation json.RawMessage    `json:",omitempty"`

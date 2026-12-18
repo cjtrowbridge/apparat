@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -41,7 +42,7 @@ func attach(args []string, show func(context.Context, gui.RuntimeInfo) error) in
 	executable, _ := os.Executable()
 	info := gui.RuntimeInfo{Queries: client, WorkingDir: wd, BinaryPath: executable}
 	if personal {
-		fmt.Fprintf(os.Stderr, "Confirm this Apparat client PID %d in the local desktop prompt.\n", os.Getpid())
+		fmt.Fprintln(os.Stderr, "Connecting to the local Apparat daemon…")
 		session, e := client.Unlock(ctx)
 		if e != nil {
 			fmt.Fprintln(os.Stderr, "Personal session unavailable. Verify the desktop session and local key access.")
@@ -72,4 +73,10 @@ func attach(args []string, show func(context.Context, gui.RuntimeInfo) error) in
 		return 1
 	}
 	return 0
+}
+
+// A stale or inaccessible locator must fail closed instead of opening a second owner.
+func desktopOwner(root string) bool {
+	_, err := os.Lstat(filepath.Join(root, "client-v1.json"))
+	return !os.IsNotExist(err)
 }

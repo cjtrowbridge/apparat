@@ -13,11 +13,13 @@ import (
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/chatprovider"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
 type setupQueue struct {
+	store   *modelstore.Store
 	paused  bool
 	mu      sync.Mutex
 	results map[string]domain.ModelSetup
@@ -67,8 +69,8 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 			s.cancel()
 		} else {
 			old.Phase = "Cancelled"
-			s.results[name] = old
 			s.pending = nil
+			return p.saveProgress(ctx, name, &old)
 		}
 		return nil
 	}
@@ -84,8 +86,15 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	if s.results == nil {
 		s.results = map[string]domain.ModelSetup{}
 	}
-	s.results[name] = domain.ModelSetup{ID: q.ID, Phase: "Queued"}
-	s.pending = &domain.InferenceCommand{ID: q.ID, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
+	state := initialSetup(q)
+	if q.Source != "" && (q.Operation != "install-model" || s.store == nil || state.Total <= 0 || len(q.Source) != 43 || q.Source == p.self) {
+		return httpapi.ErrDenied
+	}
+	err := p.saveProgress(ctx, name, &state)
+	if err != nil {
+		return err
+	}
+	s.pending = &domain.InferenceCommand{ID: q.ID, Source: q.Source, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
 	s.access = a
 	p.signal()
 	return nil
@@ -98,7 +107,7 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 		s.mu.Unlock()
 		return false
 	}
-	ctx, cancel := context.WithTimeout(parent, 45*time.Minute)
+	ctx, cancel := context.WithTimeout(parent, 3*time.Hour)
 	s.cancel = cancel
 	name := q.Model.Name
 	result := s.results[name]
@@ -106,19 +115,24 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 	progress := func(phase string) {
 		s.mu.Lock()
 		result.Phase = phase
-		s.results[name] = result
+		err := p.saveProgress(parent, name, &result)
+		if err != nil {
+			cancel()
+		}
 		s.mu.Unlock()
 	}
 	phase := p.executeSetup(ctx, a, *q, &result, progress)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	result.Phase = phase
-	if ctx.Err() != nil {
+	if ctx.Err() != nil && phase != "Ready" {
 		result.Phase = "Interrupted"
+		if parent.Err() == nil && errors.Is(ctx.Err(), context.Canceled) {
+			result.Phase = "Cancelled"
+		}
 	}
 	cancel()
-	s.results[name] = result
-	err := p.db.SaveModelSetups(parent, s.results)
+	err := p.saveProgress(parent, name, &result)
 	if err != nil {
 		result.Phase = "Cannot save setup"
 		s.results[name] = result
@@ -129,14 +143,14 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 }
 func installed(v domain.WorkerInventory, name string) domain.InventoryModel {
 	for _, m := range v.Models {
-		if m.Name == name {
+		if domain.CatalogTag(m.Name) == domain.CatalogTag(name) {
 			return m
 		}
 	}
 	return domain.InventoryModel{}
 }
 func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, q domain.InferenceCommand, result *domain.ModelSetup, progress func(string)) string {
-	v, err := p.inventory.Refresh(ctx, 0)
+	v, err := p.inventory.RefreshForSetup(ctx)
 	if err != nil || v.Version == "" || !p.setupAllowed(ctx, a) {
 		return "Check access and service"
 	}
@@ -148,15 +162,29 @@ func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, 
 		if required == 0 || m.Name != "" {
 			return "Inventory changed"
 		}
+		if q.Source != "" {
+			required += uint64(result.Total>>30) + 1
+		}
 		if !modelSpace(v.Resources.Disks, required) {
 			return "Insufficient disk"
 		}
-		progress("Downloading")
-		err = pullTitleModel(ctx, port, name)
-		if err != nil {
-			return "Download failed"
+		if q.Source != "" {
+			reason := p.copyModel(ctx, a, q, port, result, progress)
+			if reason != "" {
+				return reason
+			}
+		} else {
+			progress("Downloading")
+			err = pullOllama(ctx, port, name, func(done, total int64) {
+				result.Completed = done
+				result.Total = total
+				progress("Downloading")
+			})
+			if err != nil {
+				return "Download failed"
+			}
 		}
-		v, err = p.inventory.Refresh(ctx, 0)
+		v, err = p.inventory.RefreshForSetup(ctx)
 		m = installed(v, name)
 		if err != nil || v.Port != port || m.Digest == "" {
 			return "Check installation"
@@ -173,7 +201,7 @@ func (p *inferencePool) executeSetup(ctx context.Context, a persistence.Access, 
 		if q.Operation != "install-model" || !configureNative(ctx, port, m) {
 			return "Native context unverified"
 		}
-		v, err = p.inventory.Refresh(ctx, 0)
+		v, err = p.inventory.RefreshForSetup(ctx)
 		m = installed(v, name)
 		result.Digest = m.Digest
 		if err != nil || v.Port != port || m.ConfiguredContext <= 0 || m.ConfiguredContext != m.MaxContextTokens {

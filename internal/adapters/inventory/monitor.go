@@ -13,6 +13,25 @@ import (
 
 const DefaultPort = 11434
 
+var ErrBusy = errors.New("a discovery check is already running; retry after it finishes")
+
+// Wait for a competing background probe, then read a fresh post-import view.
+func (m *Monitor) RefreshForSetup(ctx context.Context) (domain.WorkerInventory, error) {
+	wait, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
+	for {
+		v, err := m.Refresh(wait, 0)
+		if !errors.Is(err, ErrBusy) {
+			return v, err
+		}
+		select {
+		case <-wait.Done():
+			return v, wait.Err()
+		case <-time.After(150 * time.Millisecond):
+		}
+	}
+}
+
 type Monitor struct {
 	run      sync.Mutex
 	mu       sync.RWMutex
@@ -37,7 +56,7 @@ func (m *Monitor) Snapshot() domain.WorkerInventory {
 }
 func (m *Monitor) Refresh(ctx context.Context, trial int) (domain.WorkerInventory, error) {
 	if !m.run.TryLock() {
-		return m.Snapshot(), errors.New("a discovery check is already running; retry after it finishes")
+		return m.Snapshot(), ErrBusy
 	}
 	defer m.run.Unlock()
 	port := m.port

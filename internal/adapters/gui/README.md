@@ -324,3 +324,5 @@ TestSlideLockSurvivesReleaseUntilDraggedHome holds the pointer on the overlappin
 - `attached_linux_test.go`: Linux GUI build contract for personal client method coverage and display-only privilege separation.
 
 The narrow Cluster and Projects lists and Cluster detail panes include trailing space for the floating microphone. Scroll the last row clear before selecting its rightmost control. TestMatrixClearance draws both top and bottom placements. Keep fixed action toolbars and chat anchoring independent of list clearance.
+
+TestRecommendedMatrix exercises recommended tags, Copy and Download confirmation, progress and attempt-specific cancellation at the grid boundary.

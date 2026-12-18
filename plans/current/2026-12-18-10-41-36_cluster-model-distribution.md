@@ -1,0 +1,55 @@
+---
+plan_id: 2026-12-18-10-41-36_cluster-model-distribution
+title: Cluster model distribution and desktop access
+summary: Restore Steam Machine client launch and qualify authenticated, resumable model installation from cluster peers with replicated progress and cancellation.
+status: current
+created_at: 2026-12-18-10-41-36
+---
+
+# Cluster model distribution and desktop access
+
+Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` closed task
+
+Approved by the operator on 2026-12-18. [Product](../../README.md) · [Roadmap Phase 12](../../ROADMAP.md#phase-12-multi-instance-local-inference-drivers-health-capabilities-and-advertisements) · [Cluster plan stages 3 and 4](2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) · [Daemon lifecycle M2–5, M9–11](2026-12-17-21-39-47_universal-daemon-and-lifecycle.md). Also bind Phases 8–10 for ownership, identity and storage, 13–14 for queue and routing, and the HUD [controller map](../../docs/controller-map.md).
+
+## Delivery checks
+
+- [ ] A. Reproduce GUI failure from the ordinary launch path and menu. Preserve the sole daemon, Tailscale transit, device key and personal unlock prompt. Exercise open, close, reopen and unavailable service. Never launch a second owner, bypass approval or reset identity.
+- [ ] B. Acquire the [exact Clef-2 file](https://huggingface.co/ggml-org/Clef-2-GGUF/blob/main/Clef-2-Q4_K_M.gguf) over the internet on trashcan0 only. Verify source manifest, installed digest, architecture, decision capability, native window, available memory and a synthetic System One result separately. Report runner limitations. No unapproved replacement, independent weight downloads or user payloads.
+- [ ] C. Publish canonical recommendations and authenticated per-worker source availability. Select among exact verified versions. Implement bounded peer transfer, verification, native import and destination-owned setup. Test missing, corrupt, unauthorized, changed and unavailable sources.
+- [ ] D. Persist and replicate transfer state. Expose source, bytes, percentage, cancellation, failure, retry and readiness on every authorized GUI. Confirm convergence after restart and verify that a cancelled attempt cannot be revived by delayed messages.
+- [ ] E. Qualify the controlled rollout, push the actual grid buttons, capture progress and cancellation, repeat to completion and verify usable inference on one named recipient. Leave another eligible host missing the test model for operator acceptance. Publish and verify through the ordinary build and document results, including gaps.
+
+## Transfer contract
+
+The GUI submits a confirmed operation for one worker and tag. The worker owns work across client disconnects. Resolve a trusted immutable manifest before choosing a source. Bind registry, repository, tag, manifest digest, architecture, config and all layers including size, media type, sha256, projector, template, parameters and licenses. Tags can move. Compare against upstream HTTPS metadata or independently pinned catalog data. A peer cannot choose a replacement digest. Distinguish upstream identity from local Ollama manifest changes made for full native context. Reject cloud tags, unknown paths, arbitrary URLs, mismatched kinds, retired peers, unauthorized private content and redistribution prohibited by license.
+
+Prefer verified local blobs, then authenticated direct LAN peers with capacity, then explicitly permitted other interfaces and routed peers. Treat Tailscale, metered and costly connections separately. Never infer permission for bulk traffic from reachability. No silent upstream weight fallback on a peer job. Report source loss and allow retry or verified alternate. For simultaneous cold misses, coordinate a renewable per-digest acquisition lease with durable peer acknowledgement before an internet fetch. Reconcile stale leases and partitions without starting duplicate downloads. Internet acquisition remains explicitly scoped to trashcan0 for Clef-2.
+
+Reuse the existing pinned, mutually authenticated worker protocol, roster authorization and interface grants. Never expose Ollama, raw filesystem paths, credentials or arbitrary services. Operations need inventory, trusted manifest resolution, blob availability, bounded range reads, install/status/cancel. Use the existing API where possible. Separate streaming deadlines, retries and concurrency from short RPC timeouts. Verify requestor membership and policy for each range, bound lengths, reject overflow, malformed digests, invalid offsets, redirects, path traversal, symlinks and unrelated files. Recheck on revocation and source deletion. Protect queues, chat and voice from starvation. Start with one download and at most two outbound transfers per node. Avoid loading weights into memory or SQLite.
+
+Use readable Ollama content stores when safe. Docker storage often lacks user access. Prefer a private verified Apparat cache or a restricted read-only mount over privileges on a Docker socket. Support interrupted staging, disk reservations including transient copies, cleanup, verified partial resume, eviction and concurrent delete. Prevent publishing partial bytes as complete. Sources can serve only complete, authorized components. Receiving nodes verify length and SHA-256 independently, import through loopback Ollama blob operations, and confirm native manifest handling with the installed version. Prove no weight redownload. A normal registry pull may refetch missing content or follow a changed tag. Use a fail-closed import or explicitly pinned source where needed. Keep provider credentials local. Preserve context configuration and smoke-test before Ready. Inventory, stored bytes and execution readiness are different facts.
+
+## Replication, UI and recovery
+
+Keep model bytes local. Replicate only bounded metadata using destination authority and the existing authenticated database sync path. Include operation ID, target, source, tag, digest, increasing revision, phase, bytes completed and total, error class and timestamps. Persist progress periodically and terminal transitions immediately. Reconcile by owner revision, reject stale updates and retain terminal evidence through restart. Handle duplicate ordering, retry with a fresh ID, cancellation races, UI loss and reconnect, worker pause, revoked access and older binaries. Cancellation targets the exact operation and releases resources without deleting previously installed data.
+
+Preserve three visible tables per inference type. List Qwen4 35B Q4, Qwen3.8 27B and Qwen3.5 4B for text, Laya, Clef, Nemotron 3.5 Decision and Clef-2 Q4 for decisions, followed by additional installed models. Identify recommended rows, show missing versus stale reports, progress percentage in the target cell and a live Cancel button until terminal. Confirmation includes source, target, tag, bytes, disk, network and context. Do not imply success from a tag alone. Preserve focus and scroll on updates. Route keyboard, D-pad, touch, mouse and discovery through the same confirmation and authorization checks. Test narrow and wide screens and physical Pixel 4a where available. No direct Pixel 10 installs.
+
+## Acceptance and limits
+
+Use fixtures for tampering, stale membership, forged or replayed progress, interrupted transfer, resume and fallback, concurrent installs, insufficient space, changed manifest, partial imports, cancellation during transfer and verification, unsupported Ollama versions and model types. Compare transferred bytes and source hashes with destination imports. Record internet bytes separately from LAN bytes. A successful install requires a validated answer from the specified host, with model digest and native context independently verified. Verify a second GUI and restart recovery. Do not clear outstanding inference receipts to force service updates. Maintain rollback copies. Run focused race tests, HUD navigation, docs checks, plan indexes and the canonical no-flag build with signed publication and read-back.
+
+The intended five-host validation set is trashcan0, r720-v100-0, r720-p40-0, Xavier and OrangePi6Plus. Check actual enrollment, access, storage and RAM first. Preserve an untouched device for operator testing. No automatic enrollment, GPU reconfiguration, changes to provider exposure, physical logout or reboot. Stop on authorization failures, data loss risk or incompatible imports, continue independent checks and record evidence. Keep the roadmap, operator guide, embedded agent knowledge and local directory inventories synchronized.
+
+Later extensions include multiple sources with verified chunk hashes and final whole-blob verification, optional relay caches, bandwidth controls, install on all compatible hosts, detailed speed and ETA, pause/resume and distribution for other authorized immutable speech, embedding, image and model assets. Keep the first implementation single-source and scoped to approved inference models.
+
+## Implementation record, December 18
+
+The ordinary GUI reproduced a duplicate root-owner failure. With the daemon locator present, Linux now attaches as a personal client. The daemon compares the kernel peer executable to its signed current GUI entry before deciding whether a separate process approval is necessary. The personal key and daemon remain separate. Live acceptance still requires the signed pair.
+
+The initial implementation uses a replicated per-destination snapshot, stored in local_runtime with monotonic revisions. Worker replicas poll over authenticated inference and personal observers follow status invalidations. The public package manifest descriptors ship with the binary. Peer replies contain only aligned blocks. TestPeerModelEndpoint proved authenticated membership and source file removal. TestPeerTransfer exercised interruption, corruption, retry and local import. TestRegistryProgress and TestRecommendedMatrix cover registry reporting and the distinct Copy, Download and Cancel setup paths. See [operations](../../docs/model-distribution.md).
+
+Only trashcan0 and both R720s are enrolled compute workers among the five candidates. Use trashcan0 as the sole Clef-2 internet recipient. Use Laya from its verified cache to r720-v100-0 for the controlled GUI test. Reserve r720-p40-0 for the operator. Do not enroll the other candidates or change Ollama exposure. The maintenance check now distinguishes receipts deferred solely for paused recipients from active work. Preserve the records during upgrades.
+
+Outstanding scope includes the live evidence above, unattended cold-miss lease coordination, explicit bulk route policy beyond direct LAN, cache retention controls and broader provider coverage. The current grid requires explicit confirmation for each registry order. A peer order cannot switch to registry acquisition. Observe destination and observer databases separately from the visible cell.

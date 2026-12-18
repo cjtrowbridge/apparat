@@ -76,12 +76,12 @@ Use [Decision Generation](../decision-generation.md) as the API authority. Apply
 | UI-CL-DG-001 | Checkmark and accessible Decision Generation label on Cluster. Voice and directory open the same destination. |
 | UI-CL-DG-002 | Opening the page exposes Models by Host, Prefill TPS and Eval TPS directly in that order. Vertical scrolling is sufficient. |
 | UI-CL-DG-003 | Models form rows and authorized hosts form columns with stable identities, including eligible hosts missing every model. |
-| UI-CL-DG-004 | Clef, Nemotron 3.5 Decision and Laya variants appear in their own catalog and stay out of Text Generation and ordinary chat selection. |
+| UI-CL-DG-004 | Clef, Clef-2, Nemotron 3.5 Decision and Laya variants appear in their own catalog and stay out of Text Generation and ordinary chat selection. |
 | UI-CL-DG-005 | A verified ready installation shows a checkmark and accessible status. No repeat Verify operation or verification download. |
-| UI-CL-DG-006 | A confirmed missing model on an eligible host exposes Download in that cell. Unknown inventory never implies missing. |
+| UI-CL-DG-006 | A confirmed missing model on an eligible host exposes Copy for a verified peer or Download in that cell. Unknown inventory never implies missing. |
 | UI-CL-DG-007 | Denied, unreachable, paused, incompatible, unsupported and full hosts explain the blocking reason without offering a misleading action. |
 | UI-CL-DG-008 | Activation identifies model, tag, host, provider, storage and context implications. Revalidate entitlement and capacity at dispatch. |
-| UI-CL-DG-009 | Deduplicate repeated orders. Show queued, downloading, setup, ready, failure and retry on the correct cell, including after reconnect. |
+| UI-CL-DG-009 | Deduplicate repeated orders. Show queued, copying or downloading with percent when known, Cancel setup, import, verification, ready, failure and retry on the correct cell, including after reconnect. |
 | UI-CL-DG-010 | Verify first installation automatically before promotion. Preserve evidence for unchanged installations. Distinguish a pulled artifact from runner compatibility. |
 | UI-CL-DG-011 | Use full native context by default where supported. Show explicit overrides and resource failures. Never inject unsupported generation options. |
 | UI-CL-DG-012 | Retired context aliases cannot reappear as distinct catalog rows through stale cache or replication. Preserve historical references. |

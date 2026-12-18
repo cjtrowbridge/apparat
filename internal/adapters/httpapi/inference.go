@@ -119,6 +119,15 @@ func (c *InferenceClient) Call(ctx context.Context, q domain.InferenceCommand) (
 	if resp.StatusCode != 200 {
 		return v, errors.New("peer rejected inference operation")
 	}
-	err = json.NewDecoder(io.LimitReader(resp.Body, 512<<10)).Decode(&v)
+	limit := int64(512 << 10)
+	if q.Operation == "model-block" {
+		limit = 3 << 20
+	}
+	err = json.NewDecoder(io.LimitReader(resp.Body, limit)).Decode(&v)
 	return
+}
+
+// Close releases the separate connection pool after a bulk operation.
+func (c *InferenceClient) Close() {
+	c.client.CloseIdleConnections()
 }

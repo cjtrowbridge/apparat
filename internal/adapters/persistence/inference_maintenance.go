@@ -26,7 +26,10 @@ func (db *DB) SetWithdrawal(ctx context.Context, w WorkerWithdrawal) error {
 }
 func (db *DB) OpenOwnership(ctx context.Context) (bool, error) {
 	var busy bool
-	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM inference_jobs WHERE state IN ('owned','dispatching') OR state='finished' AND delivered=0 AND json_extract(claim,'$.Executor')=(SELECT worker FROM worker_cluster))`).Scan(&busy)
+	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM inference_jobs WHERE state IN ('owned','dispatching') OR state='finished' AND delivered=0 AND json_extract(claim,'$.Executor')=(SELECT worker FROM worker_cluster)
+ AND (active_delivered=0 OR NOT EXISTS(SELECT 1 FROM deferred_results WHERE job=inference_jobs.id)
+ OR EXISTS(SELECT 1 FROM deferred_results d LEFT JOIN device_participation p ON p.target=d.worker AND p.cluster=(SELECT cluster FROM worker_cluster)
+ WHERE d.job=inference_jobs.id AND COALESCE(p.paused,0)=0)))`).Scan(&busy)
 	return busy, err
 }
 func (db *DB) NextInferenceRecord(ctx context.Context, after string) (r domain.InferenceRecord, err error) {

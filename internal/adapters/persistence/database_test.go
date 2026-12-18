@@ -240,3 +240,52 @@ func TestInterruptedWorkUpgrade(t *testing.T) {
 		}
 	}
 }
+
+func TestTransferReplicaAndMaintenance(t *testing.T) {
+	ctx := t.Context()
+	db, err := Open(ctx, t.TempDir()+"/worker.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = db.Close()
+	})
+	err = db.Migrate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner := strings.Repeat("a", 43)
+	for _, rev := range []int64{1, 4, 2} {
+		err = db.SaveTransferReplica(ctx, "user", owner, "laya:latest", domain.ModelSetup{Revision: rev})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if db.TransferReplica(ctx, "user", owner, "laya:latest").Revision != 4 || db.TransferReplica(ctx, "other", owner, "laya:latest").Revision != 0 {
+		t.Fatal("replica went backwards or crossed accounts")
+	}
+	exec := func(stmt string) {
+		_, e := db.sql.ExecContext(ctx, stmt)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	check := func(want bool) {
+		busy, e := db.OpenOwnership(ctx)
+		if e != nil || busy != want {
+			t.Fatalf("busy %t expected %t error %v", busy, want, e)
+		}
+	}
+	exec("INSERT INTO worker_cluster(singleton,cluster,worker,owner_user,authority_device) VALUES(1,'c','executor','u','a')")
+	exec(`INSERT INTO inference_jobs(id,digest,body,state,claim) VALUES('job','digest','{}','finished','{"Executor":"executor"}')`)
+	check(true)
+	exec("INSERT INTO deferred_results VALUES('job','peer')")
+	exec("INSERT INTO device_participation VALUES('c','peer',1,'a',1,'{}')")
+	check(true)
+	exec("UPDATE inference_jobs SET active_delivered=1")
+	check(false)
+	exec("UPDATE device_participation SET paused=0")
+	check(true)
+	exec("DELETE FROM device_participation")
+	check(true)
+}

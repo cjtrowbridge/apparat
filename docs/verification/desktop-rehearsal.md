@@ -28,7 +28,7 @@ The current offline selector does not migrate schemas, drain a running worker, p
 
 ## Personal session
 
-Use only a disposable test identity. Start the owner from a graphical login with access to its normal desktop prompts. Launch `apparat attach --personal --runtime-dir PATH`. Compare the PID in the terminal with the local approval dialog. Deny a first attempt and check that no personal data appears. Approve only the client you started. Keep private credentials in the daemon's native prompts. Unattended personal login is outside this experiment.
+Use only a disposable test identity. Start the owner from a graphical login with access to its normal desktop prompts. Launch `apparat attach --personal --runtime-dir PATH`. For a signed matching release verify automatic client recognition, key unlock, close and reopen. For the unrecognized development build compare the PID in the terminal with the local approval dialog. Deny a first attempt and check that no personal data appears. Approve only the client you started. Keep private credentials in the daemon's native prompts. Unattended personal login is outside this experiment.
 
 The control socket holds a lease for up to 30 minutes. Four clients may hold leases. Each operation requires the same kernel process, current owner, private endpoint and lease token. Disconnect, identity change and expiry invalidate access. The last release locks personal credentials while preserving the device key. Loss of the control connection currently closes the window. Save work before expiry. Automatic draft recovery and reauthorization remain outstanding. An interrupted command may have reached its owner. Reconcile the result before issuing another command.
 

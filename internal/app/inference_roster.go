@@ -114,7 +114,7 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 			err := n.database.SaveWorkerAccess(ctx, reply.Status.Host, peer.Address, id, c.Access)
 			if err == nil {
 				n.rememberInventory(ctx, c.Access.User, id, report)
-				n.peerInference.Store(c.Access.User+"/"+id, reply.Status)
+				n.rememberStatus(ctx, c.Access.User, id, reply.Status)
 				n.RequestSync()
 			}
 		}

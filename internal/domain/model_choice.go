@@ -98,7 +98,7 @@ func ChatModelCatalog(local WorkerInventory, device PoolDevice, peers []ClusterD
 			return
 		}
 		for _, m := range v.Models {
-			if !m.Text || m.Decision {
+			if !m.SupportsText() {
 				continue
 			}
 			ref := ModelRef{Provider: "ollama", Name: m.Name, Digest: m.Digest}

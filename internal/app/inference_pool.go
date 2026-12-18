@@ -53,7 +53,10 @@ func newInferencePool(ctx context.Context, db *persistence.DB, keys *identity.Se
 	if err != nil {
 		return nil, err
 	}
-	p.setup.results = results
+	err = p.restoreSetups(ctx, results)
+	if err != nil {
+		return nil, err
+	}
 	r, err := db.InferenceRoster(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, nil
@@ -70,12 +73,6 @@ func newInferencePool(ctx context.Context, db *persistence.DB, keys *identity.Se
 		return nil, err
 	}
 	return p, p.install(ctx, r)
-}
-func (p *inferencePool) signal() {
-	select {
-	case p.wake <- struct{}{}:
-	default:
-	}
 }
 func (p *inferencePool) install(ctx context.Context, r domain.InferenceRoster) error {
 	err := r.Validate(p.self)
@@ -189,8 +186,7 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		p.mu.RLock()
 		v.Protocol = 2
 		v.Status.Host, _ = p.keys.Hostname()
-		v.Status.Installer = true
-		v.Status.Setups = p.setup.snapshot()
+		p.modelStatus(&v.Status)
 		v.Roster = p.roster
 		v.Status.Validators = len(p.roster.Peers)
 		v.Status.Updating = p.withdrawal.Worker
@@ -286,6 +282,9 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 	callerPaused, callerErr := p.db.IsPaused(ctx, cluster, caller)
 	if !valid || paused || readErr != nil || callerPaused || callerErr != nil {
 		return v, httpapi.ErrDenied
+	}
+	if q.Operation == "model-block" || q.Operation == "model-progress" {
+		return p.serveModelPeer(ctx, caller, q)
 	}
 	if q.Operation == "decision-check" {
 		return p.checkDecision(ctx, cluster, q.Job.User, q)

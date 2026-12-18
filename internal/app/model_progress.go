@@ -1,0 +1,110 @@
+// Preserve transfer attempts across restart and publish only monotonic snapshots.
+// Worker replicas are informational. Only a destination can mutate its own job.
+package app
+
+import (
+	"context"
+	"maps"
+	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+)
+
+func (p *inferencePool) restoreSetups(ctx context.Context, results map[string]domain.ModelSetup) error {
+	p.setup.results = results
+	changed := false
+	for tag, v := range results {
+		if v.Active() {
+			v.Phase = "Interrupted"
+			v.Revision = max(v.Revision+1, time.Now().UnixMilli())
+			results[tag] = v
+			changed = true
+		}
+	}
+	if changed {
+		return p.db.SaveModelSetups(ctx, results)
+	}
+	return nil
+}
+
+// Caller holds the setup lock. Progress is coalesced before persistence.
+func (p *inferencePool) saveProgress(ctx context.Context, name string, v *domain.ModelSetup) error {
+	s := &p.setup
+	v.Revision = max(s.results[name].Revision+1, time.Now().UnixMilli())
+	prev := s.results[name]
+	s.results[name] = *v
+	err := p.db.SaveModelSetups(ctx, s.results)
+	if err != nil {
+		s.results[name] = prev
+		return err
+	}
+	p.observer.pulse()
+	return nil
+}
+
+func initialSetup(q domain.InferenceCommand) domain.ModelSetup {
+	setup := domain.ModelSetup{ID: q.ID, Phase: "Queued", Source: q.Source}
+	if q.Source != "" {
+		pack := modelstore.Lookup(q.Model.Name)
+		setup.Manifest = pack.Digest
+		setup.Total = pack.Size()
+	}
+	return setup
+}
+
+func (n *Runtime) rememberStatus(ctx context.Context, user, worker string, status domain.InferenceStatus) {
+	if user == "" || n.Personal == nil || n.Personal.Fingerprint() != user {
+		return
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.database == nil {
+		return
+	}
+	key := user + "/" + worker
+	prior, _ := n.peerInference.Load(key)
+	old, _ := prior.(domain.InferenceStatus)
+	status.Setups = maps.Clone(status.Setups)
+	refresh := false
+	for tag, v := range status.Setups {
+		if v.Revision == 0 {
+			continue
+		}
+		last := old.Setups[tag]
+		if last.Revision > v.Revision {
+			status.Setups[tag] = last
+			continue
+		}
+		if v.Revision > last.Revision {
+			_ = n.database.SaveTransferReplica(ctx, user, worker, tag, v)
+			refresh = refresh || !v.Active()
+		}
+	}
+	n.peerInference.Store(key, status)
+	if refresh {
+		select {
+		case n.inventoryHint <- struct{}{}:
+		default:
+		}
+	}
+}
+
+// Replay last-known active progress only for a still-authorized directory row.
+// Never infer presence, permission or a successful installation from this cache.
+func (n *Runtime) restoreTransferDisplay(ctx context.Context, user string, row *domain.ClusterDevice) {
+	for _, entry := range domain.ModelCatalog() {
+		state := n.database.TransferReplica(ctx, user, row.Fingerprint, entry.Tag)
+		if !state.Active() {
+			continue
+		}
+		if row.Inference == nil {
+			row.Inference = &domain.InferenceStatus{OfflineSince: time.Now().UnixMilli()}
+		}
+		row.Inference.Setups = maps.Clone(row.Inference.Setups)
+		if row.Inference.Setups == nil {
+			row.Inference.Setups = map[string]domain.ModelSetup{}
+		}
+		row.Inference.Setups[entry.Tag] = state
+	}
+}

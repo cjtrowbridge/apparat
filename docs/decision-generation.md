@@ -56,13 +56,14 @@ The local driver sends text or structured JSON state, with 1–64 named question
 
 ## Cluster operation
 
-Open **Cluster → an inference type** for three tables with the same host columns and model rows. Models by Host offers Download for missing approved tags on compatible workers you administer. Prefill TPS and Eval TPS show measured rates. A dash means no qualifying measurement. Swipe sideways or use the column arrows on smaller displays. Cluster Status shows connection, availability, resources and performance. Device details include installed and loaded context sizes. The decision checkmark distinguishes scoring from text generation. System One does not supply ordinary chat generation rates. Pool authorization is separate.
+Open **Cluster → an inference type** for three tables with the same host columns and model rows. Models by Host offers **Copy** from a verified LAN peer or **Download** over the internet for missing approved tags on compatible workers you administer. See [model distribution](model-distribution.md) for recommendations, source preparation, progress and cancellation. Prefill TPS and Eval TPS show measured rates. A dash means no qualifying measurement. Swipe sideways or use the column arrows on smaller displays. Cluster Status shows connection, availability, resources and performance. Device details include installed and loaded context sizes. The decision checkmark distinguishes scoring from text generation. System One does not supply ordinary chat generation rates. Pool authorization is separate.
 
 | Cell | Meaning and permitted action |
 | --- | --- |
 | ✓ Ready | A fresh report includes the compatible tag and digest without a known setup failure or reported context restriction. This does not guarantee a successful load. |
 | Installed | Digest missing or changed, or an unloaded decision tag has no recorded success. A validated answer or completed setup establishes readiness without another verification request. |
-| Download | Confirmed absent, compatible and allowed for this administrator |
+| Copy | Confirm the named LAN source, size and destination. Cancel setup targets only this attempt. |
+| Download | Internet download. Confirmed absent, compatible and allowed for this administrator |
 | Pulling / Failed | Show progress or safe failure and explicit retry |
 | Unknown / Unsupported | No reliable inventory or no compatible provider. Disable installation |
 

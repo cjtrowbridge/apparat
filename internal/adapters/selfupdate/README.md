@@ -29,3 +29,5 @@ The headless client pins the apparatd manifest row and download path. A differin
 
 - `linux-public.pem`: Public Ed25519 trust anchor for Linux paired release metadata beginning with the planned 0.2.1 release. Keep the signing key off-repository and back it up independently. Android APK signing remains separate.
 - `signed_set.go`: Verifies the signed Linux catalog at the candidate commit and checks version, freshness, API and schema, both component pairs and selected digest. Unauthenticated 0.1.x metadata cannot qualify an update through this client.
+
+VerifiedDisplay compares the kernel peer executable with the current signed GUI entry. Missing proof leaves approval to the daemon. See docs/lifecycle.md for deployment and fallback tests.

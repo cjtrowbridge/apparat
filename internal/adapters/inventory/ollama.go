@@ -143,7 +143,9 @@ func probe(ctx context.Context, port int, cache map[string]modelMetadata) (domai
 		if window <= 0 {
 			window = model.context
 		}
-		v.Models = append(v.Models, domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ConfiguredContext: model.context, ContextTokens: window, Text: model.text && !model.decision, Decision: model.decision, MaxContextTokens: model.maximum, Thinking: model.thinking})
+		item := domain.InventoryModel{Name: m.Name, Digest: m.Digest, Size: m.Size, Loaded: running, ConfiguredContext: model.context, ContextTokens: window, Text: model.text, Decision: model.decision, MaxContextTokens: model.maximum, Thinking: model.thinking}
+		item.Text = item.SupportsText()
+		v.Models = append(v.Models, item)
 	}
 	clear(cache)
 	for k, b := range next {

@@ -175,7 +175,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `retirement_test.go`: Verify irreversible voter withdrawal against a pinned worker fixture.
 - `worker_paths.go`: Verify an alternate address per saved worker. TestOverlayFallback exercises a failed primary path and identity mismatch.
 - `decision_tool.go`: Freeze a deterministic System One child job on the chat owner and verify typed results before handing them to the agent. TestDecision covers durable execution.
-- `model_setup.go`: Serializes administrator model orders, checks, status and cancellation. A restart drops volatile readiness and requires a fresh check.
+- `model_setup.go`: Serializes administrator model orders, checks, status and cancellation. A restart interrupts active transfers and retains completed receipts.
 - `model_native.go`: Stages and compares text manifests before applying a native default to a new download. Verify source digest, readback and temporary tag cleanup with a loopback fixture.
 - `decision_tool_test.go`: Runs synthetic System One jobs over the authenticated worker API. Check single dispatch and setup deduplication with TestDecisionAgreement.
 - `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. Run TestMeshReconnect and TestMeshAgreement with loopback available. The latter exercises four pools, contention, restart, global and project recovery through an isolated GUI. TestDecisionAgreement uses the same route for synthetic decisions and setup orders.
@@ -194,10 +194,13 @@ Model setup stores terminal phases in local_runtime. TestDecisionAgreement check
 - `desktop_transit_linux_test.go`: Exercises real ephemeral loopback listener ownership, withdrawal and refusal of wildcard and unassigned addresses.
 - `packaged.go`: Owns one app-private runtime across mobile Activity recreation. A failed start is retryable. Refuses another root and keeps process shutdown independent from view pause.
 - `packaged_test.go`: Exercises lock contention, eight concurrent attachments, profile isolation, process shutdown and restart with a temporary database.
-- `desktop_personal.go`: Requires local user consent for each incoming personal client before unlocking identities. Last-client release drops the personal key while retaining existing device protection and relay eligibility.
+- `desktop_personal.go`: Verifies signed Linux GUIs or asks for explicit local consent before unlocking identities. Last-client release drops the personal key while retaining existing device protection and relay eligibility.
 
 The standalone daemon selects worker authority explicitly before initialization. The update event writer conveys notifications only. Display, desktop relay, mobile and maintenance modes do not enroll workers. Backup and restore suppress live background operations. Test worker eligibility in internal/config and run the local process tests with the race detector. The Linux personal attachment experiment runs the original key dialogs on the daemon desktop. A user service without graphical access can relay but cannot approve personal clients.
 - `background.go`: Starts authorized inventory, chat, inference, discovery and mesh loops. A managed worker uses its existing explicit grants, the shared transit supervisor and coordinated updates only.
 - `enrollment_linux_test.go`: Exercises pairing-only client admission and forced reauthorization over a private socket using a synthetic receiver and disposable credentials.
 
 - `managed_update.go`: Coordinate maintenance across durable work, model setup, shells and peer claims.
+- `model_transfer.go`: Serves bounded verified component ranges to active pinned peers, follows transfer replicas and imports from a selected local source. Check authorization, network changes, session loss and integrity failures.
+- `model_progress.go`: Persists and publishes versioned setup states. Interrupted transfers retain partial files for explicit retry. Exercise cancellation, reconnect and out-of-order status delivery.
+- `model_transfer_test.go`: Tests pinned worker transport, missing membership, removed files and streamed registry progress.

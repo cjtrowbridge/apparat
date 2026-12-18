@@ -57,7 +57,7 @@ func TestAttachIndependentOwner(t *testing.T) {
 		t.Fatal("unexpected display")
 		return nil
 	}
-	if attach(args, die) != 1 || attach([]string{"--restore-backup", "anything"}, die) != 2 {
+	if desktopOwner(root) || attach(args, die) != 1 || attach([]string{"--restore-backup", "anything"}, die) != 2 {
 		t.Fatal("unsafe launch")
 	}
 	entries, err := os.ReadDir(root)
@@ -89,6 +89,9 @@ func TestAttachIndependentOwner(t *testing.T) {
 			t.Fatal("owner not ready")
 		case <-time.After(25 * time.Millisecond):
 		}
+	}
+	if !desktopOwner(root) {
+		t.Fatal("default launch missed active owner")
 	}
 	var clients []*localclient.Display
 	for range 2 {

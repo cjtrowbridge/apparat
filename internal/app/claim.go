@@ -158,6 +158,9 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 			v := status.(domain.InferenceStatus)
 			rows[i].Inference = &v
 		}
+		if !present || rows[i].Inference.OfflineSince != 0 {
+			node.restoreTransferDisplay(ctx, user, &rows[i])
+		}
 		cached, ok := node.peerInventory.Load(user + "/" + w.Fingerprint)
 		if ok {
 			v := cached.(domain.WorkerInventory)

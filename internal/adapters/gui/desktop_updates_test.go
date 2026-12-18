@@ -51,7 +51,7 @@ func TestLinuxUpdateSingleActivation(t *testing.T) {
 	sum := sha256.Sum256(binary)
 	digest := hex.EncodeToString(sum[:])
 	const revision = "1234567890123456789012345678901234567890"
-	const candidateVersion = "0.2.1"
+	candidateVersion := domain.ReleaseVersion()
 	public, private, err := ed25519.GenerateKey(nil)
 	if err != nil {
 		t.Fatal(err)

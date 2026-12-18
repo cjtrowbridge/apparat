@@ -12,3 +12,5 @@ Examples include the Ebitengine HUD, SQLite repositories, HTTPS REST, WireGuard 
 - Must not encode product authorization policy that belongs in the application or domain layer.
 
 The inventory adapter samples worker resources and probes the configured loopback Ollama metadata endpoints. See [worker inventory](inventory/README.md).
+
+modelstore verifies and stages public Ollama components for direct LAN distribution. See modelstore/README.md for integrity checks.

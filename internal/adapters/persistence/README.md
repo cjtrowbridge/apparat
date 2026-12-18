@@ -102,3 +102,5 @@ Keep the cancellation marker and immutable job separate. Exclude cancelled queue
 - `interfaces_test.go`: Exercises narrow legacy selections, stale edits, lost interfaces, unauthorized transit and revocation in a disposable database.
 
 - `managed_update.go`: Atomically check jobs, fence dispatch and recover a managed installation.
+
+preferences.go keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.

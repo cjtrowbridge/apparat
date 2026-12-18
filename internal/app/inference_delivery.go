@@ -34,6 +34,12 @@ func (p *inferencePool) startWorkers(ctx context.Context, workers *sync.WaitGrou
 		p.watchParticipation(ctx)
 	})
 	workers.Go(func() {
+		p.scanModels(ctx)
+	})
+	workers.Go(func() {
+		p.followTransfers(ctx)
+	})
+	workers.Go(func() {
 		p.run(ctx)
 	})
 	workers.Go(func() {
@@ -203,4 +209,11 @@ func (p *inferencePool) fanout(ctx context.Context, r domain.InferenceRoster, q 
 		p.observer.pulse()
 	}
 	return replies
+}
+
+func (p *inferencePool) signal() {
+	select {
+	case p.wake <- struct{}{}:
+	default:
+	}
 }

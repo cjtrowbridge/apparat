@@ -16,3 +16,7 @@ func attach(_ []string, _ func(context.Context, gui.RuntimeInfo) error) int {
 	fmt.Fprintln(os.Stderr, "Desktop attachment requires Linux.")
 	return 2
 }
+
+func desktopOwner(string) bool {
+	return false
+}

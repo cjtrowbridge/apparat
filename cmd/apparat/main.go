@@ -52,6 +52,9 @@ func run() (code int) {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
 	}
+	if (len(os.Args) == 1 || len(os.Args) == 3 && os.Args[1] == "--runtime-dir") && desktopOwner(cfg.RootDir) {
+		return attach([]string{"--personal", "--runtime-dir", cfg.RootDir}, gui.RunWithRuntimeInfo)
+	}
 	node, err := app.NewRuntimeWithConfig(cfg)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

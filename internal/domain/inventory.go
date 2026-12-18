@@ -78,7 +78,7 @@ func (v WorkerInventory) OllamaModelForThinking(request ModelRef, level Thinking
 	var best ModelRef
 	bestRank := 0
 	for _, m := range v.Models {
-		if !m.Text || m.Decision || !m.Thinking.Supports(level) {
+		if !m.SupportsText() || !m.Thinking.Supports(level) {
 			continue
 		}
 		local := ModelRef{Provider: "ollama", Name: m.Name, Digest: m.Digest}
@@ -97,7 +97,7 @@ func (v WorkerInventory) ReportedText() bool {
 		return false
 	}
 	for _, m := range v.Models {
-		if m.Text && !m.Decision {
+		if m.SupportsText() {
 			return true
 		}
 	}

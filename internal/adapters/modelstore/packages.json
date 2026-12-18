@@ -1,0 +1,249 @@
+{
+  "clef:latest": {
+    "digest": "7885241a86db4803ff95b6a8fc60dc132a5f9612a76db786a304cfa8c760f84b",
+    "manifest": {
+      "config": {
+        "digest": "sha256:d67cc34c1ff3c151c3bcbf4893932577004058eedcb87ef05c919d2ec492d903",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 134
+      },
+      "format": "gguf",
+      "layers": [
+        {
+          "digest": "sha256:2a3e89934a6dbd7d4c53868cd810b89c50095dd324f846d62f4e8c779547e234",
+          "from": "clef:27b-q4_K_M",
+          "mediaType": "application/vnd.ollama.image.projector",
+          "size": 931146304
+        },
+        {
+          "digest": "sha256:bd9b8ae24c5752a2bb5e2733d5168340d5f04457e02b8bf0d1bc9285ec3d4f61",
+          "from": "clef:27b-q4_K_M",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 19232219200
+        },
+        {
+          "digest": "sha256:58e1b82a691f46c155e57be607f1031930ea0cccc22daf4447f91d360f74b2d2",
+          "from": "clef:27b-q4_K_M",
+          "mediaType": "application/vnd.ollama.image.params",
+          "size": 18
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "runner": "llamacpp",
+      "schemaVersion": 2
+    }
+  },
+  "hf.co/ggml-org/Clef-2-GGUF:Q4_K_M": {
+    "digest": "7bc019d806ea9d3278de3a24bbeefea84362b4e4c336f8b0c2a1415a84ee2796",
+    "manifest": {
+      "config": {
+        "digest": "sha256:de8d1b5a2a96b78aa38a1a3d2444ee5d31cd77b1e59376df0706a58e26e1dd15",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 624
+      },
+      "layers": [
+        {
+          "digest": "sha256:3ec0af46ba4bec685f87e26980a3a3e76504f415673ad13d8318d78de63ea66b",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 33014210912
+        },
+        {
+          "digest": "sha256:d7d5c16b6b6cd77e43041ece7adcce670e9c34df54d20ab2aa408088f332a474",
+          "mediaType": "application/vnd.ollama.image.template",
+          "size": 259
+        },
+        {
+          "digest": "sha256:55bb5028c727402742f3b0169939fa7d7a9e15a498e64151a6b67fd88b3d6557",
+          "mediaType": "application/vnd.ollama.image.projector",
+          "size": 614194400
+        },
+        {
+          "digest": "sha256:5fcd38a2a742528dc7498c42f524201cb8c77da4b96a86596234214b85a24a04",
+          "mediaType": "application/vnd.ollama.image.params",
+          "size": 67
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "schemaVersion": 2
+    }
+  },
+  "laya:latest": {
+    "digest": "1f196b378202837961e8856ceeb36af8b03c4b6158f6b02f15cc2b0a99b65e5a",
+    "manifest": {
+      "config": {
+        "digest": "sha256:ec1b585960b22e28515ef04cd8fc651d56e873e0f945c5b7b1266c21c9472ca7",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 148
+      },
+      "format": "gguf",
+      "layers": [
+        {
+          "digest": "sha256:f78e1d7cba4fda48446fe66552c421d36119f927ff5e8b177a3bd3fbeb236427",
+          "from": "laya:421m-english-bf16",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 844026784
+        },
+        {
+          "digest": "sha256:b837481ff8556a29d9bb27ac280c23495a491e7268d8f043f2e617f7f795d089",
+          "mediaType": "application/vnd.ollama.image.params",
+          "size": 16
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "runner": "llamacpp",
+      "schemaVersion": 2
+    }
+  },
+  "nemotron-3.5-decision:latest": {
+    "digest": "a01f9cae46227aab17804d269468312f3cce55d6592cb420ee19081c13e32f52",
+    "manifest": {
+      "config": {
+        "digest": "sha256:2514e79be7e326298f7cc7cb460af984145fc6d6b6468c701ba7738408a79b1a",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 120
+      },
+      "format": "gguf",
+      "layers": [
+        {
+          "digest": "sha256:cde58ef08f8e96e41e4256327739c7fca94f0279f5544dfcfc561c4b43204f1a",
+          "from": "nemotron-3.5-decision-8b-nvfp4-ollama.gguf",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 8860077664
+        },
+        {
+          "digest": "sha256:8a0c5e232551abcb102d1bd39a34866ef4520361b613bd6405d55b36562e4d88",
+          "mediaType": "application/vnd.ollama.image.license",
+          "size": 2618
+        },
+        {
+          "digest": "sha256:4511492d4262c6e17feb3bdcd69f694ef232095731e9124cf8e956b9b6f7f2e5",
+          "mediaType": "application/vnd.ollama.image.license",
+          "size": 859
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "runner": "llamacpp",
+      "schemaVersion": 2
+    }
+  },
+  "qwen3.5:4b": {
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "manifest": {
+      "config": {
+        "digest": "sha256:788a4d94bc3f431ac0cd067005be4b838a09330427962952420b05d10ecf84db",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 177
+      },
+      "format": "gguf",
+      "layers": [
+        {
+          "digest": "sha256:e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60",
+          "from": "mmproj.gguf",
+          "mediaType": "application/vnd.ollama.image.projector",
+          "size": 675569120
+        },
+        {
+          "digest": "sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+          "from": "model.gguf",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 2648593216
+        },
+        {
+          "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+          "mediaType": "application/vnd.ollama.image.template",
+          "size": 13
+        },
+        {
+          "digest": "sha256:50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+          "mediaType": "application/vnd.ollama.image.license",
+          "size": 11343
+        },
+        {
+          "digest": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+          "mediaType": "application/vnd.ollama.image.params",
+          "size": 65
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "runner": "llamacpp",
+      "schemaVersion": 2
+    }
+  },
+  "qwen3.8:27b": {
+    "digest": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+    "manifest": {
+      "config": {
+        "digest": "sha256:492b2922d38e553cabc2d319345644ed482874fbf5e5c9e4495cbf8e17b0cf5f",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 215
+      },
+      "format": "gguf",
+      "layers": [
+        {
+          "digest": "sha256:ac3714bfdddeca31351f2752bf1a63f266f4df87c0b68c895e44945ca704448e",
+          "from": "qwen3.8:27b-q4_K_M",
+          "mediaType": "application/vnd.ollama.image.projector",
+          "size": 931146016
+        },
+        {
+          "digest": "sha256:f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d",
+          "from": "qwen3.8:27b-q4_K_M",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 16810714464
+        },
+        {
+          "digest": "sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1",
+          "from": "qwen3.8:27b-q4_K_M",
+          "mediaType": "application/vnd.ollama.image.license",
+          "size": 11345
+        },
+        {
+          "digest": "sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+          "mediaType": "application/vnd.ollama.image.params",
+          "size": 114
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "runner": "llamacpp",
+      "schemaVersion": 2
+    }
+  },
+  "qwen4:35b-a3b-q4_K_M": {
+    "digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+    "manifest": {
+      "config": {
+        "digest": "sha256:8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 179
+      },
+      "format": "gguf",
+      "layers": [
+        {
+          "digest": "sha256:fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+          "from": "mmproj-qwen4-35b-a3b-bf16.gguf",
+          "mediaType": "application/vnd.ollama.image.projector",
+          "size": 902822112
+        },
+        {
+          "digest": "sha256:daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+          "from": "qwen4-35b-a3b-q4_K_M.gguf",
+          "mediaType": "application/vnd.ollama.image.model",
+          "size": 36078191648
+        },
+        {
+          "digest": "sha256:a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+          "mediaType": "application/vnd.ollama.image.license",
+          "size": 11311
+        },
+        {
+          "digest": "sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+          "mediaType": "application/vnd.ollama.image.params",
+          "size": 114
+        }
+      ],
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "runner": "llamacpp",
+      "schemaVersion": 2
+    }
+  }
+}

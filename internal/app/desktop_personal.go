@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/keydialog"
+	"github.com/cjtrowbridge/apparat/internal/adapters/selfupdate"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -29,10 +30,12 @@ func (node *Runtime) beginDesktopSession(ctx context.Context, pid int, dialog id
 		return "", nil, fmt.Errorf("personal service unavailable")
 	}
 	defer sessions.Unlock()
-	const approve = "Allow this client"
-	answer, ok := nativeQuestion(dialog, "choose", "Connect Apparat display", fmt.Sprintf("Allow local Apparat process %d to access personal projects, cluster controls and conversations for this session? Approve only a client you just launched.", pid), approve)
-	if !ok || answer != approve || ctx.Err() != nil {
-		return "", nil, fmt.Errorf("client approval required")
+	if !selfupdate.VerifiedDisplay(pid) {
+		const approve = "Allow this client"
+		answer, ok := nativeQuestion(dialog, "choose", "Connect Apparat display", fmt.Sprintf("Allow local Apparat process %d to access personal projects, cluster controls and conversations for this session? Approve only a client you just launched.", pid), approve)
+		if !ok || answer != approve || ctx.Err() != nil {
+			return "", nil, fmt.Errorf("client approval required")
+		}
 	}
 	if sessions.count > 0 && sessions.enrolling {
 		return "", nil, fmt.Errorf("finish the pending identity transfer first")

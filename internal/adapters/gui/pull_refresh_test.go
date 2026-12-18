@@ -5,6 +5,8 @@
 package gui
 
 import (
+	"context"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -104,5 +106,109 @@ func TestMatrixClearance(t *testing.T) {
 		if bottom <= pane.ViewRect().Min.Y || bottom > y-pttRadius {
 			t.Fatalf("%s last table edge %d, PTT starts %d, viewport %v", place, bottom, y-pttRadius, pane.ViewRect())
 		}
+	}
+}
+
+type matrixSetupFixture struct {
+	*projectionSource
+	host    string
+	command domain.InferenceCommand
+}
+
+func (s *matrixSetupFixture) ModelOperation(_ context.Context, host string, q domain.InferenceCommand) error {
+	s.host = host
+	s.command = q
+	return nil
+}
+
+func TestRecommendedMatrix(t *testing.T) {
+	const decision = "decision-generation"
+	const text = "text-generation"
+	const clef = "hf.co/ggml-org/Clef-2-GGUF:Q4_K_M"
+	wantText := []string{"qwen4:35b-a3b-q4_K_M", "qwen3.8:27b", "qwen3.5:4b"}
+	wantDecision := []string{"laya:latest", "clef:latest", "nemotron-3.5-decision:latest", clef}
+	if !slices.Equal(matrixTags(nil, text), wantText) || !slices.Equal(matrixTags(nil, decision), wantDecision) || len(matrixTags(nil, "image-generation")) != 0 {
+		t.Fatal("unexpected recommendations for an empty cluster")
+	}
+	d := domain.ClusterDevice{Admin: true, Fingerprint: "worker", Host: "fixture", Inventory: &domain.WorkerInventory{Version: "1", Observed: time.Now().Unix()}, Inference: &domain.InferenceStatus{Installer: true}}
+	label, action, _ := modelCell(d, clef, decision)
+	if label != "Update worker" || action != "" {
+		t.Fatal("older worker cannot install Clef-2", label, action)
+	}
+	d.Inference.InstallerTags = append(slices.Clone(wantText), wantDecision...)
+	for kind, tags := range map[string][]string{text: wantText, decision: wantDecision} {
+		for _, tag := range tags {
+			_, action, ref := modelCell(d, tag, kind)
+			if action != "Download" || ref.Name != tag || ref.Worker != d.Fingerprint {
+				t.Fatal(kind, tag, action, ref)
+			}
+		}
+	}
+	for _, width := range []int{400, 1500} {
+		g := inventoryGame(t, width, 800)
+		src := &matrixSetupFixture{projectionSource: &projectionSource{}}
+		g.runtimeInfo.Queries = src
+		g.serviceProjection.Devices = []domain.ClusterDevice{d}
+		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+		for i, section := range tab.Sections {
+			if section.ActionID == decision || section.ActionID == text {
+				g.selectSection(hud.TabCluster, i)
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+			}
+		}
+		_, opt := g.matrixChoice(d, clef, decision)
+		if opt.Label != "Download" || opt.Run == nil || !strings.Contains(opt.Confirm, "Clef-2-Q4_K_M.gguf") || src.host != "" {
+			t.Fatal("expected confirmation before download")
+		}
+		err := opt.Run(t.Context(), "")
+		if err != nil || src.host != d.Fingerprint || src.command.Model.Name != clef || src.command.Pool != decision || src.command.Operation != "install-model" {
+			t.Fatal("wrong worker setup", err, src.command)
+		}
+	}
+	d.Inference.PeerInstall = true
+	peer := d
+	peer.Fingerprint = "source"
+	peer.Inference = &domain.InferenceStatus{Offers: map[string]int64{clef: 100}}
+	g := inventoryGame(t, 400, 800)
+	src := &matrixSetupFixture{projectionSource: &projectionSource{}}
+	g.runtimeInfo.Queries = src
+	g.serviceProjection.Devices = []domain.ClusterDevice{d, peer}
+	_, copyOption := g.matrixChoice(d, clef, decision)
+	if copyOption.Label != "Copy" || copyOption.Run(t.Context(), "") != nil || src.command.Source != "source" {
+		t.Fatal("missing peer request")
+	}
+	d.Inference.Setups = map[string]domain.ModelSetup{clef: {Source: "source", Phase: "Copying", Completed: 42, Total: 100, ID: "attempt"}}
+	label, cancel := g.matrixChoice(d, clef, decision)
+	if label != "Copying 42%" || cancel.Label != "Cancel setup" || cancel.Run(t.Context(), "") != nil || src.command.ID != "attempt" || src.command.Operation != "cancel-model" {
+		t.Fatal("missing cancellable progress")
+	}
+	peer.Inference.OfflineSince = 1
+	d.Inference.Setups[clef] = domain.ModelSetup{Source: "source", Phase: "Interrupted"}
+	_, retry := g.matrixChoice(d, clef, decision)
+	if retry.Run != nil {
+		t.Fatal("peer loss enabled a registry retry")
+	}
+	d.Inference.Setups = nil
+	d.Inventory.Models = []domain.InventoryModel{{Name: "other", Text: true}, {Name: wantText[1], Text: true}, {Name: strings.ToLower(clef), Text: true}}
+	workers := []domain.ClusterDevice{d, d}
+	if !slices.Equal(matrixTags(workers, text), append(wantText, "other")) || !slices.Equal(matrixTags(workers, decision), wantDecision) {
+		t.Fatal("duplicate rows or wrong kind")
+	}
+	label, action, _ = modelCell(d, clef, decision)
+	if label != "Incompatible" || action != "" {
+		t.Fatal("missing decision capability", label, action)
+	}
+	d.Inventory.Models[2].Decision = true
+	d.Inference.Setups = map[string]domain.ModelSetup{clef: {Phase: "Ready", Digest: "abc"}}
+	d.Inventory.Models[2].Digest = "abc"
+	label, action, _ = modelCell(d, clef, decision)
+	if label != "✓ Ready" || action != "" {
+		t.Fatal(label, action)
+	}
+	d.Inventory.Retrying = true
+	_, action, _ = modelCell(d, wantText[0], text)
+	if action != "" {
+		t.Fatal("stale inventory cannot offer a download")
 	}
 }

@@ -10,6 +10,9 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"io"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -80,8 +83,12 @@ func (c *Client) verifySet(ctx context.Context, r Release) error {
 	if err != nil || len(data) > 32768 {
 		return ErrMetadata
 	}
+	return c.verifyCatalog(data, r)
+}
+
+func (c *Client) verifyCatalog(data []byte, r Release) error {
 	var envelope signedSet
-	err = json.Unmarshal(data, &envelope)
+	err := json.Unmarshal(data, &envelope)
 	key := c.releaseKey
 	if key == nil {
 		key = pinnedKey()
@@ -122,4 +129,36 @@ func NewPinnedClient(key ed25519.PublicKey) *Client {
 	c := NewClient()
 	c.releaseKey = append(ed25519.PublicKey{}, key...)
 	return c
+}
+
+// VerifiedDisplay checks the actual kernel peer executable against the signed
+// release alongside this daemon. No client-supplied path or PID is accepted.
+func VerifiedDisplay(pid int) bool {
+	if runtime.GOOS != "linux" || pid <= 0 {
+		return false
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return false
+	}
+	dir := filepath.Dir(exe)
+	path := filepath.Join(dir, "manifest.json")
+	_, err = os.Lstat(path)
+	if os.IsNotExist(err) {
+		path = filepath.Join(dir, "apparat-release.json")
+	}
+	info, err := os.Lstat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 32768 {
+		return false
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || len(data) > 32768 {
+		return false
+	}
+	peer := "/proc/" + strconv.Itoa(pid) + "/exe"
+	digest, err := Digest(peer)
+	if err != nil {
+		return false
+	}
+	return NewClient().verifyCatalog(data, Release{Version: domain.ReleaseVersion(), SHA256: digest}) == nil
 }

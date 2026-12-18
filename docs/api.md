@@ -207,7 +207,7 @@ The development Linux endpoint is private to one installation. See the [protocol
 | Grant | Wire operations | Owner and verification |
 | --- | --- | --- |
 | Display | `status`, `services`, `read`, `watch`, `change`, `display`, `display-save` | The daemon reports PID, role, version, local device key state, transit and personal lock separately. Placement uses a durable revision. Display edits require their original base. Reload on conflict. |
-| Local consent | `authorize` | The daemon asks for approval of the connecting PID. The live socket holds one of at most four leases. Further requests require the same PID and token. Close, identity change or expiry withdraws the grant. |
+| Local consent | `authorize` | The Linux daemon verifies the kernel peer executable against the pinned signed GUI catalog or asks for explicit process approval. The live socket holds one of at most four leases. Further requests require the same PID and token. Close, identity change or expiry withdraws the grant. |
 | Enrollment only | `receive-identity` | A user who chose Join can receive one identity through the daemon prompt. Reconnect and authorize before using personal commands. |
 | Identity and settings | `rename`, `check-worker`, `pair`, `claim`, `speech`, `save-speech`, `save-personal-display`, `network` | Personal commands use daemon services. Native prompts handle secrets. A network edit checks the prior selection and current profiles. The client retains speech capture. |
 | Cluster and project catalog | `cluster`, `page-action`, `directory`, `refresh`, `catalog`, `projects`, `default`, `set-default`, `register`, `remove`, `setup`, `providers` | Rebuild projections from the current owner. Page references are single-use, session-bound and time-limited. Resolve changed membership and permissions again at the owner. |
@@ -216,3 +216,9 @@ The development Linux endpoint is private to one installation. See the [protocol
 | Local maintenance | `prepare-upgrade` | Only a peer running the same daemon executable can request a voluntary exit. Admission must be idle and the runtime must successfully fence work. The lifecycle coordinator checks for a clean process exit. A dropped acknowledgement requires inspecting the owner. |
 
 The outer frame limit is 16 KiB. Personal messages use authenticated segments with a 4 MiB aggregate limit per direction. Ordinary socket exchanges have an eight-second limit. The server bounds ordinary window work to five seconds, personal operations to 90 seconds and personal approval to three minutes. A lease lasts up to 30 minutes. The first implementation closes the GUI upon lease loss. Preserve drafts before expiry. Automatic reconnection with pending edits, larger transfers and historical operation lookup for every mutation remain open.
+
+## Model transfers
+
+An administrator sends install-model with the destination Model.Worker and optional Source fingerprint. An empty Source requests registry access. Peer requests require PeerInstall and an exact approved package. The destination issues an attempt ID. cancel-model must match that attempt and tag. Inference status includes InstallerTags, Offers (tag to bytes) and Setups (ID, Source, Manifest, Revision, Phase, Completed, Total, Digest, Port and Version). Only fresh inventory can confirm current readiness.
+
+Active worker peers use POST /v1/inference/peer with model-progress for setup snapshots or model-block for a catalog Model.Name, Pool, Blob digest and aligned Offset. Each response carries at most 2 MiB of binary data as base64 Block. Membership, participation and file availability are rechecked. Reject broken transfers. See [source policy](model-distribution.md).
