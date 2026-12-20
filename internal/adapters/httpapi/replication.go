@@ -97,6 +97,7 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 	}
 	pools := append([]string(nil), r.View.Pools...)
 	sort.Strings(pools)
+	more := false
 	for start := 0; start == 0 || start < len(pools); start += 32 {
 		batch := persistence.SyncCursor{Revision: cursor.Revision, Queues: map[string]int64{}}
 		batch.UsageHead = cursor.UsageHead
@@ -123,16 +124,26 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 				return 0, err
 			}
 		}
-		err = db.ApplyReplica(ctx, c.Worker, c.Access, cursor, page)
+		access := c.Access
+		// A role change can race the login. Install a signed downgrade
+		// immediately, but never promote a session from a snapshot.
+		if page.Snapshot != nil && !page.Snapshot.View.Admin {
+			access.Admin = false
+		}
+		err = db.ApplyReplica(ctx, c.Worker, access, cursor, page)
 		if err != nil {
 			return 0, err
+		}
+		if access.Admin != c.Access.Admin {
+			return 0, errors.New("administrator access changed, reconnect to refresh permissions")
 		}
 		if page.Snapshot != nil {
 			return 0, nil
 		}
+		// A continuously busy pool must not starve later pools or receipts.
 		for _, changes := range page.Queues {
 			if len(changes) == 64 {
-				return 0, nil
+				more = true
 			}
 		}
 	}
@@ -152,6 +163,9 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 			}
 			return 0, nil
 		}
+	}
+	if more {
+		return 0, nil
 	}
 	return r.View.PollSeconds, nil
 }

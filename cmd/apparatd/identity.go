@@ -7,11 +7,15 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/app"
 	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"github.com/cjtrowbridge/apparat/internal/platform"
@@ -158,6 +162,14 @@ func trustHost(args []string) int {
 }
 
 func workspaceAccess(args []string) int {
+	if len(args) == 1 && args[0] == "trial" {
+		return workspaceTrial()
+	}
+	if len(args) == 1 && args[0] == "--help" {
+		fmt.Println("apparatd workspace-access trial | status PROJECT_ID USER_FINGERPRINT | grant|revoke PROJECT_ID USER_FINGERPRINT SCOPE")
+		fmt.Println("Trial registers a disposable checkout on this initialized worker. It deletes the trial on Enter, disconnect, interrupt or after 30 minutes. Use synthetic data only.")
+		return 0
+	}
 	status := len(args) == 3 && args[0] == "status"
 	if !status && (len(args) != 4 || (args[0] != "grant" && args[0] != "revoke")) {
 		fmt.Fprintln(os.Stderr, "Usage: apparatd workspace-access status PROJECT_ID USER_FINGERPRINT")
@@ -215,5 +227,43 @@ func setupNetworks(cfg config.Config, names []string) int {
 		fmt.Fprintln(os.Stderr, "Use apparatd network-setup INTERFACE... or network-setup none")
 		return 1
 	}
+	return 0
+}
+
+func workspaceTrial() int {
+	cfg, err := config.Load(config.Options{DefaultMode: config.ModeHeadless, BinaryName: "apparatd"})
+	if err != nil {
+		return 2
+	}
+	info, err := os.Stat(cfg.DatabasePath)
+	if err != nil || !info.Mode().IsRegular() {
+		fmt.Fprintln(os.Stderr, "An initialized Apparat worker is required.")
+		return 1
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	defer stop()
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+	db, err := persistence.Open(ctx, cfg.DatabasePath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Cannot open the worker database.")
+		return 1
+	}
+	defer func() {
+		_ = db.Close()
+	}()
+	err = app.WorkspaceTrial(ctx, db, cfg.CacheDir, func(name string) {
+		fmt.Println(name, "ready. Synthetic data only. Press Enter to remove this trial. Expires in 30 minutes.")
+		go func() {
+			var line [1]byte
+			_, _ = os.Stdin.Read(line[:])
+			cancel()
+		}()
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Workspace trial failed. Inspect the worker catalog and trial cache before retrying.")
+		return 1
+	}
+	fmt.Println("Trial registration and checkout removed.")
 	return 0
 }

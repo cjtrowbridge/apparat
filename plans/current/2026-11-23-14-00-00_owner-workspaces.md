@@ -67,3 +67,9 @@ The idle watch stayed open after blocking a reader until the worker began period
 Exercise paginated owner catalog access, changed-file detection in a large directory and simultaneous terminal subscriptions across bridge loss in disposable Linux fixtures. Measure observed times separately from the physical phone acceptance criteria.
 
 Two Linux race runs paged 256 unique registrations in 568–572 ms. Directory status found the one modified file among 2,048 in 170–212 ms. Eight simultaneous terminal readers saw the same update after the owner issued it with both relays locked. Restoring only the backup delivered it to all eight in 579–634 ms from input. These samples include race instrumentation and loopback transport. They establish no deployment throughput or mobile latency target.
+
+### December 20 · Authorized physical project trial
+
+Use Phase 11C and mesh Stage 0.5 for the approved temporary project on trashcan0. The existing admin API clones private repositories and has no test checkout lifecycle. Add an owner-local workspace-access trial command for a unique private Git fixture, using the existing initialized store, membership and task controls. Accept no supplied path, target or grant. Remove only its unchanged registration and disposable tree at operator exit, disconnect or timeout. Verify isolation and cleanup before physical use. Preserve all other registrations.
+
+WorkspaceTrial tests passed twice for cleanup and registration isolation. Physical save, project chat and shell remain pending.

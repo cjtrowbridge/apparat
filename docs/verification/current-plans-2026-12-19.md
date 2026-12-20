@@ -13,7 +13,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Verify cross-platform listener defaults, discovery expiry and local token lifecycle. |
-| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Verify policy receipt recovery and independent administrators. |
+| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Policy receipt recovery and independent administrator edits passed in isolation. Retention remains open. |
 | 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Repeat the isolated load measurements across devices and verify routed saves on a disposable physical checkout. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
@@ -91,7 +91,9 @@ Phase 10 lines 1772–1786 still makes this a prerequisite to enrollment, yet in
 
 Phase 10 lines 1840–1851 and Phase 13. Seven numbered outcomes are unchecked, despite the primary Pixel pairing, distinct device bindings, signed authority handoff, hash result and desktop catch-up to revision 3 recorded in both documents. That proof covers one owner. The wider replicated inference queue has different acceptance criteria.
 
-**Next step** — Mark the demonstrated single-owner scenario separately. Test stale edits, a revoked or blocked reader, snapshot recovery after compaction and duplicate completion across restart. Verify unchanged authorized cursors avoid event reads and revoked cursors expose nothing. Use independent-admin fixtures as agreed. Close this slice when policy and queue replicas converge without resurrecting a denied action. Move remaining model-default evidence to Phase 12 and keep the shared queue protocol under Phase 13.
+TestMeshPolicyRecovery reproduced receipt starvation and stale administrative data. The fixed relay fixture advanced both pages to 64, resumed after reader restart, rejected a stale edit and delayed receipts after demotion, and rebuilt the chain after fresh login. Independent administrators used isolated stores. Production history was unchanged.
+
+**Next step** — Test policy snapshot recovery after compaction and duplicate completion across restart. Verify unchanged authorized cursors avoid event reads and revoked cursors expose nothing. Use independent-admin fixtures as agreed. Close this slice when policy and queue replicas converge without resurrecting a denied action. Move remaining model-default evidence to Phase 12 and keep the shared queue protocol under Phase 13.
 
 ### 5. [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) · Verify revocation first
 

@@ -263,3 +263,7 @@ Workers advertising VersionedCopies can read from another capable worker on the 
 * This is a read-only Apparat subset. There are no anonymous requests, arbitrary uploads, registry credentials or redirects. Both endpoints enforce node certificates, active roster, participation and LAN policy. Invalid ranges return 416. Authorization or unavailable content can return 403. Setup conflicts return 409 with a bounded reason. Only recognized reasons cross the personal session boundary.
 
 RepairTextCopy signals that a worker can recover a failed text import using the previous source, package manifest and the currently installed digest. A nonempty Model.Digest on an install command is rejected unless those identities match a failed text runner receipt. Refresh provider identity again before local creation.
+
+### Replica catch-up
+
+Sync processes all requested pool batches and one authorized policy receipt page before retrying full queue pages. A verified demotion replaces the administrator view and clears its receipt cursor before requesting reconnection. A promotion requires fresh authorization.

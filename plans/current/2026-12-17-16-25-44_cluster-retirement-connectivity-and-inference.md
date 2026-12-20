@@ -304,3 +304,13 @@ The 0.2.14 qwen3.5:4b replay read the setup and decision articles and prepared a
 Under the Phase 10 API and mesh contract, reconcile missing worker routes in OpenAPI, check responses and request fields through the pinned test session and retain the existing loopback and task checks. Cover model registry range semantics separately from HTTP login. No change to runtime authorization or protocol.
 
 The handler inventory found 15 missing v1 entries and two missing registry templates. All 32 fixed worker v1 paths now have entries. TestPinnedWorkerClaim checked 13 successful exchanges, including device login and all four hash operations. TestContractRoutes checked six local reads. Existing path and schema definitions compared equal after JSON parsing and all local references resolved. Status codes and WebSocket semantics are documented separately from the sampled success checks. Full error and service coverage remain open.
+
+### Stage 0.5–0.6 · Routed policy recovery
+
+Exercise the Phase 10 policy checks from the personal cluster plan through an authorized relay with interrupted access and an independently authenticated administrator. Keep all policy and task writes in isolated fixtures.
+
+### Stage 0.8 · Additional approved Linux bridge
+
+The owner approved cj-chromebase as a second Linux transit device and an isolated temporary project on trashcan0. Use the normal signed Linux package, independent node identity, personal pairing and explicit network selections. Check real route use separately from network reachability. Retain existing grants elsewhere.
+
+The second host joined Tailscale. Its signed Linux package was staged. Device enrollment and observed failover remain pending.

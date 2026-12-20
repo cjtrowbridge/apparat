@@ -130,3 +130,10 @@ func (db *DB) CatalogMember(ctx context.Context, cluster, user string) (bool, er
 	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM cluster_users WHERE cluster=? AND user_id=? AND admission='approved')", cluster, user).Scan(&allowed)
 	return allowed, err
 }
+
+// RemoveTrialProject only withdraws the exact registration created by a trial.
+// A project retargeted by another operator must survive cleanup.
+func (db *DB) RemoveTrialProject(ctx context.Context, id, location string) error {
+	result, err := db.sql.ExecContext(ctx, "DELETE FROM project_registry WHERE id=? AND location=?", id, location)
+	return changedProject(result, err)
+}

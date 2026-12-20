@@ -204,6 +204,8 @@ The Project Repos list uses blue outlines for repos without configured actions a
 
 Phase 9A provides offline file editing, Git operations, durable local drafts and manual Task results before cluster enrollment. Phase 11A will verify those workflows in the mixed local and remote catalog. Phase 11C adds the owner workspace protocol. Files, Editor, Terminal and Tasks operate on the selected checkout. Chat preserves existing local conversations and reserves the remote destination for a future release.
 
+To test a remote project using synthetic data, run `apparatd workspace-access trial` on the initialized worker as the service user. Keep the terminal open and finish within 30 minutes. Press Enter to delete the disposable checkout. See [trial cleanup](docs/workspaces.md#disposable-worker-project).
+
 For worker access, run `apparatd workspace-access grant PROJECT_ID USER_FINGERPRINT read` as the service user on the worker. Grant additional scopes individually. Select **Cluster → this device → Performance** to save a recent capture, record a diagnostic session or inspect a saved file. [Workspace operation and diagnostics guide](docs/workspaces.md)
 
 The longer-term workspace includes:

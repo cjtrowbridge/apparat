@@ -104,3 +104,5 @@ Keep the cancellation marker and immutable job separate. Exclude cancelled queue
 - `managed_update.go`: Atomically check jobs, fence dispatch and recover a managed installation.
 
 preferences.go keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.
+
+`projects.go` removes a trial registration only when its ID and location still match. A mismatch requires operator inspection. Run the WorkspaceTrial tests in internal/app to check isolation.

@@ -107,4 +107,10 @@ Use existing reader-specific pages and worker signing for compatible peers. Bind
 
 - [x] TestQueueSnapshotWithdrawalDuringCatchup failed before the correction and passed three times afterward. The new snapshot removes rows written after the original request cursor. A delayed page cannot restore them. Re-grant starts with no cached rows for that pool.
 - [x] TestPinnedWorkerClaim recovered 66 latest task states in two signed pages from an offline cursor of 1 after a temporary owner dropped 67 superseded events. The reader closed and reopened SQLite at revision 129 and caught up to 133. Invalid signatures, a different reader and a different cursor failed. A legacy request returned its existing format. TestMeshHashRecovery also synchronized two tasks through the relay. Five targeted tests passed twice under race detection.
-- [ ] Verify policy receipt recovery separately. Keep production history intact. General retention and permission changes across independent administrators remain open.
+- [x] Verify policy receipt recovery separately, including changes by independent administrators. General retention remains open.
+
+### December 20 · Phase 10 policy receipt recovery
+
+Verify bounded receipt progress alongside a full queue page, restart the reader between receipt pages and reconcile competing edits by independent administrators. Require an authenticated downgrade to remove the admin projection and received policy pages even when the login predates demotion. Reject a delayed page and require fresh authorization for a subsequent promotion. Use only disposable identities and databases.
+
+TestMeshPolicyRecovery reproduced receipt starvation and stale administrative data. The fixed relay fixture advanced both pages to 64, resumed after reader restart, rejected a stale edit and delayed receipts after demotion, and rebuilt the chain after fresh login. Independent administrators used isolated stores. Production history was unchanged.

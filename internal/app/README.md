@@ -213,3 +213,8 @@ The standalone daemon selects worker authority explicitly before initialization.
 `mesh.go` cancels accepted streams on listener failure before joining their handlers. `TestTransitListenerFailureAtCapacity` in `desktop_transit_linux_test.go` fills the sixteen slots, checks overflow closure and verifies supervisor recovery without editing grants.
 
 The knowledge declaration in `chat_tools.go` points to both setup and mesh troubleshooting. Verify both paths in each scope with `TestKnowledge`. `TestSharedChatPrefixFingerprint` in `chat_prompt_test.go` covers the serialized declaration and `TestChatPrimingPrefix` checks shared prefix reuse. The optional installed-model test verifies article selection and decision arguments without issuing a decision.
+
+- `mesh_policy_test.go`: TestMeshPolicyRecovery checks independent administrators, full queue and receipt pages, disconnection, local restart and removal of stale administrative state. Uses disposable SQLite databases and loopback relay sockets. Run through the build gate with race detection.
+
+- `workspace_trial.go`: Owns a time-limited, disposable checkout for operator-led workspace acceptance on an initialized worker. Cleanup is scoped to its generated directory and registration. TestWorkspaceTrial covers cancellation, registration replacement and cleanup.
+- `workspace_trial_test.go`: Exercises the temporary project against an isolated SQLite owner and preserves a preexisting registration.

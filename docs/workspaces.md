@@ -43,3 +43,9 @@ Release acceptance exercises both roles against two isolated worker APIs, includ
 Selecting a file opens a selectable document in the Editor tab. Writers can choose Edit to modify it in place. Cancel returns to viewing and asks for confirmation when the draft has changed. Save checks the opening revision on the owning node and returns to Files after success. A failed save retains the draft. Compare with saved file before rebasing a conflicting draft.
 
 On Linux with xdg-open, Edit externally opens a private UTF-8 working copy. Save that copy in the external application, then choose Import external edits in Apparat. Inspect the draft and save it to the original host. Temporary copies are removed after import or an orderly Apparat exit. Android supports the in-app workflow with the system keyboard.
+
+## Disposable worker project
+
+Run `apparatd workspace-access trial` as the worker service account with Git available and the same runtime directory as the running worker. Keep stdin connected. Refresh Projects on another authorized device and match the printed Apparat-trial name before using marker.txt, project chat or a project shell. Existing membership rules apply. Use synthetic data only. Stop the shell and finish pending work first.
+
+The first input byte, EOF, hangup, interrupt, termination or 30-minute timeout triggers removal of the matching registration and generated checkout. This does not purge activity history. After a crash or cleanup error, check the catalog and workspace-trial directories under the runtime cache. Verify the original generated path and registration before cleaning up any residue. Preserve reassigned entries and unrelated projects.
