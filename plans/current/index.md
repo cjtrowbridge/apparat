@@ -2,7 +2,7 @@
 
 Format: `last_modified | path | title | summary`
 
-2026-12-19-20-20-27 | plans/current/2026-12-19-20-13-25_chat-speech.md | Offline chat playback on Pixel 4a | Package Pocket TTS for Android and toggle speech on project and global chat bubbles.
+2026-12-19-20-47-32 | plans/current/2026-12-19-20-13-25_chat-speech.md | Offline chat playback on Pixel 4a | Package Pocket TTS for Android and toggle speech on project and global chat bubbles.
 2026-12-18-13-19-16 | plans/current/2026-12-18-10-41-36_cluster-model-distribution.md | Cluster model distribution and desktop access | Restore Steam Machine client launch and qualify authenticated, resumable model installation from cluster peers with replicated progress and cancellation.
 2026-12-18-10-28-52 | plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md | Authenticated cluster mesh, worker retirement and inference management | Prove automatic routing and authorized queue access through the cluster mesh before resuming retirement, inference, model setup and list refresh.
 2026-12-18-09-43-01 | plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md | Apparat 0.2.1 universal daemon, clients and installation lifecycle | Move node ownership to apparatd and qualify compatible desktop, headless and packaged mobile clients through recoverable installation, migration and regression gates.

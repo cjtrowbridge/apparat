@@ -1089,4 +1089,4 @@ In global chat, “No enabled Chat Pool worker” means the reporting hosts for 
 
 ### Android chat playback
 
-Tap a request or reply in project or global chat and choose **Play**. The control changes to **Stop** until playback ends. Playing another message replaces the first. Leaving the conversation, backgrounding the app or starting canvas PTT also stops reading. Speech uses the packaged English Pocket TTS 18M Alba voice locally and requires no voice download. If playback fails, try Play again and check media volume. First Android builds require the downloads described in scripts/README.md.
+Tap a request or reply in project or global chat and choose **Play**. The control changes to **Stop** until playback ends. Playing another message replaces the first. Leaving the conversation, backgrounding the app or starting canvas PTT also stops reading. Sentences and separate lines are read individually with a brief pause. Speech uses the packaged English Pocket TTS 18M Alba voice locally and requires no voice download. If playback fails, try Play again and check media volume. First Android builds require the downloads described in scripts/README.md.

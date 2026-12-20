@@ -180,6 +180,16 @@ final class PocketModel implements AutoCloseable {
         void write(float[] pcm) throws Exception;
     }
     void speak(String text, Sink sink) throws Exception {
+        boolean first = true;
+        for (String part : SpeechPhrases.split(text)) {
+            if (!sink.active()) return;
+            if (!first) sink.write(new float[2400]);
+            phrase(part, sink);
+            first = false;
+        }
+    }
+    private void phrase(String text, Sink sink) throws Exception {
+        if (!sink.active()) return;
         List<Integer> ids = tokens(text);
         int count = ids.size();
         int frames = 25 + (count * 25 + 5) / 6;
@@ -187,8 +197,9 @@ final class PocketModel implements AutoCloseable {
             int middle = text.offsetByCodePoints(0, text.codePointCount(0, text.length()) / 2);
             int split = text.lastIndexOf(' ', middle);
             if (split < 1) split = middle;
-            speak(text.substring(0, split).trim(), sink);
-            if (sink.active()) speak(text.substring(split).trim(), sink);
+            phrase(text.substring(0, split).trim(), sink);
+            if (sink.active()) sink.write(new float[2400]);
+            phrase(text.substring(split).trim(), sink);
             return;
         }
         float[] embeddings = new float[count * 512];

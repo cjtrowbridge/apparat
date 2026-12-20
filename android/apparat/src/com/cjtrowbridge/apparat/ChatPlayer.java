@@ -85,19 +85,7 @@ final class ChatPlayer {
                 int min = AudioTrack.getMinBufferSize(24000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT);
                 track = new AudioTrack(AudioManager.STREAM_MUSIC, 24000, AudioFormat.CHANNEL_OUT_MONO,
                     AudioFormat.ENCODING_PCM_FLOAT, Math.max(min, 30720), AudioTrack.MODE_STREAM);
-                String rest = message.replaceAll("\\s+", " ").trim();
-                while (active() && !rest.isEmpty()) {
-                    int end = Math.min(200, rest.length());
-                    if (end < rest.length()) {
-                        int space = rest.lastIndexOf(' ', end);
-                        if (space > 0) end = space;
-                        else if (Character.isHighSurrogate(rest.charAt(end-1))) end--;
-                    }
-                    String part = rest.substring(0, end);
-                    rest = rest.substring(end).trim();
-                    if (!part.matches(".*[.!?]$")) part += ".";
-                    model.speak(part, this);
-                }
+                model.speak(message, this);
                 while (active() && track.getPlaybackHeadPosition() < written) Thread.sleep(10);
                 if (active()) Log.i("ApparatSpeech", "component=chat event=finished elapsed_ms=" +
                     (SystemClock.elapsedRealtime() - start) + " audio_ms=" + written/24 +
