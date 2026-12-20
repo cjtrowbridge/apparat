@@ -335,7 +335,7 @@ func TestMeshHashRecovery(t *testing.T) {
 	actor := fixtureActor(t, "Owner")
 	provider := newPriorityProvider(t, "fixture", "chosen")
 	a := workerFixture(t, actor.person, actor.device, provider.port)
-	_, relay := routeFixtureClients(t, actor.person, actor.device, provider.port, &a)
+	origin, relay := routeFixtureClients(t, actor.person, actor.device, provider.port, &a)
 	const pool = "interactive"
 	var head persistence.PolicyCursor
 	change := func(edit identity.PolicyEdit) {
@@ -385,5 +385,14 @@ func TestMeshHashRecovery(t *testing.T) {
 	_, err = a.c.Result(ctx, pool, "withdraw")
 	if err == nil {
 		t.Fatal("cancelled task returned an artifact")
+	}
+	for range 3 {
+		_, err = a.c.Sync(ctx, origin.database)
+		mustInference(t, err)
+	}
+	rows, err := origin.database.LocalPoolTasks(ctx, a.c.Worker, a.c.Access, pool)
+	mustInference(t, err)
+	if len(rows) != 2 {
+		t.Fatal("routed queue replica did not converge")
 	}
 }

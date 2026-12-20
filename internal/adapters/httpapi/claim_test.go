@@ -283,6 +283,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	})
 	body, _ := json.Marshal(reply)
 	t.Logf("unchanged JSON object %d bytes before HTTP encoder newline, new TLS connection per request, concurrent full policy reads: median %v, p95 %v", len(body), timings[10], timings[18])
+	checkQueueCatchup(t, other, db, dbPath, cached)
 	checkHashContract(t, other, db)
 	for _, kind := range []string{"gui_pool", "device_pools"} {
 		value := "add"

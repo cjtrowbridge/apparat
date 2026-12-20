@@ -46,7 +46,7 @@ The selected host owns its working tree. Include owner identity for duplicate na
 
 ### Shared conversation and terminal controls
 
-- **PR-17** Back opens session history. Plus creates a conversation. Pencil edits a saved title. Enter or keypad Enter sends and Shift+Enter adds a line. Keep the next draft editable while a turn is pending. Hover or activate a bubble to show Copy and Message information. Restore the same bubble on return.
+- **PR-17** Back opens session history. Plus creates a conversation. Pencil edits a saved title. Enter or keypad Enter sends and Shift+Enter adds a line. Keep the next draft editable while a turn is pending. Hover or activate a bubble to show Copy and Message information. Restore the same bubble on return. With Android playback available, verify Play changes to Stop on the speaking bubble. Switching bubbles must stop the previous reading. Completion and Stop must restore Play without cancelling generation.
 - **PR-18** Model name opens a picker. Distinguish Save for this chat from an administrator’s scope default. Thinking and Context stay in the conversation column. Test default restoration, cancellation and permission loss during selection.
 - **PR-19** Select terminal text by pointer or touch hold, copy selection or output and test Ctrl+Shift+C. Paste and Ctrl+Shift+V send input in a live chat terminal. Projects terminal paste remains a draft until Send. Test Ctrl+C interrupt, Ctrl+] navigation and independent history scrolling.
 
@@ -106,7 +106,7 @@ Use [Decision Generation](../decision-generation.md) as the API authority. Apply
 
 ## 6 · Apparat Global Planning Agent
 
-**AG-01** Preserve existing prompt and conversation surfaces, model and permission controls where available, cancellation and streaming rules from PR-07 through PR-10. Record draft-only surfaces separately. Verify global versus project scope, knowledge lookup, tool approval, budgets, history, interrupted session recovery and denial of unauthorized cross-project data. Opening a prompt cannot schedule work.
+**AG-01** Check Android bubble playback as in PR-17. Preserve existing prompt and conversation surfaces, model and permission controls where available, cancellation and streaming rules from PR-07 through PR-10. Record draft-only surfaces separately. Verify global versus project scope, knowledge lookup, tool approval, budgets, history, interrupted session recovery and denial of unauthorized cross-project data. Opening a prompt cannot schedule work.
 
 **AG-02** On wide desktop keep the session directory, conversation and terminal together. Selecting a session changes both associated panes. Activate each divider, resize by arrows or drag and exit with Back or activation. Preserve layout preferences. Narrow views use the history page. Test Page Up/Down and right stick outside the editor.
 

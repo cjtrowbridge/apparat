@@ -98,3 +98,13 @@ All twelve base tags on three reachable workers reported native windows after co
 ### December 20 · Phase 10 replication and Phase 13 queue slice
 
 TestSignedCompletionAfterRestart committed a worker-signed hash result, closed SQLite, migrated the reopened database and retried completion after the lease expired. The exact retry preserved the receipt and three events. A different digest failed. Device revocation denied both an unchanged cursor and a history read and denied result lookup. TestHashTaskFencing separately covers expired leases, quota and the unchanged-cursor fast path. TestMeshHashRecovery verifies routed owner operations. These checks cover one authoritative queue. The current policy and pool readers page retained events. A recovery path for a client behind a compacted stream still needs implementation evidence and retention policy before any history is removed.
+
+### December 20 · Phase 10 replication, outcomes 5–6 and mesh Stage 0.6
+
+An outstanding permission snapshot can race the first queue page for a pool absent from the original cursor. TestQueueSnapshotWithdrawalDuringCatchup reproduced the retained rows. Prune the committed cache by signed visibility in the same transaction as the policy view. Verify retained pools, delayed responses and subsequent expansion.
+
+Use existing reader-specific pages and worker signing for compatible peers. Bind the page to the worker, authenticated identities, policy revision, requested pools and starting cursors. Test recovery over a relay and from a fixture with superseded events compacted while preserving each task’s latest revision. Keep the transition endpoint and all production history unchanged. Do not infer compaction from gaps between one user’s revisions.
+
+- [x] TestQueueSnapshotWithdrawalDuringCatchup failed before the correction and passed three times afterward. The new snapshot removes rows written after the original request cursor. A delayed page cannot restore them. Re-grant starts with no cached rows for that pool.
+- [x] TestPinnedWorkerClaim recovered 66 latest task states in two signed pages from an offline cursor of 1 after a temporary owner dropped 67 superseded events. The reader closed and reopened SQLite at revision 129 and caught up to 133. Invalid signatures, a different reader and a different cursor failed. A legacy request returned its existing format. TestMeshHashRecovery also synchronized two tasks through the relay. Five targeted tests passed twice under race detection.
+- [ ] Verify policy receipt recovery separately. Keep production history intact. General retention and permission changes across independent administrators remain open.

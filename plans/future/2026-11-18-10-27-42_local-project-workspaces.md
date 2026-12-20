@@ -2,7 +2,7 @@
 plan_id: 2026-11-18-10-27-42_local-project-workspaces
 title: Use a local project offline
 summary: Edit a real checkout, review and commit changes, and run a supported local task through Projects.
-status: current
+status: future
 created_at: 2026-11-18-10-27-42
 ---
 

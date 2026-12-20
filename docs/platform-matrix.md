@@ -4,6 +4,12 @@ Support is claimed only after target-specific build and behavior evidence exists
 
 The shared-core and local-service contracts are platform-independent targets, but provider discovery, acceleration, process supervision, credential storage, filesystem isolation, audio, background execution, and service-manager behavior require separate evidence on every supported target.
 
+## Delivery evidence · 0.2.12
+
+The [qualification report](../releases/verified.json) tracks the latest release. At d287755, the Linux amd64 GUI ran in Xvfb and the worker passed on trashcan0. Both Linux arm64 programs ran under QEMU. Android arm64 Apparat passed installation, installed hash, launch and Projects checks on Pixel 4a. Desktop acceptance includes dragging the divider across two frames and opening the gallery. The published artifacts and signed Linux manifest passed authenticated download verification.
+
+On December 20 the Pixel retained distinct installations of Apparat 0.2.12, the legacy arcade prototype 0.1.3 and standalone STMPCK 0.8.78-dev. The standalone gallery launched and offered an update. No update was accepted and no save was opened. Save migration and hardware coverage beyond these checks remain separate.
+
 ## Node Process Ownership
 
 During the [0.2.1 migration](architecture/daemon-client.md), Linux amd64 and arm64 use local candidate checks. Real user-manager crash recovery has been exercised on amd64 with a disposable worker. Logout, reboot, protected-key recovery and actual fleet upgrades remain open. [Packaged owner and platform limits](lifecycle.md#packaged-owner-and-platform-limits) distinguishes the Android process owner from the future iOS adapter.

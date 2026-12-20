@@ -19,7 +19,7 @@ Tests here should avoid network access and should not require GUI libraries. Go 
 - `gitingest_artifact_test.py`: Checks gitingest artifact test behavior with isolated unittest fixtures.
 - `governance_migration_test.py`: Checks governance migration test behavior with isolated unittest fixtures.
 
-- `build_governance_test.py`: Checks read-only/idempotent bootstrap, failing and interrupted build gates, and single-command status propagation without invoking compilers.
+- `build_governance_test.py`: Checks root, Make, VS Code and PowerShell build delegation, read-only/idempotent bootstrap, failing and interrupted build gates, and single-command status propagation without invoking compilers.
 
 - `mobile_sources_test.py`: Checks isolated Android engine regeneration, unchanged checkout bytes on success/failure, and complete Java template substitution.
 
@@ -33,9 +33,9 @@ Tests here should avoid network access and should not require GUI libraries. Go 
 python3 scripts/build_gate.py -- javac -d .tmp/update-transfer-test android/apparat/src/com/cjtrowbridge/apparat/UpdateTransfer.java tests/UpdateTransferTest.java
 python3 scripts/build_gate.py -- java -cp .tmp/update-transfer-test com.cjtrowbridge.apparat.UpdateTransferTest
 ```
-- `qualification_test.py`: Reject a compiled but unverified GUI without skipping other candidates or replacing existing artifacts.
+- `qualification_test.py`: Check registered checkout boundaries, dependency pins, missing and unverified candidates, interrupted promotion and Pixel selection. These tests use simulated Git responses and device listings. No real installation occurs.
 
-- `build_delivery_test.py`: Exercises the canonical delivery state transitions using a temporary Git remote, including failed qualification, rejected push, interrupted download verification and repeated identical runs.
+- `build_delivery_test.py`: Exercises the canonical delivery state transitions using a temporary Git remote, including failed qualification, rejected push, interrupted download verification, dirty main, out-of-matrix artifacts, stale input reports, changed artifact bytes and repeated identical runs.
 
 - `discovery_test.py`: Exercises loopback grant activation, JSON responses and socket shutdown after revocation.
 

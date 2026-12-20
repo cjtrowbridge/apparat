@@ -16,7 +16,7 @@ Loopback-only read-only JSON mappings over the application query boundary. Numer
 - `worker_tasks.go`: Accepts and leases a local hash-text job, writes and verifies its result in the private pool artifact store, and serves the result by authorized job ID. Polling can resume interrupted work.
 - `personal_pair.go`: Implements single-attempt personal-device confirmation. Both devices contribute a four-digit code. RFC 9807 OPAQUE authenticates both ends with its context bound to the TLS 1.3 exporter. The sender opens the protected transfer only after confirming the receiver. Expiry, cancellation, an invalid message or a mismatched code closes the connection.
 - `personal_pair_test.go`: Verifies successful mutual authentication and rejects mistyped codes before releasing any payload.
-- `replication.go`: Serves the protected batch sync route and catches a reader up using snapshots and per-pool queue cursors.
+- `replication.go`: Serves the protected batch sync route and catches a reader up using snapshots and per-pool queue cursors. Compatible peers sign changed queue batches with the worker key and verify request scope before applying them. See [the wire contract](../../../docs/api.md#pinned-worker-api).
 - `queue_client.go`: Submits, cancels and reads the user’s hash tasks. Result retrieval checks the artifact digest.
 
 Worker clients probe TLS without client credentials and require an approved device fingerprint for login. The authenticated GitHub username directory also requires current admin access and host-local owner confirmation. Exercise the positive and denial paths with TestPinnedWorkerClaim.
@@ -49,7 +49,7 @@ Worker clients probe TLS without client credentials and require an approved devi
 - `global_chunks.go`: Verifies offsets, session identity and revision while reading large global transcripts in bounded chunks.
 
 - `preview.go`: Streams private per-job text deltas with live authorization and reconnect snapshots.
-- `participation_test.go`: Replays a signed same-revision directory from an older GUI and checks automatic recovery of pool eligibility.
+- `participation_test.go`: Replays a signed same-revision directory from an older GUI and checks automatic recovery of pool eligibility. TestPinnedWorkerClaim also runs checkQueueCatchup with a temporary compacted journal, a reader restart between pages, signature checks and a legacy request.
 
 The worker leaves live WebSocket routes, including the inference preview, outside the HTTP byte counter so they can upgrade the connection. The production-metrics fixture in the inference integration tests checks delivery before completion and replay on reconnect.
 

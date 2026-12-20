@@ -110,6 +110,46 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(self.git('rev-parse','HEAD'),head)
         self.assertEqual(self.builds,1)
 
+    def test_dirty_main_preserves_notes_and_blocks_unstaged_inputs(self):
+        from scripts import checkout_identity
+        notes = self.root / 'notes.md'
+        notes.write_text('unrelated')
+        with patch.object(Path, 'home', return_value=self.root.parent):
+            checkout_identity.check(self.root, register=True)
+            checkout_identity.check(self.root)
+        self.assertEqual(self.run_pipeline(), 0)
+        self.assertEqual(notes.read_text(), 'unrelated')
+        self.assertIn('?? notes.md', self.git('status', '--porcelain'))
+        (self.root / 'internal/app/changed.go').write_text('package app')
+        with self.assertRaisesRegex(ValueError, 'Stage the intended build inputs'):
+            self.run_pipeline()
+        self.assertEqual(self.builds, 1)
+
+    def test_unrelated_staged_edition_cannot_be_published(self):
+        head = self.git('rev-parse', 'HEAD')
+        foreign = self.root / 'releases/other-edition/latest'
+        foreign.parent.mkdir(parents=True)
+        foreign.write_text('unqualified')
+        self.git('add', 'releases')
+        with self.assertRaisesRegex(ValueError, 'outside this host matrix'):
+            self.run_pipeline()
+        self.assertEqual(self.git('rev-parse', 'HEAD'), head)
+        self.assertEqual(self.git('ls-remote', 'origin', 'refs/heads/main').split()[0], head)
+
+    def test_stale_report_and_changed_binary_require_new_qualification(self):
+        self.assertEqual(self.run_pipeline(), 0)
+        report = self.root / delivery.REPORT
+        prior = json.loads(report.read_text())
+        prior['targets'][0]['inputs'] = 'superseded'
+        report.write_text(json.dumps(prior))
+        self.assertEqual(self.run_pipeline(), 0)
+        self.assertEqual(self.builds, 2)
+        artifact = self.root / self.output
+        artifact.write_bytes(b'unverified replacement')
+        self.assertEqual(self.run_pipeline(), 0)
+        self.assertEqual(self.builds, 3)
+        self.assertEqual(artifact.read_bytes(), b'qualified')
+
     def test_failed_target_then_rejected_push(self):
         head = self.git('rev-parse','HEAD')
         self.assertEqual(self.run_pipeline(qualify=lambda *args: 1),1)

@@ -176,7 +176,8 @@ func checkKnowledgeEvidence(t *testing.T, session *domain.ChatSession, read func
 	turn.Knowledge = nil
 	for _, path := range []string{"knowledge/nodes", "knowledge/actions", "knowledge/projects"} {
 		page := read(path, "read")
-		if page.IsError || strings.Contains(page.Content, "saved-worker") || strings.Contains(page.Content, "Cluster") || !(strings.Contains(page.Content, "unavailable") || strings.Contains(page.Content, "could not be read")) {
+		unavailable := strings.Contains(page.Content, "unavailable") || strings.Contains(page.Content, "could not be read")
+		if page.IsError || !unavailable || strings.Contains(page.Content, "saved-worker") || strings.Contains(page.Content, "Cluster") {
 			t.Fatal("missing or stale observation", path)
 		}
 		if !read(path, "write").IsError {

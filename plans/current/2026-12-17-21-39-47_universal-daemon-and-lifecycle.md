@@ -146,3 +146,7 @@ M5 and V07 on 8bb4335 passed for a single relay outage and return to LAN. The Pi
 ### December 20 · M0 evidence reconciliation for M4 and M5
 
 Updated [V03–V10](../../docs/verification/migration-baseline.md#remaining-qualification-by-acceptance-case) with the latest physical and fixture evidence. V06 still needs a same-release cold-start comparison. V07 still needs a second physical relay, VPN cycling, cellular roaming and suspend. No change to the M0 platform gates or M1 custody decisions.
+
+### December 20 · M0 client surface
+
+The host inventory test caught two missing composition fields. PlayMessage and MessagePlaying are Android host callbacks for PR-09 and AG-01. They do not add daemon API methods. Updated the inventory, page hierarchy and register. All 110 host tests and the full GUI and HUD race suites passed. The original listening check and cross-platform M0 measurements remain open.

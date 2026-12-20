@@ -2,7 +2,7 @@
 plan_id: 2026-11-17-20-34-03_local-project-repos
 title: Register local projects and clone GitHub repositories on confirmed workers
 summary: Register local working trees, choose clone locations and use a confirmed worker’s provider accounts to clone and inspect a remote checkout.
-status: current
+status: future
 created_at: 2026-11-17-20-34-03
 ---
 
@@ -12,7 +12,7 @@ Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` clo
 
 ## Outcome and scope
 
-Project Repos opens real working trees offline on a single device. Both platforms support public clones into a default or selected location. Linux also supports private clones with its system GitHub CLI. Both paths use the same registration. Phase 9 proves checkout acquisition and registry recovery. [Phase 9A](../../plans/current/2026-11-18-10-27-42_local-project-workspaces.md) delivers local workspace use before Phase 10 enrollment. Confirmed workers already return live admin-only checkout summaries. Phase 11 generalizes remote listings, 11A repeats the local workflows in that shared catalog, and 11C adds remote workspace operations. [Phase 11B](../../ROADMAP.md#phase-11b-android-github-authentication-and-private-cloning) owns Android sign-in and authenticated private clones. Validation used cjtrowbridge/vibe-modeling as the public fixture and cjtrowbridge/apparat as the private Linux fixture. [Roadmap](../../ROADMAP.md#phase-9-local-project-repos) · [Product contract](../../README.md#projects)
+Project Repos opens real working trees offline on a single device. Both platforms support public clones into a default or selected location. Linux also supports private clones with its system GitHub CLI. Both paths use the same registration. Phase 9 proves checkout acquisition and registry recovery. [Phase 9A](../../plans/future/2026-11-18-10-27-42_local-project-workspaces.md) delivers local workspace use before Phase 10 enrollment. Confirmed workers already return live admin-only checkout summaries. Phase 11 generalizes remote listings, 11A repeats the local workflows in that shared catalog, and 11C adds remote workspace operations. [Phase 11B](../../ROADMAP.md#phase-11b-android-github-authentication-and-private-cloning) owns Android sign-in and authenticated private clones. Validation used cjtrowbridge/vibe-modeling as the public fixture and cjtrowbridge/apparat as the private Linux fixture. [Roadmap](../../ROADMAP.md#phase-9-local-project-repos) · [Product contract](../../README.md#projects)
 
 ## Work and acceptance
 

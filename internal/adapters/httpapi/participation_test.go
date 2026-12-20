@@ -3,7 +3,9 @@
 package httpapi
 
 import (
+	"database/sql"
 	"encoding/json"
+	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -38,5 +40,118 @@ func checkPoolDirectoryUpgrade(t *testing.T, worker *identity.Session, other *Wo
 		return d.Worker && d.PoolControls
 	}) {
 		t.Fatal("same-revision cached pool controls were not repaired", err)
+	}
+}
+
+// Only the temporary TestPinnedWorkerClaim owner is compacted. Keep the
+// highest revision of each task, including tasks whose first event was lost.
+func checkQueueCatchup(t *testing.T, c *WorkerClient, owner *persistence.DB, path string, cached persistence.SignedReplica) {
+	t.Helper()
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	const pool = "interactive"
+	// An offline installation holds only the first event for the approved pool.
+	replicaPath := t.TempDir() + "/offline.db"
+	open := func() *persistence.DB {
+		db, err := persistence.Open(ctx, replicaPath)
+		check(err)
+		check(db.Migrate(ctx))
+		return db
+	}
+	replica := open()
+	t.Cleanup(func() {
+		check(replica.Close())
+	})
+	check(replica.ApplyReplica(ctx, c.Worker, c.Access, persistence.SyncCursor{}, persistence.SyncPage{Snapshot: &cached}))
+	initial, err := owner.QueueAfter(ctx, c.Access, pool, 0)
+	check(err)
+	if len(initial) != 3 {
+		t.Fatal("missing original task transitions")
+	}
+	check(replica.ApplyReplica(ctx, c.Worker, c.Access, persistence.SyncCursor{Revision: cached.View.Revision},
+		persistence.SyncPage{Queues: map[string][]persistence.QueueChange{pool: initial[:1]}}))
+	_, start, err := replica.LocalReplica(ctx, c.Worker, c.Access)
+	check(err)
+	if start.Queues[pool] != 1 {
+		t.Fatal("wrong initial cursor")
+	}
+	for i := range 65 {
+		id := fmt.Sprintf("past-%d", i)
+		check(owner.SubmitHash(ctx, c.Access, pool, id, "fixture"))
+		check(owner.CancelTask(ctx, c.Access, pool, id))
+	}
+	temporary, err := sql.Open("sqlite", path)
+	check(err)
+	res, err := temporary.ExecContext(ctx, `DELETE FROM pool_queue_events WHERE pool=? AND revision NOT IN
+		(SELECT MAX(revision) FROM pool_queue_events WHERE pool=? GROUP BY cluster,creator,task)`, pool, pool)
+	check(err)
+	check(temporary.Close())
+	n, err := res.RowsAffected()
+	check(err)
+	if n != 67 || !c.queuePages {
+		t.Fatal("missing compaction or queue negotiation", n)
+	}
+	var page persistence.SyncPage
+	check(c.call(ctx, "POST", "/v1/sync", start, &page))
+	check(verifyQueuePage(cached.Key, c.Access, start, page))
+	if len(page.Queues[pool]) != 64 || page.Queues[pool][0].Revision != 3 {
+		t.Fatal("unexpected first retained page")
+	}
+	wrong := c.Access
+	wrong.Device = "different"
+	if verifyQueuePage(cached.Key, wrong, start, page) == nil {
+		t.Fatal("page accepted for another device")
+	}
+	replayed := start
+	replayed.Queues = map[string]int64{pool: 0}
+	if verifyQueuePage(cached.Key, c.Access, replayed, page) == nil {
+		t.Fatal("wrong starting cursor accepted")
+	}
+	unsigned := page
+	unsigned.QueueSignature = nil
+	if verifyQueuePage(cached.Key, c.Access, start, unsigned) == nil {
+		t.Fatal("missing signature accepted")
+	}
+	page.Queues[pool][0].State = "running"
+	if verifyQueuePage(cached.Key, c.Access, start, page) == nil {
+		t.Fatal("modified page accepted")
+	}
+	seconds, err := c.Sync(ctx, replica)
+	check(err)
+	if seconds != 0 {
+		t.Fatal("full page did not request catch-up")
+	}
+	check(replica.Close())
+	replica = open()
+	_, partial, err := replica.LocalReplica(ctx, c.Worker, c.Access)
+	check(err)
+	if partial.Queues[pool] != 129 {
+		t.Fatal("partial page cursor")
+	}
+	_, err = c.Sync(ctx, replica)
+	check(err)
+	_, final, err := replica.LocalReplica(ctx, c.Worker, c.Access)
+	check(err)
+	rows, err := replica.LocalPoolTasks(ctx, c.Worker, c.Access, pool)
+	check(err)
+	if final.Queues[pool] != 133 || len(rows) != 66 {
+		t.Fatal("missing task after compaction", len(rows))
+	}
+	for _, row := range rows {
+		if row.ID == "sync-test" && row.State != "succeeded" || row.ID != "sync-test" && row.State != "cancelled" {
+			t.Fatal("incorrect restored state")
+		}
+	}
+	legacy := *c
+	legacy.queuePages = false
+	var old persistence.SyncPage
+	check(legacy.call(ctx, "POST", "/v1/sync", start, &old))
+	if len(old.QueueSignature) != 0 || len(old.Queues[pool]) != 64 {
+		t.Fatal("legacy response changed")
 	}
 }

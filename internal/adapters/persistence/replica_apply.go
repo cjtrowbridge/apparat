@@ -12,9 +12,10 @@ import (
 )
 
 type SyncPage struct {
-	Usage    *domain.DeviceUsage      `json:",omitempty"`
-	Snapshot *SignedReplica           `json:",omitempty"`
-	Queues   map[string][]QueueChange `json:",omitempty"`
+	QueueSignature []byte                   `json:",omitempty"`
+	Usage          *domain.DeviceUsage      `json:",omitempty"`
+	Snapshot       *SignedReplica           `json:",omitempty"`
+	Queues         map[string][]QueueChange `json:",omitempty"`
 }
 
 func (db *DB) ApplyReplica(ctx context.Context, w string, a Access, cursor SyncCursor, page SyncPage) error {
@@ -57,13 +58,14 @@ func (db *DB) ApplyReplica(ctx context.Context, w string, a Access, cursor SyncC
 				return err
 			}
 		}
-		for pool := range cursor.Queues {
-			if !slices.Contains(r.View.Pools, pool) {
-				_, err = tx.ExecContext(ctx, "DELETE FROM replica_queue WHERE worker=? AND user=? AND device=? AND pool=?", w, a.User, a.Device, pool)
-				if err != nil {
-					return err
-				}
-			}
+		// Another sync can fill a previously empty queue after this request
+		// captured its cursor. Prune the actual cache against the signed view.
+		_, err = tx.ExecContext(ctx, `DELETE FROM replica_queue
+			WHERE worker=? AND user=? AND device=?
+			AND NOT EXISTS (SELECT 1 FROM json_each(?, '$.View.Pools') WHERE value=replica_queue.pool)`,
+			w, a.User, a.Device, string(raw))
+		if err != nil {
+			return err
 		}
 	} else {
 		err = json.Unmarshal(raw, &r)

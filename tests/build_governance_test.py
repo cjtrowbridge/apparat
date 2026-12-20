@@ -6,6 +6,8 @@ Temporary directories verify check mode preserves absent installation state.
 import contextlib
 import importlib.util
 import io
+import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +23,28 @@ SPEC.loader.exec_module(bootstrap)
 
 
 class BuildGovernanceTest(unittest.TestCase):
+    def test_release_launchers_share_one_no_flag_entrypoint(self):
+        root = Path(__file__).resolve().parents[1]
+        canonical = '${workspaceFolder}/scripts/build.py'
+        windows = r'${workspaceFolder}\scripts\run_build_pipeline.ps1'
+        tasks = json.loads((root / '.vscode/tasks.json').read_text())['tasks']
+        default, = [task for task in tasks if task.get('group') == {'kind': 'build', 'isDefault': True}]
+        self.assertEqual((default['command'], default['args']), ('python3', [canonical]))
+        self.assertEqual(default['windows']['args'][-2:], ['-File', windows])
+        launch, = json.loads((root / '.vscode/launch.json').read_text())['configurations']
+        self.assertEqual(launch['command'], f'python3 "{canonical}"')
+        self.assertTrue(launch['windows']['command'].endswith(f'-File "{windows}"'))
+        script = (root / 'scripts/run_build_pipeline.ps1').read_text()
+        self.assertIn(r'& python (Join-Path $repoRoot "scripts\build.py")', script.splitlines())
+        makefile = (root / 'Makefile').read_text()
+        for target in ('build', 'build-android', 'check-android-build-env'):
+            self.assertIn(f'{target}:\n\t$(GO_ENV) python3 scripts/build.py\n', makefile)
+        self.assertIn('\nbuild-fast: build\n', makefile)
+        wrapper = runpy.run_path(str(root / 'build.py'))
+        with patch.object(sys, 'argv', ['build.py']), patch.object(runpy, 'run_path') as delegate:
+            self.assertEqual(wrapper['main'](), 0)
+            delegate.assert_called_once_with(str(root / 'scripts/build.py'), run_name='__main__')
+
     def test_failing_gate_never_runs_requested_command(self):
         with patch.object(sys, 'argv', ['build_gate.py', '--', 'compiler']), patch.object(
             build_gate.subprocess, 'run', side_effect=subprocess.CalledProcessError(7, 'check')

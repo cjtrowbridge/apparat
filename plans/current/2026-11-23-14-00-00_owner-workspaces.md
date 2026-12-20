@@ -51,3 +51,7 @@ Phase 9A and 11C require a selectable document in the Editor tab. Explicit Edit 
 ### Phase 11C · December 19 routed verification
 
 Pixel 4a on 0.2.11 read an approved temporary owner file over transit. The open editor retained its initial text for three seconds. Reopening showed the change and Files reflected deletion automatically. The pre-existing checkout status was preserved. TestMeshWorkspaceSaveRecovery verified isolated draft recovery, owner writes, replay, conflict and restoration. TestClusterWorkspaceRoleMatrix denied a demoted editor’s stale save and ended a blocked reader’s watch on the next change through a relay. GUI withdrawal and client restart remain open.
+
+### December 20 · Files recovery
+
+TestMeshWatchWorkerRestart passed under race detection after the watch began discarding failed sessions on retry. An isolated worker restarted at the same endpoint and the active subscription received a fresh snapshot and a later file event. Closing the view preserved the healthy session. Release 0.2.12 passed Pixel Projects qualification. GUI revocation and a client restart are separate outstanding cases.

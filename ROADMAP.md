@@ -70,7 +70,7 @@ The roadmap assumes these decisions:
     - `L2` is hold-to-talk; releasing it submits captured audio to ASR.
   - Debian/Linux GUI mode is a first-class desktop target.
     - `Ctrl+PageUp` and `Ctrl+PageDown` switch top-level tabs.
-    - `Alt+1` through `Alt+5` open the five canonical tabs directly; Routing and Tasks are selected within Cluster.
+    - `Alt+1` through `Alt+7` open the seven canonical tabs directly; Routing and Tasks are selected within Cluster.
     - `Tab`, `Shift+Tab`, arrow keys, `Enter`, `Space`, `Escape`, Menu or `Shift+F10`, and `Ctrl+Shift+P` provide focus, activation, cancellation, contextual-action, and command-palette controls.
     - Holding right `Ctrl` starts push-to-talk; releasing it submits audio, while `Escape` cancels the held recording.
     - Mouse and touchpad input support ordinary desktop activation, context menus, scrolling, and explicit drag operations without making any essential workflow pointer-only.
@@ -535,7 +535,7 @@ The ignored local checkout at `third_party/salvagecore` is an older implementati
   - **Shared controller and Debian GUI focus model**
     - `L1` and `R1` cycle through top-level tabs in canonical order.
     - Holding `L2` starts push-to-talk capture; releasing `L2` stops capture and submits audio to speech-to-text.
-    - Debian GUI uses `Ctrl+PageUp` and `Ctrl+PageDown` for tab cycling, `Alt+1` through `Alt+5` for the five canonical tabs, and right `Ctrl` for hold-to-talk.
+    - Debian GUI uses `Ctrl+PageUp` and `Ctrl+PageDown` for tab cycling, `Alt+1` through `Alt+7` for the seven canonical tabs, and right `Ctrl` for hold-to-talk.
     - Debian GUI uses standard keyboard focus, activation, cancellation, contextual-action, scrolling, text-editing, and mouse conventions without creating separate application behavior.
     - Directional controls move through an explicit focus graph, not pointer-coordinate emulation.
     - Confirm activates the focused control.
@@ -756,7 +756,7 @@ The ignored local checkout at `third_party/salvagecore` is an older implementati
   - [x] Define which Salvagecore components are copied, adapted, rewritten, or rejected.
 - [x] Create the shared input and focus contract in `docs/controller-map.md`.
   - [x] Define `L1`, `R1`, D-pad, sticks, `A`, `B`, `X`, Menu, and `R2`.
-  - [x] Define Debian `Ctrl+PageUp`, `Ctrl+PageDown`, `Alt+1` through `Alt+5`, focus traversal, activation, cancellation, contextual actions, command palette, scrolling, and right-`Ctrl` push-to-talk.
+  - [x] Define Debian `Ctrl+PageUp`, `Ctrl+PageDown`, `Alt+1` through `Alt+7`, focus traversal, activation, cancellation, contextual actions, command palette, scrolling, and right-`Ctrl` push-to-talk.
   - [x] Define Debian mouse activation, context menu, scrolling, back, drag alternatives, and optional configurable push-to-talk buttons.
   - [x] Define Debian headless CLI, API, service-manager, health-check, and process-signal controls.
   - [x] Define focus traversal, disabled controls, modal focus, scrolling, and pane transitions.
@@ -855,7 +855,7 @@ The ignored local checkout at `third_party/salvagecore` is an older implementati
   - [x] Implement activation, back, contextual action, and scrolling.
   - [x] Implement Debian GUI keyboard controls.
     - [x] Implement `Ctrl+PageUp` and `Ctrl+PageDown` tab cycling.
-    - [x] Implement the then-documented direct-tab selection; the current canonical contract is `Alt+1` through `Alt+5`.
+    - [x] Implement the then-documented direct-tab selection; the current canonical contract is `Alt+1` through `Alt+7`.
     - [x] Implement `Tab`, `Shift+Tab`, arrows, `Enter`, `Space`, `Escape`, Menu or `Shift+F10`, `Ctrl+Shift+P`, and collection-navigation keys.
     - [x] Preserve ordinary text editing and clipboard behavior while text controls own focus.
   - [x] Implement mouse/touch focus, activation, context actions, scrolling, and non-pointer drag alternatives without separate application behavior.
@@ -984,21 +984,23 @@ The ignored local checkout at `third_party/salvagecore` is an older implementati
 
 ## Phase 4: Basic HUD Tabs And Content
 
-Cross-cutting navigation invariant: Settings is always last; new tabs, including STMPCK, go before it.
+Settings is always last. STMPCK and Apparat Global Planning Agent occupy the two preceding positions in that order.
 
 **Goal:** Turn the mock HUD foundation into the first usable local UI before adding more backend networking and service complexity.
 
 **Dependencies:** Phases 1–3.
 
+- [x] Verify [canonical build recovery](plans/past/2026-11-17-12-43-19_recover-canonical-builds.md) across the Phase 4 GUI, Phase 5 Android package and Phase 17 delivery checks.
+- [x] Verify [Settings placement](plans/past/2026-11-17-14-00-00_settings-last.md), [desktop divider capture and limits](plans/past/2026-11-17-15-00-00_desktop-divider-drag.md) and [narrow selector labels](plans/past/2026-11-17-15-20-00_wrap-selector-labels.md).
 - [x] Establish the tab shell as the next implementation focus.
-  - [x] Keep the canonical tab order: Comrades, Projects, Cluster, Research, Settings; render Routing and Tasks as Cluster selector/content-panel content.
+  - [x] Keep the canonical tab order: Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings; render Routing and Tasks as Cluster selector/content-panel content.
   - [x] Represent tabs as data from a tab-view model rather than hard-coding a single visual strip.
   - [x] Store the tab list as ordered tab descriptors with stable IDs, labels, icons or glyph slots, accessibility labels, visibility state, and future badge/status metadata.
   - [x] Default to a top tab bar for the MVP.
   - [x] Design the tab-view model so a later setting can realign tabs from the top edge to a side rail without changing tab content implementations.
   - [x] Keep tab content independent from tab placement so top, left, right, compact, and future responsive layouts can share the same selected-tab state.
   - [x] Keep `L1` and `R1` tab switching for Steam Deck/controller input.
-  - [x] Keep Debian/Linux keyboard tab switching through `Ctrl+PageUp`, `Ctrl+PageDown`, and `Alt+1` through `Alt+5`.
+  - [x] Keep Debian/Linux keyboard tab switching through `Ctrl+PageUp`, `Ctrl+PageDown`, and `Alt+1` through `Alt+7`.
   - [x] Represent input actions as named bindings from the configuration manager rather than scattering hard-coded key checks through tab code.
   - [x] Keep default bindings hard-coded for now while preserving a path to user-editable bindings later.
   - [x] Preserve mouse/touch activation without making essential workflows pointer-only.
@@ -1016,7 +1018,7 @@ Cross-cutting navigation invariant: Settings is always last; new tabs, including
   - [x] Include key-binding defaults.
     - [x] Previous tab: `L1` and `Ctrl+PageUp`.
     - [x] Next tab: `R1` and `Ctrl+PageDown`.
-    - [x] Direct tab selection: `Alt+1` through `Alt+5`.
+    - [x] Direct tab selection: `Alt+1` through `Alt+7`.
     - [x] Push-to-talk: `R2` and right `Ctrl`.
     - [x] Cancel recording: `Escape`.
     - [x] Focus, activation, back, context menu, command palette, scroll, and collection-navigation actions.
@@ -1296,7 +1298,7 @@ Shared abstractions grow from completed slices. A phase may not claim support fr
 ### Documentation truth
 
 - [x] Treat the exit gates of completed Phases 0–5 as the reconciliation record for their implementation claims and executable evidence.
-  - [x] Verify the five canonical tab IDs and order against code and tests.
+  - [x] Verify the seven canonical tab IDs and order against code and tests.
   - [x] Reclassify unfinished focus, activation, back, context, command-palette, scrolling, input-equivalence, accessibility, configuration, offline, and recovery behavior as planned or validation-pending.
   - [x] Distinguish implemented startup and persistence primitives from the planned shared-core package structure.
   - [x] Preserve journal history; record corrections in current evidence rather than rewriting past checkpoints.
@@ -1616,7 +1618,7 @@ Use the [existing Phase 8 execution plan](plans/past/2026-07-20-09-04-03_execute
 
 **User outcome:** With networking disabled and no cluster configured, a user can add an existing Git working tree to Project Repos and open its local project view after restart.
 
-Users can clone a public repo on either platform. Linux also supports private clones using a chosen GitHub CLI account. Android GitHub sign-in follows in Phase 11B. [Phase 9 execution plan](plans/current/2026-11-17-20-34-03_local-project-repos.md)
+Users can clone a public repo on either platform. Linux also supports private clones using a chosen GitHub CLI account. Android GitHub sign-in follows in Phase 11B. [Phase 9 execution plan](plans/future/2026-11-17-20-34-03_local-project-repos.md)
 
 **Dependency:** Phase 8 internal commands, queries, local node identity and SQLite.
 
@@ -1646,7 +1648,7 @@ Users can clone a public repo on either platform. Linux also supports private cl
 
 **User outcome:** On one device with networking disabled, open a registered project, edit a file, commit the intended change, and run a supported local Task whose result remains inspectable after restart.
 
-**Dependencies:** Phase 9 registration and the Phase 8 shared application core. Complete the local workflow before cluster enrollment work. Queue-backed steps, route selection and triggers follow in Phases 13, 14 and 15. [Execution plan](plans/current/2026-11-18-10-27-42_local-project-workspaces.md)
+**Dependencies:** Phase 9 registration and the Phase 8 shared application core. Complete the local workflow before cluster enrollment work. Queue-backed steps, route selection and triggers follow in Phases 13, 14 and 15. [Execution plan](plans/future/2026-11-18-10-27-42_local-project-workspaces.md)
 
 ### Files and Git
 
@@ -1794,7 +1796,8 @@ The [authenticated cluster mesh and inference plan](plans/current/2026-12-17-16-
   - [ ] Resolve authorized destinations by identity for Projects, inventory, policy, subscriptions, terminals, chat, models and queue operations. Preserve end-to-end identity, privacy, owner authority, pool eligibility, claim fencing and duplicate protection across partitions.
   - [ ] Prove each GUI can use all permitted queues and eligible workers can claim work across the mesh. Validate direct, multiple-hop, alternate and interrupted paths and show route health in Cluster Status.
   - [ ] Complete the repository guides, protocol examples, embedded handbook and global/project knowledge checks in plan items 0.7a–0.7d. Repeat them as each dependent feature ships.
-  - [ ] Qualify Pixel 4a on separate Wi-Fi through Steam Machine over Tailscale to all three LAN-only workers. Require live Projects and queue access, execution and return of a result, restart and recovery without manual gateway selection, worker VPNs or OS subnet routing.
+  - [x] Verify Pixel 4a on separate Wi-Fi through Steam Machine over Tailscale to all three LAN-only workers. [Physical checks](docs/verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans) covered a pooled chat and receipt on 0.2.10, automatic Projects recovery after the only bridge restarted and return to direct LAN on 0.2.11.
+  - [ ] Prove the remaining physical cases, including a second authorized bridge and a changed worker endpoint. Preserve existing grants and avoid manual gateway selection, worker VPNs and OS subnet routing.
 
 - [ ] Let an administrator permanently retire an offline worker by verified identity. Reconcile outstanding claims before changing voting membership, preserve history and prevent stale replicas from restoring access.
 
@@ -1840,6 +1843,7 @@ Implementation and acceptance are tracked in the [personal cluster execution pla
 - [ ] Authenticate the first owner with its saved user and device keys on a granted network/interface and retain the worker pin. Use two-way codes when pairing personal apps. Subsequent authenticated users await approval. Preserve distinction between user, device, transport, node admin and cluster admin.
 - [ ] Make SQLite authoritative for owners, users, devices, grants, blocks, roles, groups, pool/service memberships, quotas, registration policy and reconciliation interval. A public grant names permissible operations. A block overrides group/public grants. Public service access through an independent provider endpoint requires separate provider enforcement.
 - [ ] Let any authenticated cluster admin propose a change. Designate a policy-ordering device available independently of the first personal app. Check current grants when committing each command. Provide idempotent receipts, stale-edit handling, last-admin protection and explicit authority handoff/recovery. Preserve the original ownership record.
+- [x] Verify signed hash queue catch-up with the latest event retained for each task, client restart between pages and concurrent permission withdrawal. See [queue recovery evidence](docs/verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans).
 - [ ] Replicate one policy stream per cluster and one queue stream per pool. Use owner-assigned revisions, signed history and bounded, authorization-filtered deltas. Use verified snapshots after compaction or permission changes. Persist projection, head and cursor atomically; rebuild in-memory heads on startup. Batch checks, return cheap empty JSON responses, enforce access before reading cached heads, and distinguish committed, installed and enforced changes.
 - [ ] Default background reconciliation to five minutes, editable by policy within safe limits. Coalesce refreshes and stagger/back off per peer. Trigger on pairing, local change, tab entry, resume and reconnect. Workers also synchronize on service changes and before dispatch. Sensitive pools deny new work if policy freshness cannot be established.
 - [ ] Bring forward the first Phase 13 queue slice: one shared local task table, stable requester/idempotency identity, owner-created time, immutable optional prompt and input hashes, mutable state and terminal time, distinct attempts, leases, fencing and verified output hashes. Keep artifact bytes out of feeds. Support cancellation and a harmless operation with authorized result retrieval. Reconcile queues independently of assignment latency; workers use bounded waits. Drain new claims across pools and finish active attempts before updating a worker.
@@ -2015,7 +2019,7 @@ Verified through Apparat 0.1.143. [Chat and terminal history](journal/2026-11-28
 - [x] Explain Read-Only, Always Ask and Yolo in the shared chat instructions. Ask the user to switch to Always Ask when a necessary terminal action is blocked.
 - [x] During inference, change Send to Stop for an empty draft and Steer for a populated draft. Verify cancellation and steering in the active global or project session.
 
-The [owner-hosted Go harness plan](plans/current/2026-11-23-21-00-00_owner-agent-harness.md) connects repository chat and owner access in Phase 11C to inference, queue durability, deterministic Tasks and global PTT in Phases 12–16.
+The [owner-hosted Go harness plan](plans/future/2026-11-23-21-00-00_owner-agent-harness.md) connects repository chat and owner access in Phase 11C to inference, queue durability, deterministic Tasks and global PTT in Phases 12–16.
 
 ## Phase 12: Multi-Instance Local Inference Drivers, Health, Capabilities, And Advertisements
 
@@ -2518,9 +2522,10 @@ Compact icon tabs are tracked in [the icon-tab plan](plans/past/2026-11-16-14-30
 - [ ] Release artifacts are reproducible or carry a documented variance, provenance, signer, hashes, and rollback policy.
 - [ ] Upgrades preserve or safely migrate authoritative state.
 
-## Optional STMPCK arcade edition
+## STMPCK gallery
 
-- [ ] Prove a private sixth HUD tab with shared standalone games, offline saves, exclusive input and Pixel 4a validation. Qualify all 18 games and reproducible distribution before release. Independent of MVP completion and Research validation gameplay. [Execution plan](plans/current/2026-11-17-11-08-46_embed-stmpck.md)
+- [x] Ship the pinned STMPCK gallery as the fifth tab on Linux and Android. Verify setup and resume choices for all 18 games.
+- [ ] Verify standalone and embedded gameplay parity, offline saves across updates, exclusive input, physical Pixel 4a behavior and reproducible distribution. Independent of MVP completion and Research validation gameplay. [Execution plan](plans/future/2026-11-17-11-08-46_embed-stmpck.md)
 
 ## Post-MVP Track A: Alternative Transports And Long-Term Resilience
 

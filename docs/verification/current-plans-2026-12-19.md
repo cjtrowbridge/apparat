@@ -4,6 +4,8 @@ Reviewed against [the roadmap](../../ROADMAP.md), [the product contract](../../R
 
 ## Execution checklist
 
+As of December 20, seven plans contribute to the active daemon and cluster checks. Six unfinished plans moved to future pending a separate work period or an external prerequisite. Three Phase 4 plans and canonical build recovery passed acceptance and moved to past. The numbered review below preserves the original recommendations.
+
 The review covered 17 plans. Each row tracks the next verifiable result. Completing one result does not close the entire plan. Update the linked plan and journal with evidence before changing its status.
 
 | ID | Plan | Status | Next result |
@@ -11,20 +13,20 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Verify cross-platform listener defaults, discovery expiry and local token lifecycle. |
-| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Verify authorized recovery when a cursor predates retained events. |
+| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Verify policy receipt recovery and independent administrators. |
 | 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Verify visible protected rows disappear in the GUI on revocation and check recovery across a client restart. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
-| 7 | [Serial Ollama GPU hosts](../../plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md) | Needs host approval | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
+| 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
 | 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Exercise clipboard, approval waits and reconnect in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
-| 9 | [Owner agent harness](../../plans/current/2026-11-23-21-00-00_owner-agent-harness.md) | Open | Migrate one fixture conversation, rebuild its index and recover a lost acknowledgement. |
-| 10 | [Local project repositories](../../plans/current/2026-11-17-20-34-03_local-project-repos.md) | Needs accounts | Verify device-code enrollment and private clones for two separate Linux users. |
-| 11 | [Offline local workspaces](../../plans/current/2026-11-18-10-27-42_local-project-workspaces.md) | Needs operator | Run the offline Deck edit and the first-time Pixel editing check. |
-| 12 | [Android chat speech](../../plans/current/2026-12-19-20-13-25_chat-speech.md) | Needs listener | Replay a representative multi-sentence chat with the owner and verify Stop and switching. |
-| 13 | [Canonical build recovery](../../plans/current/2026-11-17-12-43-19_recover-canonical-builds.md) | Open | Audit the 30 path dispositions and map failure and retry cases to tests. |
-| 14 | [STMPCK embedding](../../plans/current/2026-11-17-11-08-46_embed-stmpck.md) | Open | Check setup, voice launch, save isolation and update behavior for all 18 titles. |
-| 15 | [Settings last](../../plans/current/2026-11-17-14-00-00_settings-last.md) | Archive candidate | Correct the historical tab order and retain both regression tests before moving. |
-| 16 | [Desktop divider drag](../../plans/current/2026-11-17-15-00-00_desktop-divider-drag.md) | Archive candidate | Link rendered drag evidence and the width bound before moving. |
-| 17 | [Selector label wrapping](../../plans/current/2026-11-17-15-20-00_wrap-selector-labels.md) | Needs render | Verify long labels and accessible icons on narrow Cluster and Projects screens. |
+| 9 | [Owner agent harness](../../plans/future/2026-11-23-21-00-00_owner-agent-harness.md) | Future | Migrate one fixture conversation, rebuild its index and recover a lost acknowledgement. |
+| 10 | [Local project repositories](../../plans/future/2026-11-17-20-34-03_local-project-repos.md) | Future | Verify device-code enrollment and private clones for two separate Linux users. |
+| 11 | [Offline local workspaces](../../plans/future/2026-11-18-10-27-42_local-project-workspaces.md) | Future | Run the offline Deck edit and the first-time Pixel editing check. |
+| 12 | [Android chat speech](../../plans/future/2026-12-19-20-13-25_chat-speech.md) | Future | Replay a representative multi-sentence chat with the owner and verify Stop and switching. |
+| 13 | [Canonical build recovery](../../plans/past/2026-11-17-12-43-19_recover-canonical-builds.md) | Past | All 30 deltas accounted for. Clean dependency resolution, delivery safeguards and full verification passed. |
+| 14 | [STMPCK embedding](../../plans/future/2026-11-17-11-08-46_embed-stmpck.md) | Future | Setup and resume tests passed. Check standalone parity, voice launch, save isolation and update behavior for all 18 titles. |
+| 15 | [Settings last](../../plans/past/2026-11-17-14-00-00_settings-last.md) | Past | Seven-tab order and appended-game regression passed. |
+| 16 | [Desktop divider drag](../../plans/past/2026-11-17-15-00-00_desktop-divider-drag.md) | Past | Both Linux drag checks and width limits passed. |
+| 17 | [Selector label wrapping](../../plans/past/2026-11-17-15-20-00_wrap-selector-labels.md) | Past | Narrow Cluster and Projects renders passed. |
 
 ### Recovery checks shared across plans
 
@@ -42,11 +44,13 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] In isolation, recover one project reply after relay loss, resume a running shell on a backup relay without repeating input and verify separate control and view revocation.
 - [x] In isolation, cancel a pending owner-side hash task through the relay. Recover a separate signed result after reconnection and verify the queue cursor and duplicate handling.
 - [x] In isolation, lose both routes during inference, retry Stop twice on the backup, then read the cancelled result on the primary with one provider call.
+- [x] Recover from a cursor older than the retained history using signed reader pages. Restart the local replica after 64 rows. Confirm withdrawal removes a first page committed while a policy snapshot was in flight.
 - [x] Reopen the queue database, repeat a signed completion after lease expiry and deny a revoked device access to current and stale cursors.
 - [x] Interrupt a synthetic download, restart the worker pool and listener, cancel a retry and reject delayed progress from both attempts.
 - [x] Walk the handbook from its root in both chat scopes and check unavailable observations, six guidance scenarios and a scripted decision replay.
 - [ ] Run the optional installed-model replay. No local endpoint and model were configured on December 20.
 - [x] In isolation, verify project task approval and immutable artifact recovery, per-executor rates, a signed pause and permanent withdrawal of a disposable peer.
+- [x] On 0.2.12, an isolated directory watch regained a fresh snapshot and later file updates after worker restart. Leaving the view preserved the shared client. The release passed on Pixel 4a and trashcan0.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Physical testing of a writable project, project chat and shell needs a disposable checkout.
 
 ## Original review and recommended sequence
@@ -100,7 +104,7 @@ Phase 12 lines 2031–2036 checks desktop peer distribution and installed packag
 
 **Next step** — In an isolated transfer, restart the destination mid-copy, cancel a retry and deliver an older progress event. Require monotonic revisions, verified resumed bytes, no revived cancellation and type-specific readiness. After Stage 0 clearance, observe the same operation on an independently authenticated Pixel grid. Preserve the designated missing-model comparison. Close D with those records and keep GPU placement and Clef runner compatibility separate.
 
-### 7. [Serial Ollama GPU hosts](../../plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md) · Wait for host authorization
+### 7. [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) · Wait for host authorization
 
 Phases 12 and 14, M6/V12. The roadmap distinguishes metadata discovery from driver qualification but lacks an explicit two-host serial GPU acceptance row. Ten mocked setup tests passed. A successful CPU response cannot demonstrate either R720’s GPU deployment.
 
@@ -112,25 +116,25 @@ Phase 11C line 1989 checks terminal binding, permissions and command waits. The 
 
 **Next step** — Use a disposable live shell from the Pixel in project and global chat. Paste, explicitly send, select, copy and interrupt. Leave an approval pending, dispatch once, disconnect and reconnect. Verify a free inference slot during the wait, a bounded execution deadline starting at dispatch, one receipt, and rejection of changed arguments or stale grants. Distinguish permission to remember exact commands from one-time approval. Link the results to the checked roadmap row.
 
-### 9. [Owner agent harness](../../plans/current/2026-11-23-21-00-00_owner-agent-harness.md) · Separate durable history from prompt research
+### 9. [Owner agent harness](../../plans/future/2026-11-23-21-00-00_owner-agent-harness.md) · Separate durable history from prompt research
 
 Phases 9A, 11C lines 1991–2016 and 13–16. The six numbered delivery gates mix transcript ownership, deterministic commands, providers, automation and performance. Later UI checkpoints cover only parts. The [prompt review](../global-chat-prompt/README.md) records a 254,589-token candidate against a 130,000-token configuration. Context display and compression studies do not establish restored cache behavior.
 
 **Next step** — First migrate one legacy conversation in a disposable fixture, rebuild the tracked index, find an earlier decision from a fresh clone and demonstrate a lost acknowledgement without duplicating the turn. Confirm the deterministic lookup makes zero model calls. Then score the other five gates independently, including provider-specific fixtures and restart after approval. Keep disk prefill experimental until a fitting candidate passes behavioral comparisons, cold/warm measurements and process-restart reuse.
 
-### 10. [Local project repositories](../../plans/current/2026-11-17-20-34-03_local-project-repos.md) · Schedule two credential tests
+### 10. [Local project repositories](../../plans/future/2026-11-17-20-34-03_local-project-repos.md) · Schedule two credential tests
 
 Phase 9 lines 1630–1643 explicitly leaves two checks open despite the account feature being checked. A saved-account worker clone and simulated disjoint users do not cover first-time enrollment.
 
 **Next step** — On an eligible worker with an unlocked Secret Service, complete device-code approval, verify the chooser and clone privately. Separately exercise two real Linux accounts with disjoint access in parallel, wrong-account denial and unchanged terminal account. Verify cancellation and reopening. Record the initiating device. Leave Android-local private credentials and renewal under Phase 11B.
 
-### 11. [Offline local workspaces](../../plans/current/2026-11-18-10-27-42_local-project-workspaces.md) · Keep two human checks
+### 11. [Offline local workspaces](../../plans/future/2026-11-18-10-27-42_local-project-workspaces.md) · Keep two human checks
 
 Phase 9A lines 1713–1728 agrees with the plan. The [platform matrix](../platform-matrix.md) establishes offline Linux and Pixel work and separate Deck installation evidence. A Deck launch cannot establish controller-only editing.
 
 **Next step** — On the Deck, navigate offline, edit, review a diff, commit only the selected file and find it after restart. Separately observe a first-time Pixel user doing the typo correction without coaching. Record missteps and recovery. Close after both observations. Keep the identical local/remote checkout test in Phase 11A.
 
-### 12. [Android chat speech](../../plans/current/2026-12-19-20-13-25_chat-speech.md) · One listening check
+### 12. [Android chat speech](../../plans/future/2026-12-19-20-13-25_chat-speech.md) · One listening check
 
 Phase 16 lines 2395–2400. The 0.2.9 player finished the multi-line test. Its underrun appeared at the final sample. The original garbling was reported in a real chat and did not reproduce reliably in synthetic text.
 
@@ -138,27 +142,27 @@ Phase 16 lines 2395–2400. The 0.2.9 player finished the multi-line test. Its u
 
 ## Reduce the backlog · reconcile old plans before further implementation
 
-### 13. [Canonical build recovery](../../plans/current/2026-11-17-12-43-19_recover-canonical-builds.md) · Finish the recovery audit
+### 13. [Canonical build recovery](../../plans/past/2026-11-17-12-43-19_recover-canonical-builds.md) · Finish the recovery audit
 
 Phases 0, 4, 5 and 17. The local inventory and two quarantined directories exist. The old sibling dependency has been replaced by the tracked STMPCK pin. The plan’s three-target example predates the current five eligible binaries and signed Linux catalog.
 
 **Next step** — Reconcile all 30 recorded path dispositions against the canonical owners. Map remaining wrong-checkout, stale-output, partial-failure and retry cases to [build tests](../../tests/build_delivery_test.py). Preserve the single build entry point. Close when each delta has a disposition and missing safeguards have tests. Keep quarantined data intact unless deletion is separately authorized.
 
-### 14. [STMPCK embedding](../../plans/current/2026-11-17-11-08-46_embed-stmpck.md) · Replace the prototype checklist with a parity check
+### 14. [STMPCK embedding](../../plans/future/2026-11-17-11-08-46_embed-stmpck.md) · Replace the prototype checklist with a parity check
 
-The [optional edition section](../../ROADMAP.md#optional-stmpck-arcade-edition) and plan still describe a proposed private sixth tab. The [current HUD](../../README.md#hud) ships seven tabs. STMPCK is fifth. The pinned submodule is `22a67db4`. All 18 setup/resume subtests passed. Canonical Linux evidence includes gallery and Merge.
+The [gallery section](../../ROADMAP.md#stmpck-gallery) and plan still describe a proposed private sixth tab. The [current HUD](../../README.md#hud) ships seven tabs. STMPCK is fifth. The pinned submodule is `22a67db4`. All 18 setup/resume subtests passed. Canonical Linux evidence includes gallery and Merge.
 
 **Next step** — Credit the integrated surface and correct the historical ordering in both documents. Compare gallery and voice entry across all 18 titles, stable saves, explicit start/resume, controller ownership, interruption and return. Check standalone save isolation and updater independence against the pin. Explicitly record unsupported platform or distribution cases before retiring the prototype plan.
 
-### 15. [Settings last](../../plans/current/2026-11-17-14-00-00_settings-last.md) · Archive candidate
+### 15. [Settings last](../../plans/past/2026-11-17-14-00-00_settings-last.md) · Archive candidate
 
 All three checks are complete. Phase 4 line 987 and the canonical seven-tab tests agree. The plan’s immediate predecessor is obsolete. Record **STMPCK → Apparat Global Planning Agent → Settings** and supersede the quarantined-edition caveat. Keep both tab-order tests and archive the plan.
 
-### 16. [Desktop divider drag](../../plans/current/2026-11-17-15-00-00_desktop-divider-drag.md) · Archive candidate
+### 16. [Desktop divider drag](../../plans/past/2026-11-17-15-00-00_desktop-divider-drag.md) · Archive candidate
 
 Phase 4’s broad layout coverage has no separate drag exit row. The plan has only a prose objective. The [canonical acceptance procedure](../../scripts/artifact_acceptance.py) checks a real held drag and release, and both Linux architectures passed. The directional divider test passed independently. Link the before/held/released captures from run `tmpbv0dqsqn`, record the width-bound result and archive. Keep this separate from the later three-column chat layout.
 
-### 17. [Selector label wrapping](../../plans/current/2026-11-17-15-20-00_wrap-selector-labels.md) · Archive after a rendered check
+### 17. [Selector label wrapping](../../plans/past/2026-11-17-15-20-00_wrap-selector-labels.md) · Archive after a rendered check
 
 Phase 4 line 1032 covers wrapping preferences broadly. The plan specifically requires narrow Cluster geometry and reserved Projects icon space. The width and heading tests passed. Attach a current narrow Cluster and Projects render showing long labels, no clipping or overlap, and a reachable icon. Record the result and archive if it passes. Treat broader typography as separate work.
 
@@ -166,4 +170,4 @@ Phase 4 line 1032 covers wrapping preferences broadly. The plan specifically req
 
 - Compared the current plan inventory, later narrative checkpoints, [release report](../../releases/verified.json), [December 18 journal](../../journal/2026-12-18.md), [December 19 journal](../../journal/2026-12-19.md), roadmap and README. All five local 0.2.9 binary hashes matched the release report. The Android headless target is outside the supported matrix.
 - Re-ran eight top-level HUD/GUI tests through the build gate with Xvfb and an uncached run, including all 18 game subtests. Re-ran 16 isolated app tests covering mesh, relay, grants, workspace roles, terminal waits, model endpoints, decision dispatch, retirement and knowledge. All passed. Ten mocked Ollama setup tests passed.
-- No new device, provider, live network topology, migration or destructive tests were run for this review. Historical results are scoped to the versions and surfaces cited. No plan was moved. When archiving, update incoming plan links and regenerate indexes in the same change.
+- No new device, provider, live network topology, migration or destructive tests were run for this review. Historical results are scoped to the versions and surfaces cited. The original review made no lifecycle changes. The December 20 checklist records subsequent moves.

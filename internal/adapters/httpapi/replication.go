@@ -4,7 +4,9 @@ package httpapi
 
 import (
 	"context"
+	"crypto/ed25519"
 	"encoding/json"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"net/http"
 	"slices"
@@ -62,6 +64,18 @@ func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access pe
 			}
 		}
 	}
+	if len(page.Queues) > 0 && r.Header.Get("Apparat-Queue-Pages") == "1" {
+		body, err := queuePageBody(access, cursor, page)
+		if err != nil {
+			respond(w, 500, map[string]string{"error": "snapshot_unavailable"})
+			return
+		}
+		page.QueueSignature, err = keys.Sign(body)
+		if err != nil {
+			respond(w, 503, map[string]string{"error": "worker_locked"})
+			return
+		}
+	}
 	usageHead := r.Header.Get("Apparat-Device-Usage")
 	if usageHead != "" {
 		page.Usage, err = a.db.DeviceUsage(r.Context(), identity.Fingerprint(keys.Public()))
@@ -103,6 +117,12 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 		if err != nil {
 			return 0, err
 		}
+		if len(page.Queues) > 0 && c.queuePages {
+			err = verifyQueuePage(r.Key, c.Access, batch, page)
+			if err != nil {
+				return 0, err
+			}
+		}
 		err = db.ApplyReplica(ctx, c.Worker, c.Access, cursor, page)
 		if err != nil {
 			return 0, err
@@ -134,4 +154,31 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 		}
 	}
 	return r.View.PollSeconds, nil
+}
+
+// A policy revision alone cannot distinguish two readers or concurrent pages.
+// LocalReplica has already verified the signing key against the pinned worker.
+func queuePageBody(a persistence.Access, cursor persistence.SyncCursor, page persistence.SyncPage) ([]byte, error) {
+	return json.Marshal(struct {
+		Domain, Cluster, User, Device string
+		Cursor                        persistence.SyncCursor
+		Queues                        map[string][]persistence.QueueChange
+	}{"apparat/queue-page/v1", a.Cluster, a.User, a.Device, cursor, page.Queues})
+}
+
+func verifyQueuePage(key ed25519.PublicKey, a persistence.Access, cursor persistence.SyncCursor, page persistence.SyncPage) error {
+	if page.Snapshot != nil || len(key) != ed25519.PublicKeySize {
+		return errors.New("missing queue authorization")
+	}
+	for pool, rows := range page.Queues {
+		_, requested := cursor.Queues[pool]
+		if !requested || len(rows) == 0 || len(rows) > 64 {
+			return errors.New("unexpected queue page")
+		}
+	}
+	body, err := queuePageBody(a, cursor, page)
+	if err != nil || !ed25519.Verify(key, body, page.QueueSignature) {
+		return errors.New("invalid worker queue page")
+	}
+	return nil
 }

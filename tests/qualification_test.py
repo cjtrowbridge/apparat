@@ -6,7 +6,7 @@ import json
 import tempfile
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from scripts import build_evidence as evidence
 from scripts.build_orchestrator import BuildPlan
 
@@ -62,3 +62,83 @@ class QualificationTest(unittest.TestCase):
             evidence.restore(root,journal)
             self.assertEqual((root/'latest').read_text(),'verified')
             self.assertFalse(journal.exists())
+
+    def test_checkout_requires_existing_main_and_registered_paths(self):
+        import subprocess
+        from scripts import checkout_identity
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            root = home / 'main'
+            common = root / '.git'
+            main = 'refs/heads/main'
+            failure = subprocess.CalledProcessError(1, 'git')
+            cases = {
+                'detached': [str(root), str(common), failure],
+                'unborn': [str(root), str(common), main, failure],
+                'other branch': [str(root), str(common), 'refs/heads/other'],
+                'different common directory': [str(root), str(home / 'copy'), main, 'same'],
+                'linked worktree': [str(home / 'linked'), str(common), main, 'same'],
+                'duplicate': [str(home / 'copy'), str(home / 'copy/.git'), main, 'same'],
+            }
+            with patch.object(Path, 'home', return_value=home):
+                valid = [str(root), str(common), main, 'same']
+                with patch.object(subprocess, 'check_output', side_effect=valid):
+                    checkout_identity.check(root, register=True)
+                for case, replies in cases.items():
+                    with self.subTest(case=case), patch.object(subprocess, 'check_output', side_effect=replies):
+                        with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+                            checkout_identity.check(Path(replies[0]))
+                with patch.object(subprocess, 'check_output', side_effect=valid):
+                    checkout_identity.check(root)
+
+    def test_changed_dependency_pin_changes_build_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            def fingerprint(pin):
+                with patch.object(evidence, 'git', side_effect=[b'', pin, b'']):
+                    return evidence.fingerprint(root)
+            self.assertNotEqual(fingerprint(b'a third_party/stmpck'), fingerprint(b'b third_party/stmpck'))
+
+    def test_missing_candidate_and_wrong_destination_preserve_release(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            name = 'linux/amd64/apparat'
+            dest = root / 'releases' / name / 'latest'
+            dest.parent.mkdir(parents=True)
+            dest.write_bytes(b'qualified')
+            for output in (dest, root / 'scratch/latest'):
+                plan = BuildPlan(name, 'linux', 'amd64', 'apparat', output, True)
+                with self.subTest(output=output), patch.object(evidence, 'fingerprint', return_value='inputs'), \
+                        patch.object(evidence, 'git', return_value=b'main'), \
+                        patch.object(evidence.subprocess, 'check_output', return_value='go'), \
+                        patch.object(evidence.artifact_acceptance, 'validate') as validate:
+                    compile_target = Mock(return_value=0)
+                    if output == dest:
+                        self.assertEqual(evidence.qualify(root, [plan], compile_target), 1)
+                        compile_target.assert_called_once()
+                    else:
+                        with self.assertRaises(ValueError):
+                            evidence.qualify(root, [plan], compile_target)
+                        compile_target.assert_not_called()
+                    validate.assert_not_called()
+                    self.assertEqual(dest.read_bytes(), b'qualified')
+                    self.assertFalse((root / 'releases/verified.json').exists())
+
+    def test_device_qualification_never_substitutes_another_phone(self):
+        from scripts import android_release, artifact_acceptance
+        metadata = {'package': android_release.PACKAGE, 'signers': ['fixture']}
+        with patch.object(android_release, 'apk_metadata', return_value=metadata), \
+                patch.object(android_release, 'expected_signer', return_value='fixture'), \
+                patch('shutil.which', return_value='/fixture/adb'), \
+                patch.object(artifact_acceptance, 'run') as phone:
+            for listing in ('', 'other device model:Pixel_4a', '08051JEC218861 unauthorized model:Pixel_4a',
+                            '08051JEC218861 device model:Pixel_10_Pro_XL'):
+                with self.subTest(listing=listing), patch.object(artifact_acceptance.subprocess, 'check_output', return_value=listing):
+                    result = artifact_acceptance.android(Path('fixture.apk'), None, 'digest')
+                    self.assertEqual(result['state'], 'pending')
+            with patch.object(artifact_acceptance.subprocess, 'check_output', return_value='08051JEC218861 device model:Pixel_4a'):
+                self.assertEqual(artifact_acceptance.android_device_reason(), '')
+                metadata['signers'] = ['different']
+                with self.assertRaisesRegex(ValueError, 'signer'):
+                    artifact_acceptance.android(Path('fixture.apk'), None, 'digest')
+            phone.assert_not_called()

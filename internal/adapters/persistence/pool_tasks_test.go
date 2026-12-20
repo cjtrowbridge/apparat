@@ -5,6 +5,7 @@ package persistence
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -314,5 +315,69 @@ func TestSignedCompletionAfterRestart(t *testing.T) {
 	_, err = db.ResultReference(ctx, owner, "p", task.ID)
 	if err == nil {
 		t.Fatal("revoked reader retained result access")
+	}
+}
+
+func TestQueueSnapshotWithdrawalDuringCatchup(t *testing.T) {
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := Open(ctx, t.TempDir()+"/replica.db")
+	check(err)
+	t.Cleanup(func() {
+		check(db.Close())
+	})
+	check(db.Migrate(ctx))
+	keys := identity.NewSession(t.TempDir())
+	check(keys.Install(nil, "", "plain", "", "", true))
+	worker := identity.Fingerprint(keys.Public())
+	reader := Access{Cluster: "cluster", User: "user", Device: "phone"}
+	snapshot := func(cursor SyncCursor, revision uint64, pools ...string) {
+		t.Helper()
+		v := Replica{Domain: "apparat/worker-replica/v1", Worker: worker, Cluster: reader.Cluster,
+			User: reader.User, Device: reader.Device, Revision: revision, Pools: pools}
+		raw, err := json.Marshal(v)
+		check(err)
+		sig, err := keys.Sign(raw)
+		check(err)
+		check(db.ApplyReplica(ctx, worker, reader, cursor, SyncPage{Snapshot: &SignedReplica{View: v, Key: keys.Public(), Signature: sig}}))
+	}
+	snapshot(SyncCursor{}, 1, "shared", "kept")
+	_, before, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	// Both requests saw the same policy before either queue had a local cursor.
+	first := SyncPage{Queues: map[string][]QueueChange{
+		"shared": {{ID: "one", Revision: 5, State: "queued"}},
+		"kept":   {{ID: "two", Revision: 9, State: "running"}},
+	}}
+	check(db.ApplyReplica(ctx, worker, reader, before, first))
+	snapshot(before, 2, "kept")
+	_, hidden, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	if len(hidden.Queues) != 1 || hidden.Queues["kept"] != 9 {
+		t.Fatal("withdrawal did not prune the concurrently populated queue")
+	}
+	if db.ApplyReplica(ctx, worker, reader, before, first) == nil {
+		t.Fatal("delayed queue page restored withdrawn data")
+	}
+	snapshot(hidden, 3, "shared", "kept")
+	rows, err := db.LocalPoolTasks(ctx, worker, reader, "shared")
+	check(err)
+	if len(rows) != 0 {
+		t.Fatal("re-grant revived cached tasks without fresh sync")
+	}
+	_, restored, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	check(db.ApplyReplica(ctx, worker, reader, restored, SyncPage{Queues: map[string][]QueueChange{
+		"shared": {{ID: "one", Revision: 8, State: "succeeded"}},
+	}}))
+	rows, err = db.LocalPoolTasks(ctx, worker, reader, "shared")
+	check(err)
+	if len(rows) != 1 || rows[0].State != "succeeded" {
+		t.Fatal("fresh task view missing after re-grant")
 	}
 }

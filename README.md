@@ -438,6 +438,8 @@ CRDT-based multi-writer editing is a long-term possibility, not an MVP requireme
 
 Direct-device queues and the current hash-service proof have one authoritative owner device. Requesters retain durable outbound submissions and authorized cached status or result snapshots, not a full mirrored authoritative queue.
 
+For hash tasks, current clients and workers negotiate signed [queue updates](docs/api.md#pinned-worker-api). When a pool becomes inaccessible, applying the new permissions clears its local task history. If access returns, the client fetches a fresh copy. Older peers continue using the existing pinned connection.
+
 For those owner-hosted queues, cross-device operations use authenticated REST requests to the queue owner:
 
 1. A requester submits work to the owner with a stable job ID and idempotency key.
@@ -612,7 +614,7 @@ On Linux open Settings → Select network interfaces for Apparat to use. One sel
 | Routed | Console → authorized Linux peer(s) → pinned owner. Cluster Status shows the path after sign-in. The session home or project owner retains the queue, validators confirm claims and an eligible executor runs work. |
 | Disconnected | Saved permissions and history persist. In-memory route hints expire. Recover by the original job ID once an authorized path returns. |
 
-**Limitation in 0.1.178.** Clients still depend on direct worker endpoints for general operations. Selected worker operations support replication and forwarding. General multi-hop routing remains pending. The [mesh acceptance plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) requires a physical off-LAN demonstration before the remaining cluster work resumes.
+**Routing in 0.2.12.** A saved worker can be reached through a Linux peer with transit enabled. In the 0.2.11 test the Pixel 4a reached three LAN workers through one peer and recovered after that peer restarted. Peer-to-peer model copies still need a direct source. See the [connection guide](docs/cluster-overlay.md) for setup and recovery. The [mesh acceptance plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) still requires physical failover through a second peer.
 
 ### Primary Transport
 
@@ -838,7 +840,7 @@ Before first setup, explicitly register the designated Apparat main checkout wit
 On Linux this now opens the compiled GUI in Xvfb, exercises the headless executable,
 and publishes the signed Android APK after automated package, ABI, signer and version checks. When the authorized Pixel 4a is available, it also installs and launches the APK and verifies the installed bytes and Projects screen. Otherwise the Android entry in `releases/verified.json` records device testing as pending.
 Missing prerequisites or failed acceptance leave the verified outputs unchanged.
-See scripts/README.md for dependencies and recovery. Stage the source intended for release before building. The pipeline commits staged changes and qualified outputs together, pushes main, and verifies GitHub downloads using the authenticated GitHub CLI. Apparat is distributed through its public GitHub repository. The Android updater reads the published version and downloads an approved update without a GitHub login. Linux updates pin verification metadata and artifact bytes to one GitHub commit. An unchanged rerun verifies delivery without incrementing the version.
+See the [build guide](scripts/README.md) for dependencies and recovery and the [platform matrix](docs/platform-matrix.md) for physical and emulated checks. Stage the source intended for release before building. The pipeline commits staged changes and qualified outputs together, pushes main, and verifies GitHub downloads using the authenticated GitHub CLI. Apparat is distributed through its public GitHub repository. The Android updater reads the published version and downloads an approved update without a GitHub login. Linux updates pin verification metadata and artifact bytes to one GitHub commit. An unchanged rerun verifies delivery without incrementing the version.
 
 Run `python3 scripts/bootstrap.py --check` to inspect Go and hook prerequisites without changes. `python3 scripts/bootstrap.py` installs/checks the repository hook. Provision Go 1.26.12 on PATH or copy a verified existing distribution with `--go-source /path/to/go`; `--native-source /path/to/sysroot` copies an existing native development sysroot into ignored local tools. These copies are independent of the original project. On Linux amd64, `python3 scripts/bootstrap.py --install-android` installs checksum-verified API 35, build-tools 35.0.0, NDK 27.2.12479018 and Temurin 21 into `.tools`; `--check --android` validates them without installing. Existing `JAVA_HOME` or PATH JDKs must be OpenJDK 21. ADB is the system Debian package, shared across projects.
 

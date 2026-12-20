@@ -29,6 +29,7 @@ type WorkerClient struct {
 	metrics                *telemetry.Ring
 	http                   *http.Client
 	directory              bool
+	queuePages             bool
 	ParticipationSupported bool
 	base                   string
 	token                  string
@@ -62,7 +63,7 @@ func OpenRoutedWorker(ctx context.Context, addr, pin string, person *identity.Pe
 	if len(observers) > 0 {
 		client.metrics = observers[0]
 	}
-	var challenge struct{ Worker, Challenge, Directory, Participation string }
+	var challenge struct{ Worker, Challenge, Directory, Participation, QueuePages string }
 	err = client.call(ctx, "GET", "/v1/auth/challenge", nil, &challenge)
 	if err != nil {
 		return nil, err
@@ -91,6 +92,7 @@ func OpenRoutedWorker(ctx context.Context, addr, pin string, person *identity.Pe
 	}
 	client.ParticipationSupported = challenge.Participation == "1"
 	client.directory = challenge.Directory == "1"
+	client.queuePages = challenge.QueuePages == "1"
 	client.Worker = pin
 	client.token = response.Token
 	client.Access = response.Access
@@ -123,6 +125,9 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 	req.Header.Set("Apparat-Participation", "1")
 	req.Header.Set("Apparat-Thinking-Default", "1")
 	cursor, isSync := input.(persistence.SyncCursor)
+	if isSync && c.queuePages {
+		req.Header.Set("Apparat-Queue-Pages", "1")
+	}
 	if isSync && cursor.UsageHead != "" {
 		req.Header.Set("Apparat-Device-Usage", cursor.UsageHead)
 	}

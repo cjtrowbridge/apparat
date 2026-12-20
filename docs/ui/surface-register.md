@@ -37,7 +37,7 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 | PR-06 | chat files editor terminal tasks | Workspace by checkout ID. Verify labels, spacing and tab focus. |
 | PR-07 | index older new general rename fork | Workspace and ForkChat. Preserve source session and pagination. |
 | PR-08 | composer attachments send stop steer preview | ControlChat and WatchChatPreview. Verify pending job and final reply separately. |
-| PR-09 | model thinking context permissions bubble | AvailableChatModels, ChatModelSettings and SaveChatModel. Compare session and project scope. |
+| PR-09 | model thinking context permissions bubble playback | The Android host owns playback and reports its state. AvailableChatModels, ChatModelSettings and SaveChatModel. Compare session and project scope. |
 | PR-10 | approve reject terminal remember repeat | DecideChatTerminal. Only the first accepted decision resumes work. |
 | PR-11 | directory older file folder create move delete confirm | Workspace and WatchDirectory. Reconcile invalidations with open editors. |
 | PR-12 | open edit save conflict diff discard | Workspace at file base revision. Reject stale replacement. |
@@ -60,7 +60,7 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 | CL-13 | statusgear clustergear openai cerebras | Shell return path. Disabled provider cards cannot trigger work. |
 | RE-01 | yours cancer aliens opportunities drugs einstein nfs | Local preview. No implied membership or execution. |
 | GA-01 | gallery setup start resume play pause return replay | Instantiate by all pinned game IDs in desktop-inventory. Client owns gameplay input. Exercise gallery and voice setup separately. |
-| AG-01 | prompt conversation model permissions cancel preview | PlanningView, SavePlanning and job owner. Verify final reply after preview loss. |
+| AG-01 | prompt conversation model permissions cancel preview playback | Android playback uses the same client callbacks as PR-09. PlanningView, SavePlanning and job owner. Verify final reply after preview loss. |
 | AG-02 | sessions conversation terminal | SavedPlanningView and ChatTerminal. Both panes track selection. |
 | AG-03 | drag lock listen stage submit cancel | Client microphone and editor. Staging cannot submit the prompt. |
 | SE-01 | check version confirmation install restart | Platform updater. Compare running and installed versions after relaunch. |

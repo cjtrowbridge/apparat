@@ -2,7 +2,7 @@
 plan_id: 2026-11-30-10-10-00_serial-ollama-hosts
 title: Serial Ollama GPU host setup
 summary: Apply single-slot scheduling and target and draft Q8 settings to the supported Docker GPU deployment.
-status: current
+status: future
 created_at: 2026-11-30-10-10-00
 ---
 

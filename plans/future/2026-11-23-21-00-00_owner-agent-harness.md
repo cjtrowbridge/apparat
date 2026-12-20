@@ -2,7 +2,7 @@
 plan_id: 2026-11-23-21-00-00_owner-agent-harness
 title: Build the owner-hosted Go chat harness against the pinned Pi tool protocol
 summary: Deliver repo-owned conversations, deterministic commands, durable inference waits and a scoped global PTT session with measured Pi compatibility.
-status: current
+status: future
 created_at: 2026-11-23-21-00-00
 ---
 
