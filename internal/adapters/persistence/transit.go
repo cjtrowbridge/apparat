@@ -115,3 +115,35 @@ func (db *DB) TransitGrants(ctx context.Context) (map[string]bool, error) {
 	}
 	return grants, nil
 }
+
+// TransitCaller checks only the destination's signed view for this installation.
+// Directory membership neither creates a pairing nor supplies a dial address.
+func (db *DB) TransitCaller(ctx context.Context, target, caller string, a Access) bool {
+	if caller == "" || caller == a.Device || caller == target {
+		return false
+	}
+	var revision uint64
+	var raw []byte
+	err := db.sql.QueryRowContext(ctx, `
+ SELECT r.revision,r.body FROM worker_replicas r
+ JOIN claimed_workers w ON w.worker=r.worker AND w.owner=r.user
+ WHERE r.worker=? AND r.user=? AND r.device=? AND w.cluster=?
+ AND NOT EXISTS (SELECT 1 FROM device_participation p
+ WHERE p.cluster=w.cluster AND p.target IN (w.worker,r.device,?)
+ AND (p.paused=1 OR json_extract(p.body,'$.Edit.Value') IN ('retired','joining')))`,
+		target, a.User, a.Device, a.Cluster, caller).Scan(&revision, &raw)
+	if err != nil {
+		return false
+	}
+	var snapshot SignedReplica
+	err = json.Unmarshal(raw, &snapshot)
+	if err != nil || snapshot.View.Revision != revision || !snapshot.Valid(target, a) {
+		return false
+	}
+	for _, peer := range snapshot.View.Devices {
+		if !peer.Worker && peer.ID == caller {
+			return true
+		}
+	}
+	return false
+}

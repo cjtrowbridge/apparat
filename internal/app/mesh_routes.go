@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -102,7 +103,17 @@ func (n *Runtime) permitMesh(ctx context.Context, q meshRequest, caller string, 
 		a, err := n.database.CurrentAccess(ctx, q.Cluster, user, caller)
 		return err == nil && a.Admission == "approved"
 	}
-	return user == d.user && d.gui[caller] != ""
+	if user != d.user {
+		return false
+	}
+	if d.gui[caller] != "" {
+		return true
+	}
+	if !n.config.DesktopService {
+		return false
+	}
+	a := persistence.Access{User: user, Device: identity.Fingerprint(d.binding.Binding.Device), Cluster: q.Cluster}
+	return n.database.TransitCaller(ctx, q.Target, caller, a)
 }
 
 func stableAddress(address, port string) string {

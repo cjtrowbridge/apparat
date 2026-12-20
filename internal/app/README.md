@@ -188,7 +188,7 @@ Model setup stores terminal phases in local_runtime. TestDecisionAgreement check
 - `local_window_linux_test.go`: Tests direct and socket clients, stale edits, replay after restart and cancellation with temporary SQLite databases.
 - `local_process_linux_test.go`: Kills a disposable second process after commit and verifies root locking, recovery and duplicate suppression through a fresh endpoint.
 - `desktop_service.go`: Supervises OS-protected device unlock and existing transit grants for an explicitly selected non-worker desktop service. Retries without prompting. Driver registration moved from runtime.go to services.go to keep lifecycle code within the size limit.
-- `desktop_service_test.go`: Proves an OS key wait preserves the installation, scoped routing works with a locked person, and invalid desktop service combinations fail.
+- `desktop_service_test.go`: Proves an OS key wait preserves the installation, scoped routing works with a locked person through either direct pairing or worker sync, directory removal and pause deny transit, and invalid desktop service combinations fail.
 - `desktop_transit_linux.go`: Owns Linux desktop transit reconciliation. Intersects active profiles with retained inbound and transit permissions, closes revoked streams and retries unavailable interfaces. No automatic grants or worker listeners.
 - `desktop_transit_other.go`: Keeps desktop forwarding unavailable on unsupported hosts.
 - `desktop_transit_linux_test.go`: Exercises real ephemeral loopback listener ownership, withdrawal and refusal of wildcard and unassigned addresses.

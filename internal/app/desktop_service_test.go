@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -42,6 +43,15 @@ func TestDeferredDeviceUnlock(t *testing.T) {
 }
 
 func TestDesktopRelayLockedPerson(t *testing.T) {
+	t.Run("paired", func(t *testing.T) {
+		exerciseDesktopRelay(t, false)
+	})
+	t.Run("workerDirectory", func(t *testing.T) {
+		exerciseDesktopRelay(t, true)
+	})
+}
+
+func exerciseDesktopRelay(t *testing.T, synced bool) {
 	ctx := t.Context()
 	dir := t.TempDir()
 	user := identity.NewPersonal(dir)
@@ -64,7 +74,16 @@ func TestDesktopRelayLockedPerson(t *testing.T) {
 	target := destination.peer.ID
 	cluster := destination.c.Access.Cluster
 	mustInference(t, relay.database.SaveWorkerAccess(ctx, "target", destination.peer.Address, target, destination.c.Access))
-	mustInference(t, relay.database.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: identity.Fingerprint(key.Public()), Host: "phone"}))
+	phone := identity.Fingerprint(key.Public())
+	var desktop *httpapi.WorkerClient
+	if synced {
+		desktop, err = httpapi.OpenWorker(ctx, destination.peer.Address, target, user, relayKey)
+		mustInference(t, err)
+		_, err = desktop.Sync(ctx, relay.database)
+		mustInference(t, err)
+	} else {
+		mustInference(t, relay.database.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: phone, Host: "phone"}))
+	}
 	if len(relay.meshDirectory(ctx, cluster).workers) != 0 {
 		t.Fatal("transit without local signed binding")
 	}
@@ -136,6 +155,38 @@ func TestDesktopRelayLockedPerson(t *testing.T) {
 	mustInference(t, err)
 	if result.State != "finished" || result.Output == nil || provider.calls.Load() != 1 || relay.Personal.Fingerprint() != "" {
 		t.Fatal("relay recovery changed the result, job count or personal lock")
+	}
+	if synced {
+		_, proof, err := user.Credentials(key.Public())
+		mustInference(t, err)
+		q := meshRequest{Cluster: cluster, Target: target, Binding: proof}
+		allowed := func() bool {
+			return relay.permitMesh(ctx, q, phone, relay.meshDirectory(ctx, cluster))
+		}
+		if !allowed() {
+			t.Fatal("lost signed directory after device unlock")
+		}
+		directory := relay.meshDirectory(ctx, cluster)
+		directory.workers[requester.peer.ID] = requester.peer.Address
+		other := meshRequest{Cluster: cluster, Target: requester.peer.ID, Binding: proof}
+		if relay.permitMesh(ctx, other, phone, directory) || relay.permitMesh(ctx, q, id, directory) {
+			t.Fatal("accepted another destination or mismatched caller")
+		}
+		mustInference(t, relay.database.ForgetReplica(ctx, target, desktop.Access))
+		if allowed() {
+			t.Fatal("forgotten directory still admits caller")
+		}
+		_, err = desktop.Sync(ctx, relay.database)
+		mustInference(t, err)
+		if !allowed() {
+			t.Fatal("resync did not restore membership")
+		}
+		pause, err := user.Propose(relayKey, identity.PolicyEdit{Kind: "device_participation", ID: "pause", Cluster: cluster, Base: 1, Target: phone, Value: "paused"})
+		mustInference(t, err)
+		mustInference(t, relay.database.SaveParticipation(ctx, pause, false))
+		if allowed() {
+			t.Fatal("directory overrode a pause")
+		}
 	}
 	relay.Keys.Lock()
 	if len(relay.meshDirectory(ctx, cluster).workers) > 0 {
