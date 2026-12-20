@@ -5,6 +5,7 @@ package httpapi
 import (
 	"context"
 	"crypto/tls"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
@@ -20,6 +21,7 @@ import (
 
 type Watch struct{ Project, Directory, Session string }
 type Notice struct {
+	Denied   bool `json:",omitempty"`
 	Resource Watch
 	Sequence uint64
 	Reset    bool
@@ -54,17 +56,30 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 			_ = watcher.Close()
 		}()
 		ctx := r.Context()
-		watchers := map[string][]Watch{}
-		for _, sub := range subs {
+		// Only an explicit authorization loss should clear the reader's view.
+		// A locked worker, expiring credential or transient database failure
+		// still closes the connection without a withdrawal signal.
+		allowed := func(err error) bool {
+			if errors.Is(err, sql.ErrNoRows) && r.Header.Get("Apparat-Watch-Denial") == "1" {
+				_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
+				_ = websocket.JSON.Send(ws, Notice{Denied: true})
+			}
+			return err == nil
+		}
+		locationFor := func(sub Watch) (string, error) {
 			scope := "read"
 			if sub.Session != "" {
 				scope = "terminal-view"
-				if !domain.ValidID(sub.Session) {
-					return
-				}
 			}
-			location, err := a.db.WorkspaceLocation(ctx, sub.Project, record.access.User, scope)
-			if err != nil || !projectgit.WorkspacePath(sub.Directory) {
+			return a.db.WorkspaceLocation(ctx, sub.Project, record.access.User, scope)
+		}
+		watchers := map[string][]Watch{}
+		for _, sub := range subs {
+			if sub.Session != "" && !domain.ValidID(sub.Session) {
+				return
+			}
+			location, err := locationFor(sub)
+			if !allowed(err) || !projectgit.WorkspacePath(sub.Directory) {
 				return
 			}
 			path := filepath.Join(location, filepath.FromSlash(sub.Directory))
@@ -87,18 +102,14 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 				return false
 			}
 			_, err := a.db.CurrentAccess(ctx, record.access.Cluster, record.access.User, record.access.Device)
-			if err != nil {
+			if !allowed(err) {
 				return false
 			}
-			scope := "read"
+			_, err = locationFor(sub)
+			if !allowed(err) {
+				return false
+			}
 			var screen *domain.WorkspaceView
-			if sub.Session != "" {
-				scope = "terminal-view"
-			}
-			_, err = a.db.WorkspaceLocation(ctx, sub.Project, record.access.User, scope)
-			if err != nil {
-				return false
-			}
 			if sub.Session != "" {
 				view, e := a.workspace(ctx, record.access, domain.WorkspaceRequest{Action: "terminal-screen", ProjectID: sub.Project, Path: ".", ID: sub.Session})
 				if e != nil {
@@ -108,7 +119,7 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 			}
 			sequence++
 			_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-			payload, err := json.Marshal(Notice{sub, sequence, reset, screen})
+			payload, err := json.Marshal(Notice{Resource: sub, Sequence: sequence, Reset: reset, Screen: screen})
 			if err != nil {
 				return false
 			}
@@ -133,6 +144,8 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 		}()
 		tick := time.NewTicker(200 * time.Millisecond)
 		defer tick.Stop()
+		accessTick := time.NewTicker(2 * time.Second)
+		defer accessTick.Stop()
 		pending := map[Watch]bool{}
 		for {
 			select {
@@ -156,6 +169,20 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 						pending[sub] = true
 					}
 				}
+			case <-accessTick.C:
+				if time.Now().After(record.until) {
+					return
+				}
+				_, err := a.db.CurrentAccess(ctx, record.access.Cluster, record.access.User, record.access.Device)
+				if !allowed(err) {
+					return
+				}
+				for _, sub := range subs {
+					_, err = locationFor(sub)
+					if !allowed(err) {
+						return
+					}
+				}
 			case <-tick.C:
 				for sub := range pending {
 					if !send(sub, false) {
@@ -174,6 +201,7 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 	}
 	config.TlsConfig = c.http.Transport.(*http.Transport).TLSClientConfig.Clone()
 	config.TlsConfig.MinVersion = tls.VersionTLS13
+	config.Header.Set("Apparat-Watch-Denial", "1")
 	config.Header.Set("Authorization", "Bearer "+c.token)
 	ws, err := c.dialSocket(ctx, config)
 	if err != nil {
@@ -191,6 +219,9 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 	for err == nil {
 		var n Notice
 		err = websocket.JSON.Receive(ws, &n)
+		if err == nil && n.Denied {
+			return ErrDenied
+		}
 		if err == nil {
 			receive(n)
 		}

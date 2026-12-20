@@ -5,6 +5,7 @@ package httpapi
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"os"
@@ -87,10 +88,13 @@ func exerciseWorkspaceWatch(t *testing.T, c *WorkerClient, db *persistence.DB, d
 		t.Fatal("blocked member retained catalog access")
 	}
 
-	check(os.WriteFile(filepath.Join(dir, "sub", "new"), []byte("changed"), 0600))
+	// Revocation must reach the reader even if nobody edits the directory.
 	select {
-	case <-done:
-	case <-ctx.Done():
-		t.Fatal("watch did not close after revoke")
+	case reason := <-done:
+		if !errors.Is(reason, ErrDenied) {
+			t.Fatal("missing explicit watch denial", reason)
+		}
+	case <-time.After(4 * time.Second):
+		t.Fatal("idle watch did not close after revoke")
 	}
 }

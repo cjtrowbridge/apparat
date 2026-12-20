@@ -64,6 +64,7 @@ type WorkspaceChange struct {
 	Directory                  bool `json:",omitempty"`
 }
 type WorkspaceView struct {
+	AccessRevoked                            bool              `json:",omitempty"`
 	TerminalDeadline                         time.Time         `json:",omitzero"`
 	ContextOverride                          int               `json:",omitempty" yaml:"context_override,omitempty"`
 	ThinkingOverride                         ThinkingLevel     `json:",omitempty"`

@@ -14,7 +14,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Verify cross-platform listener defaults, discovery expiry and local token lifecycle. |
 | 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Verify policy receipt recovery and independent administrators. |
-| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Verify visible protected rows disappear in the GUI on revocation and check recovery across a client restart. |
+| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Measure Phase 11C catalog, Git and terminal load and verify routed saves on a disposable physical checkout. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
 | 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Exercise clipboard, approval waits and reconnect in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
@@ -41,6 +41,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [ ] Prove physical failover through a second approved bridge. Steam Machine is the only registered Linux desktop. None of the three workers had a transit listener or Tailscale interface on December 19.
 - [x] On the Pixel, reopen a changed owner file and observe its removal in Files through the relay. Cleanup restored the prior Git status.
 - [x] In isolated routed tests, recover a draft, save and restore an edit, reject a stale save, demote an editor and close a blocked reader’s watch.
+- [x] Verify idle access withdrawal, rendered clearing at 390 and 1280 pixels, late reply suppression and draft recovery after reopening the client database.
 - [x] In isolation, recover one project reply after relay loss, resume a running shell on a backup relay without repeating input and verify separate control and view revocation.
 - [x] In isolation, cancel a pending owner-side hash task through the relay. Recover a separate signed result after reconnection and verify the queue cursor and duplicate handling.
 - [x] In isolation, lose both routes during inference, retry Stop twice on the backup, then read the cancelled result on the primary with one provider call.

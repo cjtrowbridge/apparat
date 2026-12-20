@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -41,6 +42,23 @@ func meshWorkspace(t *testing.T) (*Runtime, *Runtime, inferenceFixture, string, 
 func TestMeshWorkspaceSaveRecovery(t *testing.T) {
 	n, relay, owner, id, root, _ := meshWorkspace(t)
 	ctx := t.Context()
+	clientPath := filepath.Join(t.TempDir(), "reader.db")
+	open := func() *Runtime {
+		db, err := persistence.Open(ctx, clientPath)
+		mustInference(t, err)
+		mustInference(t, db.Migrate(ctx))
+		t.Cleanup(func() {
+			_ = db.Close()
+		})
+		client := &Runtime{database: db, Personal: n.Personal, Keys: n.Keys}
+		client.mesh.fixture = n.mesh.fixture
+		return client
+	}
+	n = open()
+	mustInference(t, n.database.SaveWorkerAccess(ctx, "owner", "127.0.0.1:1", owner.peer.ID, owner.c.Access))
+	for peer := range n.mesh.fixture {
+		mustInference(t, n.database.RememberGUIPeer(ctx, n.Personal.Fingerprint(), domain.PoolDevice{ID: peer, Host: "relay"}))
+	}
 	file := filepath.Join(root, "marker")
 	mustInference(t, os.WriteFile(file, []byte("initial"), 0600))
 	read := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
@@ -63,6 +81,8 @@ func TestMeshWorkspaceSaveRecovery(t *testing.T) {
 		t.Fatal("failed save mutated owner checkout")
 	}
 	mustInference(t, relay.Keys.Unlock(""))
+	mustInference(t, n.database.Close())
+	n = open()
 	draft, err := n.Workspace(ctx, read)
 	mustInference(t, err)
 	if draft.Text != save.Text || !draft.Editing {
@@ -194,7 +214,10 @@ func TestMeshTerminalRevocation(t *testing.T) {
 	approve := identity.PolicyEdit{Cluster: admin.Cluster, ID: "approve", Base: 1, Kind: "user_role", Target: user, Value: "approved"}
 	_, err = owner.c.ChangePolicy(ctx, n.Personal, n.Keys, approve, receipt.Hash())
 	mustInference(t, err)
-	reader := routedRoleClient(t, member, login(), owner.peer.Address)
+	target := inferenceFixture{c: login(), peer: owner.peer}
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	client, _ := routeFixtureClients(t, member.person, member.device, provider.port, &target)
+	reader := target.c
 	grant := func(scope string, allow bool) {
 		mustInference(t, owner.p.db.WorkspaceGrant(ctx, project, user, scope, allow))
 	}
@@ -226,7 +249,32 @@ func TestMeshTerminalRevocation(t *testing.T) {
 		screen, err = call("terminal-screen", "")
 		mustInference(t, err)
 	}
+	watch, cancel := context.WithTimeout(ctx, 7*time.Second)
+	defer cancel()
+	started, withdrawn := make(chan struct{}, 1), make(chan error, 1)
+	cleared := false
+	go func() {
+		withdrawn <- client.WatchDirectory(watch, id, ".", session, func(v *domain.WorkspaceView) {
+			if v != nil && v.AccessRevoked {
+				cleared = true
+			} else if v != nil {
+				select {
+				case started <- struct{}{}:
+				default:
+				}
+			}
+		})
+	}()
+	select {
+	case <-started:
+	case <-watch.Done():
+		t.Fatal("missing terminal snapshot")
+	}
 	grant("terminal-view", false)
+	err = <-withdrawn
+	if !cleared || !errors.Is(err, httpapi.ErrDenied) {
+		t.Fatal("terminal withdrawal did not clear the routed view", err)
+	}
 	_, err = call("terminal-screen", "")
 	if !errors.Is(err, httpapi.ErrDenied) {
 		t.Fatal("expected view denial", err)

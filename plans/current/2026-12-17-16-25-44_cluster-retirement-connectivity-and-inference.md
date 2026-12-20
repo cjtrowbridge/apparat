@@ -286,3 +286,7 @@ Release 0.2.12 (d287755) passed Pixel 4a and trashcan0 qualification and authent
 ### Stage 0.6 · Signed queue recovery
 
 The [personal cluster queue checks](../current/2026-11-22-15-00-00_personal-cluster.md) now cover a compacted fixture, client restart, access withdrawal and re-grant. The routed hash test also verified two synchronized tasks after relay recovery. This covers the hash service only. Direct-device queues and physical alternate transit remain open.
+
+### Stage 0.5 · Idle workspace withdrawal
+
+The routed terminal test distinguishes loss of control from loss of viewing permission. The personal session carried both a 64 KiB screen and explicit withdrawal. See the [workspace results](2026-11-23-14-00-00_owner-workspaces.md) for rendered and restart coverage. These isolated checks leave the physical service matrix open.

@@ -56,6 +56,7 @@ type projectForm struct {
 	rows                                                       []domain.Project
 	store                                                      projectStore
 	pending                                                    chan projectResult
+	discardWorkspaceReply                                      bool
 	cancel                                                     context.CancelFunc
 	ctx                                                        context.Context
 	close                                                      context.CancelFunc
@@ -146,9 +147,10 @@ func (g *Game) pollProjects() {
 		if r.applyField != nil {
 			r.applyField()
 		}
-		if r.workspace != nil {
+		if r.workspace != nil && !f.discardWorkspaceReply {
 			g.applyWorkspace(r.workspace)
 		}
+		f.discardWorkspaceReply = false
 		if r.reload {
 			f.catalogLoaded = true
 			g.replaceProjects(r.rows)

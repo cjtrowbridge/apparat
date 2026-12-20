@@ -63,3 +63,5 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `local_window.go`: Defines the local window snapshot, edit, conflict and subscription contract.
 
 model_setup.go owns recommendation order, exact admission and progress states. Check matrix tests for catalog changes. Keep the public package pins synchronized.
+
+`WorkspaceView.AccessRevoked` in `project.go` signals explicit live watch denial across the personal session boundary. An empty screen alone does not indicate denial. Verify delivery with the app package’s `TestPersonalSessionBoundary`.

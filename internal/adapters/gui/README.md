@@ -331,3 +331,5 @@ TestRecommendedMatrix exercises recommended tags, Copy and Download confirmation
 chat_speech.go binds the Android message player to the selected bubble, retains its ID across rebuilds, and clears it on platform completion, removal or PTT. chat_speech_test.go checks the shared controls with a fake host at phone and desktop widths. Run TestChatSpeech with the GUI tests. Missing hosts omit playback.
 - `chat_speech.go`: Message speech actions and completion.
 - `chat_speech_test.go`: Message speech regression tests.
+
+`workspace_live.go` prioritizes explicit withdrawal over queued updates. `projects.go` drops an outstanding reply and `workspace.go` resumes watching after a successful reload. Run `TestVisibleWorkspaceWithdrawal` in `workspace_layout_test.go` under Xvfb to check narrow and wide views.

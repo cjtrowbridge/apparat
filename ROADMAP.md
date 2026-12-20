@@ -1983,6 +1983,7 @@ The real primary Pixel and Steam Machine have authenticated as the same owner on
 - [x] Page project registrations per host, directory entries, terminal sessions, task choices and run history. Bound text reads and retained terminal output. Keep editable drafts on the client and save receipts on the owner.
 - [x] Coalesce foreground filesystem changes on an authenticated WebSocket. Refresh from a snapshot after reconnect.
 - [x] Capture workspace and transport measurements in bounded memory and export private NDJSON on demand. Support capped background recording, historical inspection and paired captures.
+- [x] Verify idle watch denial, clearing visible Files and terminal content at narrow and wide widths, and draft recovery after restarting an isolated client.
 - [ ] Validate the complete cross-device workflow under load. Measure catalog lookup, large Git status, missed-event recovery, and terminal fan-out before setting larger deployment targets.
 - [ ] Use collected measurements to evaluate bandwidth and latency over time. Automatic tuning and cluster-wide telemetry analysis belong to a later phase.
 

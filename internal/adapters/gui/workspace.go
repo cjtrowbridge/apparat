@@ -301,6 +301,10 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.dir = path.Dir(q.Path)
 		g.workspaceGo("files", "list")
 	case "list":
+		// A successful explicit reload after re-grant may watch this path again.
+		if g.projects.live.cancel != nil && g.projects.live.dirty == nil {
+			g.projects.live = liveDirectory{}
+		}
 		if q.Argument == "" {
 			w.changes = nil
 			w.entries = v.Entries

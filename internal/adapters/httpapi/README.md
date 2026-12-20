@@ -58,3 +58,5 @@ OpenRoutedWorker and NewInferenceClient accept a raw stream dialer. Worker TLS, 
 TestModelBlockResponseLimit checks the dedicated worker model-block envelope with a full 2 MiB block. Ordinary responses remain capped at 1 MiB. Only the authenticated model-block response uses a 3 MiB encoded ceiling.
 
 - `model_registry.go`: Pull-only HTTPS manifest and bounded range reads on the existing worker listener. Requires the pinned device chain and active roster at every read. TestPeerModelEndpoint checks both transports.
+
+`live_workspace.go` rechecks idle watches every two seconds and negotiates explicit denial with the client. `TestPinnedWorkerClaim` exercises revocation without triggering a file event.

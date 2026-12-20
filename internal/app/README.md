@@ -205,3 +205,5 @@ The standalone daemon selects worker authority explicitly before initialization.
 - `model_transfer.go`: Serves bounded verified component ranges to active pinned peers, follows transfer replicas and imports from a selected local source. Check authorization, network changes, session loss and integrity failures.
 - `model_progress.go`: Persists and publishes versioned setup states. Interrupted transfers retain partial files for explicit retry. Exercise cancellation, reconnect and out-of-order status delivery.
 - `model_transfer_test.go`: Tests pinned worker transport, missing membership, removed files and streamed registry progress. TestMeshModelRetry interrupts a synthetic download, restarts the worker pool and listener, cancels the retry and injects stale snapshots. It uses a local mock registry and skips if the worker disk threshold is unmet.
+
+`workspace_live.go` forwards explicit worker denial to the visible client and retries ordinary interruptions. Check `TestPersonalSessionBoundary` for local delivery and `TestMeshTerminalRevocation` and `TestMeshWorkspaceSaveRecovery` for routed denial and durable drafts on Linux.

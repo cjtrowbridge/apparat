@@ -127,3 +127,63 @@ func TestMemberOpensRemoteFileReadOnly(t *testing.T) {
 		t.Fatal("member did not open the file in read-only mode")
 	}
 }
+
+func TestVisibleWorkspaceWithdrawal(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		t.Cleanup(g.Close)
+		g.Layout(width, 844)
+		f := &g.projects
+		f.store = layoutRegistry{}
+		const id = "worker-fixture/project"
+		f.rows = []domain.Project{{ID: id, Name: "fixture", Available: true}}
+		selectTabThroughStrip(t, g, hud.TabProjects)
+		w := &f.workspace
+		*w = workspacePanel{id: id, mode: "files", dir: ".", entries: []domain.WorkspaceEntry{{Name: "hidden.txt"}}}
+		g.detailOpen[hud.TabProjects] = true
+		g.selectSection(hud.TabProjects, len(projectEntrySections))
+		hasFile := func() bool {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			for _, target := range g.bodyTargets() {
+				if focusLabel(target.w) == "hidden.txt" {
+					return true
+				}
+			}
+			return false
+		}
+		if !hasFile() {
+			t.Fatal("fixture file was not visible", width)
+		}
+		withdraw := func(session string) {
+			stopped := false
+			f.live = liveDirectory{project: id, session: session, cancel: func() {
+				stopped = true
+			}, withdrawn: make(chan struct{}, 1), listing: make(chan workspaceReply, 1)}
+			f.live.withdrawn <- struct{}{}
+			g.applyLiveDirectory()
+			if !stopped || f.live.listing != nil || !g.layoutDirty {
+				t.Fatal("old stream or listing survived withdrawal")
+			}
+		}
+		f.pending = make(chan projectResult, 1)
+		f.pending <- projectResult{workspace: &workspaceReply{request: domain.WorkspaceRequest{Action: "list", ProjectID: id}, view: domain.WorkspaceView{Entries: w.entries}}}
+		withdraw("")
+		g.pollProjects()
+		if hasFile() || len(w.entries) != 0 || w.report == "" || f.discardWorkspaceReply {
+			t.Fatal("late reply restored a protected row", width)
+		}
+		g.applyWorkspace(&workspaceReply{request: domain.WorkspaceRequest{ProjectID: id, Action: "list"}, view: domain.WorkspaceView{Entries: []domain.WorkspaceEntry{{Name: "hidden.txt"}}}})
+		if !hasFile() || f.live.cancel != nil {
+			t.Fatal("successful re-grant did not allow a fresh watch")
+		}
+		w.mode, w.runID, w.report = "terminal-session", "session", "visible output"
+		if hasFile() || g.terminalOutput == nil {
+			t.Fatal("missing terminal fixture")
+		}
+		withdraw("session")
+		if hasFile() || w.mode != "terminal" || w.report == "visible output" || w.runID != "" || g.terminalOutput != nil {
+			t.Fatal("terminal output survived withdrawal", width)
+		}
+	}
+}

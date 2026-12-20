@@ -55,3 +55,9 @@ Pixel 4a on 0.2.11 read an approved temporary owner file over transit. The open 
 ### December 20 · Files recovery
 
 TestMeshWatchWorkerRestart passed under race detection after the watch began discarding failed sessions on retry. An isolated worker restarted at the same endpoint and the active subscription received a fresh snapshot and a later file event. Closing the view preserved the healthy session. Release 0.2.12 passed Pixel Projects qualification. GUI revocation and a client restart are separate outstanding cases.
+
+### December 20 · Phase 11C and mesh Stage 0.5 visible withdrawal
+
+Verify idle subscription withdrawal without a subsequent filesystem event. An authenticated loss of read or terminal view permission must clear protected rows or terminal output on the active surface, including a GUI attached to the local daemon. Keep ordinary session expiry, transport loss and user navigation separate. Verify rendered narrow and wide layouts, no replacement of unsaved editor content during a transport interruption and recovery across a client restart.
+
+The idle watch stayed open after blocking a reader until the worker began periodic authorization checks. TestPinnedWorkerClaim passed twice after the fix. TestVisibleWorkspaceWithdrawal passed twice under Xvfb with race detection at 390 and 1280 pixels, covering Files, late responses, renewed access and terminal output. TestMeshWorkspaceSaveRecovery reopened the client database and restored the draft after a failed save. Physical write recovery and Phase 11C load measurements remain open.

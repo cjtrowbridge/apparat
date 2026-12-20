@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"strings"
@@ -20,6 +21,10 @@ func (n *Runtime) WatchDirectory(ctx context.Context, id, dir, session string, u
 				delay = time.Second
 				update(note.Screen)
 			})
+			if errors.Is(err, httpapi.ErrDenied) && ctx.Err() == nil {
+				update(&domain.WorkspaceView{AccessRevoked: true})
+				return err
+			}
 			// A restarted worker keeps its pin but loses its session table.
 			// Closing a view must leave other users of the client alone.
 			if err != nil && ctx.Err() == nil {

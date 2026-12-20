@@ -19,6 +19,7 @@ type liveDirectory struct {
 	cancel                context.CancelFunc
 	dirty                 chan *domain.WorkspaceView
 	listing               chan workspaceReply
+	withdrawn             chan struct{}
 }
 type directoryWatcher interface {
 	WatchDirectory(context.Context, string, string, string, func(*domain.WorkspaceView)) error
@@ -44,12 +45,20 @@ func (g *Game) pollWorkspaceLive() {
 	if l.cancel == nil {
 		ctx, cancel := context.WithCancel(f.ctx)
 		ch := make(chan *domain.WorkspaceView, 1)
-		*l = liveDirectory{project: w.id, dir: w.dir, session: session, cancel: cancel, dirty: ch}
+		withdrawn := make(chan struct{}, 1)
+		*l = liveDirectory{project: w.id, dir: w.dir, session: session, cancel: cancel, dirty: ch, withdrawn: withdrawn}
 		id, dir := w.id, w.dir
 		f.workers.Add(1)
 		go func() {
 			defer f.workers.Done()
 			_ = watcher.WatchDirectory(ctx, id, dir, session, func(view *domain.WorkspaceView) {
+				if view != nil && view.AccessRevoked {
+					select {
+					case withdrawn <- struct{}{}:
+					default:
+					}
+					return
+				}
 				select {
 				case ch <- view:
 				default:
@@ -61,6 +70,36 @@ func (g *Game) pollWorkspaceLive() {
 				}
 			})
 		}()
+	}
+	g.applyLiveDirectory()
+}
+
+func (g *Game) applyLiveDirectory() {
+	f := &g.projects
+	w, l := &f.workspace, &f.live
+	select {
+	case <-l.withdrawn:
+		// A late list or terminal response must not repopulate a withdrawn view.
+		l.cancel()
+		l.dirty, l.listing, l.withdrawn = nil, nil, nil
+		f.discardWorkspaceReply = f.pending != nil
+		g.stopFolderCheck()
+		if l.session != "" {
+			w.mode = "terminal"
+			w.runID, w.message, w.argument, w.cursor = "", "", "", ""
+			w.selected = domain.WorkspaceChoice{}
+			w.choices = nil
+			g.terminalOutput = nil
+			w.report = "Terminal access was withdrawn."
+		} else {
+			if w.surface != nil {
+				w.surface.ime.Cancel()
+			}
+			*w = workspacePanel{id: w.id, dir: ".", mode: "files", readOnly: true, report: "Project access was withdrawn."}
+		}
+		g.layoutDirty = true
+		return
+	default:
 	}
 	if f.pending != nil {
 		l.listing = nil

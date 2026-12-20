@@ -22,9 +22,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/platform"
 )
 
-type exitAfterCommit struct {
-	*Runtime
-}
+type exitAfterCommit struct{ *Runtime }
 
 func (s exitAfterCommit) ChangeWindow(ctx context.Context, edit domain.WindowEdit) (domain.WindowSnapshot, error) {
 	snapshot, err := s.Runtime.ChangeWindow(ctx, edit)
@@ -206,6 +204,7 @@ func (f *fixtureConsent) WatchDirectory(ctx context.Context, id, dir, terminal s
 	if id == "worker-test/a" && dir == "dir" && terminal == "term" {
 		update(nil)
 		update(&domain.WorkspaceView{Report: strings.Repeat("x", 65536)})
+		update(&domain.WorkspaceView{AccessRevoked: true})
 	}
 	<-ctx.Done()
 	return ctx.Err()
@@ -310,11 +309,14 @@ func TestPersonalSessionBoundary(t *testing.T) {
 		if updates == 1 && v != nil {
 			t.Fatal("missing invalidation")
 		}
-		if updates == 2 && v != nil && len(v.Report) == 65536 {
+		if updates == 2 && (v == nil || len(v.Report) != 65536) {
+			t.Fatal("missing screen")
+		}
+		if updates == 3 && v != nil && v.AccessRevoked {
 			done()
 		}
 	})
-	if updates != 2 || !errors.Is(err, context.Canceled) {
+	if updates != 3 || !errors.Is(err, context.Canceled) {
 		t.Fatal("watch failed", updates, err)
 	}
 	if one.DirectoryOwner() == "" || one.DirectoryOwner() != n.DirectoryOwner() {
