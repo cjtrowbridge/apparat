@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     if not possible:
         print("No build targets are possible on this machine.", file=sys.stderr)
         return 1
-    print("Testing cluster workspace permissions on two isolated workers", flush=True)
+    print("Testing workspace permissions on two direct workers and one routed worker", flush=True)
     required = ("TestClusterWorkspaceRoleMatrix", "TestWorkspaceSessionBoundary")
     run = subprocess.run(
         [args.go, "test", "-count=1", "-v", "-run", "^(" + "|".join(required) + ")$",

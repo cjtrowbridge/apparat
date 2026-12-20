@@ -20,7 +20,7 @@ Tasks lists built-in Apparat actions and definitions from VS Code JSONC tasks.js
 
 An isolated Linux terminal host needs Bubblewrap with user namespaces, prlimit and a working systemd user manager. Its shell sees the checkout read-only, private temporary storage and a separate network namespace. Only one device controls a session. Other devices belonging to that user can view it and explicitly take control. Android can operate a Linux terminal. Reopening a running terminal resumes its screen. After the process ends, the owner retains the last screen and up to 8 MiB of recent output per session. Retiring old session directories is an operator responsibility.
 
-When Files or a remote terminal is visible, a pinned WebSocket coalesces change notifications. Leaving the view releases its watch. After reconnect the owner supplies a fresh snapshot. Reads, saves and manual refreshes also work through the JSON API.
+When Files or a remote terminal is visible, a pinned WebSocket coalesces change notifications. If the worker restarts, the open view drops its failed session, signs in again and requests a fresh snapshot. Retries back off from one to thirty seconds. Reconnecting the watch never resends a shell command or save. Leaving the view releases its watch while other views can keep using the same healthy session. Reads, saves and manual refreshes also work through the JSON API.
 
 ## Capturing performance
 

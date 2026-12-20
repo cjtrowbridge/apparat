@@ -70,10 +70,10 @@ workspace.go resolves every command by registered project ID and coordinates dra
 
 - `workspace_cache.go`: Keeps a bounded client cache of recently verified owner reads.
 
-- `workspace_live.go`: Subscribes only while a foreground client is using an owner-backed directory.
+- `workspace_live.go`: Subscribes while a directory or terminal is visible. A failed live watch discards its cached client before reconnecting, so worker restarts obtain a new device-bound session. Cancelling the view leaves the shared client intact.
 
 - `owner_workspace_test.go`: Verifies scoped remote operations on an actual SQLite registration and working file.
-- `mesh_workspace_linux_test.go`: TestMeshWorkspaceSaveRecovery checks interrupted edits, draft recovery, receipt replay, conflicts and restoration through a relay. TestMeshProjectTaskRecovery checks approval, a lost route and immutable snapshot retrieval with a stable run ID. TestMeshTerminalResume requires Linux Bubblewrap and a user systemd session. It follows a live isolated shell onto a backup device and checks the command counter without reissuing the original input. TestMeshTerminalRevocation withdraws control and view independently and waits for the owner to end the shell. Both shell tests skip when isolated namespaces are unavailable.
+- `mesh_workspace_linux_test.go`: TestMeshWatchWorkerRestart requires a fresh snapshot and a subsequent file event after the owner listener restarts with the same pin. TestMeshWorkspaceSaveRecovery checks interrupted edits, draft recovery, receipt replay, conflicts and restoration through a relay. TestMeshProjectTaskRecovery checks approval, a lost route and immutable snapshot retrieval with a stable run ID. TestMeshTerminalResume requires Linux Bubblewrap and a user systemd session. It follows a live isolated shell onto a backup device and checks the command counter without reissuing the original input. TestMeshTerminalRevocation withdraws control and view independently and waits for the owner to end the shell. Both shell tests skip when isolated namespaces are unavailable.
 
 - `workspace_roles_acceptance_test.go`: Exercises signed role changes, paginated registrations, nested file access, disk-verified saves and revocation through two direct worker APIs and a third behind a relay. Blocking the member must close the directory stream on the next change.
 

@@ -7,6 +7,7 @@ package app
 import (
 	"context"
 	"errors"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -292,5 +293,54 @@ func TestMeshProjectTaskRecovery(t *testing.T) {
 	mustInference(t, err)
 	if kind != "run" {
 		t.Fatal("owner did not retain the run")
+	}
+}
+
+func TestMeshWatchWorkerRestart(t *testing.T) {
+	n, _, owner, id, root, _ := meshWorkspace(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	events := make(chan struct{}, 4)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = n.WatchDirectory(ctx, id, ".", "", func(*domain.WorkspaceView) {
+			select {
+			case events <- struct{}{}:
+			case <-ctx.Done():
+			}
+		})
+	}()
+	defer func() {
+		cancel()
+		<-done
+	}()
+	wait := func(phase string) {
+		t.Helper()
+		select {
+		case <-events:
+		case <-time.After(6 * time.Second):
+			t.Fatal("missing directory update", phase)
+		}
+	}
+	wait("initial subscription")
+	owner.stop()
+	listener, err := net.Listen("tcp", owner.peer.Address)
+	mustInference(t, err)
+	server := httpapi.ServeWorkerListener(listener, owner.p.runtime.config.ArtifactsDir, owner.p.db, owner.p.keys, httpapi.WorkerSurface{Workspace: owner.p.runtime.serveWorkspace})
+	t.Cleanup(func() {
+		mustInference(t, server.Close())
+	})
+	wait("fresh session after worker restart")
+	mustInference(t, os.WriteFile(filepath.Join(root, "changed"), []byte("fixture"), 0600))
+	wait("new event after worker restart")
+	host, _, _ := strings.Cut(id, "/")
+	active, err := n.workspaceClient(ctx, host)
+	mustInference(t, err)
+	cancel()
+	<-done
+	shared, err := n.workspaceClient(t.Context(), host)
+	mustInference(t, err)
+	if shared != active {
+		t.Fatal("leaving the view discarded a healthy worker session")
 	}
 }

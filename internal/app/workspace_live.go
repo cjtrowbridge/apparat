@@ -16,10 +16,15 @@ func (n *Runtime) WatchDirectory(ctx context.Context, id, dir, session string, u
 	for ctx.Err() == nil {
 		client, err := n.workspaceClient(ctx, host)
 		if err == nil {
-			_ = client.Watch(ctx, []httpapi.Watch{{Project: project, Directory: dir, Session: session}}, func(note httpapi.Notice) {
+			err = client.Watch(ctx, []httpapi.Watch{{Project: project, Directory: dir, Session: session}}, func(note httpapi.Notice) {
 				delay = time.Second
 				update(note.Screen)
 			})
+			// A restarted worker keeps its pin but loses its session table.
+			// Closing a view must leave other users of the client alone.
+			if err != nil && ctx.Err() == nil {
+				n.invalidateWorkerClient(client)
+			}
 		}
 		if ctx.Err() != nil {
 			return ctx.Err()
