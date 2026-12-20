@@ -71,3 +71,60 @@ func TestTransitWithdrawal(t *testing.T) {
 		}
 	}
 }
+
+// Unexpected listener failure must release the supervisor slot even when
+// every accepted connection is still waiting for its first handshake.
+func TestTransitListenerFailureAtCapacity(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var listener net.Listener
+	listen := func(context.Context, string, string) (net.Listener, error) {
+		l, err := net.Listen("tcp4", "127.0.0.1:0")
+		listener = l
+		return l, err
+	}
+	s := transitSupervisor{node: &Runtime{Keys: fixtureDevice(t)}, live: map[string]transitListener{}, listen: listen}
+	defer s.stop()
+	profiles := map[string]bool{"test": true}
+	start := func() {
+		if s.reconcile(ctx, profiles, profiles) != "transit_listening" {
+			t.Fatal("transit did not start")
+		}
+	}
+	start()
+	dial := func() net.Conn {
+		c, err := net.DialTimeout("tcp4", listener.Addr().String(), time.Second)
+		mustInference(t, err)
+		t.Cleanup(func() {
+			_ = c.Close()
+		})
+		return c
+	}
+	expectClosed := func(c net.Conn) {
+		mustInference(t, c.SetReadDeadline(time.Now().Add(time.Second)))
+		var b [1]byte
+		_, err := c.Read(b[:])
+		timeout, ok := err.(net.Error)
+		if err == nil || ok && timeout.Timeout() {
+			t.Fatal("expected closed stream")
+		}
+	}
+	var pending []net.Conn
+	for range 16 {
+		pending = append(pending, dial())
+	}
+	expectClosed(dial())
+	mustInference(t, listener.Close())
+	select {
+	case <-s.live["test"].done:
+	case <-time.After(time.Second):
+		t.Fatal("failed listener still holds the supervisor slot")
+	}
+	for _, c := range pending {
+		expectClosed(c)
+	}
+	start()
+	c := dial()
+	s.stop()
+	expectClosed(c)
+}

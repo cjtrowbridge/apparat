@@ -1797,6 +1797,7 @@ The [authenticated cluster mesh and inference plan](plans/current/2026-12-17-16-
   - [ ] Prove each GUI can use all permitted queues and eligible workers can claim work across the mesh. Validate direct, multiple-hop, alternate and interrupted paths and show route health in Cluster Status.
   - [ ] Complete the repository guides, protocol examples, embedded handbook and global/project knowledge checks in plan items 0.7a–0.7d. Repeat them as each dependent feature ships.
   - [x] Verify Pixel 4a on separate Wi-Fi through Steam Machine over Tailscale to all three LAN-only workers. [Physical checks](docs/verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans) covered a pooled chat and receipt on 0.2.10, automatic Projects recovery after the only bridge restarted and return to direct LAN on 0.2.11.
+  - [x] Verify a Linux relay at its sixteen-connection limit closes excess connections and releases pending streams on listener failure before rebinding.
   - [ ] Prove the remaining physical cases, including a second authorized bridge and a changed worker endpoint. Preserve existing grants and avoid manual gateway selection, worker VPNs and OS subnet routing.
 
 - [ ] Let an administrator permanently retire an offline worker by verified identity. Reconcile outstanding claims before changing voting membership, preserve history and prevent stale replicas from restoring access.
@@ -1984,6 +1985,7 @@ The real primary Pixel and Steam Machine have authenticated as the same owner on
 - [x] Coalesce foreground filesystem changes on an authenticated WebSocket. Refresh from a snapshot after reconnect.
 - [x] Capture workspace and transport measurements in bounded memory and export private NDJSON on demand. Support capped background recording, historical inspection and paired captures.
 - [x] Verify idle watch denial, clearing visible Files and terminal content at narrow and wide widths, and draft recovery after restarting an isolated client.
+- [x] Measure isolated routed catalog paging, directory status and recovery of missed terminal output on eight simultaneous subscriptions.
 - [ ] Validate the complete cross-device workflow under load. Measure catalog lookup, large Git status, missed-event recovery, and terminal fan-out before setting larger deployment targets.
 - [ ] Use collected measurements to evaluate bandwidth and latency over time. Automatic tuning and cluster-wide telemetry analysis belong to a later phase.
 

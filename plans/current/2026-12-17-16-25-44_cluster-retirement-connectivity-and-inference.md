@@ -290,3 +290,11 @@ The [personal cluster queue checks](../current/2026-11-22-15-00-00_personal-clus
 ### Stage 0.5 · Idle workspace withdrawal
 
 The routed terminal test distinguishes loss of control from loss of viewing permission. The personal session carried both a 64 KiB screen and explicit withdrawal. See the [workspace results](2026-11-23-14-00-00_owner-workspaces.md) for rendered and restart coverage. These isolated checks leave the physical service matrix open.
+
+### Stage 0.4 and 0.7d · Listener failure and installed model
+
+Under Roadmap Phase 10, exercise listener failure at the sixteen-stream limit with the parent service still running. Require prompt cancellation, return of the supervisor slot and recovery on the next reconciliation without changing grants. Run the optional synthetic handbook scenarios against a worker model through a private test connection. Count only actual article reads and validated calls.
+
+TestTransitListenerFailureAtCapacity reproduced the supervisor retaining a dead listener beyond one second when all sixteen slots were busy. Cancelling its streams before joining them passed twice under race detection, including rejection of a seventeenth connection and replacement under unchanged grants. The mesh and workspace recovery tests passed twice. The saved directories still show only this Linux console and Android clients. No surviving worker had a transit listener or Tailscale interface. Alternate physical transit remains open.
+
+The 0.2.14 qwen3.5:4b replay read the setup and decision articles and prepared a valid decision, but exhausted six calls without reading the mesh troubleshooting procedure. The revised knowledge tool description names both setup and troubleshooting in the same 223 bytes. All three scenarios then passed with the same model on the working tree before the version bump. Both chat scopes, shared prefix, priming and permission checks passed twice. The optional qwen3.8:27b baseline ran on CPU and produced no accepted setup call within five minutes. These tests establish article selection and typed arguments only. The private test connection does not count toward physical routing.

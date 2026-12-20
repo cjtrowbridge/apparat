@@ -66,6 +66,7 @@ func (n *Runtime) serveMesh(ctx context.Context) {
 }
 
 func (n *Runtime) acceptMesh(ctx context.Context, l net.Listener) {
+	ctx, cancel := context.WithCancel(ctx)
 	stop := context.AfterFunc(ctx, func() {
 		_ = l.Close()
 	})
@@ -73,6 +74,9 @@ func (n *Runtime) acceptMesh(ctx context.Context, l net.Listener) {
 	slots := make(chan struct{}, 16)
 	var tasks sync.WaitGroup
 	defer tasks.Wait()
+	// If Accept fails while the parent is healthy, release the streams
+	// before waiting so the supervisor can replace this listener.
+	defer cancel()
 	for {
 		c, err := l.Accept()
 		if err != nil {

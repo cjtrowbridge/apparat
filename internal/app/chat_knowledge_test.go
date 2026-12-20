@@ -46,6 +46,9 @@ func TestKnowledge(t *testing.T) {
 		declared := false
 		for _, tool := range p.Tools {
 			if tool.Name == "knowledge" {
+				if !strings.Contains(tool.Description, "knowledge/apparat/nodes/troubleshooting") || !strings.Contains(tool.Description, onboarding) {
+					t.Fatal("missing worker setup or mesh procedure in the knowledge declaration")
+				}
 				declared = strings.Contains(string(tool.Parameters), `"enum":["list","read"]`)
 			}
 		}

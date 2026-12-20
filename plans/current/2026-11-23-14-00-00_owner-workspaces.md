@@ -61,3 +61,9 @@ TestMeshWatchWorkerRestart passed under race detection after the watch began dis
 Verify idle subscription withdrawal without a subsequent filesystem event. An authenticated loss of read or terminal view permission must clear protected rows or terminal output on the active surface, including a GUI attached to the local daemon. Keep ordinary session expiry, transport loss and user navigation separate. Verify rendered narrow and wide layouts, no replacement of unsaved editor content during a transport interruption and recovery across a client restart.
 
 The idle watch stayed open after blocking a reader until the worker began periodic authorization checks. TestPinnedWorkerClaim passed twice after the fix. TestVisibleWorkspaceWithdrawal passed twice under Xvfb with race detection at 390 and 1280 pixels, covering Files, late responses, renewed access and terminal output. TestMeshWorkspaceSaveRecovery reopened the client database and restored the draft after a failed save. Physical write recovery and Phase 11C load measurements remain open.
+
+### December 20 · Phase 11C load checks
+
+Exercise paginated owner catalog access, changed-file detection in a large directory and simultaneous terminal subscriptions across bridge loss in disposable Linux fixtures. Measure observed times separately from the physical phone acceptance criteria.
+
+Two Linux race runs paged 256 unique registrations in 568–572 ms. Directory status found the one modified file among 2,048 in 170–212 ms. Eight simultaneous terminal readers saw the same update after the owner issued it with both relays locked. Restoring only the backup delivered it to all eight in 579–634 ms from input. These samples include race instrumentation and loopback transport. They establish no deployment throughput or mobile latency target.

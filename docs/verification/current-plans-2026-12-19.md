@@ -14,7 +14,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Verify cross-platform listener defaults, discovery expiry and local token lifecycle. |
 | 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Verify policy receipt recovery and independent administrators. |
-| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Measure Phase 11C catalog, Git and terminal load and verify routed saves on a disposable physical checkout. |
+| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Repeat the isolated load measurements across devices and verify routed saves on a disposable physical checkout. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
 | 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Exercise clipboard, approval waits and reconnect in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
@@ -49,9 +49,10 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Reopen the queue database, repeat a signed completion after lease expiry and deny a revoked device access to current and stale cursors.
 - [x] Interrupt a synthetic download, restart the worker pool and listener, cancel a retry and reject delayed progress from both attempts.
 - [x] Walk the handbook from its root in both chat scopes and check unavailable observations, six guidance scenarios and a scripted decision replay.
-- [ ] Run the optional installed-model replay. No local endpoint and model were configured on December 20.
+- [x] With qwen3.5:4b, read the setup, mesh troubleshooting and decision articles and validate a typed decision without dispatch. The mesh case passed after adding its reference to the knowledge tool. Answer quality remains a separate check.
 - [x] In isolation, verify project task approval and immutable artifact recovery, per-executor rates, a signed pause and permanent withdrawal of a disposable peer.
 - [x] On 0.2.12, an isolated directory watch regained a fresh snapshot and later file updates after worker restart. Leaving the view preserved the shared client. The release passed on Pixel 4a and trashcan0.
+- [x] Fail a relay listener with all sixteen slots occupied. Verify overflow closure, prompt release and replacement with existing grants. Check catalog and Git reads under load and recover terminal updates on eight simultaneous readers through an alternate relay in isolation.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Physical testing of a writable project, project chat and shell needs a disposable checkout.
 
 ## Original review and recommended sequence

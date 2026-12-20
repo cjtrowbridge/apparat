@@ -207,3 +207,9 @@ The standalone daemon selects worker authority explicitly before initialization.
 - `model_transfer_test.go`: Tests pinned worker transport, missing membership, removed files and streamed registry progress. TestMeshModelRetry interrupts a synthetic download, restarts the worker pool and listener, cancels the retry and injects stale snapshots. It uses a local mock registry and skips if the worker disk threshold is unmet.
 
 `workspace_live.go` forwards explicit worker denial to the visible client and retries ordinary interruptions. Check `TestPersonalSessionBoundary` for local delivery and `TestMeshTerminalRevocation` and `TestMeshWorkspaceSaveRecovery` for routed denial and durable drafts on Linux.
+
+- `mesh_load_linux_test.go`: Uses disposable Linux owners and loopback bridges. Run `TestMeshWorkspaceLoad` for paginated catalog and Git timings and `TestMeshTerminalFanout` for eight concurrent readers recovering an owner update across a relay interruption. The latter requires isolated terminal namespaces. Measurements describe this fixture only.
+
+`mesh.go` cancels accepted streams on listener failure before joining their handlers. `TestTransitListenerFailureAtCapacity` in `desktop_transit_linux_test.go` fills the sixteen slots, checks overflow closure and verifies supervisor recovery without editing grants.
+
+The knowledge declaration in `chat_tools.go` points to both setup and mesh troubleshooting. Verify both paths in each scope with `TestKnowledge`. `TestSharedChatPrefixFingerprint` in `chat_prompt_test.go` covers the serialized declaration and `TestChatPrimingPrefix` checks shared prefix reuse. The optional installed-model test verifies article selection and decision arguments without issuing a decision.

@@ -614,7 +614,7 @@ On Linux open Settings → Select network interfaces for Apparat to use. One sel
 | Routed | Console → authorized Linux peer(s) → pinned owner. Cluster Status shows the path after sign-in. The session home or project owner retains the queue, validators confirm claims and an eligible executor runs work. |
 | Disconnected | Saved permissions and history persist. In-memory route hints expire. Recover by the original job ID once an authorized path returns. |
 
-**Routing in 0.2.12.** A saved worker can be reached through a Linux peer with transit enabled. In the 0.2.11 test the Pixel 4a reached three LAN workers through one peer and recovered after that peer restarted. Peer-to-peer model copies still need a direct source. See the [connection guide](docs/cluster-overlay.md) for setup and recovery. The [mesh acceptance plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) still requires physical failover through a second peer.
+**Routing in 0.2.12.** A saved worker can be reached through a Linux peer with transit enabled. In the 0.2.11 test the Pixel 4a reached three LAN workers through one peer and recovered after that peer restarted. If a Linux transit listener fails, its streams close so the daemon can restart the listener on the next network check. Peer-to-peer model copies still need a direct source. See the [connection guide](docs/cluster-overlay.md) for setup and recovery. The [mesh acceptance plan](plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) still requires physical failover through a second peer.
 
 ### Primary Transport
 

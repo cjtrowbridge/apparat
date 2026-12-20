@@ -16,6 +16,8 @@ A phone on separate Wi-Fi can use its VPN to reach a Linux peer with both VPN an
 | Paused, stale or retrying | Verify the worker's intended participation and refresh its inventory. Loss of contact leaves membership and history intact. |
 | Queue pending | Locate the session home or project owner, required validators and eligible executors. Check the job receipt before taking further action. |
 
+Each Linux listener accepts up to 16 concurrent connections, including handshakes. Additional connections close immediately. A stream can carry up to 32 MiB in each direction and lasts up to five minutes. The relay rechecks authorization every two seconds. If the listener fails, the daemon closes its remaining streams before replacing the listener on a subsequent network check. After an interruption, check the owner receipt before retrying a change.
+
 To withdraw a network clear its selection and save. This removes both services. Reload after simultaneous edits. Keep an independent access path when editing a remote worker.
 
 ## Which connection a request uses in 0.2.12
