@@ -125,6 +125,7 @@ func (g *Game) beginPTT(source string) {
 	}
 	f, _ := g.ui.GetFocusedWidget().(*widget.TextInput)
 	g.stopChoiceSpeech()
+	g.stopMessageSpeech()
 	if g.runtimeInfo.MicrophoneReady != nil && !g.runtimeInfo.MicrophoneReady() {
 		v.preview = "Allow microphone access, then press again."
 		return

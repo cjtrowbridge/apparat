@@ -84,7 +84,8 @@ func Initialize(filesDir string, resizesForKeyboard bool) bool {
 			return current.BrowseLAN(open)
 		},
 		ProjectPicker: projectDocuments{},
-		SpeakChoice:   sayChoice, MicrophoneReady: microphoneReady,
+		PlayMessage:   playMessage, MessagePlaying: messagePlaying,
+		SpeakChoice: sayChoice, MicrophoneReady: microphoneReady,
 		CopyText: copyText, PasteText: pasteText,
 		PromptValue: promptValue,
 		WorkingDir:  workingDir,
@@ -202,6 +203,8 @@ func Voice(action string) string {
 }
 
 type ActionSpeech interface {
+	PlayMessage(string)
+	MessagePlaying() bool
 	Say(string)
 	Microphone() bool
 }
@@ -253,4 +256,15 @@ func resolveSaved(ctx context.Context, host, previous string) (string, error) {
 		}
 	}
 	return "", errors.New("The saved worker is unavailable on this Wi-Fi network.")
+}
+
+func playMessage(text string) {
+	host := actionSpeechHost()
+	if host != nil {
+		host.PlayMessage(text)
+	}
+}
+func messagePlaying() bool {
+	host := actionSpeechHost()
+	return host != nil && host.MessagePlaying()
 }

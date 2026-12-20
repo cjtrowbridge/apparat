@@ -28,6 +28,7 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	speech                     messageSpeech
 	control                    composerControl
 	refreshComposer            func()
 	composerButton             *widget.Button
@@ -276,6 +277,7 @@ func (game *Game) handleDeviceBack(clusterOpen, peerOpen bool) {
 }
 
 func (g *Game) updatePlanningControls() {
+	g.pollMessageSpeech()
 	g.pollComposerControl()
 	if g.planning.refreshComposer != nil {
 		g.planning.refreshComposer()

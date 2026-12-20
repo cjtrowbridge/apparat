@@ -327,3 +327,7 @@ The narrow Cluster and Projects lists and Cluster detail panes include trailing 
 
 TestRecommendedMatrix exercises recommended tags, Copy and Download confirmation, progress and attempt-specific cancellation at the grid boundary.
 - `model_actions.go`: Sends direct peer and cancellation requests asynchronously. The cell retains progress or a safe failure until the next worker event. Test stale actions and repeated clicks in the matrix fixture.
+
+chat_speech.go binds the Android message player to the selected bubble, retains its ID across rebuilds, and clears it on platform completion, removal or PTT. chat_speech_test.go checks the shared controls with a fake host at phone and desktop widths. Run TestChatSpeech with the GUI tests. Missing hosts omit playback.
+- `chat_speech.go`: Message speech actions and completion.
+- `chat_speech_test.go`: Message speech regression tests.

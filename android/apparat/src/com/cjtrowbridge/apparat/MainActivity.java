@@ -149,6 +149,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (voice != null) voice.playMessage("");
         if (lanBrowser != null) lanBrowser.foreground(false);
         if (binding != 0 && binding == currentBinding) Apparatmobile.suspendInput();
 

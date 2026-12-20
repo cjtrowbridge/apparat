@@ -41,3 +41,7 @@ When testing the planning prompt, inspect the first frame that settles after the
 LanBrowser resolves saved worker service names directly on the foreground Wi-Fi network. This allows pinned connections to resume after a worker has withdrawn from the new-device browser.
 
 - `ClipboardTransfer.java`: Reads or writes through the focused Activity, retries transient access loss, and reports empty, unsupported and denied transfers without recording clipboard contents.
+
+ChatPlayer.java serializes message playback on a worker and cancels buffered AudioTrack output on replacement, Stop or pause. PocketModel.java tokenizes English, restores Alba and runs the pinned Pocket TTS graphs offline. Check Play, Stop, replay, natural completion and switching messages on the Pixel 4a. A failed load or synthesis shows a retry notice and resets Play. ApparatSpeech reports timing and underruns without contents.
+- `ChatPlayer.java`: Owns streaming playback and lifecycle cancellation.
+- `PocketModel.java`: Runs local speech synthesis with ONNX Runtime.

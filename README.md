@@ -1086,3 +1086,7 @@ Select **Tasks**, open the named entrypoint, review its input and choose **Run**
 Global and project agents can list and read the bundled [Apparat knowledge handbook](internal/app/knowledge.md) without a terminal or approval, including in Read-Only mode. Worker setup begins at `knowledge/apparat/nodes/how-to-add-a-node`. The action directory describes the sending HUD at post time. Private global turns also carry that user's saved worker names and fingerprints. Project registrations retain their catalog scope and partial-coverage reports. These reads guide setup; installation and first-owner confirmation still use the existing workstation installer and Cluster claim flow.
 
 In global chat, “No enabled Chat Pool worker” means the reporting hosts for that model version have opted out of the pool. Choose a version served by an enabled worker. Stop cancels the pending turn across its replicas. The decision table shows Installed until a decision runner is loaded, setup succeeds or a validated answer establishes readiness.
+
+### Android chat playback
+
+Tap a request or reply in project or global chat and choose **Play**. The control changes to **Stop** until playback ends. Playing another message replaces the first. Leaving the conversation, backgrounding the app or starting canvas PTT also stops reading. Speech uses the packaged English Pocket TTS 18M Alba voice locally and requires no voice download. If playback fails, try Play again and check media volume. First Android builds require the downloads described in scripts/README.md.

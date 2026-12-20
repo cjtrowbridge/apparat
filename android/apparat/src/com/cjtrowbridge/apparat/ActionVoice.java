@@ -12,10 +12,12 @@ import com.cjtrowbridge.apparat.apparatmobile.ActionSpeech;
 
 final class ActionVoice implements ActionSpeech, TextToSpeech.OnInitListener {
     private final MainActivity activity;
+    private final ChatPlayer player;
     private TextToSpeech synth;
     private volatile boolean ready;
     ActionVoice(MainActivity host) {
         activity = host;
+        player = new ChatPlayer(host);
         synth = new TextToSpeech(host, this);
     }
     public void onInit(final int status) {
@@ -54,7 +56,14 @@ final class ActionVoice implements ActionSpeech, TextToSpeech.OnInitListener {
         });
         return false;
     }
+    public void playMessage(String text) {
+        player.play(text);
+    }
+    public boolean messagePlaying() {
+        return player.playing();
+    }
     void close() {
+        player.close();
         ready = false;
         synth.shutdown();
         synth = null;

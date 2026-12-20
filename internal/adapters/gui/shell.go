@@ -25,6 +25,8 @@ type RuntimeInfo struct {
 	PairPersonal       func(string, string)
 	ClaimHost          func(context.Context, string, string, identity.Dialog) (string, error)
 	EditName           func()
+	PlayMessage        func(string)
+	MessagePlaying     func() bool
 	SpeakChoice        func(string)
 	MicrophoneReady    func() bool
 	PromptValue        func(string, string, bool) (string, bool)

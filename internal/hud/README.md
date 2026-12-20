@@ -106,3 +106,4 @@ Apparat Global Planning Agent has a stable tab ID, a brain glyph and a local con
 The global chat picker and voice directory identify choices by model. Same-name versions add a distinguishing digest prefix.
 
 Global chat shows a checklist under each pending turn and a Show progress control after each reply. Keyboard, D-pad, touch and the action directory share the completed-turn toggle.
+When the host provides offline message speech, the selected conversation row includes Play or Stop in the same focus sequence as Copy. Check TestChatSpeech and the controller map.

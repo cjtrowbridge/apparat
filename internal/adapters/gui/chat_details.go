@@ -26,6 +26,8 @@ type bubbleDetail struct {
 	steps    []domain.ChatMeasurement
 }
 type bubbleTools struct {
+	play       *widget.Button
+	speak      func()
 	row        *widget.Container
 	info       bubbleDetail
 	copy, open func()
@@ -107,6 +109,7 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 	b.AddChild(tools.row)
 	buttons := controlRow(tools.row)
 	buttons.AddChild(g.planningIcon("1f4cb", "Copy message", tools.copy), g.planningIcon("2139", "Message information", tools.open))
+	g.messageSpeechButton(buttons, tools, source)
 	if detail.toggle != nil {
 		g.projectButton(tools.row, detail.progress, detail.toggle)
 	}
@@ -122,6 +125,9 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 		p.copy.GetWidget().SetVisibility(widget.Visibility_Hide)
 	}
 	tools.row.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
+	if tools.play != nil && g.planning.speech.id == detail.id {
+		g.planning.bubbles.show(tools, true)
+	}
 	b.GetWidget().CursorEnterEvent.AddHandler(func(any) {
 		s := &g.planning.bubbles
 		if s.current != tools && g.bubbleText.active == nil {
@@ -149,6 +155,7 @@ func (g *Game) bubbleActions(add registerAction) {
 			add("chat-message", t.info.id, "fork", "Fork here", "Chat / Selected reply / Fork here", t.info.fork)
 		}
 		add("chat-message", t.info.id, "copy", "Copy message", "Chat / Selected message / Copy", t.copy)
+		g.messageSpeechAction(t, add)
 		p := t.passage
 		if p != nil && p.selected() != "" {
 			add("chat-message", t.info.id, "copy-selection", "Copy selection", "Chat / Selected message / Copy selection", func() {

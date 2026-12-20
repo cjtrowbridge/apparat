@@ -21,3 +21,4 @@ Android safe-area color comes from the GUI renderer through `BackgroundARGB` in 
 - `identity.go`: Bridges the local node identity workflow to private Android prompts and locks the signing session on background.
 
 The Activity supplies its current Android user's files directory before the Go runtime registers the game. Recreating the Activity within one process reuses the same initialized runtime. Each Android profile has its own device identity, database and private storage.
+The ActionSpeech bridge also starts and stops local message reading and reports activity for the HUD toggle. Verify on Pixel with TestChatSpeech and actual chat playback. A missing host reports idle.

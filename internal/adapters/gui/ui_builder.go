@@ -19,6 +19,8 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 		game.buildActionScreen()
 		return
 	}
+	game.planning.speech.button = nil
+	defer game.checkMessageVisible()
 	game.projects.workspace.layout.begin()
 	if snapshot.ActiveTab().ID() != hud.TabSettings {
 		game.prefs.pane = nil
@@ -52,7 +54,6 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 			}),
 		)),
 	)
-
 	rail := game.sideRail()
 	rows := []bool{false, false, true}
 	contentLayout := widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true}
@@ -108,7 +109,6 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 		shell.AddChild(strip)
 	}
 	root.AddChild(shell)
-
 	var old widget.Focuser
 	if game.ui != nil {
 		old = game.ui.GetFocusedWidget()

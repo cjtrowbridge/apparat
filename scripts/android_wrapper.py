@@ -45,16 +45,18 @@ def build_wrapper_apk(toolchain, go: str, goarch: str, output: Path, settings: d
     native_lib = apk_dir / "libgojni.so"
     base_jar.write_bytes(read_zip_member(aar, "classes.jar"))
     native_lib.write_bytes(read_zip_member(aar, "jni/arm64-v8a/libgojni.so"))
+    from pocket_assets import prepare as prepare_pocket
+    onnx = prepare_pocket(work, apk_dir)
     java_files = sorted(str(path) for path in (work / "src").rglob("*.java"))
     android_jar = toolchain.sdk_root / "platforms" / f"android-{settings['api']}" / "android.jar"
-    run([str(toolchain.java_home / "bin" / "javac"), "-source", "1.8", "-target", "1.8", "-bootclasspath", str(android_jar), "-classpath", str(base_jar), "-d", str(classes_dir), *java_files])
+    run([str(toolchain.java_home / "bin" / "javac"), "-source", "1.8", "-target", "1.8", "-bootclasspath", str(android_jar), "-classpath", os.pathsep.join([str(base_jar), str(onnx)]), "-d", str(classes_dir), *java_files])
     wrapper_jar = work / "wrapper.jar"
     run([str(toolchain.java_home / "bin" / "jar"), "cf", str(wrapper_jar), "-C", str(classes_dir), "."])
     build_tools = toolchain.sdk_root / "build-tools" / settings["build_tools"]
     resources = work / "resources.zip"
     if (ROOT / "android" / "apparat" / "res").exists():
         run([str(build_tools / exe("aapt2")), "compile", "--dir", "android/apparat/res", "-o", str(resources)])
-    run([str(build_tools / exe("d8")), "--min-api", settings["min_api"], "--classpath", str(android_jar), "--output", str(dex_dir), str(base_jar), str(wrapper_jar)])
+    run([str(build_tools / exe("d8")), "--min-api", settings["min_api"], "--classpath", str(android_jar), "--output", str(dex_dir), str(base_jar), str(wrapper_jar), str(onnx)])
     unsigned = work / "unsigned.apk"
     apk = work / "apparat.apk"
     aligned = work / "aligned.apk"
@@ -63,7 +65,7 @@ def build_wrapper_apk(toolchain, go: str, goarch: str, output: Path, settings: d
         link_command.extend(["-R", str(resources)])
     run(link_command)
     shutil.copy2(unsigned, apk)
-    run([str(toolchain.java_home / "bin" / "jar"), "uf", str(apk), "-C", str(work / "apk"), "lib"])
+    run([str(toolchain.java_home / "bin" / "jar"), "uf", str(apk), "-C", str(work / "apk"), "lib", "-C", str(work / "apk"), "assets"])
     run([str(toolchain.java_home / "bin" / "jar"), "uf", str(apk), "-C", str(dex_dir), "classes.dex"])
     run([str(build_tools / exe("zipalign")), "-p", "-f", "4", str(apk), str(aligned)])
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -2393,6 +2393,7 @@ Phase 16 builds on local dictation and model selection from Phase 9B. Remote spe
   - [ ] Submit a prompt only when explicitly configured.
   - [ ] Require review/edit before consequential actions unless policy explicitly approves direct behavior.
 - [ ] Add text-to-speech independently.
+  - [ ] Qualify Android offline Pocket TTS message playback and interruption in global and project chats on Pixel 4a.
   - [ ] OS-native or lightweight service adapter first.
   - [ ] Local/remote typed routes independent from ASR.
   - [ ] Voice, language, streaming, format, play, pause, stop, and interruption.
