@@ -1,6 +1,6 @@
 # HTTPS REST API Contract
 
-The MVP API is authenticated HTTPS REST over externally configured WireGuard or trusted LAN. Authentication and authorization are mandatory on every non-public endpoint.
+Worker calls use pinned HTTPS on an approved network or inside an authenticated Apparat transit stream. Authentication and authorization are mandatory on every non-public endpoint.
 
 Phase 8 implements six read-only loopback resources. OpenAPI operations marked `x-phase: 8` have executable loopback response-conformance coverage. The scoped worker listener serves signed login, synchronization, administration and the Git provider operations documented below. The worker also serves the scoped workspace protocol. The general catalog and resource-specific project URLs remain future contracts.
 
@@ -135,6 +135,14 @@ All application responses, including 400, 401, 403, 404, 405, 406, busy and inte
 On an explicitly enabled interface the selected worker issues a short-lived challenge at `GET /v1/auth/challenge`. The app posts the signed user profile, device binding and both signatures to `POST /v1/auth` over device-authenticated TLS. The first verified login by the locally confirmed owner atomically creates the approved administrator. The response identifies current admission and role. The client saves the worker fingerprint for repeat connections. First contact probes TLS without presenting client credentials. The operator verifies the device fingerprint against the host console before login. `GET /v1/public-key` exposes its public identity. A pending user receives no service token.
 
 ### Pinned worker API
+
+Use the worker server in [OpenAPI](openapi/apparat-v1.yaml) for worker operations. The single-use login challenge expires after one minute. A response advertising `directory`, `participation` or `queuePages` with the string value `1` signals support for that extension. The client sends its platform when the directory feature is available. Approved sessions last up to five minutes and require the same device certificate on each call. `GET /v1/me` returns current access. HTTP 401 requires a fresh sign-in. On 403 check membership and operation scope. On 423 check worker participation. A locked worker can return 503.
+
+`GET /v1/participation` refreshes signed changes even on a paused worker. Administrators can POST a signed proposal there. A 409 can indicate replica catch-up or a rejected change. Read current participation before deciding whether to retry. For policy history POST a cursor such as `{"Revision":0,"Hash":""}` to `/v1/admin/policy`. A valid page contains Head and Events. After a conflict reload the authoritative view. The inference-pool, thinking-default and order-on-worker administration routes accept signed events of the corresponding kind.
+
+`POST /v1/chat/models` reads, binds, saves or merges model settings. Read access to a project is required for its model settings. A stale default returns 412. Refresh before editing again. The authenticated WebSocket at `/v1/chat/models/live` sends JSON true to request a fresh read. The separate `/v1/inference/preview?job=JOB_ID` socket emits Stage, Text and Done for a visible job. An unavailable preview returns 404. Use the durable job result to establish completion.
+
+Run TestPinnedWorkerClaim with the HTTP adapter tests for representative pinned request and response checks. TestContractRoutes covers six loopback reads. These checks exercise selected exchanges and leave other operation variants and failure bodies for separate verification.
 
 On a granted interface, the headless worker also accepts a TLS 1.3 session authenticated by a device certificate and signed user login. The authenticated worker API is separate from the Phase 8 local diagnostics listener. JSON `GET /v1/admin/view` returns the currently authorized administrator view. Signed writes use `POST /v1/admin/propose`; the current owner device signs the explicit initial handoff through `POST /v1/admin/order-on-worker`.
 

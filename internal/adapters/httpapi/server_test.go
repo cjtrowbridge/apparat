@@ -10,12 +10,12 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
-	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -100,13 +100,33 @@ func validateSchema(t *testing.T, doc, schema map[string]any, value any) {
 			schema = doc["components"].(map[string]any)["schemas"].(map[string]any)[strings.TrimPrefix(ref, "#/components/schemas/")].(map[string]any)
 		}
 	}
-	switch schema["type"] {
+	kind := schema["type"]
+	kinds, nullable := kind.([]any)
+	if nullable {
+		if value == nil && slices.Contains(kinds, any("null")) {
+			return
+		}
+		kind = kinds[0]
+	}
+	switch kind {
+	case "number":
+		_, ok := value.(float64)
+		if !ok {
+			t.Fatal("expected number")
+		}
 	case "array":
 		for _, item := range value.([]any) {
 			validateSchema(t, doc, schema["items"].(map[string]any), item)
 		}
 	case "object":
 		fields := value.(map[string]any)
+		extra, hasExtra := schema["additionalProperties"].(map[string]any)
+		if hasExtra {
+			for _, item := range fields {
+				validateSchema(t, doc, extra, item)
+			}
+			return
+		}
 		properties := schema["properties"].(map[string]any)
 		for _, key := range schema["required"].([]any) {
 			{
@@ -127,21 +147,21 @@ func validateSchema(t *testing.T, doc, schema map[string]any, value any) {
 		{
 			_, ok := value.(string)
 			if !ok {
-				t.Fatal("expected string", value)
+				t.Fatal("expected string")
 			}
 		}
 	case "boolean":
 		{
 			_, ok := value.(bool)
 			if !ok {
-				t.Fatal("expected boolean", value)
+				t.Fatal("expected boolean")
 			}
 		}
 	case "integer":
 		{
 			_, ok := value.(float64)
 			if !ok {
-				t.Fatal("expected number", value)
+				t.Fatal("expected number")
 			}
 		}
 	}
@@ -343,52 +363,4 @@ func TestModelBlockResponseLimitRegistry(t *testing.T) {
 	if err == nil {
 		t.Fatal("unrecognized reader")
 	}
-}
-
-func checkHashContract(t *testing.T, client *WorkerClient, db *persistence.DB) {
-	t.Helper()
-	data, err := os.ReadFile("../../../docs/openapi/apparat-v1.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var contract map[string]any
-	err = json.Unmarshal(data, &contract)
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx := t.Context()
-	const pool = "interactive"
-	check := func(action string, q TaskRequest) {
-		t.Helper()
-		path := "/v1/tasks/" + action
-		entry := contract["paths"].(map[string]any)[path].(map[string]any)
-		post := entry["post"].(map[string]any)
-		schema := func(body any) map[string]any {
-			content := body.(map[string]any)["content"].(map[string]any)
-			return content["application/json"].(map[string]any)["schema"].(map[string]any)
-		}
-		wire, err := json.Marshal(q)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var request, reply any
-		err = json.Unmarshal(wire, &request)
-		if err != nil {
-			t.Fatal(err)
-		}
-		validateSchema(t, contract, schema(post["requestBody"]), request)
-		err = client.call(ctx, "POST", path, q, &reply)
-		if err != nil {
-			t.Fatal(action, err)
-		}
-		validateSchema(t, contract, schema(post["responses"].(map[string]any)["200"]), reply)
-	}
-	check("submit", TaskRequest{Pool: pool, ID: "contract", Prompt: "fixture"})
-	check("changes", TaskRequest{Pool: pool})
-	check("result", TaskRequest{Pool: pool, ID: "contract"})
-	err = db.SubmitHash(ctx, client.Access, pool, "pending", "fixture")
-	if err != nil {
-		t.Fatal(err)
-	}
-	check("cancel", TaskRequest{Pool: pool, ID: "pending"})
 }

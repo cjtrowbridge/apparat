@@ -53,6 +53,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] In isolation, verify project task approval and immutable artifact recovery, per-executor rates, a signed pause and permanent withdrawal of a disposable peer.
 - [x] On 0.2.12, an isolated directory watch regained a fresh snapshot and later file updates after worker restart. Leaving the view preserved the shared client. The release passed on Pixel 4a and trashcan0.
 - [x] Fail a relay listener with all sixteen slots occupied. Verify overflow closure, prompt release and replacement with existing grants. Check catalog and Git reads under load and recover terminal updates on eight simultaneous readers through an alternate relay in isolation.
+- [x] Reconcile all 32 fixed v1 worker paths and the two registry templates with OpenAPI. Check 13 pinned TLS exchanges and six loopback reads.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Physical testing of a writable project, project chat and shell needs a disposable checkout.
 
 ## Original review and recommended sequence
