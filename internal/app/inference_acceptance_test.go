@@ -57,11 +57,13 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 	p, err := newInferencePool(ctx, db, key, monitor)
 	mustInference(t, err)
 	p.runtime = &Runtime{database: db, inference: p, Keys: key, state: "ready"}
-	p.runtime.config.ArtifactsDir = t.TempDir()
+	p.runtime.config.RootDir = t.TempDir()
+	p.runtime.config.ArtifactsDir = filepath.Join(p.runtime.config.RootDir, "data", "artifacts")
+	mustInference(t, os.MkdirAll(p.runtime.config.ArtifactsDir, 0700))
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	mustInference(t, err)
 	peer := domain.InferencePeer{ID: self, Address: l.Addr().String()}
-	server := httpapi.ServeWorkerListener(l, t.TempDir(), db, key, httpapi.WorkerSurface{Inference: p, Inventory: monitor, Workspace: p.runtime.serveWorkspace, Metrics: &p.runtime.observations})
+	server := httpapi.ServeWorkerListener(l, p.runtime.config.ArtifactsDir, db, key, httpapi.WorkerSurface{Inference: p, Inventory: monitor, Workspace: p.runtime.serveWorkspace, Metrics: &p.runtime.observations})
 	stop := sync.OnceFunc(func() {
 		mustInference(t, server.Close())
 	})
@@ -92,7 +94,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 			_, _ = fmt.Fprint(w, `{"capabilities":["completion"]}`)
 		case "/api/chat":
 			starts.Add(1)
-			_, _ = fmt.Fprint(w, `{"message":{"role":"assistant","content":"OK"},"done_reason":"stop","done":true,"eval_count":2,"eval_duration":100000000}`)
+			_, _ = fmt.Fprint(w, `{"message":{"role":"assistant","content":"OK"},"done_reason":"stop","done":true,"prompt_eval_count":240,"prompt_eval_cached_count":40,"prompt_eval_duration":1000000000,"eval_count":120,"eval_duration":2000000000}`)
 		default:
 			http.NotFound(w, r)
 		}
@@ -123,8 +125,9 @@ func exerciseAgreement(t *testing.T, routed bool) {
 	mustInference(t, device.Install(nil, "", "plain", "", "", true))
 	a := workerFixture(t, user, device, port)
 	b := workerFixture(t, user, device, peerPort)
+	var bridge *Runtime
 	if routed {
-		routeFixtureClients(t, user, device, port, &a, &b)
+		_, bridge = routeFixtureClients(t, user, device, port, &a, &b)
 	}
 	nodes := []inferenceFixture{a, b}
 	r := domain.InferenceRoster{Cluster: a.c.Access.Cluster, Peers: []domain.InferencePeer{a.peer, b.peer}}
@@ -181,6 +184,9 @@ func exerciseAgreement(t *testing.T, routed bool) {
 	if starts.Load() != 8 {
 		t.Fatal("unexpected provider start count", starts.Load())
 	}
+	for _, node := range nodes {
+		checkExecutorStats(t, node, ref)
+	}
 	id, err := domain.NewID(time.Now(), nil)
 	mustInference(t, err)
 	j := jobs[0]
@@ -212,7 +218,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 		}
 	}
 	checkInferenceRecovery(t, nodes, r, jobs[0])
-	exerciseProjectQueue(t, nodes, ref)
+	exerciseProjectQueue(t, nodes, ref, bridge)
 	writer := r.GlobalWriter(user.Fingerprint(), id)
 	idx := slices.Index(r.IDs(), writer)
 	q := domain.InferenceCommand{Operation: "global-post", Global: domain.GlobalRequest{Session: id, Turn: id, Title: "Qualification", Input: "Reply with OK.", Model: ref}}
@@ -251,7 +257,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 	checkWorkerApprovalHandoff(t, nodes, user)
 }
 
-func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.ModelRef) {
+func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.ModelRef, bridge *Runtime) {
 	t.Helper()
 	a, b := nodes[0], nodes[1]
 	ctx := t.Context()
@@ -275,12 +281,22 @@ func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.M
 		t.Fatal("missing project task")
 	}
 	a.p.runtime.reconcileChatWork(ctx, work[0])
+	if bridge != nil {
+		bridge.Keys.Lock()
+	}
 	if !b.p.dispatchNext(ctx) {
 		t.Fatal("peer failed to dispatch the project turn")
 	}
 	a.p.runtime.reconcileChatWork(ctx, work[0])
 	a.p.runtime.reconcileChatWork(ctx, work[0])
 	q.Action = "agent-chat"
+	if bridge != nil {
+		_, err = a.c.Workspace(ctx, q)
+		if err == nil {
+			t.Fatal("project reply bypassed the locked bridge")
+		}
+		mustInference(t, bridge.Keys.Unlock(""))
+	}
 	view, err := a.c.Workspace(ctx, q)
 	mustInference(t, err)
 	if len(view.Choices) != 2 || view.Choices[1].State != "assistant" || view.Choices[1].Label != "OK" {
@@ -297,4 +313,31 @@ func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.M
 		t.Fatal("generated title was not applied outside the conversation", view.Detail)
 	}
 
+}
+
+func checkExecutorStats(t *testing.T, node inferenceFixture, model domain.ModelRef) {
+	t.Helper()
+	ctx := t.Context()
+	status, err := node.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
+	mustInference(t, err)
+	rows := status.Status.Benchmarks
+	if status.Protocol != 2 || len(rows) != 1 || rows[0].Model != model.Name || rows[0].Tasks != 4 {
+		t.Fatal("executor benchmark included peer jobs or lost local completions")
+	}
+	speed, err := node.c.Inference(ctx, domain.InferenceCommand{Operation: "model-speed", Model: model})
+	mustInference(t, err)
+	if speed.Speed == nil {
+		t.Fatal("missing model measurements")
+	}
+	for _, sample := range []domain.ModelSpeed{rows[0].ModelSpeed, *speed.Speed} {
+		if sample.Prefill == nil || *sample.Prefill != 200 || sample.Eval == nil || *sample.Eval != 60 {
+			t.Fatal("incorrect measured rate or cached input counted")
+		}
+	}
+	model.Digest = "different"
+	other, err := node.c.Inference(ctx, domain.InferenceCommand{Operation: "model-speed", Model: model})
+	mustInference(t, err)
+	if other.Speed == nil || other.Speed.Prefill != nil || other.Speed.Eval != nil {
+		t.Fatal("unmeasured model inherited another digest's sample")
+	}
 }

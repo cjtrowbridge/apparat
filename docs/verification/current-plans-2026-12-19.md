@@ -9,13 +9,13 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | ID | Plan | Status | Next result |
 | --- | --- | --- | --- |
 | 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
-| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Repeat physical recovery and complete the service matrix below before retirement. |
-| 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Open | Check identity continuity, opt-in listeners, credential expiry and live withdrawal. |
-| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Open | Verify revoked readers, compaction recovery and duplicate completion after restart. |
-| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Open | Demote and block a test editor during a live watch. Preserve drafts and withdraw protected rows. |
-| 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Open | Interrupt and resume a transfer, cancel a retry and reject late progress. |
+| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
+| 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Verify cross-platform listener defaults, discovery expiry and local token lifecycle. |
+| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Verify authorized recovery when a cursor predates retained events. |
+| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Verify visible protected rows disappear in the GUI on revocation and check recovery across a client restart. |
+| 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md) | Needs host approval | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
-| 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Open | Exercise clipboard, approval waits, interruption and reconnect in both chat scopes. |
+| 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Exercise clipboard, approval waits and reconnect in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
 | 9 | [Owner agent harness](../../plans/current/2026-11-23-21-00-00_owner-agent-harness.md) | Open | Migrate one fixture conversation, rebuild its index and recover a lost acknowledgement. |
 | 10 | [Local project repositories](../../plans/current/2026-11-17-20-34-03_local-project-repos.md) | Needs accounts | Verify device-code enrollment and private clones for two separate Linux users. |
 | 11 | [Offline local workspaces](../../plans/current/2026-11-18-10-27-42_local-project-workspaces.md) | Needs operator | Run the offline Deck edit and the first-time Pixel editing check. |
@@ -26,15 +26,28 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | 16 | [Desktop divider drag](../../plans/current/2026-11-17-15-00-00_desktop-divider-drag.md) | Archive candidate | Link rendered drag evidence and the width bound before moving. |
 | 17 | [Selector label wrapping](../../plans/current/2026-11-17-15-20-00_wrap-selector-labels.md) | Needs render | Verify long labels and accessible icons on narrow Cluster and Projects screens. |
 
-### Recovery checks shared by plans 1–4
+### Recovery checks shared across plans
 
 - [x] On 0.2.10 the Pixel on separate Wi-Fi reached three workers, refreshed Projects and Tasks and completed a real global chat with the desktop GUI closed. A second GUI and three replicas agreed on the executor and result.
 - [x] In isolation, interrupt a running job, read the claim through a second device, make all routes unavailable, restore the backup and then the primary, and require a single provider call.
 - [x] In isolation, restart the worker listener on a new port, reject another key and persist the verified endpoint. The resolver supplied the candidate address.
 - [x] Interrupt the only physical bridge during a Projects read. The Pixel showed three unavailable workers. On 0.2.10 recovery required manual Refresh.
-- [ ] Repeat after the fix and require automatic Projects recovery. Confirm remote history appears on a wide attached client.
-- [ ] Prove physical failover through a second approved bridge and verify direct routing after returning to the LAN.
-- [ ] Verify a changed owner-side marker, project chat, terminal reconnection and remaining service and documentation checks in the cluster plan.
+- [x] On 0.2.11 the attached 1280-pixel desktop showed remote history alongside the active conversation and opened the same test reply.
+- [x] On 0.2.11 the Pixel showed worker errors and restored Projects automatically within 36 seconds of relay restart after a 15-second outage.
+- [x] On the LAN each worker saw two direct phone connections, Projects refreshed and transit was idle. Back on separate Wi-Fi all three direct probes timed out and six relay connections returned.
+- [x] Bound the lifetime of the six prior LAN sockets after roaming. All were still listed after a minute and gone by the five-minute check. The exact expiry time is unknown.
+- [ ] Prove physical failover through a second approved bridge. Steam Machine is the only registered Linux desktop. None of the three workers had a transit listener or Tailscale interface on December 19.
+- [x] On the Pixel, reopen a changed owner file and observe its removal in Files through the relay. Cleanup restored the prior Git status.
+- [x] In isolated routed tests, recover a draft, save and restore an edit, reject a stale save, demote an editor and close a blocked reader’s watch.
+- [x] In isolation, recover one project reply after relay loss, resume a running shell on a backup relay without repeating input and verify separate control and view revocation.
+- [x] In isolation, cancel a pending owner-side hash task through the relay. Recover a separate signed result after reconnection and verify the queue cursor and duplicate handling.
+- [x] In isolation, lose both routes during inference, retry Stop twice on the backup, then read the cancelled result on the primary with one provider call.
+- [x] Reopen the queue database, repeat a signed completion after lease expiry and deny a revoked device access to current and stale cursors.
+- [x] Interrupt a synthetic download, restart the worker pool and listener, cancel a retry and reject delayed progress from both attempts.
+- [x] Walk the handbook from its root in both chat scopes and check unavailable observations, six guidance scenarios and a scripted decision replay.
+- [ ] Run the optional installed-model replay. No local endpoint and model were configured on December 20.
+- [x] In isolation, verify project task approval and immutable artifact recovery, per-executor rates, a signed pause and permanent withdrawal of a disposable peer.
+- [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Physical testing of a writable project, project chat and shell needs a disposable checkout.
 
 ## Original review and recommended sequence
 

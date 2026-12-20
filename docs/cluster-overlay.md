@@ -18,6 +18,19 @@ A phone on separate Wi-Fi can use its VPN to reach a Linux peer with both VPN an
 
 To withdraw a network clear its selection and save. This removes both services. Reload after simultaneous edits. Keep an independent access path when editing a remote worker.
 
+## Which connection a request uses in 0.2.11
+
+| Caller | Lookup and recovery |
+| --- | --- |
+| Console opening a saved worker | [Worker paths](../internal/app/worker_paths.go) tries the saved and explicit alternate addresses, starting with the recorded alternate when selected. It then tries the same unicast IP on 44571 and finally authenticated transit. Each endpoint gets up to four resolved addresses, a four-second budget and 1.2 seconds per TCP dial, subject to the caller deadline. |
+| LAN rediscovery | [Saved worker recovery](../internal/app/claim.go) asks [discovery](../internal/adapters/discovery/reconnect.go) for a new endpoint only after interrupted contact. Exactly one active multicast interface must match the old subnet. The console authenticates the expected worker, user and cluster before persisting an address. A changed pin or denied login stops fallback. |
+| Projects, files and terminals | [Project hosts](../internal/app/project_hosts.go) opens the checkout owner. The [client cache](../internal/app/workspace_cache.go) reuses credentials for up to four minutes per user, device and host. Directory and terminal [subscriptions](../internal/app/workspace_live.go) request fresh snapshots after disconnection. Retry delays grow from one to thirty seconds and reset on a notice. |
+| Inventory and global chat | [Inventory](../internal/app/inventory.go) limits refresh to four workers concurrently with a 25-second deadline per worker. [Planning](../internal/app/planning_hosts.go) checks protocol 2 and roster state before using peers. [Intake](../internal/app/inference_intake.go) records the turn before forwarding it to the session home, which controls transcript writes. |
+| Worker votes and results | [Peer clients](../internal/app/inference_observer.go) check participation before reusing a pinned transport. [Peer routing](../internal/app/mesh_routes.go) tries the registered endpoint, stable port and then the mesh for roster members. [Delivery](../internal/app/inference_delivery.go) retains outstanding receipts. |
+| Model setup | The administrative request can use the mesh. [Peer model copies](../internal/app/model_transfer.go) require a direct eligible source and a separate pinned client. If the source is unavailable, check its address and verified offer before retrying. |
+
+A cached credential, a successful connection and a current receipt answer different questions. Verify an owner-side change or a new job result after roaming. The Pixel test saw a changed file after reopening it. An already open editor retained its previous text during the observation. For timing and remaining limits see the [recovery checks](verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans) and [transit protocol](api.md#apparat-transit-v1).
+
 ## Required mesh milestone
 
 [Stage 0 of the active plan](../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) takes priority. Apparat must automatically find a path through authorized GUI or headless peers across approved networks. The primary test keeps the workers LAN-only and reaches them through Steam Machine from the Pixel 4a. Direct connections and operator-managed subnet routes remain optional alternatives. They cannot prove the mesh works.

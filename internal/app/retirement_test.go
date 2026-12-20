@@ -10,6 +10,16 @@ import (
 )
 
 func TestPermanentWorkerRetirement(t *testing.T) {
+	t.Run("direct", func(t *testing.T) {
+		checkPermanentWithdrawal(t, false)
+	})
+	t.Run("routed", func(t *testing.T) {
+		checkPermanentWithdrawal(t, true)
+	})
+}
+
+func checkPermanentWithdrawal(t *testing.T, routed bool) {
+	t.Helper()
 	ctx := t.Context()
 	u := identity.NewPersonal(t.TempDir())
 	mustInference(t, u.Create("Owner", []byte("test password")))
@@ -22,6 +32,28 @@ func TestPermanentWorkerRetirement(t *testing.T) {
 	mustInference(t, a.p.install(ctx, r))
 	mustInference(t, a.p.db.SaveWorkerAccess(ctx, "gone", b.peer.Address, b.peer.ID, a.c.Access))
 	e := identity.PolicyEdit{Kind: "device_participation", Cluster: r.Cluster, Target: b.peer.ID, ID: commandID(), Base: 1, Value: "retired"}
+	if routed {
+		_, relay := routeFixtureClients(t, u, k, provider.port, &a)
+		e.Value = "paused"
+		pause, err := u.Propose(k, e)
+		mustInference(t, err)
+		_, err = a.c.Participation(ctx, &pause)
+		mustInference(t, err)
+		relay.Keys.Lock()
+		_, err = a.c.Participation(ctx, nil)
+		if err == nil {
+			t.Fatal("participation read bypassed locked relay")
+		}
+		mustInference(t, relay.Keys.Unlock(""))
+		changes, err := a.c.Participation(ctx, nil)
+		mustInference(t, err)
+		if len(changes) != 1 || changes[0].Edit.ID != pause.Edit.ID || changes[0].Edit.Value != "paused" {
+			t.Fatal("pause missing after recovery")
+		}
+		e.Value = "retired"
+		e.Base++
+		e.ID = commandID()
+	}
 	p, err := u.Propose(k, e)
 	mustInference(t, err)
 	for range 2 {

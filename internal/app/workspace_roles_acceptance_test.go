@@ -1,4 +1,4 @@
-// Exercises the project permission matrix against two real pinned worker endpoints.
+// Exercises the project permission matrix against direct and routed pinned worker endpoints.
 // Registers isolated repositories and checks API replies against each worker's files.
 package app
 
@@ -49,14 +49,14 @@ func fixtureActor(t *testing.T, name string) workspaceActor {
 func TestClusterWorkspaceRoleMatrix(t *testing.T) {
 	owner := fixtureActor(t, "Owner")
 	member := fixtureActor(t, "Member")
-	for _, name := range []string{"first-worker", "second-worker"} {
+	for _, name := range []string{"first-worker", "second-worker", "routed-worker"} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			exerciseRoleWorker(t, owner, member)
+			exerciseRoleWorker(t, owner, member, name == "routed-worker")
 		})
 	}
 }
-func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
+func exerciseRoleWorker(t *testing.T, owner, member workspaceActor, routed bool) {
 	ctx := t.Context()
 	root := t.TempDir()
 	path := filepath.Join(root, "worker.db")
@@ -105,6 +105,9 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor) {
 	}
 	role("approved")
 	reader := login(member)
+	if routed {
+		reader = routedRoleClient(t, member, reader, listener.Addr().String())
+	}
 	paths := registerMatrixProjects(t, db, root)
 	checkMatrixCatalog(t, reader, paths, false)
 	checkMatrixCatalog(t, admin, paths, true)

@@ -4,12 +4,15 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
+	"fmt"
 	"net"
 	"strconv"
 	"testing"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -196,7 +199,7 @@ func TestMeshBounds(t *testing.T) {
 
 // Exercise the ordinary pool and recovery suite with the two worker endpoints
 // accessible to the requesting console only through a separate GUI.
-func routeFixtureClients(t *testing.T, user *identity.Personal, key *identity.Session, port int, targets ...*inferenceFixture) {
+func routeFixtureClients(t *testing.T, user *identity.Personal, key *identity.Session, port int, targets ...*inferenceFixture) (*Runtime, *Runtime) {
 	t.Helper()
 	ctx := t.Context()
 	origin := workerFixture(t, user, key, port)
@@ -228,6 +231,7 @@ func routeFixtureClients(t *testing.T, user *identity.Personal, key *identity.Se
 		target.c, err = n.openWorkerPaths(ctx, w)
 		mustInference(t, err)
 	}
+	return &n, &b
 }
 
 // An offline GUI directory must not become a device grant by accident.
@@ -309,5 +313,77 @@ func TestMeshCatalogInterruption(t *testing.T) {
 		if catalogInterrupted(err) {
 			t.Fatal("unexpected catalog retry")
 		}
+	}
+}
+
+// Complete the same role matrix through a paired relay once the member is
+// approved. The owner changes policy independently of the routed reader.
+func routedRoleClient(t *testing.T, member workspaceActor, reader *httpapi.WorkerClient, address string) *httpapi.WorkerClient {
+	t.Helper()
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	target := inferenceFixture{c: reader, peer: domain.InferencePeer{Address: address, ID: reader.Worker}}
+	origin, _ := routeFixtureClients(t, member.person, member.device, provider.port, &target)
+	path, ok := origin.workerPaths.Load(reader.Access.User + "/" + reader.Worker)
+	if !ok || path != "Apparat mesh" || target.c.Access.Device != reader.Access.Device {
+		t.Fatal("role checks did not reach the worker through the expected relay")
+	}
+	return target.c
+}
+
+func TestMeshHashRecovery(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	a := workerFixture(t, actor.person, actor.device, provider.port)
+	_, relay := routeFixtureClients(t, actor.person, actor.device, provider.port, &a)
+	const pool = "interactive"
+	var head persistence.PolicyCursor
+	change := func(edit identity.PolicyEdit) {
+		t.Helper()
+		edit.Base, edit.Cluster, edit.ID = head.Revision, a.c.Access.Cluster, edit.Kind
+		event, err := a.c.ChangePolicy(ctx, actor.person, actor.device, edit, head.Hash)
+		mustInference(t, err)
+		head = persistence.PolicyCursor{Revision: edit.Base + 1, Hash: event.Hash()}
+	}
+	change(identity.PolicyEdit{Kind: "order_on_worker", Target: a.peer.ID, Value: a.c.Access.User, Service: a.c.Access.Device})
+	change(identity.PolicyEdit{Kind: "add_pool", Pool: pool})
+	err := a.c.SubmitHash(ctx, pool, "withdraw", "fixture")
+	if err == nil {
+		t.Fatal("task accepted before service enrollment")
+	}
+	change(identity.PolicyEdit{Kind: "pool_service", Pool: pool, Target: a.peer.ID, Service: persistence.HashService, Value: "add"})
+	// Seed pending work at the owner before the synchronous HTTP dispatcher runs.
+	mustInference(t, a.p.db.SubmitHash(ctx, a.c.Access, pool, "withdraw", "fixture"))
+	mustInference(t, a.c.Cancel(ctx, pool, "withdraw"))
+	mustInference(t, a.c.SubmitHash(ctx, pool, "keep", "fixture"))
+	relay.Keys.Lock()
+	_, err = a.c.Result(ctx, pool, "keep")
+	if err == nil {
+		t.Fatal("result bypassed unavailable relay")
+	}
+	mustInference(t, relay.Keys.Unlock(""))
+	result, err := a.c.Result(ctx, pool, "keep")
+	mustInference(t, err)
+	if result != fmt.Sprintf("%x\n", sha256.Sum256([]byte("fixture"))) {
+		t.Fatal("unexpected task result")
+	}
+	mustInference(t, a.c.SubmitHash(ctx, pool, "keep", "fixture"))
+	err = a.c.SubmitHash(ctx, pool, "keep", "conflicting")
+	if err == nil {
+		t.Fatal("task ID reused for different input")
+	}
+	history, err := a.c.QueueChanges(ctx, pool, 0)
+	mustInference(t, err)
+	if len(history) != 5 || history[1].State != "cancelled" || history[4].State != "succeeded" {
+		t.Fatal("unexpected task transitions", history)
+	}
+	delta, err := a.c.QueueChanges(ctx, pool, history[3].Revision)
+	mustInference(t, err)
+	if len(delta) != 1 || delta[0] != history[4] || delta[0].ID != "keep" {
+		t.Fatal("queue cursor did not recover the original result")
+	}
+	_, err = a.c.Result(ctx, pool, "withdraw")
+	if err == nil {
+		t.Fatal("cancelled task returned an artifact")
 	}
 }

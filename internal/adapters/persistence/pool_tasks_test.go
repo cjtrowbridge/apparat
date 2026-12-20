@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"testing"
 	"time"
 )
@@ -233,5 +234,85 @@ func TestPriorityClaimsAcrossPools(t *testing.T) {
 	h, err = db.QueueHealth(ctx, now.Add(2*time.Minute))
 	if err != nil || h.Expired != 8 || h.Eligible != 0 {
 		t.Fatal(h, err)
+	}
+}
+
+func TestSignedCompletionAfterRestart(t *testing.T) {
+	ctx := t.Context()
+	path := t.TempDir() + "/queue.db"
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	open := func() *DB {
+		t.Helper()
+		db, err := Open(ctx, path)
+		check(err)
+		t.Cleanup(func() {
+			check(db.Close())
+		})
+		check(db.Migrate(ctx))
+		return db
+	}
+	keys := identity.NewSession(t.TempDir())
+	check(keys.Install(nil, "", "plain", "", "", true))
+	worker := identity.Fingerprint(keys.Public())
+	db := open()
+	_, err := db.sql.ExecContext(ctx, "INSERT INTO worker_cluster(singleton,cluster,worker,owner_user,authority_device) VALUES(1,'c',?,'u','d')", worker)
+	check(err)
+	_, err = db.sql.ExecContext(ctx, `
+	INSERT INTO cluster_users VALUES('c','u',X'00','approved',1);
+	INSERT INTO cluster_devices_authorized(cluster,user_id,device_id,public_binding) VALUES('c','u','d',X'00');
+	INSERT INTO cluster_pools VALUES('c','p');`)
+	check(err)
+	_, err = db.sql.ExecContext(ctx, "INSERT INTO pool_services VALUES('c','p',?,'hash-text')", worker)
+	check(err)
+	owner := Access{Cluster: "c", User: "u", Device: "d"}
+	check(db.SubmitHash(ctx, owner, "p", "task", "fixture"))
+	now := time.Now()
+	task, err := db.LeaseHash(ctx, "c", worker, now)
+	check(err)
+	body := fmt.Sprintf("%x\n", sha256.Sum256([]byte("fixture")))
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(body)))
+	check(db.CommitResult(ctx, task, keys, digest, now))
+	before, err := db.ResultReceipt(ctx, owner, "p", task.ID, digest)
+	check(err)
+	check(db.Close())
+
+	db = open()
+	later := now.Add(time.Hour)
+	check(db.CommitResult(ctx, task, keys, digest, later))
+	if db.CommitResult(ctx, task, keys, "other", later) == nil {
+		t.Fatal("conflicting completion replaced the committed digest")
+	}
+	after, err := db.ResultReceipt(ctx, owner, "p", task.ID, digest)
+	check(err)
+	if !after.Valid(worker) || after.Fence != task.Fence || string(before.Signature) != string(after.Signature) {
+		t.Fatal("recovered receipt changed")
+	}
+	history, err := db.QueueAfter(ctx, owner, "p", 0)
+	check(err)
+	if len(history) != 3 || history[2].State != "succeeded" {
+		t.Fatal("replayed completion altered queue history")
+	}
+	cursor := history[2].Revision
+	page, err := db.QueueAfter(ctx, owner, "p", cursor)
+	check(err)
+	if len(page) != 0 {
+		t.Fatal("unchanged cursor replayed events")
+	}
+	_, err = db.sql.ExecContext(ctx, "INSERT INTO revoked_devices VALUES('c','d')")
+	check(err)
+	for _, after := range []int64{0, cursor} {
+		page, err = db.QueueAfter(ctx, owner, "p", after)
+		if err == nil || len(page) != 0 {
+			t.Fatal("revoked reader retained access to queue")
+		}
+	}
+	_, err = db.ResultReference(ctx, owner, "p", task.ID)
+	if err == nil {
+		t.Fatal("revoked reader retained result access")
 	}
 }

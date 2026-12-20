@@ -6,7 +6,7 @@ Loopback-only read-only JSON mappings over the application query boundary. Numer
 
 - `server.go`: Serves bounded loopback-only read queries without persistence access.
 
-- `server_test.go`: Tests the loopback wire contract, bounded admission and safe failure mapping.
+- `server_test.go`: Tests the loopback wire contract, bounded admission and safe failure mapping. TestPinnedWorkerClaim also calls checkHashContract to compare all four task requests and successful TLS responses with OpenAPI.
 - `claim_tls.go`: Creates an ephemeral TLS leaf certified by the unlocked node identity. The claim client verifies TLS 1.3, the pinned root and the leaf name.
 - `claim_server.go`: Serves JSON public-key lookup and first-owner claims behind the existing Linux interface-granted listener. Limits request size and lifetime.
 - `claim_test.go`: Exercises a real TLS 1.3 handshake, rejects a wrong pin and retries an acknowledged claim without creating another admin.
@@ -36,7 +36,7 @@ Worker clients probe TLS without client credentials and require an approved devi
 
 - `workspace_denial_test.go`: Checks permission guidance through the worker client.
 
-- `workspace_session_acceptance_test.go`: Checks all protected workspace route families for uniform JSON denial and verifies file integrity with anonymous, expired and incorrectly bound sessions.
+- `workspace_session_acceptance_test.go`: Checks workspace, inventory, model, task, inference and synchronization routes for uniform JSON denial and verifies file integrity with anonymous, expired and incorrectly bound sessions.
 - `inventory.go`: authenticated worker inventory GET and administrator-only metadata probe POST, with typed responses and failure guidance.
 - `inventory_test.go`: checks administrator-only port trials, member redaction and actionable probe errors. Device-bound session tests cover both inventory routes.
 

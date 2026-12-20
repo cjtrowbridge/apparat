@@ -47,3 +47,7 @@ Gate Phase 11C delivery on two independent owner APIs with paged registrations, 
 ### View-first workspace editor
 
 Phase 9A and 11C require a selectable document in the Editor tab. Explicit Edit enables in-place input for writers. Save uses the existing scoped base-checked operation. Cancel restores the entry draft after confirmation. Offer an external working copy only where explicit import can safely bind its contents to the original checkout and revision.
+
+### Phase 11C · December 19 routed verification
+
+Pixel 4a on 0.2.11 read an approved temporary owner file over transit. The open editor retained its initial text for three seconds. Reopening showed the change and Files reflected deletion automatically. The pre-existing checkout status was preserved. TestMeshWorkspaceSaveRecovery verified isolated draft recovery, owner writes, replay, conflict and restoration. TestClusterWorkspaceRoleMatrix denied a demoted editor’s stale save and ended a blocked reader’s watch on the next change through a relay. GUI withdrawal and client restart remain open.

@@ -3,6 +3,8 @@
 package app
 
 import (
+	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -10,7 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -95,5 +99,132 @@ func TestRegistryProgress(t *testing.T) {
 	mustInference(t, err)
 	if len(steps) < 2 || steps[0] != [2]int64{20, 100} || steps[len(steps)-1] != [2]int64{105, 105} {
 		t.Fatal(steps)
+	}
+}
+
+func TestMeshModelRetry(t *testing.T) {
+	const tag = "laya:latest"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/version":
+			_, _ = w.Write([]byte(`{"version":"0.40.4"}`))
+		case "/api/ps", "/api/tags":
+			_, _ = w.Write([]byte(`{"models":[]}`))
+		case "/api/pull":
+			_, _ = w.Write([]byte(`{"digest":"fixture","total":100,"completed":32}` + "\n"))
+			w.(http.Flusher).Flush()
+			select {
+			case <-r.Context().Done():
+			case <-time.After(15 * time.Second):
+				t.Error("mock registry request remained active")
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+	port := server.Listener.Addr().(*net.TCPAddr).Port
+	actor := fixtureActor(t, "Owner")
+	a := workerFixture(t, actor.person, actor.device, port)
+	n, relay := routeFixtureClients(t, actor.person, actor.device, port, &a)
+	ctx := t.Context()
+	user := a.c.Access.User
+	worker := a.peer.ID
+	q := domain.InferenceCommand{Operation: "install-model", ID: commandID(), Pool: "decision-generation", Model: domain.ModelRef{Worker: worker, Name: tag, Provider: "ollama"}}
+	send := func(cmd domain.InferenceCommand) error {
+		_, err := a.c.Inference(ctx, cmd)
+		return err
+	}
+	status := func() domain.InferenceStatus {
+		t.Helper()
+		reply, err := a.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
+		mustInference(t, err)
+		n.rememberStatus(ctx, user, worker, reply.Status)
+		return reply.Status
+	}
+	start := func() (context.CancelFunc, <-chan bool, domain.InferenceStatus) {
+		t.Helper()
+		mustInference(t, send(q))
+		run, cancel := context.WithTimeout(ctx, 12*time.Second)
+		t.Cleanup(cancel)
+		done := make(chan bool, 1)
+		go func() {
+			done <- a.p.nextSetup(run)
+		}()
+		for {
+			v := status()
+			current := v.Setups[tag]
+			if current.ID == q.ID && current.Completed == 32 && current.Total == 100 && current.Phase == "Downloading" {
+				return cancel, done, v
+			}
+			select {
+			case <-done:
+				final := status().Setups[tag]
+				if final.Phase == "Insufficient disk" {
+					t.Skip("worker disk admission requires 2 GiB")
+				}
+				t.Fatal("missing registry progress", final.Phase)
+			case <-run.Done():
+				t.Fatal("registry progress timed out")
+			case <-time.After(25 * time.Millisecond):
+			}
+		}
+	}
+	interrupt, done, first := start()
+	relay.Keys.Lock()
+	stop := q
+	stop.Operation = "cancel-model"
+	if send(stop) == nil {
+		t.Fatal("unreachable cancellation succeeded")
+	}
+	interrupt()
+	if !<-done {
+		t.Fatal("interrupted attempt was never admitted")
+	}
+	// Shutdown cancels the persistence context. Restart the listener and pool
+	// over the durable progress row before asking for the recovered state.
+	a.stop()
+	pool, err := newInferencePool(ctx, a.p.db, a.p.keys, a.p.inventory)
+	mustInference(t, err)
+	listener, err := net.Listen("tcp", a.peer.Address)
+	mustInference(t, err)
+	replacement := httpapi.ServeWorkerListener(listener, a.p.runtime.config.ArtifactsDir, pool.db, pool.keys, httpapi.WorkerSurface{Inference: pool})
+	t.Cleanup(func() {
+		mustInference(t, replacement.Close())
+	})
+	a.p = pool
+	mustInference(t, relay.Keys.Unlock(""))
+	a.c, err = n.openWorkerPaths(ctx, domain.ClusterDevice{Fingerprint: worker, Cluster: a.c.Access.Cluster, Address: "127.0.0.1:1"})
+	mustInference(t, err)
+	interrupted := status().Setups[tag]
+	if interrupted.Phase != "Interrupted" || interrupted.ID != q.ID || interrupted.Revision <= first.Setups[tag].Revision {
+		t.Fatal("interruption was lost", interrupted.Phase)
+	}
+	q.ID = commandID()
+	_, done, retry := start()
+	if !errors.Is(send(stop), domain.ErrSetupChanged) {
+		t.Fatal("old cancellation affected the retry")
+	}
+	stop.ID = q.ID
+	mustInference(t, send(stop))
+	if !<-done {
+		t.Fatal("retry did not run")
+	}
+	final := status().Setups[tag]
+	if final.Phase != "Cancelled" || final.ID != q.ID || final.Revision <= retry.Setups[tag].Revision {
+		t.Fatal("retry cancellation was lost")
+	}
+	for _, delayed := range []domain.InferenceStatus{retry, first} {
+		n.rememberStatus(ctx, user, worker, delayed)
+		mustInference(t, n.database.SaveTransferReplica(ctx, user, worker, tag, delayed.Setups[tag]))
+	}
+	cached, ok := n.peerInference.Load(user + "/" + worker)
+	if !ok || cached.(domain.InferenceStatus).Setups[tag] != final || n.database.TransferReplica(ctx, user, worker, tag) != final {
+		t.Fatal("late progress revived a cancelled retry")
+	}
+	restarted, err := newInferencePool(ctx, a.p.db, a.p.keys, a.p.inventory)
+	mustInference(t, err)
+	if restarted.setup.snapshot()[tag] != final || restarted.nextSetup(ctx) {
+		t.Fatal("reloaded worker lost or restarted cancelled setup")
 	}
 }

@@ -86,20 +86,20 @@ A separate adoption drill verified the published 0.1.181 worker digest, initiali
 
 ## Remaining qualification by acceptance case
 
-Keep this table alongside [the full procedures](daemon-migration.md). Partial evidence does not close a case. A locally passing candidate remains ineligible for deployment while the migration hold is active.
+Keep this table alongside [the full procedures](daemon-migration.md). V03–V10 include the [December 19–20 recovery checks](current-plans-2026-12-19.md#recovery-checks-shared-across-plans). Partial evidence does not close a case. A locally passing candidate remains ineligible for deployment while the migration hold is active.
 
 | Case | Evidence already available | Missing proof or correction |
 | --- | --- | --- |
 | V01 | Exclusive writer, simultaneous clients, independent systemd restart | Service under user lock, logout, physical reboot, unavailable home and actual OS key release |
 | V02 | Stale locator and token denial, bounded frames, same-process consent checks | Independent OS accounts, release compatibility combinations, real credential-store failures |
-| V03 | Conditional placement resume after a lost reply, ordered preview and directory streams | General pending mutation lookup, unsaved drafts across expiry, reconnect and large transfers |
-| V04 | Local migration history, policy and queue recovery tests | Full replica divergence, tombstone compaction and outdated restoration under real membership changes |
-| V05 | Loopback profile withdrawal, no wildcard grant, preserved inbound-only selection | Actual LAN and VPN listener combinations and external reachability validation |
-| V06 | Locked personal relay carried project reads and a job with one execution | Changed remote project and result through the supervised Steam Machine from the off-LAN Pixel |
-| V07 | Wrong pin refusal, alternate synthetic relay and device lock | Physical route loss, VPN handoff and latency under changing paths |
-| V08 | Agreement, priority, lease and withdrawal fixtures | Active mixed fleet and restart with outstanding obligations |
-| V09 | Provider inventory, decision dispatch and Docker argument fixtures | Actual GPU placement, installs, interruption and disk pressure with released providers |
-| V10 | Terminal result recovery and workspace authorization tests | Attached GUI approval, pending edits, host migration and task interruption |
+| V03 | Lost placement reply, ordered previews, routed draft recovery and idempotent saves | General pending mutation lookup, expiry during editing and large transfers |
+| V04 | Reopened signed result, duplicate completion and revoked reader checks | Full replica divergence, tombstone compaction and stale restoration after membership changes |
+| V05 | Loopback grant and profile withdrawal stopped open and new sockets. Direct LAN and separate Wi-Fi controls on Pixel | Overlapping networks and physical interface withdrawal |
+| V06 | Off-LAN Pixel reached three workers through the personally locked Steam Machine with its GUI closed. Global result agreed across replicas on 0.2.10. Changed owner file reopened on 0.2.11 | Repeat both on one release from cold start with empty caches and stale endpoints |
+| V07 | 0.2.11 recovered automatically after a 15-second physical relay outage. Direct LAN and separate Wi-Fi transitions passed. Fixtures covered endpoint changes and alternate routing | Physical second relay, cellular, VPN cycling, suspend and full timing distribution |
+| V08 | Competing claims, single provider execution and retrying Stop through an alternate fixture relay | Worker reboot with outstanding obligations, Stop without an executor and old roster receipts |
+| V09 | Routed mock registry interruption, worker pool restart, cancellation and late snapshot rejection. Synthetic block transfer resumed separately | Physical restart during transfer, disk pressure, native allocation and actual GPU placement |
+| V10 | Routed shell failover, independent view and control withdrawal, draft conflict and terminal result recovery | Attached GUI approval, pending edits on restart, host migration and task interruption |
 | V11 | New worker, interactive desktop and repeat setup | Remote lifecycle parity, interruption at each choice and permission denial |
 | V12 | GUI addition, transient service crash recovery and simulated CDI setup | Physical logout and reboot, GPU hosts, user manager restrictions and existing Docker deployment |
 | V13 | Disposable signature checks, atomic selection, failed snapshot and mismatched readiness | Release trust transition, interrupted updater at every boundary, clock and filesystem pressure |

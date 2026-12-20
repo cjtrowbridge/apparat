@@ -138,3 +138,11 @@ At each milestone record baseline, change, fixture, result, measured cost, gap a
 ### December 19 · M4 and M5
 
 [Stage 0 recovery evidence](2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#recovery-and-coverage--december-19) covers the shared V06–08 checks. An attached wide GUI requested the selected transcript without the remote history headers. TestPersonalSessionBoundary reproduced the missing desktop method and now verifies owner isolation and header delivery on the same private connection. The Projects catalog carries a separate retry indication for temporary failures. Keep M4 and M5 open for rendered recovery, additional surfaces and topology checks.
+
+M4 rendered follow-up on 8bb4335 passed at 1280×1000 using the installed 0.2.11 client and daemon. The sidebar populated remote sessions absent from the earlier wide view. Selecting the Pixel test session displayed the replicated reply alongside history. Personal access returned to locked on exit and the relay continued listening.
+
+M5 and V07 on 8bb4335 passed for a single relay outage and return to LAN. The Pixel retried Projects without user input within 36 seconds of restoring transit and used direct connections to all three workers on the LAN. Restored the original separate Wi-Fi and verified relay traffic again. See the cluster plan for scope and remaining V07 cases.
+
+### December 20 · M0 evidence reconciliation for M4 and M5
+
+Updated [V03–V10](../../docs/verification/migration-baseline.md#remaining-qualification-by-acceptance-case) with the latest physical and fixture evidence. V06 still needs a same-release cold-start comparison. V07 still needs a second physical relay, VPN cycling, cellular roaming and suspend. No change to the M0 platform gates or M1 custody decisions.

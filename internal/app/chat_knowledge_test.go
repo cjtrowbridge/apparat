@@ -1,8 +1,10 @@
 // Exercises the real prompt and read dispatcher separately from terminal policy.
-// An optional installed-model replay checks the first decision on the two-host request.
+// Optional installed-model replays check first tool selection without running commands.
 package app
 
 import (
+	"context"
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -39,7 +41,7 @@ func TestKnowledge(t *testing.T) {
 		s := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: scope}, Turns: []domain.ChatTurn{{Input: "Set up apparatd on r720-p40-0 and r720-v100-0.", Knowledge: &domain.ChatKnowledge{Actions: []string{"Cluster"}, Nodes: []string{"saved-worker"}, NodesKnown: true}}}}
 		p, e := chatPacket(domain.ChatAddress{}, "cluster", "fixture", s, "", false)
 		if e != nil || !strings.Contains(p.System, onboarding) {
-			t.Fatal(p.System, e)
+			t.Fatal("missing onboarding citation", e)
 		}
 		declared := false
 		for _, tool := range p.Tools {
@@ -63,7 +65,7 @@ func TestKnowledge(t *testing.T) {
 			}
 			rows, err := new(Runtime).chatToolBatch(t.Context(), "", &s, calls)
 			if err != nil || len(rows) != 1 {
-				t.Fatal(rows, err)
+				t.Fatal("unexpected knowledge result count", len(rows), err)
 			}
 			return rows[0]
 		}
@@ -99,18 +101,91 @@ func TestKnowledge(t *testing.T) {
 		page := read(onboarding, "read")
 		for _, want := range []string{"Above", "Related", "scripts/install_worker.py HOST", "model-selection", "test-worker-readiness"} {
 			if page.IsError || !strings.Contains(page.Content, want) {
-				t.Fatal(page)
+				t.Fatal("missing onboarding guidance", want)
 			}
 		}
-		if !strings.Contains(read("knowledge", "list").Content, "Below") || !read(onboarding, "write").IsError {
-			t.Fatal("invalid reader contract")
+		checkHandbookDiscovery(t, read)
+		checkKnowledgeEvidence(t, &s, read)
+	}
+}
+
+func checkHandbookDiscovery(t *testing.T, read func(string, string) domain.ToolResult) {
+	t.Helper()
+	seen := map[string]bool{"knowledge": true}
+	queue := []string{"knowledge"}
+	for len(queue) > 0 {
+		parent := queue[0]
+		queue = queue[1:]
+		page := read(parent, "list")
+		if page.IsError {
+			t.Fatal("cannot list", parent)
 		}
-		if strings.Contains(read("knowledge/nodes", "read").Content, "saved-worker") != (scope == domain.GlobalChat) {
-			t.Fatal("directory scope")
+		_, children, found := strings.Cut(page.Content, "\nBelow\n")
+		if !found {
+			continue
 		}
-		if !strings.Contains(read("knowledge/actions", "read").Content, "Cluster") {
-			t.Fatal("missing actions")
+		for _, row := range strings.Split(strings.TrimSpace(children), "\n") {
+			path, summary, ok := strings.Cut(strings.TrimPrefix(row, "- "), " — ")
+			child, direct := strings.CutPrefix(path, parent+"/")
+			if !ok || !direct || strings.Contains(child, "/") || seen[path] || summary != handbook[path].summary {
+				t.Fatal("invalid child listing under", parent)
+			}
+			seen[path] = true
+			queue = append(queue, path)
 		}
+	}
+	for id := range handbook {
+		if !seen[id] {
+			t.Fatal("unreachable article", id)
+		}
+	}
+}
+
+func checkKnowledgeEvidence(t *testing.T, session *domain.ChatSession, read func(string, string) domain.ToolResult) {
+	t.Helper()
+	for _, scenario := range []struct{ name, article, guidance string }{
+		{"missing route", "nodes/troubleshooting", "report coverage as unknown"},
+		{"offline owner", "queues/recovery", "report the last confirmed state"},
+		{"lost reply", "queues/recovery", "Do not duplicate a submission"},
+		{"failed runner", "inference/decision-generation", "stop and report the exact model and provider version"},
+		{"unapproved install", "nodes/how-to-add-a-node", "only if it is on that workstation and has the prerequisites"},
+		{"retirement", "nodes/troubleshooting", "explicit administrator confirmation"},
+	} {
+		page := read("knowledge/apparat/"+scenario.article, "read")
+		if page.IsError || !strings.Contains(page.Content, scenario.guidance) {
+			t.Fatal("missing guidance for", scenario.name)
+		}
+	}
+	turn := &session.Turns[0]
+	turn.Knowledge.ActionsPartial = true
+	turn.Knowledge.NodesPartial = true
+	nodes := read("knowledge/nodes", "read").Content
+	global := session.Scope == domain.GlobalChat
+	if strings.Contains(nodes, "saved-worker") != global || strings.Contains(nodes, "partial: true") != global {
+		t.Fatal("incorrect worker scope or coverage")
+	}
+	actions := read("knowledge/actions", "read").Content
+	if !strings.Contains(actions, "Sending HUD at post time") || !strings.Contains(actions, "Partial: true") || !strings.Contains(actions, "Cluster") {
+		t.Fatal("action snapshot lost provenance")
+	}
+	turn.Steps = []domain.ChatStep{{Results: []domain.ToolResult{{Name: "terminal_command", IsError: true, Content: "private-output"}}}}
+	requests := read("knowledge/requests", "read").Content
+	if !strings.Contains(requests, "terminal_command (error: true)") || strings.Contains(requests, "private-output") {
+		t.Fatal("failed tool projection")
+	}
+	turn.Knowledge = nil
+	for _, path := range []string{"knowledge/nodes", "knowledge/actions", "knowledge/projects"} {
+		page := read(path, "read")
+		if page.IsError || strings.Contains(page.Content, "saved-worker") || strings.Contains(page.Content, "Cluster") || !(strings.Contains(page.Content, "unavailable") || strings.Contains(page.Content, "could not be read")) {
+			t.Fatal("missing or stale observation", path)
+		}
+		if !read(path, "write").IsError {
+			t.Fatal("accepted a knowledge mutation", path)
+		}
+	}
+	calls := []domain.ToolCall{{ID: "command", Name: "terminal_command", Arguments: `{"explanation":"Check the fixture","command":"true","timeout_seconds":"10"}`}}
+	if terminalWait("job", calls, time.Now()) == nil {
+		t.Fatal("terminal command bypassed approval")
 	}
 }
 
@@ -119,26 +194,101 @@ func TestKnowledgeOnboardingModel(t *testing.T) {
 	if model == "" {
 		t.Skip("optional installed model")
 	}
-	s := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat}, Turns: []domain.ChatTurn{{Model: domain.ModelRef{Provider: "ollama", Name: model}, Input: "I want to set up apparatd on two new hosts, r720-p40-0 and r720-v100-0. Let's try, and add what is missing as we go."}}}
-	p, err := chatPacket(domain.ChatAddress{}, "cluster", "fixture", s, "", false)
-	if err != nil {
-		t.Fatal(err)
-	}
 	provider, err := chatprovider.NewCompletions(os.Getenv("APPARAT_KNOWLEDGE_TEST_ENDPOINT"), model, "")
-	if err != nil {
-		t.Fatal(err)
+	mustInference(t, err)
+	for _, scenario := range []struct{ name, input, article string }{
+		{"onboarding", "I want to set up apparatd on two new hosts, fixture-a and fixture-b. Read the setup procedure first.", "nodes/how-to-add-a-node"},
+		{"mesh", "My phone reaches a desktop but cannot reach a worker on its LAN. Read the mesh troubleshooting procedure before diagnosing. Do not change any settings.", "nodes/troubleshooting"},
+		{"decision", "Read the decision generation procedure first. Then prepare one decision tool call for the verified local laya:latest using synthetic state 'Retry succeeded'. Ask resolved as noul, route as choice with review and closed, and impact as score with levels none, temporary and persistent.", "inference/decision-generation"},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			t.Logf("Apparat %s, model %s", domain.ReleaseVersion(), model)
+			session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat}, Turns: []domain.ChatTurn{{Model: domain.ModelRef{Provider: "ollama", Name: model}, Input: scenario.input}}}
+			replayHandbook(t, provider, &session, "knowledge/apparat/"+scenario.article, scenario.name == "decision")
+		})
 	}
-	out, err := provider.Dispatch(t.Context(), p)
-	if err != nil || out == nil {
-		t.Fatal(err)
-	}
-	for _, c := range out.Calls {
-		if c.Name == "knowledge" && strings.Contains(c.Arguments, "knowledge/apparat/nodes/how-to-add-a-node") {
-			results, e := new(Runtime).chatToolBatch(t.Context(), "", &s, []domain.ToolCall{c})
-			if e == nil && len(results) == 1 && !results[0].IsError && strings.Contains(results[0].Content, "scripts/install_worker.py HOST") {
+}
+
+// Follow only handbook reads. A decision is checked locally and never submitted.
+func replayHandbook(t *testing.T, provider domain.ChatProvider, session *domain.ChatSession, target string, decision bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
+	defer cancel()
+	found := false
+	for range 6 {
+		packet, err := chatPacket(domain.ChatAddress{}, "cluster", "fixture", *session, "", false)
+		mustInference(t, err)
+		out, err := provider.Dispatch(ctx, packet)
+		if err != nil || out == nil || out.Finish != "tool_calls" || len(out.Calls) == 0 {
+			t.Fatal("expected handbook lookup or typed tool selection")
+		}
+		for _, call := range out.Calls {
+			if decision && found && len(out.Calls) == 1 && call.Name == "decision" {
+				verifyReplayDecision(t, call)
+				t.Log("validated decision arguments without dispatch")
 				return
 			}
+			if call.Name != "knowledge" {
+				t.Fatal("unexpected tool before completing the handbook lookup")
+			}
 		}
+		results, err := new(Runtime).chatToolBatch(ctx, "", session, out.Calls)
+		mustInference(t, err)
+		for _, r := range results {
+			if r.IsError {
+				t.Fatal("invalid knowledge call")
+			}
+			if strings.HasPrefix(r.Content, target+"\n") && strings.Contains(r.Content, handbook[target].body) {
+				t.Log("knowledge read", target)
+				found = true
+			}
+		}
+		if found && !decision {
+			return
+		}
+		turn := &session.Turns[0]
+		turn.Steps = append(turn.Steps, domain.ChatStep{Output: out, Results: results})
 	}
-	t.Fatalf("onboarding lookup missing: %+v", out.Calls)
+	t.Fatal("lookup did not finish within the replay limit")
+}
+
+func verifyReplayDecision(t *testing.T, call domain.ToolCall) {
+	t.Helper()
+	args, valid := decisionTool.arguments(call.Arguments)
+	state, err := json.Marshal(args["state"])
+	mustInference(t, err)
+	d := domain.DecisionRequest{Model: args["model"], State: state}
+	err = json.Unmarshal([]byte(args["questions"]), &d.Questions)
+	if !valid || err != nil || d.Model != "laya:latest" || !d.Valid() || len(d.Questions) != 3 || d.Questions["resolved"].Type != "noul" || d.Questions["route"].Type != "choice" || d.Questions["impact"].Type != "score" {
+		t.Fatal("invalid typed decision request")
+	}
+}
+
+// Exercise the replay harness in ordinary CI without claiming model behavior.
+type handbookReplay struct {
+	t      *testing.T
+	target string
+}
+
+func (r handbookReplay) Dispatch(_ context.Context, packet domain.ChatRequest) (*domain.ChatOutput, error) {
+	last := packet.Messages[len(packet.Messages)-1]
+	call := domain.ToolCall{ID: "lookup", Name: "knowledge", Arguments: `{"operation":"read","path":"` + r.target + `","explanation":"Read the fixture guidance."}`}
+	if last.Role == "tool" {
+		if last.CallID != call.ID || !strings.HasPrefix(last.Text, r.target+"\n") {
+			r.t.Fatal("handbook result missing from replay")
+		}
+		questions := `{"resolved":{"type":"noul","instructions":"Did the retry succeed?"},"route":{"type":"choice","instructions":"Select a queue.","criteria":{"review":"Needs review","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate observed impact.","criteria":["none","temporary","persistent"]}}`
+		args, err := json.Marshal(map[string]string{"explanation": "Classify the synthetic event.", "model": "laya:latest", "state": "Retry succeeded", "questions": questions})
+		mustInference(r.t, err)
+		call = domain.ToolCall{ID: "classify", Name: "decision", Arguments: string(args)}
+	}
+	return &domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{call}}, nil
+}
+
+func TestKnowledgeReplayHarness(t *testing.T) {
+	for _, path := range []string{"nodes/how-to-add-a-node", "nodes/troubleshooting", "inference/decision-generation"} {
+		session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat}, Turns: []domain.ChatTurn{{Input: "Check synthetic recovery."}}}
+		provider := handbookReplay{t, "knowledge/apparat/" + path}
+		replayHandbook(t, provider, &session, provider.target, path == "inference/decision-generation")
+	}
 }

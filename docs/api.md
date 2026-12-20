@@ -20,7 +20,22 @@ OpenAPI source: [`openapi/apparat-v1.yaml`](./openapi/apparat-v1.yaml).
 
 `GET /v1/workspace/live` upgrades the same authenticated TLS connection to WebSocket. Its first frame selects up to sixteen authorized project directory or terminal watches. The server returns a reset on subscription, then sequenced invalidations or screens. A client reconnects by requesting a fresh snapshot. [Workspace operation and diagnostics guide](workspaces.md)
 
-## Endpoints
+## Worker hash queue on 0.2.11
+
+Send JSON POST requests to the pinned worker over the direct or transit connection with the same client certificate and device-bound bearer session. The pool needs an enrolled hash service and the caller needs current permission. Use a synthetic prompt for verification. Queue reads can advance eligible work.
+
+| Path | Request | Success |
+| --- | --- | --- |
+| `/v1/tasks/submit` | Pool, stable ID and Prompt of up to 4096 bytes | Accepted. The worker attempts local dispatch before returning. An identical retry preserves the job. Changing its input fails. |
+| `/v1/tasks/changes` | Pool and After, initially zero | Up to 64 of the caller’s transitions in revision order. Use the last Revision as the next cursor for that pool and user. |
+| `/v1/tasks/cancel` | Pool and ID | Accepted for a pending or running task owned by the caller. Check changes for the cancelled state. |
+| `/v1/tasks/result` | Pool and ID | The submitting user receives text, sha256 and receipt. Verify the artifact digest and signed receipt against the pinned worker, cluster, user, pool and task. |
+
+After an interruption, reconnect to the same owner and check changes and result with the original ID. A missing response leaves completion unknown. HTTP 400 indicates an invalid request envelope or missing artifact configuration, 401 requires renewed authentication, 403 covers denied or unavailable tasks including conflicting IDs, and 423 indicates paused or unavailable participation. TestMeshHashRecovery exercises these routes against an isolated worker.
+
+## Endpoint roadmap
+
+The six Phase 8 loopback reads are implemented. The general project, job and queue routes below are design targets. For current worker operations use the scoped protocols above and the OpenAPI entries marked `x-phase: worker`.
 
 - `GET /v1/health`: health, version, readiness, and clock state.
 - `GET /v1/device`: authenticated device identity, roles, and trust state.
@@ -66,7 +81,7 @@ A Pipeline is a Project with one or more Task entrypoints. It has no separate AP
 
 Project detail, file/Git operations, Task discovery/execution, and mutations are served by the Project owner through constrained project resources. Remote writes use idempotent project transactions; the API never exposes raw filesystem access or an unrestricted shell.
 
-## Queue Owner And Worker-Pull Semantics
+## Planned queue owner and worker-pull semantics
 
 The device identified as a queue's owner is the only authority that may admit, order, lease, cancel, or complete that queue's jobs.
 
@@ -168,7 +183,7 @@ Administrators can call `POST /v1/admin/inventory/ollama` with `{"Port":11434}`.
 
 Use the granted worker TLS listener. The device-bound bearer on `POST /v1/inference` authenticates a current member. Send JSON with an `Operation` field. Protocol 2 reports its version in `status`. Ordinary authenticated cluster sync carries saved worker registrations on administrator connections. A missing peer remains a participant. `global-intake` accepts a user-scoped turn into Chat Pool and returns `received` after durable storage. Reuse the same home, session, turn and contents after a lost acknowledgement. `session-home` returns the existing writer for an accessible session. `job-state` reads a job state without its output. Members use `status` for live counts, timing and validator observations, `tasks` for a pool's next 64 metadata rows, and `task` or `result` for one of their own jobs. `submit` binds the immutable input to the authenticated user and device. Task and conversation contents are private data.
 
-Global operations are `global-post`, `global-rename`, `global-list`, `global-get`, `global-version` and `global-chunk`. Stable session and turn IDs permit retry after a lost response. Send edits to the deterministic transcript writer and read committed revisions from any replica. History pages contain up to 32 headers. Chunk reads pin the revision and byte offset for long transcripts. Project session operations use the owner's existing workspace route and its read and write checks.
+Global reads include `global-list`, `global-get`, `global-version` and `global-chunk`. Use `global-post`, `global-rename`, `global-control`, `global-fork`, `global-context` and `global-thinking` for session changes. The terminal workflow uses `global-terminal-decide`, `global-terminal-started` and `global-terminal-result` with the original turn. Stable session and turn IDs permit retry after a lost response. Send edits to the deterministic transcript writer and read committed revisions from any replica. History pages contain up to 32 headers. Chunk reads pin the revision and byte offset for long transcripts. Project session operations use the owner's existing workspace route and its read and write checks.
 
 `POST /v1/inference/peer` authenticates a pinned worker certificate against synchronized authenticated worker membership. Replication admits a job with its immutable digest. A confirmation binds roster revision, job, digest, executor and attempt. Ownership and terminal receipts use the same identifiers. A validator may withhold a grant or report its current holder. Missing validators keep work pending. `GET /v1/inference/live` upgrades an authorized device connection to a WebSocket and emits a boolean change hint. Refresh with ordinary authenticated reads after a hint or reconnect.
 
@@ -178,9 +193,11 @@ Worker inventory resources optionally include `PhysicalCores`, `CPUFP32PerSecond
 
 For an initial project workspace `agent-post`, use the same new ID for the thread and the first turn. The owner creates the Markdown session with the opening sentence as its title. Retry with the same IDs and input after a lost response. Subsequent turns use new turn IDs.
 
-Authenticated inference operation `model-speed` takes a ModelRef and returns the responding executor’s aggregate prefill and eval tokens per second across completed jobs for that model. Each missing rate is null. The response contains no job inputs or outputs.
+Authenticated inference operation `model-speed` takes a ModelRef and returns the responding executor’s aggregate prefill and eval tokens per second across completed jobs for that model. Only completed stop, tool-call or length results with over 100 uncached input tokens, over 100 output tokens and positive durations qualify. The exact model reference determines the aggregate. The separate status benchmark lists up to five recent qualifying executions per model name for this caller and executor. Each missing rate is null. The response contains no job inputs or outputs.
 
 `POST /v1/inventory/hardware` exchanges installed capacity on the existing authenticated worker connection. A GUI can update only the device bound to its session. The worker returns reports for visible approved GUI devices, excluding revoked devices. Live utilization and model availability still use timestamped inventory.
+
+Use JSON POST bodies of at most 512 KiB on the inference route. Unknown command fields fail decoding. For a client-owned job, `cancel-generation` uses the original job ID and the authenticated device and user. A disconnected request may have no effect. Read `job-state` and `result` by ID. A finished job whose output has `finish` equal to `cancelled` is distinct from a completed answer. The worker-owned chat controller propagates its own stop to roster members. A client may never assume a missing receipt means it should start another job.
 
 ## Apparat transit v1
 
@@ -219,7 +236,7 @@ The outer frame limit is 16 KiB. Personal messages use authenticated segments wi
 
 ## Model transfers
 
-An administrator sends install-model with the destination Model.Worker and optional Source fingerprint. An empty Source requests registry access. Peer requests require PeerInstall and an exact approved package. The destination issues an attempt ID. cancel-model must match that attempt and tag. Inference status includes InstallerTags, Offers (tag to bytes) and Setups (ID, Source, Manifest, Revision, Phase, Completed, Total, Digest, Port and Version). Only fresh inventory can confirm current readiness.
+An administrator sends `install-model` with the destination in `Model.worker`, the catalog tag in `Model.name`, provider in `Model.provider`, workload in `Pool`, attempt in `ID` and an optional `Source` fingerprint. An empty Source requests registry access. Peer requests require PeerInstall and an exact approved package. The calling runtime creates a stable attempt ID. The destination records it and owns the setup revision. cancel-model must match that attempt and tag. Inference status includes InstallerTags, Offers (tag to bytes) and Setups (ID, Source, Manifest, Revision, Phase, Completed, Total, Digest, Port and Version). Only fresh inventory can confirm current readiness.
 
 Active worker peers use POST /v1/inference/peer with model-progress for setup snapshots or model-block for a catalog Model.Name, Pool, Blob digest and aligned Offset. Each response carries at most 2 MiB of binary data as base64 Block. Membership, participation and file availability are rechecked. Reject broken transfers. See [source policy](model-distribution.md).
 

@@ -77,3 +77,13 @@ Worker claiming uses the existing unlocked credentials directly from discovery. 
 - [x] Phase 10 provisioning reserves the installing admin before enabling the Linux worker service. The persistence regression exercises matching retries, conflicting reservations and concurrent signed claims. Release acceptance includes provisioning big-ai.
 
 Repair desktop personal launch unlock in the node/personal identity phase. Read existing device-wrapped credentials after system unlock on Linux, preserve desktop provider references, and enforce the wrapping policy inside identity setup for every caller. Verify desktop and Android fixtures across fresh launches.
+
+### December 20 · Phase 10 evidence by boundary
+
+| Boundary | Verified in isolation on 0.2.11 source | Still open |
+| --- | --- | --- |
+| Device identity | TestSetupContinuity, TestMissingPointerOnlyOffersRecovery and TestDeferredDeviceUnlock cover restart, missing state and waiting for OS unlock. TestMeshWorkerPortRecovery rejects a changed pin. | Cross-platform recovery through rendered entry points |
+| Anonymous discovery | Prior claimed-worker withdrawal evidence above | Full browser expiry, suspend and network-change matrix |
+| Authenticated network | TestTransitWithdrawal closes both accepted and listening loopback sockets when the grant or active profile disappears. TestWorkspaceSessionBoundary checks anonymous, expired and incorrectly bound sessions. | Physical listener census on Windows and Android, full local token lifecycle |
+| Read-only loopback HTTP | TestLoopbackOnlyAndShutdown rejects non-loopback bindings and closes the Phase 8 listener. | Cross-platform startup defaults |
+| Private daemon client | TestPersonalSessionBoundary checks consent and lease withdrawal. TestEnrollmentBoundary restricts the pairing session. | Independent accounts and compatibility across releases |

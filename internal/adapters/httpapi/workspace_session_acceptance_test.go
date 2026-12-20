@@ -1,4 +1,4 @@
-// Checks the authentication boundary shared by file operations, catalog pages and watches.
+// Checks the authentication boundary shared by workspaces, watches, model operations and queues.
 // Uses valid registered project IDs and TLS leaf chains to isolate each reason for rejection.
 package httpapi
 
@@ -86,12 +86,22 @@ func TestWorkspaceSessionBoundary(t *testing.T) {
 		{"expired", "expired", valid},
 		{"wrong-device", "active", chain(other)},
 	} {
-		for _, op := range []string{"catalog", "list", "read", "save", "live", "inventory", "configure-ollama", "chat-models", "model-live"} {
+		for _, op := range []string{"catalog", "list", "read", "save", "live", "inventory", "configure-ollama", "chat-models", "model-live", "submit", "changes", "result", "cancel", "inference", "sync"} {
 			t.Run(session.name+"/"+op, func(t *testing.T) {
 				path := "/v1/workspace"
 				method := "POST"
 				q := domain.WorkspaceRequest{ProjectID: project, Path: file, Action: op}
+				var request any
 				switch op {
+				case "submit", "changes", "result", "cancel":
+					path = "/v1/tasks/" + op
+					request = TaskRequest{Pool: "interactive", ID: "fixture", Prompt: "fixture"}
+				case "inference":
+					path = "/v1/inference"
+					request = domain.InferenceCommand{Operation: "status"}
+				case "sync":
+					path = "/v1/sync"
+					request = persistence.SyncCursor{}
 				case "chat-models":
 					path = "/v1/chat/models"
 				case "model-live":
@@ -112,7 +122,10 @@ func TestWorkspaceSessionBoundary(t *testing.T) {
 					q.Text = "changed"
 					q.ID = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
 				}
-				b, err := json.Marshal(q)
+				if request == nil {
+					request = q
+				}
+				b, err := json.Marshal(request)
 				if err != nil {
 					t.Fatal(err)
 				}

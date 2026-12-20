@@ -73,8 +73,9 @@ workspace.go resolves every command by registered project ID and coordinates dra
 - `workspace_live.go`: Subscribes only while a foreground client is using an owner-backed directory.
 
 - `owner_workspace_test.go`: Verifies scoped remote operations on an actual SQLite registration and working file.
+- `mesh_workspace_linux_test.go`: TestMeshWorkspaceSaveRecovery checks interrupted edits, draft recovery, receipt replay, conflicts and restoration through a relay. TestMeshProjectTaskRecovery checks approval, a lost route and immutable snapshot retrieval with a stable run ID. TestMeshTerminalResume requires Linux Bubblewrap and a user systemd session. It follows a live isolated shell onto a backup device and checks the command counter without reissuing the original input. TestMeshTerminalRevocation withdraws control and view independently and waits for the owner to end the shell. Both shell tests skip when isolated namespaces are unavailable.
 
-- `workspace_roles_acceptance_test.go`: Exercises signed role changes, paginated registrations, nested file access, disk-verified saves and revocation through two isolated worker APIs.
+- `workspace_roles_acceptance_test.go`: Exercises signed role changes, paginated registrations, nested file access, disk-verified saves and revocation through two direct worker APIs and a third behind a relay. Blocking the member must close the directory stream on the next change.
 
 ### Shared chat sessions
 
@@ -110,7 +111,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `planning_client.go`: Reads replicated planning sessions and posts durable commands.
 
 - `inference_roster.go`: Derives claim participants from authenticated worker registrations and preserves remembered peers across disconnects.
-- `inference_acceptance_test.go`: Exercises independent TLS workers, full-roster agreement, priority, restart, global replication and optional live Ollama execution.
+- `inference_acceptance_test.go`: Exercises independent TLS workers, full-roster agreement, priority, restart, global replication and optional live Ollama execution. The synthetic direct and routed cases check executor-specific rates and exclude cached tokens and mismatched digests. TestMeshAgreement disconnects the client during peer dispatch and checks for one project reply after reconnect.
 
 - `inference_views.go`: Shows user-scoped inference task inputs, outputs, status and IDs in each pool.
 
@@ -156,7 +157,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `chat_knowledge.go`: read-only list/read dispatcher for bundled articles and session-scoped sources.
 - `knowledge.md`: release handbook. Each second-level heading is a stable tool path, followed by its reusable summary and procedure. Test graph links and provider routing with TestKnowledge.
-- `chat_knowledge_test.go`: verifies graph, tool dispatch and prompt citations. Set APPARAT_KNOWLEDGE_TEST_ENDPOINT and APPARAT_KNOWLEDGE_TEST_MODEL for a synthetic two-host live routing replay.
+- `chat_knowledge_test.go`: checks article discovery from the root, scoped and unavailable observations, approval boundaries, prompt citations and six recovery scenarios. Set APPARAT_KNOWLEDGE_TEST_ENDPOINT to the full local chat completions URL and APPARAT_KNOWLEDGE_TEST_MODEL to an installed chat tag for TestKnowledgeOnboardingModel. Its three optional synthetic replays check onboarding, mesh troubleshooting and typed decision selection. Only knowledge calls execute. A skipped replay gives no model evidence.
 - `tool_fork.go`: per-result child excerpt dispatch, answer and parent assessment. Private receipts retain attempts, model output, metrics, source ranges, timestamps, validation failures and packet/output digests; operational telemetry uses stage and job metadata. The child sees complete numbered lines within a 24,000-byte display budget. A truncation marker scopes any absence claim to those lines.
 - `tool_fork_test.go`: excerpt integrity cases and a local onboarding-page regression and optional live short procedure, absent-evidence, false-answer and denial evaluations. Set APPARAT_FORK_TEST_MODEL and APPARAT_FORK_TEST_ENDPOINT for TestLiveToolFork.
 
@@ -172,13 +173,13 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `chat_approval_test.go`: Checks authenticated device handoff, competing decisions and one real shell execution on a separate worker.
 - `retirement.go`: Confirm an exact saved worker, require signed acceptance on a survivor and test stale replay, membership and self-protection. An unavailable survivor leaves the operation unconfirmed. Run TestPermanentWorkerRetirement.
-- `retirement_test.go`: Verify irreversible voter withdrawal against a pinned worker fixture.
+- `retirement_test.go`: Verify irreversible voter withdrawal directly and through a relay. The routed case recovers a signed pause after disconnection and rejects a stale resume after removal.
 - `worker_paths.go`: Verify an alternate address per saved worker. TestOverlayFallback exercises a failed primary path and identity mismatch.
 - `decision_tool.go`: Freeze a deterministic System One child job on the chat owner and verify typed results before handing them to the agent. TestDecision covers durable execution.
 - `model_setup.go`: Serializes administrator model orders, checks, status and cancellation. A restart interrupts active transfers and retains completed receipts.
 - `model_native.go`: Stages and compares text manifests before applying a native default to a new download. Verify source digest, readback and temporary tag cleanup with a loopback fixture.
 - `decision_tool_test.go`: Runs synthetic System One jobs over the authenticated worker API. Check single dispatch and setup deduplication with TestDecisionAgreement.
-- `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. TestMeshWorkerPortRecovery restarts the same worker listener on a new port and checks that an impostor cannot replace the saved address. Run TestMeshReconnect and TestMeshAgreement with loopback available. The latter exercises four pools, contention, restart, global and project recovery through an isolated GUI. TestDecisionAgreement uses the same route for synthetic decisions and setup orders.
+- `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. The routed role fixture verifies the mesh path and device before exercising member permissions. TestMeshWorkerPortRecovery restarts the same worker listener on a new port and checks that an impostor cannot replace the saved address. Run TestMeshReconnect and TestMeshAgreement with loopback available. The latter exercises four pools, contention, restart, global and project recovery through an isolated GUI. TestDecisionAgreement uses the same route for synthetic decisions and setup orders. TestMeshHashRecovery uses a disposable worker, signed pool enrollment and an owner-seeded pending task to check cancellation, queue cursors and verified result retrieval after a relay outage.
 - `mesh.go`: Accepts scoped transit streams, verifies neighbor keys and limits stream lifetime, request size, duplicate IDs and concurrency.
 - `mesh_routes.go`: Derives transient paths from local membership and signed device bindings. Run TestMeshReconnect with isolated endpoints to check final worker authorization after a saved address fails.
 
@@ -188,7 +189,7 @@ Model setup stores terminal phases in local_runtime. TestDecisionAgreement check
 - `local_window_linux_test.go`: Tests direct and socket clients, stale edits, replay after restart and cancellation with temporary SQLite databases.
 - `local_process_linux_test.go`: Kills a disposable second process after commit and verifies root locking, recovery and duplicate suppression through a fresh endpoint. TestPersonalSessionBoundary checks that attached wide clients receive remote history with an active selection and reject a different user.
 - `desktop_service.go`: Supervises OS-protected device unlock and existing transit grants for an explicitly selected non-worker desktop service. Retries without prompting. Driver registration moved from runtime.go to services.go to keep lifecycle code within the size limit.
-- `desktop_service_test.go`: Proves an OS key wait preserves the installation, locked personal sessions permit scoped transit through explicit pairs or worker sync, and removed or paused peers lose access. TestDesktopRelayLockedPerson interrupts active inference, checks backup routing and total loss, then verifies one execution after both paths recover. Also rejects invalid service flags.
+- `desktop_service_test.go`: Proves an OS key wait preserves the installation, locked personal sessions permit scoped transit through explicit pairs or worker sync, and removed or paused peers lose access. TestDesktopRelayLockedPerson interrupts active inference, checks backup routing and total loss, then verifies one execution after both paths recover. Its cancelViaBackup case retries a failed stop on the backup, repeats it and requires a cancelled result on the primary with one provider call. Also rejects invalid service flags.
 - `desktop_transit_linux.go`: Owns Linux desktop transit reconciliation. Intersects active profiles with retained inbound and transit permissions, closes revoked streams and retries unavailable interfaces. No automatic grants or worker listeners.
 - `desktop_transit_other.go`: Keeps desktop forwarding unavailable on unsupported hosts.
 - `desktop_transit_linux_test.go`: Exercises real ephemeral loopback listener ownership, withdrawal and refusal of wildcard and unassigned addresses.
@@ -203,4 +204,4 @@ The standalone daemon selects worker authority explicitly before initialization.
 - `managed_update.go`: Coordinate maintenance across durable work, model setup, shells and peer claims.
 - `model_transfer.go`: Serves bounded verified component ranges to active pinned peers, follows transfer replicas and imports from a selected local source. Check authorization, network changes, session loss and integrity failures.
 - `model_progress.go`: Persists and publishes versioned setup states. Interrupted transfers retain partial files for explicit retry. Exercise cancellation, reconnect and out-of-order status delivery.
-- `model_transfer_test.go`: Tests pinned worker transport, missing membership, removed files and streamed registry progress.
+- `model_transfer_test.go`: Tests pinned worker transport, missing membership, removed files and streamed registry progress. TestMeshModelRetry interrupts a synthetic download, restarts the worker pool and listener, cancels the retry and injects stale snapshots. It uses a local mock registry and skips if the worker disk threshold is unmet.

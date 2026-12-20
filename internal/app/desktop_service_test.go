@@ -44,14 +44,17 @@ func TestDeferredDeviceUnlock(t *testing.T) {
 
 func TestDesktopRelayLockedPerson(t *testing.T) {
 	t.Run("paired", func(t *testing.T) {
-		exerciseDesktopRelay(t, false)
+		exerciseDesktopRelay(t, false, false)
 	})
 	t.Run("workerDirectory", func(t *testing.T) {
-		exerciseDesktopRelay(t, true)
+		exerciseDesktopRelay(t, true, false)
+	})
+	t.Run("cancelViaBackup", func(t *testing.T) {
+		exerciseDesktopRelay(t, true, true)
 	})
 }
 
-func exerciseDesktopRelay(t *testing.T, synced bool) {
+func exerciseDesktopRelay(t *testing.T, synced, stop bool) {
 	ctx := t.Context()
 	dir := t.TempDir()
 	user := identity.NewPersonal(dir)
@@ -170,6 +173,10 @@ func exerciseDesktopRelay(t *testing.T, synced bool) {
 	if err == nil {
 		t.Fatal("reachable with every bridge locked")
 	}
+	if stop {
+		verifyMeshCancellation(t, client, destination, relay, backup, job, finished, provider)
+		return
+	}
 	provider.release()
 	if !<-finished || provider.calls.Load() != 1 {
 		t.Fatal("accepted work failed or was duplicated during route loss")
@@ -274,4 +281,50 @@ func addBackupRelay(t *testing.T, n *Runtime, destination inferenceFixture, user
 		<-done
 	})
 	return backup
+}
+
+func verifyMeshCancellation(t *testing.T, client *httpapi.WorkerClient, destination inferenceFixture, primary, backup *Runtime, job domain.InferenceJob, finished <-chan bool, provider *priorityProvider) {
+	t.Helper()
+	ctx := t.Context()
+	q := domain.InferenceCommand{Operation: "cancel-generation", ID: job.Packet.Job}
+	_, err := client.Inference(ctx, q)
+	if err == nil {
+		t.Fatal("stop acknowledged without a route")
+	}
+	cancelled, err := destination.p.db.GenerationCancelled(ctx, job)
+	mustInference(t, err)
+	if cancelled {
+		t.Fatal("unreachable stop changed owner state")
+	}
+	mustInference(t, backup.Keys.Unlock(""))
+	progress, err := client.Inference(ctx, domain.InferenceCommand{Operation: "job-state", ID: q.ID})
+	mustInference(t, err)
+	if progress.State != "dispatching" || progress.Executor.ID != destination.peer.ID {
+		t.Fatal("lost the original running claim")
+	}
+	for range 2 {
+		reply, err := client.Inference(ctx, q)
+		mustInference(t, err)
+		if reply.State != "cancelled" {
+			t.Fatal("missing cancellation acknowledgement")
+		}
+	}
+	select {
+	case ok := <-finished:
+		if !ok {
+			t.Fatal("executor failed to persist cancellation")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("provider did not release the slot")
+	}
+	backup.Keys.Lock()
+	mustInference(t, primary.Keys.Unlock(""))
+	result, err := client.Inference(ctx, domain.InferenceCommand{Operation: "result", ID: q.ID})
+	mustInference(t, err)
+	if result.State != "finished" || result.Output == nil || result.Output.Finish != "cancelled" || result.Output.Text != "" {
+		t.Fatal("primary did not recover the cancelled result")
+	}
+	if destination.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("cancellation replayed the job")
+	}
 }

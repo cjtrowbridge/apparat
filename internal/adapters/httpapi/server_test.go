@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"net/http"
@@ -342,4 +343,52 @@ func TestModelBlockResponseLimitRegistry(t *testing.T) {
 	if err == nil {
 		t.Fatal("unrecognized reader")
 	}
+}
+
+func checkHashContract(t *testing.T, client *WorkerClient, db *persistence.DB) {
+	t.Helper()
+	data, err := os.ReadFile("../../../docs/openapi/apparat-v1.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var contract map[string]any
+	err = json.Unmarshal(data, &contract)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	const pool = "interactive"
+	check := func(action string, q TaskRequest) {
+		t.Helper()
+		path := "/v1/tasks/" + action
+		entry := contract["paths"].(map[string]any)[path].(map[string]any)
+		post := entry["post"].(map[string]any)
+		schema := func(body any) map[string]any {
+			content := body.(map[string]any)["content"].(map[string]any)
+			return content["application/json"].(map[string]any)["schema"].(map[string]any)
+		}
+		wire, err := json.Marshal(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var request, reply any
+		err = json.Unmarshal(wire, &request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		validateSchema(t, contract, schema(post["requestBody"]), request)
+		err = client.call(ctx, "POST", path, q, &reply)
+		if err != nil {
+			t.Fatal(action, err)
+		}
+		validateSchema(t, contract, schema(post["responses"].(map[string]any)["200"]), reply)
+	}
+	check("submit", TaskRequest{Pool: pool, ID: "contract", Prompt: "fixture"})
+	check("changes", TaskRequest{Pool: pool})
+	check("result", TaskRequest{Pool: pool, ID: "contract"})
+	err = db.SubmitHash(ctx, client.Access, pool, "pending", "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("cancel", TaskRequest{Pool: pool, ID: "pending"})
 }
