@@ -1,12 +1,12 @@
 # Reaching a saved worker over Tailscale
 
-These instructions describe 0.1.x. In the [0.2.1 target](architecture/daemon-client.md#a06--connectivity-and-authenticated-transit) a permitted supervised daemon carries traffic after GUI exit. [Route qualification](verification/daemon-migration.md) covers relay loss and recovery.
+On Linux a permitted [supervised daemon](architecture/daemon-client.md#a06--connectivity-and-authenticated-transit) can carry traffic after GUI exit. The 0.2.10 verification used a locked personal identity and an available device key. [Route qualification](verification/daemon-migration.md) covers relay loss and recovery.
 
 ## Using authenticated transit
 
 On Linux open Settings → Select network interfaces for Apparat to use. The same page appears at first GUI setup and in Worker settings for authorized administrators. One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Explicit terminal selection on a new worker grants both functions too. Keep the intermediate peer running and unlocked.
 
-A phone on separate Wi-Fi can use its VPN to reach a Linux GUI with both VPN and LAN access. The GUI needs to know the requesting device and worker. The phone needs the worker pin and a known neighbor whose device name resolves, for example via MagicDNS. The LAN worker needs its usual network grant. Check Cluster Status for a fresh **Connected via Apparat mesh** observation and read a project or queue from its owner. A second eligible peer with its own grant can take over when a new stream opens. There is no preferred gateway setting. Client-only installations initiate traffic. Only Linux currently accepts transit.
+A phone on separate Wi-Fi can use its VPN to reach a Linux peer with both VPN and LAN access. The daemon checks the caller’s same-user binding and recognizes it through a direct pair or the destination’s signed directory for that installation. If a bridge disappears, keep Projects open for a fresh read or choose Refresh. A failed read never authorizes replaying a write. The phone needs the worker pin and a known neighbor whose device name resolves, for example via MagicDNS. The LAN worker needs its usual network grant. Check Cluster Status for a fresh **Connected via Apparat mesh** observation and read a project or queue from its owner. A second eligible peer with its own grant can take over when a new stream opens. There is no preferred gateway setting. Client-only installations initiate traffic. Only Linux currently accepts transit.
 
 | Symptom | Check |
 | --- | --- |

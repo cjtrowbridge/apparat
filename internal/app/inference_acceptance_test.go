@@ -28,6 +28,7 @@ type inferenceFixture struct {
 	p    *inferencePool
 	c    *httpapi.WorkerClient
 	peer domain.InferencePeer
+	stop func()
 }
 
 func mustInference(t *testing.T, err error) {
@@ -61,12 +62,13 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 	mustInference(t, err)
 	peer := domain.InferencePeer{ID: self, Address: l.Addr().String()}
 	server := httpapi.ServeWorkerListener(l, t.TempDir(), db, key, httpapi.WorkerSurface{Inference: p, Inventory: monitor, Workspace: p.runtime.serveWorkspace, Metrics: &p.runtime.observations})
-	t.Cleanup(func() {
-		_ = server.Close()
+	stop := sync.OnceFunc(func() {
+		mustInference(t, server.Close())
 	})
+	t.Cleanup(stop)
 	client, err := httpapi.OpenWorker(ctx, peer.Address, self, owner, device)
 	mustInference(t, err)
-	return inferenceFixture{p, client, peer}
+	return inferenceFixture{p, client, peer, stop}
 }
 func TestInferenceAgreement(t *testing.T) {
 	exerciseAgreement(t, false)

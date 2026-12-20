@@ -34,19 +34,20 @@ type personalRequest struct {
 }
 
 type personalResult struct {
-	Failed     bool
-	Page       *pageView
-	ID, Notice string
-	Directory  *directoryView
-	Networks   domain.NetworkInterfaces
-	Projects   []domain.Project
-	Git        domain.GitStatus
-	Providers  []domain.GitProvider
-	Workspace  domain.WorkspaceView
-	Options    []domain.ModelOption
-	Settings   domain.ModelSettings
-	Header     domain.ChatHeader
-	Planning   domain.PlanningView
+	CatalogRetry bool `json:",omitempty"`
+	Failed       bool
+	Page         *pageView
+	ID, Notice   string
+	Directory    *directoryView
+	Networks     domain.NetworkInterfaces
+	Projects     []domain.Project
+	Git          domain.GitStatus
+	Providers    []domain.GitProvider
+	Workspace    domain.WorkspaceView
+	Options      []domain.ModelOption
+	Settings     domain.ModelSettings
+	Header       domain.ChatHeader
+	Planning     domain.PlanningView
 }
 
 type personalService interface {
@@ -55,7 +56,7 @@ type personalService interface {
 	identityService
 	SpeechModel(context.Context) (string, error)
 	SetSpeechModel(context.Context, string) error
-	ProjectCatalog(context.Context) ([]domain.Project, string, error)
+	ProjectCatalog(context.Context) ([]domain.Project, domain.CatalogStatus, error)
 	ProjectPage(context.Context, string, string) ([]domain.Project, error)
 	ProjectDefault(context.Context) (string, error)
 	SetProjectDefault(context.Context, string) error
@@ -77,6 +78,7 @@ type personalService interface {
 	ControlChat(context.Context, domain.ChatAddress, string, string, domain.ThinkingLevel, int) error
 	ForkChat(context.Context, domain.ChatAddress, string) (domain.ChatHeader, error)
 	DecideChatTerminal(context.Context, domain.ChatAddress, string, domain.TerminalDecision) error
+	PlanningDesktopView(context.Context, string, string) (domain.PlanningView, error)
 	PlanningView(context.Context, string, string) (domain.PlanningView, error)
 	SavedPlanningView(context.Context, string, string, bool) (domain.PlanningView, error)
 	SavePlanning(context.Context, string, string, domain.GlobalRequest) error
@@ -115,7 +117,10 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 	case "refresh":
 		n.RequestSync()
 	case "catalog":
-		r.Projects, r.Notice, err = n.ProjectCatalog(ctx)
+		var status domain.CatalogStatus
+		r.Projects, status, err = n.ProjectCatalog(ctx)
+		r.Notice = status.Notice
+		r.CatalogRetry = status.Retry
 	case "projects":
 		r.Projects, err = n.ProjectPage(ctx, q.Host, q.Cursor)
 	case "default":
@@ -179,7 +184,11 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 		}
 		err = n.DecideChatTerminal(ctx, q.Address, q.ID, *q.Decision)
 	case "planning":
-		r.Planning, err = n.PlanningView(ctx, n.DirectoryOwner(), q.ID)
+		if q.History {
+			r.Planning, err = n.PlanningDesktopView(ctx, n.DirectoryOwner(), q.ID)
+		} else {
+			r.Planning, err = n.PlanningView(ctx, n.DirectoryOwner(), q.ID)
+		}
 	case "saved-planning":
 		r.Planning, err = n.SavedPlanningView(ctx, n.DirectoryOwner(), q.ID, q.History)
 	case "save-planning":
@@ -194,9 +203,9 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 	return r
 }
 
-func (p *Personal) ProjectCatalog(ctx context.Context) ([]domain.Project, string, error) {
+func (p *Personal) ProjectCatalog(ctx context.Context) ([]domain.Project, domain.CatalogStatus, error) {
 	r, err := p.call(ctx, personalRequest{Action: "catalog"})
-	return r.Projects, r.Notice, err
+	return r.Projects, domain.CatalogStatus{Notice: r.Notice, Retry: r.CatalogRetry}, err
 }
 
 func (p *Personal) Projects(ctx context.Context) ([]domain.Project, error) {
@@ -318,10 +327,18 @@ func (p *Personal) PlanningUser() string {
 }
 
 func (p *Personal) PlanningView(ctx context.Context, user, id string) (domain.PlanningView, error) {
+	return p.readPlanning(ctx, user, id, false)
+}
+
+func (p *Personal) PlanningDesktopView(ctx context.Context, user, id string) (domain.PlanningView, error) {
+	return p.readPlanning(ctx, user, id, true)
+}
+
+func (p *Personal) readPlanning(ctx context.Context, user, id string, history bool) (domain.PlanningView, error) {
 	if user == "" || user != p.PlanningUser() {
 		return domain.PlanningView{}, ErrPeer
 	}
-	r, err := p.call(ctx, personalRequest{Action: "planning", ID: id})
+	r, err := p.call(ctx, personalRequest{Action: "planning", ID: id, History: history})
 	return r.Planning, err
 }
 

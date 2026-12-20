@@ -31,10 +31,10 @@ func (n *Runtime) Projects(ctx context.Context) ([]domain.Project, error) {
 	return rows, err
 }
 
-func (n *Runtime) ProjectCatalog(ctx context.Context) ([]domain.Project, string, error) {
+func (n *Runtime) ProjectCatalog(ctx context.Context) ([]domain.Project, domain.CatalogStatus, error) {
 	projects, err := n.ProjectPage(ctx, "local", "")
 	if err != nil {
-		return nil, "", err
+		return nil, domain.CatalogStatus{}, err
 	}
 	remote, notice := n.remoteCatalog(ctx)
 	return append(projects, remote...), notice, nil

@@ -139,24 +139,59 @@ func exerciseDesktopRelay(t *testing.T, synced bool) {
 		_, err = client.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: job})
 		mustInference(t, err)
 	}
-	// The requester loses the only usable path after the commit.
+	// Warm the first path before registering a second eligible relay.
+	var backup *Runtime
+	if synced {
+		backup = addBackupRelay(t, &n, destination, user, dir)
+	}
+	finished := make(chan bool, 1)
+	go func() {
+		finished <- destination.p.dispatchNext(ctx)
+	}()
+	defer provider.release()
+	select {
+	case <-provider.entered:
+	case <-finished:
+		t.Fatal("dispatch ended before provider entry")
+	case <-time.After(10 * time.Second):
+		t.Fatal("provider never entered")
+	}
 	relay.Keys.Lock()
-	provider.release()
-	if !destination.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
-		t.Fatal("accepted work failed or was duplicated during route loss")
+	if backup != nil {
+		progress, err := client.Inference(ctx, domain.InferenceCommand{Operation: "job-state", ID: jobID})
+		mustInference(t, err)
+		if progress.Executor.ID != target || progress.State != "dispatching" {
+			t.Fatal("alternate bridge lost the running claim")
+		}
+		backup.Keys.Lock()
 	}
 	resultRequest := domain.InferenceCommand{Operation: "result", ID: jobID}
 	_, err = client.Inference(ctx, resultRequest)
 	if err == nil {
-		t.Fatal("locked device continued forwarding")
+		t.Fatal("reachable with every bridge locked")
 	}
-	mustInference(t, relay.Keys.Unlock(""))
+	provider.release()
+	if !<-finished || provider.calls.Load() != 1 {
+		t.Fatal("accepted work failed or was duplicated during route loss")
+	}
+	if backup != nil {
+		mustInference(t, backup.Keys.Unlock(""))
+	} else {
+		mustInference(t, relay.Keys.Unlock(""))
+	}
 	result, err := client.Inference(ctx, resultRequest)
 	mustInference(t, err)
 	if result.State != "finished" || result.Output == nil || provider.calls.Load() != 1 || relay.Personal.Fingerprint() != "" {
 		t.Fatal("relay recovery changed the result, job count or personal lock")
 	}
-	if synced {
+	if backup != nil {
+		backup.Keys.Lock()
+		mustInference(t, relay.Keys.Unlock(""))
+		task, err := client.Inference(ctx, domain.InferenceCommand{Operation: "task", ID: jobID})
+		mustInference(t, err)
+		if task.Task == nil || task.Task.Claim.Executor != target || task.Task.Claim.Job != jobID || task.State != "finished" || destination.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+			t.Fatal("return to primary changed receipt or repeated execution")
+		}
 		_, proof, err := user.Credentials(key.Public())
 		mustInference(t, err)
 		q := meshRequest{Cluster: cluster, Target: target, Binding: proof}
@@ -201,4 +236,42 @@ func TestDesktopServiceFlags(t *testing.T) {
 			t.Fatal("unsafe desktop invocation", arg)
 		}
 	}
+}
+
+// Use a distinct device, signed directory and listener. Neither bridge receives
+// personal credentials and the client keeps its existing route hint.
+func addBackupRelay(t *testing.T, n *Runtime, destination inferenceFixture, user *identity.Personal, dir string) *Runtime {
+	t.Helper()
+	ctx := t.Context()
+	path, _ := windowFixture(t)
+	backup := openWindow(t, path)
+	backup.Keys = identity.NewSession(t.TempDir())
+	mustInference(t, backup.Keys.Install(nil, "", "plain", "", "", true))
+	backup.Personal = identity.NewPersonal(dir)
+	backup.config.DesktopService = true
+	profile, binding, err := user.Credentials(backup.Keys.Public())
+	mustInference(t, err)
+	mustInference(t, backup.database.RememberDevice(ctx, profile, binding))
+	peer := destination.peer
+	client, err := httpapi.OpenWorker(ctx, peer.Address, peer.ID, user, backup.Keys)
+	mustInference(t, err)
+	mustInference(t, backup.database.SaveWorkerAccess(ctx, "target", peer.Address, peer.ID, client.Access))
+	_, err = client.Sync(ctx, backup.database)
+	mustInference(t, err)
+	id := identity.Fingerprint(backup.Keys.Public())
+	mustInference(t, n.database.RememberGUIPeer(ctx, user.Fingerprint(), domain.PoolDevice{ID: id, Host: "backup"}))
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	backup.mesh.fixture = map[string]string{peer.ID: peer.Address}
+	n.mesh.fixture[id] = listener.Addr().String()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		backup.acceptMesh(ctx, listener)
+	}()
+	t.Cleanup(func() {
+		_ = listener.Close()
+		<-done
+	})
+	return backup
 }

@@ -29,7 +29,7 @@ type projectStore interface {
 	SetProjectDefault(context.Context, string) error
 }
 type projectResult struct {
-	catalogNotice           string
+	catalogStatus           domain.CatalogStatus
 	applyField              func()
 	workspace               *workspaceReply
 	rows                    []domain.Project
@@ -37,6 +37,8 @@ type projectResult struct {
 	reload                  bool
 }
 type projectForm struct {
+	catalogRetry                                               time.Time
+	catalogDelay                                               time.Duration
 	catalogReading                                             bool
 	catalogNotice                                              string
 	chatRead                                                   chan workspaceReply
@@ -105,9 +107,9 @@ func (g *Game) changeProjects(fn func(context.Context) error) {
 			result.message = err.Error()
 		}
 		rows, notice, err := readProjectCatalog(ctx, store)
-		result.catalogNotice = notice
+		result.catalogStatus = notice
 		if err != nil {
-			result.catalogNotice = "Could not read projects: " + err.Error() + ". Reopen Projects to try again."
+			result.catalogStatus.Notice = "Could not read projects: " + err.Error() + ". Reopen Projects to try again."
 			return result
 		}
 		result.rows = rows
@@ -119,12 +121,7 @@ func (g *Game) changeProjects(fn func(context.Context) error) {
 func (g *Game) pollProjects() {
 	f := &g.projects
 	active := g.shell.Snapshot().ActiveTab().ID() == hud.TabProjects
-	if (!f.catalogInitialized || active && !f.active) && f.pending == nil {
-		f.catalogInitialized = true
-		g.changeProjects(func(context.Context) error {
-			return nil
-		})
-	}
+	g.pollCatalog(active)
 	f.active = active
 	g.pollWorkspaceLive()
 	g.receiveProjectProgress()
@@ -138,7 +135,7 @@ func (g *Game) pollProjects() {
 	case r := <-f.pending:
 		if f.catalogReading {
 			f.catalogReading = false
-			f.catalogNotice = r.catalogNotice
+			f.scheduleCatalog(r.catalogStatus)
 		}
 		f.pending = nil
 		f.wizard.jobUpdates = nil

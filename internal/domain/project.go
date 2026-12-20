@@ -4,6 +4,12 @@ package domain
 
 import "time"
 
+// CatalogStatus separates transient worker failures from user action notices.
+type CatalogStatus struct {
+	Notice string
+	Retry  bool
+}
+
 type Project struct {
 	ID, Owner, Name, Location, Account string
 	RemoteHost, NextCursor             string

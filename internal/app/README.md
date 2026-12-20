@@ -56,7 +56,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 - `worker_trust.go`: Reviews worker identity changes before login and resolves host account directories through authenticated worker sessions.
 - `worker_trust_test.go`: Verifies explicit consent and default rejection for the fingerprint comparison dialog.
 
-- `project_hosts.go`: Resolves provider requests on their owning worker and retrieves remote checkout metadata.
+- `project_hosts.go`: Resolves provider requests on their owning worker and retrieves remote checkout metadata. Evict an interrupted catalog connection and permit a retry only when all failed reads were transient. TestMeshCatalogInterruption covers denial and pin changes.
 
 - `owner_workspace.go`: Routes remote project operations to their registered owner and keeps drafts on the editing device.
 
@@ -178,7 +178,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `model_setup.go`: Serializes administrator model orders, checks, status and cancellation. A restart interrupts active transfers and retains completed receipts.
 - `model_native.go`: Stages and compares text manifests before applying a native default to a new download. Verify source digest, readback and temporary tag cleanup with a loopback fixture.
 - `decision_tool_test.go`: Runs synthetic System One jobs over the authenticated worker API. Check single dispatch and setup deduplication with TestDecisionAgreement.
-- `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. Run TestMeshReconnect and TestMeshAgreement with loopback available. The latter exercises four pools, contention, restart, global and project recovery through an isolated GUI. TestDecisionAgreement uses the same route for synthetic decisions and setup orders.
+- `mesh_test.go`: Exercises pinned authentication through an intermediate GUI after the saved port is lost. TestMeshWorkerPortRecovery restarts the same worker listener on a new port and checks that an impostor cannot replace the saved address. Run TestMeshReconnect and TestMeshAgreement with loopback available. The latter exercises four pools, contention, restart, global and project recovery through an isolated GUI. TestDecisionAgreement uses the same route for synthetic decisions and setup orders.
 - `mesh.go`: Accepts scoped transit streams, verifies neighbor keys and limits stream lifetime, request size, duplicate IDs and concurrency.
 - `mesh_routes.go`: Derives transient paths from local membership and signed device bindings. Run TestMeshReconnect with isolated endpoints to check final worker authorization after a saved address fails.
 
@@ -186,9 +186,9 @@ Model setup stores terminal phases in local_runtime. TestDecisionAgreement check
 
 - `local_window.go`: Wakes local display subscribers only after committed changes.
 - `local_window_linux_test.go`: Tests direct and socket clients, stale edits, replay after restart and cancellation with temporary SQLite databases.
-- `local_process_linux_test.go`: Kills a disposable second process after commit and verifies root locking, recovery and duplicate suppression through a fresh endpoint.
+- `local_process_linux_test.go`: Kills a disposable second process after commit and verifies root locking, recovery and duplicate suppression through a fresh endpoint. TestPersonalSessionBoundary checks that attached wide clients receive remote history with an active selection and reject a different user.
 - `desktop_service.go`: Supervises OS-protected device unlock and existing transit grants for an explicitly selected non-worker desktop service. Retries without prompting. Driver registration moved from runtime.go to services.go to keep lifecycle code within the size limit.
-- `desktop_service_test.go`: Proves an OS key wait preserves the installation, scoped routing works with a locked person through either direct pairing or worker sync, directory removal and pause deny transit, and invalid desktop service combinations fail.
+- `desktop_service_test.go`: Proves an OS key wait preserves the installation, locked personal sessions permit scoped transit through explicit pairs or worker sync, and removed or paused peers lose access. TestDesktopRelayLockedPerson interrupts active inference, checks backup routing and total loss, then verifies one execution after both paths recover. Also rejects invalid service flags.
 - `desktop_transit_linux.go`: Owns Linux desktop transit reconciliation. Intersects active profiles with retained inbound and transit permissions, closes revoked streams and retries unavailable interfaces. No automatic grants or worker listeners.
 - `desktop_transit_other.go`: Keeps desktop forwarding unavailable on unsupported hosts.
 - `desktop_transit_linux_test.go`: Exercises real ephemeral loopback listener ownership, withdrawal and refusal of wildcard and unassigned addresses.

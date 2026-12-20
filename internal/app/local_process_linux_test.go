@@ -220,6 +220,13 @@ func (f *fixtureConsent) WatchChatPreview(ctx context.Context, user, job string,
 	return nil
 }
 
+func (f *fixtureConsent) PlanningDesktopView(_ context.Context, owner, id string) (domain.PlanningView, error) {
+	if owner != f.DirectoryOwner() || id != "selected" {
+		return domain.PlanningView{}, domain.ErrUnavailable
+	}
+	return domain.PlanningView{Headers: []domain.ChatHeader{{ID: "another-device"}}}, nil
+}
+
 func TestPersonalSessionBoundary(t *testing.T) {
 	root, err := os.MkdirTemp("", "app-person-")
 	mustInference(t, err)
@@ -277,6 +284,21 @@ func TestPersonalSessionBoundary(t *testing.T) {
 	mustInference(t, one.WatchChatPreview(ctx, one.DirectoryOwner(), "01ARZ3NDEKTSV4RRFFQ69G5FAV", receive))
 	if text != "onetwo" {
 		t.Fatal("preview order")
+	}
+	wide, ok := any(one).(interface {
+		PlanningDesktopView(context.Context, string, string) (domain.PlanningView, error)
+	})
+	if !ok {
+		t.Fatal("attached desktop cannot refresh history with a selected chat")
+	}
+	_, err = wide.PlanningDesktopView(ctx, "another", "selected")
+	if !errors.Is(err, localclient.ErrPeer) {
+		t.Fatal("wrong history owner")
+	}
+	view, err := wide.PlanningDesktopView(ctx, one.DirectoryOwner(), "selected")
+	mustInference(t, err)
+	if len(view.Headers) != 1 || view.Headers[0].ID != "another-device" {
+		t.Fatal("attached client dropped remote history")
 	}
 	_, err = one.SpeechModel(ctx)
 	mustInference(t, err)

@@ -57,28 +57,28 @@ func (n *Runtime) remoteProjects(ctx context.Context) []domain.Project {
 	return rows
 }
 
-func (n *Runtime) remoteCatalog(ctx context.Context) ([]domain.Project, string) {
+func (n *Runtime) remoteCatalog(ctx context.Context) ([]domain.Project, domain.CatalogStatus) {
 	workers, err := n.KnownWorkers(ctx)
 	if err != nil {
-		return nil, "Could not read the saved worker directory: " + err.Error()
+		return nil, domain.CatalogStatus{Notice: "Could not read the saved worker directory: " + err.Error()}
 	}
 	if n.Personal != nil && n.Personal.Fingerprint() == "" {
-		return nil, "Only this device was checked. Unlock your identity to check cluster workers."
+		return nil, domain.CatalogStatus{Notice: "Only this device was checked. Unlock your identity to check cluster workers."}
 	}
 	if len(workers) == 0 {
-		return nil, "Only this device was checked. No cluster workers are saved."
+		return nil, domain.CatalogStatus{Notice: "Only this device was checked. No cluster workers are saved."}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 18*time.Second)
 	defer cancel()
 	pages := make([][]domain.Project, len(workers))
-	failures := make([]string, len(workers))
+	failures := make([]error, len(workers))
 	var group errgroup.Group
 	group.SetLimit(8)
 	for i, w := range workers {
 		group.Go(func() error {
 			rows, e := n.remoteProjectPage(ctx, "worker-"+w.Fingerprint, "")
 			if e != nil {
-				failures[i] = hostReadProblem(w.DisplayName(), e)
+				failures[i] = e
 			} else {
 				pages[i] = rows
 			}
@@ -88,16 +88,23 @@ func (n *Runtime) remoteCatalog(ctx context.Context) ([]domain.Project, string) 
 	_ = group.Wait()
 	var out []domain.Project
 	var issues []string
+	retry := true
 	for i, rows := range pages {
 		out = append(out, rows...)
-		if failures[i] != "" {
-			issues = append(issues, failures[i])
+		if failures[i] != nil {
+			issues = append(issues, hostReadProblem(workers[i].DisplayName(), failures[i]))
+			retry = retry && catalogInterrupted(failures[i])
 		}
 	}
-	if len(issues) > 0 {
-		issues = append(issues, "Reopen Projects to check again.")
+	return out, domain.CatalogStatus{Notice: strings.Join(issues, "\n"), Retry: retry && len(issues) > 0}
+}
+
+func catalogInterrupted(err error) bool {
+	var changed *httpapi.ChangedWorker
+	if errors.Is(err, httpapi.ErrDenied) || errors.Is(err, httpapi.ErrWorkspaceLocked) || errors.As(err, &changed) {
+		return false
 	}
-	return out, strings.Join(issues, "\n")
+	return domain.ContactInterrupted(err) || errors.Is(err, domain.ErrUnavailable)
 }
 
 func hostReadProblem(host string, err error) string {
@@ -106,7 +113,7 @@ func hostReadProblem(host string, err error) string {
 		return host + ": unlock your identity to read from this host."
 	case errors.Is(err, httpapi.ErrDenied):
 		return host + ": access denied for this identity."
-	case domain.ContactInterrupted(err):
+	case domain.ContactInterrupted(err) || errors.Is(err, domain.ErrUnavailable):
 		return host + ": could not reach the host to finish this read."
 	default:
 		return host + ": " + err.Error()
@@ -153,6 +160,9 @@ func (n *Runtime) remoteProjectPage(ctx context.Context, host, before string) ([
 		}
 		rows, err := client.CatalogPage(ctx, before)
 		if err != nil {
+			if catalogInterrupted(err) {
+				n.invalidateWorkerClient(client)
+			}
 			return nil, err
 		}
 		for i := range rows {

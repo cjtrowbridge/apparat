@@ -12,6 +12,7 @@ import (
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
 )
 
@@ -33,15 +34,15 @@ func (g *Game) readStatus(parent *widget.Container, message string, busy bool, w
 	row.AddChild(widget.NewText(widget.TextOpts.Text(message, g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(max(60, width)))))
 }
 
-func readProjectCatalog(ctx context.Context, store projectStore) ([]domain.Project, string, error) {
+func readProjectCatalog(ctx context.Context, store projectStore) ([]domain.Project, domain.CatalogStatus, error) {
 	reporter, ok := store.(interface {
-		ProjectCatalog(context.Context) ([]domain.Project, string, error)
+		ProjectCatalog(context.Context) ([]domain.Project, domain.CatalogStatus, error)
 	})
 	if ok {
 		return reporter.ProjectCatalog(ctx)
 	}
 	rows, err := store.Projects(ctx)
-	return rows, "", err
+	return rows, domain.CatalogStatus{}, err
 }
 func (g *Game) projectCatalogStatus() (string, bool) {
 	f := &g.projects
@@ -163,4 +164,32 @@ func (g *Game) projectChatStatus() (string, bool) {
 		return "New project conversation. Send a message to start this session.", false
 	}
 	return "This session contains no saved messages.", false
+}
+
+// Retry only the catalog query, never a registration or workspace operation.
+func (g *Game) pollCatalog(active bool) {
+	f := &g.projects
+	if f.pending != nil || f.store == nil {
+		return
+	}
+	due := active && !f.catalogRetry.IsZero() && !time.Now().Before(f.catalogRetry)
+	if due && (g.inWorkspace() || g.detailOpen[hud.TabProjects] || f.editID != "" || f.removeID != "" || f.message != "" || len(f.olderPages) != 0 || g.actions.mode != "") {
+		due = false
+	}
+	if !f.catalogInitialized || active && !f.active || due {
+		f.catalogInitialized = true
+		g.refreshProjects()
+	}
+}
+
+func (f *projectForm) scheduleCatalog(status domain.CatalogStatus) {
+	f.catalogNotice = status.Notice
+	if !status.Retry {
+		f.catalogRetry = time.Time{}
+		f.catalogDelay = 0
+		return
+	}
+	f.catalogDelay = min(time.Minute, max(10*time.Second, 2*f.catalogDelay))
+	f.catalogRetry = time.Now().Add(f.catalogDelay)
+	f.catalogNotice += "\nThe project list will retry when open. Select Refresh to check now."
 }

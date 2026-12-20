@@ -273,8 +273,8 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `model_labels_test.go`: Verifies narrow and wide global model controls, voice paths, and same-name versions.
 
-- `read_status.go`: Renders the Apparat gear during a project or session read and explains empty results, incomplete host coverage, access failures and retry behavior.
-- `read_status_test.go`: Checks read outcomes and gear visibility at phone and desktop widths.
+- `read_status.go`: Renders the Apparat gear during a project or session read and explains empty results, incomplete host coverage, access failures and retry behavior. Schedules read-only Projects retries with a one-minute maximum delay while the list is active.
+- `read_status_test.go`: Checks read outcomes and gear visibility at phone and desktop widths. TestProjectCatalogRecovery covers retry timing, edit protection and successful recovery.
 
 - `planning_checklist.go`: Groups per-turn milestones in a labeled Current Request Status box with the shared spinning gear, a green check, outlined square, or red cross. Successful turns expose a Show progress action.
 - `planning_progress.go`: Derives active-voice rows from the durable turn, worker observations and current preview. A retry keeps an active row. A stop removes future work.

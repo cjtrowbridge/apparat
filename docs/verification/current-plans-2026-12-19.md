@@ -1,0 +1,156 @@
+# Review of Apparat’s 17 current plans · December 19, 2026
+
+Reviewed against [the roadmap](../../ROADMAP.md), [the product contract](../../README.md) and [the current index](../../plans/current/index.md) at `de9336f` (0.2.9), including the local speech verification notes. Plan links below identify the files at review time. The numbered sections are recommendations, with no change to execution authority or plan status.
+
+## Execution checklist
+
+The review covered 17 plans. Each row tracks the next verifiable result. Completing one result does not close the entire plan. Update the linked plan and journal with evidence before changing its status.
+
+| ID | Plan | Status | Next result |
+| --- | --- | --- | --- |
+| 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
+| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Repeat physical recovery and complete the service matrix below before retirement. |
+| 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Open | Check identity continuity, opt-in listeners, credential expiry and live withdrawal. |
+| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Open | Verify revoked readers, compaction recovery and duplicate completion after restart. |
+| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Open | Demote and block a test editor during a live watch. Preserve drafts and withdraw protected rows. |
+| 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Open | Interrupt and resume a transfer, cancel a retry and reject late progress. |
+| 7 | [Serial Ollama GPU hosts](../../plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md) | Needs host approval | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
+| 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Open | Exercise clipboard, approval waits, interruption and reconnect in both chat scopes. |
+| 9 | [Owner agent harness](../../plans/current/2026-11-23-21-00-00_owner-agent-harness.md) | Open | Migrate one fixture conversation, rebuild its index and recover a lost acknowledgement. |
+| 10 | [Local project repositories](../../plans/current/2026-11-17-20-34-03_local-project-repos.md) | Needs accounts | Verify device-code enrollment and private clones for two separate Linux users. |
+| 11 | [Offline local workspaces](../../plans/current/2026-11-18-10-27-42_local-project-workspaces.md) | Needs operator | Run the offline Deck edit and the first-time Pixel editing check. |
+| 12 | [Android chat speech](../../plans/current/2026-12-19-20-13-25_chat-speech.md) | Needs listener | Replay a representative multi-sentence chat with the owner and verify Stop and switching. |
+| 13 | [Canonical build recovery](../../plans/current/2026-11-17-12-43-19_recover-canonical-builds.md) | Open | Audit the 30 path dispositions and map failure and retry cases to tests. |
+| 14 | [STMPCK embedding](../../plans/current/2026-11-17-11-08-46_embed-stmpck.md) | Open | Check setup, voice launch, save isolation and update behavior for all 18 titles. |
+| 15 | [Settings last](../../plans/current/2026-11-17-14-00-00_settings-last.md) | Archive candidate | Correct the historical tab order and retain both regression tests before moving. |
+| 16 | [Desktop divider drag](../../plans/current/2026-11-17-15-00-00_desktop-divider-drag.md) | Archive candidate | Link rendered drag evidence and the width bound before moving. |
+| 17 | [Selector label wrapping](../../plans/current/2026-11-17-15-20-00_wrap-selector-labels.md) | Needs render | Verify long labels and accessible icons on narrow Cluster and Projects screens. |
+
+### Recovery checks shared by plans 1–4
+
+- [x] On 0.2.10 the Pixel on separate Wi-Fi reached three workers, refreshed Projects and Tasks and completed a real global chat with the desktop GUI closed. A second GUI and three replicas agreed on the executor and result.
+- [x] In isolation, interrupt a running job, read the claim through a second device, make all routes unavailable, restore the backup and then the primary, and require a single provider call.
+- [x] In isolation, restart the worker listener on a new port, reject another key and persist the verified endpoint. The resolver supplied the candidate address.
+- [x] Interrupt the only physical bridge during a Projects read. The Pixel showed three unavailable workers. On 0.2.10 recovery required manual Refresh.
+- [ ] Repeat after the fix and require automatic Projects recovery. Confirm remote history appears on a wide attached client.
+- [ ] Prove physical failover through a second approved bridge and verify direct routing after returning to the LAN.
+- [ ] Verify a changed owner-side marker, project chat, terminal reconnection and remaining service and documentation checks in the cluster plan.
+
+## Original review and recommended sequence
+
+**First prove that the Pixel can complete a real request through Steam Machine with its GUI closed.** This is the missing link between the daemon migration and the cluster mesh. The December 17 evidence covers a routed phone request. The [December 18 pilot](migration-baseline.md#private-rollout-on-2026-12-18) covers a listening relay with the GUI closed. The [subsequent model transfer](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) used two desktop clients sharing a daemon. Combining those results on paper would overstate what has been tested.
+
+1. **Before the exercise**, record running versions, grants, identity lock state and routes. Compare them with the signed release. Check the intended clients of the previously observed wildcard provider listener on trashcan0 and LAN listener on the V100. The [baseline](migration-baseline.md) records binds, without establishing Internet exposure. Resolve unexpected exposure before expanding deployment. Preserve grants and a recovery path.
+2. **Use the existing authorized pilot.** Keep the relay service running and close its GUI. On separate Wi-Fi, establish that the authorized Pixel 4a has no direct path to each worker. With the phone user signed in, fetch a newly changed project marker from its owner. Submit one harmless pooled request for an eligible model. Compare the job ID, executing worker, completion and result digest on a second authorized client. Record route and elapsed times without message contents.
+3. **If the read fails**, isolate service lifetime, route discovery and authorization in that order. **If the job stalls**, compare the owner receipt, pool eligibility, executor and replication cursors before retrying. Reuse the request ID. An old screen or a successful port connection cannot establish freshness.
+4. **Then test recovery.** In isolation, remove the route during a request, test an alternate bridge and no bridge, change a worker endpoint and restore connectivity. Require one execution, visible pending state where appropriate and eventual agreement. Repeat approved physical cases with a second bridge and return to direct LAN. Reserve logout and reboot for a maintenance window. Keep live retirement and unrelated cluster changes behind Stage 0.8.
+
+One evidence record should serve plans 1–4. Keep separate results for GUI close, user lock, logout, reboot and interrupted upgrade. Each exercises a different failure.
+
+## Highest priority · ownership, access and recovery
+
+### 1. [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) · Keep as the migration owner
+
+[Roadmap M0–M11](../../ROADMAP.md#apparat-021), particularly M0–M5 and M10–M11. The opening roadmap still lists every milestone open. The plan has substantial isolated evidence and an authorized rollout exception at M11. Its earlier publication hold and “confirm 0.2.1” instruction are historical. The README describes both a private client and a retained legacy path. Release 0.2.9 proves delivery of the binaries. The [pilot](migration-baseline.md) recorded user lingering off, and the [rehearsal](desktop-rehearsal.md) covers a subset of operations.
+
+**Next step** — Reconcile M0 by mapping each unmeasured operation and surface to its owner, budget, failure case and [verification row](daemon-migration.md). Resolve the remaining M1 custody, compatibility and recovery decisions. Use the exercise above to identify missing M2–M5 behavior. Record signed delivery separately from conversion in both the plan and roadmap. Retire the legacy launch path only after a single writer survives client loss, old-client upgrades preserve state, and a stopped-node restore and mixed-version rehearsal pass.
+
+### 2. [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) · Keep Stage 0 active
+
+Roadmap Phase 10 lines 1788–1802, Phases 11–14 and M5. The plan still names reproducing stale ports as its next step. Later checkpoints and [regression evidence](../cluster-regression-review.md) already show routed inference and cancellation. The daemon handoff explicitly requires renewed proof. Later model releases also overtook the original pause on stages 3–4.
+
+**Next step** — Replace that stale starting point with a row-by-row comparison of Stage 0’s service, queue, handbook and physical requirements against the tests above. Credit the later releases only for the operations demonstrated. Close 0.8 after both chat scopes, owner operations, fresh reads, recovery and documentation checks pass. Then reconcile the saved retired worker’s exact identity, authority, outstanding claims and any prior receipt before proposing a live removal. No model maintenance on the absent host. Keep retirement, alternate paths, decision execution, installation and refresh as distinct later acceptance rows.
+
+### 3. [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) · Narrow to remaining identity and listener checks
+
+Phase 10 lines 1772–1786 still makes this a prerequisite to enrollment, yet installer reservation, claim withdrawal and paired clients already exist. Discovery placement is checked in the roadmap and pending in the plan. Its original local API language also predates the [private daemon API](../api.md) and managed listener lifetime.
+
+**Next step** — Separate anonymous discovery, authenticated network access and private local client access in the checklist. For fresh, locked, restored and damaged identities, verify stable fingerprints, denied reads, opt-in binds, credential expiry and active-stream withdrawal after a grant change. Exercise Linux and Pixel cancellation and recovery, and list other OS unlock options by actual support. Close the original discovery and startup work against that matrix. Assign listener lifetime to M3/M5 and user policy to plan 4.
+
+### 4. [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) · Reconcile the first slice
+
+Phase 10 lines 1840–1851 and Phase 13. Seven numbered outcomes are unchecked, despite the primary Pixel pairing, distinct device bindings, signed authority handoff, hash result and desktop catch-up to revision 3 recorded in both documents. That proof covers one owner. The wider replicated inference queue has different acceptance criteria.
+
+**Next step** — Mark the demonstrated single-owner scenario separately. Test stale edits, a revoked or blocked reader, snapshot recovery after compaction and duplicate completion across restart. Verify unchanged authorized cursors avoid event reads and revoked cursors expose nothing. Use independent-admin fixtures as agreed. Close this slice when policy and queue replicas converge without resurrecting a denied action. Move remaining model-default evidence to Phase 12 and keep the shared queue protocol under Phase 13.
+
+### 5. [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) · Verify revocation first
+
+Phase 11C lines 1973–1999 and M4/M9. The 0.1.75 phone test saved and read back a marker but reported stale visible rows after revocation. The newer [role rules](../../README.md#using-the-local-project-workspace) allow approved members to read and reserve remote saves for administrators. The two-owner API tests passed. Snapshot refresh is checked in the roadmap while the plan also asks for replay across connections.
+
+**Next step** — Demote an administrator during editing and verify Save is denied while permitted reads remain. Then block access during a live watch and terminal session. Check immediate clearing of protected rows, stopped streams and no stale replay after reconnect. Preserve private drafts. Record narrow-screen evidence and measure large catalog, Git status and terminal fan-out. Clarify which streams require cursor replay and which accept a fresh snapshot. Track resumable artifact transfer and its conflict/retry checks separately.
+
+## Targeted validation · avoid repeating successful rollouts
+
+### 6. [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) · Finish item D
+
+Phase 12 lines 2031–2036 checks desktop peer distribution and installed packages. Laya resumed at 22% and converged on four stores. Qwen on the P40 recovered through a verified import and ran on CPU. [Clef import and inference](../model-distribution.md) have different outcomes. The remaining question is recovery across independent devices.
+
+**Next step** — In an isolated transfer, restart the destination mid-copy, cancel a retry and deliver an older progress event. Require monotonic revisions, verified resumed bytes, no revived cancellation and type-specific readiness. After Stage 0 clearance, observe the same operation on an independently authenticated Pixel grid. Preserve the designated missing-model comparison. Close D with those records and keep GPU placement and Clef runner compatibility separate.
+
+### 7. [Serial Ollama GPU hosts](../../plans/current/2026-11-30-10-10-00_serial-ollama-hosts.md) · Wait for host authorization
+
+Phases 12 and 14, M6/V12. The roadmap distinguishes metadata discovery from driver qualification but lacks an explicit two-host serial GPU acceptance row. Ten mocked setup tests passed. A successful CPU response cannot demonstrate either R720’s GPU deployment.
+
+**Next step** — Add that qualification row. With Docker administration authorized and listener scope resolved, inventory both hosts, then qualify one at a time. Preserve image, models, ports and rollback container. Check CDI access, one loaded model, one active slot under concurrent requests, Q8 target and draft settings, and full GPU placement through the published API. Require a no-op rerun and rollback on failure before proceeding to host two.
+
+### 8. [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) · Close the physical and restart gaps
+
+Phase 11C line 1989 checks terminal binding, permissions and command waits. The plan still has open layout, wait, execution and clipboard rows. Its later shell test supersedes the earlier isolated-process description. Pixel clipboard proof used an ended screen.
+
+**Next step** — Use a disposable live shell from the Pixel in project and global chat. Paste, explicitly send, select, copy and interrupt. Leave an approval pending, dispatch once, disconnect and reconnect. Verify a free inference slot during the wait, a bounded execution deadline starting at dispatch, one receipt, and rejection of changed arguments or stale grants. Distinguish permission to remember exact commands from one-time approval. Link the results to the checked roadmap row.
+
+### 9. [Owner agent harness](../../plans/current/2026-11-23-21-00-00_owner-agent-harness.md) · Separate durable history from prompt research
+
+Phases 9A, 11C lines 1991–2016 and 13–16. The six numbered delivery gates mix transcript ownership, deterministic commands, providers, automation and performance. Later UI checkpoints cover only parts. The [prompt review](../global-chat-prompt/README.md) records a 254,589-token candidate against a 130,000-token configuration. Context display and compression studies do not establish restored cache behavior.
+
+**Next step** — First migrate one legacy conversation in a disposable fixture, rebuild the tracked index, find an earlier decision from a fresh clone and demonstrate a lost acknowledgement without duplicating the turn. Confirm the deterministic lookup makes zero model calls. Then score the other five gates independently, including provider-specific fixtures and restart after approval. Keep disk prefill experimental until a fitting candidate passes behavioral comparisons, cold/warm measurements and process-restart reuse.
+
+### 10. [Local project repositories](../../plans/current/2026-11-17-20-34-03_local-project-repos.md) · Schedule two credential tests
+
+Phase 9 lines 1630–1643 explicitly leaves two checks open despite the account feature being checked. A saved-account worker clone and simulated disjoint users do not cover first-time enrollment.
+
+**Next step** — On an eligible worker with an unlocked Secret Service, complete device-code approval, verify the chooser and clone privately. Separately exercise two real Linux accounts with disjoint access in parallel, wrong-account denial and unchanged terminal account. Verify cancellation and reopening. Record the initiating device. Leave Android-local private credentials and renewal under Phase 11B.
+
+### 11. [Offline local workspaces](../../plans/current/2026-11-18-10-27-42_local-project-workspaces.md) · Keep two human checks
+
+Phase 9A lines 1713–1728 agrees with the plan. The [platform matrix](../platform-matrix.md) establishes offline Linux and Pixel work and separate Deck installation evidence. A Deck launch cannot establish controller-only editing.
+
+**Next step** — On the Deck, navigate offline, edit, review a diff, commit only the selected file and find it after restart. Separately observe a first-time Pixel user doing the typo correction without coaching. Record missteps and recovery. Close after both observations. Keep the identical local/remote checkout test in Phase 11A.
+
+### 12. [Android chat speech](../../plans/current/2026-12-19-20-13-25_chat-speech.md) · One listening check
+
+Phase 16 lines 2395–2400. The 0.2.9 player finished the multi-line test. Its underrun appeared at the final sample. The original garbling was reported in a real chat and did not reproduce reliably in synthetic text.
+
+**Next step** — With the owner present, use a non-sensitive equivalent of the problematic message in an unlocked chat. Listen through the second sentence, a list and the final line. Stop midway, switch bubbles, replay and interrupt with PTT. Verify the visible toggle returns to Play in both chat scopes. Close the Android playback row on that evidence, leaving other Phase 16 routes and lifecycle work open.
+
+## Reduce the backlog · reconcile old plans before further implementation
+
+### 13. [Canonical build recovery](../../plans/current/2026-11-17-12-43-19_recover-canonical-builds.md) · Finish the recovery audit
+
+Phases 0, 4, 5 and 17. The local inventory and two quarantined directories exist. The old sibling dependency has been replaced by the tracked STMPCK pin. The plan’s three-target example predates the current five eligible binaries and signed Linux catalog.
+
+**Next step** — Reconcile all 30 recorded path dispositions against the canonical owners. Map remaining wrong-checkout, stale-output, partial-failure and retry cases to [build tests](../../tests/build_delivery_test.py). Preserve the single build entry point. Close when each delta has a disposition and missing safeguards have tests. Keep quarantined data intact unless deletion is separately authorized.
+
+### 14. [STMPCK embedding](../../plans/current/2026-11-17-11-08-46_embed-stmpck.md) · Replace the prototype checklist with a parity check
+
+The [optional edition section](../../ROADMAP.md#optional-stmpck-arcade-edition) and plan still describe a proposed private sixth tab. The [current HUD](../../README.md#hud) ships seven tabs. STMPCK is fifth. The pinned submodule is `22a67db4`. All 18 setup/resume subtests passed. Canonical Linux evidence includes gallery and Merge.
+
+**Next step** — Credit the integrated surface and correct the historical ordering in both documents. Compare gallery and voice entry across all 18 titles, stable saves, explicit start/resume, controller ownership, interruption and return. Check standalone save isolation and updater independence against the pin. Explicitly record unsupported platform or distribution cases before retiring the prototype plan.
+
+### 15. [Settings last](../../plans/current/2026-11-17-14-00-00_settings-last.md) · Archive candidate
+
+All three checks are complete. Phase 4 line 987 and the canonical seven-tab tests agree. The plan’s immediate predecessor is obsolete. Record **STMPCK → Apparat Global Planning Agent → Settings** and supersede the quarantined-edition caveat. Keep both tab-order tests and archive the plan.
+
+### 16. [Desktop divider drag](../../plans/current/2026-11-17-15-00-00_desktop-divider-drag.md) · Archive candidate
+
+Phase 4’s broad layout coverage has no separate drag exit row. The plan has only a prose objective. The [canonical acceptance procedure](../../scripts/artifact_acceptance.py) checks a real held drag and release, and both Linux architectures passed. The directional divider test passed independently. Link the before/held/released captures from run `tmpbv0dqsqn`, record the width-bound result and archive. Keep this separate from the later three-column chat layout.
+
+### 17. [Selector label wrapping](../../plans/current/2026-11-17-15-20-00_wrap-selector-labels.md) · Archive after a rendered check
+
+Phase 4 line 1032 covers wrapping preferences broadly. The plan specifically requires narrow Cluster geometry and reserved Projects icon space. The width and heading tests passed. Attach a current narrow Cluster and Projects render showing long labels, no clipping or overlap, and a reachable icon. Record the result and archive if it passes. Treat broader typography as separate work.
+
+## Evidence and limits
+
+- Compared the current plan inventory, later narrative checkpoints, [release report](../../releases/verified.json), [December 18 journal](../../journal/2026-12-18.md), [December 19 journal](../../journal/2026-12-19.md), roadmap and README. All five local 0.2.9 binary hashes matched the release report. The Android headless target is outside the supported matrix.
+- Re-ran eight top-level HUD/GUI tests through the build gate with Xvfb and an uncached run, including all 18 game subtests. Re-ran 16 isolated app tests covering mesh, relay, grants, workspace roles, terminal waits, model endpoints, decision dispatch, retirement and knowledge. All passed. Ten mocked Ollama setup tests passed.
+- No new device, provider, live network topology, migration or destructive tests were run for this review. Historical results are scoped to the versions and surfaces cited. No plan was moved. When archiving, update incoming plan links and regenerate indexes in the same change.

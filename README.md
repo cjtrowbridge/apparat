@@ -39,7 +39,7 @@ The goal is for a user to operate their projects from one ongoing conversation. 
 
 The global conversation and project chats use the same small Go harness with different scopes. Each project owner hosts its own conversations and their work, so closing a HUD or switching devices leaves active sessions on the owner. A project may have any number of saved and concurrently active sessions, subject to available resources. Authorized clients use the owner's REST API to read state and submit requests, and its authenticated WebSocket to follow updates. A session can use a permitted Ollama service elsewhere on the cluster or call a configured cloud provider such as Cerebras or OpenAI while the project owner retains its history and authority over tools and approvals.
 
-Global chat displays saved session history and conversation text from this device while it checks workers for updates. A conversation first opened on this device may need to load from a worker.
+On wide Linux displays an attached client refreshes history from other devices while keeping the current conversation selected. Global chat displays saved session history and conversation text from this device while it checks workers for updates. A conversation first opened on this device may need to load from a worker.
 
 Pi is the design reference for the interface a model sees during a turn, including tool definitions, calls, results and discoverable skills. The aim is to reuse familiar conventions in a native Go runtime and test whether models tuned for Pi make fewer invented or malformed calls on Apparat tasks. The first meaningful measure is whether a user gets an accurate answer or the intended authorized action.
 
@@ -180,6 +180,8 @@ The full Cluster view will show:
 ### Projects
 
 Project Repos lists working trees registered on this device and live checkout summaries from connected workers you administer. It works offline before the device joins any cluster. SQLite remembers the registration and its stable project ID. The checkout supplies the current Git branch and labeled tasks from a JSON-format .vscode/tasks.json. Apparat displays the labels without running repository commands. A moved or inaccessible checkout can be reconnected, and removing a registration leaves its files intact.
+
+If a worker connection drops, leave the Projects list open. When all failures are temporary, Apparat retries the list after 10, 20, then 40 seconds and once a minute thereafter. Select **Refresh** for an immediate check. A successful read clears the warning. Resolve permission and identity problems before refreshing. Automatic checks never repeat a project change.
 
 Projects keeps **➕ New Project** pinned above the checkout list as you scroll.
 

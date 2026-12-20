@@ -134,3 +134,58 @@ func TestPlanningContentDuringClusterRead(t *testing.T) {
 		t.Fatal("cluster refresh did not update the open conversation")
 	}
 }
+
+type recoveringCatalog struct {
+	projectStore
+}
+
+func (recoveringCatalog) ProjectCatalog(context.Context) ([]domain.Project, domain.CatalogStatus, error) {
+	return []domain.Project{{ID: "returned"}}, domain.CatalogStatus{}, nil
+}
+
+func (recoveringCatalog) ProjectDefault(context.Context) (string, error) {
+	return "", nil
+}
+
+func TestProjectCatalogRecovery(t *testing.T) {
+	g := NewGame()
+	defer g.Close()
+	selectTabThroughStrip(t, g, hud.TabProjects)
+	f := &g.projects
+	f.store = recoveringCatalog{}
+	f.catalogInitialized = true
+	f.active = true
+	status := domain.CatalogStatus{Retry: true, Notice: "Worker unavailable"}
+	for _, seconds := range []int{10, 20, 40, 60, 60} {
+		f.scheduleCatalog(status)
+		if f.catalogDelay != time.Duration(seconds)*time.Second {
+			t.Fatal("unbounded catalog retry", f.catalogDelay)
+		}
+	}
+	g.pollCatalog(true)
+	if f.pending != nil {
+		t.Fatal("retried before deadline")
+	}
+	f.catalogRetry = time.Now().Add(-time.Second)
+	g.pollCatalog(false)
+	f.editID = "editing"
+	g.pollCatalog(true)
+	if f.pending != nil {
+		t.Fatal("retried off screen or during edit")
+	}
+	f.editID = ""
+	g.detailOpen[hud.TabProjects] = false
+	g.pollCatalog(true)
+	if f.pending == nil {
+		t.Fatal("no retry while list visible")
+	}
+	f.workers.Wait()
+	g.pollProjects()
+	if f.catalogNotice != "" || !f.catalogRetry.IsZero() || f.catalogDelay != 0 || len(f.rows) != 1 || f.rows[0].ID != "returned" {
+		t.Fatal("successful recovery left stale results or scheduled another retry")
+	}
+	f.scheduleCatalog(domain.CatalogStatus{Notice: "Access denied"})
+	if !f.catalogRetry.IsZero() {
+		t.Fatal("denial scheduled a retry")
+	}
+}

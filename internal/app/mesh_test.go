@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -239,5 +240,74 @@ func TestMeshNoImplicitTransit(t *testing.T) {
 	}
 	if node.permitMesh(t.Context(), meshRequest{Target: "worker"}, "caller", directory) {
 		t.Fatal("unregistered relay authorized traffic")
+	}
+}
+
+// Reopen the worker on a different port with the original database and keys.
+// Only the discovery answer is simulated. Both endpoints require pinned TLS.
+func TestMeshWorkerPortRecovery(t *testing.T) {
+	ctx := t.Context()
+	user := identity.NewPersonal(t.TempDir())
+	mustInference(t, user.Create("Fixture", []byte("test password")))
+	key := identity.NewSession(t.TempDir())
+	mustInference(t, key.Install(nil, "", "plain", "", "", true))
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	other := workerFixture(t, user, key, provider.port)
+	worker := workerFixture(t, user, key, provider.port)
+	n := Runtime{Keys: key, Personal: user, database: other.p.db}
+	w := domain.ClusterDevice{Fingerprint: worker.peer.ID, Host: "moved", Address: worker.peer.Address, Cluster: worker.c.Access.Cluster}
+	mustInference(t, n.database.SaveWorkerAccess(ctx, w.Host, w.Address, w.Fingerprint, worker.c.Access))
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = listener.Close()
+	}()
+	worker.stop()
+	replacement := httpapi.ServeWorkerListener(listener, worker.p.runtime.config.ArtifactsDir, worker.p.db, worker.p.keys, httpapi.WorkerSurface{Inference: worker.p})
+	defer func() {
+		mustInference(t, replacement.Close())
+	}()
+	answer := other.peer.Address
+	n.ResolveSaved = func(context.Context, string, string) (string, error) {
+		return answer, nil
+	}
+	checkSaved := func(expected string) {
+		rows, err := n.database.KnownWorkers(ctx, user.Fingerprint())
+		mustInference(t, err)
+		if len(rows) != 1 || rows[0].Address != expected || rows[0].Fingerprint != w.Fingerprint {
+			t.Fatal("unexpected saved worker after rediscovery")
+		}
+	}
+	_, err = n.openSavedWorker(ctx, w)
+	if err == nil {
+		t.Fatal("accepted another worker on the proposed endpoint")
+	}
+	checkSaved(w.Address)
+	answer = listener.Addr().String()
+	client, err := n.openSavedWorker(ctx, w)
+	mustInference(t, err)
+	checkSaved(answer)
+	access, err := client.WhoAmI(ctx)
+	mustInference(t, err)
+	if access.Device != worker.c.Access.Device || access.User != worker.c.Access.User {
+		t.Fatal("endpoint migration changed the caller")
+	}
+	w.Address = answer
+	n.ResolveSaved = func(context.Context, string, string) (string, error) {
+		t.Fatal("rediscovered an already repaired direct route")
+		return "", domain.ErrUnavailable
+	}
+	_, err = n.openSavedWorker(ctx, w)
+	mustInference(t, err)
+}
+
+func TestMeshCatalogInterruption(t *testing.T) {
+	if !catalogInterrupted(domain.ErrUnavailable) || !catalogInterrupted(context.DeadlineExceeded) {
+		t.Fatal("lost route did not request a new connection")
+	}
+	for _, err := range []error{httpapi.ErrDenied, httpapi.ErrWorkspaceLocked, &httpapi.ChangedWorker{}, context.Canceled} {
+		if catalogInterrupted(err) {
+			t.Fatal("unexpected catalog retry")
+		}
 	}
 }
