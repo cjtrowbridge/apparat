@@ -180,3 +180,53 @@ func TestPoolTabsAndDirectoryReturn(t *testing.T) {
 		}
 	}
 }
+
+func TestDiscoveryDeviceBack(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabCluster)
+		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+		for i, s := range tab.Sections {
+			if s.ActionID == "add-new-device" {
+				g.selectSection(tab.ID(), i)
+			}
+		}
+		stopped := 0
+		g.runtimeInfo.BrowseLAN = func(open bool) string {
+			if !open {
+				stopped++
+				return ""
+			}
+			return `{"network":"wlan0","hosts":["fixture"],"revisions":{"fixture":2}}`
+		}
+		g.pollLAN()
+		if !g.lan.active {
+			t.Fatal("discovery did not start")
+		}
+		g.openPeer("fixture")
+		g.rebuildUI(g.shell.Snapshot())
+		g.handleDeviceBack()
+		if !g.WorkspaceBackAvailable() {
+			t.Fatal("missing Back from peer")
+		}
+		g.RequestWorkspaceBack()
+		g.handleDeviceBack()
+		g.pollLAN()
+		g.rebuildUI(g.shell.Snapshot())
+		g.handleDeviceBack()
+		if g.lan.selected != "" || stopped != 0 || g.WorkspaceBackAvailable() != (width == 390) {
+			t.Fatal("wrong parent after peer Back", width, g.lan.selected, stopped, g.WorkspaceBackAvailable())
+		}
+		if width == 390 {
+			g.RequestWorkspaceBack()
+			g.handleDeviceBack()
+			g.pollLAN()
+			g.handleDeviceBack()
+			if g.WorkspaceBackAvailable() || g.detailOpen[hud.TabCluster] || stopped != 1 || g.lan.active {
+				t.Fatal("discovery did not yield to the cluster list")
+			}
+		}
+		g.Close()
+	}
+}

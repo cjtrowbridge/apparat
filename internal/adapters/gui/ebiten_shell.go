@@ -188,10 +188,8 @@ func (game *Game) Update() error {
 	game.openRequestedDiscovery()
 	game.pollLAN()
 	game.pollCluster()
-	clusterOpen := game.shell.Snapshot().ActiveTab().ID() == hud.TabCluster && game.clusterTop() != nil
 	game.pollDirectoryStatus()
-	peerOpen := game.shell.Snapshot().ActiveTab().ID() == hud.TabCluster && game.lan.selected != ""
-	game.handleDeviceBack(clusterOpen, peerOpen)
+	game.handleDeviceBack()
 	game.pollChatModels()
 	game.updatePlanningControls()
 	game.trackWindow()

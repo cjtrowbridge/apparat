@@ -259,23 +259,6 @@ func (g *Game) planningActions(add registerAction, index int, tab hud.Tab) {
 		})
 	}
 }
-func (game *Game) handleDeviceBack(clusterOpen, peerOpen bool) {
-	game.workspaceBackEnabled.Store(game.actions.mode != "" || game.inWorkspace() || peerOpen || clusterOpen || game.planningBackAvailable())
-	if game.workspaceBackRequested.Swap(false) {
-		if game.actions.mode != "" {
-			game.backActionScreen()
-		} else if game.planningBackAvailable() {
-			game.planningBack()
-		} else if clusterOpen {
-			game.clusterBack()
-		} else if peerOpen {
-			game.leavePeer()
-		} else {
-			game.workspaceBack()
-		}
-	}
-}
-
 func (g *Game) updatePlanningControls() {
 	g.pollMessageSpeech()
 	g.pollComposerControl()

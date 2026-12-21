@@ -88,7 +88,7 @@ share directional focus. Enter or A opens the focused game or activates the
 focused toolbar control. Embedded settings keep navigation inside the panel.
 Gameplay receives the game's own inputs. Back returns to the gallery.
 
-Discovery addresses expire with the selected announcement. After a network change, select the host again before reviewing its fingerprint. Opening a discovered worker exposes **Claim this host for your cluster**. Keyboard and D-pad activation authenticate the saved identity through the same claim action as a tap. Settings → Personal identity → Edit screen name opens local text input. The action catalog opens each dialog through the same handler.
+On a narrow screen, Android Back, Escape and D-pad Back return from a discovered host to the search and then to the Cluster list. The search stops when its page closes. On a wide screen the list stays visible. Discovery addresses expire with the selected announcement. After a network change, select the host again before reviewing its fingerprint. Opening a discovered worker exposes **Claim this host for your cluster**. Keyboard and D-pad activation authenticate the saved identity through the same claim action as a tap. Settings → Personal identity → Edit screen name opens local text input. The action catalog opens each dialog through the same handler.
 
 The Cluster heading gear opens Cluster settings. Escape, B, Android Back and the detail-page Back button return one level. Selecting a task opens its details. Cancellation and role changes have a separate confirmation.
 

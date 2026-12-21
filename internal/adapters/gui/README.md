@@ -144,7 +144,7 @@ workspace.go renders Files, Git, Tasks and Chat for the selected registration. O
 
 - `workspace.go`: Presents the local workspace through the Projects detail pane.
 
-- `workspace_controller.go`: Routes arrow keys and the D-pad to the same directional actions across tabs. Owns key repeat, activation, back and text-edit input precedence.
+- `workspace_controller.go`: Routes arrow keys and the D-pad to the same directional actions across tabs. Owns key repeat, activation, Back and text-edit input precedence. Publishes Android Back availability and consumes the request on the HUD thread through the shared navigator.
 
 - `workspace_layout.go`: Keeps the active file's text input attached across layout rebuilds so its focus, caret and selection survive a window resize. The detail viewport retains its proportional scroll position within the same workspace view.
 - `workspace_layout_test.go`: Exercises the split and single-pane layouts with a selected draft and a conflict report, and checks that a different file starts with fresh presentation state.
@@ -195,7 +195,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 - `lan.go`: connects Cluster's Add New Device detail to interface-scoped discovery. Linux users select an adapter and Android uses the active Wi-Fi network. Candidates and pending trust questions expire when their announcement is withdrawn or replaced. Manual endpoints are independent. TestDiscoverySessionReplacement and TestMobileDiscovery check stale actions and identity changes on the same interface.
 
 - `cluster_pages.go`: Renders the gear and cluster detail navigation.
-- `cluster_pages_test.go`: Verifies settings navigation and Back on wide and narrow layouts.
+- `cluster_pages_test.go`: Verifies settings navigation and Back on wide and narrow layouts. TestDiscoveryDeviceBack checks the selected host, search, list and single browser shutdown.
 - `device_directory.go`: projects synchronized GUI peers above workers, resolves device pool menus against the worker that owns the policy and lists assigned devices on routing pages.
 
 - `pool_tabs.go`: renders Devices, Tasks and Authorized users below the pool heading. It keeps filters and sort direction on the navigation frame. Task and device details use the existing detail stack and authorization paths. Discovery compares advertised hostnames with the saved worker and personal-device directory before offering navigation, pairing or claiming.

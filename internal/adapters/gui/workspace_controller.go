@@ -179,3 +179,16 @@ func (g *Game) routeNavigation(delta image.Point, back, activate, keyActivate bo
 		g.activateFocus()
 	}
 }
+
+// Android queries availability off the HUD thread. Dispatch on the HUD thread
+// through the same focus, modal and detail hierarchy as Escape and D-pad Back.
+func (g *Game) handleDeviceBack() {
+	id := g.shell.Snapshot().ActiveTab().ID()
+	clusterChild := id == hud.TabCluster && (g.clusterTop() != nil || g.lan.selected != "")
+	detail := g.collapsed() && g.detailOpen[id]
+	available := g.actions.mode != "" || g.inWorkspace() || clusterChild || detail || g.planningBackAvailable()
+	g.workspaceBackEnabled.Store(available)
+	if g.workspaceBackRequested.Swap(false) && available {
+		g.routeNavigation(image.Point{}, true, false, false, 0)
+	}
+}
