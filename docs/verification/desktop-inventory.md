@@ -110,6 +110,8 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `inline.ChatTerminalDevice() string`
 - `inline.ChatTerminalDevice() string`
 - `inline.ControlChat(context.Context, domain.ChatAddress, string, string, domain.ThinkingLevel, int) error`
+- `inline.DeviceFingerprint() string`
+- `inline.DeviceFingerprint() string`
 - `inline.ForkChat(context.Context, domain.ChatAddress, string) (domain.ChatHeader, error)`
 - `inline.RequestSync()`
 - `inline.RequestSync()`
@@ -137,6 +139,8 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `projectStore.SetProjectDefault(context.Context, string) error`
 - `projectStore.SetupLocalProject(context.Context, domain.LocalProjectSetup, func(string)) (string, error)`
 - `projectStore.StoreProject(context.Context, string, string, string) error`
+- `requestSource.DecideDevice(context.Context, string, string) error`
+- `requestSource.DeviceRequests(context.Context) ([]domain.DeviceRequest, error)`
 - `setupSource.ModelOperation(context.Context, string, domain.InferenceCommand) error`
 - `sharedDecisionStore.DecideChatTerminal(context.Context, domain.ChatAddress, string, domain.TerminalDecision) error`
 - `speech.Selection`

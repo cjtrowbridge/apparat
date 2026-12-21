@@ -38,7 +38,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] On 0.2.11 the Pixel showed worker errors and restored Projects automatically within 36 seconds of relay restart after a 15-second outage.
 - [x] On the LAN each worker saw two direct phone connections, Projects refreshed and transit was idle. Back on separate Wi-Fi all three direct probes timed out and six relay connections returned.
 - [x] Bound the lifetime of the six prior LAN sockets after roaming. All were still listed after a minute and gone by the five-minute check. The exact expiry time is unknown.
-- [ ] Prove physical failover through a second approved bridge. Steam Machine is the only registered Linux desktop. None of the three workers had a transit listener or Tailscale interface on December 19.
+- [ ] Prove physical failover through a second approved bridge. The second Linux bridge is enrolled. The two live transit listeners still need an authenticated interruption test in both directions. None of the three workers had a transit listener or Tailscale interface on December 19.
 - [x] On the Pixel, reopen a changed owner file and observe its removal in Files through the relay. Cleanup restored the prior Git status.
 - [x] In isolated routed tests, recover a draft, save and restore an edit, reject a stale save, demote an editor and close a blocked reader’s watch.
 - [x] Verify idle access withdrawal, rendered clearing at 390 and 1280 pixels, late reply suppression and draft recovery after reopening the client database.
@@ -71,7 +71,7 @@ The table separates isolated tests from physical observations. A relay accepting
 | Device, hash and project tasks | Routed hash recovery and project approval tests preserve owner results. | Generic device jobs and leases remain [future API routes](../api.md#endpoint-roadmap). Implement and verify their owner checks before claiming coverage. |
 | Models and administration | [Model retry](../../internal/app/model_transfer_test.go) fences late progress and cancellation after restart. Policy checks use disposable users. | Inspect rendered progress on two clients during a worker restart. Verify remaining admin operations only in disposable stores. |
 
-**Physical prerequisites.** On separate Wi-Fi the Pixel reached both Linux bridge names. Direct TCP checks to all three active workers failed from the phone and succeeded from the second host. After Linux sign-in, the second host generated a system-protected device key and discovered the first host over LAN. No second Apparat route was observed. Follow the [second bridge procedure](../cluster-overlay.md#adding-and-testing-a-second-linux-bridge) after enrollment.
+**Physical prerequisites.** On separate Wi-Fi the Pixel reached both Linux bridge names. Direct TCP checks to all three active workers failed from the phone and succeeded from the second host. After Linux sign-in, the second host generated a system-protected device key and discovered the first host over LAN. On 0.2.18 the second bridge requested a relay grant over Tailscale. The first attempt ended when the personal display closed. Approval through the inline Cluster controls saved a dedicated grant covering the three active workers. The signed managed relay started with its own device key and no personal identity. The Pixel opened both transit ports. Follow the [second bridge procedure](../cluster-overlay.md#adding-and-testing-a-second-linux-bridge) for authenticated failover.
 
 ## Original review and recommended sequence
 

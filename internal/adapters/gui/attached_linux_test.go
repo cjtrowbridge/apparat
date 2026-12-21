@@ -22,6 +22,7 @@ type personalHUD interface {
 	projectPager
 	projectProviders
 	clusterSource
+	requestSource
 	networkSource
 	setupSource
 	modelStore
@@ -32,6 +33,7 @@ type personalHUD interface {
 	chatTerminalStore
 	sharedDecisionStore
 	speech.Selection
+	DeviceFingerprint() string
 	ChatTerminalDevice() string
 	ControlChat(context.Context, domain.ChatAddress, string, string, domain.ThinkingLevel, int) error
 	ForkChat(context.Context, domain.ChatAddress, string) (domain.ChatHeader, error)
@@ -46,7 +48,7 @@ var _ personalHUD = (*localclient.Personal)(nil)
 func TestDisplayOnlyCapabilities(t *testing.T) {
 	var client ServiceQueries = new(localclient.Display)
 	switch client.(type) {
-	case networkSource, clusterSource, projectStore, workspaceStore, modelStore, setupSource, previewReader, planningStore, chatTerminalStore, sharedDecisionStore, speech.Selection:
+	case networkSource, clusterSource, requestSource, projectStore, workspaceStore, modelStore, setupSource, previewReader, planningStore, chatTerminalStore, sharedDecisionStore, speech.Selection:
 		t.Fatal("display grant exposes personal operations")
 	}
 }
