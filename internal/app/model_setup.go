@@ -77,8 +77,15 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 		}
 		return nil
 	}
+	request := domain.InferenceCommand{ID: q.ID, Source: q.Source, Variant: q.Variant, Registry: q.Registry, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
+	digest := domain.InferenceDigest([]any{a.Cluster, a.User, a.Device, request})
 	if old.ID == q.ID {
-		return nil
+		return p.db.CheckModelAdmission(ctx, q.ID, digest)
+	}
+	for _, prior := range s.results {
+		if prior.ID == q.ID {
+			return domain.ErrSetupChanged
+		}
 	}
 	if s.paused || s.pending != nil {
 		return domain.ErrSetupBusy
@@ -99,11 +106,16 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	if (q.Registry || q.Variant != "") && q.Source == "" || q.Source != "" && (q.Operation != "install-model" || s.store == nil || state.Total <= 0 || len(q.Source) != 43 || q.Source == p.self) {
 		return httpapi.ErrDenied
 	}
-	err := p.saveProgress(ctx, name, &state)
+	state.Revision = max(old.Revision+1, time.Now().UnixMilli())
+	results := maps.Clone(s.results)
+	results[name] = state
+	err := p.db.AdmitModelSetup(ctx, old.ID, q.ID, digest, results)
 	if err != nil {
 		return err
 	}
-	s.pending = &domain.InferenceCommand{ID: q.ID, Source: q.Source, Variant: q.Variant, Registry: q.Registry, Model: q.Model, Operation: q.Operation, Pool: q.Pool}
+	s.results = results
+	p.observer.pulse()
+	s.pending = &request
 	s.access = a
 	p.signal()
 	return nil

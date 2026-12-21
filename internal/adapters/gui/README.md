@@ -314,7 +314,7 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 - `chat_context_picker_test.go`: Exercises scope selection, inheritance and bounded rendered context dialogs at phone and desktop widths.
 - `network_interfaces.go`: Renders a full network page at first setup and from local and worker settings. Back discards edits. Save checks the revision.
 - `pull_refresh.go`: Captures top-edge drags on remote lists and shares read handlers with Refresh buttons. Test short lists, reversals and excluded conversation panes.
-- `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. Check narrow and wide layouts and stale digest handling.
+- `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. The control and command address capture the attempt and request digest. TestModelProgressRecovery checks narrow and wide layouts, stale cancellation and download confirmations.
 - `pull_refresh_test.go`: Exercises gesture exclusions, network modal and model verification display on two layouts.
 
 One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Run discovery_test.py to check stale writes.

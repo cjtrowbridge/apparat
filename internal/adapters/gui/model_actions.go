@@ -23,10 +23,6 @@ type modelAction struct {
 }
 
 func (g *Game) activateModel(d domain.ClusterDevice, tag, kind string, opt domain.ClusterOption) {
-	if opt.Label == "Download" {
-		g.clusterSelect(opt)
-		return
-	}
 	key := modelActionKey{d.Fingerprint, tag}
 	if g.cluster.orders == nil {
 		g.cluster.orders = map[modelActionKey]*modelAction{}
@@ -40,8 +36,12 @@ func (g *Game) activateModel(d domain.ClusterDevice, tag, kind string, opt domai
 			continue
 		}
 		_, fresh := g.matrixChoice(current, tag, kind)
-		if fresh.Run == nil || fresh.Label != opt.Label || fresh.Confirm != opt.Confirm || current.Inference.Setups[tag].ID != d.Inference.Setups[tag].ID {
+		if fresh.Run == nil || fresh.Label != opt.Label || fresh.Confirm != opt.Confirm || fresh.ModelRevision != opt.ModelRevision {
 			g.layoutDirty = true
+			return
+		}
+		if fresh.Label == "Download" {
+			g.clusterSelect(fresh)
 			return
 		}
 		op := &modelAction{previous: current.Inference.Setups[tag], done: make(chan error, 1)}
@@ -101,4 +101,15 @@ func (g *Game) modelActionState(d domain.ClusterDevice, tag, action string) (str
 		return "Cancelling…", true
 	}
 	return "Starting copy…", true
+}
+
+// Recheck a registry confirmation on the UI thread before starting the request.
+func (g *Game) currentDownload(opt domain.ClusterOption) bool {
+	for _, current := range g.serviceProjection.Devices {
+		if current.Fingerprint == opt.Route.Worker {
+			_, fresh := g.matrixChoice(current, opt.Route.Target, opt.Route.Pool)
+			return fresh.Run != nil && fresh.Label == "Download" && fresh.ModelRevision == opt.ModelRevision && fresh.Confirm == opt.Confirm
+		}
+	}
+	return false
 }

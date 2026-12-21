@@ -184,3 +184,52 @@ func (db *DB) TransferReplica(ctx context.Context, scope, owner, tag string) dom
 	}
 	return v
 }
+
+// A model admission is immutable even after another attempt replaces its
+// progress display. Retain only the operation ID and a scoped request digest.
+func (db *DB) CheckModelAdmission(ctx context.Context, id, digest string) error {
+	var stored string
+	err := db.sql.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key=?", "model-admission/v1/"+id).Scan(&stored)
+	if err != nil || digest == "" || stored != digest {
+		return domain.ErrSetupChanged
+	}
+	return nil
+}
+
+func (db *DB) AdmitModelSetup(ctx context.Context, previous, id, digest string, results map[string]domain.ModelSetup) error {
+	if id == "" || digest == "" {
+		return domain.ErrSetupChanged
+	}
+	data, err := json.Marshal(results)
+	if err != nil {
+		return err
+	}
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	// An upgraded worker may have a displayed attempt from before admission
+	// receipts existed. Fence its ID when replacing that display.
+	if previous != "" {
+		_, err = tx.ExecContext(ctx, "INSERT OR IGNORE INTO local_runtime VALUES(?,'',0)", "model-admission/v1/"+previous)
+		if err != nil {
+			return err
+		}
+	}
+	res, err := tx.ExecContext(ctx, "INSERT INTO local_runtime VALUES(?,?,0) ON CONFLICT(key) DO NOTHING", "model-admission/v1/"+id, digest)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil || n != 1 {
+		return domain.ErrSetupChanged
+	}
+	_, err = tx.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime VALUES('model_setups',?,0)", string(data))
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}

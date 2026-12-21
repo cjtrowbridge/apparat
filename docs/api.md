@@ -33,6 +33,14 @@ Send JSON POST requests to the pinned worker over the direct or transit connecti
 
 After an interruption, reconnect to the same owner and check changes and result with the original ID. A missing response leaves completion unknown. HTTP 400 indicates an invalid request envelope or missing artifact configuration, 401 requires renewed authentication, 403 covers denied or unavailable tasks including conflicting IDs, and 423 indicates paused or unavailable participation. TestMeshHashRecovery exercises these routes against an isolated worker.
 
+## Queue history retention
+
+The default is unlimited transition history. To limit it, an authorized administrator can sign a policy proposal for the authoritative worker through `POST /v1/admin/propose`. Use `Kind` equal to `pool_history`, the owner fingerprint in `Target`, an existing `Pool`, an empty `Service` and the decimal string specifying the window in `Value`. Use a unique proposal ID, current policy base and the normal device and personal signatures. Update participating workers before using this policy. Older versions may reject an unknown edit.
+
+Values 1 through 65536 retain that many recent pool revisions plus the last transition of every task for each creator. The owner compacts immediately in the policy transaction and at ordinary queue commits on 64-revision boundaries. **Superseded transitions outside that window are permanently removed.** Zero disables future compaction. It cannot restore discarded events. No policy is changed on upgrade. Task records, inputs, attempts, results, policy receipts and requester outboxes have separate lifetimes.
+
+A reader can see revision gaps from either filtering or compaction. Refresh its signed policy snapshot and continue from the last applied cursor. Apply each signed queue page atomically, up to 64 entries, keeping the latest observation per task. Never derive a task count from the revision difference. TestPinnedWorkerClaim covers a disconnected reader and restart between pages. TestQueueHistoryWindow covers a second, idle reader.
+
 ## Direct device jobs
 
 These worker HTTPS endpoints support one version 1 workload, `direct-hash-text`. Use synthetic text for verification. Input travels to both the queue owner and executor and persists in the requester outbox and owner database. The requester pins the owner even on a transit connection. A relay cannot read the inner request. See [wire schemas](openapi/apparat-v1.yaml).
@@ -263,7 +271,7 @@ The outer frame limit is 16 KiB. Personal messages use authenticated segments wi
 
 ## Model transfers
 
-An administrator sends `install-model` with the destination in `Model.worker`, the catalog tag in `Model.name`, provider in `Model.provider`, workload in `Pool`, attempt in `ID` and an optional `Source` fingerprint. An empty Source requests registry access. Peer requests require PeerInstall and an exact approved package. The calling runtime creates a stable attempt ID. The destination records it and owns the setup revision. cancel-model must match that attempt and tag. Inference status includes InstallerTags, Offers (tag to bytes) and Setups (ID, Source, Manifest, Revision, Phase, Completed, Total, Digest, Port and Version). Only fresh inventory can confirm current readiness.
+An administrator sends `install-model` with the destination in `Model.worker`, the catalog tag in `Model.name`, provider in `Model.provider`, workload in `Pool`, attempt in `ID` and an optional `Source` fingerprint. An empty Source requests registry access. Peer requests require PeerInstall and an exact approved package. The calling runtime creates a stable attempt ID. The destination persists the attempt ID and a digest of the caller and effective request atomically with initial progress. An identical retry of the current admission succeeds without restarting. Changing the source, caller or model under the same ID, or replaying an older admission after replacement, returns HTTP 409. Refresh status before retrying. Older displays without a recorded digest require a fresh status read and an explicit new attempt if needed. The destination owns the setup revision. cancel-model must match that attempt and tag. Inference status includes InstallerTags, Offers (tag to bytes) and Setups (ID, Source, Manifest, Revision, Phase, Completed, Total, Digest, Port and Version). Only fresh inventory can confirm current readiness.
 
 Active worker peers use POST /v1/inference/peer with model-progress for setup snapshots or model-block for a catalog Model.Name, Pool, Blob digest and aligned Offset. Each response carries at most 2 MiB of binary data as base64 Block. Membership, participation and file availability are rechecked. Reject broken transfers. See [source policy](model-distribution.md).
 

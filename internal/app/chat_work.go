@@ -53,6 +53,11 @@ func (n *Runtime) queueChatTurn(ctx context.Context, project, user string, s *do
 }
 
 func (n *Runtime) startChatWork(ctx context.Context) {
+	if n.Personal != nil {
+		n.discoveryWorkers.Go(func() {
+			n.runTerminalCallbacks(ctx)
+		})
+	}
 	if n.inference != nil || n.Personal != nil {
 		n.discoveryWorkers.Go(func() {
 			n.runChatWork(ctx)
@@ -72,7 +77,6 @@ func (n *Runtime) runChatWork(ctx context.Context) {
 			}
 		}
 		if n.Personal != nil && n.DirectoryOwner() != "" {
-			n.reconcileTerminalCallbacks(ctx)
 			n.syncPersonalPlanning(ctx)
 		}
 		if n.inference != nil {

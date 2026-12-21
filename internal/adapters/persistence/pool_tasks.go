@@ -148,11 +148,11 @@ func (db *DB) completeHash(ctx context.Context, t Task, worker, digest string, n
 		_ = tx.Rollback()
 	}()
 	var prompt, creator string
-	err = tx.QueryRowContext(ctx, "SELECT prompt,creator FROM pool_tasks WHERE cluster=? AND pool=? AND id=? AND fence=? AND state='running' AND lease_worker=? AND lease_until>?", t.Cluster, t.Pool, t.ID, t.Fence, worker, now.UnixMilli()).Scan(&prompt, &creator)
+	err = tx.QueryRowContext(ctx, "SELECT prompt,creator FROM pool_tasks WHERE cluster=? AND pool=? AND id=? AND fence=? AND state='running' AND lease_worker=? AND lease_until>? AND service='hash-text'", t.Cluster, t.Pool, t.ID, t.Fence, worker, now.UnixMilli()).Scan(&prompt, &creator)
 	if errors.Is(err, sql.ErrNoRows) {
 		var exact bool
 		err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM pool_tasks t JOIN pool_task_artifacts r ON t.cluster=r.cluster AND t.pool=r.pool AND t.id=r.task
-  WHERE t.cluster=? AND t.pool=? AND t.id=? AND t.creator=? AND t.lease_worker=? AND t.fence=? AND t.state='succeeded' AND r.slot='result' AND r.digest=?)`, t.Cluster, t.Pool, t.ID, t.Creator, worker, t.Fence, digest).Scan(&exact)
+  WHERE t.cluster=? AND t.pool=? AND t.id=? AND t.creator=? AND t.lease_worker=? AND t.fence=? AND t.state='succeeded' AND t.service='hash-text' AND r.slot='result' AND r.digest=?)`, t.Cluster, t.Pool, t.ID, t.Creator, worker, t.Fence, digest).Scan(&exact)
 		if err == nil && exact {
 			return nil
 		}

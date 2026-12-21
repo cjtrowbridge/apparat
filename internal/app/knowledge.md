@@ -73,7 +73,7 @@ An authorized worker adapter sends one POST /v1/systemone to its local Ollama. T
 
 Use a nonempty state string or JSON object or array. Questions share that state and cannot depend on each other's answers. For the chat tool, encode structured observations as a state string. Never pass images through this tool. Keep text and schema within 64 KiB, the entire local request within 32 MiB and the input within the model window. No messages, streaming, tools, format, num_ctx or num_predict. Split dependent decisions into separate authorized steps.
 
-For a global or project agent, call decision with a short explanation, exact model tag, state string and questions encoded as a JSON string. Only include observations authorized for this cluster. This is a tool argument example.
+For a global or project agent, call decision with a short explanation, exact model tag, state string and questions encoded as a JSON string. Only include observations authorized for this cluster. The four argument values must all be strings. In questions, each named entry needs type and instructions. The criteria field is a keyed object for choice, an ordered array for score and absent for noul. Preserve the names and options requested by the user. This is a tool argument example.
 
 ```json
 {"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did service recover?\"},\"route\":{\"type\":\"choice\",\"instructions\":\"Choose a queue.\",\"criteria\":{\"review\":\"Unresolved\",\"closed\":\"Recovered\"}},\"impact\":{\"type\":\"score\",\"instructions\":\"Rate disruption.\",\"criteria\":[\"None\",\"Temporary\",\"Ongoing\"]}}","explanation":"Assess a synthetic service incident."}
@@ -143,6 +143,7 @@ The direct-hash-text worker API sends at most 4096 bytes to one explicitly enrol
 
 ## knowledge/apparat/queues/recovery
 Reconcile a lost reply, pending vote or uncertain provider start before retrying.
+If a reply goes missing, reconcile the existing job ID with its owner. For example, a connection drops after sending job A. Query A on reconnect. Creating job B could run the same work twice, even if A already finished.
 Report only the last state confirmed by an owner receipt. For example, if the owner goes offline after accepting a job into its queue, say “Last confirmed queued. Current progress unknown.” Completion requires a verified terminal result. A lost reply calls for reconciliation with the original ID, even if a different route appears.
 Record the original job ID and owner. Reconnect using knowledge/apparat/nodes/mesh and request the same job or session again. Transport acknowledgement, durable submission, claim, provider start and committed result are separate events. If the owner is offline, a required validator is missing or a replica is stale, report the last confirmed state. Do not duplicate a submission or change membership to force progress. For an uncertain start ask the operator to reconcile the receipt. Request cancellation only through an available authorized operation and verify the terminal state before reporting success. See knowledge/apparat/queues.
 

@@ -202,20 +202,23 @@ def desktop_gui(binary, directory, runner=()):
         run('import','-window',found[1],directory/'stmpck.png')
         # Enter the gallery toolbar, then move down into the first game tile.
         press(0xff0d)
-        press(0xff54)
+        moved = False
         from PIL import Image
         focus = directory/'gallery-focus.png'
-        deadline = time.monotonic() + 4 * pace
+        deadline = time.monotonic() + 8 * pace
         while True:
             run('import', '-window', found[1], focus)
             with Image.open(focus) as frame:
                 tile = frame.crop((0, frame.height//10, frame.width//3, frame.height//4))
-                if sum(pixel == (255, 216, 96) for pixel in tile.convert('RGB').getdata()) >= 100:
+                if moved and sum(pixel == (255, 216, 96) for pixel in tile.convert('RGB').getdata()) >= 100:
                     break
                 toolbar = frame.crop((0, 0, frame.width//5, frame.height//18))
-                if sum(pixel == (255, 216, 96) for pixel in toolbar.convert('RGB').getdata()) >= 100:
+                if not moved and sum(pixel == (255, 216, 96) for pixel in toolbar.convert('RGB').getdata()) >= 100:
                     press(0xff54)
+                    moved = True
             if time.monotonic() >= deadline:
+                if not moved:
+                    raise ValueError('Gallery toolbar did not receive directional focus')
                 raise ValueError('First game tile did not receive directional focus')
             time.sleep(.25 * pace)
         press(0xff0d)

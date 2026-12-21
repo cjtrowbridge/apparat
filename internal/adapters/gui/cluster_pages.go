@@ -246,6 +246,13 @@ func (g *Game) clusterRun(opt domain.ClusterOption, value string) {
 		return
 	}
 	f := g.clusterTop()
+	if opt.ModelRevision != "" && !g.currentDownload(opt) {
+		if f != nil {
+			f.notice = domain.ErrSetupChanged.Error()
+			g.layoutDirty = true
+		}
+		return
+	}
 	if f != nil {
 		f.retryAt = time.Time{}
 	}

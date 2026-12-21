@@ -52,7 +52,44 @@ func (db *DB) RememberTerminalCallback(ctx context.Context, user string, q domai
 	}
 	return original.Deadline, nil
 }
-func (db *DB) TerminalCallbacks(ctx context.Context, user string) ([]domain.WorkspaceRequest, error) {
+
+type TerminalCompletion struct {
+	Message, Mode string
+	Failed        bool
+}
+
+// Embed the original request so callbacks saved before this version remain readable.
+type TerminalCallback struct {
+	domain.WorkspaceRequest
+	Completion *TerminalCompletion `json:",omitempty"`
+}
+
+// Freeze the first observation before contacting a possibly unreachable owner.
+// Compare the exact stored request so a stale poller cannot replace a completion.
+func (db *DB) RecordTerminalCompletion(ctx context.Context, user string, q domain.WorkspaceRequest, result TerminalCompletion) error {
+	if len(result.Message) > 4096 || user == "" || !domain.ValidID(q.ID) {
+		return errors.New("invalid terminal completion")
+	}
+	old, err := json.Marshal(q)
+	if err != nil {
+		return err
+	}
+	body, err := json.Marshal(TerminalCallback{q, &result})
+	if err != nil {
+		return err
+	}
+	res, err := db.sql.ExecContext(ctx, "UPDATE terminal_callbacks SET request=? WHERE user=? AND job=? AND request=?", body, user, q.ID, old)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil || n != 1 {
+		return errors.New("terminal callback changed")
+	}
+	return nil
+}
+
+func (db *DB) TerminalCallbacks(ctx context.Context, user string) ([]TerminalCallback, error) {
 	rows, err := db.sql.QueryContext(ctx, "SELECT request FROM terminal_callbacks WHERE user=? ORDER BY job", user)
 	if err != nil {
 		return nil, err
@@ -60,14 +97,14 @@ func (db *DB) TerminalCallbacks(ctx context.Context, user string) ([]domain.Work
 	defer func() {
 		_ = rows.Close()
 	}()
-	var out []domain.WorkspaceRequest
+	var out []TerminalCallback
 	for rows.Next() {
 		var raw []byte
 		err = rows.Scan(&raw)
 		if err != nil {
 			return nil, err
 		}
-		var q domain.WorkspaceRequest
+		var q TerminalCallback
 		err = json.Unmarshal(raw, &q)
 		if err != nil {
 			return nil, err
@@ -76,8 +113,15 @@ func (db *DB) TerminalCallbacks(ctx context.Context, user string) ([]domain.Work
 	}
 	return out, rows.Err()
 }
-func (db *DB) ForgetTerminalCallback(ctx context.Context, user, job string) error {
-	_, err := db.sql.ExecContext(ctx, "DELETE FROM terminal_callbacks WHERE user=? AND job=?", user, job)
+func (db *DB) ForgetTerminalCallback(ctx context.Context, user string, q TerminalCallback) error {
+	if q.Completion == nil {
+		return errors.New("terminal result pending")
+	}
+	body, err := json.Marshal(q)
+	if err != nil {
+		return err
+	}
+	_, err = db.sql.ExecContext(ctx, "DELETE FROM terminal_callbacks WHERE user=? AND job=? AND request=?", user, q.ID, body)
 	return err
 }
 func (db *DB) OwnsChatWork(ctx context.Context, user string, a domain.ChatAddress) (bool, error) {

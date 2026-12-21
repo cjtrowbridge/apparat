@@ -81,7 +81,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `model_speed_test.go`: verifies executor and model isolation and weighted prefill/eval telemetry from stored inference results.
 
 - `hardware.go`: Records device-bound capacity in the approved GUI directory and saves each authenticated worker’s capacity snapshot on its client. Directory membership governs aggregation.
-- `terminal_callbacks.go`: Migration 33 records immutable command callbacks for the signed-in user. Polling recovers receipts without repeating commands.
+- `terminal_callbacks.go`: Migration 33 records immutable command callbacks for the signed-in user. Polling saves the first bounded completion in the request row before delivery. Retries compare the original row and remove only the acknowledged result. TestTerminalCallbackRestart verifies recovery.
 
 Schema revision 34 records the local Ollama model when a worker starts inference. Historical speed samples use the original exact-match packet when no local model was recorded.
 
@@ -103,11 +103,12 @@ Keep the cancellation marker and immutable job separate. Exclude cancelled queue
 
 - `managed_update.go`: Atomically check jobs, fence dispatch and recover a managed installation.
 
-preferences.go keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.
+preferences.go commits a caller-bound admission digest with initial setup progress. Superseded IDs cannot become new transfers. TestMeshModelRetry exercises lost replies and conflicting retries. It also keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.
 
 `projects.go` removes a trial registration only when its ID and location still match. A mismatch requires operator inspection. Run the WorkspaceTrial tests in internal/app to check isolation.
 - `relay_join.go`: stores device request blocks, isolated routing grants and alternate candidates under scoped local runtime keys. Enrollment cannot replace existing worker or personal state. The v1 alternate is updated atomically only for a later expiry. TestRelayHintFreshness in claim_test.go checks delayed and conflicting updates after reopening the database.
 
 - `device_jobs.go`: stores a scoped requester outbox and owner-authoritative direct jobs. Uses the existing task schema and a distinct service. Current user, device, worker and pool permissions apply before admission. Status and cancellation require the originating device.
 - `device_leases.go`: serializes bounded claims, expiry and result validation with the queue journal. Successful polls and owner-generated leases have durable references in local_runtime. TestDeviceJobFencing covers interruption, expired attempts, cancellation and loss of permission.
-- `device_leases_test.go`: reopens an isolated database and tests exact expiry, reassignment, cancellation, permission loss and corrupt receipts.
+- `device_leases_test.go`: reopens an isolated database and tests exact expiry, reassignment, cancellation, permission loss, concurrent claims, per-reader retention and corrupt receipts.
+- `queue_retention.go`: applies a signed pool_history policy at the named owner. Zero or absent retains all events. Positive values retain the recent window and each task’s latest revision. TestPinnedWorkerClaim verifies signed offline catch-up and restart.

@@ -265,7 +265,7 @@ func verifyReplayDecision(t *testing.T, call domain.ToolCall) {
 	d := domain.DecisionRequest{Model: args["model"], State: state}
 	err = json.Unmarshal([]byte(args["questions"]), &d.Questions)
 	if !valid || err != nil || d.Model != "laya:latest" || !d.Valid() || len(d.Questions) != 3 || d.Questions["resolved"].Type != "noul" || d.Questions["route"].Type != "choice" || d.Questions["impact"].Type != "score" {
-		t.Fatal("invalid typed decision request")
+		t.Fatalf("invalid typed decision request, arguments valid=%t, questions parsed=%t, model matched=%t, schema valid=%t, question count=%d", valid, err == nil, d.Model == "laya:latest", d.Valid(), len(d.Questions))
 	}
 }
 

@@ -126,6 +126,8 @@ func TestMeshModelRetry(t *testing.T) {
 	port := server.Listener.Addr().(*net.TCPAddr).Port
 	actor := fixtureActor(t, "Owner")
 	a := workerFixture(t, actor.person, actor.device, port)
+	observer := a
+	second, _ := routeFixtureClients(t, actor.person, fixtureDevice(t), port, &observer)
 	n, relay := routeFixtureClients(t, actor.person, actor.device, port, &a)
 	ctx := t.Context()
 	user := a.c.Access.User
@@ -170,7 +172,24 @@ func TestMeshModelRetry(t *testing.T) {
 			}
 		}
 	}
+	observe := func(want domain.ModelSetup) {
+		t.Helper()
+		reply, e := observer.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
+		mustInference(t, e)
+		second.rememberStatus(ctx, user, worker, reply.Status)
+		if reply.Status.Setups[tag] != want || second.database.TransferReplica(ctx, user, worker, tag) != want {
+			t.Fatal("second client disagreed with destination", want.Phase)
+		}
+	}
+	original := q
 	interrupt, done, first := start()
+	observe(first.Setups[tag])
+	mustInference(t, send(q))
+	changed := q
+	changed.Source = identity.Fingerprint(actor.device.Public())
+	if !errors.Is(send(changed), domain.ErrSetupChanged) {
+		t.Error("changed request reused a live setup ID")
+	}
 	relay.Keys.Lock()
 	stop := q
 	stop.Operation = "cancel-model"
@@ -196,12 +215,16 @@ func TestMeshModelRetry(t *testing.T) {
 	mustInference(t, relay.Keys.Unlock(""))
 	a.c, err = n.openWorkerPaths(ctx, domain.ClusterDevice{Fingerprint: worker, Cluster: a.c.Access.Cluster, Address: "127.0.0.1:1"})
 	mustInference(t, err)
+	observer.c, err = second.openWorkerPaths(ctx, domain.ClusterDevice{Fingerprint: worker, Cluster: a.c.Access.Cluster, Address: "127.0.0.1:1"})
+	mustInference(t, err)
 	interrupted := status().Setups[tag]
+	observe(interrupted)
 	if interrupted.Phase != "Interrupted" || interrupted.ID != q.ID || interrupted.Revision <= first.Setups[tag].Revision {
 		t.Fatal("interruption was lost", interrupted.Phase)
 	}
 	q.ID = commandID()
 	_, done, retry := start()
+	observe(retry.Setups[tag])
 	if !errors.Is(send(stop), domain.ErrSetupChanged) {
 		t.Fatal("old cancellation affected the retry")
 	}
@@ -211,6 +234,11 @@ func TestMeshModelRetry(t *testing.T) {
 		t.Fatal("retry did not run")
 	}
 	final := status().Setups[tag]
+	observe(final)
+	mustInference(t, send(q))
+	if !errors.Is(send(original), domain.ErrSetupChanged) {
+		t.Fatal("delayed admission revived superseded model transfer")
+	}
 	if final.Phase != "Cancelled" || final.ID != q.ID || final.Revision <= retry.Setups[tag].Revision {
 		t.Fatal("retry cancellation was lost")
 	}
@@ -224,6 +252,13 @@ func TestMeshModelRetry(t *testing.T) {
 	}
 	restarted, err := newInferencePool(ctx, a.p.db, a.p.keys, a.p.inventory)
 	mustInference(t, err)
+	mustInference(t, restarted.orderModel(ctx, a.c.Access, q))
+	if !errors.Is(restarted.orderModel(ctx, a.c.Access, original), domain.ErrSetupChanged) {
+		t.Fatal("worker restart forgot old model admission")
+	}
+	if !errors.Is(restarted.orderModel(ctx, observer.c.Access, q), domain.ErrSetupChanged) {
+		t.Fatal("second device reused the first device's operation")
+	}
 	if restarted.setup.snapshot()[tag] != final || restarted.nextSetup(ctx) {
 		t.Fatal("reloaded worker lost or restarted cancelled setup")
 	}

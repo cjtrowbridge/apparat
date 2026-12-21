@@ -210,7 +210,11 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 		q.ID = d.Inference.Setups[tag].ID
 		detail = tag + " on " + hostHeading(d) + ". Partial files may remain for a verified retry."
 	}
-	return label, domain.ClusterOption{Label: action, Confirm: detail, Run: func(ctx context.Context, _ string) error {
+	// Capture the identity at render time. The device may share its mutable
+	// inference snapshot with the next refresh.
+	revision := domain.InferenceDigest([]any{d.Cluster, d.Inference.Setups[tag].ID, q})
+	route := domain.ClusterRoute{Worker: d.Fingerprint, Target: tag, Pool: kind}
+	return label, domain.ClusterOption{ModelRevision: revision, Route: route, Label: action, Confirm: detail, Run: func(ctx context.Context, _ string) error {
 		return src.ModelOperation(ctx, d.Fingerprint, q)
 	}}
 }
@@ -247,7 +251,7 @@ func (g *Game) matrixActions(add registerAction) {
 						case "Cancel setup":
 							operation = "model-cancel"
 						}
-						add(operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label, func() {
+						add(operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label+"/"+opt.ModelRevision, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label, func() {
 							g.activateModel(d, name, k.id, opt)
 						})
 					}

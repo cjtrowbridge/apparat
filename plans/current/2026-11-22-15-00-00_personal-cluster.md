@@ -114,3 +114,7 @@ Use existing reader-specific pages and worker signing for compatible peers. Bind
 Verify bounded receipt progress alongside a full queue page, restart the reader between receipt pages and reconcile competing edits by independent administrators. Require an authenticated downgrade to remove the admin projection and received policy pages even when the login predates demotion. Reject a delayed page and require fresh authorization for a subsequent promotion. Use only disposable identities and databases.
 
 TestMeshPolicyRecovery reproduced receipt starvation and stale administrative data. The fixed relay fixture advanced both pages to 64, resumed after reader restart, rejected a stale edit and delayed receipts after demotion, and rebuilt the chain after fresh login. Independent administrators used isolated stores. Production history was unchanged.
+
+### December 21 · Phase 10 and 13 queue retention
+
+TestPinnedWorkerClaim now drives compaction through the signed administrator policy against an isolated owner. TestQueueHistoryWindow verifies quiet reader state, rollback of invalid settings, periodic compaction, restart and continued monotonic revisions. TestDeviceJobContention covers overlapping submissions, competing claims, separate user permissions and one terminal outcome. This narrows the remaining retention work to other stores and record classes. The owner retains the complete transition history unless explicitly configured.

@@ -11,6 +11,7 @@ type ClusterRoute struct {
 	Worker, Page, Pool, Target string
 }
 type ClusterOption struct {
+	ModelRevision  string
 	Label          string
 	Route          ClusterRoute
 	Input, Confirm string

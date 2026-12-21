@@ -3,6 +3,9 @@
 package persistence
 
 import (
+	"database/sql"
+	"errors"
+	"strconv"
 	"testing"
 	"time"
 
@@ -109,5 +112,196 @@ func TestDeviceJobFencing(t *testing.T) {
 	_, err = db.DeviceJobStatus(ctx, a, owner, j.ID, false)
 	if err == nil {
 		t.Fatal("corrupt receipt accepted")
+	}
+}
+
+func TestDeviceJobContention(t *testing.T) {
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := Open(ctx, t.TempDir()+"/contention.db")
+	check(err)
+	defer func() {
+		check(db.Close())
+	}()
+	check(db.Migrate(ctx))
+	keys := identity.NewSession(t.TempDir())
+	check(keys.Install(nil, "", "plain", "", "", true))
+	worker := identity.Fingerprint(keys.Public())
+	owner := identity.ClaimDigest("owner")
+	exec := func(q string, args ...any) {
+		t.Helper()
+		_, err := db.sql.ExecContext(ctx, q, args...)
+		check(err)
+	}
+	exec("INSERT INTO worker_cluster(singleton,cluster,worker,owner_user,authority_device) VALUES(1,'c',?,'u','d')", owner)
+	exec(`INSERT INTO cluster_users VALUES('c','u',X'00','approved',1),('c','v',X'00','approved',0);
+ INSERT INTO cluster_devices_authorized(cluster,user_id,device_id,public_binding) VALUES('c','u','d',X'00'),('c','v','phone',X'00');
+ INSERT INTO cluster_pools VALUES('c','p');
+ INSERT INTO pool_grants VALUES('c','p','v','hash-text');`)
+	exec("INSERT INTO pool_services VALUES('c','p',?,'hash-text'),('c','p',?,?)", owner, worker, DirectHash)
+	a := Access{Cluster: "c", User: "u", Device: "d"}
+	b := Access{Cluster: "c", User: "v", Device: "phone"}
+	now := time.Now()
+	next := func() string {
+		id, e := domain.NewID(now, nil)
+		check(e)
+		return id
+	}
+	j := DeviceJob{1, next(), "c", owner, "p", worker, DirectHash, "fixture"}
+	if db.SubmitDeviceJob(ctx, b, j) == nil {
+		t.Fatal("ordinary hash permission enabled delegation")
+	}
+	exec("INSERT INTO pool_grants VALUES('c','p','v',?)", DirectHash)
+	submits := make(chan error, 12)
+	for range cap(submits) {
+		go func() {
+			submits <- db.SubmitDeviceJob(ctx, b, j)
+		}()
+	}
+	for range cap(submits) {
+		check(<-submits)
+	}
+	_, err = db.DeviceJobStatus(ctx, a, owner, j.ID, false)
+	if err == nil {
+		t.Fatal("administrator retrieved another user's job")
+	}
+	events, err := db.QueueAfter(ctx, a, "p", 0)
+	check(err)
+	if len(events) != 0 {
+		t.Fatal("reader saw another user's events")
+	}
+	type reply struct {
+		l   DeviceLease
+		err error
+	}
+	polls := make(chan reply, 12)
+	for range cap(polls) {
+		poll := next()
+		go func() {
+			l, e := db.ClaimDeviceJob(ctx, owner, worker, "p", poll, now)
+			polls <- reply{l, e}
+		}()
+	}
+	var winner DeviceLease
+	for range cap(polls) {
+		r := <-polls
+		if errors.Is(r.err, sql.ErrNoRows) {
+			continue
+		}
+		check(r.err)
+		if winner.Lease != "" {
+			t.Fatal("multiple leases won")
+		}
+		winner = r.l
+	}
+	result, err := winner.Execute(keys)
+	check(err)
+	complete := func() error {
+		return db.UpdateDeviceLease(ctx, owner, worker, "p", winner.Lease, winner.Fence, 0, &result, now)
+	}
+	exec("INSERT INTO revoked_devices VALUES('c','phone')")
+	if complete() == nil {
+		t.Fatal("revoked requester retained authority")
+	}
+	exec("DELETE FROM revoked_devices WHERE device='phone'")
+	cancelled := make(chan error, 1)
+	go func() {
+		_, e := db.DeviceJobStatus(ctx, b, owner, j.ID, true)
+		cancelled <- e
+	}()
+	done := complete()
+	stopped := <-cancelled
+	if (done == nil) == (stopped == nil) {
+		t.Fatal("expected exactly one terminal mutation")
+	}
+	status, err := db.DeviceJobStatus(ctx, b, owner, j.ID, false)
+	check(err)
+	events, err = db.QueueAfter(ctx, b, "p", 0)
+	check(err)
+	if len(events) != 3 || events[2].State != status.State || status.Fence != 1 || (done == nil) != (status.State == "succeeded") {
+		t.Fatal("duplicate or inconsistent owner transitions")
+	}
+}
+
+// Reopen after more than one page of transitions. Retention must preserve
+// the latest state and each reader's own high water mark independently.
+func TestQueueHistoryWindow(t *testing.T) {
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	path := t.TempDir() + "/history.db"
+	open := func() *DB {
+		db, err := Open(ctx, path)
+		check(err)
+		check(db.Migrate(ctx))
+		return db
+	}
+	db := open()
+	_, err := db.sql.ExecContext(ctx, `INSERT INTO worker_cluster(singleton,cluster,worker,owner_user,authority_device) VALUES(1,'c','owner','u','d');
+ INSERT INTO cluster_users VALUES('c','u',X'00','approved',1),('c','v',X'00','approved',1);
+ INSERT INTO cluster_devices_authorized(cluster,user_id,device_id,public_binding) VALUES('c','u','d',X'00'),('c','v','phone',X'00');
+ INSERT INTO cluster_pools VALUES('c','p');
+ INSERT INTO pool_services VALUES('c','p','owner','hash-text');`)
+	check(err)
+	a := Access{Cluster: "c", User: "u", Device: "d"}
+	b := Access{Cluster: "c", User: "v", Device: "phone"}
+	set := func(value string) error {
+		tx, e := db.sql.BeginTx(ctx, nil)
+		if e != nil {
+			return e
+		}
+		defer func() {
+			_ = tx.Rollback()
+		}()
+		e = setQueueHistory(ctx, tx, identity.PolicyEdit{Cluster: "c", Target: "owner", Pool: "p", Value: value})
+		if e != nil {
+			return e
+		}
+		return tx.Commit()
+	}
+	for _, bad := range []string{"-1", "65537", "", "7.5"} {
+		if set(bad) == nil {
+			t.Fatal("invalid retention policy accepted")
+		}
+	}
+	check(db.SubmitHash(ctx, b, "p", "first", "fixture"))
+	check(db.CancelTask(ctx, b, "p", "first"))
+	check(set("4"))
+	for i := range 31 {
+		id := strconv.Itoa(i)
+		check(db.SubmitHash(ctx, a, "p", id, "fixture"))
+		check(db.CancelTask(ctx, a, "p", id))
+	}
+	check(db.Close())
+	db = open()
+	defer func() {
+		check(db.Close())
+	}()
+	changes, err := db.QueueAfter(ctx, b, "p", 1)
+	check(err)
+	if len(changes) != 1 || changes[0].Revision != 2 || changes[0].State != "cancelled" {
+		t.Fatal("quiet reader lost final observation")
+	}
+	changes, err = db.QueueAfter(ctx, a, "p", 0)
+	check(err)
+	if len(changes) != 33 || changes[0].Revision != 4 || changes[29].Revision != 61 || changes[32].Revision != 64 {
+		t.Fatal("wrong retention window")
+	}
+	check(set("0"))
+	check(db.SubmitHash(ctx, b, "p", "second", "fixture"))
+	check(db.CancelTask(ctx, b, "p", "second"))
+	changes, err = db.QueueAfter(ctx, b, "p", 2)
+	check(err)
+	if len(changes) != 2 || changes[0].Revision != 65 || changes[1].Revision != 66 {
+		t.Fatal("revision sequence changed")
 	}
 }

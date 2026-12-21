@@ -166,7 +166,7 @@ Open **Cluster → an inference type** for three tables with the same host colum
 
 At the end of a Cluster detail pane, scroll until the final row is completely above the floating PTT control. Check this with both top and bottom tab placements. On a narrow screen also check the last device, inference destination and project selector. The additional space belongs inside the scrolling list. Fixed action rows keep their height. A chat still anchors new messages at the bottom. See [physical observations](ui/pixel-baseline.md) and TestMatrixClearance.
 
-In Models by Host, navigate to Copy, Download or Cancel setup by keyboard or D-pad. Copy and Cancel setup run in place on activation. Keep the table open with inline progress or a safe error. Download alone opens cost confirmation with Back. Discovery follows the same rules. Exercise narrow and wide layouts and check stale actions after a status change.
+In Models by Host, navigate to Copy, Download or Cancel setup by keyboard or D-pad. Copy and Cancel setup run in place on activation. Keep the table open with inline progress or a safe error. Download alone opens cost confirmation with Back. Discovery follows the same rules. Exercise narrow and wide layouts and check stale actions after a status change. Keep the original Cancel setup control and command address during a simulated retry. Neither may cancel the replacement attempt. A registry confirmation opened before the worker or source changed must require a fresh selection. TestModelProgressRecovery checks both layouts.
 
 ## Device requests
 

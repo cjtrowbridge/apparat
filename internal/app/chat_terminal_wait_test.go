@@ -3,6 +3,8 @@
 package app
 
 import (
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"strings"
 	"testing"
 	"time"
 
@@ -48,4 +50,104 @@ func TestTerminalWaitContract(t *testing.T) {
 		t.Fatal("terminal_open accepted a host override")
 	}
 
+}
+
+// Simulate a disconnect after observing an exit and before delivering the
+// result to a chat. Reopening the local store must not cause another launch.
+func TestTerminalCallbackRestart(t *testing.T) {
+	ctx := t.Context()
+	path := t.TempDir() + "/callback.db"
+	actor := fixtureActor(t, "Owner")
+	n := &Runtime{Keys: actor.device, Personal: actor.person}
+	user := n.PlanningUser()
+	open := func() {
+		db, e := persistence.Open(ctx, path)
+		mustInference(t, e)
+		mustInference(t, db.Migrate(ctx))
+		n.database = db
+	}
+	open()
+	start := time.Now()
+	newID := func() string {
+		id, e := domain.NewID(start, nil)
+		mustInference(t, e)
+		return id
+	}
+	first := domain.WorkspaceRequest{Action: "chat-terminal-shared-command", ID: newID(), RelatedRun: newID(), Thread: newID(), Argument: "pwd", Deadline: start.Add(time.Second), Approved: true}
+	_, err := n.database.RememberTerminalCallback(ctx, user, first)
+	mustInference(t, err)
+	retry := first
+	retry.Deadline = first.Deadline.Add(time.Minute)
+	deadline, err := n.database.RememberTerminalCallback(ctx, user, retry)
+	mustInference(t, err)
+	if !deadline.Equal(first.Deadline) {
+		t.Fatal("retry extended original wait")
+	}
+	retry.Argument = "different"
+	_, err = n.database.RememberTerminalCallback(ctx, user, retry)
+	if err == nil {
+		t.Fatal("different command accepted")
+	}
+	result := persistence.TerminalCompletion{Message: "Exited 0\nfixture"}
+	mustInference(t, n.database.RecordTerminalCompletion(ctx, user, first, result))
+	if n.database.RecordTerminalCompletion(ctx, user, first, persistence.TerminalCompletion{Failed: true}) == nil {
+		t.Fatal("late timeout replaced completion")
+	}
+	second := first
+	second.ID = newID()
+	second.Deadline = start.Add(-time.Minute)
+	_, err = n.database.RememberTerminalCallback(ctx, user, second)
+	mustInference(t, err)
+	mustInference(t, n.database.Close())
+	open()
+	defer func() {
+		mustInference(t, n.database.Close())
+	}()
+	other, err := n.database.TerminalCallbacks(ctx, "unrelated")
+	mustInference(t, err)
+	if len(other) != 0 {
+		t.Fatal("callback crossed accounts")
+	}
+	items, err := n.database.TerminalCallbacks(ctx, user)
+	mustInference(t, err)
+	if len(items) != 2 {
+		t.Fatal("restart lost callbacks")
+	}
+	n.reconcileTerminalCallbacks(ctx)
+	for _, item := range items {
+		if item.ID == first.ID {
+			if item.Completion == nil || *item.Completion != result {
+				t.Fatal("restart lost the original observation")
+			}
+			n.finishTerminalCallback(ctx, user, item)
+		}
+	}
+	entries, err := n.database.PlanningEntries(ctx, user)
+	mustInference(t, err)
+	if len(entries) != 2 {
+		t.Fatal("expected two distinct completions", len(entries))
+	}
+	for _, item := range entries {
+		r := item.Request
+		if item.Operation != "global-terminal-result" || r.Session != first.Thread {
+			t.Fatal("wrong callback destination")
+		}
+		switch r.Turn {
+		case first.ID:
+			if r.Input != result.Message || r.Base != "ok" {
+				t.Fatal("recovered result changed")
+			}
+		case second.ID:
+			if r.Base != "failed" || !strings.Contains(r.Input, "Wait expired") {
+				t.Fatal("expired command reported success")
+			}
+		default:
+			t.Fatal("callback identity changed")
+		}
+	}
+	items, err = n.database.TerminalCallbacks(ctx, user)
+	mustInference(t, err)
+	if len(items) != 0 {
+		t.Fatal("delivered callbacks still pending")
+	}
 }

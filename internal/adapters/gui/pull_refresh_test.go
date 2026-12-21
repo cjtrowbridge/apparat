@@ -328,3 +328,62 @@ func TestModelActionRetryReceipt(t *testing.T) {
 	d.Inference.Setups[tag] = failed
 	check("")
 }
+
+// Replay the two independent observers from TestMeshModelRetry in both layouts.
+// A stale cancel control must never target the new download after reconnection.
+func TestModelProgressRecovery(t *testing.T) {
+	const tag = "laya:latest"
+	const pool = "decision-generation"
+	for _, width := range []int{390, 1500} {
+		g := inventoryGame(t, width, 800)
+		src := &matrixSetupFixture{projectionSource: &projectionSource{}}
+		g.runtimeInfo.Queries = src
+		d := g.serviceProjection.Devices[0]
+		d.Inference = &domain.InferenceStatus{Installer: true}
+		g.serviceProjection.Devices = []domain.ClusterDevice{d}
+		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+		for i, section := range tab.Sections {
+			if section.ActionID == pool {
+				g.selectSection(hud.TabCluster, i)
+			}
+		}
+		show := func(id, phase string, offline int64, want, button string) domain.ClusterOption {
+			t.Helper()
+			d.Inference.OfflineSince = offline
+			d.Inference.Setups = map[string]domain.ModelSetup{tag: {ID: id, Phase: phase, Completed: 32, Total: 100}}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			label, action := g.matrixChoice(d, tag, pool)
+			if label != want || action.Label != button || (action.Run != nil) != (button != "") {
+				t.Fatal(width, phase, label, action.Label)
+			}
+			return action
+		}
+		cancelID := func() string {
+			var target string
+			g.matrixActions(func(kind, owner, id, name, path string, open func()) {
+				if kind == "model-cancel" && owner == d.Fingerprint {
+					target = id
+				}
+			})
+			return target
+		}
+		old := show("first", "Downloading", 0, "Downloading 32%", "Cancel setup")
+		firstID := cancelID()
+		show("first", "Downloading", 1, "Last seen · Downloading 32%", "")
+		retry := show("first", "Interrupted", 0, "Interrupted", "Download")
+		if !g.currentDownload(retry) {
+			t.Fatal("current registry confirmation rejected")
+		}
+		show("second", "Downloading", 0, "Downloading 32%", "Cancel setup")
+		if firstID == "" || cancelID() == "" || firstID == cancelID() || g.currentDownload(retry) {
+			t.Fatal("old action address or cost confirmation survived retry")
+		}
+		g.activateModel(d, tag, pool, old)
+		if len(g.cluster.orders) != 0 {
+			t.Fatal("stale cancel reached new attempt", width)
+		}
+		show("second", "Cancelled", 0, "Cancelled", "Download")
+		g.Close()
+	}
+}

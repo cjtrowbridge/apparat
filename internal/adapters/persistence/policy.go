@@ -101,6 +101,8 @@ func applyEdit(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
 	case "revoke_device":
 		result, err = tx.ExecContext(ctx, `INSERT INTO revoked_devices(cluster,device) SELECT cluster,device_id FROM cluster_devices_authorized
 			WHERE cluster=? AND device_id=? AND device_id!=(SELECT authority_device FROM worker_cluster WHERE cluster=?) LIMIT 1`, e.Cluster, e.Target, e.Cluster)
+	case "pool_history":
+		return setQueueHistory(ctx, tx, e)
 	case "pool_quota":
 		limit, parseErr := strconv.Atoi(e.Value)
 		if parseErr != nil || limit < 1 || limit > 4096 {
@@ -174,7 +176,7 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	db.policyMu.Lock()
 	defer db.policyMu.Unlock()
 	expire := p.Edit.Kind == "pool_service" && p.Edit.Value == "remove" && p.Edit.Service == DirectHash
-	if expire {
+	if expire || p.Edit.Kind == "pool_history" {
 		db.queueMu.Lock()
 		defer db.queueMu.Unlock()
 	}
@@ -253,6 +255,9 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 		if json.Unmarshal([]byte(p.Edit.Value), &selected) != nil || slices.ContainsFunc(selected, domain.RetiredPool) {
 			return empty, errors.New("invalid pool selection")
 		}
+	}
+	if signer != nil && p.Edit.Kind == "pool_history" && p.Edit.Target != worker {
+		return empty, errors.New("history policy requires the local queue owner")
 	}
 	if signer != nil && domain.RetiredPool(p.Edit.Pool) {
 		return empty, errors.New("personal pool is retired")

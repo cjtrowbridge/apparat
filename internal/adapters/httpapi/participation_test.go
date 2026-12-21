@@ -3,7 +3,6 @@
 package httpapi
 
 import (
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -45,7 +44,7 @@ func checkPoolDirectoryUpgrade(t *testing.T, worker *identity.Session, other *Wo
 
 // Only the temporary TestPinnedWorkerClaim owner is compacted. Keep the
 // highest revision of each task, including tasks whose first event was lost.
-func checkQueueCatchup(t *testing.T, c *WorkerClient, owner *persistence.DB, path string, cached persistence.SignedReplica) {
+func checkQueueCatchup(t *testing.T, c *WorkerClient, owner *persistence.DB, cached persistence.SignedReplica, person *identity.Personal, phone *identity.Session, head *persistence.PolicyCursor) {
 	t.Helper()
 	ctx := t.Context()
 	check := func(err error) {
@@ -85,16 +84,18 @@ func checkQueueCatchup(t *testing.T, c *WorkerClient, owner *persistence.DB, pat
 		check(owner.SubmitHash(ctx, c.Access, pool, id, "fixture"))
 		check(owner.CancelTask(ctx, c.Access, pool, id))
 	}
-	temporary, err := sql.Open("sqlite", path)
+	edit := identity.PolicyEdit{Kind: "pool_history", ID: "retain", Cluster: c.Access.Cluster, Pool: pool, Target: c.Worker, Value: "1", Base: head.Revision}
+	event, err := c.ChangePolicy(ctx, person, phone, edit, head.Hash)
 	check(err)
-	res, err := temporary.ExecContext(ctx, `DELETE FROM pool_queue_events WHERE pool=? AND revision NOT IN
-		(SELECT MAX(revision) FROM pool_queue_events WHERE pool=? GROUP BY cluster,creator,task)`, pool, pool)
+	*head = persistence.PolicyCursor{Revision: edit.Base + 1, Hash: event.Hash()}
+	// Refresh the signed policy first. The missing transition must not
+	// invalidate the disconnected reader's previously confirmed cursor.
+	_, err = c.Sync(ctx, replica)
 	check(err)
-	check(temporary.Close())
-	n, err := res.RowsAffected()
+	_, start, err = replica.LocalReplica(ctx, c.Worker, c.Access)
 	check(err)
-	if n != 67 || !c.queuePages {
-		t.Fatal("missing compaction or queue negotiation", n)
+	if start.Queues[pool] != 1 || start.Revision <= cached.View.Revision || !c.queuePages {
+		t.Fatal("history change lost the offline cursor")
 	}
 	var page persistence.SyncPage
 	check(c.call(ctx, "POST", "/v1/sync", start, &page))

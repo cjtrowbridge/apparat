@@ -373,3 +373,19 @@ Implement the seven job and lease routes in the Phase 10 service matrix and Phas
 Include the Phase 10 reader projection in this checkpoint. Retain one latest state per task on each synchronized reader while keeping the owner event journal and audit intact. Verify page rollback, cursor preservation and withdrawal for a disconnected reader.
 
 **Isolated verification.** TestMeshDeviceJobs passed over separate primary and backup relay listeners with active grant removal, re-enrollment, owner status reconciliation and automatic executor polling. TestDeviceJobFencing passed exact expiry, restart, stale attempts and damaged receipts. TestMeshHashRecovery still passed. The reader projection now retains the latest row per task when a new page arrives. Owner history, requester outbox retention and policy history remain separate. See the [December 21 evidence](../../journal/2026-12-21.md). Keep 0.5, 0.6 and 0.8 open for the remaining workload, service and physical checks.
+
+### December 21 · Stage 0.6–0.7d recovery follow-up
+
+The published 0.2.23 replay skipped route evidence and mishandled a lost response. Make the read-first recovery procedure explicit in the shared chat instructions, preserve the existing scenarios and tool permissions, and requalify both scopes and the installed model. Exercise concurrent claims, permission changes and interrupted delivery for targeted work. Bound superseded queue transitions and verify offline catch-up without discarding current task state, receipts or attempts. These changes implement the Phase 10 replication and Phase 13 owner queue checks.
+
+For the Stage 0.5 model administration row, use two independently authenticated consoles over separate disposable relays. Check interrupted download, old admission after a retry, changed parameters under the same ID, restart and cancellation. Keep immutable admission evidence on the destination so reconnects cannot requeue a superseded operation. No real model or grant changes.
+
+TestModelProgressRecovery reproduced stale Cancel setup dispatch in a narrow grid with a shared status pointer. Bind controls, action addresses and pending confirmations to immutable destination, source, model and attempt details. Verify expiry on both layouts and retain the current keyboard, touch and controller paths.
+
+Stage 0.5 terminal recovery and Phase 11C. Separate callback polling from the inference and transcript loop. Persist the first bounded terminal result before delivery and replay that same receipt after restart. Verify timeouts, lost delivery, identity isolation, and stale acknowledgement handling with temporary stores. Leave process termination and command permissions unchanged.
+
+**December 21 results.** Signed history policy now drives the pinned offline reader test. Twelve competing admissions produced a single job. Twelve simultaneous polls produced one lease. Cancellation and completion produced one terminal transition. The owner retains all history unless explicitly configured. TestMeshModelRetry reproduced two stale admissions, then passed three times with two separate clients. TestModelProgressRecovery caught a Cancel selection surviving an attempt change and passed after binding the command to the displayed attempt. The [journal](../../journal/2026-12-21.md) distinguishes the six successful constrained recovery answers from the separate decision retry. Keep the physical alternate delivery requirement and remaining acceptance checks open.
+
+### Stage 0.8 · Linux ARM64 release qualification
+
+The first 0.2.24 attempt stopped before promotion. Under QEMU the saved gallery frame showed the second row selected. For the roadmap build governance and Stage 0.8 delivery check, observe the toolbar before sending a single Down press and observe the first tile before launching. Preserve the required Merge move and saved-state checks on both Linux architectures. This changes only the isolated artifact driver.

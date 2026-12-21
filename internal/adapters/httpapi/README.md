@@ -62,7 +62,7 @@ TestModelBlockResponseLimit checks the dedicated worker model-block envelope wit
 
 `live_workspace.go` rechecks idle watches every two seconds and negotiates explicit denial with the client. `TestPinnedWorkerClaim` exercises revocation without triggering a file event.
 
-`replication.go` implements replica catch-up. Sync processes all requested pool batches and one authorized policy receipt page before retrying full queue pages. A verified demotion replaces the administrator view and clears its receipt cursor before requesting reconnection. A promotion requires fresh authorization. Verify with TestMeshPolicyRecovery in internal/app.
+`replication.go` implements replica catch-up. TestPinnedWorkerClaim uses a signed pool_history proposal to compact the disposable owner, then restores a reader from a cursor older than retained events. Sync processes all requested pool batches and one authorized policy receipt page before retrying full queue pages. A verified demotion replaces the administrator view and clears its receipt cursor before requesting reconnection. A promotion requires fresh authorization. Verify with TestMeshPolicyRecovery in internal/app.
 
 - `device_jobs.go`: serves authenticated user submissions, status and cancellation and certificate-bound executor claims, renewal and signed completion on the seven [device job routes](../../../docs/api.md#direct-device-jobs). Invalid workload, grant or fence fails at the owner.
 - `device_job_client.go`: records the immutable outbound job before submission, verifies result bindings and uses the same pinned client transport for worker pulls. TestMeshDeviceJobs uses isolated endpoints and no production grants.
