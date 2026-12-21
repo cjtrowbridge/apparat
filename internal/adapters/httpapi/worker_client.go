@@ -176,6 +176,9 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 		}
 		return ErrDenied
 	}
+	if resp.StatusCode == http.StatusLocked {
+		return errors.New("worker participation is paused or could not be verified. Check Cluster → Devices before retrying")
+	}
 	if resp.StatusCode == http.StatusPreconditionFailed {
 		return ErrWorkspaceConflict
 	}

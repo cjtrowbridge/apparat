@@ -115,3 +115,7 @@ Phase 12 model setup and cancellation and Stage 0.5 administration. Exercise a s
 Include an explicit signed worker pause during a stalled registry stream and a role downgrade from a second administrator. Require revoked authority to stop further setup activity even without another byte or console connection. Preserve already installed data, and never roll back a completed provider action on the user's behalf.
 
 TestMeshModelRetry reproduced a cancelled job returning to Downloading after the client lost its memory cache and an equal-revision conflict. A signed pause left a stalled provider active past the five-second test deadline. After correction three shuffled race runs passed both TestMeshModelRetry and TestModelAccessWithdrawal. They use two isolated consoles, independent administrators, real worker authorization checks and a local registry stub. Physical cross-device installation remains separate.
+
+### 0.2.27 · Worker restart and Linux inventory
+
+[Release observations](../../journal/2026-12-21.md#0227--release-and-live-decision-generation-inventory) cover the installed Linux client attached across trashcan0 qualification. Refresh resolved all four unknown cells to Installed. The other two host columns retained distinct readiness and failure states. The Pixel passed offline qualification. Keep the simultaneous Android and Linux observation of a live transfer open.

@@ -392,9 +392,5 @@ func TestPinnedWorkerClaim(t *testing.T) {
 			t.Fatal("directory exposed over plaintext or expired session")
 		}
 	}
-	other.token = session.token
-	_, err = other.WhoAmI(ctx)
-	if err == nil {
-		t.Fatal("accepted another device's bearer token")
-	}
+	checkWorkerDenials(t, session, other, owner, client)
 }

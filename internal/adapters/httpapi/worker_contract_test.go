@@ -5,8 +5,14 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"runtime"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -118,5 +124,121 @@ func TestDirectJobContract(t *testing.T) {
 			t.Fatal(e)
 		}
 		validateSchema(t, doc, map[string]any{"$ref": "#/components/schemas/" + name}, wire)
+	}
+}
+
+// Run after the fixture revokes the second device. Only the disposable worker
+// is paused. Its owner must retain the participation route for recovery.
+func checkWorkerDenials(t *testing.T, admin, revoked *WorkerClient, person *identity.Personal, device *identity.Session) {
+	t.Helper()
+	data, err := os.ReadFile("../../../docs/openapi/apparat-v1.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Paths map[string]map[string]json.RawMessage
+	}
+	err = json.Unmarshal(data, &doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	pause, err := person.Propose(device, identity.PolicyEdit{Kind: "device_participation", ID: "fixture-pause", Base: 1, Target: admin.Worker, Cluster: admin.Access.Cluster, Value: "paused"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = admin.Participation(ctx, &pause)
+	if err != nil {
+		t.Fatal(err)
+	}
+	locked := workerClaims(nil, identity.NewSession(t.TempDir()), "", ctx)
+	const id = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+	expand := strings.NewReplacer("{id}", id, "{queue_id}", "aW50ZXJhY3RpdmU", "{lease_id}", id, "{digest}", strings.Repeat("a", 64), "{layer}", strings.Repeat("b", 64))
+	examples := map[int]string{
+		401: `{"error":"authentication_required"}`,
+		403: `{"error":"membership_required"}`,
+		423: `"worker participation paused"`,
+		503: `{"error":"worker_locked"}`,
+	}
+	total, sessions := 0, 0
+	for pattern, methods := range doc.Paths {
+		for verb, raw := range methods {
+			if verb == "servers" || verb == "parameters" {
+				continue
+			}
+			var op struct {
+				Phase     any `json:"x-phase"`
+				Security  []map[string][]string
+				Responses map[string]json.RawMessage
+			}
+			err = json.Unmarshal(raw, &op)
+			if err != nil {
+				t.Fatal(pattern, err)
+			}
+			if op.Phase != "worker" {
+				continue
+			}
+			total++
+			method, path := strings.ToUpper(verb), expand.Replace(pattern)
+			verify := func(code, want int, cache string, body io.Reader) {
+				t.Helper()
+				if code != want || cache != "no-store" {
+					t.Fatalf("%s %s status %d, want %d with no-store", method, pattern, code, want)
+				}
+				data, readErr := io.ReadAll(io.LimitReader(body, 256))
+				if readErr != nil || string(data) != examples[want] {
+					t.Fatalf("%s %s unexpected denial body for %d", method, pattern, want)
+				}
+				if op.Responses[strconv.Itoa(code)] == nil {
+					t.Errorf("%s %s missing %d", method, pattern, code)
+				}
+			}
+			rec := httptest.NewRecorder()
+			locked.ServeHTTP(rec, httptest.NewRequest(method, path, nil))
+			verify(rec.Code, 503, rec.Header().Get("Cache-Control"), rec.Body)
+			if len(op.Security) == 0 || op.Security[0]["workerBearer"] == nil {
+				continue
+			}
+			sessions++
+			send := func(c *WorkerClient, token string, want int) {
+				t.Helper()
+				req, err := http.NewRequestWithContext(ctx, method, c.base+path, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if token != "" {
+					req.Header.Set("Authorization", "Bearer "+token)
+				}
+				res, err := c.http.Do(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer func() {
+					closeErr := res.Body.Close()
+					if closeErr != nil {
+						t.Error(closeErr)
+					}
+				}()
+				verify(res.StatusCode, want, res.Header.Get("Cache-Control"), res.Body)
+			}
+			send(admin, "", 401)
+			// The wrong client certificate must fail before membership lookup.
+			send(revoked, admin.token, 401)
+			send(revoked, revoked.token, 403)
+			if pattern != "/v1/participation" {
+				send(admin, admin.token, 423)
+			}
+		}
+	}
+	if total != 44 || sessions != 33 {
+		t.Fatalf("worker operations %d, session operations %d", total, sessions)
+	}
+	_, err = admin.Inventory(ctx)
+	if err == nil || !strings.Contains(err.Error(), "Cluster → Devices") || errors.Is(err, ErrDenied) || domain.ContactInterrupted(err) {
+		t.Fatal("paused inventory must explain participation without revocation or transport retry", err)
+	}
+	_, err = admin.Participation(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 }

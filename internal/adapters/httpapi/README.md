@@ -7,6 +7,7 @@ Loopback-only read-only JSON mappings over the application query boundary. Numer
 - `server.go`: Serves bounded loopback-only read queries without persistence access.
 
 - `server_test.go`: Tests the loopback wire contract, bounded admission and safe failure mapping. The shared schema checker handles nullable lists and device maps.
+- TestPinnedWorkerClaim ends by pausing its disposable worker. The denial checks in `worker_contract_test.go` compare handler and pinned TLS status codes with every applicable OpenAPI operation, including templated jobs. Update operation counts and path examples when extending the contract. A 423 in the JSON client preserves the distinction between unavailable participation, revoked access and interrupted contact.
 - `worker_contract_test.go`: TestPinnedWorkerClaim calls checkWorkerContract for a pinned TLS session. Compare public metadata, membership, participation, governance, policy, model settings, hardware and task exchanges with OpenAPI without recording sensitive values.
 - `claim_tls.go`: Creates an ephemeral TLS leaf certified by the unlocked node identity. The claim client verifies TLS 1.3, the pinned root and the leaf name.
 - `claim_server.go`: Serves JSON public-key lookup and first-owner claims behind the existing Linux interface-granted listener. Limits request size and lifetime.

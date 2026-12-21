@@ -158,6 +158,16 @@ On an explicitly enabled interface the selected worker issues a short-lived chal
 
 ### Pinned worker API
 
+The pinned worker and loopback API have different error bodies. For worker calls, check the HTTP status first. A locked worker key returns 503 with `{"error":"worker_locked"}` if the request reaches the handler. TLS can fail earlier. Other service failures also use 503.
+
+| Worker session response | Meaning and recovery |
+| --- | --- |
+| 401 | A missing, expired or certificate-mismatched session returns `{"error":"authentication_required"}`. Renew the session with the enrolled device before retrying a read. |
+| 403 | A revoked device can receive `{"error":"membership_required"}`. Other denials depend on the operation. Check current authority before proceeding. |
+| 423 | The JSON string `"worker participation paused"` means participation is paused or the worker could not check it. Check **Cluster → Devices**. Session renewal cannot resolve this. The participation routes remain available to authorized clients. |
+
+TestPinnedWorkerClaim checks the locked handler for all 44 worker operations and the pinned session for 33 bearer operations. It verifies missing and mismatched credentials, revoked membership and the pause gate on the 31 operations outside participation. These checks cover status, the denial bodies above and cache policy. Operation-specific response examples and successful reads have separate coverage.
+
 Use the worker server in [OpenAPI](openapi/apparat-v1.yaml) for worker operations. The single-use login challenge expires after one minute. A response advertising `directory`, `participation` or `queuePages` with the string value `1` signals support for that extension. The client sends its platform when the directory feature is available. Approved sessions last up to five minutes and require the same device certificate on each call. `GET /v1/me` returns current access. HTTP 401 requires a fresh sign-in. On 403 check membership and operation scope. On 423 check worker participation. A locked worker can return 503.
 
 `GET /v1/participation` refreshes signed changes even on a paused worker. Administrators can POST a signed proposal there. A 409 can indicate replica catch-up or a rejected change. Read current participation before deciding whether to retry. For policy history POST a cursor such as `{"Revision":0,"Hash":""}` to `/v1/admin/policy`. A valid page contains Head and Events. After a conflict reload the authoritative view. The inference-pool, thinking-default and order-on-worker administration routes accept signed events of the corresponding kind.

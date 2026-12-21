@@ -399,3 +399,15 @@ TestRunnableQueueChanges reproduced a skipped row after cancellation and a repea
 ### Stage 0.8 · Rendered input during ARM64 qualification
 
 The first 0.2.27 qualification captured toolbar focus after the single fixed-duration Down press, with 672 matching toolbar pixels and no first-tile outline. Preserve one key press and the Merge save requirement. Release the key on observed focus or timeout, then verify focus again after release. Keep the driver on the canonical build path.
+
+### Stage 0.7–0.8 · Published 0.2.27
+
+[Delivery and reference checks](../../journal/2026-12-21.md#0227--release-and-live-decision-generation-inventory) passed at 3ae1812, including the ARM64 retry, Pixel package, trashcan0 and five authenticated package downloads. The 31 isolated release tests passed under race detection. The attached Linux GUI refreshed all four decision rows after the worker upgrade. The Pixel required biometric unlock for live data. cj-chromebase was offline, so the earlier two-bridge Files result remains separate from outstanding physical in-flight queue failover. Keep stages 1–6 paused.
+
+### Stage 0.7a and 0.7d · Worker denial contract
+
+Roadmap Phase 10 API and authorization. Compare every worker operation with the locked-key handler and each device-bound session operation with missing credentials, a revoked device and signed pause on the isolated pinned worker. Verify that participation remains available for recovery. Preserve production authorization and wire behavior. Correct the reference and add executable coverage to the existing fixture.
+
+The paused worker returned 423 on every ordinary authenticated route. For Stage 0.7 diagnostic clarity, distinguish this from a malformed reply in the shared JSON client. The worker also uses 423 when it cannot verify participation. Preserve that uncertainty, avoid login or transport retry and keep the distinction from revoked authority. Verify with a real Inventory call during the fixture pause and the normal release pipeline.
+
+[Worker contract results](../../journal/2026-12-21.md#stage-07a-and-07d--pinned-worker-errors) cover 44 operations with locked keys and 33 with a device-bound session. The client test reproduced an ambiguous pause and now verifies recovery guidance without revocation or transport retry. The common denial cases passed twice under race detection. Operation-specific failures beyond these four responses and live alternate queue recovery remain outside this result.
