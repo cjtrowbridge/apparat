@@ -298,7 +298,7 @@ func TestCancelledUnservedRequest(t *testing.T) {
 	if err != nil || s.Queued != 0 || len(s.Recent) != 1 || s.Recent[0].State != "cancelled" {
 		t.Fatal(s, err)
 	}
-	rows, err := db.RunnableInference(ctx, "self", true, 0, 10)
+	rows, err := db.RunnableInference(ctx, "self", true, nil, 10)
 	if err != nil || len(rows) != 0 {
 		t.Fatal(rows, err)
 	}
@@ -336,5 +336,58 @@ func TestTransitGrantIntersection(t *testing.T) {
 	granted, err := db.TransitGrants(ctx)
 	if err == nil || len(granted) > 0 {
 		t.Fatal("accepted damaged transit metadata")
+	}
+}
+
+func TestRunnableQueueChanges(t *testing.T) {
+	ctx := t.Context()
+	db := serviceDB(t)
+	admit := func(id, pool string) {
+		t.Helper()
+		job := domain.InferenceJob{Owner: "owner", User: "user", Pool: pool, Packet: domain.ChatRequest{Job: id}}
+		err := db.AdmitInference(ctx, job)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	admit("a", "Chat Pool")
+	admit("b", "Chat Pool")
+	admit("c", "Chat Pool")
+	admit("d", "Project Pool")
+	first, err := db.RunnableInference(ctx, "self", true, nil, 2)
+	if err != nil || len(first) != 2 || first[1].Job.Packet.Job != "b" {
+		t.Fatal("first page", err)
+	}
+	err = db.CancelGeneration(ctx, "owner", "user", "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := db.RunnableInference(ctx, "self", true, &first[1], 2)
+	if err != nil || len(second) != 2 || second[0].Job.Packet.Job != "c" || second[1].Job.Packet.Job != "d" {
+		t.Error("cancellation skipped the next eligible job", err)
+	}
+	admit("0", "Chat Pool")
+	admit("1", "Chat Pool")
+	second, err = db.RunnableInference(ctx, "self", true, &first[1], 2)
+	if err != nil || len(second) != 2 || second[0].Job.Packet.Job != "c" || second[1].Job.Packet.Job != "d" {
+		t.Error("arrival repeated an earlier job", err)
+	}
+
+	// A locally owned job comes before even the highest-priority queued row.
+	job, err := db.InferenceRecord(ctx, "d")
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.SealInference(ctx, domain.InferenceClaim{Executor: "self", Job: "d", Digest: domain.InferenceDigest(job.Job)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	owned, err := db.RunnableInference(ctx, "self", true, nil, 1)
+	if err != nil || len(owned) != 1 || owned[0].State != "owned" || owned[0].Job.Packet.Job != "d" {
+		t.Fatal("owned job lost priority", err)
+	}
+	next, err := db.RunnableInference(ctx, "self", true, &owned[0], 1)
+	if err != nil || len(next) != 1 || next[0].Job.Packet.Job != "0" {
+		t.Fatal("ownership boundary skipped first queued job", err)
 	}
 }

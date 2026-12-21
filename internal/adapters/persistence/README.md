@@ -28,7 +28,7 @@ Persistence code must expose application-level repositories and must not leak ra
 
 - `services.go`: Persists service intent and replaces observations transactionally.
 
-- `services_test.go`: Verifies transactional services, stale-probe fencing and backup recovery.
+- `services_test.go`: Verifies transactional services, stale-probe fencing and backup recovery. TestRunnableQueueChanges verifies cancellation, arrivals and the boundary between locally owned and queued jobs.
 
 - `retry.go`: Classifies SQLite contention without treating cancellation or corruption as retries.
 
@@ -67,7 +67,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 
 - `chat_models.go`: Persists revisioned scope defaults and session choices together.
 
-- `inference_jobs.go`: stores the agreed inference roster, immutable job inputs, exclusive ownership receipts, dispatch intent and terminal output. A conflicting roster or attempt is rejected. An interrupted dispatch requires reconciliation.
+- `inference_jobs.go`: stores the agreed inference roster, immutable job inputs, exclusive ownership receipts, dispatch intent and terminal output. A conflicting roster or attempt is rejected. An interrupted dispatch requires reconciliation. RunnableInference uses the last ownership class, pool priority and job ID to read the next page. Concurrent changes before that position cannot shift the page. New earlier arrivals are considered on the next pass.
 
 - `chat_work.go`: Durable owner outbox and immutable model packets. Migration 37 restores owner work for previously interrupted inference receipts so current turns can resume.
 

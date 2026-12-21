@@ -71,9 +71,7 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 		if s.cancel != nil {
 			s.cancel()
 		} else {
-			old.Phase = "Cancelled"
-			s.pending = nil
-			return p.saveProgress(ctx, name, &old)
+			return p.cancelQueuedSetup(ctx, name, old)
 		}
 		return nil
 	}
@@ -120,6 +118,36 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	p.signal()
 	return nil
 }
+
+// Caller holds setup.mu. A failed write must leave the queued attempt
+// available for an explicit retry with the original ID.
+func (p *inferencePool) cancelQueuedSetup(ctx context.Context, name string, old domain.ModelSetup) error {
+	old.Phase = "Cancelled"
+	err := p.saveProgress(ctx, name, &old)
+	if err == nil {
+		p.setup.pending = nil
+	}
+	return err
+}
+
+// A registry or peer can stop sending bytes. Check authority without waiting
+// for the next progress callback, only while a setup holds the worker slot.
+func (p *inferencePool) watchSetupAccess(ctx context.Context, a persistence.Access, stop context.CancelCauseFunc) {
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			if !p.setupAllowed(ctx, a) && ctx.Err() == nil {
+				stop(domain.ErrSetupDenied)
+				return
+			}
+		}
+	}
+}
+
 func (p *inferencePool) nextSetup(parent context.Context) bool {
 	s := &p.setup
 	s.mu.Lock()
@@ -142,7 +170,18 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 		}
 		s.mu.Unlock()
 	}
-	phase := p.executeSetup(ctx, a, *q, &result, progress)
+	run, stop := context.WithCancelCause(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		p.watchSetupAccess(run, a, stop)
+	}()
+	phase := p.executeSetup(run, a, *q, &result, progress)
+	stop(nil)
+	<-done
+	if errors.Is(context.Cause(run), domain.ErrSetupDenied) || ctx.Err() == nil && !p.setupAllowed(ctx, a) {
+		phase = "Access withdrawn"
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	result.Phase = phase

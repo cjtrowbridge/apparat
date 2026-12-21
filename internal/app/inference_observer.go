@@ -133,6 +133,8 @@ func (o *inferenceObserver) propagationTime(key string, start time.Time, complet
 
 // Preserve the beginning of a loss of contact across repeated unsuccessful polls.
 func (n *Runtime) inferenceOffline(key string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
 	now := time.Now().UnixMilli()
 	old, ok := n.peerInference.Load(key)
 	if ok && old.(domain.InferenceStatus).OfflineSince > 0 {

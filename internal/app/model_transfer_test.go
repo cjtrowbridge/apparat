@@ -102,8 +102,7 @@ func TestRegistryProgress(t *testing.T) {
 	}
 }
 
-func TestMeshModelRetry(t *testing.T) {
-	const tag = "laya:latest"
+func stalledModelRegistry(t *testing.T) int {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/version":
@@ -123,7 +122,12 @@ func TestMeshModelRetry(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
-	port := server.Listener.Addr().(*net.TCPAddr).Port
+	return server.Listener.Addr().(*net.TCPAddr).Port
+}
+
+func TestMeshModelRetry(t *testing.T) {
+	const tag = "laya:latest"
+	port := stalledModelRegistry(t)
 	actor := fixtureActor(t, "Owner")
 	a := workerFixture(t, actor.person, actor.device, port)
 	observer := a
@@ -250,6 +254,25 @@ func TestMeshModelRetry(t *testing.T) {
 	if !ok || cached.(domain.InferenceStatus).Setups[tag] != final || n.database.TransferReplica(ctx, user, worker, tag) != final {
 		t.Fatal("late progress revived a cancelled retry")
 	}
+	// A fresh client has no in-memory status to fence delayed responses.
+	key := user + "/" + worker
+	n.peerInference.Delete(key)
+	n.rememberStatus(ctx, user, worker, domain.InferenceStatus{})
+	n.rememberStatus(ctx, user, worker, retry)
+	late, _ := n.peerInference.Load(key)
+	if late.(domain.InferenceStatus).Setups[tag] != final {
+		t.Error("cold client displayed a cancelled retry as active")
+	}
+	conflicting := retry
+	conflicting.Setups = map[string]domain.ModelSetup{tag: retry.Setups[tag]}
+	stale := conflicting.Setups[tag]
+	stale.Revision = final.Revision
+	conflicting.Setups[tag] = stale
+	n.rememberStatus(ctx, user, worker, conflicting)
+	late, _ = n.peerInference.Load(key)
+	if late.(domain.InferenceStatus).Setups[tag] != final {
+		t.Error("equal revision changed a terminal result")
+	}
 	restarted, err := newInferencePool(ctx, a.p.db, a.p.keys, a.p.inventory)
 	mustInference(t, err)
 	mustInference(t, restarted.orderModel(ctx, a.c.Access, q))
@@ -261,5 +284,101 @@ func TestMeshModelRetry(t *testing.T) {
 	}
 	if restarted.setup.snapshot()[tag] != final || restarted.nextSetup(ctx) {
 		t.Fatal("reloaded worker lost or restarted cancelled setup")
+	}
+
+	// No provider bytes arrive after the first progress event. Pausing the
+	// destination must interrupt the stream without a console cancellation.
+	q.ID = commandID()
+	stopPull, finished, active := start()
+	defer stopPull()
+	pause, err := actor.person.Propose(actor.device, identity.PolicyEdit{Kind: "device_participation", Cluster: a.c.Access.Cluster, Target: worker, ID: commandID(), Base: 1, Value: "paused"})
+	mustInference(t, err)
+	_, err = observer.c.Participation(ctx, &pause)
+	mustInference(t, err)
+	select {
+	case <-finished:
+	case <-time.After(5 * time.Second):
+		stopPull()
+		<-finished
+		t.Fatal("paused worker retained a stalled download")
+	}
+	paused := pool.setup.snapshot()[tag]
+	if paused.ID != q.ID || paused.Phase != "Access withdrawn" || paused.Revision <= active.Setups[tag].Revision {
+		t.Fatal("missing terminal pause status", paused.Phase)
+	}
+	q.ID = commandID()
+	if pool.orderModel(ctx, a.c.Access, q) == nil {
+		t.Fatal("paused worker accepted a new install")
+	}
+}
+
+func TestModelAccessWithdrawal(t *testing.T) {
+	ctx := t.Context()
+	owner, guest := fixtureActor(t, "Owner"), fixtureActor(t, "Guest")
+	port := stalledModelRegistry(t)
+	a := workerFixture(t, owner.person, owner.device, port)
+	admin := a.c
+	login := func() *httpapi.WorkerClient {
+		t.Helper()
+		client, err := httpapi.OpenWorker(ctx, a.peer.Address, a.peer.ID, guest.person, guest.device)
+		mustInference(t, err)
+		return client
+	}
+	user := login().Access.User
+	var base uint64
+	var hash string
+	change := func(kind, target, value, service string) {
+		t.Helper()
+		edit := identity.PolicyEdit{ID: commandID(), Kind: kind, Target: target, Value: value, Service: service, Cluster: admin.Access.Cluster, Base: base}
+		event, err := admin.ChangePolicy(ctx, owner.person, owner.device, edit, hash)
+		mustInference(t, err)
+		hash = event.Hash()
+		base++
+	}
+	change("order_on_worker", a.peer.ID, admin.Access.User, admin.Access.Device)
+	change("user_role", user, "admin", "")
+	a.c = login()
+	_, _ = routeFixtureClients(t, guest.person, guest.device, port, &a)
+	const tag = "laya:latest"
+	q := domain.InferenceCommand{ID: commandID(), Operation: "install-model", Pool: "decision-generation", Model: domain.ModelRef{Worker: a.peer.ID, Name: tag, Provider: "ollama"}}
+	_, err := a.c.Inference(ctx, q)
+	mustInference(t, err)
+	stopped, cancel := context.WithCancel(ctx)
+	cancel()
+	s := &a.p.setup
+	s.mu.Lock()
+	err = a.p.cancelQueuedSetup(stopped, tag, s.results[tag])
+	intact := s.pending != nil && s.results[tag].Phase == "Queued"
+	s.mu.Unlock()
+	if err == nil || !intact {
+		t.Fatal("failed cancellation lost queued setup")
+	}
+	run, stop := context.WithTimeout(ctx, 12*time.Second)
+	defer stop()
+	done := make(chan bool, 1)
+	go func() {
+		done <- a.p.nextSetup(run)
+	}()
+	for s.snapshot()[tag].Completed != 32 {
+		select {
+		case <-done:
+			t.Fatal("setup did not reach registry", s.snapshot()[tag].Phase)
+		case <-run.Done():
+			t.Fatal("setup did not start")
+		case <-time.After(25 * time.Millisecond):
+		}
+	}
+	change("user_role", user, "approved", "")
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("withdrawal did not stop transfer")
+	}
+	if s.snapshot()[tag].Phase != "Access withdrawn" {
+		t.Fatal("missing withdrawal status", s.snapshot()[tag].Phase)
+	}
+	q.ID = commandID()
+	if a.p.orderModel(ctx, a.c.Access, q) == nil {
+		t.Fatal("stale role started another download")
 	}
 }

@@ -389,3 +389,13 @@ Stage 0.5 terminal recovery and Phase 11C. Separate callback polling from the in
 ### Stage 0.8 · Linux ARM64 release qualification
 
 The first 0.2.24 attempt stopped before promotion. Under QEMU the saved gallery frame showed the second row selected. For the roadmap build governance and Stage 0.8 delivery check, observe the toolbar before sending a single Down press and observe the first tile before launching. Preserve the required Merge move and saved-state checks on both Linux architectures. This changes only the isolated artifact driver.
+
+### Stage 0.5–0.6 · Dispatch during queue changes
+
+Phase 13 ordering and recovery. Exercise a cancellation and an arrival between two bounded reads of the same runnable queue. Preserve existing ownership, pool order, stable job IDs and single-slot dispatch. No live job changes. Verify the SQLite boundary and the multi-pool routed fixture with race detection, then the normal build.
+
+TestRunnableQueueChanges reproduced a skipped row after cancellation and a repeated row after two arrivals. Paging now resumes after the observed ownership class, pool priority and job ID. The same test confirms the transition from local ownership to queued work. Three shuffled race runs passed, including the two-relay backlog fixture, cancellation, role changes and model recovery. Each backlog run completed 20 eligible jobs in order with 17 incompatible jobs left queued. The next pass starts from the highest priority again.
+
+### Stage 0.8 · Rendered input during ARM64 qualification
+
+The first 0.2.27 qualification captured toolbar focus after the single fixed-duration Down press, with 672 matching toolbar pixels and no first-tile outline. Preserve one key press and the Merge save requirement. Release the key on observed focus or timeout, then verify focus again after release. Keep the driver on the canonical build path.

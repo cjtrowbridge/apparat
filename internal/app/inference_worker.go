@@ -43,8 +43,9 @@ func (p *inferencePool) dispatchNext(ctx context.Context) bool {
 	inventory := p.inventory.Snapshot()
 	blocked := map[string]bool{}
 	const batch = 16
-	for offset := 0; ctx.Err() == nil; offset += batch {
-		rows, err := p.db.RunnableInference(ctx, p.self, inventory.HasText(time.Now()) || inventory.HasDecision(time.Now()), offset, batch)
+	var after *domain.InferenceRecord
+	for ctx.Err() == nil {
+		rows, err := p.db.RunnableInference(ctx, p.self, inventory.HasText(time.Now()) || inventory.HasDecision(time.Now()), after, batch)
 		if err != nil {
 			return false
 		}
@@ -60,6 +61,7 @@ func (p *inferencePool) dispatchNext(ctx context.Context) bool {
 			p.observer.prune(blocked)
 			break
 		}
+		after = &rows[len(rows)-1]
 	}
 	return false
 }

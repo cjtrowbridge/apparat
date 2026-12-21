@@ -107,3 +107,11 @@ On the 0.2.11 source baseline, TestMeshModelRetry observed partial download prog
 ### December 21 · Phase 12 and mesh Stage 0.5
 
 TestMeshModelRetry used two independent authenticated consoles and two separate relays. Both observed 32 of 100 synthetic bytes, interruption across listener and inference pool restart, the replacement attempt and its cancellation. The first run exposed changed-source ID reuse and replay of an earlier setup after cancellation. The destination now commits an admission digest with initial progress and rejects superseded operations across restarts. Three consecutive race runs passed. TestModelProgressRecovery separately exercised the two viewports with the same sequence. Physical concurrent displays and production daemon restart during real transfers remain distinct requirements.
+
+### Check D · Cold client and delayed progress
+
+Phase 12 model setup and cancellation and Stage 0.5 administration. Exercise a stale progress reply after the client loses its in-memory view. Compare durable and live owner revisions, including equal-revision conflicts, missing tags and a rejected cancellation write. Preserve exact-attempt cancellation, offline restrictions and separate users. Use the existing two-console synthetic transfer fixture. No production model changes.
+
+Include an explicit signed worker pause during a stalled registry stream and a role downgrade from a second administrator. Require revoked authority to stop further setup activity even without another byte or console connection. Preserve already installed data, and never roll back a completed provider action on the user's behalf.
+
+TestMeshModelRetry reproduced a cancelled job returning to Downloading after the client lost its memory cache and an equal-revision conflict. A signed pause left a stalled provider active past the five-second test deadline. After correction three shuffled race runs passed both TestMeshModelRetry and TestModelAccessWithdrawal. They use two isolated consoles, independent administrators, real worker authorization checks and a local registry stub. Physical cross-device installation remains separate.

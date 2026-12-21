@@ -209,11 +209,35 @@ func (db *DB) InferenceAccess(ctx context.Context, cluster, user, pool, worker s
 	return yes, err
 }
 
-func (db *DB) RunnableInference(ctx context.Context, self string, ready bool, offset, limit int) ([]domain.InferenceRecord, error) {
-	rows, err := db.sql.QueryContext(ctx, `SELECT body,state,claim,output FROM inference_jobs WHERE (? AND state='queued' AND NOT `+cancelledJob+`) OR
- (json_extract(claim,'$.Executor')=? AND ? AND state='owned')
- ORDER BY CASE state WHEN 'owned' THEN 0 ELSE 1 END,
- CASE json_extract(body,'$.Pool') WHEN 'Chat Pool' THEN 0 WHEN 'Project Pool' THEN 1 WHEN 'Comrade Pool' THEN 2 ELSE 3 END,id LIMIT ? OFFSET ?`, ready, self, ready, limit, offset)
+// Resume after the last observed ordering key. Offset pagination shifts when
+// other workers claim, cancel or admit jobs between two bounded reads.
+func (db *DB) RunnableInference(ctx context.Context, self string, ready bool, after *domain.InferenceRecord, limit int) ([]domain.InferenceRecord, error) {
+	if !ready {
+		return nil, nil
+	}
+	state, pool, id := -1, 0, ""
+	order := domain.DefaultPools()
+	if after != nil {
+		state = 1
+		if after.State == "owned" {
+			state = 0
+		}
+		pool = len(order) - 1
+		for i, p := range order {
+			if p.Name == after.Job.Pool {
+				pool = i
+				break
+			}
+		}
+		id = after.Job.Packet.Job
+	}
+	rows, err := db.sql.QueryContext(ctx, `WITH candidates AS (
+ SELECT body,state,claim,output,id,CASE state WHEN 'owned' THEN 0 ELSE 1 END AS ownership,
+ CASE json_extract(body,'$.Pool') WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2 ELSE 3 END AS priority
+ FROM inference_jobs WHERE (state='queued' AND NOT `+cancelledJob+`) OR
+ (state='owned' AND json_extract(claim,'$.Executor')=?))
+ SELECT body,state,claim,output FROM candidates WHERE (ownership,priority,id)>(?,?,?)
+ ORDER BY ownership,priority,id LIMIT ?`, order[0].Name, order[1].Name, order[2].Name, self, state, pool, id, limit)
 	if err != nil {
 		return nil, err
 	}

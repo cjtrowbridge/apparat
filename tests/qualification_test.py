@@ -12,6 +12,22 @@ from scripts.build_orchestrator import BuildPlan
 
 
 class QualificationTest(unittest.TestCase):
+    def test_gallery_focus_release(self):
+        driver = evidence.artifact_acceptance
+        with patch.object(driver.time, "sleep"):
+            keys = []
+            driver.focus_first_tile(Mock(side_effect=["other", "toolbar", "toolbar", "tile", "tile"]), keys.append, 1)
+            self.assertEqual(keys, [1, 0])
+            for frames in [["toolbar", "tile", "other"], ["toolbar", "toolbar"]]:
+                keys = []
+                with self.assertRaises(ValueError):
+                    driver.focus_first_tile(Mock(side_effect=frames), keys.append, 0)
+                self.assertEqual(keys, [1, 0])
+            keys = []
+            with self.assertRaises(OSError):
+                driver.focus_first_tile(Mock(side_effect=["toolbar", OSError()]), keys.append, 1)
+            self.assertEqual(keys, [1, 0])
+
     def test_xvfb_uses_x11_without_changing_host_environment(self):
         plan = BuildPlan('linux/amd64/apparat', 'linux', 'amd64', 'apparat', Path('latest'), True)
         with patch.dict(os.environ, {'EGL_PLATFORM': 'wayland'}), patch.object(evidence.artifact_acceptance, 'run') as run:

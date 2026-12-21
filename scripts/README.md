@@ -188,7 +188,7 @@ process: an inherited Wayland EGL platform can crash before window creation.
 This affects host verification only, not the installed Steam Deck graphics driver
 or the parent desktop environment.
 
-Linux GUI artifact qualification enters the STMPCK toolbar with Enter, waits for the rendered toolbar focus before sending Down once to focus the first tile, checks the rendered outline in `gallery-focus.png`, then opens Merge and verifies its saved move. If either focus check times out, inspect the last frame. A slow emulator can still show the toolbar after the key has been sent.
+Linux GUI artifact qualification enters the STMPCK toolbar with Enter, waits for the rendered toolbar focus, holds Down once until the first tile takes focus and checks that the outline in `gallery-focus.png` remains after release, then opens Merge and verifies its saved move. If either focus check times out, inspect the last frame. A slow emulator can still show the toolbar after the key has been sent.
 
 - `trashcan_acceptance.py`: runs inside canonical Linux amd64 delivery, including reuse. Trusted batch public-key SSH to trashcan0 installs the verified worker in ~/.local/bin after an isolated smoke run and SHA-256 check. SSH unavailability is pending. A reachable incompatible host or failed install blocks publication. Optional systemd user service apparatd.service restarts on replacement.
 

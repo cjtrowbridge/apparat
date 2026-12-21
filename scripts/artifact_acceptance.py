@@ -126,6 +126,26 @@ def check_divider(x, xt, display, window, directory, pace):
             raise ValueError('Desktop divider did not track the second drag step')
 
 
+def focus_first_tile(observe, set_down, pace):
+    """A slow guest can miss a timed tap. Send one press and always release it."""
+    deadline = time.monotonic() + 8 * pace
+    while observe() != "toolbar":
+        if time.monotonic() >= deadline:
+            raise ValueError("Gallery toolbar did not receive directional focus")
+        time.sleep(.1)
+    try:
+        set_down(1)
+        while observe() != "tile":
+            if time.monotonic() >= deadline:
+                raise ValueError("First game tile did not receive directional focus")
+            time.sleep(.04)
+    finally:
+        set_down(0)
+    time.sleep(.4 * pace)
+    if observe() != "tile":
+        raise ValueError("First game tile lost focus after key release")
+
+
 def desktop_gui(binary, directory, runner=()):
     pace = 6 if runner else 1
     x = ctypes.CDLL('libX11.so.6')
@@ -202,25 +222,22 @@ def desktop_gui(binary, directory, runner=()):
         run('import','-window',found[1],directory/'stmpck.png')
         # Enter the gallery toolbar, then move down into the first game tile.
         press(0xff0d)
-        moved = False
         from PIL import Image
         focus = directory/'gallery-focus.png'
-        deadline = time.monotonic() + 8 * pace
-        while True:
+        def observe():
             run('import', '-window', found[1], focus)
             with Image.open(focus) as frame:
                 tile = frame.crop((0, frame.height//10, frame.width//3, frame.height//4))
-                if moved and sum(pixel == (255, 216, 96) for pixel in tile.convert('RGB').getdata()) >= 100:
-                    break
+                if sum(pixel == (255, 216, 96) for pixel in tile.convert('RGB').getdata()) >= 100:
+                    return "tile"
                 toolbar = frame.crop((0, 0, frame.width//5, frame.height//18))
-                if not moved and sum(pixel == (255, 216, 96) for pixel in toolbar.convert('RGB').getdata()) >= 100:
-                    press(0xff54)
-                    moved = True
-            if time.monotonic() >= deadline:
-                if not moved:
-                    raise ValueError('Gallery toolbar did not receive directional focus')
-                raise ValueError('First game tile did not receive directional focus')
-            time.sleep(.25 * pace)
+                if sum(pixel == (255, 216, 96) for pixel in toolbar.convert('RGB').getdata()) >= 100:
+                    return "toolbar"
+            return "other"
+        def down(state):
+            xt.XTestFakeKeyEvent(display, x.XKeysymToKeycode(display, 0xff54), state, 0)
+            x.XSync(display, 0)
+        focus_first_tile(observe, down, pace)
         press(0xff0d)
         press(0xff0d)
         for direction in (0xff51, 0xff52, 0xff53, 0xff54):

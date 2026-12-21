@@ -54,7 +54,7 @@ func initialSetup(q domain.InferenceCommand) domain.ModelSetup {
 }
 
 func (n *Runtime) rememberStatus(ctx context.Context, user, worker string, status domain.InferenceStatus) {
-	if user == "" || n.Personal == nil || n.Personal.Fingerprint() != user {
+	if ctx.Err() != nil || user == "" || n.Personal == nil || n.Personal.Fingerprint() != user {
 		return
 	}
 	n.mu.Lock()
@@ -68,11 +68,14 @@ func (n *Runtime) rememberStatus(ctx context.Context, user, worker string, statu
 	status.Setups = maps.Clone(status.Setups)
 	refresh := false
 	for tag, v := range status.Setups {
-		if v.Revision == 0 {
-			continue
-		}
 		last := old.Setups[tag]
-		if last.Revision > v.Revision {
+		if last.Revision == 0 {
+			// A cold console may receive an older watch response before
+			// the first current inventory read. SQLite holds the last
+			// authenticated revision for this user, destination and tag.
+			last = n.database.TransferReplica(ctx, user, worker, tag)
+		}
+		if last.Revision > 0 && last.Revision >= v.Revision {
 			status.Setups[tag] = last
 			continue
 		}
@@ -96,6 +99,9 @@ func (n *Runtime) restoreTransferDisplay(ctx context.Context, user string, row *
 	for _, entry := range domain.ModelCatalog() {
 		state := n.database.TransferReplica(ctx, user, row.Fingerprint, entry.Tag)
 		if !state.Active() {
+			continue
+		}
+		if row.Inference != nil && row.Inference.Setups[entry.Tag].Revision >= state.Revision {
 			continue
 		}
 		if row.Inference == nil {
