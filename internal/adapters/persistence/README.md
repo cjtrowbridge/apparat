@@ -107,3 +107,7 @@ preferences.go keeps the latest destination transfer revision per scope and tag.
 
 `projects.go` removes a trial registration only when its ID and location still match. A mismatch requires operator inspection. Run the WorkspaceTrial tests in internal/app to check isolation.
 - `relay_join.go`: stores device request blocks, isolated routing grants and alternate candidates under scoped local runtime keys. Enrollment cannot replace existing worker or personal state. The v1 alternate is updated atomically only for a later expiry. TestRelayHintFreshness in claim_test.go checks delayed and conflicting updates after reopening the database.
+
+- `device_jobs.go`: stores a scoped requester outbox and owner-authoritative direct jobs. Uses the existing task schema and a distinct service. Current user, device, worker and pool permissions apply before admission. Status and cancellation require the originating device.
+- `device_leases.go`: serializes bounded claims, expiry and result validation with the queue journal. Successful polls and owner-generated leases have durable references in local_runtime. TestDeviceJobFencing covers interruption, expired attempts, cancellation and loss of permission.
+- `device_leases_test.go`: reopens an isolated database and tests exact expiry, reassignment, cancellation, permission loss and corrupt receipts.

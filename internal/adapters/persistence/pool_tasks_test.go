@@ -352,9 +352,20 @@ func TestQueueSnapshotWithdrawalDuringCatchup(t *testing.T) {
 	// Both requests saw the same policy before either queue had a local cursor.
 	first := SyncPage{Queues: map[string][]QueueChange{
 		"shared": {{ID: "one", Revision: 5, State: "queued"}},
-		"kept":   {{ID: "two", Revision: 9, State: "running"}},
+		"kept":   {{ID: "two", Revision: 6, State: "queued"}, {ID: "two", Revision: 9, State: "running"}},
 	}}
 	check(db.ApplyReplica(ctx, worker, reader, before, first))
+	var retained int
+	check(db.sql.QueryRowContext(ctx, "SELECT COUNT(*) FROM replica_queue WHERE pool='kept'").Scan(&retained))
+	if retained != 1 {
+		t.Fatal("superseded observation still present")
+	}
+	_, current, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	broken := SyncPage{Queues: map[string][]QueueChange{"kept": {{ID: "two", Revision: 10, State: "cancelled"}, {ID: "two", Revision: 8}}}}
+	if db.ApplyReplica(ctx, worker, reader, current, broken) == nil {
+		t.Fatal("committed partial page")
+	}
 	snapshot(before, 2, "kept")
 	_, hidden, err := db.LocalReplica(ctx, worker, reader)
 	check(err)

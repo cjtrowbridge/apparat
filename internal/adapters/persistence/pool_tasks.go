@@ -201,7 +201,7 @@ func (db *DB) CancelTask(ctx context.Context, a Access, pool, id string) error {
 		return err
 	}
 	var fence int64
-	err = tx.QueryRowContext(ctx, "UPDATE pool_tasks SET state='cancelled',lease_until=0,updated_ms=? WHERE cluster=? AND pool=? AND id=? AND creator=? AND state IN ('running','queued') RETURNING fence", time.Now().UnixMilli(), a.Cluster, pool, id, a.User).Scan(&fence)
+	err = tx.QueryRowContext(ctx, "UPDATE pool_tasks SET state='cancelled',lease_until=0,updated_ms=? WHERE cluster=? AND pool=? AND id=? AND creator=? AND service=? AND state IN ('running','queued') RETURNING fence", time.Now().UnixMilli(), a.Cluster, pool, id, a.User, HashService).Scan(&fence)
 	if errors.Is(err, sql.ErrNoRows) {
 		return errors.New("task unavailable for cancellation")
 	}

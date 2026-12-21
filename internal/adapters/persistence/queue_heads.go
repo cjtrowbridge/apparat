@@ -62,3 +62,26 @@ func queueAccess(ctx context.Context, tx *sql.Tx, a Access, pool string) error {
 	}
 	return nil
 }
+
+// Removing a direct grant expires every active lease for that executor.
+// Publish the resulting reader cursors only after the policy transaction commits.
+func poolHeads(ctx context.Context, tx *sql.Tx, cluster, pool string) (map[queueView]int64, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT creator,MAX(revision) FROM pool_queue_events WHERE cluster=? AND pool=? GROUP BY creator", cluster, pool)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	heads := make(map[queueView]int64)
+	for rows.Next() {
+		var user string
+		var rev int64
+		err = rows.Scan(&user, &rev)
+		if err != nil {
+			return nil, err
+		}
+		heads[queueView{cluster, pool, user}] = rev
+	}
+	return heads, rows.Err()
+}

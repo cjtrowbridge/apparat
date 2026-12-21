@@ -187,76 +187,13 @@
         "security": [{"mutualTLS": []}]
       }
     },
-    "/v1/jobs": {
-      "post": {
-        "summary": "Submit an asynchronous workload job",
-        "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
-        "responses": {"202": {"description": "Job accepted", "headers": {"Location": {"schema": {"type": "string"}}}}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
-    "/v1/jobs/{id}": {
-      "get": {
-        "summary": "Get job state",
-        "parameters": [{"$ref": "#/components/parameters/ID"}],
-        "responses": {"200": {"description": "Job state"}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
-    "/v1/jobs/{id}/cancel": {
-      "post": {
-        "summary": "Cancel a job",
-        "parameters": [{"$ref": "#/components/parameters/ID"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
-        "responses": {"202": {"description": "Cancellation accepted"}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
-    "/v1/queues/{queue_id}/jobs": {
-      "post": {
-        "summary": "Submit a job to the authoritative queue owner",
-        "parameters": [{"$ref": "#/components/parameters/QueueID"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
-        "responses": {"202": {"description": "Queue owner validated, persisted, and accepted the job", "headers": {"Location": {"schema": {"type": "string"}}}}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
-    "/v1/queues/{queue_id}/claims": {
-      "post": {
-        "summary": "Poll or long-poll the queue owner for a compatible worker lease",
-        "parameters": [{"$ref": "#/components/parameters/QueueID"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
-        "responses": {"200": {"description": "One bounded lease selected by the queue owner"}, "204": {"description": "No compatible work is currently available"}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
-    "/v1/queues/{queue_id}/leases/{lease_id}/heartbeat": {
-      "post": {
-        "summary": "Renew or report bounded progress for an active worker lease",
-        "parameters": [{"$ref": "#/components/parameters/QueueID"}, {"$ref": "#/components/parameters/LeaseID"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
-        "responses": {"202": {"description": "Heartbeat accepted by the queue owner"}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
-    "/v1/queues/{queue_id}/leases/{lease_id}/complete": {
-      "post": {
-        "summary": "Submit a signed terminal result or failure to the queue owner",
-        "parameters": [{"$ref": "#/components/parameters/QueueID"}, {"$ref": "#/components/parameters/LeaseID"}, {"$ref": "#/components/parameters/IdempotencyKey"}],
-        "responses": {"202": {"description": "Result accepted for authoritative validation and idempotent completion"}},
-        "x-phase": "future",
-        "description": "Not served by the Phase 8 loopback listener. Requires a later authenticated implementation.",
-        "security": [{"mutualTLS": []}]
-      }
-    },
+    "/v1/jobs": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"post":{"summary":"Submit an asynchronous workload job","parameters":[{"$ref":"#/components/parameters/IdempotencyKey"}],"responses":{"202":{"description":"Job accepted","headers":{"Location":{"schema":{"type":"string"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/JobAccepted"}}}},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[],"workerBearer":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DeviceJob"}}}}}},
+    "/v1/jobs/{id}": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"get":{"summary":"Get job state","parameters":[{"$ref":"#/components/parameters/ID"}],"responses":{"200":{"description":"Job state","content":{"application/json":{"schema":{"$ref":"#/components/schemas/JobStatus"}}}},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[],"workerBearer":[]}]}},
+    "/v1/jobs/{id}/cancel": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"post":{"summary":"Cancel a job","parameters":[{"$ref":"#/components/parameters/ID"},{"$ref":"#/components/parameters/IdempotencyKey"}],"responses":{"202":{"description":"Cancellation accepted","content":{"application/json":{"schema":{"$ref":"#/components/schemas/JobStatus"}}}},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[],"workerBearer":[]}]}},
+    "/v1/queues/{queue_id}/jobs": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"post":{"summary":"Submit a job to the authoritative queue owner","parameters":[{"$ref":"#/components/parameters/QueueID"},{"$ref":"#/components/parameters/IdempotencyKey"}],"responses":{"202":{"description":"Queue owner validated, persisted, and accepted the job","headers":{"Location":{"schema":{"type":"string"}}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/JobAccepted"}}}},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[],"workerBearer":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DeviceJob"}}}}}},
+    "/v1/queues/{queue_id}/claims": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"post":{"summary":"Poll once for a targeted hash job","parameters":[{"$ref":"#/components/parameters/QueueID"},{"$ref":"#/components/parameters/IdempotencyKey"}],"responses":{"200":{"description":"One bounded lease selected by the queue owner","content":{"application/json":{"schema":{"$ref":"#/components/schemas/DeviceLease"}}}},"204":{"description":"No compatible work is currently available"},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/JobPoll"}}}}}},
+    "/v1/queues/{queue_id}/leases/{lease_id}/heartbeat": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"post":{"summary":"Renew a fenced lease","parameters":[{"$ref":"#/components/parameters/QueueID"},{"$ref":"#/components/parameters/LeaseID"},{"$ref":"#/components/parameters/IdempotencyKey"}],"responses":{"202":{"description":"Heartbeat accepted by the queue owner","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LeaseAccepted"}}}},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LeaseHeartbeat"}}}}}},
+    "/v1/queues/{queue_id}/leases/{lease_id}/complete": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"post":{"summary":"Commit a signed hash result","parameters":[{"$ref":"#/components/parameters/QueueID"},{"$ref":"#/components/parameters/LeaseID"},{"$ref":"#/components/parameters/IdempotencyKey"}],"responses":{"202":{"description":"Result accepted for authoritative validation and idempotent completion","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LeaseAccepted"}}}},"400":{"description":"Invalid request"},"401":{"description":"Authentication required"},"403":{"description":"Job unavailable"},"409":{"description":"Conflict or expired attempt"},"423":{"description":"Worker paused"},"503":{"description":"Worker unavailable"}},"x-phase":"worker","description":"Version 1 direct-hash-text on the pinned queue owner. Queue IDs are unpadded base64url of UTF-8 pool names.","security":[{"mutualTLS":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LeaseCompletion"}}}}}},
     "/v1/events": {
       "get": {
         "summary": "Cursor-based long polling",
@@ -311,6 +248,15 @@
       "IdempotencyKey": {"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string"}}
     },
     "schemas": {
+      "DeviceJob": {"type":"object","required":["Version","ID","Cluster","Owner","Pool","Executor","Service","Input"],"properties":{"Version":{"type":"integer","enum":[1]},"ID":{"type":"string"},"Cluster":{"type":"string"},"Owner":{"type":"string"},"Pool":{"type":"string"},"Executor":{"type":"string"},"Service":{"type":"string","enum":["direct-hash-text"]},"Input":{"type":"string","description":"At most 4096 UTF-8 bytes"}}},
+      "JobStatus": {"type":"object","required":["ID","Owner","Pool","Executor","State","Fence"],"properties":{"ID":{"type":"string"},"Owner":{"type":"string"},"Pool":{"type":"string"},"Executor":{"type":"string"},"State":{"type":"string","enum":["queued","running","succeeded","cancelled"]},"Fence":{"type":"integer"},"Result":{"$ref":"#/components/schemas/DeviceResult"}}},
+      "DeviceResult": {"type":"object","required":["Lease","JobDigest","Hash","Fence","Key","Signature"],"properties":{"Lease":{"type":"string"},"JobDigest":{"type":"string"},"Hash":{"type":"string"},"Fence":{"type":"integer"},"Key":{"type":"string"},"Signature":{"type":"string"}}},
+      "DeviceLease": {"type":"object","required":["Job","Lease","Fence","Until"],"properties":{"Job":{"$ref":"#/components/schemas/DeviceJob"},"Lease":{"type":"string"},"Fence":{"type":"integer"},"Until":{"type":"integer"}}},
+      "JobPoll": {"type":"object","required":["Version","Service","Slots"],"properties":{"Version":{"type":"integer","enum":[1]},"Service":{"type":"string","enum":["direct-hash-text"]},"Slots":{"type":"integer","enum":[1]}}},
+      "LeaseHeartbeat": {"type":"object","required":["Fence","Until"],"properties":{"Fence":{"type":"integer"},"Until":{"type":"integer"}}},
+      "LeaseCompletion": {"type":"object","required":["Fence","Until","Result"],"properties":{"Fence":{"type":"integer"},"Until":{"type":"integer","enum":[0]},"Result":{"$ref":"#/components/schemas/DeviceResult"}}},
+      "JobAccepted": {"type":"object","required":["ID"],"properties":{"ID":{"type":"string"}}},
+      "LeaseAccepted": {"type":"object","required":["Lease"],"properties":{"Lease":{"type":"string"}}},
       "WorkerKey": {"type":"object","required":["kind","fingerprint","public_key"],"properties":{"kind":{"type":"string"},"fingerprint":{"type":"string"},"public_key":{"type":"string","contentEncoding":"base64"}}},
       "LoginChallenge": {"type":"object","required":["worker","challenge"],"properties":{"worker":{"type":"string"},"challenge":{"type":"string"},"directory":{"type":"string"},"participation":{"type":"string"},"queuePages":{"type":"string"}}},
       "WorkerAccess": {"type":"object","required":["Cluster","User","Device","Admission","Admin"],"properties":{"Cluster":{"type":"string"},"User":{"type":"string"},"Device":{"type":"string"},"Admission":{"type":"string"},"Admin":{"type":"boolean"}}},

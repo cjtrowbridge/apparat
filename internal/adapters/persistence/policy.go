@@ -133,6 +133,9 @@ func applyEdit(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
 			query = "DELETE FROM " + table + " WHERE cluster=? AND pool=? AND " + column + "=? AND service=?"
 		}
 		result, err = tx.ExecContext(ctx, query, e.Cluster, e.Pool, e.Target, e.Service)
+		if err == nil && e.Kind == "pool_service" && e.Value == "remove" && e.Service == DirectHash {
+			_, err = tx.ExecContext(ctx, `UPDATE pool_tasks SET lease_until=0 WHERE cluster=? AND pool=? AND lease_worker=? AND service=? AND state='running'`, e.Cluster, e.Pool, e.Target, DirectHash)
+		}
 	default:
 		return errors.New("unknown policy edit")
 	}
@@ -170,6 +173,11 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	}
 	db.policyMu.Lock()
 	defer db.policyMu.Unlock()
+	expire := p.Edit.Kind == "pool_service" && p.Edit.Value == "remove" && p.Edit.Service == DirectHash
+	if expire {
+		db.queueMu.Lock()
+		defer db.queueMu.Unlock()
+	}
 	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
 		return empty, err
@@ -263,9 +271,19 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	if err != nil {
 		return empty, err
 	}
+	var affected map[queueView]int64
+	if expire {
+		affected, err = poolHeads(ctx, tx, p.Edit.Cluster, p.Edit.Pool)
+		if err != nil {
+			return empty, err
+		}
+	}
 	err = db.commitView(ctx, tx)
 	if err != nil {
 		return empty, err
+	}
+	for view, head := range affected {
+		db.queueHeads[view] = head
 	}
 	db.policyHeads[p.Edit.Cluster] = PolicyCursor{revision + 1, event.Hash()}
 	return event, nil

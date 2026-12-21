@@ -87,3 +87,36 @@ func checkWorkerContract(t *testing.T, client *WorkerClient, db *persistence.DB,
 	}
 	check("/v1/tasks/cancel", TaskRequest{Pool: pool, ID: "pending"})
 }
+
+func TestDirectJobContract(t *testing.T) {
+	data, err := os.ReadFile("../../../docs/openapi/apparat-v1.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	err = json.Unmarshal(data, &doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := persistence.DeviceResult{Key: []byte("key"), Signature: []byte("signature")}
+	samples := map[string]any{
+		"DeviceJob":       persistence.DeviceJob{},
+		"JobStatus":       persistence.JobStatus{Result: &result},
+		"JobPoll":         JobPoll{},
+		"DeviceLease":     persistence.DeviceLease{},
+		"LeaseHeartbeat":  LeaseUpdate{},
+		"LeaseCompletion": LeaseUpdate{Result: &result},
+	}
+	for name, sample := range samples {
+		raw, e := json.Marshal(sample)
+		if e != nil {
+			t.Fatal(e)
+		}
+		var wire any
+		e = json.Unmarshal(raw, &wire)
+		if e != nil {
+			t.Fatal(e)
+		}
+		validateSchema(t, doc, map[string]any{"$ref": "#/components/schemas/" + name}, wire)
+	}
+}

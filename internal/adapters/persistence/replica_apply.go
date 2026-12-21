@@ -96,6 +96,16 @@ func (db *DB) ApplyReplica(ctx context.Context, w string, a Access, cursor SyncC
 			}
 			head = e.Revision
 		}
+		// This reader stores current observations. Only the owner needs the
+		// transition journal. Retain the maximum revision for every task,
+		// which also preserves the page cursor across a restart.
+		if len(changes) > 0 {
+			_, err = tx.ExecContext(ctx, `DELETE FROM replica_queue WHERE worker=?1 AND user=?2 AND device=?3 AND pool=?4
+ AND revision NOT IN (SELECT MAX(revision) FROM replica_queue WHERE worker=?1 AND user=?2 AND device=?3 AND pool=?4 GROUP BY json_extract(body,'$.ID'))`, w, a.User, a.Device, pool)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	if page.Usage != nil {
 		raw, err := json.Marshal(page.Usage)

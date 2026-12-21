@@ -107,7 +107,16 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		return true
 	}
 	worker := identity.Fingerprint(keys.Public())
-	switch r.URL.Path {
+	route := r.URL.Path
+	jobRoute := parseJobRoute(route)
+	if jobRoute.action != "" {
+		if jobRoute.peer() {
+			a.peerJobs(w, r, worker, jobRoute)
+			return true
+		}
+		route = "/v1/jobs"
+	}
+	switch route {
 	case "/v1/auth/challenge":
 		if r.Method != http.MethodGet {
 			respond(w, 405, map[string]string{"error": "method_not_allowed"})
@@ -141,7 +150,7 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		respond(w, 200, map[string]any{"access": access, "token": token})
 	case "/v1/inference/peer":
 		a.inferenceRoute(w, r, nil)
-	case "/v1/participation", "/v1/inference/preview", "/v1/inference/live", "/v1/inference", "/v1/chat/models/live", "/v1/chat/models", "/v1/inventory/hardware", "/v1/inventory", "/v1/admin/inventory/ollama", "/v1/workspace/catalog", "/v1/workspace/live", "/v1/workspace", "/v1/admin/git/projects", "/v1/admin/git/providers", "/v1/admin/git/operation", "/v1/admin/git/accounts", "/v1/sync", "/v1/admin/view", "/v1/tasks/submit", "/v1/tasks/changes", "/v1/tasks/cancel", "/v1/tasks/result", "/v1/me", "/v1/admin/propose", "/v1/admin/inference-pool", "/v1/admin/thinking-default", "/v1/admin/order-on-worker", "/v1/admin/policy":
+	case "/v1/jobs", "/v1/participation", "/v1/inference/preview", "/v1/inference/live", "/v1/inference", "/v1/chat/models/live", "/v1/chat/models", "/v1/inventory/hardware", "/v1/inventory", "/v1/admin/inventory/ollama", "/v1/workspace/catalog", "/v1/workspace/live", "/v1/workspace", "/v1/admin/git/projects", "/v1/admin/git/providers", "/v1/admin/git/operation", "/v1/admin/git/accounts", "/v1/sync", "/v1/admin/view", "/v1/tasks/submit", "/v1/tasks/changes", "/v1/tasks/cancel", "/v1/tasks/result", "/v1/me", "/v1/admin/propose", "/v1/admin/inference-pool", "/v1/admin/thinking-default", "/v1/admin/order-on-worker", "/v1/admin/policy":
 		raw := r.Header.Get("Authorization")
 		token, ok := strings.CutPrefix(raw, "Bearer ")
 		a.Lock()
@@ -163,6 +172,10 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		paused, pauseErr := a.db.IsPaused(r.Context(), access.Cluster, worker)
 		if pauseErr != nil || paused {
 			respond(w, http.StatusLocked, "worker participation paused")
+			return true
+		}
+		if route == "/v1/jobs" {
+			a.userJobs(w, r, worker, access, jobRoute)
 			return true
 		}
 		if r.URL.Path == "/v1/inference" {

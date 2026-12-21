@@ -139,6 +139,7 @@ Use knowledge/apparat/inference/test-worker-readiness for a reachable worker wit
 ## knowledge/apparat/queues
 Identify the permitted pool, session home, queue owner and eligible executor.
 Use the current Cluster pool and task views to check service grants, enabled devices and workload support. The global chat session home handles intake. A project stays with its checkout owner. Choose a compatible model using knowledge/apparat/inference/model-selection. Submit once through the authorized operation. Follow the job ID, inspect status and retrieve the committed result. Report the executor only if confirmed by a receipt. A bridge carries traffic. It has no additional vote and cannot approve work. Use knowledge/apparat/queues/recovery after a disconnect.
+The direct-hash-text worker API sends at most 4096 bytes to one explicitly enrolled peer. It cannot run a model or command. The original requester checks its job ID on the pinned owner. A cached status is only the last confirmed observation. A worker whose grant was removed must obtain a fresh lease after re-enrollment.
 
 ## knowledge/apparat/queues/recovery
 Reconcile a lost reply, pending vote or uncertain provider start before retrying.

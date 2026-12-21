@@ -31,6 +31,9 @@ func claimVoters(roster domain.InferenceRoster, owner, executor string) domain.I
 
 func (p *inferencePool) startWorkers(ctx context.Context, workers *sync.WaitGroup) {
 	workers.Go(func() {
+		p.watchDirectJobs(ctx)
+	})
+	workers.Go(func() {
 		p.watchParticipation(ctx)
 	})
 	workers.Go(func() {

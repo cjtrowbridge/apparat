@@ -659,6 +659,8 @@ The connection layer uses TLS 1.3 mutual device authentication. Mutating request
 
 Today's loopback diagnostic API exposes safe read-only queries. Phase 10 first adds local authentication. Anonymous callers receive a JSON authentication message and can read the node public key. An owner-issued local token grants access to protected queries. Later, enrolled LAN and WireGuard peers use mutual TLS and scoped device authorization. See the [route and error contract](docs/api.md#planned-phase-10-local-authentication-contract).
 
+The pinned worker supports [direct device jobs](docs/api.md#direct-device-jobs) for bounded text hashing. Signed pool policy must explicitly enroll the executor. The owner records one job, issues a time-limited lease and verifies the signed result. When disconnected, a requester can inspect its last confirmed status and retry the original ID after reconnecting. This API is separate from chat inference.
+
 The initial API surface is:
 
 ```text

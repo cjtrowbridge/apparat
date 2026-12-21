@@ -225,3 +225,5 @@ The knowledge declaration in `chat_tools.go` points to setup, mesh troubleshooti
 - `relay_grant.go`: restricts a device-only relay to approved callers and pinned final workers.
 - `mesh_hints.go`: carries a signed, expiring alternate hop on compatible connections. A hint cannot authorize service access.
 - `device_requests_linux_test.go`: verifies single-use Cluster decisions, exact expiry, restart-safe blocks and real TLS enrollment with isolated accounts. TestMeshSearchRecovery checks the four-attempt cap and authentication through a fifth candidate on retry. TestMeshRouteCache checks expiry-ordered eviction at 256 entries and delayed failure handling.
+- `mesh_device_jobs_test.go`: TestMeshDeviceJobs runs the owner job and lease protocol over authenticated transit, checking withdrawal, wrong executor, retry, signature, cancellation and read recovery with isolated stores.
+- `device_jobs.go`: polls explicitly enrolled hash owners on the active roster. Stops on shutdown, skips withdrawn peers and retries a lost response with the original identity. TestMeshDeviceJobs checks route and permission failures.

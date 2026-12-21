@@ -73,3 +73,7 @@ The GUI stored one private LAN IP and port per worker. Three workers answered tr
 ## Acceptance
 
 From outside the LAN with Wi-Fi disabled, test the approved address and port, then pinned Apparat authentication, Projects, inventory, a read-only terminal operation and an isolated queued turn. Test worker-to-worker validation separately. Repeat after listener restart, LAN return, VPN loss, route overlap, denied grant, changed pin and revocation during a stream. Confirm no duplicate action, no credentials sent to a different identity and no unintended listener. Repeat on Linux and the authorized Pixel 4a. A Tailscale ping alone cannot qualify the application path.
+
+## Targeted hash jobs
+
+A requester sends a stable job ID to its pinned owner over direct HTTPS or the authenticated tunnel. An enrolled worker polls that owner separately and signs the hash result. The requester can lose its relay without changing the executor or owner. Reconnect to the same owner and inspect the same ID. An earlier local observation cannot establish current progress. See [device job recovery](api.md#direct-device-jobs) for permissions, lease expiry and retries.

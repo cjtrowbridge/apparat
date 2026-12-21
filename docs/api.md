@@ -33,9 +33,30 @@ Send JSON POST requests to the pinned worker over the direct or transit connecti
 
 After an interruption, reconnect to the same owner and check changes and result with the original ID. A missing response leaves completion unknown. HTTP 400 indicates an invalid request envelope or missing artifact configuration, 401 requires renewed authentication, 403 covers denied or unavailable tasks including conflicting IDs, and 423 indicates paused or unavailable participation. TestMeshHashRecovery exercises these routes against an isolated worker.
 
+## Direct device jobs
+
+These worker HTTPS endpoints support one version 1 workload, `direct-hash-text`. Use synthetic text for verification. Input travels to both the queue owner and executor and persists in the requester outbox and owner database. The requester pins the owner even on a transit connection. A relay cannot read the inner request. See [wire schemas](openapi/apparat-v1.yaml).
+
+Enroll the owner for `hash-text` and the distinct executor for `direct-hash-text` in the same named pool through signed pool service policy. Both workers need those assignments. The automatic executor checks its active roster and local assignments every ten seconds. It rechecks before execution. Default membership alone enables no remote execution. The requester needs an approved personal device, a current worker bearer session and administrative authority or permission for both services. The originating device reads and cancels through the hash queue permission. Other devices for that user can see queue transition metadata. Executor calls use the enrolled mTLS device identity.
+
+| Method and path | Body and Idempotency-Key | Success |
+| --- | --- | --- |
+| POST `/v1/jobs` or `/v1/queues/{queue_id}/jobs` | DeviceJob with Version 1, ID, Cluster, Owner, Pool, Executor, Service and Input. Use the job ULID as key. | 202 with ID and Location after persistence |
+| GET `/v1/jobs/{id}` | No body or key | 200 with state and fence, plus signed result on success |
+| POST `/v1/jobs/{id}/cancel` | Empty body and job ULID as key | 202 with cancelled status |
+| POST `/v1/queues/{queue_id}/claims` | Version 1, Service direct-hash-text, Slots 1. Use a new poll ULID and retain it for retries. | 204 if idle or 200 with Job, Lease, Fence and Until |
+| POST `/v1/queues/{queue_id}/leases/{lease_id}/heartbeat` | Fence and absolute Until in Unix milliseconds. Join lease ULID and Until with a hyphen for the key. | 202 with Lease |
+| POST `/v1/queues/{queue_id}/leases/{lease_id}/complete` | Fence, Until zero and Result. Use lease ULID as key. | 202 with Lease after owner validation |
+
+Encode the UTF-8 pool name (1–128 bytes) as unpadded base64url for queue_id. Use the original name in JSON. Input is limited to 4096 UTF-8 bytes. An executor may hold one live direct lease per owner. A lease lasts 60 seconds. A renewal can extend it to at most 90 seconds from the owner's current clock and five minutes from issuance. Removing the assignment expires the lease. Re-enrollment requires a new claim. A new attempt increments the fence. The executor signs the job digest, lease, fence, hash and public key. The owner verifies the signature, executor pin and SHA-256 of the input. The requester verifies the returned receipt against its saved submission.
+
+After a lost reply retry an identical submission, successful poll, heartbeat or completion with its original key. An empty poll reserves nothing. Reconnect to the same owner and query the original ID. A cached status is the last confirmed observation only. HTTP 400 indicates malformed input, 401 needs a renewed login, 403 indicates denied or unavailable work, 409 indicates a conflict such as a stale lease or exhausted capacity, and 423 indicates paused user operations. Do not resubmit under a new ID on transport failure.
+
+TestMeshDeviceJobs exercises a disposable relay and executor. TestDeviceJobFencing controls the owner clock across a database restart. TestDirectJobContract checks the JSON shapes. The [broader queue design](#planned-queue-owner-and-worker-pull-semantics) still includes other workload classes, deadlines and long polling. This API adds no shell, model installation or GUI submission control.
+
 ## Endpoint roadmap
 
-The six Phase 8 loopback reads are implemented. The general project, job and queue routes below are design targets. For current worker operations use the scoped protocols above and the OpenAPI entries marked `x-phase: worker`.
+The six Phase 8 loopback reads are implemented. The general project, service and artifact routes below are design targets. For current worker operations use the scoped protocols above and the OpenAPI entries marked `x-phase: worker`.
 
 - `GET /v1/health`: health, version, readiness, and clock state.
 - `GET /v1/device`: authenticated device identity, roles, and trust state.
@@ -47,13 +68,6 @@ The six Phase 8 loopback reads are implemented. The general project, job and que
 - `GET /v1/projects/{id}`: read an owned project's authorized summary and current availability.
 - `GET /v1/projects/{id}/tasks`: list the owned project's Apparat Task entrypoints and trigger summaries.
 - `POST /v1/projects/{id}/tasks/{task_id}/runs`: manually request a Task run; a Task does not require a trigger.
-- `POST /v1/jobs`: submit an asynchronous workload job through the receiving device's local routing façade.
-- `GET /v1/jobs/{id}`: inspect job state.
-- `POST /v1/jobs/{id}/cancel`: request cancellation.
-- `POST /v1/queues/{queue_id}/jobs`: submit a job to the authoritative queue owner.
-- `POST /v1/queues/{queue_id}/claims`: let an authorized inference worker poll or long-poll the owner for a compatible leased task.
-- `POST /v1/queues/{queue_id}/leases/{lease_id}/heartbeat`: renew or report bounded progress for an active lease.
-- `POST /v1/queues/{queue_id}/leases/{lease_id}/complete`: post a signed result or failure to the owner for authoritative validation and completion.
 - `GET /v1/events?after={cursor}&wait={duration}`: cursor-based event long-polling.
 - `POST /v1/project-transactions`: submit owner-authoritative project mutations.
 - `POST /v1/artifacts`: begin a bounded authenticated artifact upload and receive an upload resource.

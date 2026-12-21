@@ -121,6 +121,19 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 	if err != nil {
 		return err
 	}
+	jobPath := parseJobRoute(path)
+	if jobPath.action != "" && method == "POST" {
+		key := jobPath.id
+		switch job := input.(type) {
+		case persistence.DeviceJob:
+			key = job.ID
+		case JobPoll:
+			key = job.Poll
+		case LeaseUpdate:
+			key = updateKey(jobPath.id, job)
+		}
+		req.Header.Set("Idempotency-Key", key)
+	}
 	req.Header.Set("Apparat-Device-Directory", "1")
 	req.Header.Set("Apparat-Participation", "1")
 	req.Header.Set("Apparat-Thinking-Default", "1")
@@ -175,7 +188,19 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 			return domain.ModelError(detail.Error)
 		}
 	}
-	if err != nil || len(body) > 1<<20 || resp.StatusCode != 200 {
+	expected := 200
+	if jobPath.action != "" {
+		if resp.StatusCode == 204 && jobPath.action == "claims" {
+			return nil
+		}
+		if resp.StatusCode == 409 {
+			return persistence.ErrJobConflict
+		}
+		if method == "POST" && jobPath.action != "claims" {
+			expected = 202
+		}
+	}
+	if err != nil || len(body) > 1<<20 || resp.StatusCode != expected {
 		return errors.New("worker denied the operation or returned an invalid response")
 	}
 	return json.Unmarshal(body, output)
