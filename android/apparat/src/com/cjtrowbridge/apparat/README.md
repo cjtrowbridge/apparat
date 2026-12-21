@@ -46,3 +46,5 @@ ChatPlayer.java serializes message playback on a worker and cancels buffered Aud
 - `ChatPlayer.java`: Owns streaming playback and lifecycle cancellation.
 - `PocketModel.java`: Runs local speech synthesis with ONNX Runtime.
 - `SpeechPhrases.java`: Groups English text by sentence and line, then splits long clauses. PocketModel resets state and inserts 100 ms of silence between phrases. Flattening paragraphs into fixed-width input can rush or garble later speech. Run tests/SpeechPhrasesTest.java with this class through the build gate, then play a multi-paragraph message, interrupt during the second sentence and replay on Pixel.
+
+- `LanRecords.java`: holds up to 128 validated names per Wi-Fi discovery session and invalidates old lookups on loss, pause or network replacement. LanBrowser discards callbacks from retired listeners and backs off five seconds after a start failure. Run LanRecordsTest and check browsing after switching Wi-Fi on a device.

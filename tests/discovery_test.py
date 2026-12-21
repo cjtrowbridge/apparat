@@ -202,3 +202,33 @@ class ScheduleTest(unittest.TestCase):
         self.assertFalse(discovery.claim_update(db, manual=True, now=90103))
         discovery.update_command(db, "enable", [])
         self.assertFalse(discovery.claim_update(db, now=90104))
+
+
+class BrowserTest(unittest.TestCase):
+    def test_avahi_capacity_and_goodbye(self):
+        signals = {}
+        browser = Mock()
+        browser.connect_to_signal.side_effect = lambda key, callback: signals.update({key: callback})
+        bus = Mock()
+        bus.get_object.return_value = browser
+        modules = {"dbus.mainloop.glib": Mock(), "gi.repository": Mock()}
+        output = io.StringIO()
+        with patch.dict(sys.modules, modules), patch.object(discovery, "avahi", return_value=(bus, Mock())), \
+             patch.object(socket, "if_nametoindex", return_value=7), contextlib.redirect_stdout(output):
+            discovery.browse("fixture")
+
+            def emit(name, proto=0, add=True, index=7, flags=0):
+                signals["ItemNew" if add else "ItemRemove"](index, proto, name, discovery.TYPE, "local", flags)
+                return json.loads(output.getvalue().splitlines()[-1])
+
+            for i in range(128):
+                emit("host" + str(i))
+            self.assertEqual(len(emit("host1")), 128)
+            self.assertEqual(len(emit("host2", flags=8)), 128)
+            self.assertEqual(len(emit("host129")), 128)
+            self.assertEqual(len(emit("host1", add=False)), 127)
+            self.assertEqual(len(emit("bad host")), 127)
+            self.assertEqual(len(emit("wrongnet", index=8)), 127)
+            self.assertEqual(len(emit("HOST2", proto=1)), 127)
+            self.assertEqual(len(emit("host2", add=False)), 127)
+            self.assertEqual(len(emit("host2", proto=1, add=False)), 126)

@@ -8,6 +8,7 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 	"golang.org/x/net/ipv4"
 	"net"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -57,14 +58,22 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		return err
 	}
 	endpoint := &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
-	expires := map[string]time.Time{}
+	stop := context.AfterFunc(ctx, func() {
+		_ = conn.Close()
+	})
+	defer stop()
+	expires := browseRecords{}
 	var previous []string
 	update(nil)
 	var next time.Time
 	buf := make([]byte, 9000)
 	for ctx.Err() == nil {
-		now := time.Now()
-		if now.After(next) {
+		now := time.Now().Round(0)
+		// Wall time includes suspend on hosts whose monotonic clock stops during sleep.
+		if !now.Before(next) || next.Sub(now) > 5*time.Second {
+			if !interfaceActive(iface, local) {
+				return errors.New("selected network changed")
+			}
 			_, err = conn.WriteToUDP(data, endpoint)
 			if err != nil {
 				return err
@@ -76,43 +85,93 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 			return err
 		}
 		n, from, err := conn.ReadFromUDP(buf)
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		var timeout net.Error
 		if err != nil && (!errors.As(err, &timeout) || !timeout.Timeout()) {
 			return err
 		}
-		var response dnsmessage.Message
-		if err == nil && from.Port == 5353 && response.Unpack(buf[:n]) == nil && response.Response {
-			for _, record := range response.Answers {
-				ptr, ok := record.Body.(*dnsmessage.PTRResource)
-				if !ok || !strings.EqualFold(record.Header.Name.String(), name.String()) {
-					continue
-				}
-				full := ptr.PTR.String()
-				suffix := "." + name.String()
-				if len(full) <= len(suffix) || !strings.EqualFold(full[len(full)-len(suffix):], suffix) {
-					continue
-				}
-				label := full[:len(full)-len(suffix)]
-				if record.Header.TTL == 0 {
-					delete(expires, label)
-				} else if !expires[label].IsZero() || len(expires) < 128 {
-					expires[label] = now.Add(time.Duration(min(record.Header.TTL, 30)) * time.Second)
-				}
-			}
+		var reply []byte
+		if err == nil && from.Port == 5353 {
+			reply = buf[:n]
 		}
-		var names []string
-		for label, expiry := range expires {
-			if now.After(expiry) {
-				delete(expires, label)
-			} else {
-				names = append(names, label)
-			}
-		}
-		sort.Strings(names)
+		names := expires.refresh(time.Now().Round(0), name, reply)
 		if !slices.Equal(previous, names) {
 			update(names)
 			previous = names
 		}
 	}
 	return ctx.Err()
+}
+
+func interfaceActive(iface *net.Interface, local net.IP) bool {
+	current, err := net.InterfaceByIndex(iface.Index)
+	if err != nil || current.Name != iface.Name || current.Flags&net.FlagUp == 0 {
+		return false
+	}
+	addrs, err := current.Addrs()
+	if err != nil {
+		return false
+	}
+	for _, a := range addrs {
+		ip, _, _ := net.ParseCIDR(a.String())
+		if ip.Equal(local) {
+			return true
+		}
+	}
+	return false
+}
+
+var labelPattern = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
+
+func ValidLabel(label string) bool {
+	return labelPattern.MatchString(label)
+}
+
+type browseRecord struct {
+	label  string
+	expiry time.Time
+}
+
+type browseRecords map[string]browseRecord
+
+func (records browseRecords) refresh(now time.Time, service dnsmessage.Name, data []byte) []string {
+	for key, entry := range records {
+		if !now.Before(entry.expiry) {
+			delete(records, key)
+		}
+	}
+	var response dnsmessage.Message
+	if len(data) > 0 && response.Unpack(data) == nil && response.Response && !response.Truncated && response.RCode == dnsmessage.RCodeSuccess {
+		suffix := "." + service.String()
+		for _, r := range response.Answers {
+			ptr, ok := r.Body.(*dnsmessage.PTRResource)
+			if !ok || r.Header.Class&0x7fff != dnsmessage.ClassINET || !strings.EqualFold(r.Header.Name.String(), service.String()) {
+				continue
+			}
+			full := ptr.PTR.String()
+			n := len(full) - len(suffix)
+			if n <= 0 || !strings.EqualFold(full[n:], suffix) || !ValidLabel(full[:n]) {
+				continue
+			}
+			key := strings.ToLower(full[:n])
+			entry, exists := records[key]
+			if r.Header.TTL == 0 {
+				delete(records, key)
+			} else if exists || len(records) < 128 {
+				if !exists {
+					entry.label = full[:n]
+				}
+				entry.expiry = now.Add(time.Duration(min(r.Header.TTL, 30)) * time.Second)
+				records[key] = entry
+			}
+		}
+	}
+	var names []string
+	for _, entry := range records {
+		names = append(names, entry.label)
+	}
+	sort.Strings(names)
+	return names
 }

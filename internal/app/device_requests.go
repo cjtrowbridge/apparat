@@ -30,6 +30,23 @@ type devicePending struct {
 	ctx      context.Context
 }
 
+// The elapsed deadline guards clock rollback. The displayed timestamp also
+// expires across suspend on systems that pause the monotonic clock.
+func (p *devicePending) live(now time.Time) bool {
+	return p.ctx.Err() == nil && now.Before(p.until) && now.UnixMilli() < p.view.Expires
+}
+
+// Called with the inbox locked. Release stale slots before checking capacity
+// even if the connection goroutine has not yet observed cancellation.
+func (box *deviceInbox) prune(now time.Time) {
+	for id, p := range box.pending {
+		if !p.live(now) {
+			delete(box.pending, id)
+			p.decision <- false
+		}
+	}
+}
+
 func (n *Runtime) queueDevice(ctx context.Context, peer domain.PoolDevice, addr net.Addr, kind string, now time.Time) (*devicePending, error) {
 	owner := n.DirectoryOwner()
 	if owner == "" || n.database == nil || ctx.Err() != nil || n.Keys.State() != "unlocked" || peer.ID == identity.Fingerprint(n.Keys.Public()) || !domain.ValidDeviceName(peer.Host) || len(peer.ID) != 43 || kind != "relay" && kind != "identity" {
@@ -48,6 +65,7 @@ func (n *Runtime) queueDevice(ctx context.Context, peer domain.PoolDevice, addr 
 	box := &n.requests
 	box.Lock()
 	defer box.Unlock()
+	box.prune(time.Now())
 	if len(box.pending) >= 4 || !n.database.RequestsAllowed(ctx, peer.ID) {
 		return nil, errRequest
 	}
@@ -73,9 +91,10 @@ func (n *Runtime) DeviceRequests(ctx context.Context) ([]domain.DeviceRequest, e
 	box := &n.requests
 	box.Lock()
 	defer box.Unlock()
+	box.prune(time.Now())
 	var views []domain.DeviceRequest
 	for _, p := range box.pending {
-		if p.ctx.Err() == nil && p.owner == n.DirectoryOwner() && time.Now().Before(p.until) {
+		if p.owner == n.DirectoryOwner() {
 			views = append(views, p.view)
 		}
 	}
@@ -89,8 +108,9 @@ func (n *Runtime) DecideDevice(ctx context.Context, id, action string) error {
 	box := &n.requests
 	box.Lock()
 	defer box.Unlock()
+	box.prune(time.Now())
 	p := box.pending[id]
-	if p == nil || p.owner != n.DirectoryOwner() || ctx.Err() != nil || p.ctx.Err() != nil || !time.Now().Before(p.until) || n.Keys.State() != "unlocked" {
+	if p == nil || p.owner != n.DirectoryOwner() || ctx.Err() != nil || n.Keys.State() != "unlocked" {
 		return errRequest
 	}
 	switch action {
@@ -138,7 +158,7 @@ func (n *Runtime) awaitDevice(ctx context.Context, c net.Conn, p *devicePending)
 	case <-timer.C:
 	case <-ctx.Done():
 	case ok := <-p.decision:
-		return ok && ctx.Err() == nil && time.Now().Before(p.until) && n.DirectoryOwner() == p.owner && n.database.RequestsAllowed(ctx, p.view.Device)
+		return ok && ctx.Err() == nil && p.live(time.Now()) && n.DirectoryOwner() == p.owner && n.database.RequestsAllowed(ctx, p.view.Device)
 	}
 	return false
 }

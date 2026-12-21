@@ -82,27 +82,6 @@ def avahi():
     return bus, dbus.Interface(bus.get_object("org.freedesktop.Avahi", "/"), "org.freedesktop.Avahi.Server")
 
 
-def browse(dev):
-    from dbus.mainloop.glib import DBusGMainLoop
-    from gi.repository import GLib
-    DBusGMainLoop(set_as_default=True)
-    bus, server = avahi()
-    path = server.ServiceBrowserNew(socket.if_nametoindex(dev), -1, TYPE, "local", 0)
-    browser = bus.get_object("org.freedesktop.Avahi", path)
-    found = set()
-    def changed(index, proto, name, kind, domain, flags, add):
-        item = (int(proto), str(name)[:100])
-        if add and not int(flags) & 8 and len(found) < 128:
-            found.add(item)
-        else:
-            found.discard(item)
-        print(json.dumps(sorted({label for _, label in found})), flush=True)
-    for event, add in (("ItemNew", True), ("ItemRemove", False)):
-        browser.connect_to_signal(event, lambda *args, adding=add: changed(*args, adding))
-    print("[]", flush=True)
-    GLib.MainLoop().run()
-
-
 def value(db, name, default):
     row = db.execute("SELECT value FROM local_runtime WHERE key=?", ("worker_update_"+name,)).fetchone()
     return row[0] if row else default

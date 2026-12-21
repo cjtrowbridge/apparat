@@ -1,4 +1,4 @@
-"""Collect explicit worker listener grants during unattended or terminal setup.
+"""Select worker listener grants and browse only the requested Avahi interface.
 Embedded with linux.py, sharing its rule discovery and persisted network policy.
 """
 def setup_networks(db, requested):
@@ -45,3 +45,43 @@ def interfaces(db, selection=None):
             save(db, rules, forward=allowed)
             return
         print(json.dumps(dict(Revision=version, Available=sorted(available), Selected=active, Transit=sorted(set(active).intersection(transit(db))))))
+
+
+def browse(dev):
+    import re
+    from dbus.mainloop.glib import DBusGMainLoop
+    from gi.repository import GLib
+    DBusGMainLoop(set_as_default=True)
+    bus, server = avahi()
+    selected = socket.if_nametoindex(dev)
+    path = server.ServiceBrowserNew(selected, -1, TYPE, "local", 0)
+    browser = bus.get_object("org.freedesktop.Avahi", path)
+    found = {}
+    label = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")
+    def changed(index, proto, name, kind, domain, flags, add):
+        if int(index) != selected or int(proto) not in (0, 1) or int(flags) & 8:
+            return
+        if kind != TYPE or domain != "local" or not label.fullmatch(str(name)):
+            return
+        key = str(name).lower()
+        if add:
+            if key in found:
+                found[key][1].add(int(proto))
+                return
+            if len(found) >= 128:
+                return
+            found[key] = (str(name), {int(proto)})
+        else:
+            if key not in found:
+                return
+            found[key][1].discard(int(proto))
+            if found[key][1]:
+                return
+            del found[key]
+        print(json.dumps(sorted(entry[0] for entry in found.values())), flush=True)
+    for event, add in (("ItemNew", True), ("ItemRemove", False)):
+        browser.connect_to_signal(event, lambda *args, adding=add: changed(*args, adding))
+    loop = GLib.MainLoop()
+    browser.connect_to_signal("Failure", lambda *_: loop.quit())
+    print("[]", flush=True)
+    loop.run()

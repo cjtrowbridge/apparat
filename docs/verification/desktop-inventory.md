@@ -71,8 +71,8 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `"worker-pool-tasks", owner, s.ActionID, "Pool tasks on "+s.Title, path+" / Pool tasks"`
 - `"manage-worker", owner, s.ActionID, "Manage "+s.Title, path+" / Worker settings"`
 - `"personal-pair-offer", owner, g.lan.device, "Pair another personal device", path+" / Pair another personal device", g.offerPair)`
-- `"personal-pair-receive", owner, g.lan.device+"/"+name, "Receive my identity from "+label, path+" / "+label+" / Receive my identity"`
-- `"discovered-host", owner, g.lan.device+"/"+name, label, path+" / "+label`
+- `"personal-pair-receive", owner, g.candidateID(name), "Receive my identity from "+label, path+" / "+label+" / Receive my identity"`
+- `"discovered-host", owner, g.candidateID(name), label, path+" / "+label`
 - `kind, owner, key, name, path`
 - `"workspace", p.ID, dest.mode, dest.label+" for "+p.Name, path+" / "+dest.label`
 - `"workspace-edit", p.ID, file.path, "Edit "+file.path, path+" / Editor / "+file.path`

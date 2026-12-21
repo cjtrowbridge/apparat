@@ -54,7 +54,7 @@ func (n *Runtime) serveDeviceRequest(ctx context.Context, c *tls.Conn) {
 		grant, err = n.signRelay(p.owner, peer.ID, targets)
 		response.Grant = &grant
 	}
-	if err != nil || call.Err() != nil || p.owner != n.DirectoryOwner() || !n.database.RequestsAllowed(call, peer.ID) {
+	if err != nil || call.Err() != nil || p.owner != n.DirectoryOwner() || !n.database.RequestsAllowed(call, peer.ID) || !p.live(time.Now()) {
 		return
 	}
 	if json.NewEncoder(c).Encode(response) != nil {

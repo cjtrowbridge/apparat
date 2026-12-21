@@ -1,6 +1,6 @@
 Linux API hosting uses the embedded linux.py helper invoked by linux_helper.go. It needs system Python 3, python-dbus, PyGObject, Avahi, iproute2 and NetworkManager. Settings uses an in-app selection modal with revision-checked interface snapshots. Missing dependencies leave hosting inactive. Grants in local_runtime identify an IPv4 LAN adapter, connection UUID, gateway hardware address and local IP. An unconfigured headless supervisor retries until a default-route profile has a hardware-backed interface and saves that single rule atomically. An existing policy, including an empty one, takes precedence. Run tests/discovery_test.py via unittest discovery to verify initialization and withdrawal. DHCP changes require a new grant. The listener binds to the exact device and address. Browse uses an explicitly selected interface and transient Avahi records. Verify with two devices and a denied interface.
 
-- `linux.py`: Linux network grants, scoped HTTP and Avahi discovery.
+- `linux.py`: Linux network grants and scoped HTTP.
 - `linux_helper.go`: Embeds the Linux helper and creates cancellable commands.
 
 - `browse.go`: Interface-selected IPv4 DNS-SD queries with expiring results for Windows and macOS browsers.
@@ -10,7 +10,7 @@ Headless responders notify the owner after a flushed API response wins the SQLit
 - `reconnect.go`: Resolves a saved hostname on its previous local subnet when the last endpoint stops responding. The caller pins the existing worker fingerprint on every retry.
 
 - `publish.py`: Publishes Linux worker discovery records. It is embedded with `linux.py`. A headless worker publishes its browse record until the durable worker_cluster row exists. It then withdraws that record and answers exact-name SRV and TXT lookups for saved clients on the same scoped listener. Restart reads the same claim state.
-- `networks.py`: Embedded first-install worker interface selection. Explicit names must exist, none disables hosting, and existing grants always win. Test via discovery_test.py.
+- `networks.py`: Embedded first-install worker interface selection and scoped Avahi browsing. Candidate names share one slot across IPv4 and IPv6 and disappear after the last matching removal. Test via BrowserTest in tests/discovery_test.py. Explicit names must exist, none disables hosting, and existing grants always win. Test via discovery_test.py.
 
 The supervisor starts ordinary Linux worker listeners on 44571. A separate explicit mesh_transit grant on an active profile selects a 44572 TLS forwarder to the private mesh.sock backend. No transit listener advertises through Avahi. A conflicting bind fails closed. Verify grant version conflicts and withdrawal with tests/discovery_test.py.
 
@@ -20,3 +20,5 @@ The experimental desktop supervisor only creates mesh listeners for the intersec
 - `transit_linux.go`: Enumerates active profile keys independently of the database. Requires both an assigned IPv4 address and successful device binding. Never falls back to a wildcard address.
 
 In managed worker mode, the helper serves existing approved worker endpoints only. The daemon owns transit and package maintenance. A missing grant never selects a network automatically. Run FirstStartTest in tests/discovery_test.py to compare legacy headless and managed behavior.
+
+- `browse_test.go`: feeds wire replies and elapsed time to the portable browser. Run the discovery package tests to verify malformed records, duplicate refresh, goodbye, the 128-name limit and expiration after sleep. Browse closes on cancellation and checks the selected address before repeating each query. A lost interface ends that search.

@@ -246,7 +246,7 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 			for _, name := range g.discoverableNames() {
 				label := g.discoveryLabel(name)
 				if g.lan.claim == nil && g.runtimeInfo.PairPersonal != nil {
-					add("personal-pair-receive", owner, g.lan.device+"/"+name, "Receive my identity from "+label, path+" / "+label+" / Receive my identity", func() {
+					add("personal-pair-receive", owner, g.candidateID(name), "Receive my identity from "+label, path+" / "+label+" / Receive my identity", func() {
 						g.pairFrom(name)
 					})
 				}
@@ -254,7 +254,7 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 					g.selectTab(index, nil)
 					g.selectSection(tab.ID(), i)
 				})
-				add("discovered-host", owner, g.lan.device+"/"+name, label, path+" / "+label, func() {
+				add("discovered-host", owner, g.candidateID(name), label, path+" / "+label, func() {
 					g.selectTab(index, nil)
 					g.selectSection(tab.ID(), i)
 					g.openPeer(name)

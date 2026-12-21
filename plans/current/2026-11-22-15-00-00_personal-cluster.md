@@ -118,3 +118,9 @@ TestMeshPolicyRecovery reproduced receipt starvation and stale administrative da
 ### December 21 · Phase 10 and 13 queue retention
 
 TestPinnedWorkerClaim now drives compaction through the signed administrator policy against an isolated owner. TestQueueHistoryWindow verifies quiet reader state, rollback of invalid settings, periodic compaction, restart and continued monotonic revisions. TestDeviceJobContention covers overlapping submissions, competing claims, separate user permissions and one terminal outcome. This narrows the remaining retention work to other stores and record classes. The owner retains the complete transition history unless explicitly configured.
+
+### December 21 · Phase 10 device approval lifetime
+
+The current Cluster inbox supersedes the historical code exchange at 0.1.48. Preserve the explicit Approve, Deny and Block actions. Enforce the displayed five-minute wall deadline as well as elapsed time during suspend and clock changes. A disconnected or expired request must release capacity before a new request from the same key is considered, even if its old transport has not exited yet. Verify both request kinds, restart-safe blocking and the review-only action provider.
+
+TestDeviceRequestInbox failed when the old connection retained an expired slot. Three race runs of the inbox and TLS exchange now pass. The owner checks the displayed expiry and elapsed time before releasing either response. A withdrawn discovery result also cancels its pending fingerprint question. These tests used disposable identities.

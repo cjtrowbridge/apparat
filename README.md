@@ -629,7 +629,7 @@ HTTPS authentication remains mandatory on local networks. WireGuard provides pri
 
 The MVP detects and uses existing WireGuard configuration but does not create or manage tunnels. App-managed WireGuard is deferred because Linux, Windows, Apple platforms, and Android require different integration approaches.
 
-LAN discovery may suggest endpoints but never grants trust.
+LAN discovery may suggest endpoints but never grants trust. If a candidate disappears during fingerprint review, reopen it from the current list and compare its key again. Switching Wi-Fi or resuming Android can replace a discovery result even when the device name stays the same. A manually entered worker address remains independent of this search.
 
 ### Identity And Enrollment
 

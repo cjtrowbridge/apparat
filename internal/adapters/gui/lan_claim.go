@@ -91,6 +91,10 @@ func (g *Game) pollClaim() {
 	}
 	select {
 	case c.current = <-c.questions:
+		if !g.lan.direct && !slices.Contains(g.discoverableNames(), g.lan.selected) {
+			g.leavePeer()
+			return
+		}
 		c.status = ""
 	case c.status = <-c.result:
 		c.done = true
@@ -133,7 +137,7 @@ func (g *Game) claimContent(parent *widget.Container) {
 
 func (g *Game) registerClaimStart(add registerAction, owner, path, name, label string, navigate func()) {
 	if g.runtimeInfo.ClaimHost != nil && g.lan.claim == nil {
-		add("claim-dialog", owner, g.lan.device+"/"+name, "Claim "+label, path+" / "+label+" / Claim host", func() {
+		add("claim-dialog", owner, g.candidateID(name), "Claim "+label, path+" / "+label+" / Claim host", func() {
 			navigate()
 			g.beginClaim(name)
 		})
@@ -150,7 +154,7 @@ func (g *Game) claimActions(add registerAction, owner, path string) {
 	}
 	q := c.current
 	for _, choice := range q.Options {
-		add("claim-decision", owner, fmt.Sprintf("%s/%s/%x/%s", g.lan.device, g.lan.selected, sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice, func() {
+		add("claim-decision", owner, fmt.Sprintf("%s/%x/%s", g.candidateID(g.lan.selected), sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice, func() {
 			g.answerClaim(q, choice)
 		})
 	}

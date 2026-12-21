@@ -31,8 +31,27 @@ func TestDeviceRequestInbox(t *testing.T) {
 	if len(rows) != 0 || n.DecideDevice(ctx, p.view.ID, "approve") == nil {
 		t.Fatal("expired request actionable")
 	}
-	n.clearDeviceRequests()
+	// The old connection can still be waiting when a new request arrives.
 	now := time.Now()
+	replacement, err := n.queueDevice(ctx, peer, addr, "identity", now)
+	mustInference(t, err)
+	select {
+	case ok := <-p.decision:
+		if ok {
+			t.Fatal("expired connection approved")
+		}
+	default:
+		t.Fatal("expired connection retained")
+	}
+	// Simulate sleep while a monotonic timer has time remaining.
+	replacement.view.Expires = time.Now().UnixMilli()
+	if n.DecideDevice(ctx, replacement.view.ID, "approve") == nil {
+		t.Fatal("displayed expiration ignored after sleep")
+	}
+	disconnected, cancel := context.WithCancel(ctx)
+	_, err = n.queueDevice(disconnected, peer, addr, "relay", now)
+	cancel()
+	mustInference(t, err)
 	a, err := n.queueDevice(ctx, peer, addr, "relay", now)
 	mustInference(t, err)
 	if !a.until.Equal(now.Add(300 * time.Second)) {

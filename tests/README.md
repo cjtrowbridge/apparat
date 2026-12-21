@@ -37,7 +37,7 @@ python3 scripts/build_gate.py -- java -cp .tmp/update-transfer-test com.cjtrowbr
 
 - `build_delivery_test.py`: Exercises the canonical delivery state transitions using a temporary Git remote, including failed qualification, rejected push, interrupted download verification, dirty main, out-of-matrix artifacts, stale input reports, changed artifact bytes and repeated identical runs.
 
-- `discovery_test.py`: Exercises loopback grant activation, JSON responses and socket shutdown after revocation.
+- `discovery_test.py`: Exercises loopback grant activation, JSON responses, socket shutdown after revocation and the embedded Linux browser under duplicate announcements and withdrawals at capacity.
 
 - `ollama_setup_test.py`: Checks fresh standalone GPU host settings, existing-container idempotence and detection of port changes before replacement.
 
@@ -45,3 +45,10 @@ python3 scripts/build_gate.py -- java -cp .tmp/update-transfer-test com.cjtrowbr
 - `linux_manifest_test.py`: Creates temporary Ed25519 keys to test paired artifact signing, substitution, replay, expiration, file permissions and mismatched signer rejection.
 - `node_first_run_test.py`: Unit checks cover input, isolation and interrupted setup. After a trusted held canonical build run `python3 scripts/build_gate.py -- python3 -m tests.node_first_run_test .tmp/build-runs/RUN`. The explicit rehearsal executes the trusted local Linux candidates with a temporary HOME, private keys and empty grants. It uses synthetic version metadata and a disposable signer to test the transaction, repeated installs, adding a GUI and stopped/active checks. It cannot qualify the actual release version or publication. The rehearsal also uses the published 0.1.181 worker to initialize isolated legacy data, adopts that node, restores its snapshot to a separate offline path and compares all original identity files after restart. Local HTTP provides synthetic provider metadata. Requires Linux, the util-linux script command, OpenSSL 3, loopback sockets and space for all staged programs and recovery copies.
 - `SpeechPhrasesTest.java`: Checks chat sentence, list, abbreviation and long-clause boundaries with the production SpeechPhrases helper.
+
+- `LanRecordsTest.java`: verifies Android discovery capacity, duplicate handling, dismissal and lookup invalidation after network replacement. Use the configured OpenJDK 21 with the production registry. No Android device or network is required.
+
+```sh
+python3 scripts/build_gate.py -- javac -d .tmp/lan-test android/apparat/src/com/cjtrowbridge/apparat/LanRecords.java tests/LanRecordsTest.java
+python3 scripts/build_gate.py -- java -cp .tmp/lan-test com.cjtrowbridge.apparat.LanRecordsTest
+```

@@ -219,7 +219,7 @@ The knowledge declaration in `chat_tools.go` points to setup, mesh troubleshooti
 - `workspace_trial.go`: Owns a time-limited, disposable checkout for operator-led workspace acceptance on an initialized worker. Cleanup is scoped to its generated directory and registration. TestWorkspaceTrial covers cancellation, registration replacement and cleanup.
 - `workspace_trial_test.go`: Exercises the temporary project against an isolated SQLite owner and preserves a preexisting registration.
 
-- `device_requests.go`: holds the five-minute Cluster inbox and rejects duplicate, expired and blocked requests.
+- `device_requests.go`: holds the five-minute Cluster inbox. Admission, listing and decisions prune expired and disconnected entries. The response also checks the displayed wall deadline after suspend. TestDeviceRequestInbox and TestDeviceRequestExchange cover both request purposes.
 - `device_exchange.go`: binds a decision to its TLS session.
 - `device_setup.go`: receives the approved grant or password-protected identity on a stopped installation.
 - `relay_grant.go`: restricts a device-only relay to approved callers and pinned final workers.

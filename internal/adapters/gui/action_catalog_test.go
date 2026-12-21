@@ -290,3 +290,51 @@ func TestInlineClaimReview(t *testing.T) {
 		}
 	}
 }
+
+func TestDiscoverySessionReplacement(t *testing.T) {
+	g := NewGame()
+	defer g.Close()
+	g.receiveLAN(lanNames([]string{"nearby", "NEARBY", "bad host"}))
+	if len(g.lan.names) != 1 {
+		t.Fatalf("expected a single candidate, got %d", len(g.lan.names))
+	}
+	id := g.queryActions("open nearby", true).Choices[0].Address
+	g.openPeer("nearby")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	g.lan.claim = &inlineClaim{cancel: cancel, current: &claimQuestion{}}
+	g.receiveLAN(lanNames(nil))
+	if ctx.Err() == nil || g.lan.selected != "" {
+		t.Fatal("disappeared host retained an approval")
+	}
+	g.receiveLAN(lanNames([]string{"nearby"}))
+	g.invokeAction(id)
+	if g.lan.selected != "" {
+		t.Fatal("stale selection opened a replacement host")
+	}
+}
+
+func TestMobileDiscovery(t *testing.T) {
+	g := NewGame()
+	defer g.Close()
+	g.lan.device = "wlan0"
+	names := lanNames([]string{"fixture", "other"})
+	g.receiveCandidates(names, map[string]uint64{"fixture": 1, "other": 2})
+	g.openPeer("fixture")
+	id := g.candidateID("fixture")
+	g.receiveCandidates(names, map[string]uint64{"fixture": 1, "other": 3})
+	if g.lan.selected != "fixture" || g.candidateID("fixture") != id {
+		t.Fatal("unrelated goodbye disturbed selection")
+	}
+	g.receiveCandidates(names, map[string]uint64{"fixture": 4, "other": 3})
+	if g.lan.selected != "" || g.candidateID("fixture") == id {
+		t.Fatal("same interface retained stale selection")
+	}
+	g.lan.direct = true
+	g.lan.selected = "fixture"
+	g.lan.claim = &inlineClaim{current: &claimQuestion{}, cancel: func() {}}
+	g.receiveLAN("Wi-Fi interface unavailable")
+	if g.lan.claim == nil || !g.lan.direct {
+		t.Fatal("manual endpoint depended on discovery")
+	}
+}

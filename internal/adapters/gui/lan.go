@@ -11,15 +11,22 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
+	"maps"
 	"net"
-	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
 
+type lanCandidate struct {
+	native, revision uint64
+}
+
 type lanView struct {
+	sequence                  uint64
+	candidates                map[string]lanCandidate
 	endpoint                  string
 	direct                    bool
 	claim                     *inlineClaim
@@ -103,7 +110,7 @@ func (g *Game) startLAN(device string) {
 	g.stopLAN()
 	ctx, cancel := context.WithCancel(g.projects.ctx)
 	updates := make(chan string, 1)
-	g.lan = lanView{device: device, cancel: cancel, updates: updates, active: true, message: "Searching on " + device}
+	g.lan = lanView{sequence: g.lan.sequence, device: device, cancel: cancel, updates: updates, active: true, message: "Searching on " + device}
 	g.layoutDirty = true
 	go func() {
 		send := func(msg string) {
@@ -150,14 +157,30 @@ func lanNames(names []string) string {
 	return string(encoded)
 }
 
-var hostLabel = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
+func (g *Game) candidateID(name string) string {
+	return g.lan.device + "/" + name + "/" + strconv.FormatUint(g.lan.candidates[name].revision, 10)
+}
 
 func (g *Game) receiveLAN(msg string) {
+	g.receiveCandidates(msg, nil)
+}
+
+func (g *Game) receiveCandidates(msg string, revisions map[string]uint64) {
+	next := make(map[string]lanCandidate)
+	seen := make(map[string]bool)
 	var names []string
 	if json.Unmarshal([]byte(msg), &names) == nil {
 		valid := names[:0]
 		for _, name := range names {
-			if hostLabel.MatchString(name) {
+			key := strings.ToLower(name)
+			if len(valid) < 128 && !seen[key] && discovery.ValidLabel(name) {
+				seen[key] = true
+				candidate, ok := g.lan.candidates[name]
+				if !ok || candidate.native != revisions[name] {
+					g.lan.sequence++
+					candidate = lanCandidate{revisions[name], g.lan.sequence}
+				}
+				next[name] = candidate
 				valid = append(valid, name)
 			}
 		}
@@ -167,11 +190,19 @@ func (g *Game) receiveLAN(msg string) {
 			msg = "Nearby hosts"
 		}
 	}
-	if msg == g.lan.message && slices.Equal(names, g.lan.names) {
+	selected := g.lan.selected
+	if !g.lan.direct && selected != "" && next[selected] != g.lan.candidates[selected] {
+		// A successful claim withdraws the advertisement before its reply arrives.
+		if g.lan.claim == nil || g.lan.claim.current != nil || next[selected].revision != 0 {
+			g.leavePeer()
+		}
+	}
+	if msg == g.lan.message && slices.Equal(names, g.lan.names) && maps.Equal(next, g.lan.candidates) {
 		return
 	}
 	g.lan.message = msg
 	g.lan.names = names
+	g.lan.candidates = next
 	if g.lan.claim == nil && !slices.Contains(names, g.lan.selected) {
 		g.lan.selected = ""
 		g.lan.direct = false
@@ -207,7 +238,7 @@ func (g *Game) stopLAN() {
 	if g.lan.active && g.runtimeInfo.BrowseLAN != nil {
 		g.runtimeInfo.BrowseLAN(false)
 	}
-	g.lan = lanView{}
+	g.lan = lanView{sequence: g.lan.sequence}
 }
 
 func (g *Game) pollLAN() {
@@ -228,17 +259,21 @@ func (g *Game) pollLAN() {
 		g.lan.next = time.Now().Add(time.Second)
 		msg := g.runtimeInfo.BrowseLAN(true)
 		var result struct {
-			Network string
-			Hosts   []string
+			Network   string
+			Hosts     []string
+			Revisions map[string]uint64
 		}
 		if json.Unmarshal([]byte(msg), &result) == nil && result.Network != "" {
-			if g.lan.claim != nil && !g.lan.direct && g.lan.device != result.Network {
-				g.leavePeer()
+			if g.lan.device != result.Network {
+				if !g.lan.direct {
+					g.leavePeer()
+				}
+				g.lan.candidates = nil
 			}
 			g.lan.device = result.Network
 			msg = lanNames(result.Hosts)
 		}
-		g.receiveLAN(msg)
+		g.receiveCandidates(msg, result.Revisions)
 	}
 	select {
 	case msg := <-g.lan.updates:

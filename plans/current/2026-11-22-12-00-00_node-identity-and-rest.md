@@ -70,7 +70,7 @@ For implementation checkpoints, run checkout identity before edits, package and 
 
 The [personal cluster execution plan](2026-11-22-15-00-00_personal-cluster.md) governs portable user pairing, user-owned claims, SQLite policy and the initial queue slice.
 
-Worker claiming uses the existing unlocked credentials directly from discovery. The host-confirmed owner’s verified login establishes ownership. Two-way OTP belongs to personal app pairing.
+Worker claiming uses the existing unlocked credentials directly from discovery. The host-confirmed owner’s verified login establishes ownership. Personal app pairing uses five-minute requests in the Cluster tab.
 
 - [x] Phase 10 worker discovery ends after the first committed claim. Verify withdrawal, authenticated endpoint continuity and saved-host resolution after restart. Keep personal identity pairing separate from the signed worker login.
 
@@ -87,3 +87,9 @@ Repair desktop personal launch unlock in the node/personal identity phase. Read 
 | Authenticated network | TestTransitWithdrawal closes both accepted and listening loopback sockets when the grant or active profile disappears. TestWorkspaceSessionBoundary checks anonymous, expired and incorrectly bound sessions. | Physical listener census on Windows and Android, full local token lifecycle |
 | Read-only loopback HTTP | TestLoopbackOnlyAndShutdown rejects non-loopback bindings and closes the Phase 8 listener. | Cross-platform startup defaults |
 | Private daemon client | TestPersonalSessionBoundary checks consent and lease withdrawal. TestEnrollmentBoundary restricts the pairing session. | Independent accounts and compatibility across releases |
+
+### December 21 · Phase 10 and Stage 0.5 discovery continuity
+
+Exercise the transient candidate lifecycle before authenticated routing. Check duplicate and malformed names at capacity, goodbye, expiration after sleep, callback delivery after dismissal and a switch between two networks sharing an interface name. Prevent a delayed selection, trust answer or resolver response from carrying over to a replacement browse session. Preserve direct manual endpoints and saved-worker pin checks. Verify the embedded Linux adapter, portable browser, Android state and shared command provider with isolated fixtures. Use the canonical build for the Pixel and worker checks. Record physical platform gaps separately.
+
+The 0.2.24 Pixel showed no inbound Apparat sockets across two foreground snapshots. The existing data root does not establish fresh-install behavior. BrowserTest reproduced the drop from 128 to 127 hosts on a duplicate. TestDiscoverySessionReplacement reproduced two command candidates for one name. Both passed after correction. Two race runs passed exact expiry, malformed records, goodbye, capacity, cancellation and lost interface checks. LanRecordsTest on Temurin 21 passed withdrawal, pause and replacement with the same name. Physical OS suspend, VPN roaming and fresh Windows and macOS checks remain open.
