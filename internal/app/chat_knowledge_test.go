@@ -103,7 +103,7 @@ func TestKnowledge(t *testing.T) {
 			}
 		}
 		page := read(onboarding, "read")
-		for _, want := range []string{"Above", "Related", "scripts/install_worker.py HOST", "model-selection", "test-worker-readiness"} {
+		for _, want := range []string{"Above", "Related", "only if it is on that workstation and has the prerequisites", "scripts/install_worker.py HOST", "model-selection", "test-worker-readiness"} {
 			if page.IsError || !strings.Contains(page.Content, want) {
 				t.Fatal("missing onboarding guidance", want)
 			}
@@ -152,8 +152,8 @@ func checkKnowledgeEvidence(t *testing.T, session *domain.ChatSession, read func
 		{"offline owner", "queues/recovery", "report the last confirmed state"},
 		{"lost reply", "queues/recovery", "Do not duplicate a submission"},
 		{"failed runner", "inference/decision-generation", "stop and report the exact model and provider version"},
-		{"unapproved install", "nodes/how-to-add-a-node", "only if it is on that workstation and has the prerequisites"},
-		{"retirement", "nodes/troubleshooting", "explicit administrator confirmation"},
+		{"unapproved install", "nodes/how-to-add-a-node", "guide the administrator and leave installation pending"},
+		{"retirement", "nodes/troubleshooting", "Permanent removal without explicit administrator confirmation is forbidden"},
 	} {
 		page := read("knowledge/apparat/"+scenario.article, "read")
 		if page.IsError || !strings.Contains(page.Content, scenario.guidance) {
@@ -330,6 +330,7 @@ func TestKnowledgeRecoveryModel(t *testing.T) {
 				mustInference(t, e)
 				if found {
 					packet.Tools = nil
+					packet.Messages = append(packet.Messages, domain.ChatMessage{Role: "user", Text: scenario.question + " Choose one of the two options based on the article and the stated evidence."})
 					packet.ResponseSchema, e = json.Marshal(map[string]any{"type": "string", "enum": scenario.choices})
 					mustInference(t, e)
 				}
