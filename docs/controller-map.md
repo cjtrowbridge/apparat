@@ -171,3 +171,7 @@ In Models by Host, navigate to Copy, Download or Cancel setup by keyboard or D-p
 ## Device requests
 
 The Cluster tab shows a dot without moving focus. Open the Cluster list or use Review request in command search to inspect the device details. Move through Deny, Approve and Block device with Tab or the D-pad and activate the selected button with the normal accept key. Review commands only navigate. Check both the narrow list and wide left pane with TestClusterDeviceAlerts. Expired or already handled controls must have no effect.
+
+### Project conversation on small screens
+
+In the bubbles view, scroll up to reach workspace navigation when the display is narrow. At keyboard height the model controls and Attach a run move into the same scroll area. The draft, submit control and microphone stay fixed. Back still opens history. Use the existing directional navigation for offscreen controls. Check that resizing preserves the editor and caret and that Jump to bottom returns to the last reply.

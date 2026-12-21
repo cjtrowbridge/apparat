@@ -120,7 +120,13 @@ func (game *Game) chatLayoutInsets(snapshot hud.Snapshot, title string) (string,
 	if game.inWorkspace() {
 		i := game.selectedSections[hud.TabProjects] - len(projectEntrySections)
 		p := game.projects.rows[i]
-		title = game.projectTitle(p) + " · " + p.Branch
+		title = game.projectTitle(p)
+		if p.Branch != "" {
+			title += " · " + p.Branch
+		}
+		if game.projects.workspace.mode == "conversation" {
+			title = game.projectChatTitle(title)
+		}
 		if !game.debugOverlayOpen {
 			bottomInset = windowMargin
 		}
@@ -231,6 +237,19 @@ func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *
 	parent.AddChild(row)
 	left := planningColumn()
 	row.AddChild(left)
+	g.chatOptions(left, a, t)
+	g.chatPTTSlot(row)
+	return left
+}
+
+func (g *Game) chatPTTSlot(row *widget.Container) {
+	size := 2 * pttRadius
+	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionEnd})))
+	row.AddChild(slot)
+	g.planning.pttSlot = slot.GetWidget()
+}
+
+func (g *Game) chatOptions(left *widget.Container, a modelAddress, t *chatTerminalPane) {
 	controls := controlRow(left)
 	g.addModelButton(controls, t != nil)
 	g.chatPermissionButton(controls, a, t)
@@ -250,11 +269,6 @@ func (g *Game) chatComposerButtons(parent *widget.Container, a modelAddress, t *
 			controlRow(left).AddChild(g.planning.meter)
 		}
 	}
-	size := 2 * pttRadius
-	slot := widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.MinSize(size, size), widget.WidgetOpts.LayoutData(widget.GridLayoutData{MaxHeight: size, VerticalPosition: widget.GridLayoutPositionEnd})))
-	row.AddChild(slot)
-	g.planning.pttSlot = slot.GetWidget()
-	return left
 }
 
 func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t *chatTerminalPane) widget.PreferredSizeLocateableWidget {

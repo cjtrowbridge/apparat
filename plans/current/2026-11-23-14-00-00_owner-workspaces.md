@@ -83,3 +83,9 @@ On separate Wi-Fi the Pixel opened a new disposable worker registration. The rel
 One Project Pool job finished with a claim and the expected synthetic answer. No pending project turns remained. Back opened history with one completed conversation. The Pixel reopened it and showed the answer after scrolling. On the narrow display, controls left only about one line visible for the transcript. Removing the registration and checkout restored the initial count of one and left no trial directory. Job history remains. This run did not interrupt a live route.
 
 After worker cleanup the open Pixel Files view cleared the directory and reported that project access was withdrawn. The cached Projects list still included the trial on Back. Refresh removed it while retaining the original worker project.
+
+### Phase 11C · Reading project replies after relay recovery
+
+- [-] During the approved Stage 0.5 and 0.7 project chat test on 0.2.19 the narrow HUD reduced the conversation to one line and the keyboard pushed controls across the transcript. Meet the README fixed composer and project conversation requirements by scrolling workspace navigation with messages when space is limited. Preserve the message, Send, PTT, history, keyboard focus and the existing action handlers. Exercise narrow, keyboard-height and wide layouts, then qualify the release and check on the Pixel.
+
+TestProjectChatViewport reproduced an overlapping editor at 390 × 462 before the fix. The test now passes under race detection while resizing between phone and desktop layouts. Inspected rendered 390 × 462, 390 × 844 and 1280 × 900 fixtures with an existing reply, populated context meter and draft. The small viewport keeps its latest message, composer, submit and PTT controls separate. Device acceptance remains pending.

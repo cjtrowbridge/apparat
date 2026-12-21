@@ -6,10 +6,15 @@ package gui
 
 import (
 	"errors"
+	"os"
+	"strconv"
+
+	"github.com/hajimehoshi/ebiten/v2"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
+	"github.com/ebitenui/ebitenui/widget"
 )
 
 type layoutRegistry struct{ projectStore }
@@ -184,6 +189,70 @@ func TestVisibleWorkspaceWithdrawal(t *testing.T) {
 		withdraw("session")
 		if hasFile() || w.mode != "terminal" || w.report == "visible output" || w.runID != "" || g.terminalOutput != nil {
 			t.Fatal("terminal output survived withdrawal", width)
+		}
+	}
+}
+
+func TestProjectChatViewport(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.projects.store = layoutRegistry{}
+	g.projects.rows = []domain.Project{{ID: "p", Name: "Workspace-on-a-long-hostname", RemoteHost: "test-host", Branch: "main", Available: true}}
+	g.Layout(390, 844)
+	selectTabThroughStrip(t, g, hud.TabProjects)
+	g.detailOpen[hud.TabProjects] = true
+	w := &g.projects.workspace
+	*w = workspacePanel{id: "p", mode: "conversation", agentThread: true, thread: "01M00000000000000000000000", threadTitle: "Recovery", message: "draft"}
+	w.contextUsage = domain.ContextUsage{Tokens: 2800, Reported: true}
+	w.contextOverride = 262144
+	w.choices = []domain.WorkspaceChoice{{State: "user", Label: "question"}, {State: "assistant", Label: "response"}}
+	g.selectSection(hud.TabProjects, len(projectEntrySections))
+	_, terminal := g.currentChatTerminal()
+	if terminal == nil {
+		t.Fatal("missing project terminal")
+	}
+	terminal.view = ""
+	var editor *widget.TextInput
+	for _, size := range [][2]int{{390, 844}, {390, 462}, {360, 520}, {390, 844}, {1280, 900}} {
+		g.Layout(size[0], size[1])
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		pane := g.planning.jumpPane
+		if pane == nil {
+			t.Fatal("missing transcript")
+		}
+		path := os.Getenv("APPARAT_PROJECT_CHAT_PNG")
+		if path != "" && os.Getenv("APPARAT_PROJECT_CHAT_HEIGHT") == strconv.Itoa(size[1]) {
+			capture := &inventoryCapture{g: g, path: path}
+			err := ebiten.RunGame(capture)
+			if err != nil || capture.err != nil {
+				t.Fatal(err, capture.err)
+			}
+			return
+		}
+		rect := pane.ViewRect()
+		slot := g.planning.pttSlot.Rect
+		if pane.ScrollTop != 1 && size[0] < 500 && pane.ContentRect().Dy() > rect.Dy() {
+			t.Error("lost the latest reply", size, pane.ScrollTop)
+		}
+		if rect.Dy() < 120 || rect.Min.Y < 0 || rect.Max.Y > slot.Min.Y || slot.Max.Y > g.height {
+			t.Errorf("layout %v transcript %v PTT %v", size, rect, slot)
+		}
+		if editor == nil {
+			for _, target := range g.bodyTargets() {
+				field, ok := target.w.GetWidget().CustomData.(*documentSurface)
+				if ok && field.draft == &w.message {
+					editor = field.TextInput
+					g.ui.SetFocusedWidget(editor)
+					break
+				}
+			}
+		}
+		if editor == nil || g.ui.GetFocusedWidget() != editor || w.message != "draft" {
+			t.Fatal("lost draft focus", size)
+		}
+		if editor.GetWidget().Rect.Overlaps(rect) || editor.GetWidget().Rect.Overlaps(slot) {
+			t.Fatal("overlapping composer", size, editor.GetWidget().Rect, rect, slot)
 		}
 	}
 }

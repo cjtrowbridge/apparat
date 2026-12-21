@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Next implementation checkpoint — 0.5–0.8.** Follow the [execution checklist](../../docs/verification/current-plans-2026-12-19.md#execution-checklist) and the recovery evidence below. The owner marker passed on the phone. Project chat and shell recovery passed in isolation. Use a disposable registered checkout for the physical write tests. Repeat failover when a second approved bridge is available. Preserve earlier 0.1–0.4 evidence and open requirements.
+**Next implementation checkpoint — 0.5–0.8.** Follow the [execution checklist](../../docs/verification/current-plans-2026-12-19.md#execution-checklist) and the recovery evidence below. The owner marker passed on the phone. Project chat and shell recovery passed in isolation. Physical workspace writes passed on 0.2.17 and the Files watch recovered through both bridges on 0.2.19. Check queue result delivery through an alternate route separately. Preserve earlier 0.1–0.4 evidence and open requirements.
 
 ## Baseline and contracts
 
@@ -240,12 +240,12 @@ On 04d7653 a 15-second interruption of Steam Machine during Projects reads showe
 | --- | --- | --- |
 | 0.1 | Direct and routed read timings, physical failure and recovery baseline | Audit all callers, idle and mobile costs |
 | 0.2 | Same-user signed directory admission, paired path, grant withdrawal | Overlapping networks, revocation across offline replicas |
-| 0.3 | Bounded routes, alternate and two-hop tests, changed-port listener with injected resolver | Live second bridge, real endpoint discovery and network changes |
+| 0.3 | Bounded routes, alternate and two-hop tests, changed-port listener with injected resolver and two physical bridges | Real endpoint discovery and network changes |
 | 0.4 | Pinned reads, wrong pin rejected, subscription ends on lock | Stream recovery, backpressure and shutdown under load |
 | 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal | Generic direct-device jobs, remaining administrative and pool coverage |
 | 0.6 | Isolated four-pool agreement and one active dispatch across two locked-person relays. The running claim survived primary loss. Both locked denied reads. Backup returned the result and primary confirmed the original executor with one provider call. | Independent owner and validator faults, interrupted delivery across a live alternate path, offline catch-up |
 | 0.7 | Cluster status, root discovery, scoped observations, task schemas and scripted replay | Render all route states and reasons, complete reference and API coverage, verify live agent selection and answers |
-| 0.8 | Physical gate 3 on 0.2.10, sole-path recovery and LAN return on 0.2.11 | Second bridge and remaining service and documentation evidence |
+| 0.8 | Physical gate 3 on 0.2.10, sole-path recovery and LAN return on 0.2.11, bidirectional Files recovery on 0.2.19 | Remaining service and documentation evidence |
 
 The 24 selected race tests and four GUI tests passed. The port test restarts the listener with the original key and database. No production worker address or participation policy changed.
 
@@ -334,3 +334,17 @@ The Linux desktop now handles relay and identity requests on its granted transit
 ### Stage 0.8 · Physical enrollment on 0.2.18
 
 The Linux owner saw the expected requester key, address, hostname, OS, purpose, expiration and three actions inline on Cluster. Closing the personal display ended the first connection without installing a grant. The second request succeeded through the approved Tailscale listener. Verified the signed managed relay, three worker scopes, three issuer hints, two active listeners, no transferred personal identity and no worker membership. The Pixel opened both named transit endpoints. This is reachability evidence only. Authenticated physical recovery remains open. Updated the desktop verification inventory and the display-only capability test to account for the new personal operations.
+
+### Stage 0.8 · Verify installed relay scope on 0.2.19
+
+On December 20, 0.2.19 (fa3c346, Android build 201) passed publication read-back. Both Linux relay services reported listening with device keys available and personal sessions locked. The managed bridge retained its dedicated grant through the update. Compared each target against the issuer's worker replica. All registered Android callers were included. All three signed alternate hints matched the intended receiver, hostname, cluster and worker and were within their 24-hour lifetime. The running and installed worker hashes matched 0.2.19 on trashcan0 and 0.2.7 on both R720s. Each served its LAN address on TCP 44571.
+
+Three shuffled race runs passed TestDeviceRequestInbox, TestDeviceRequestExchange, TestDesktopRelayLockedPerson, TestMeshWorkerPortRecovery and TestMeshCatalogInterruption. The phone remained at Android biometric authentication during the preflight. Keep the two-way physical test open until fresh authenticated owner reads are observed across both outages.
+
+### Stage 0.8 · Bidirectional physical recovery on 0.2.19
+
+The [physical Files test](../../docs/verification/current-plans-2026-12-19.md#two-bridge-recovery-on-0219) passed after phone unlock on fa3c346. The second bridge uses a dedicated device grant. Both personal displays stayed closed. A new file created after each outage appeared without intervention. The first observed replacement connections to the checkout owner took approximately 2.8 and 2.4 seconds respectively. All three workers confirmed both source changes. Restored both services and verified trial cleanup. Keep the broader gate open for the remaining matrix and documentation checks.
+
+### Stage 0.5 and 0.6 · Project Pool outage
+
+The [single-bridge outage test](../../docs/verification/current-plans-2026-12-19.md#project-pool-recovery-with-one-active-bridge) passed on 0.2.19. A second physical relay was unavailable by owner choice. Keep alternate-path queue delivery open. The live check exposed a narrow chat viewport problem tracked under Phase 11C.

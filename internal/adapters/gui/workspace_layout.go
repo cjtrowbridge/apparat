@@ -8,6 +8,8 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"sort"
 	"strings"
 )
 
@@ -16,6 +18,7 @@ type workspaceLayout struct {
 	viewport    *widget.ScrollContainer
 	top         float64
 	mode, path  string
+	chatThread  string
 	folders     map[string]float64
 }
 
@@ -41,6 +44,9 @@ func (g *Game) restoreWorkspaceScroll(scroll *widget.ScrollContainer, tab hud.Ta
 	}
 	l := &w.layout
 	key := w.path
+	if w.mode != "conversation" {
+		l.chatThread = ""
+	}
 	if w.mode == "files" {
 		key = w.dir
 		scroll.ScrollTop = l.folders[key]
@@ -63,7 +69,26 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	a, t := g.currentChatTerminal()
 	scroll.GetWidget().LayoutData = widget.GridLayoutData{MaxHeight: 0}
 	l := &g.projects.workspace.layout
-	if t != nil && l.chatBubbles != nil {
+	// Keep one scroll owner for project navigation and messages when a fixed
+	// header would squeeze the transcript. Only the active composer stays pinned
+	// at keyboard height, with a separate space for the microphone.
+	compact := t != nil && t.view == "" && l.chatBubbles != nil && (g.collapsed() || g.height < 780)
+	short := compact && g.height < 660
+	if compact {
+		if short {
+			g.chatOptions(header, a, t)
+			g.attachRunButton(header)
+		}
+		thread := g.projects.workspace.thread
+		scroll.ScrollTop = l.top
+		if l.chatThread != thread {
+			scroll.ScrollTop = 1
+			l.chatThread = thread
+		}
+		header.AddChild(l.chatBubbles)
+		l.viewport = scroll
+		box.AddChild(g.chatTranscript(scroll))
+	} else if t != nil && l.chatBubbles != nil {
 		box = widget.NewContainer(widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(g.detailLayoutData())), widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true, false}))))
 		pane := g.planningScroll(l.chatBubbles)
 		pane.ScrollTop = l.top
@@ -75,7 +100,11 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	c := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical))))
 	w := &g.projects.workspace
 	if t != nil {
-		g.approvalControls(c, a, t)
+		if short {
+			g.approvalControls(header, a, t)
+		} else {
+			g.approvalControls(c, a, t)
+		}
 	}
 	postLabel := "Post locally"
 	if strings.HasPrefix(w.id, "worker-") {
@@ -105,7 +134,9 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		}
 		g.workspaceRequest(action)
 	}
-	left := g.chatComposerButtons(c, a, t)
+	if !short {
+		g.attachRunButton(g.chatComposerButtons(c, a, t))
+	}
 	post.GetWidget().Disabled = !canSend()
 	if w.agentThread {
 		g.planning.meter.column = box.GetWidget()
@@ -115,11 +146,21 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		}
 		g.bindComposer(a, post, &w.message, canSend, field.submit)
 	}
-	g.projectButton(left, "Attach a run", func() {
+	if short {
+		row := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Spacing(8, 0), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}))))
+		row.AddChild(c)
+		g.chatPTTSlot(row)
+		box.AddChild(row)
+	} else {
+		box.AddChild(c)
+	}
+	return boundPreferredWidth(box, g.detailPanePreferredWidth)
+}
+
+func (g *Game) attachRunButton(parent *widget.Container) {
+	g.projectButton(parent, "Attach a run", func() {
 		g.workspaceGo("attachments", "runs")
 	})
-	box.AddChild(c)
-	return boundPreferredWidth(box, g.detailPanePreferredWidth)
 }
 
 func (g *Game) clampBodyScroll() {
@@ -162,4 +203,23 @@ func reattachEditor(editor *widget.TextInput) {
 	v.ContextMenuEvent = &event.Event{}
 	v.ToolTipEvent = &event.Event{}
 	v.DragAndDropEvent = &event.Event{}
+}
+
+// Keep both ends of a long project address visible in one heading line.
+func (g *Game) projectChatTitle(title string) string {
+	fits := func(value string) bool {
+		width, _ := text.Measure(value, *g.pageTitleFace, 0)
+		return width <= float64(g.hudPreferredWidth()-2*windowMargin)
+	}
+	if fits(title) {
+		return title
+	}
+	r := []rune(title)
+	short := func(n int) string {
+		return string(r[:(n+1)/2]) + "…" + string(r[len(r)-n/2:])
+	}
+	n := sort.Search(len(r), func(i int) bool {
+		return !fits(short(i + 1))
+	})
+	return short(n)
 }

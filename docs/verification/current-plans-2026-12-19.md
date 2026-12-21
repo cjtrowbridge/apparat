@@ -38,7 +38,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] On 0.2.11 the Pixel showed worker errors and restored Projects automatically within 36 seconds of relay restart after a 15-second outage.
 - [x] On the LAN each worker saw two direct phone connections, Projects refreshed and transit was idle. Back on separate Wi-Fi all three direct probes timed out and six relay connections returned.
 - [x] Bound the lifetime of the six prior LAN sockets after roaming. All were still listed after a minute and gone by the five-minute check. The exact expiry time is unknown.
-- [ ] Prove physical failover through a second approved bridge. The second Linux bridge is enrolled. The two live transit listeners still need an authenticated interruption test in both directions. None of the three workers had a transit listener or Tailscale interface on December 19.
+- [x] Prove physical failover through a second approved bridge. On 0.2.19 the Pixel recovered the live Files view in both directions and showed a new owner file after each interruption. See [physical evidence](#two-bridge-recovery-on-0219).
 - [x] On the Pixel, reopen a changed owner file and observe its removal in Files through the relay. Cleanup restored the prior Git status.
 - [x] In isolated routed tests, recover a draft, save and restore an edit, reject a stale save, demote an editor and close a blocked reader’s watch.
 - [x] Verify idle access withdrawal, rendered clearing at 390 and 1280 pixels, late reply suppression and draft recovery after reopening the client database.
@@ -55,7 +55,11 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Fail a relay listener with all sixteen slots occupied. Verify overflow closure, prompt release and replacement with existing grants. Check catalog and Git reads under load and recover terminal updates on eight simultaneous readers through an alternate relay in isolation.
 - [x] Reconcile all 32 fixed v1 worker paths and the two registry templates with OpenAPI. Check 13 pinned TLS exchanges and six loopback reads.
 - [x] Verify concurrent policy and queue progress, interrupted receipt recovery and role withdrawal with independent administrators in a routed fixture.
-- [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Verify interrupted delivery through a second bridge.
+- [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Verify interrupted queue result delivery separately from file watch recovery.
+
+### Project Pool recovery with one active bridge
+
+On 0.2.19 a fresh trial chat completed one control turn on the original bridge. The second bridge had been switched off. During the next turn the owner reported dispatching before the active relay stopped. The owner finished about 3.5 seconds after the interruption. The service was restarted after 42 seconds. All three workers recorded the same job, packet digest, attempt and executor for that turn. Only the owner marked delivery. The Pixel reconnected and displayed the expected answer without another submission. There was one recorded attempt per turn. No provider invocation count was measured. The trial registration and checkout were removed. This case leaves live alternate-path result delivery open.
 
 ### Stage 0 service coverage on 0.2.17
 
@@ -71,7 +75,20 @@ The table separates isolated tests from physical observations. A relay accepting
 | Device, hash and project tasks | Routed hash recovery and project approval tests preserve owner results. | Generic device jobs and leases remain [future API routes](../api.md#endpoint-roadmap). Implement and verify their owner checks before claiming coverage. |
 | Models and administration | [Model retry](../../internal/app/model_transfer_test.go) fences late progress and cancellation after restart. Policy checks use disposable users. | Inspect rendered progress on two clients during a worker restart. Verify remaining admin operations only in disposable stores. |
 
-**Physical prerequisites.** On separate Wi-Fi the Pixel reached both Linux bridge names. Direct TCP checks to all three active workers failed from the phone and succeeded from the second host. After Linux sign-in, the second host generated a system-protected device key and discovered the first host over LAN. On 0.2.18 the second bridge requested a relay grant over Tailscale. The first attempt ended when the personal display closed. Approval through the inline Cluster controls saved a dedicated grant covering the three active workers. The signed managed relay started with its own device key and no personal identity. The Pixel opened both transit ports. Follow the [second bridge procedure](../cluster-overlay.md#adding-and-testing-a-second-linux-bridge) for authenticated failover.
+**Physical prerequisites.** On separate Wi-Fi the Pixel reached both Linux bridge names. Direct TCP checks to all three active workers failed from the phone and succeeded from the second host. After Linux sign-in, the second host generated a system-protected device key and discovered the first host over LAN. On 0.2.18 the second bridge requested a relay grant over Tailscale. The first attempt ended when the personal display closed. Approval through the inline Cluster controls saved a dedicated grant covering the three active workers. The signed managed relay started with its own device key and no personal identity. The Pixel opened both transit ports. The [second bridge procedure](../cluster-overlay.md#adding-and-testing-a-second-linux-bridge) was exercised on 0.2.19.
+
+### Two-bridge recovery on 0.2.19
+
+On December 20 the authorized Pixel 4a ran build 201 from fa3c346. Both relays ran 0.2.19 with personal sessions locked. The phone could not connect directly to any of the three LAN workers. The second bridge reached all three. The checkout owner ran 0.2.19 and the other two workers ran 0.2.7.
+
+With Files open on a disposable worker project, stop the active relay, then create a uniquely named file at the owner. Keep the phone untouched. Restore that relay before interrupting the other. Sample only Apparat connection metadata and compare the new file listing with the owner. Times below measure the first observed phone and owner socket pair on the surviving bridge relative to the stop command, rounded to a tenth of a second. They include sampling and inter-host clock uncertainty.
+
+| Interrupted path | Surviving path | First observed socket pair | Pixel result |
+| --- | --- | --- | --- |
+| Original | Second | ~2.8 s | First new file appeared automatically |
+| Second | Original | ~2.4 s | Both files visible within eight seconds |
+
+All three workers showed the surviving bridge as the source in each direction. No route selection, manual refresh or app restart was needed for either recovery. Both services returned to their original listeners. The worker removed the trial registration and checkout. Files immediately cleared and showed withdrawal. The Projects list retained its cached row until Refresh. This test covered live reads. It did not exercise an in-flight queue mutation.
 
 ## Original review and recommended sequence
 
