@@ -106,4 +106,4 @@ Keep the cancellation marker and immutable job separate. Exclude cancelled queue
 preferences.go keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.
 
 `projects.go` removes a trial registration only when its ID and location still match. A mismatch requires operator inspection. Run the WorkspaceTrial tests in internal/app to check isolation.
-- `relay_join.go`: stores device request blocks, isolated routing grants and alternate candidates under scoped local runtime keys. Enrollment cannot replace existing worker or personal state.
+- `relay_join.go`: stores device request blocks, isolated routing grants and alternate candidates under scoped local runtime keys. Enrollment cannot replace existing worker or personal state. The v1 alternate is updated atomically only for a later expiry. TestRelayHintFreshness in claim_test.go checks delayed and conflicting updates after reopening the database.

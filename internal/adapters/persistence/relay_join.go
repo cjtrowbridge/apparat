@@ -35,8 +35,13 @@ func (db *DB) InstallRelay(ctx context.Context, prior, grant string) error {
 	return nil
 }
 
+// All v1 hints have the same signed 24-hour lifetime. Compare expiration
+// atomically so delayed replies cannot displace a newer verified candidate.
 func (db *DB) SetRelayHint(ctx context.Context, key, value string) error {
-	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime(key,value,updated_at_ms) VALUES(?,?,?)", "relay_hint_v1/"+key, value, time.Now().UnixMilli())
+	_, err := db.sql.ExecContext(ctx, `INSERT INTO local_runtime(key,value,updated_at_ms) VALUES(?,?,?)
+ ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at_ms=excluded.updated_at_ms
+ WHERE CASE WHEN json_valid(local_runtime.value)
+ THEN coalesce(json_extract(local_runtime.value,'$.Until'),0) ELSE 0 END < json_extract(excluded.value,'$.Until')`, "relay_hint_v1/"+key, value, time.Now().UnixMilli())
 	return err
 }
 

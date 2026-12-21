@@ -62,8 +62,9 @@ func (n *Runtime) receiveHopAck(ctx context.Context, c *tls.Conn, q meshRequest)
 	var h identity.RelayHint
 	if json.Unmarshal(raw, &h) == nil && h.Valid(user, q.Cluster, q.Target) {
 		key := hintKey(user, q.Cluster, q.Target)
-		if n.database.RelayHint(ctx, key) != string(raw) {
-			_ = n.database.SetRelayHint(ctx, key, string(raw))
+		canonical, _ := json.Marshal(h)
+		if n.database.RelayHint(ctx, key) != string(canonical) {
+			_ = n.database.SetRelayHint(ctx, key, string(canonical))
 		}
 	}
 	return nil

@@ -113,10 +113,17 @@ func TestDecisionGuide(t *testing.T) {
 	if len(blocks) != 4 {
 		t.Fatal("expected four examples")
 	}
+	examples := handbook["knowledge/apparat/inference/decision-generation/examples"].body
+	if strings.Count(examples, "```jsonl\n") != len(blocks) {
+		t.Fatal("embedded decision example count differs from guide")
+	}
 	for _, block := range blocks {
 		lines := strings.SplitN(block, "\n", 4)
 		if len(lines) != 4 {
 			t.Fatal("incomplete example")
+		}
+		if !strings.Contains(examples, "```jsonl\n"+strings.Join(lines[:3], "\n")+"\n```") {
+			t.Fatal("handbook examples differ from validated guide")
 		}
 		var tool map[string]string
 		var req, decoded domain.DecisionRequest

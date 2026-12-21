@@ -297,3 +297,47 @@ func TestApprovedWorkerReplacementPersists(t *testing.T) {
 		t.Fatal("new pin missing after reopening database")
 	}
 }
+
+// Inputs represent the canonical JSON after signature and scope checks.
+func TestRelayHintFreshness(t *testing.T) {
+	ctx := t.Context()
+	path := t.TempDir() + "/worker.db"
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = db.Close()
+	}()
+	err = db.Migrate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const key = "owner/cluster/target"
+	const oldHint = `{"Until":123,"Host":"previous"}`
+	const fresh = `{"Until":124,"Host":"current"}`
+	store := func(key, hint string) {
+		t.Helper()
+		e := db.SetRelayHint(ctx, key, hint)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	store(key, oldHint)
+	store(key, fresh)
+	err = db.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db = reopened
+	store(key, oldHint)
+	store(key, `{"Until":124,"Host":"conflict"}`)
+	store("owner/cluster/other", oldHint)
+	if db.RelayHint(ctx, key) != fresh || db.RelayHint(ctx, "owner/cluster/other") != oldHint {
+		t.Fatal("replayed or conflicting hint changed an independent route after restart")
+	}
+}

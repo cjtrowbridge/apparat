@@ -2,7 +2,7 @@
 
 ## knowledge
 Start here for the handbook, saved workers, visible checkouts, actions and this request.
-Read a path using the knowledge tool. Children describe what you can find before you follow them. A saved registration, an available operation and a live observation answer different questions.
+Read a path using the knowledge tool. Children describe what you can find before you follow them. A saved registration, an available operation and a live observation answer different questions. Report unknown coverage when a snapshot is partial or unavailable. Recheck the current device before acting on an earlier observation.
 
 ## knowledge/apparat
 The Apparat handbook explains architecture and supported lifecycle procedures.
@@ -35,15 +35,15 @@ Ollama provides the model runtime. Apparat detects available models and routes w
 
 ## knowledge/apparat/inference/how-to-install-and-optimize-docker-ollama
 Integrate a host's Docker Ollama service with the worker and identify unqualified tuning choices.
-Establish the actual target OS, GPU, driver and supported container runtime. Configure persistent model storage, accelerator access appropriate for that driver, and an Ollama port reachable on the worker's loopback interface. Verify model discovery and a load on that host. In Cluster → worker → Configure Ollama, test and save the loopback port. For compatible standalone Linux NVIDIA Docker hosts use scripts/setup_ollama.py (see --help). It sets one parallel request and one loaded model, Flash Attention, q8_0 target KV and separate q8_0 MTP draft K and V. Select the intended host ports for a new service and verify both local and LAN access. Check target and draft runner allocation logs with an MTP-capable model. The R720 cache RAM allocation is hardware-specific. Use a verified target-specific deployment procedure when available. Avoid inferring VRAM, quantization, parallelism or context capacity from a hostname. Compare measured memory use and latency before adopting an optimization. Continue with knowledge/apparat/inference/model-selection.
+Establish the actual target OS, GPU, driver and supported container runtime. Configure persistent model storage, accelerator access appropriate for that driver, and an Ollama port reachable on the worker's loopback interface. Verify model discovery and a load on that host. In Cluster → worker → Configure Ollama, test and save the loopback port. For compatible standalone Linux NVIDIA Docker hosts use scripts/setup_ollama.py (see --help). It sets one parallel request and one loaded model, Flash Attention, q8_0 target KV and separate q8_0 MTP draft K and V. Verify loopback access on the worker and authenticated Apparat access from permitted clients. Keep provider ports private. Check target and draft runner allocation logs with an MTP-capable model. The R720 cache RAM allocation is hardware-specific. Use a verified target-specific deployment procedure when available. Avoid inferring VRAM, quantization, parallelism or context capacity from a hostname. Compare measured memory use and latency before adopting an optimization. Continue with knowledge/apparat/inference/model-selection.
 
 ## knowledge/apparat/inference/model-selection
 Identify the models requested for this workload and verify exact tags on the worker.
-Use the chat model picker and configured global or project default for the task. Session naming has its own model setting. Confirm requested model tags or digests, capacity and available storage on the target. Use Ollama's pull operation on the actual host for an approved model, then check inventory. There is no mandatory model bundle for every newly enrolled worker. Ask for a model choice only when inference is requested and no applicable choice is known.
+Use the chat model picker and configured global or project default for the task. Session naming has its own model setting. Confirm requested model tags or digests, capacity and available storage on the target. Choose text or decision generation first. Open Cluster and the relevant inference type, then check Models by Host on the actual target. Verify the administrator grant and disk and memory headroom before setup. Copy requires a verified source. Download requires confirmation. Keep explicit context overrides and never create context aliases. Check knowledge/apparat/inference/test-worker-readiness and knowledge/apparat/inference/decision-generation. There is no mandatory model bundle for every newly enrolled worker. Ask for a model choice only when inference is requested and no applicable choice is known.
 
 ## knowledge/apparat/inference/test-worker-readiness
 Distinguish service health, advertised capacity and a verified inference on the target.
-Verify apparatd.service under the target service account. Check authenticated access to the claimed identity, refresh the worker's Ollama inventory and verify the exact model. Run a sample inference and confirm both its successful result and the recorded executor fingerprint. A pooled response from a different worker does not qualify this target.
+Verify apparatd.service under the target service account. Check authenticated access to the claimed identity, refresh the worker's Ollama inventory and verify the exact model. An installed tag can be unloaded. Check the digest and compare configured and loaded context in device details. A failed runner requires diagnosis even if the entire download completed. Run an authorized sample inference and confirm both its successful result and the recorded executor fingerprint. A pooled response from a different worker does not qualify this target.
 
 ## knowledge/nodes
 Saved headless workers visible to the sending user, as observed when sending the turn.
@@ -51,7 +51,7 @@ This directory describes saved registrations. Reachability, SSH trust, GPU inven
 
 ## knowledge/projects
 Project registrations visible to this session through its existing owner-scoped catalog.
-Global chat queries enrolled catalog owners and reports missing workers. Project chat reads the current checkout's registration. Pass next_cursor as cursor for another page. Use workspace Files on the checkout owner for file contents.
+A cluster global chat queries enrolled catalog owners and reports missing workers. A local global chat reads its local registry. Project chat reads only the current checkout's registration. A missing checkout identity leaves that catalog unavailable. Verify current status with the owner before acting. Pass next_cursor as cursor for another page. Use workspace Files on the checkout owner for file contents.
 
 ## knowledge/actions
 Actions reported by the sending HUD and callable operations for the current chat route.
@@ -69,20 +69,59 @@ Use the decision tool alone in a cluster chat. Find an installed, verified local
 
 Open **Cluster → an inference type** for three tables with the same host columns and model rows. Models by Host offers Copy from a verified peer or Download from the registry for missing approved tags on compatible workers you administer. Prefill TPS and Eval TPS show measured rates. A dash means no qualifying measurement. Swipe sideways or use the column arrows on smaller displays. Cluster Status shows connection, availability, resources and performance. Device details include installed and loaded context sizes. An installed decision tag alone cannot establish runner support. A validated answer or successful installation establishes readiness. If the runner reports unsupported decision model type, stop and report the exact model and provider version. Check enabled pool membership for the exact model digest. An installed model on a disabled worker can leave a turn queued. Check the actual runner before promising availability. Download requires confirmation and sets the native context default. Preserve explicit per-request limits. Never retry a pending mutation merely because the route changed.
 
-An authorized worker adapter sends one POST /v1/systemone to its local Ollama. Example body for synthetic data
-{"model":"laya","state":"Two reports failed. Retry succeeded.","questions":{"resolved":{"type":"noul","instructions":"Did the retry succeed?"},"route":{"type":"choice","instructions":"Select a queue.","criteria":{"review":"Needs investigation","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate observed impact.","criteria":["No failure","Temporary failure","Persistent outage"]}}}
+An authorized worker adapter sends one POST /v1/systemone to its local Ollama. The agent uses the decision tool. The adapter converts the questions string to a provider object.
 
 Use a nonempty state string or JSON object or array. Questions share that state and cannot depend on each other's answers. For the chat tool, encode structured observations as a state string. Never pass images through this tool. Keep text and schema within 64 KiB, the entire local request within 32 MiB and the input within the model window. No messages, streaming, tools, format, num_ctx or num_predict. Split dependent decisions into separate authorized steps.
 
-The example above is the provider request. For a global or project agent, call decision with a short explanation, exact model tag, state string and questions encoded as a JSON string. Only include observations authorized for this cluster. This is a tool argument example.
+For a global or project agent, call decision with a short explanation, exact model tag, state string and questions encoded as a JSON string. Only include observations authorized for this cluster. This is a tool argument example.
 
 ```json
-{"explanation":"Assess the synthetic recovery report.","model":"laya:latest","state":"Checkout failed twice and recovered.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did checkout recover?\"}}"}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did service recover?\"},\"route\":{\"type\":\"choice\",\"instructions\":\"Choose a queue.\",\"criteria\":{\"review\":\"Unresolved\",\"closed\":\"Recovered\"}},\"impact\":{\"type\":\"score\",\"instructions\":\"Rate disruption.\",\"criteria\":[\"None\",\"Temporary\",\"Ongoing\"]}}","explanation":"Assess a synthetic service incident."}
 ```
 
 Use 1–64 questions with distinct simple names. Specify 2–26 options for choice or 2–10 levels for score. Read the result once. A pending call can still be executing after disconnect. Check its status before requesting another. Resume through the same chat. Never retry an uncertain consequential action on the strength of a model answer.
 
 Read one JSON object. Match answers by exact question name and type. resolved.noul is P(true), never a Boolean. route.choice must be an offered key. impact.score is the expected zero-based level and can be fractional. Check legend against the ordered criteria. For choice and score inspect probabilities and confidence separately. Reject missing or extra answers, invalid keys, out-of-range probabilities, nonfinite values and malformed distributions. Use an agreed threshold or ask for review. A score cannot grant permission. Never log state, images or answer content. Report unsupported models and oversized requests, without automatic fallback to chat. Verify with synthetic examples per type before claiming readiness.
+
+Read knowledge/apparat/inference/decision-generation/examples for all four synthetic request and response pairs. To cancel, use an available authorized Stop control and check the recorded result as described in knowledge/apparat/queues/recovery.
+
+## knowledge/apparat/inference/decision-generation/examples
+Compare synthetic noul, choice, score and combined tool inputs with provider requests and answers.
+These are synthetic fixtures. Each block contains the chat tool arguments, the corresponding local provider request and a possible response, in that order. Send only the first object to the decision tool. The worker parses the questions string once. The model name must resolve to the verified local tag. The usage values demonstrate the schema. They do not estimate capacity.
+
+The combined request evaluates independent questions from the same observation. For impact, weighting levels 0, 1 and 2 by 0.2, 0.7 and 0.1 gives 0.9. Confidence is a separate field. Route selection is a prediction and carries no authority to close a report.
+
+### Noul
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did service recover?\"}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"resolved":{"type":"noul","instructions":"Did service recover?"}}}
+{"model":"laya:latest","answers":{"resolved":{"type":"noul","noul":0.95}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
+
+### Choice
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"route\":{\"type\":\"choice\",\"instructions\":\"Choose a queue.\",\"criteria\":{\"review\":\"Unresolved\",\"closed\":\"Recovered\"}}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"route":{"type":"choice","instructions":"Choose a queue.","criteria":{"review":"Unresolved","closed":"Recovered"}}}}
+{"model":"laya:latest","answers":{"route":{"type":"choice","choice":"closed","confidence":0.86,"probabilities":{"review":0.1,"closed":0.9}}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
+
+### Score
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"impact\":{\"type\":\"score\",\"instructions\":\"Rate disruption.\",\"criteria\":[\"None\",\"Temporary\",\"Ongoing\"]}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"impact":{"type":"score","instructions":"Rate disruption.","criteria":["None","Temporary","Ongoing"]}}}
+{"model":"laya:latest","answers":{"impact":{"type":"score","score":0.9,"legend":{"0":"None","1":"Temporary","2":"Ongoing"},"probabilities":{"0":0.2,"1":0.7,"2":0.1},"confidence":0.8}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
+
+### Combined
+
+```jsonl
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":"{\"resolved\":{\"type\":\"noul\",\"instructions\":\"Did service recover?\"},\"route\":{\"type\":\"choice\",\"instructions\":\"Choose a queue.\",\"criteria\":{\"review\":\"Unresolved\",\"closed\":\"Recovered\"}},\"impact\":{\"type\":\"score\",\"instructions\":\"Rate disruption.\",\"criteria\":[\"None\",\"Temporary\",\"Ongoing\"]}}","explanation":"Assess a synthetic service incident."}
+{"model":"laya:latest","state":"A request failed. Retry restored service.","questions":{"resolved":{"type":"noul","instructions":"Did service recover?"},"route":{"type":"choice","instructions":"Choose a queue.","criteria":{"review":"Unresolved","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate disruption.","criteria":["None","Temporary","Ongoing"]}}}
+{"model":"laya:latest","answers":{"resolved":{"type":"noul","noul":0.95},"route":{"type":"choice","choice":"closed","confidence":0.86,"probabilities":{"review":0.1,"closed":0.9}},"impact":{"type":"score","score":0.9,"legend":{"0":"None","1":"Temporary","2":"Ongoing"},"probabilities":{"0":0.2,"1":0.7,"2":0.1},"confidence":0.8}},"usage":{"input_tokens":112,"output_tokens":0}}
+```
 
 ## knowledge/apparat/nodes/mesh
 Reach a saved LAN worker from a phone through an authorized Linux peer on both networks.
@@ -102,6 +141,7 @@ Use the current Cluster pool and task views to check service grants, enabled dev
 
 ## knowledge/apparat/queues/recovery
 Reconcile a lost reply, pending vote or uncertain provider start before retrying.
+Report only the last state confirmed by an owner receipt. For example, if the owner goes offline after accepting a job into its queue, say “Last confirmed queued. Current progress unknown.” Completion requires a verified terminal result. A lost reply calls for reconciliation with the original ID, even if a different route appears.
 Record the original job ID and owner. Reconnect using knowledge/apparat/nodes/mesh and request the same job or session again. Transport acknowledgement, durable submission, claim, provider start and committed result are separate events. If the owner is offline, a required validator is missing or a replica is stale, report the last confirmed state. Do not duplicate a submission or change membership to force progress. For an uncertain start ask the operator to reconcile the receipt. Request cancellation only through an available authorized operation and verify the terminal state before reporting success. See knowledge/apparat/queues.
 
 ## knowledge/apparat/architecture
@@ -194,6 +234,7 @@ Inspect existing roots and stop on ambiguity. Preserve credentials, OS reference
 
 ## knowledge/apparat/identity
 Verify the device and personal identity independently.
+To receive an existing identity, choose Receive my identity from this device in discovery, compare the sender key and select Request my identity. On the enrolled Linux desktop open Cluster and check the alert above Add New Device. Check the name, operating system, address, full device key and purpose. Join as a relay grants scoped transit only. Approve an expected matching request within five minutes. Deny ends one attempt. Block device rejects future requests from that key on this installation. After expiry start a new request. For personal identity transfer enter the recovery password only on the receiving device. Verify Check my access against a saved worker. See knowledge/apparat/nodes/mesh for connection checks.
 Compare the expected device fingerprint before and after a restart or migration. A changed key requires explicit review. A locked OS store can delay forwarding until login. Keep personal approvals unavailable while the person is locked. Pause is reversible. Removing a device requires confirmation, preserves historical records and requires setup from scratch if it returns. Never retire a host based on a timeout. See knowledge/apparat/nodes/troubleshooting.
 
 ## knowledge/apparat/security

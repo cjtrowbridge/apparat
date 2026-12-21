@@ -196,7 +196,14 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 	if time.Now().Before(hint.until) && hosts[hint.peer] != "" {
 		ids = append([]string{hint.peer}, ids...)
 	}
+	if hint.after != "" && time.Now().Before(hint.until) {
+		i := slices.Index(ids, hint.after)
+		if i >= 0 {
+			ids = slices.Concat(ids[i+1:], ids[:i+1])
+		}
+	}
 	count := 0
+	var last string
 	for _, id := range ids {
 		addr := hosts[id]
 		if addr == "" || id == q.Target || slices.Contains(q.Path, id) {
@@ -213,18 +220,41 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 		if count > 4 || ctx.Err() != nil {
 			break
 		}
+		last = id
 		c, err := n.meshHop(ctx, q, id, addr)
 		if err == nil {
-			n.mesh.mu.Lock()
-			if n.mesh.routes == nil || len(n.mesh.routes) >= 256 {
-				n.mesh.routes = map[string]meshHint{}
-			}
-			n.mesh.routes[key] = meshHint{id, time.Now().Add(30 * time.Second)}
-			n.mesh.mu.Unlock()
+			n.mesh.remember(key, hint, meshHint{peer: id, until: time.Now().Add(30 * time.Second)})
 			return c, nil
 		}
 	}
+	if last != "" && ctx.Err() != context.Canceled {
+		n.mesh.remember(key, hint, meshHint{after: last, until: time.Now().Add(5 * time.Minute)})
+	}
 	return nil, domain.ErrUnavailable
+}
+
+// A slower failed search must not displace a concurrent success.
+func (m *meshState) remember(key string, prior, next meshHint) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if next.peer == "" && m.routes[key] != prior {
+		return
+	}
+	if m.routes == nil {
+		m.routes = map[string]meshHint{}
+	}
+	_, ok := m.routes[key]
+	if !ok && len(m.routes) >= 256 {
+		var oldest string
+		for id, route := range m.routes {
+			expiry := m.routes[oldest].until
+			if oldest == "" || route.until.Before(expiry) || (route.until.Equal(expiry) && id < oldest) {
+				oldest = id
+			}
+		}
+		delete(m.routes, oldest)
+	}
+	m.routes[key] = next
 }
 
 func (p *inferencePool) peerRoute(peer domain.InferencePeer) httpapi.RouteDial {

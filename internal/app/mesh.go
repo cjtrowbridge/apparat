@@ -38,6 +38,7 @@ type meshState struct {
 
 type meshHint struct {
 	peer  string
+	after string
 	until time.Time
 }
 

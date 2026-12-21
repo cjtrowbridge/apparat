@@ -22,7 +22,7 @@ type chatTool struct {
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
 	decisionTool,
-	{"knowledge", "Read-only. Use list or read with path (default knowledge). For mesh troubleshooting read knowledge/apparat/nodes/troubleshooting first. For setup read knowledge/apparat/nodes/how-to-add-a-node. Use cursor for project pages.", []string{"operation", "path", "cursor"}, readKnowledge},
+	{"knowledge", "List or read only. Mesh or retirement: knowledge/apparat/nodes/troubleshooting. Setup: knowledge/apparat/nodes/how-to-add-a-node. Offline owner or lost reply: knowledge/apparat/queues/recovery. Use cursor for project pages.", []string{"operation", "path", "cursor"}, readKnowledge},
 	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh shell on the same host (host-account shell in global chat). After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
 	{"terminal_command", "Request user approval for one command in this chat’s selected terminal. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
@@ -208,6 +208,9 @@ func (n *Runtime) chatToolBatch(ctx context.Context, project string, session *do
 }
 
 func (n *Runtime) chatProjectList(ctx context.Context, project, session string, scope domain.ChatScope, selector, cursor string) (string, error) {
+	if scope != domain.GlobalChat && (scope != domain.ProjectChat || project == "") {
+		return "", domain.ErrUnavailable
+	}
 	user, global := globalUser(project)
 	if global && scope == domain.GlobalChat && n.inference != nil {
 		return n.inference.globalProjects(ctx, user, session, selector, cursor)

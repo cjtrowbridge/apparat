@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net"
 	"testing"
 	"time"
@@ -225,5 +226,68 @@ func TestDeviceRequestExchange(t *testing.T) {
 		if reply.Grant.valid(pin, admin) {
 			t.Fatal("unsigned directory change accepted")
 		}
+	}
+}
+
+func TestMeshSearchRecovery(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	p := newPriorityProvider(t, "fixture", "chosen")
+	worker := workerFixture(t, actor.person, actor.device, p.port)
+	origin, relay := routeFixtureClients(t, actor.person, actor.device, p.port, &worker)
+	cluster, target := worker.c.Access.Cluster, worker.peer.ID
+	d := origin.meshDirectory(ctx, cluster)
+	origin.mesh.mu.Lock()
+	clear(origin.mesh.routes)
+	origin.mesh.mu.Unlock()
+	id := identity.Fingerprint(relay.Keys.Public())
+	// Five distinct peers have the same display name. Four are offline.
+	offline, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	addr := offline.Addr().String()
+	mustInference(t, offline.Close())
+	for _, prefix := range []string{"!a", "!b", "!c", "!d"} {
+		pin := prefix + id[2:]
+		d.gui[pin] = d.gui[id]
+		origin.mesh.fixture[pin] = addr
+	}
+	var attempt int
+	dial := func(call context.Context, _, _ string) (net.Conn, error) {
+		attempt++
+		q := meshRequest{Version: 1, Cluster: cluster, Target: target, Nonce: fmt.Sprintf("%032x", attempt), Expires: time.Now().Unix() + 8}
+		return origin.meshConnect(call, q, d, false)
+	}
+	open := func() (*httpapi.WorkerClient, error) {
+		return httpapi.OpenRoutedWorker(ctx, worker.peer.Address, target, actor.person, actor.device, dial)
+	}
+	_, err = open()
+	if err == nil || attempt != 1 {
+		t.Fatal("exceeded four attempts")
+	}
+	client, err := open()
+	mustInference(t, err)
+	who, err := client.WhoAmI(ctx)
+	mustInference(t, err)
+	if who.Device != worker.c.Access.Device || client.Worker != target {
+		t.Fatal("retry changed caller or destination")
+	}
+}
+
+func TestMeshRouteCache(t *testing.T) {
+	var m meshState
+	expiry := time.Now().Add(time.Minute)
+	for i := range 256 {
+		m.remember(fmt.Sprintf("worker-%03d", i), meshHint{}, meshHint{after: "offline", until: expiry})
+	}
+	success := meshHint{peer: "working", until: expiry.Add(time.Minute)}
+	m.remember("worker-001", meshHint{}, success)
+	m.remember("worker-001", meshHint{}, meshHint{after: "delayed failure", until: expiry})
+	if m.routes["worker-001"] != success || len(m.routes) != 256 {
+		t.Fatal("late failure displaced success or update evicted another route")
+	}
+	m.remember("replacement", meshHint{}, success)
+	_, exists := m.routes["worker-000"]
+	if exists || len(m.routes) != 256 || m.routes["replacement"] != success || m.routes["worker-001"] != success {
+		t.Fatal("wrong eviction at capacity")
 	}
 }

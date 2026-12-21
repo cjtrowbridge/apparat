@@ -1799,7 +1799,8 @@ The [authenticated cluster mesh and inference plan](plans/current/2026-12-17-16-
   - [ ] Complete the repository guides, protocol examples, embedded handbook and global/project knowledge checks in plan items 0.7a–0.7d. Repeat them as each dependent feature ships.
   - [x] Verify Pixel 4a on separate Wi-Fi through Steam Machine over Tailscale to all three LAN-only workers. [Physical checks](docs/verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans) covered a pooled chat and receipt on 0.2.10, automatic Projects recovery after the only bridge restarted and return to direct LAN on 0.2.11.
   - [x] Verify a Linux relay at its sixteen-connection limit closes excess connections and releases pending streams on listener failure before rebinding.
-  - [ ] Prove the remaining physical cases, including a second authorized bridge and a changed worker endpoint. Preserve existing grants and avoid manual gateway selection, worker VPNs and OS subnet routing.
+  - [x] Prove bidirectional Files recovery through a second authorized bridge and Project Pool result recovery on return of the only active bridge. See the [Pixel evidence](docs/verification/current-plans-2026-12-19.md#two-bridge-recovery-on-0219).
+  - [ ] Prove live alternate-path queue recovery and a changed worker endpoint. Preserve existing grants and avoid manual gateway selection, worker VPNs and OS subnet routing.
 
 - [ ] Let an administrator permanently retire an offline worker by verified identity. Reconcile outstanding claims before changing voting membership, preserve history and prevent stale replicas from restoring access.
 

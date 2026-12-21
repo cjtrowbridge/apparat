@@ -275,3 +275,90 @@ func TestGlobalChatSkipsUnreachableReplica(t *testing.T) {
 		t.Fatal("returning peer missed the result")
 	}
 }
+
+// Keep a full scheduler page of incompatible work ahead of a mixed backlog.
+// Every observation crosses a relay, including reads after the route changes.
+func TestMeshPoolBacklog(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	user := identity.NewPersonal(dir)
+	mustInference(t, user.Create("Fixture", []byte("test password")))
+	device := fixtureDevice(t)
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	worker := workerFixture(t, user, device, provider.port)
+	origin, primary := routeFixtureClients(t, user, device, provider.port, &worker)
+	roster := domain.InferenceRoster{Cluster: worker.c.Access.Cluster, Peers: []domain.InferencePeer{worker.peer}}
+	_, err := worker.c.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: roster})
+	mustInference(t, err)
+	base := time.Now()
+	seq := 0
+	submit := func(pool, tag string) domain.InferenceJob {
+		t.Helper()
+		seq++
+		id, e := domain.NewID(base.Add(time.Duration(seq)*time.Millisecond), nil)
+		mustInference(t, e)
+		packet := domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: domain.ModelRef{Provider: "ollama", Name: tag, Digest: tag}, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}
+		job := domain.InferenceJob{Revision: roster.Revision(), Owner: worker.c.Access.Device, User: user.Fingerprint(), Pool: pool, Packet: packet}
+		_, e = worker.c.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: job})
+		mustInference(t, e)
+		return job
+	}
+	var incompatible, eligible []domain.InferenceJob
+	for range 17 {
+		incompatible = append(incompatible, submit("Chat Pool", "absent"))
+	}
+	for i := range 20 {
+		eligible = append(eligible, submit(domain.DefaultPools()[3-i%4].Name, "fixture"))
+	}
+	invalid := eligible[0]
+	invalid.Pool = "private custom pool"
+	invalid.Packet.Job, err = domain.NewID(base.Add(time.Second), nil)
+	mustInference(t, err)
+	_, err = worker.c.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: invalid})
+	if err == nil {
+		t.Fatal("unsupported inference pool accepted")
+	}
+	domain.OrderInferenceJobs(eligible)
+	backup := addBackupRelay(t, origin, worker, user, dir)
+	finished := make(chan bool, 1)
+	go func() {
+		finished <- worker.p.dispatchNext(ctx)
+	}()
+	defer provider.release()
+	select {
+	case <-provider.entered:
+	case <-finished:
+		t.Fatal("scheduler stopped at incompatible page")
+	case <-time.After(10 * time.Second):
+		t.Fatal("provider stalled")
+	}
+	primary.Keys.Lock()
+	provider.release()
+	if !<-finished {
+		t.Fatal("failed first dispatch")
+	}
+	for i, job := range eligible {
+		if i == 10 {
+			mustInference(t, primary.Keys.Unlock(""))
+			backup.Keys.Lock()
+		}
+		if i > 0 && !worker.p.dispatchNext(ctx) {
+			t.Fatal("scheduler stopped", i)
+		}
+		reply, e := worker.c.Inference(ctx, domain.InferenceCommand{Operation: "task", ID: job.Packet.Job})
+		mustInference(t, e)
+		if reply.Task == nil || reply.State != "finished" || reply.Task.Claim.Executor != worker.peer.ID || reply.Task.Claim.Job != job.Packet.Job || provider.calls.Load() != int32(i+1) {
+			t.Fatal("wrong task order, executor or invocation count", i)
+		}
+	}
+	if worker.p.dispatchNext(ctx) || provider.calls.Load() != int32(len(eligible)) {
+		t.Fatal("extra provider invocation")
+	}
+	for _, job := range incompatible {
+		reply, e := worker.c.Inference(ctx, domain.InferenceCommand{Operation: "job-state", ID: job.Packet.Job})
+		mustInference(t, e)
+		if reply.State != "queued" {
+			t.Fatal("incompatible job left queue")
+		}
+	}
+}
