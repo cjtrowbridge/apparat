@@ -20,3 +20,5 @@ A watch returns a fresh complete snapshot. Resume from its revision. On a droppe
 - `enrollment_linux.go`: Receive-only discovery during first pairing. The lease permits no project, command, sender or network edits. The client reopens for separate consent after an approved transfer.
 
 For an operation inventory see [the private API](../../../docs/api.md#experimental-linux-local-api-v1). Maintenance is separate from the display interface. The server requires the same user and executable as the daemon and exclusive admission before requesting a drain. Active requests and leases defer the attempt. A successful drain signals the daemon to exit. The client must verify an actual clean stop before offline selection. TestPersonalSessionBoundary rejects the request with an active lease.
+
+Only a personal lease can list device requests or decide a specific request ID. The enrollment lease remains receive-only. Pair and receive operations allow eight minutes for local verification, the independent five-minute server deadline and local unlock. Other call deadlines stay unchanged. Exercise lease restrictions with the Linux enrollment tests.

@@ -83,6 +83,9 @@ func (e Endpoint) request(ctx context.Context, r command, control *net.Conn, upd
 		duration = 3 * time.Minute
 	} else if r.Personal != nil {
 		duration = 95 * time.Second
+		if r.Personal.Action == "receive-identity" || r.Personal.Action == "pair" {
+			duration = 8*time.Minute + 5*time.Second
+		}
 	}
 	_ = c.SetDeadline(time.Now().Add(duration))
 	var nonce [32]byte

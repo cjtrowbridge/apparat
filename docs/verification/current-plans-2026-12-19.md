@@ -14,7 +14,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Verify cross-platform listener defaults, discovery expiry and local token lifecycle. |
 | 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Policy receipt recovery and independent administrator edits passed in isolation. Retention remains open. |
-| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Repeat the isolated load measurements across devices and verify routed saves on a disposable physical checkout. |
+| 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Repeat isolated load measurements across devices and check interrupted saves. A physical routed save and restore passed. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
 | 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Exercise clipboard, approval waits and reconnect in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
@@ -54,7 +54,24 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] On 0.2.12, an isolated directory watch regained a fresh snapshot and later file updates after worker restart. Leaving the view preserved the shared client. The release passed on Pixel 4a and trashcan0.
 - [x] Fail a relay listener with all sixteen slots occupied. Verify overflow closure, prompt release and replacement with existing grants. Check catalog and Git reads under load and recover terminal updates on eight simultaneous readers through an alternate relay in isolation.
 - [x] Reconcile all 32 fixed v1 worker paths and the two registry templates with OpenAPI. Check 13 pinned TLS exchanges and six loopback reads.
-- [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Physical testing of a writable project, project chat and shell needs a disposable checkout.
+- [x] Verify concurrent policy and queue progress, interrupted receipt recovery and role withdrawal with independent administrators in a routed fixture.
+- [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Verify interrupted delivery through a second bridge.
+
+### Stage 0 service coverage on 0.2.17
+
+The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
+
+| Service | Demonstrated behavior | Remaining proof |
+| --- | --- | --- |
+| Directory, policy and inventory | [Route tests](../../internal/app/mesh_test.go) reject wrong pins, unsupported versions, loops and cross-cluster requests. [Policy recovery](../../internal/app/mesh_policy_test.go) clears a revoked admin projection during a stale login. | Verify duplicate display names and permission refresh in each GUI. |
+| Projects and workspaces | [Owner tests](../../internal/app/mesh_workspace_linux_test.go) cover edits, terminal control and watch recovery. The phone observed an owner marker. The new worker trial increased the registration count from one to two. Closing it restored one and removed the generated tree. | The Pixel saved and restored a synthetic marker with matching owner digests and resumed a shell with a single output. Repeat through a second physical route. |
+| Global and project chats | [Agreement](../../internal/app/inference_acceptance_test.go) verifies global transcript replication and one project turn after retry and route loss. A physical global reply was recovered on the desktop. | Pixel history reopened one completed Project Pool turn with the expected answer. Test interruption and cancellation against its owner. |
+| Authorized pools | Agreement submits eight synthetic jobs across the four default pools. [Enrollment](../../internal/app/pool_enrollment_test.go) distinguishes disabled admission from draining owned work. | Check custom pool support, sustained fairness, incompatible models and per-GUI permissions. |
+| Inference ownership | Two fixture executors take turns. Concurrent dispatch yields one provider start and restart preserves completion. | Compare worker and client ownership, votes and receipts during real alternate-path recovery. |
+| Device, hash and project tasks | Routed hash recovery and project approval tests preserve owner results. | Generic device jobs and leases remain [future API routes](../api.md#endpoint-roadmap). Implement and verify their owner checks before claiming coverage. |
+| Models and administration | [Model retry](../../internal/app/model_transfer_test.go) fences late progress and cancellation after restart. Policy checks use disposable users. | Inspect rendered progress on two clients during a worker restart. Verify remaining admin operations only in disposable stores. |
+
+**Physical prerequisites.** On separate Wi-Fi the Pixel reached both Linux bridge names. Direct TCP checks to all three active workers failed from the phone and succeeded from the second host. After Linux sign-in, the second host generated a system-protected device key and discovered the first host over LAN. No second Apparat route was observed. Follow the [second bridge procedure](../cluster-overlay.md#adding-and-testing-a-second-linux-bridge) after enrollment.
 
 ## Original review and recommended sequence
 

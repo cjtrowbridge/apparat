@@ -35,6 +35,7 @@ func (node *Runtime) SetupIdentities(dialog identity.Dialog) {
 			node.mu.Unlock()
 			if err != nil {
 				node.Personal.Lock()
+				node.clearDeviceRequests()
 				identity.NotifyIdentityUnavailable(dialog)
 			}
 		}
@@ -49,6 +50,7 @@ func (node *Runtime) LockIdentities() {
 	node.Keys.Lock()
 	if node.Personal != nil {
 		node.Personal.Lock()
+		node.clearDeviceRequests()
 	}
 }
 

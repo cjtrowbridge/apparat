@@ -36,6 +36,7 @@ type clusterResponse struct {
 	edited bool
 }
 type clusterNavigation struct {
+	devices        deviceAlerts
 	orders         map[modelActionKey]*modelAction
 	tables         tableViewport
 	stack          []clusterFrame
@@ -138,6 +139,7 @@ func (g *Game) clusterRequest(run func(context.Context) clusterResponse) {
 	}()
 }
 func (g *Game) pollCluster() {
+	g.pollDeviceAlerts()
 	g.pollModelActions()
 	g.tickWorkerPresence(time.Now())
 	select {

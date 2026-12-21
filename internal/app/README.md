@@ -45,7 +45,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 
 - `workspace_save.go`: Records file transaction identity, base, outcome and rejection before allowing a replay.
 - `claim.go`: Probes the selected worker and requests an explicit fingerprint decision on its discovery page, signs with both unlocked identities and records the acknowledged worker.
-- `personal_pair.go`: Opens or joins one explicitly approved two-code pairing session. The Linux sender selects an enabled API network grant. The receiver unlocks its portable identity locally and records the signed worker pins.
+- `personal_pair.go`: Advertise on a granted profile and verify the selected sender key before submitting a five-minute identity request. Recover the receiver-bound bundle locally.
 - `reconcile.go`: Coalesces peer sync after local activity, refreshes on the worker-configured interval, retries unavailable workers, and invalidates denied reader views.
 
 - `cluster_pages.go`: Projects current worker governance and revision-bound commands.
@@ -218,3 +218,10 @@ The knowledge declaration in `chat_tools.go` points to both setup and mesh troub
 
 - `workspace_trial.go`: Owns a time-limited, disposable checkout for operator-led workspace acceptance on an initialized worker. Cleanup is scoped to its generated directory and registration. TestWorkspaceTrial covers cancellation, registration replacement and cleanup.
 - `workspace_trial_test.go`: Exercises the temporary project against an isolated SQLite owner and preserves a preexisting registration.
+
+- `device_requests.go`: holds the five-minute Cluster inbox and rejects duplicate, expired and blocked requests.
+- `device_exchange.go`: binds a decision to its TLS session.
+- `device_setup.go`: receives the approved grant or password-protected identity on a stopped installation.
+- `relay_grant.go`: restricts a device-only relay to approved callers and pinned final workers.
+- `mesh_hints.go`: carries a signed, expiring alternate hop on compatible connections. A hint cannot authorize service access.
+- `device_requests_linux_test.go`: verifies single-use Cluster decisions, exact expiry, restart-safe blocks and real TLS enrollment with isolated accounts.

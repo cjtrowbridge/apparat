@@ -68,7 +68,11 @@ Selecting a discovered worker authenticates the already configured user and devi
 
 ## Personal device pairing
 
-The Linux sender accepts one attempt on a private Unix socket associated with the selected API grant. The network listener checks the exact grant while forwarding traffic. Both screens display a random four-digit code and require the other device’s code. RFC 9807 OPAQUE uses both codes and the TLS 1.3 exporter. After mutual confirmation the sender signs the encrypted portable bundle and saved worker pins for the certified receiving device key. The receiving app verifies the signature and password locally. Cancellation or mismatch requires a fresh attempt. Existing unrelated user keys are preserved. The recovery password and OS unlock references stay local. A saved fingerprint remains the trust anchor for subsequent protected worker requests.
+Use an unlocked Linux desktop service with a personal display and a granted LAN transit profile. In Cluster → Add New Device, browse that profile and select **Pair another personal device** to advertise for five minutes. Check the sender key on the receiving installation before requesting your identity. Discovery supplies only a candidate address. On the Linux Cluster list, compare the request key with the receiving device using a trusted view of that device. Names and OS labels are self-reported. Approve only if both the device and purpose match. No codes are exchanged.
+
+Each authenticated connection may have one active request. The sender allows four pending requests. Closing the connection, ending the last personal session, losing the grant or reaching five minutes ends the pending request. Deny permits a fresh request. Block persists locally for this device key across restarts and applies to both purposes. A block does not revoke an earlier transfer or an existing grant. A new key is a different installation.
+
+Identity approval signs the encrypted portable bundle and saved worker pins for the certified receiver key. The receiver verifies the signature and password locally. The recovery password and system unlock references stay local. Relay approval only issues a signed public routing grant. See [bridge setup](cluster-overlay.md#adding-and-testing-a-second-linux-bridge).
 
 ## Worker administration and app replicas
 
@@ -81,6 +85,12 @@ Policy changes carry a revision. New administration clients also sign the active
 Group membership expands into effective pool grants for submission, leasing, queue history and result retrieval. A pool defaults to 64 active tasks per user. An approved administrator may set a different limit from 1 to 4096. A submitted task retains its identity, prompt and result across exact retries. A worker draining for an update refuses new admissions and leases across all pools. A locally completed job carries a signed result receipt for its fenced attempt. Older results remain downloadable via the task API, with their original integrity digest; the signed-result UI requires a receipt.
 
 Linux system unlock uses the desktop keyring on each launch. Existing personal unlock references wrapped by the unlocked device key can also be read. Desktop launches preserve both formats. Android retains its device-wrapping migration. Explicit password-only profiles still prompt on launch.
+
+## Linux relay setup recovery
+
+If **Protect your device identity** reports that system credential enrollment was cancelled or unavailable, check the Linux desktop session on the destination machine. Sign in there, unlock the default keyring and resume the same signed package with the same runtime directory. A keyring service can answer availability checks while its collection is locked. Check for a saved device identity before retrying generation. Preserve existing keys, grants and the first-run record. A headless worker reservation cannot complete personal desktop pairing.
+
+A paired device receives encrypted personal data. Enter the recovery password in the receiving app when prompted. An unlocked session on another machine cannot supply that password. Once enrolled, an available device key and signed binding allow the daemon to relay while the personal identity stays locked. See [second bridge checks](cluster-overlay.md#adding-and-testing-a-second-linux-bridge).
 
 ## Transit identity
 

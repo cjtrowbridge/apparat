@@ -314,3 +314,19 @@ Exercise the Phase 10 policy checks from the personal cluster plan through an au
 The owner approved cj-chromebase as a second Linux transit device and an isolated temporary project on trashcan0. Use the normal signed Linux package, independent node identity, personal pairing and explicit network selections. Check real route use separately from network reachability. Retain existing grants elsewhere.
 
 The second host joined Tailscale. Its signed Linux package was staged. Device enrollment and observed failover remain pending.
+
+### Stage 0.5–0.8 · 0.2.17 qualification
+
+Commit 972b694 passed installation checks and authenticated read-back. The complete verification suite passed. Thirty-one application and persistence tests plus two HTTP contract tests each passed twice under race detection with no skips. See [service coverage](../../docs/verification/current-plans-2026-12-19.md#stage-0-service-coverage-on-0217). The application tests used isolated identities and synthetic workloads.
+
+Both bridge names responded from the phone. The second host opened TCP to all three active LAN workers. The phone could not open those direct connections. System unlock failed during new-device setup with the destination at Linux sign-in. No key was installed. Keep the bridge gate open pending authenticated enrollment, interrupted reads in both directions and owner verification. The Pixel needs a fresh biometric unlock after installation.
+
+### Stage 0.5 and 0.8 · Physical workspace checks
+
+The [Pixel workspace checks](2026-11-23-14-00-00_owner-workspaces.md#pixel-4a-workspace-checks-on-0217) passed for a reversible save, shell reopening, interrupt and project reply. The second Linux bridge generated its own key with system unlock and discovered the enrolled desktop on the LAN. Device discovery alone does not satisfy the physical failover gate.
+
+### Stage 0.2 and 0.8 · Approve a relay join
+
+The owner requested an inline Cluster alert on the enrolled administrator device when a new installation requests to join or receive the encrypted identity. No approval popup. Expire requests after five minutes and allow Approve, Deny or persistent device Block. Under Phase 10 and daemon A06, add a device-only Linux relay enrollment path through the existing granted transit listener. Provision the approver pin through trusted deployment. Show the requesting installation name and key and explicitly limit the grant to relaying. Keep private personal pairing separate. Require an unlocked administrator, current worker authorization, matching endpoint keys and an explicit choice. Reject cancellation, stale sessions, mismatched pins and unauthorized scope. Advertise approved relay candidates to eligible same-owner clients without turning hints into worker grants. Test with disposable nodes, then run the canonical build and physical checks. Keep the remaining mesh gates open.
+
+The Linux desktop now handles relay and identity requests on its granted transit listener. Personal discovery uses a verified sender pin and the receiving installation's local recovery password. The Cluster list owns the decision. TestDeviceRequestExchange passed twice under race detection with a real TLS sender, disconnected and mismatched requests, both approved purposes, signed route learning and a second authenticated client reaching its worker after the first listener closed. TestDeviceRequestInbox covers expiration, denial and persistent blocking. TestClusterDeviceAlerts exercises both layouts. The physical two-bridge gate remains open.

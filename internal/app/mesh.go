@@ -132,8 +132,12 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	})
 	defer stop()
 	_ = raw.SetDeadline(time.Now().Add(8 * time.Second))
-	c, err := httpapi.PairTLS(raw, n.Keys, true)
+	c, err := httpapi.MeshTLS(raw, n.Keys, true, false)
 	if err != nil || c.HandshakeContext(ctx) != nil {
+		return
+	}
+	if c.ConnectionState().NegotiatedProtocol == httpapi.RelayJoin {
+		n.serveDeviceRequest(ctx, c)
 		return
 	}
 	caller := identity.Fingerprint(httpapi.PairDeviceKey(c))
@@ -158,7 +162,7 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	defer func() {
 		_ = next.Close()
 	}()
-	_, err = c.Write([]byte{1})
+	err = n.sendHopAck(ctx, c, q, directory)
 	if err != nil {
 		return
 	}
@@ -219,16 +223,14 @@ func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address string
 	defer stop()
 	end, _ := ctx.Deadline()
 	_ = raw.SetDeadline(end)
-	c, err := httpapi.PairTLS(raw, n.Keys, false)
+	c, err := httpapi.MeshTLS(raw, n.Keys, false, false)
 	if err != nil || c.HandshakeContext(ctx) != nil || identity.Fingerprint(httpapi.PairDeviceKey(c)) != id {
 		_ = raw.Close()
 		return nil, httpapi.ErrDenied
 	}
 	err = json.NewEncoder(c).Encode(q)
 	if err == nil {
-		var ack [1]byte
-		_, err = io.ReadFull(c, ack[:])
-		if err == nil && ack[0] == 1 {
+		if n.receiveHopAck(ctx, c, q) == nil {
 			_ = raw.SetDeadline(time.Time{})
 			return c, nil
 		}

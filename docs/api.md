@@ -267,3 +267,9 @@ RepairTextCopy signals that a worker can recover a failed text import using the 
 ### Replica catch-up
 
 Sync processes all requested pool batches and one authorized policy receipt page before retrying full queue pages. A verified demotion replaces the administrator view and clears its receipt cursor before requesting reconnection. A promotion requires fresh authorization.
+
+## Device requests and route hints
+
+The Linux desktop's existing granted TCP 44572 listener negotiates TLS 1.3 with device certificates. ALPN `apparat-relay-join/1` accepts one purpose byte (1 for relay, 2 for identity) after the client verifies the server device pin. The server binds the pending entry to the peer key, owner and live connection for at most 300 seconds. Only a personal lease can list or resolve entries by ID. A positive decision returns one JSON object containing either Grant or Identity. Failure closes the stream. Never log transfer bodies. See [approval semantics](node-identity.md#personal-device-pairing).
+
+For transit, `apparat-mesh-hints/1` permits success byte 2 followed by a big-endian uint16 length and at most 1024 bytes of owner-signed JSON for one alternate. Verify owner, cluster, target and expiry before caching. Other successes use byte 1. Every next hop must prove the pinned device key. Run TestDeviceRequestInbox and TestDeviceRequestExchange with isolated roots.

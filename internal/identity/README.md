@@ -35,3 +35,4 @@ Identity code must redact private keys, passphrases, tokens, raw prompts, raw vo
 - `device_name.go`: prompts for a specific hostname if the OS cannot supply one and saves the installation choice beside its device identity.
 
 - `model_default.go`: Signs and verifies global model default revisions for authenticated replication.
+- `relay_hint.go`: signs and checks expiring, worker-specific relay candidates. Invalid or stale hints are ignored.

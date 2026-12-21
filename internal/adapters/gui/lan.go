@@ -70,6 +70,12 @@ func (g *Game) discoveryContent(c *widget.Container) {
 	}
 	if g.canOfferPair() {
 		g.projectButton(c, "Pair another personal device", g.offerPair)
+		source, ok := g.runtimeInfo.Queries.(interface{ DeviceFingerprint() string })
+		if ok {
+			c.AddChild(g.detailText("Compare this sender key on the new device"))
+			c.AddChild(g.detailText(wrapSelectorLabel(source.DeviceFingerprint(), *g.theme.ButtonTheme.TextFace, max(72, g.detailPanePreferredWidth()-48))))
+			c.AddChild(g.detailText("Pairing advertises for five minutes. Review requests on Cluster."))
+		}
 	}
 	msg := g.lan.message
 	if len(g.lan.names) > 0 && len(g.discoverableNames()) == 0 {
@@ -242,7 +248,8 @@ func (g *Game) pollLAN() {
 }
 
 func (g *Game) canOfferPair() bool {
-	return !g.displayOnly() && runtime.GOOS == "linux" && g.runtimeInfo.PairPersonal != nil && g.lan.active && g.lan.device != ""
+	_, available := g.runtimeInfo.Queries.(interface{ DeviceFingerprint() string })
+	return available && !g.displayOnly() && runtime.GOOS == "linux" && g.runtimeInfo.PairPersonal != nil && g.lan.active && g.lan.device != ""
 }
 func (g *Game) offerPair() {
 	if g.canOfferPair() {

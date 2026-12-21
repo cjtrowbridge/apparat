@@ -15,7 +15,7 @@ import (
 )
 
 type sessionGrant struct {
-	Token, User             string
+	Token, User, DeviceKey  string
 	NetworkSetup, Discovery bool
 }
 
@@ -68,9 +68,13 @@ func (s *Server) personalCall(ctx context.Context, c *net.UnixConn, h greeting, 
 	if err != nil || session.ctx.Err() != nil || provider.DirectoryOwner() != session.user {
 		return
 	}
-	op, cancel := context.WithTimeout(session.ctx, 90*time.Second)
+	duration := 90 * time.Second
+	if body.Action == "receive-identity" || body.Action == "pair" {
+		duration = 8 * time.Minute
+	}
+	op, cancel := context.WithTimeout(session.ctx, duration)
 	defer cancel()
-	_ = c.SetDeadline(time.Now().Add(95 * time.Second))
+	_ = c.SetDeadline(time.Now().Add(duration + 5*time.Second))
 	go func() {
 		var b [1]byte
 		_, _ = c.Read(b[:])
@@ -134,6 +138,10 @@ func (s *Server) authorize(ctx context.Context, c *net.UnixConn, h greeting, pro
 		entry.active.Wait()
 	}()
 	grant := &sessionGrant{Token: token, User: user}
+	device, known := provider.(interface{ DeviceFingerprint() string })
+	if known {
+		grant.DeviceKey = device.DeviceFingerprint()
+	}
 	setup, ok := provider.(identityService)
 	if ok {
 		grant.NetworkSetup = setup.TakeNetworkSetupRequest()

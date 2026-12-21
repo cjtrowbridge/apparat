@@ -26,6 +26,7 @@ import (
 )
 
 type Runtime struct {
+	requests            deviceInbox
 	desktopState        atomic.Value
 	desktopClients      desktopClients
 	windowEvents        windowEvents

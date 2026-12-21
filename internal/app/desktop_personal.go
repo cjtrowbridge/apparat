@@ -55,6 +55,7 @@ func (node *Runtime) beginDesktopSession(ctx context.Context, pid int, dialog id
 	if (user == "" && !node.openDiscovery.Load()) || node.Keys.State() != "unlocked" || ctx.Err() != nil {
 		if sessions.count == 0 {
 			node.Personal.Lock()
+			node.clearDeviceRequests()
 		}
 		return "", nil, fmt.Errorf("personal unlock required")
 	}
@@ -68,6 +69,7 @@ func (node *Runtime) beginDesktopSession(ctx context.Context, pid int, dialog id
 		sessions.enrolling = false
 		if sessions.count == 0 {
 			node.Personal.Lock()
+			node.clearDeviceRequests()
 			node.trustMu.Lock()
 			node.trustDialog = nil
 			node.reviewedPins = nil

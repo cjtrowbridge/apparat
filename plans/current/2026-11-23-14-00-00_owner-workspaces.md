@@ -73,3 +73,13 @@ Two Linux race runs paged 256 unique registrations in 568–572 ms. Directory st
 Use Phase 11C and mesh Stage 0.5 for the approved temporary project on trashcan0. The existing admin API clones private repositories and has no test checkout lifecycle. Add an owner-local workspace-access trial command for a unique private Git fixture, using the existing initialized store, membership and task controls. Accept no supplied path, target or grant. Remove only its unchanged registration and disposable tree at operator exit, disconnect or timeout. Verify isolation and cleanup before physical use. Preserve all other registrations.
 
 WorkspaceTrial tests passed twice for cleanup and registration isolation. Physical save, project chat and shell remain pending.
+
+On 0.2.17, the worker trial created one additional registration. Its initial marker digest matched. Enter removed the registration and generated directory. A second check confirmed the original count of one. Pixel save, chat and shell still require an unlocked client and a fresh trial.
+
+### Pixel 4a workspace checks on 0.2.17
+
+On separate Wi-Fi the Pixel opened a new disposable worker registration. The relay had seven established inbound connections during the save. Both the modified file and restored original matched the expected worker-side SHA-256 digests. The isolated shell printed one synthetic result and showed it once after reopening. Interrupt stopped a timed wait and returned the prompt. End session required confirmation and switched to retained output.
+
+One Project Pool job finished with a claim and the expected synthetic answer. No pending project turns remained. Back opened history with one completed conversation. The Pixel reopened it and showed the answer after scrolling. On the narrow display, controls left only about one line visible for the transcript. Removing the registration and checkout restored the initial count of one and left no trial directory. Job history remains. This run did not interrupt a live route.
+
+After worker cleanup the open Pixel Files view cleared the directory and reported that project access was withdrawn. The cached Projects list still included the trial on Back. Refresh removed it while retaining the original worker project.

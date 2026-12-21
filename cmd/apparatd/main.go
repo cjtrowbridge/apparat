@@ -31,6 +31,9 @@ func main() {
 	os.Exit(code)
 }
 func run() (code int) {
+	if len(os.Args) > 1 && os.Args[1] == "request-device" {
+		return requestDevice(os.Args[2:])
+	}
 	if len(os.Args) > 1 && os.Args[1] == "initialize-worker" {
 		return initializeWorker(os.Args[2:])
 	}

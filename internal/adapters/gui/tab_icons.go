@@ -32,6 +32,9 @@ func tabTargetWidth(available, count int) int {
 }
 
 func (game *Game) tabIconContent(tab hud.TabDescriptor) widget.ButtonOpt {
+	if tab.ID == hud.TabCluster && len(game.cluster.devices.rows) > 0 {
+		return widget.ButtonOpts.Graphic(&widget.GraphicImage{Idle: clusterAlertIcon()})
+	}
 	if tab.ID == hud.TabComrades {
 		return widget.ButtonOpts.Text(tab.Glyph, createTextFace(tabIconSize), game.theme.ButtonTheme.TextColor)
 	}

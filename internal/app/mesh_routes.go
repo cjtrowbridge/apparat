@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"net"
 	"net/netip"
 	"slices"
@@ -16,6 +17,7 @@ import (
 )
 
 type meshDirectory struct {
+	allowed map[string][]string
 	binding identity.SignedBinding
 	workers map[string]string
 	gui     map[string]string
@@ -41,7 +43,13 @@ func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirecto
 	}
 	if n.config.DesktopService {
 		user, err := n.Personal.StoredFingerprint()
-		if err != nil || user == "" || n.Keys.State() != "unlocked" {
+		if n.Keys.State() != "unlocked" {
+			return d
+		}
+		if err != nil || user == "" {
+			return n.relayDirectory(ctx, cluster)
+		}
+		if cluster == "" {
 			return d
 		}
 		directory, err := n.database.TransitDirectory(ctx, user, identity.Fingerprint(n.Keys.Public()), cluster)
@@ -87,6 +95,9 @@ func (n *Runtime) permitMesh(ctx context.Context, q meshRequest, caller string, 
 		if err != nil || paused {
 			return false
 		}
+	}
+	if d.allowed != nil {
+		return slices.Contains(d.allowed[q.Target], caller) && q.Binding.Valid() && identity.Fingerprint(q.Binding.Binding.Device) == caller && identity.Fingerprint(q.Binding.Binding.User) == d.user
 	}
 	if d.workers[caller] != "" {
 		if n.inference == nil {
@@ -138,7 +149,7 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 			}
 		}
 	}
-	if len(q.Path) >= 4 {
+	if d.allowed != nil || len(q.Path) >= 4 {
 		return nil, domain.ErrUnavailable
 	}
 	self := identity.Fingerprint(n.Keys.Public())
@@ -160,6 +171,14 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 		}
 	}
 	slices.Sort(ids)
+	if d.user != "" && n.database != nil {
+		var h identity.RelayHint
+		raw := n.database.RelayHint(ctx, hintKey(d.user, q.Cluster, q.Target))
+		if json.Unmarshal([]byte(raw), &h) == nil && h.Valid(d.user, q.Cluster, q.Target) && hosts[h.Device] == "" {
+			hosts[h.Device] = net.JoinHostPort(h.Host, "44572")
+			ids = append(ids, h.Device)
+		}
+	}
 	var workers []string
 	for id, addr := range d.workers {
 		address := stableAddress(addr, "44572")

@@ -1,17 +1,13 @@
-// Runs explicit two-device pairing from personal app screens using local native dialogs.
-// The Linux sender is reachable solely through its existing network-specific API grant.
+// Request a receiver-bound transfer through the administrator’s Cluster inbox.
+// The Linux sender is reachable solely through its existing network-specific transit grant.
 package app
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"net"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -41,9 +37,9 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 	if !n.Keys.SetupHostname(dialog) {
 		return nil
 	}
-	var listener *net.UnixListener
+
 	if host == "" {
-		if n.Personal.Fingerprint() == "" {
+		if !n.config.DesktopService || n.Personal.Fingerprint() == "" {
 			return errors.New("unlock your personal identity before pairing another device")
 		}
 		out, err := discovery.Command(ctx, "list", n.config.DatabasePath).Output()
@@ -63,105 +59,49 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 		if rule == "" {
 			return errors.New("select this network in Settings first")
 		}
-		hash := sha256.Sum256([]byte(rule))
-		name := "pair-" + hex.EncodeToString(hash[:8]) + ".sock"
-		addr := &net.UnixAddr{Name: filepath.Join(filepath.Dir(n.config.DatabasePath), name), Net: "unix"}
-		listener, err = net.ListenUnix("unix", addr)
-		if err != nil {
-			return errors.New("could not open a private pairing session")
+		grants, err := n.database.TransitGrants(ctx)
+		if err != nil || !grants[rule] {
+			return errors.New("enable transit on this network in Settings first")
 		}
-		defer func() {
-			_ = listener.Close()
-		}()
-		err = os.Chmod(addr.Name, 0600)
-		if err != nil {
-			return err
+		advertise, stop := context.WithTimeout(ctx, requestLifetime)
+		defer stop()
+		cmd := discovery.Command(advertise, "serve", n.config.DatabasePath, rule)
+		hostName, _ := n.Keys.Hostname()
+		cmd.Env = append(cmd.Environ(), "APPARAT_DISCOVERY_NAME="+hostName)
+		err = cmd.Run()
+		if advertise.Err() == nil && err != nil {
+			return errors.New("could not advertise on the selected network")
 		}
-		if n.config.DesktopService || n.config.ManagedWorker {
-			advertise, stop := context.WithTimeout(ctx, 90*time.Second)
-			cmd := discovery.Command(advertise, "serve", n.config.DatabasePath, rule)
-			hostName, _ := n.Keys.Hostname()
-			cmd.Env = append(cmd.Environ(), "APPARAT_DISCOVERY_NAME="+hostName)
-			err = cmd.Start()
-			if err != nil {
-				stop()
-				return err
-			}
-			defer func() {
-				stop()
-				_ = cmd.Wait()
-			}()
-		}
-	}
-	localCtx := ctx
-	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
-	defer cancel()
-	code, err := httpapi.PairCode()
-	if err != nil {
-		return err
-	}
-	other, ok := nativeQuestion(dialog, "text", "Pair personal devices", "Your code is "+code+". Enter the four-digit code shown on the other device to authorize pairing.")
-	if !ok {
 		return nil
 	}
-	if !httpapi.ValidPairCode(other) {
-		return errors.New("enter all four digits from the other device")
-	}
-	if listener != nil {
-		deadline, _ := ctx.Deadline()
-		err = listener.SetDeadline(deadline)
-		if err != nil {
-			return err
-		}
-		stop := context.AfterFunc(ctx, func() {
-			_ = listener.Close()
-		})
-		defer stop()
-		conn, err := listener.Accept()
-		if err != nil {
-			return errors.New("pairing expired. Start again on both devices")
-		}
-		defer func() {
-			_ = conn.Close()
-		}()
-		wire, err := httpapi.PairTLS(conn, n.Keys, true)
-		if err != nil {
-			return err
-		}
-		err = httpapi.SendPersonalPair(ctx, wire, code, other, func() ([]byte, error) {
-			devices, err := n.KnownWorkers(ctx)
-			if err != nil {
-				return nil, err
-			}
-			return n.Personal.PairOffer(httpapi.PairDeviceKey(wire), devices)
-		})
-		if err == nil {
-			err = n.rememberGUIPeer(localCtx, httpapi.PairedPeer(wire))
-		}
-		if err == nil {
-			nativeQuestion(dialog, "notice", "Personal pairing", "Encrypted identity delivered. Finish unlocking it on the other device.")
-		}
-		return err
-	}
+	localCtx := ctx
 	address, err := n.resolvePeer(ctx, network, host)
 	if err != nil {
 		return err
 	}
-	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", address)
+	address = stableAddress(address, "44572")
+	peer, err := n.inspectSender(ctx, address)
+	if err != nil {
+		return err
+	}
+	const proceed = "Request my identity"
+	message := "Compare the sender key with Cluster on " + peer.Host + ".\n" + peer.ID + "\nYour device key for the owner to verify\n" + n.DeviceFingerprint()
+	answer, ok := nativeQuestion(dialog, "choose", "Verify identity sender", message, "Cancel", proceed)
+	if !ok || answer != proceed {
+		return nil
+	}
+	conn, err := (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "tcp", address)
 	if err != nil {
 		return err
 	}
 	defer func() {
 		_ = conn.Close()
 	}()
-	wire, err := httpapi.PairTLS(conn, n.Keys, false)
+	reply, err := requestDevice(ctx, conn, n.Keys, peer.ID, "identity")
 	if err != nil {
 		return err
 	}
-	raw, err := httpapi.ReceivePersonalPair(ctx, wire, other, code)
-	if err != nil {
-		return err
-	}
+	raw := reply.Identity
 	defer clear(raw)
 	password, ok := nativeQuestion(dialog, "password", "Unlock paired identity", "Enter your personal identity recovery password on this device.")
 	if !ok {
@@ -187,7 +127,7 @@ func (n *Runtime) personalPair(ctx context.Context, network, host string, dialog
 	}
 	n.mu.Unlock()
 	if err == nil {
-		err = n.rememberGUIPeer(localCtx, httpapi.PairedPeer(wire))
+		err = n.rememberGUIPeer(localCtx, peer)
 	}
 	if err == nil {
 		n.Personal.OfferPairedUnlock(dialog, password, n.Keys)
@@ -213,4 +153,31 @@ func (n *Runtime) GUIPeers(ctx context.Context) ([]domain.PoolDevice, error) {
 		return nil, nil
 	}
 	return n.database.GUIPeers(ctx, n.Personal.Fingerprint())
+}
+
+func (n *Runtime) DeviceFingerprint() string {
+	return identity.Fingerprint(n.Keys.Public())
+}
+
+// Discovery provides only an address. Pin the device selected by the user
+// again on the second connection, before submitting any request.
+func (n *Runtime) inspectSender(ctx context.Context, address string) (domain.PoolDevice, error) {
+	call, cancel := context.WithTimeout(ctx, 6*time.Second)
+	defer cancel()
+	conn, err := (&net.Dialer{}).DialContext(call, "tcp", address)
+	if err != nil {
+		return domain.PoolDevice{}, errRequest
+	}
+	defer func() {
+		_ = conn.Close()
+	}()
+	wire, err := httpapi.MeshTLS(conn, n.Keys, false, true)
+	if err != nil || wire.HandshakeContext(call) != nil || wire.ConnectionState().NegotiatedProtocol != httpapi.RelayJoin {
+		return domain.PoolDevice{}, errRequest
+	}
+	peer := httpapi.PairedPeer(wire)
+	if !domain.ValidDeviceName(peer.Host) || peer.ID == n.DeviceFingerprint() {
+		return domain.PoolDevice{}, errRequest
+	}
+	return peer, nil
 }

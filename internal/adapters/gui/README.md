@@ -333,3 +333,5 @@ chat_speech.go binds the Android message player to the selected bubble, retains 
 - `chat_speech_test.go`: Message speech regression tests.
 
 `workspace_live.go` prioritizes explicit withdrawal over queued updates. `projects.go` drops an outstanding reply and `workspace.go` resumes watching after a successful reload. Run `TestVisibleWorkspaceWithdrawal` in `workspace_layout_test.go` under Xvfb to check narrow and wide views.
+- `device_alerts.go`: renders incoming requests on Cluster with a tab badge and explicit decisions. Stale actions cannot approve a replacement request.
+- `device_alerts_test.go`: renders narrow and wide Cluster requests, checks all three choices and stale navigation.

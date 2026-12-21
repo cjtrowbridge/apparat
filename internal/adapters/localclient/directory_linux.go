@@ -130,3 +130,18 @@ func (p *Personal) RequestSync() {
 		_, _ = p.call(ctx, personalRequest{Action: "refresh"})
 	}()
 }
+
+// Decisions are accepted only through the owner-bound personal RPC session.
+type deviceInbox interface {
+	DeviceRequests(context.Context) ([]domain.DeviceRequest, error)
+	DecideDevice(context.Context, string, string) error
+}
+
+func (p *Personal) DeviceRequests(ctx context.Context) ([]domain.DeviceRequest, error) {
+	r, err := p.call(ctx, personalRequest{Action: "device-requests"})
+	return r.Requests, err
+}
+func (p *Personal) DecideDevice(ctx context.Context, id, decision string) error {
+	_, err := p.call(ctx, personalRequest{Action: "device-decision", ID: id, Name: decision})
+	return err
+}

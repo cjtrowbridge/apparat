@@ -49,6 +49,7 @@ func (game *Game) buildMasterList(tabData hud.Tab, layoutData interface{}) widge
 	if tabData.ID() == hud.TabProjects && game.projects.store != nil {
 		game.projectButton(listContainer, "Refresh", game.refreshProjects)
 	} else if tabData.ID() == hud.TabCluster {
+		game.deviceAlerts(listContainer)
 		game.projectButton(listContainer, "Refresh", game.refreshCluster)
 	}
 	var actions *widget.Container

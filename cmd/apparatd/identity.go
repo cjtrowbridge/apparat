@@ -267,3 +267,45 @@ func workspaceTrial() int {
 	fmt.Println("Trial registration and checkout removed.")
 	return 0
 }
+
+func requestDevice(args []string) int {
+	if len(args) == 0 || args[0] == "--help" {
+		fmt.Println("apparatd request-device fingerprint [--runtime-dir PATH]")
+		fmt.Println("apparatd request-device relay|identity ADMIN_HOST ADMIN_DEVICE_PIN [--runtime-dir PATH]")
+		fmt.Println("Use a stopped installation with its own unlocked device key. The enrolled administrator has five minutes to respond on Cluster. Relay stores a public routing grant only. Identity requires a recovery password here.")
+		return 0
+	}
+	mode := args[0]
+	args = args[1:]
+	var host, pin string
+	if mode != "fingerprint" {
+		if len(args) < 2 || mode != "relay" && mode != "identity" {
+			return 2
+		}
+		host, pin = args[0], args[1]
+		args = args[2:]
+	}
+	cfg, err := config.Load(config.Options{Args: args, DefaultMode: config.ModeHeadless, BinaryName: "apparatd"})
+	if err != nil {
+		return 2
+	}
+	fingerprint, err := identity.DeviceFingerprint(cfg.IdentityDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Initialize the device key first.")
+		return 1
+	}
+	if mode == "fingerprint" {
+		fmt.Println(fingerprint)
+		return 0
+	}
+	fmt.Println("Requesting", mode, "for device", fingerprint, "— review on Cluster within five minutes.")
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	err = app.RequestDevice(ctx, cfg, mode, host, pin)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Enrollment failed. Check the selected installation, keyring, administrator pin, connection and decision.")
+		return 1
+	}
+	fmt.Println("Device enrollment saved. Network selection is separate.")
+	return 0
+}

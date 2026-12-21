@@ -34,7 +34,8 @@ type personalRequest struct {
 }
 
 type personalResult struct {
-	CatalogRetry bool `json:",omitempty"`
+	Requests     []domain.DeviceRequest `json:",omitempty"`
+	CatalogRetry bool                   `json:",omitempty"`
 	Failed       bool
 	Page         *pageView
 	ID, Notice   string
@@ -93,6 +94,16 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 		return personalResult{Failed: true}
 	}
 	switch q.Action {
+	case "device-requests", "device-decision":
+		inbox, ok := s.service.(deviceInbox)
+		if !ok {
+			return personalResult{Failed: true}
+		}
+		if q.Action == "device-decision" {
+			err = inbox.DecideDevice(ctx, q.ID, q.Name)
+		} else {
+			r.Requests, err = inbox.DeviceRequests(ctx)
+		}
 	case "rename", "check-worker", "pair", "claim":
 		return interactive(ctx, n, q)
 	case "speech":

@@ -246,6 +246,24 @@ func ReceivePersonalPair(ctx context.Context, conn *tls.Conn, sender, receiver s
 // PairTLS uses node-certified leaves for both devices; the two codes authenticate their
 // shared channel on first contact. A presented chain must still prove the device key.
 func PairTLS(conn net.Conn, device *identity.Session, sending bool) (*tls.Conn, error) {
+	return deviceTLS(conn, device, sending, nil)
+}
+
+// Only mesh sockets negotiate enrollment or the optional route hint acknowledgement.
+const RelayJoin = "apparat-relay-join/1"
+const MeshHints = "apparat-mesh-hints/1"
+
+func MeshTLS(conn net.Conn, device *identity.Session, sending, join bool) (*tls.Conn, error) {
+	protocols := []string{MeshHints}
+	if sending {
+		protocols = append(protocols, RelayJoin)
+	} else if join {
+		protocols = []string{RelayJoin}
+	}
+	return deviceTLS(conn, device, sending, protocols)
+}
+
+func deviceTLS(conn net.Conn, device *identity.Session, sending bool, protocols []string) (*tls.Conn, error) {
 	local, remote := x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth
 	if sending {
 		local, remote = remote, local
@@ -258,7 +276,7 @@ func PairTLS(conn net.Conn, device *identity.Session, sending bool) (*tls.Conn, 
 	if err != nil {
 		return nil, err
 	}
-	cfg := &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{leaf}, VerifyConnection: func(st tls.ConnectionState) error {
+	cfg := &tls.Config{NextProtos: protocols, MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{leaf}, VerifyConnection: func(st tls.ConnectionState) error {
 		pub := pairDevice(st)
 		if len(pub) == 0 {
 			return errPair
@@ -269,7 +287,7 @@ func PairTLS(conn net.Conn, device *identity.Session, sending bool) (*tls.Conn, 
 		cfg.ClientAuth = tls.RequireAnyClientCert
 		return tls.Server(conn, cfg), nil
 	}
-	cfg.InsecureSkipVerify = true // The node chain is verified above and authenticated by OPAQUE.
+	cfg.InsecureSkipVerify = true // The caller authenticates the verified node chain by pin or personal pairing.
 	return tls.Client(conn, cfg), nil
 }
 

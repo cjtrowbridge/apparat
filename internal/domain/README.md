@@ -65,3 +65,4 @@ The canonical delivery allocates the number in release.txt before compilation. R
 model_setup.go owns recommendation order, exact admission and progress states. Check matrix tests for catalog changes. Keep the public package pins synchronized.
 
 `WorkspaceView.AccessRevoked` in `project.go` signals explicit live watch denial across the personal session boundary. An empty screen alone does not indicate denial. Verify delivery with the app package’s `TestPersonalSessionBoundary`.
+- `device_request.go`: describes public request details for Cluster review. Request IDs expire and cannot be reused.

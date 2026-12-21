@@ -20,6 +20,16 @@ Each Linux listener accepts up to 16 concurrent connections, including handshake
 
 To withdraw a network clear its selection and save. This removes both services. Reload after simultaneous edits. Keep an independent access path when editing a remote worker.
 
+## Adding and testing a second Linux bridge
+
+1. Sign in to the Linux desktop that will run Apparat. For system unlock, check that the account’s default keyring is unlocked. A working SSH session or a visible forwarded setup dialog can coexist with a locked keyring.
+2. Install the signed Linux desktop package using a separate node root. Initialize its own system-protected device key. For a dedicated bridge stop setup before importing an identity. Use [request-device](../cmd/apparatd/README.md#device-enrollment) with the enrolled desktop's public device fingerprint. On the enrolled desktop open Cluster, compare the requester key, verify **Join as a relay** and approve within five minutes. This grants only final hops to workers where the owner can currently demonstrate administrator access. The relay checks the caller key against the saved list and its signed owner binding. Each worker independently authenticates the inner connection.
+3. On the new bridge save only the intended LAN and VPN profiles. Check the signed grant and refresh it through another approved request if worker addresses or callers change. A successful hop through the issuer can supply one signed alternate per worker to same-owner clients for 24 hours. Renew enrollment to issue fresh hints after expiry. Check the bridge can open each worker. Refresh the phone’s directory and check it knows both bridges. Confirm both names resolve on the phone’s VPN and that each bridge listens on its approved addresses. A discovered name alone cannot authorize a hop.
+4. On separate Wi-Fi, rule out direct access to each worker. Start a fresh read of a [disposable project](workspaces.md#disposable-worker-project). Correlate the phone’s status with a live transit connection on one bridge and a matching read at the owner. During a controlled read interrupt that bridge, leaving the other available. Require fresh owner data through the other bridge without manual selection. Restore the original service and check both listeners before testing the opposite direction.
+5. If a request was interrupted, check the owner’s receipt before resubmission. Reopen files to verify current contents. Use a new read to distinguish recovery from a cached screen.
+
+In 0.2.17 the [route selector](../internal/app/mesh_routes.go) first tries a still-known successful neighbor for up to 30 seconds. Otherwise it orders GUI peers by device ID, followed by worker peers in device ID order. Each search tries at most four eligible next hops within the remaining deadline. The initiating mesh dial has a seven-second budget. A stale hint can fail immediately and allow another candidate. Connections already in progress need to reconnect. Physical failover remains [under test](verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans).
+
 ## Which connection a request uses in 0.2.12
 
 | Caller | Lookup and recovery |

@@ -1,8 +1,8 @@
 {
   "edition": "ordinary",
   "ref": "refs/heads/main",
-  "head": "a098ba920e06baa34c6416557a61806b81dc9a53",
-  "inputs": "9455dabd48cb787274acd67a21fc559b29643342ec5d203a25342eab05bd7f32",
+  "head": "972b6940fa9fddbe93f40d0d0e5464f9abc65086",
+  "inputs": "9afd30ffa1f0e8f50b31996654a4e625fe6c4c0abfd0eb610440c7698a950401",
   "go": "go version go1.26.12 linux/amd64",
   "targets": [
     {
@@ -10,18 +10,18 @@
       "output": "releases/linux/amd64/apparat/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "f218e8ae036b4020b5ca9627b162fd922f650403a924cabe474f1d9678d96c33",
-      "inputs": "9455dabd48cb787274acd67a21fc559b29643342ec5d203a25342eab05bd7f32",
-      "version": "0.2.17"
+      "sha256": "e60eb993b5b7ad6dc5e9a6bdf8ee08cca3ee2e49c87e128693e4aef33dd451b4",
+      "inputs": "9afd30ffa1f0e8f50b31996654a4e625fe6c4c0abfd0eb610440c7698a950401",
+      "version": "0.2.18"
     },
     {
       "name": "linux/amd64/apparatd",
       "output": "releases/linux/amd64/apparatd/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "f99331c512484194160c839358b93fbfe4592a99a43d70631283f0ca44d19419",
-      "inputs": "9455dabd48cb787274acd67a21fc559b29643342ec5d203a25342eab05bd7f32",
-      "version": "0.2.17",
+      "sha256": "8eb29a200956dc1b2104307823ee152873835f9138c9d25bea275f1be06c4297",
+      "inputs": "9afd30ffa1f0e8f50b31996654a4e625fe6c4c0abfd0eb610440c7698a950401",
+      "version": "0.2.18",
       "device_test": {
         "state": "passed",
         "device": "trashcan0"
@@ -32,40 +32,40 @@
       "output": "releases/linux/arm64/apparat/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "bc9a0beea2a7764ab42bcc42b8a2402e8a71a58c78ef463e31f90842bac3a532",
+      "sha256": "7ec92803af430a0c9b95a7f524e1f8010e3316e7ef534d1c78c67273550267df",
       "device_test": {
         "state": "passed",
         "emulator": "QEMU Cortex-A72",
         "display": "Xvfb"
       },
-      "inputs": "9455dabd48cb787274acd67a21fc559b29643342ec5d203a25342eab05bd7f32",
-      "version": "0.2.17"
+      "inputs": "9afd30ffa1f0e8f50b31996654a4e625fe6c4c0abfd0eb610440c7698a950401",
+      "version": "0.2.18"
     },
     {
       "name": "linux/arm64/apparatd",
       "output": "releases/linux/arm64/apparatd/latest",
       "state": "passed",
       "reasons": [],
-      "sha256": "2fa82bc059c30201b8f23e80ece39ddd165498808cf949ff22e860c9140b0d88",
+      "sha256": "dca16b3ebe00707b012559e5ba40713190091c4e0186a9a89ffec1fcf9c83f78",
       "device_test": {
         "state": "passed",
         "emulator": "QEMU Cortex-A72"
       },
-      "inputs": "9455dabd48cb787274acd67a21fc559b29643342ec5d203a25342eab05bd7f32",
-      "version": "0.2.17"
+      "inputs": "9afd30ffa1f0e8f50b31996654a4e625fe6c4c0abfd0eb610440c7698a950401",
+      "version": "0.2.18"
     },
     {
       "name": "android/arm64/apparat",
       "output": "releases/android/arm64/apparat/latest.apk",
       "state": "passed",
       "reasons": [],
-      "sha256": "0100092fefa0cf04d3c6eafd6719811e63dff30a67675fdcb9ce41846dd9e7a9",
+      "sha256": "09a8615ce0c202e20ce4cf67a63a2e03cae9839536288fc0321af95a90a08865",
       "device_test": {
         "state": "passed",
         "device": "Pixel 4a"
       },
-      "inputs": "9455dabd48cb787274acd67a21fc559b29643342ec5d203a25342eab05bd7f32",
-      "version": "0.2.17"
+      "inputs": "9afd30ffa1f0e8f50b31996654a4e625fe6c4c0abfd0eb610440c7698a950401",
+      "version": "0.2.18"
     },
     {
       "name": "android/arm64/apparatd",

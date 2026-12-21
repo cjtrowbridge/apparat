@@ -85,7 +85,7 @@ func (node *Runtime) serveDesktop(ctx context.Context, note func(string)) {
 		return
 	}
 	user, err := node.Personal.StoredFingerprint()
-	if err != nil || user == "" {
+	if (err != nil || user == "") && len(node.relayDirectory(ctx, "").workers) == 0 {
 		note("setup_required")
 		return
 	}

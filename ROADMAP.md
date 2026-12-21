@@ -1842,7 +1842,7 @@ See the [implementation sequence and two-client acceptance tests](plans/current/
 Implementation and acceptance are tracked in the [personal cluster execution plan](plans/current/2026-11-22-15-00-00_personal-cluster.md). Preserve the shipped device identity. The screen name and cluster belong to a distinct portable user signing identity. Only explicitly paired personal apps receive the password-encrypted user private key. A worker holds its own device key and public user/device credentials. Pairing two personal apps and claiming a worker are distinct workflows.
 
 - [ ] Add set-up-if-missing user profile creation, password-protected backup/restore, optional OS unlock, local pairing and user-signed device authorizations. Support screen-name edits without grant changes. Explain device revocation versus rotation after extraction of the shared user key.
-- [ ] Authenticate the first owner with its saved user and device keys on a granted network/interface and retain the worker pin. Use two-way codes when pairing personal apps. Subsequent authenticated users await approval. Preserve distinction between user, device, transport, node admin and cluster admin.
+- [ ] Authenticate the first owner with its saved user and device keys on a granted network/interface and retain the worker pin. Review personal identity and dedicated relay requests inline on Cluster with Approve, Deny and Block device. Expire requests after five minutes. Subsequent authenticated users await approval. Preserve distinction between user, device, transport, node admin and cluster admin.
 - [ ] Make SQLite authoritative for owners, users, devices, grants, blocks, roles, groups, pool/service memberships, quotas, registration policy and reconciliation interval. A public grant names permissible operations. A block overrides group/public grants. Public service access through an independent provider endpoint requires separate provider enforcement.
 - [ ] Let any authenticated cluster admin propose a change. Designate a policy-ordering device available independently of the first personal app. Check current grants when committing each command. Provide idempotent receipts, stale-edit handling, last-admin protection and explicit authority handoff/recovery. Preserve the original ownership record.
 - [x] Verify bounded policy receipt progress during queue saturation, restart and administrator demotion in an isolated relay fixture.
@@ -2745,7 +2745,7 @@ The MVP is complete only when the applicable cross-cutting requirements and all 
 
 Phase 17 local delivery criterion: the ordinary build on main qualifies all host-eligible artifacts, publishes their exact bytes together and verifies remote delivery. Android delivery additionally requires signing continuity and a monotonically increasing package version.
 
-Worker claiming uses the existing unlocked credentials directly from discovery. Only a login by the host-confirmed owner establishes ownership. Two-way OTP belongs to personal app pairing.
+Worker claiming uses the existing unlocked credentials directly from discovery. Only a login by the host-confirmed owner establishes ownership. Personal pairing requires a separate request and explicit approval on Cluster.
 
 Personal pairing now has a Linux sender and a recipient path for Android or Linux. Hardware acceptance requires the owner's real identity in the primary Pixel profile and a protected operation on the already-claimed trashcan0.
 

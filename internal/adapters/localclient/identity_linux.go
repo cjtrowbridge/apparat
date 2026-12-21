@@ -38,6 +38,10 @@ func interactive(ctx context.Context, n identityService, q personalRequest) pers
 	return personalResult{}
 }
 
+func (p *Personal) DeviceFingerprint() string {
+	return p.grant.DeviceKey
+}
+
 func (p *Personal) EditName() {
 	_, _ = p.call(p.session, personalRequest{Action: "rename"})
 }
