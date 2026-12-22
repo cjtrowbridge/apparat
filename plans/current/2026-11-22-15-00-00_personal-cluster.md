@@ -130,3 +130,9 @@ TestDeviceRequestInbox failed when the old connection retained an expired slot. 
 Exercise a signed response requested before the first replica exists but received after membership withdrawal and local cleanup. An empty cursor must not suffice to restore the withdrawn reader's view. Verify a fresh sync still installs after reapproval, including when the worker's revision is unchanged. Keep local invalidation state out of the wire protocol.
 
 TestQueueSnapshotWithdrawalDuringCatchup reproduced a delayed initial response restoring the removed reader. A reset marker now changes inside the same SQLite transaction as removal. Local reads include it even when no replica exists. Two shuffled race runs rejected the original empty cursor and the old full cursor, installed a fresh response at the same revision and retained independent readers. Pinned worker and two-console policy tests passed in both runs. No protocol or schema change was required.
+
+### December 22 · Phase 10 and 13 · Divergent queue views
+
+Use the routed policy fixture with two disposable administrators' consoles and a separate owner. Compare a disconnected replica with a caught-up one after signed history compaction. Demote and block the reader, check local removal and reject delayed snapshots before and after a new grant. Reconcile the same set of final task revisions. Retain the independent restart, unchanged cursor and duplicate completion checks.
+
+- [x] Verify the [first hash-queue recovery exercise](../../journal/2026-12-22.md#policy-and-attached-recovery-after-0236). Both disposable readers converged after signed compaction and readmission. Old authority, revoked cursors and duplicate completions could not change the outcome. The broader seven outcomes above include other identity, lifecycle and hardware requirements.

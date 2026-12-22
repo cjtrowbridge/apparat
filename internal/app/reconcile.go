@@ -27,7 +27,6 @@ func (n *Runtime) RequestSync() {
 }
 
 func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
-	defer n.discoveryWorkers.Done()
 	type schedule struct {
 		next, last time.Time
 		failures   int

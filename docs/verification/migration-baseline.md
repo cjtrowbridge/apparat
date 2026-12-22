@@ -16,6 +16,20 @@ Measured on Steam Machine from main c49a50f, release 0.1.181, Android code 182. 
 
 Measure client latency with at least 100 local reads and one outstanding command per client. Start with a 50 ms p95 local read budget and no synchronous I/O in the render loop. Require no lost accepted operation, duplicate authority, misrouted control or private data leak. Physical power, idle memory, frame-time, cold network and real device budgets need measurements on like hardware. Leave those gates open.
 
+### Historical release comparison · December 22
+
+Authenticated GitHub commit and raw manifest reads matched both delivery commits. Streamed each historical target from its Git object through SHA-256 without checking out another source tree. The [0.1.180 regression record](../../journal/2026-12-17.md#01180-live-regression-evidence) applies to [623a6a1, Android 181](https://github.com/cjtrowbridge/apparat/blob/623a6a1e96058418cbedd45a0b2cc626a1e80af9/releases/verified.json). Keep the [0.1.181 baseline, Android 182](https://github.com/cjtrowbridge/apparat/blob/c49a50f7b3ca4cea32466434a6a2302066f96162/releases/verified.json) separate. These checks verify the committed packages and their recorded versions. Historical device state comes from the contemporaneous journal.
+
+| Target | 0.1.180 SHA-256 | 0.1.181 SHA-256 |
+| --- | --- | --- |
+| linux/amd64/apparat | `4c4103e5bac30feaf06a4119bfeebd08e9128a4e05cfee827db7365118bca278` | `15f673cd1cf2d9f08b9f7d5e2c38400f42677444a1eafc675911925ced6c59aa` |
+| linux/amd64/apparatd | `47515214be785f34c0c3c0b2c030ef102bb36de9657baba9fca3461fbbd04dbc` | `5e26d362d5508cd0291d1678057a32267d93fe2c5372f18b569b27da99d19c2f` |
+| linux/arm64/apparat | `00adb8e564d320b048aeebd8d73cd1b9586104cea82d1905dbd897b1444e5810` | `0c5e803aca343e08fa3984ad2793152c1023a7806dcc0b8b6c0c1845578b9b97` |
+| linux/arm64/apparatd | `14a73732d7d67bf946fbf097a3524a514a3c3c34a96a0be51884c70f16d43c71` | `6ff6890c3779b8d08a32c036d96345e2023ccdcc0c5111f44636f6517c3d16d4` |
+| android/arm64/apparat | `af1a0812cefe1972a2f656aef36fd85f8d6c2cb0df578c7491c119c52d797933` | `dde9fb0029ec388b2b61c7c28508d24af95baefb1ab4009bf191ca4356b74ef6` |
+
+[0.2.36 Linux observations](../../journal/2026-12-22.md#0236-delivery-and-compatibility) put the daemon smoke median at 32.95 ms against 32 ms on 0.1.181, and GUI smoke at 39.57 ms against 40 ms. The newer run used ten alternating starts per package compared with five in the original observation. Both CLI readers stayed under the 50 ms p95 budget.
+
 ## Ownership and authority register
 
 | Legacy path | Migration action | Evidence needed |
@@ -91,15 +105,15 @@ Keep this table alongside [the full procedures](daemon-migration.md). V03–V10 
 | Case | Evidence already available | Missing proof or correction |
 | --- | --- | --- |
 | V01 | Exclusive writer, simultaneous clients, independent systemd restart | Service under user lock, logout, physical reboot, unavailable home and actual OS key release |
-| V02 | Stale locator and token denial, bounded frames, same-process consent checks | Independent OS accounts, release compatibility combinations, real credential-store failures |
+| V02 | Stale locator and token denial, bounded frames, same-process consent checks and [four 0.2.35/0.2.36 Linux CLI combinations](../../journal/2026-12-22.md#0236-delivery-and-compatibility) plus [four rendered display-only pairs](../../journal/2026-12-22.md#m0-and-v02--repeat-comparisons) | Independent OS accounts, personal mixed GUI releases, real credential-store failures |
 | V03 | Lost placement reply, ordered previews, routed draft recovery and idempotent saves | General pending mutation lookup, expiry during editing and large transfers |
-| V04 | Reopened signed result and duplicate completion. Two routed consoles lost cached roles and progress on denial. SQLite rejected a delayed initial snapshot across withdrawal and readmission | Full replica divergence, tombstone compaction and stale restoration after membership changes |
+| V04 | Reopened signed result and duplicate completion. Two routed consoles lost cached roles and progress on denial. SQLite rejected a delayed initial snapshot across withdrawal and readmission. [Two readers](../../journal/2026-12-22.md#policy-and-attached-recovery-after-0236) converged after compaction and membership changes | Retirement markers and offline backup restoration |
 | V05 | Loopback grant and profile withdrawal stopped open and new sockets. The Linux diagnostic service required an explicit grant and a new credential after restart. Direct LAN and separate Wi-Fi controls on Pixel | Overlapping networks and physical interface withdrawal |
 | V06 | Off-LAN Pixel reached three workers through the personally locked Steam Machine with its GUI closed. Global result agreed across replicas on 0.2.10. Changed owner file reopened on 0.2.11 | Repeat both on one release from cold start with empty caches and stale endpoints |
 | V07 | 0.2.11 recovered automatically after a 15-second physical relay outage. Direct LAN and separate Wi-Fi transitions passed. On 0.2.19 Pixel Files received new owner entries through each surviving physical bridge. Fixtures covered endpoint changes, saved-name recovery, ambiguous interfaces and alternate routing | In-flight physical queue failover, cellular, VPN cycling, suspend and full timing distribution |
-| V08 | Competing claims and retried Stop over a fixture relay. [Three-worker recovery](../../internal/app/inference_receipt_test.go) covers owner and voter interruption, Stop without an executor and a two-worker receipt after roster expansion | Worker reboot with outstanding obligations and physical alternate-path delivery |
+| V08 | Competing claims and retried Stop over a fixture relay. [Three-worker recovery](../../internal/app/inference_receipt_test.go) covers executor process loss with a pending result, owner and voter interruption, Stop without an executor and a two-worker receipt after roster expansion | Worker reboot with outstanding obligations and physical alternate-path delivery |
 | V09 | Routed mock registry interruption, worker pool restart, cancellation and late snapshot rejection. Two fixture consoles observed the same restart and cancellation. Linux staging allocation, simulated quota and disk failures, partial resume and retry after interrupted local import passed | Physical restart during transfer, real disk pressure, native allocation and actual GPU placement |
-| V10 | Routed shell failover with eight fixture readers, independent view and control withdrawal, draft conflict and terminal result recovery | Attached GUI approval, pending edits on restart, host migration and task interruption |
+| V10 | Routed shell failover with eight fixture readers, independent view and control withdrawal, draft conflict and terminal result recovery. [Attached desktop clients](../../internal/app/attached_recovery_linux_test.go) recovered an edit after database reopen and a terminal question in both chat scopes after changing relay and display lease | Physical GUI approval, host migration and task interruption |
 | V11 | New worker, interactive desktop and repeat setup | Remote lifecycle parity, interruption at each choice and permission denial |
 | V12 | GUI addition, transient service crash recovery and simulated CDI setup | Physical logout and reboot, GPU hosts, user manager restrictions and existing Docker deployment |
 | V13 | Disposable signature checks, atomic selection, failed snapshot and mismatched readiness | Release trust transition, interrupted updater at every boundary, clock and filesystem pressure |

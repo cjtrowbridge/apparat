@@ -18,7 +18,9 @@ Android safe-area color comes from the GUI renderer through `BackgroundARGB` in 
 - `workspace_fs.go`: Adapts Android document operations and seekable file descriptors to go-git's filesystem interface. Provider errors propagate to the selected project.
 
 - `document.go`: Connects Android field prompts and system clipboard operations to Apparat.
-- `identity.go`: Bridges the local node identity workflow to private Android prompts and locks the signing session on background.
+- `identity.go`: Bridges the local node identity workflow to private Android prompts and locks the signing session when the current Activity finishes.
 
 The Activity supplies its current Android user's files directory before the Go runtime registers the game. Recreating the Activity within one process reuses the same initialized runtime. Each Android profile has its own device identity, database and private storage.
 The ActionSpeech bridge also starts and stops local message reading and reports activity for the HUD toggle. Verify on Pixel with TestChatSpeech and actual chat playback. A missing host reports idle.
+
+The process owner starts with personal peer observations paused. MainActivity calls SetDisplayActive on the current binding at resume and pause. Only finishing the current Activity requests LockKeys. Home stops recurring remote inventory, policy reads and model watches. Returning starts a fresh check. Verify Home and return on the authorized Pixel and run TestPackagedForeground for cancellation and reconnect. A lost path may leave the last saved observation until contact returns.

@@ -139,6 +139,7 @@ public class MainActivity extends Activity {
         super.onResume();
         if (nodeKeys!=null) nodeKeys.start();
         if (lanBrowser != null) lanBrowser.foreground(true);
+        if (binding != 0 && binding == currentBinding) Apparatmobile.setDisplayActive(true);
         if (view != null) {
             view.resumeGame();
         }
@@ -151,7 +152,10 @@ public class MainActivity extends Activity {
         super.onPause();
         if (voice != null) voice.playMessage("");
         if (lanBrowser != null) lanBrowser.foreground(false);
-        if (binding != 0 && binding == currentBinding) Apparatmobile.suspendInput();
+        if (binding != 0 && binding == currentBinding) {
+            Apparatmobile.setDisplayActive(false);
+            Apparatmobile.suspendInput();
+        }
 
         if (view != null) {
             view.suspendGame();

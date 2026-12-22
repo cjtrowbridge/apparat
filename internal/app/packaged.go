@@ -62,3 +62,65 @@ func (owner *PackagedOwner) Shutdown() error {
 	owner.cancel = nil
 	return err
 }
+
+// A display transition ends the current observation interval even if the
+// next resume arrives before the observers have finished cancelling.
+type displayActivity struct {
+	mu      sync.Mutex
+	paused  bool
+	changed chan struct{}
+}
+
+// SetDisplayActive is for the packaged mobile host. Ordinary services never
+// pause their observers. No Activity callback waits for a network operation.
+func (node *Runtime) SetDisplayActive(active bool) {
+	d := &node.display
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.paused == !active {
+		return
+	}
+	d.paused = !active
+	if d.changed != nil {
+		close(d.changed)
+		d.changed = nil
+	}
+}
+
+func (d *displayActivity) interval() (bool, <-chan struct{}) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.changed == nil {
+		d.changed = make(chan struct{})
+	}
+	return !d.paused, d.changed
+}
+
+func (d *displayActivity) observe(ctx context.Context, run func(context.Context)) {
+	for ctx.Err() == nil {
+		active, changed := d.interval()
+		if !active {
+			select {
+			case <-ctx.Done():
+				return
+			case <-changed:
+				continue
+			}
+		}
+		child, cancel := context.WithCancel(ctx)
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			run(child)
+		}()
+		select {
+		case <-ctx.Done():
+		case <-changed:
+		case <-done:
+			cancel()
+			return
+		}
+		cancel()
+		<-done
+	}
+}

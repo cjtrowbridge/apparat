@@ -183,6 +183,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	for _, n := range consoles {
 		refresh(n, false)
 	}
+	checkDivergentQueues(t, consoles, target, pool, role, change, refresh)
 	closed := idleModelStreams(t, reader)
 	role("blocked")
 	closed()

@@ -52,3 +52,5 @@ python3 scripts/build_gate.py -- java -cp .tmp/update-transfer-test com.cjtrowbr
 python3 scripts/build_gate.py -- javac -d .tmp/lan-test android/apparat/src/com/cjtrowbridge/apparat/LanRecords.java tests/LanRecordsTest.java
 python3 scripts/build_gate.py -- java -cp .tmp/lan-test com.cjtrowbridge.apparat.LanRecordsTest
 ```
+
+BuildPipelineTest.test_android_launcher_reuses_top_activity in build_pipeline_test.py checks the MainActivity launch mode to catch duplicate top Activity creation on launcher reentry. Use make test-build, then check the packaged Pixel application with the procedure in the Android wrapper directory.

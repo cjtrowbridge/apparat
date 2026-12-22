@@ -238,7 +238,7 @@ Confirm model ownership, GPU inventory, memory limits and available storage. Rev
 
 ## knowledge/apparat/installation/android
 Keep package identity, protected storage and foreground lifecycle intact.
-Use the in-app verified Android update and OS confirmation. Reopening a view must reuse the current installation. A closed Activity, lost VPN or OS process eviction can interrupt access. Verify the same user and device identity, reauthorize protected operations through Android, refresh Projects and reconcile outstanding receipts. Never clear app data to repair a route. The client-only message concerns incoming listeners. Check knowledge/apparat/networking/tailscale for outbound routes.
+Use the in-app verified Android update and OS confirmation. Reopening a view must reuse the current installation. Home pauses automatic worker inventory checks, policy reconciliation and model watches. Return to the app and check the current receipt before retrying. A closed Activity, lost VPN or OS process eviction can interrupt access. Verify the same user and device identity, reauthorize protected operations through Android, refresh Projects and reconcile outstanding receipts. Never clear app data to repair a route. The client-only message concerns incoming listeners. Check knowledge/apparat/networking/tailscale for outbound routes.
 
 ## knowledge/apparat/installation/first-run
 Determine whether this is a new identity, adoption or recovery.

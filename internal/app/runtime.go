@@ -48,6 +48,7 @@ type Runtime struct {
 	syncHint                    chan struct{}
 	inventoryHint               chan struct{}
 	discoveryWorkers            sync.WaitGroup
+	display                     displayActivity
 	Keys                        *identity.Session
 	Personal                    *identity.Personal
 	openDiscovery, openNetworks atomic.Bool

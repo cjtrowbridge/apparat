@@ -27,7 +27,6 @@ func (n *Runtime) LocalInventory() domain.WorkerInventory {
 	return n.inventory.Snapshot()
 }
 func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
-	defer n.discoveryWorkers.Done()
 	tick := time.NewTicker(40 * time.Second)
 	defer tick.Stop()
 	for {
@@ -60,6 +59,9 @@ func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
 				client, err := n.workspaceClient(call, "worker-"+w.Fingerprint)
 				if err == nil {
 					v, readErr := client.Inventory(call)
+					if ctx.Err() != nil && !errors.Is(readErr, httpapi.ErrDenied) {
+						return nil
+					}
 					err = readErr
 
 					if readErr == nil {
@@ -81,6 +83,9 @@ func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
 								mu.Unlock()
 							}
 						} else {
+							if ctx.Err() != nil && !errors.Is(statusErr, httpapi.ErrDenied) {
+								return nil
+							}
 							if errors.Is(statusErr, httpapi.ErrDenied) {
 								err = statusErr
 							}
@@ -90,6 +95,9 @@ func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
 						n.inferenceOffline(key)
 					}
 				} else {
+					if ctx.Err() != nil && !errors.Is(err, httpapi.ErrDenied) {
+						return nil
+					}
 					n.inferenceOffline(key)
 				}
 				if err != nil {

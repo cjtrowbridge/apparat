@@ -3,18 +3,98 @@
 package app
 
 import (
+	"bytes"
+	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net"
+	"os"
+	"os/exec"
 	"testing"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/inventory"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
+type receiptStore struct {
+	Database, Keys string
+	Port           int
+}
+
+func (r receiptStore) reopen(t *testing.T) *inferencePool {
+	t.Helper()
+	ctx := t.Context()
+	keys := identity.NewSession(r.Keys)
+	mustInference(t, keys.Unlock(""))
+	db, err := persistence.Open(ctx, r.Database)
+	mustInference(t, err)
+	t.Cleanup(func() {
+		_ = db.Close()
+		keys.Lock()
+	})
+	mustInference(t, db.Migrate(ctx))
+	monitor := inventory.New(r.Port, db.SaveOllamaPort, db.CPUBaseline)
+	_, err = monitor.Refresh(ctx, r.Port)
+	mustInference(t, err)
+	p, err := newInferencePool(ctx, db, keys, monitor)
+	mustInference(t, err)
+	return p
+}
+
+// The child deliberately skips cleanup, leaving SQLite to recover the WAL.
+func TestReceiptExecutorChild(t *testing.T) {
+	if os.Getenv("APPARAT_RECEIPT_CHILD") != "1" {
+		t.Skip("subprocess only")
+	}
+	var store receiptStore
+	mustInference(t, json.NewDecoder(os.Stdin).Decode(&store))
+	p := store.reopen(t)
+	// A missing full-roster acknowledgement makes dispatchNext return false
+	// even after the provider ran. Inspect the durable obligation directly.
+	p.dispatchNext(t.Context())
+	left, err := p.db.PendingInferenceResults(t.Context(), p.self, "")
+	mustInference(t, err)
+	if len(left) != 1 || p.deliverPendingResults(t.Context()) {
+		t.Fatal("expected exactly one dispatch with incomplete delivery")
+	}
+	os.Exit(47)
+}
+
+func crashReceiptExecutor(t *testing.T, executor inferenceFixture) (*os.Process, <-chan error) {
+	t.Helper()
+	executor.stop()
+	executor.p.keys.Lock()
+	mustInference(t, executor.p.db.Close())
+	body, err := json.Marshal(executor.store)
+	mustInference(t, err)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	t.Cleanup(cancel)
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestReceiptExecutorChild$")
+	cmd.Env = append(os.Environ(), "APPARAT_RECEIPT_CHILD=1")
+	cmd.Stdin = bytes.NewReader(body)
+	cmd.Stdout = os.Stderr
+	cmd.Stderr = os.Stderr
+	mustInference(t, cmd.Start())
+	done := make(chan error, 1)
+	go func() {
+		err := cmd.Wait()
+		if cmd.ProcessState.ExitCode() == 47 {
+			err = nil
+		} else if err == nil {
+			err = errors.New("child missed crash boundary")
+		}
+		done <- err
+	}()
+	return cmd.Process, done
+}
+
 func TestInferenceReceiptPartition(t *testing.T) {
-	for _, role := range []string{"worker-owner", "client-voter"} {
+	for _, role := range []string{"worker-owner", "client-voter", "during-provider"} {
 		t.Run(role, func(t *testing.T) {
 			ctx := t.Context()
 			actor := fixtureActor(t, "Owner")
@@ -37,15 +117,12 @@ func TestInferenceReceiptPartition(t *testing.T) {
 				mustInference(t, n.p.install(ctx, roster))
 				mustInference(t, n.p.admit(ctx, job))
 			}
-			done := make(chan bool, 1)
-			go func() {
-				done <- executor.p.dispatchNext(ctx)
-			}()
+			child, done := crashReceiptExecutor(t, executor)
 			defer provider.release()
 			select {
 			case <-provider.entered:
-			case <-done:
-				t.Fatal("dispatch returned before provider start")
+			case e := <-done:
+				t.Fatal("dispatch returned before provider start", e)
 			case <-time.After(10 * time.Second):
 				t.Fatal("no provider request")
 			}
@@ -60,23 +137,41 @@ func TestInferenceReceiptPartition(t *testing.T) {
 				_ = l.Close()
 			}()
 			lost.stop()
-			provider.release()
+			interrupted := role == "during-provider"
+			if interrupted {
+				mustInference(t, child.Kill())
+			} else {
+				provider.release()
+			}
 			select {
-			case <-done:
+			case e := <-done:
+				if interrupted {
+					var exit *exec.ExitError
+					if !errors.As(e, &exit) || exit.Success() {
+						t.Fatal("executor did not die during provider execution")
+					}
+					provider.release()
+				} else {
+					mustInference(t, e)
+				}
 			case <-time.After(15 * time.Second):
 				t.Fatal("dispatch stalled after disconnect")
 			}
-			if executor.p.deliverPendingResults(ctx) {
-				t.Fatal("marked delivered with one peer offline")
+			recovered := executor.store.reopen(t)
+			if recovered.self != executor.peer.ID || recovered.votingRoster().Revision() != job.Revision {
+				t.Fatal("executor lost its identity or roster")
 			}
-			pending, err := executor.p.db.PendingInferenceResults(ctx, executor.peer.ID, "")
+			pending, err := recovered.db.PendingInferenceResults(ctx, executor.peer.ID, "")
 			mustInference(t, err)
-			if len(pending) != 1 || pending[0].Claim != granted.Claim || pending[0].Output == nil || pending[0].Output.Text != "OK" {
+			valid := func(out *domain.ChatOutput) bool {
+				if interrupted {
+					return out != nil && out.Finish == "indeterminate" && out.Interruption == domain.ModelRestart && out.Text == ""
+				}
+				return out != nil && out.Text == "OK"
+			}
+			if len(pending) != 1 || pending[0].Claim != granted.Claim || !valid(pending[0].Output) {
 				t.Fatal("missing sealed result")
 			}
-			recovered, err := newInferencePool(ctx, executor.p.db, executor.p.keys, executor.p.inventory)
-			mustInference(t, err)
-			mustInference(t, recovered.install(ctx, roster))
 			if recovered.dispatchNext(ctx) || recovered.deliverPendingResults(ctx) || provider.calls.Load() != 1 {
 				t.Fatal("restarted scheduler replayed work or lost pending receipt")
 			}
@@ -98,9 +193,16 @@ func TestInferenceReceiptPartition(t *testing.T) {
 			for _, pool := range []*inferencePool{p, other.p, recovered} {
 				row, e := pool.db.InferenceRecord(ctx, id)
 				mustInference(t, e)
-				if row.State != "finished" || row.Output == nil || row.Output.Text != "OK" || row.Claim != granted.Claim || pool.dispatchNext(ctx) {
+				if row.State != "finished" || !valid(row.Output) || row.Claim != granted.Claim || pool.dispatchNext(ctx) {
 					t.Fatal("replica disagreed or dispatched completed job")
 				}
+			}
+			mustInference(t, recovered.db.Close())
+			drained := executor.store.reopen(t)
+			left, err := drained.db.PendingInferenceResults(ctx, drained.self, "")
+			mustInference(t, err)
+			if len(left) != 0 || drained.dispatchNext(ctx) || drained.deliverPendingResults(ctx) {
+				t.Fatal("delivered receipt became pending on restart")
 			}
 			if provider.calls.Load() != 1 {
 				t.Fatal("provider started more than once")

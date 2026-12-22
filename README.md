@@ -939,6 +939,8 @@ The pipeline binds `cmd/apparatmobile` with Ebitengine's generated Android mobil
 
 Android Settings checks the published version when opened, including when it is the startup tab. It reuses a recent check for one minute. A newer version enables **Download update**. Private Git delivery requires a host update when the release metadata is inaccessible. Linux Settings provides a single **Check for update** action. Windows and macOS retain manual update instructions.
 
+On Android, pressing Home pauses automatic worker inventory checks, policy reconciliation and live model updates. Returning starts a fresh check. A saved observation may still be visible while the phone reconnects. Confirm a current receipt before retrying any operation. Leaving the screen does not cancel work already admitted by a worker.
+
 The APK retains Android 6/API 23 as its minimum; targeting API 35 does not raise that minimum. Newer Android versions apply newer permission, background-execution and layout rules. The wrapper applies system-bar and camera-cutout insets on Android 15+ so HUD controls stay inside usable screen bounds. Reserved areas use the renderer's background color, with light navigation buttons; the current renderer has a fixed dark palette. Newer and older-device operation require separate validation; Pixel 4a Android 13 evidence alone cannot establish either. The current APK is arm64 only.
 
 Android headless is intentionally out of scope for Phase 5: the build report marks `android/arm64/apparatd` impossible with a clear message. The [0.2.1 Android target](docs/lifecycle.md#l06--release-and-mobile-lifecycle) packages one managed runtime and the GUI together. It requires no separate daemon APK or Termux installation.

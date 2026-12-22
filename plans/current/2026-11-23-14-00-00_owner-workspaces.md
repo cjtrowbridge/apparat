@@ -95,3 +95,9 @@ TestProjectChatViewport reproduced an overlapping editor at 390 × 462 before th
 - [x] On explicit Files withdrawal, recheck the Projects master list once. Discard a catalog reply already pending at withdrawal. On confirmed removal return to the list and drop stale project and workspace actions. Keep other projects available, preserve terminal-only withdrawal and avoid replaying any mutation. Render at 390 and 1280 pixels. Keep physical recheck separate.
 
 TestWithdrawnProjectCatalog reproduced the late list on the narrow screen. A subsequent assertion caught Refresh list remaining available during the recheck. The final two rounds of 21 GUI tests under Xvfb passed. At 390 and 1280 pixels the registration and command disappeared, another registration remained, and no repeated refresh followed. TestVisibleWorkspaceWithdrawal kept terminal withdrawal distinct. Repeat on the Pixel with the owner unlocked.
+
+### December 22 · Phase 11C · Attached save recovery
+
+Repeat the routed offline save and conflict check through a Linux desktop client. Replace the local service and reopen its database while the edit is pending. Reject the original session before retrying with fresh consent. Verify the same draft and operation ID, an unchanged checkout before replay, conflict protection and restoration.
+
+- [x] Verify [attached pending edits after a relay outage](../../journal/2026-12-22.md#policy-and-attached-recovery-after-0236) on isolated Linux stores. Physical registration removal and client load remain separate.

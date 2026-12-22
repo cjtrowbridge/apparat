@@ -25,10 +25,11 @@ import (
 )
 
 type inferenceFixture struct {
-	p    *inferencePool
-	c    *httpapi.WorkerClient
-	peer domain.InferencePeer
-	stop func()
+	p     *inferencePool
+	c     *httpapi.WorkerClient
+	peer  domain.InferencePeer
+	stop  func()
+	store receiptStore
 }
 
 func mustInference(t *testing.T, err error) {
@@ -40,7 +41,8 @@ func mustInference(t *testing.T, err error) {
 func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Session, port int) inferenceFixture {
 	t.Helper()
 	ctx := t.Context()
-	key := identity.NewSession(t.TempDir())
+	keyDir := t.TempDir()
+	key := identity.NewSession(keyDir)
 	mustInference(t, key.Install(nil, "", "plain", "", "", true))
 	path := filepath.Join(t.TempDir(), "queue.db")
 	db, err := persistence.Open(ctx, path)
@@ -70,7 +72,7 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 	t.Cleanup(stop)
 	client, err := httpapi.OpenWorker(ctx, peer.Address, self, owner, device)
 	mustInference(t, err)
-	return inferenceFixture{p, client, peer, stop}
+	return inferenceFixture{p, client, peer, stop, receiptStore{path, keyDir, port}}
 }
 func TestInferenceAgreement(t *testing.T) {
 	exerciseAgreement(t, false)

@@ -180,8 +180,9 @@ func TestMeshModelRetry(t *testing.T) {
 	watch, stopWatch := context.WithCancel(ctx)
 	defer stopWatch()
 	for _, console := range []*Runtime{n, second} {
-		console.discoveryWorkers.Add(1)
-		go console.watchModelWorkers(watch)
+		console.discoveryWorkers.Go(func() {
+			console.watchModelWorkers(watch)
+		})
 		t.Cleanup(console.discoveryWorkers.Wait)
 	}
 	observe := func(want domain.ModelSetup) {

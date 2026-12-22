@@ -49,6 +49,7 @@ func Initialize(filesDir string, resizesForKeyboard bool) bool {
 	}
 	cfg.Demo = true
 	runtime, err := owner.Attach(cfg, func(candidate *app.Runtime) {
+		candidate.SetDisplayActive(false)
 		candidate.ResolvePeer = resolveWorker
 		candidate.ResolveSaved = resolveSaved
 		candidate.SetDrivers(mockprovider.Drivers())
@@ -167,6 +168,13 @@ func RegisterUpdater(u Updater) {
 	updater = u
 	bridgeMu.Unlock()
 	slog.Info("android updater registered")
+}
+
+// SetDisplayActive follows the current Activity, independently of the node lifetime.
+func SetDisplayActive(active bool) {
+	if registered.Load() {
+		node.SetDisplayActive(active)
+	}
 }
 
 // SuspendInput cancels captured input on the next game update after Activity pause.

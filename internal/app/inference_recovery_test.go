@@ -311,8 +311,9 @@ func TestModelWatchMigration(t *testing.T) {
 	defer func() {
 		mustInference(t, server.Close())
 	}()
-	n.discoveryWorkers.Add(1)
-	go n.watchModelWorkers(ctx)
+	n.discoveryWorkers.Go(func() {
+		n.watchModelWorkers(ctx)
+	})
 	defer func() {
 		cancel()
 		n.discoveryWorkers.Wait()

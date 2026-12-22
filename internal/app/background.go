@@ -6,6 +6,7 @@ import (
 	"context"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
@@ -68,12 +69,23 @@ func (node *Runtime) startBackground(ctx context.Context) context.Context {
 		}()
 	}
 	if node.Personal != nil && !node.config.Maintenance() {
-		node.discoveryWorkers.Add(1)
-		go node.reconcile(workCtx, node.database)
-		node.discoveryWorkers.Add(1)
-		go node.refreshInventoryPeers(workCtx)
-		node.discoveryWorkers.Add(1)
-		go node.watchModelWorkers(workCtx)
+		node.discoveryWorkers.Go(func() {
+			node.display.observe(workCtx, node.observePeers)
+		})
 	}
 	return workCtx
+}
+
+func (node *Runtime) observePeers(ctx context.Context) {
+	var observers sync.WaitGroup
+	observers.Go(func() {
+		node.reconcile(ctx, node.database)
+	})
+	observers.Go(func() {
+		node.refreshInventoryPeers(ctx)
+	})
+	observers.Go(func() {
+		node.watchModelWorkers(ctx)
+	})
+	observers.Wait()
 }

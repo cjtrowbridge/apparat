@@ -162,3 +162,25 @@ On 0.2.33 the [stamped checks](../../journal/2026-12-22.md#0233--release-verific
 For M3 and M5, verify explicit diagnostic opt-in and local access through the daemon channel. For V08 check Stop with no compatible executor across individual and list projections, retries and reconstruction. Restore a sealed two-member result to a third worker through the peer protocol after membership expands. Reject inconsistent late replies without changing the existing result or dispatching new work.
 
 TestInferenceStopWithoutExecutor reproduced a queued single-job response after Stop. The corrected live and reconstructed projections passed twice under race detection. TestInferenceExpandedReceipt also exposed a rejected receipt leaving a runnable job. Atomic restoration passed twice. The original two-worker claim, revision and output survived expansion and duplicate delivery. A different sender and conflicting output were refused. TestInferenceReceiptPartition separately dropped the worker owner and a client-job voter during execution. No machine was rebooted.
+
+### December 22 · M1, M4–M5 · Reopen outstanding work
+
+Follow the cluster plan's V08 subprocess check. For V10 repeat routed file recovery through a personal desktop connection across service replacement. Exercise approval requests in both chat scopes through a reconnected local client, enforcing current consent and keeping the same operation identifiers. These checks use synthetic work and do not replace the physical route-change scenarios.
+
+V02. The [0.2.35 and 0.2.36 packaged pair](../../journal/2026-12-22.md#0236-delivery-and-compatibility) passed desktop-status in both upgrade directions. New methods failed closed on the old service. Both releases stayed under 7 ms p95 for each of two independent Linux CLI readers. Graphical mixed versions, other accounts and key-store failures remain separate checks.
+
+The [V08 executor process](../../journal/2026-12-22.md#v08--executor-process-loss) and [V10 display clients](../../journal/2026-12-22.md#policy-and-attached-recovery-after-0236) passed the isolated recovery checks. V10 exercised the attached protocol, selected history, pending edits and both terminal scopes. Interactive hardware, host migration and independent operating system lifecycle cases remain open.
+
+### December 22 · M8 and V17 · Android foreground observers
+
+ROADMAP Android lifecycle and Phase 10 foreground catch-up. Cancel periodic remote inventory reads, policy sync and model watches on Activity pause. Resume from current authority and endpoints with fresh reads. Drain an old set before replacement, ignore stale Activity bindings and leave the process owner, credentials, queue work and explicit user operations under their existing lifetimes. Verify cancellation, repeated transitions, current status after resume, shutdown while paused, the canonical Pixel install and a Home/return observation.
+
+[M8 fixture results](../../journal/2026-12-22.md#m8-and-stage-05--foreground-observer-checks) passed with pinned worker observations, no overlapping groups and a cancelled inventory handshake. App-wide background execution, Android process eviction and protected UI continuity still require distinct evidence.
+
+### M8 · Same-task launcher reentry
+
+The Pixel 4a on 0.2.36 created a second Activity on a launcher intent after Home, then exited and reopened at a biometric prompt. Reuse the existing top Activity in that task. Leave completion, process eviction, cold start, identity protection and unrelated tasks unchanged. Check the packaged manifest, existing task, process identity and display state across the same launch intent.
+
+M0. [Authenticated historical manifest comparison](../../docs/verification/migration-baseline.md#historical-release-comparison--december-22) separated the 0.1.180 live regression evidence from 0.1.181, recorded all ten package digests and both Android codes, and compared fresh-root smoke measurements. This does not complete the native prompt and per-surface tracing requirements.
+
+[Display and latency rehearsal](../../journal/2026-12-22.md#m0-and-v02--repeat-comparisons) passed for both published Linux versions. M0 loopback medians stayed within threshold. V02 remains open for personal graphical mixed-version operation and independent accounts.

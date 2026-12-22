@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
-	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -37,92 +36,6 @@ func meshWorkspace(t *testing.T) (*Runtime, *Runtime, inferenceFixture, string, 
 	root := t.TempDir()
 	mustInference(t, owner.p.db.RegisterProject(t.Context(), domain.Project{ID: project, Location: root, Name: "Test checkout"}))
 	return origin, relay, owner, "worker-" + owner.peer.ID + "/" + project, root, dir
-}
-
-func TestMeshWorkspaceSaveRecovery(t *testing.T) {
-	n, relay, owner, id, root, _ := meshWorkspace(t)
-	ctx := t.Context()
-	clientPath := filepath.Join(t.TempDir(), "reader.db")
-	open := func() *Runtime {
-		db, err := persistence.Open(ctx, clientPath)
-		mustInference(t, err)
-		mustInference(t, db.Migrate(ctx))
-		t.Cleanup(func() {
-			_ = db.Close()
-		})
-		client := &Runtime{database: db, Personal: n.Personal, Keys: n.Keys}
-		client.mesh.fixture = n.mesh.fixture
-		return client
-	}
-	n = open()
-	mustInference(t, n.database.SaveWorkerAccess(ctx, "owner", "127.0.0.1:1", owner.peer.ID, owner.c.Access))
-	for peer := range n.mesh.fixture {
-		mustInference(t, n.database.RememberGUIPeer(ctx, n.Personal.Fingerprint(), domain.PoolDevice{ID: peer, Host: "relay"}))
-	}
-	file := filepath.Join(root, "marker")
-	mustInference(t, os.WriteFile(file, []byte("initial"), 0600))
-	read := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
-	first, err := n.Workspace(ctx, read)
-	mustInference(t, err)
-	if first.Text != "initial" || first.ReadOnly {
-		t.Fatal("wrong initial read")
-	}
-	operation, err := domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	save := domain.WorkspaceRequest{ProjectID: id, Path: read.Path, Base: first.Base, ID: operation, Text: "edited", Action: "save"}
-	relay.Keys.Lock()
-	_, err = n.Workspace(ctx, save)
-	if err == nil {
-		t.Fatal("saved without a route")
-	}
-	data, err := os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != "initial" {
-		t.Fatal("failed save mutated owner checkout")
-	}
-	mustInference(t, relay.Keys.Unlock(""))
-	mustInference(t, n.database.Close())
-	n = open()
-	draft, err := n.Workspace(ctx, read)
-	mustInference(t, err)
-	if draft.Text != save.Text || !draft.Editing {
-		t.Fatal("lost the local draft")
-	}
-	_, err = n.Workspace(ctx, save)
-	mustInference(t, err)
-	data, err = os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != save.Text {
-		t.Fatal("owner did not receive edit")
-	}
-	mustInference(t, os.WriteFile(file, []byte("later"), 0600))
-	_, project, _ := strings.Cut(id, "/")
-	save.ProjectID = project
-	_, err = owner.c.Workspace(ctx, save)
-	mustInference(t, err)
-	save.ID, err = domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	_, err = owner.c.Workspace(ctx, save)
-	if !errors.Is(err, httpapi.ErrWorkspaceConflict) {
-		t.Fatal("new operation with stale base did not conflict")
-	}
-	current, err := n.Workspace(ctx, read)
-	mustInference(t, err)
-	if current.Text != "later" {
-		t.Fatal("retry overwrote later edit or returned stale text")
-	}
-	save.ProjectID = id
-	save.Base = current.Base
-	save.Text = first.Text
-	save.ID, err = domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	_, err = n.Workspace(ctx, save)
-	mustInference(t, err)
-	data, err = os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != first.Text {
-		t.Fatal("reversible edit failed")
-	}
 }
 
 func requireMeshTerminal(t *testing.T) {

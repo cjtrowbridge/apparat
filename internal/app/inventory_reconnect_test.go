@@ -93,8 +93,9 @@ func TestInventoryRestoredAcrossDevices(t *testing.T) {
 		return endpoint.Load().(string), nil
 	}
 	poll, cancel := context.WithCancel(ctx)
-	second.discoveryWorkers.Add(1)
-	go second.refreshInventoryPeers(poll)
+	second.discoveryWorkers.Go(func() {
+		second.refreshInventoryPeers(poll)
+	})
 	defer func() {
 		cancel()
 		second.discoveryWorkers.Wait()

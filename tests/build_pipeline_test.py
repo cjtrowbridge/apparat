@@ -7,6 +7,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 from scripts import build, install_worker
 from scripts import build_orchestrator
@@ -103,6 +104,14 @@ class BuildPipelineTest(unittest.TestCase):
         self.assertNotIn("android:screenOrientation", manifest)
         self.assertNotIn('android:screenOrientation="landscape"', manifest)
         self.assertIn('android:name=".MainActivity"', manifest)
+
+    def test_android_launcher_reuses_top_activity(self):
+        root = ElementTree.parse("android/apparat/AndroidManifest.xml")
+        android = "{http://schemas.android.com/apk/res/android}"
+        activities = [item for item in root.findall("application/activity")
+                      if item.get(android + "name") == ".MainActivity"]
+        self.assertEqual(len(activities), 1)
+        self.assertEqual(activities[0].get(android + "launchMode"), "singleTop")
 
     def test_android_wrapper_activity_uses_ebiten_view(self):
         activity = Path("android/apparat/src/com/cjtrowbridge/apparat/MainActivity.java").read_text(encoding="utf-8")

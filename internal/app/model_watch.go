@@ -10,7 +10,6 @@ import (
 )
 
 func (n *Runtime) watchModelWorkers(ctx context.Context) {
-	defer n.discoveryWorkers.Done()
 	// Inventory and progress change frequently. Only changes to the
 	// authenticated destination or its path should replace a live watch.
 	type endpoint struct {

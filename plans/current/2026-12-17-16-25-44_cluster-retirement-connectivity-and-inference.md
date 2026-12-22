@@ -539,3 +539,23 @@ Stage 0.7d. An additional installed-model run read all six requested articles. C
 Check the guide’s synthetic discovery record, request, route acknowledgement, lost response, resume, cancellation and rejected input against the production packet parser, admission and replay checks, route report reader and bounded HTTP decoder. Distinguish placeholder identities from authenticated runtime examples. Keep test data out of live services.
 
 TestDocumentedDiscovery, TestMeshDocumentedFrames and TestDocumentedRecovery passed twice with race detection. The guide’s sample SRV packet resolved on the selected fixture network. The placeholder binding supplied no authentication. The request round-tripped, duplicate admission failed, the acknowledgement expired as specified and the bounded command decoder rejected a destination override. Login and real neighbor exchange remain separate checks. README now diagrams each path and explains the two voting rules. ROADMAP links the examples and distinguishes physical work.
+
+### December 22 · Stage 0.6 · Outstanding receipts after process loss
+
+ROADMAP Phase 13 and daemon verification V08. Extend the three-worker partition fixture to run the executor in its own process with its saved installation key and queue. Exit after the durable result without cleanup while the owner or a voter is absent. Reopen the same store, restore the roster without a fresh enrollment and deliver to the changed endpoint. Require one provider invocation, identical receipts and an empty delivery queue after a second restart. Use disposable workers only.
+
+### Stage 0.7–0.8 · 0.2.36 delivery
+
+[Delivery, installation, topology controls and package checks](../../journal/2026-12-22.md#0236-delivery-and-compatibility) passed. [Eight of nine optional replay scenarios](../../journal/2026-12-22.md#stage-07-handbook-replay-on-0236) passed, including the previously intermittent offline-owner case. The separate missing-route recovery sample skipped the article. Keep that limitation visible. The Chromebase was offline. No two-bridge queue test or production retirement occurred.
+
+Extend the subprocess check to abrupt loss while the provider is blocked before its answer. Recovery must return an indeterminate restart receipt, never a successful answer or automatic replacement attempt.
+
+- [x] [V08 fixture](../../journal/2026-12-22.md#v08--executor-process-loss) recovered a sealed result across owner or voter loss and an indeterminate receipt after a process died during dispatch. All replicas matched and the provider started once. Physical alternate delivery and the retirement boundary remain open.
+
+### Stage 0.5 and 0.7 · Mobile pause and resume
+
+Follow the daemon M8 foreground observer check. Separate a paused display from an offline or denied worker. Stop periodic personal peer reads and subscriptions, preserve the last confirmed observation and recheck current policy and paths on resume. Do not change worker or Linux relay lifetimes. Test a real pinned watch with a disposable peer, rapid Activity changes and shutdown, then record physical coverage separately.
+
+[Foreground verification](../../journal/2026-12-22.md#m8-and-stage-05--foreground-observer-checks) passed cancellation and fresh status checks in the packaged runtime fixture. A suspended screen is separate from policy denial. The Android article now explains how to confirm a receipt after returning.
+
+Stage 0.1. [Three same-probe comparisons](../../journal/2026-12-22.md#m0-and-v02--repeat-comparisons) stayed inside the 0.1.181 investigation threshold. Retain direct and relayed code. The route tests cover local fixtures. The outstanding LAN cost and live endpoint comparison still require hardware.
