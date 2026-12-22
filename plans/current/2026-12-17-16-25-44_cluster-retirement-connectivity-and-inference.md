@@ -271,7 +271,7 @@ TestKnowledge walked every article from the root in global and project chats thr
 
 ### December 20 · Additional Stage 0.1, 0.5 and 0.7 verification
 
-[Connection paths](../../docs/cluster-overlay.md#which-connection-a-request-uses-in-0212) trace endpoint selection, cache scope, foreground subscriptions, inventory, intake, worker delivery and direct model transfer. The OpenAPI user inference operation list now matches all 29 cases in InferenceUser. The routed snapshot task rejected missing approval, preserved one owner run and returned the original bytes after a route interruption and source change. Direct and routed agreement tests measured four qualifying jobs per executor and excluded cached input and other model digests. The participation fixture recovered a signed pause, removed a disposable peer, and prevented a stale resume. No production membership changed. The shipped owner-scoped hash and project task APIs do not implement the full general queue design. Physical gate 4 remains partial.
+[Connection paths](../../docs/cluster-overlay.md#which-connection-a-request-uses) trace endpoint selection, cache scope, foreground subscriptions, inventory, intake, worker delivery and direct model transfer. The OpenAPI user inference operation list now matches all 29 cases in InferenceUser. The routed snapshot task rejected missing approval, preserved one owner run and returned the original bytes after a route interruption and source change. Direct and routed agreement tests measured four qualifying jobs per executor and excluded cached input and other model digests. The participation fixture recovered a signed pause, removed a disposable peer, and prevented a stale resume. No production membership changed. The shipped owner-scoped hash and project task APIs do not implement the full general queue design. Physical gate 4 remains partial.
 
 ### December 20 · Stage 0.4 and 0.5 worker restart
 
@@ -421,3 +421,17 @@ The paused worker returned 423 on every ordinary authenticated route. For Stage 
 Roadmap Phase 10 authenticated mesh. Exercise an approved next hop that accepts TCP and never finishes TLS while another eligible relay can reach the worker. Require the same search to reach the original pinned destination within the caller budget. Preserve the four-peer ceiling, caller cancellation, full single-route time and immutable operation identity. Test the protocol fixture under race detection and verify normal delivery.
 
 [December 22 results](../../journal/2026-12-22.md) include live Pixel relay traffic during refresh, Linux and Android model agreement and isolated fallback with a silent preferred peer. TestMeshSilentNeighbor timed out before the correction and recovered twice in under 3.55 seconds afterward. Verification of a live queue operation changing bridges remains open. No change to later stage eligibility.
+
+[0.2.29 delivery](../../journal/2026-12-22.md#0229-delivery) verified the published silent-peer fix on main at 126a179. The isolated same-read test passed again on the stamped source. Physical queue handoff and simultaneous model transfer recovery remain open.
+
+### December 22 · Stage 0.6 · Interrupted client-owned confirmation
+
+Roadmap Phase 13 arbitration and restart. With three disposable workers interrupt an executor between a client's reservations and durable ownership. Isolate one validator, restart the executor, restore the validator and require one provider call for the agreed attempt. Verify matching terminal receipts, replay fencing and no permission inferred from absence. Keep worker ownership and the existing wire contract unchanged. Run focused and race checks followed by normal qualification.
+
+### December 22 · Stage 0.1 and 0.5 · Saved address changes
+
+The Phase 10 caller audit found that model and inference subscriptions retain the first worker address under a user and fingerprint key. Exercise an authenticated address change for the same worker while the previous listener is still available. Require a fresh pinned read from the new address on reconciliation, keep unchanged subscriptions and stop both watches on shutdown. Include in the current recovery qualification.
+
+### December 22 · Recovery results
+
+Two shuffled race rounds passed for each of the [restart and address checks](../../internal/app/inference_recovery_test.go). A missing validator prevented execution. Once reachable, matching reservations and ownership receipts yielded a single invocation under the original attempt, including when a peer needed the packet. Conflicting attempts yielded none. Delayed withdrawal replay passed two race rounds. With the old listener still answering and the worker key unchanged, the replacement supplied busy and idle updates in both runs. This checks the inference stream. Both streams share cancellation, but the test did not measure a separate model inventory update.

@@ -121,6 +121,7 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	}
 	voters := claimVoters(roster, r.Job.Owner, p.self)
 	c := r.Claim
+	recovered := false
 	if r.State == "queued" {
 		p.mu.Lock()
 		now := time.Now().Truncate(time.Millisecond)
@@ -135,8 +136,18 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 		}
 		p.mu.RLock()
 		revision := p.roster.Revision()
+		recheck := p.recheckJobs[r.Job.Packet.Job]
 		p.mu.RUnlock()
 		c = domain.InferenceClaim{Job: r.Job.Packet.Job, Revision: revision, Digest: domain.InferenceDigest(r.Job), Executor: p.self, Attempt: attempt}
+		if recheck {
+			fresh := c
+			var ready bool
+			c, ready = p.recoverProposal(ctx, voters, c)
+			recovered = c != fresh
+			if !ready {
+				return false
+			}
+		}
 	}
 	p.mu.Lock()
 	if c.Revision != p.roster.Revision() || roster.Generation != p.roster.Generation {
@@ -168,10 +179,10 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 			owner := domain.InferenceRoster{Cluster: voters.Cluster, Peers: []domain.InferencePeer{peer}}
 			reply, answered := p.fanout(ctx, owner, q)[peer.ID]
 			if !answered {
-				p.waitingOwner.Store(c.Job, true)
+				p.waitingVotes.Store(c.Job, []string{peer.ID})
 				return false
 			}
-			p.waitingOwner.Delete(c.Job)
+			p.waitingVotes.Delete(c.Job)
 			answer := reply.Answer
 			if answer.State == "owned" && answer.Holder.Executor == p.self && answer.Holder.Digest == c.Digest && answer.Holder.Job == c.Job && answer.Holder.Revision == c.Revision {
 				c = answer.Holder
@@ -204,6 +215,7 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 		return false
 	}
 	replies := p.fanout(ctx, voters, q)
+	p.votesReceived(c.Job, voters, replies)
 	if !allReplies(voters, replies, c, "reserved", "owned") {
 		for _, peer := range voters.Peers {
 			reply, answered := replies[peer.ID]
@@ -213,6 +225,18 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 			client, e := p.peerClient(peer)
 			if e == nil {
 				_, _ = client.Call(ctx, domain.InferenceCommand{Operation: "replicate-queued", Job: r.Job})
+			}
+		}
+		// A remote grant can already be sealed. Keep its matching proposal
+		// across an interrupted round or a replica that needs the packet.
+		if recovered {
+			for _, reply := range replies {
+				if reply.Answer.State == "owned" || reply.Answer.State == "missing" {
+					return false
+				}
+			}
+			if len(replies) != len(voters.Peers) {
+				return false
 			}
 		}
 		var winner domain.InferenceClaim
@@ -255,6 +279,9 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	q.Operation = "own"
 	replies = p.fanout(ctx, voters, q)
 	if !allReplies(voters, replies, c, "owned") {
+		// A lost local write may leave only remote ownership receipts.
+		// Retry the same attempt until the local ledger settles it.
+		keep = true
 		return false
 	}
 	return p.runOwned(ctx, roster, r, c, served, provider)

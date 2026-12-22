@@ -205,7 +205,8 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 	if err != nil {
 		return v, err
 	}
-	waitingFor, executor := "", ""
+	waitingFor := map[string]bool{}
+	executor := ""
 	if v.Session != nil && v.Session.Pending() != "" {
 		t := v.Session.Turns[len(v.Session.Turns)-1]
 		if v.Acknowledged && !strings.HasPrefix(v.SyncReason, "This session’s home device is paused") {
@@ -219,8 +220,12 @@ func (n *Runtime) planningView(ctx context.Context, user, id string, history boo
 				if e != nil {
 					continue
 				}
-				if reply.State == "queued" && len(reply.Status.Awaiting) == 1 {
-					waitingFor = reply.Status.Awaiting[0]
+				if reply.State == "queued" {
+					for _, id := range reply.Status.Awaiting {
+						if names[id] != "" {
+							waitingFor[id] = true
+						}
+					}
 				}
 				phase := domain.PlanningAwaitQueue
 				switch reply.State {

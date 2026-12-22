@@ -101,7 +101,7 @@ func (t *ClaimTable) Transition(caller, operation string, c InferenceClaim) Clai
 		if same && r.state != "reserved" {
 			return ClaimAnswer{State: r.state, Holder: r.claim}
 		}
-		r.withdrawn[caller] = c.Attempt
+		r.withdrawn[caller] = max(r.withdrawn[caller], c.Attempt)
 		if same {
 			r.claim = InferenceClaim{}
 			r.state = ""

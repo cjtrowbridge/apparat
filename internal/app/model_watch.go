@@ -11,17 +11,33 @@ import (
 
 func (n *Runtime) watchModelWorkers(ctx context.Context) {
 	defer n.discoveryWorkers.Done()
-	active := map[string]context.CancelFunc{}
+	// Inventory and progress change frequently. Only changes to the
+	// authenticated destination or its path should replace a live watch.
+	type endpoint struct {
+		user, cluster, pin, host, address, alternate string
+		preferAlternate                              bool
+	}
+	active := map[endpoint]context.CancelFunc{}
 	var group sync.WaitGroup
 	defer group.Wait()
 	ticker := time.NewTicker(10 * time.Second)
 	defer ticker.Stop()
 	for {
 		rows, _ := n.KnownWorkers(ctx)
-		wanted := map[string]bool{}
+		wanted := map[endpoint]domain.ClusterDevice{}
+		user := n.Personal.Fingerprint()
 		for _, row := range rows {
-			key := n.Personal.Fingerprint() + "/" + row.Fingerprint
-			wanted[key] = true
+			key := endpoint{user, row.Cluster, row.Fingerprint, row.Host, row.Address, row.Alternate, row.Path == "alternate"}
+			wanted[key] = row
+		}
+		for key, cancel := range active {
+			_, ok := wanted[key]
+			if !ok {
+				cancel()
+				delete(active, key)
+			}
+		}
+		for key, row := range wanted {
 			if active[key] != nil {
 				continue
 			}
@@ -72,12 +88,6 @@ func (n *Runtime) watchModelWorkers(ctx context.Context) {
 					}
 				}
 			}(row)
-		}
-		for key, cancel := range active {
-			if !wanted[key] {
-				cancel()
-				delete(active, key)
-			}
 		}
 		select {
 		case <-ctx.Done():

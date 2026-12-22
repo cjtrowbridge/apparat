@@ -65,3 +65,35 @@ func TestInferenceReservationReplay(t *testing.T) {
 		t.Fatal("unrelated caller finished job")
 	}
 }
+
+// A delayed withdrawal of the live reservation must not undo the later
+// withdrawal that already fenced a different attempt from the same proposer.
+func TestInferenceWithdrawalOrder(t *testing.T) {
+	now := time.Now()
+	id, err := NewID(now, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newer, err := NewID(now.Add(time.Second), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	table, err := NewClaimTable("r", []string{"worker"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = table.Admit(id, "digest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	table.Recovered()
+	first := InferenceClaim{Revision: "r", Job: id, Digest: "digest", Executor: "worker", Attempt: id}
+	next := first
+	next.Attempt = newer
+	table.Transition("worker", "confirm", first)
+	table.Transition("worker", "withdraw", next)
+	table.Transition("worker", "withdraw", first)
+	if table.Transition("worker", "confirm", next).State != "withdrawn" {
+		t.Fatal("delayed withdrawal resurrected the later attempt")
+	}
+}

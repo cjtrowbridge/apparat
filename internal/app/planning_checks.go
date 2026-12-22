@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func (n *Runtime) planningChecks(ctx context.Context, user string, v *domain.PlanningView, names, issues map[string]string, waitingFor, executor string) error {
+func (n *Runtime) planningChecks(ctx context.Context, user string, v *domain.PlanningView, names, issues map[string]string, waitingFor map[string]bool, executor string) error {
 	s := v.Session
 	if s == nil {
 		return nil
@@ -81,8 +81,10 @@ func (n *Runtime) planningChecks(ctx context.Context, user string, v *domain.Pla
 			}
 			changes[domain.PlanningCheck{Turn: pending, Host: id, Task: "connect", Label: label, State: state}] = true
 		}
-		if waitingFor != "" && v.Progress.Phase == domain.PlanningQueued {
-			changes[domain.PlanningCheck{Turn: pending, Job: v.Progress.Job, Host: waitingFor, Task: "claim", Label: "Confirm the worker claim with " + names[waitingFor], State: "active"}] = true
+		if v.Progress.Phase == domain.PlanningQueued {
+			for host := range waitingFor {
+				changes[domain.PlanningCheck{Turn: pending, Job: v.Progress.Job, Host: host, Task: "claim", Label: "Confirm the worker claim with " + names[host], State: "active"}] = true
+			}
 		}
 		if executor != "" && issues[executor] != "" && v.Progress.Phase < domain.PlanningFinished {
 			changes[domain.PlanningCheck{Turn: pending, Job: v.Progress.Job, Host: executor, Task: "report", Label: "Receive model progress from " + names[executor], State: "active"}] = true

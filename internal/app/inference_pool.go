@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -23,7 +24,8 @@ type inferencePool struct {
 	titleDownloads    chan string
 	previews          sync.Map
 	generationCancels sync.Map
-	waitingOwner      sync.Map
+	waitingVotes      sync.Map
+	recheckJobs       map[string]bool
 	forkMu            sync.Mutex
 	maintenanceMu     sync.Mutex
 	installing        bool
@@ -99,44 +101,6 @@ func (p *inferencePool) install(ctx context.Context, r domain.InferenceRoster) e
 	return p.rebuildLocked(ctx, r)
 }
 
-func (p *inferencePool) rebuildClaimTable(ctx context.Context, r domain.InferenceRoster) error {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	return p.rebuildLocked(ctx, r)
-}
-func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRoster) error {
-	table, err := domain.NewClaimTable(r.Revision(), r.IDs())
-	if err != nil {
-		return err
-	}
-	table.Recovered()
-	err = p.db.InferenceRecords(ctx, func(row domain.InferenceRecord) error {
-
-		e := table.Admit(row.Job.Packet.Job, domain.InferenceDigest(row.Job))
-		if e != nil {
-			return e
-		}
-		if row.State != "queued" {
-			c := row.Claim
-			if row.State == "finished" {
-				c.Revision = r.Revision()
-			}
-			table.Transition(c.Executor, "confirm", c)
-			table.Transition(c.Executor, "own", c)
-			if row.State == "finished" {
-				table.Transition(c.Executor, "finish", c)
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	p.roster = r
-	p.table = table
-	p.signal()
-	return nil
-}
 func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access, q domain.InferenceCommand) (v domain.InferenceReply, err error) {
 	switch q.Operation {
 	case "decision-check":
@@ -222,9 +186,9 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 		}
 		v.State = row.State
 		if q.Operation == "job-state" && row.State == "queued" {
-			_, waiting := p.waitingOwner.Load(q.ID)
+			missing, waiting := p.waitingVotes.Load(q.ID)
 			if waiting {
-				v.Status.Awaiting = []string{row.Job.Owner}
+				v.Status.Awaiting = slices.Clone(missing.([]string))
 			}
 		}
 		if q.Operation == "job-state" && row.Claim.Executor != "" {
@@ -390,7 +354,8 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 		}
 		if err == nil {
 			v.Answer = table.Transition(caller, q.Operation, c)
-			p.waitingOwner.Delete(c.Job)
+			p.waitingVotes.Delete(c.Job)
+			delete(p.recheckJobs, c.Job)
 		}
 	default:
 		return v, httpapi.ErrDenied

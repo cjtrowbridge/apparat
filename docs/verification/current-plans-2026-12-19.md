@@ -57,6 +57,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Verify concurrent policy and queue progress, interrupted receipt recovery and role withdrawal with independent administrators in a routed fixture.
 - [x] Compare all four Decision Generation rows on each of three workers from the Pixel and Linux. See [live observations](../../journal/2026-12-22.md#live-model-inventory).
 - [x] Recover a single authenticated read when the preferred relay accepts TCP but stalls before TLS completes. [TestMeshSilentNeighbor](../../internal/app/device_requests_linux_test.go) checks the alternate, caller and worker identity.
+- [x] Restart a client job executor while two validators are offline. Reconnect them separately. [TestClientClaimRestart](../../internal/app/inference_recovery_test.go) checks the remaining wait, preserves the original attempt and blocks conflicting votes.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
 ### Bounded route search and alternate announcements

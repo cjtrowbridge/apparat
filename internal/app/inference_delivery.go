@@ -6,6 +6,7 @@ import (
 	"context"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"slices"
 	"sync"
 	"time"
 )
@@ -27,6 +28,100 @@ func claimVoters(roster domain.InferenceRoster, owner, executor string) domain.I
 	}
 	// Client-owned jobs and an explicitly withdrawn owner retain their agreed voting roster.
 	return roster
+}
+
+func (p *inferencePool) rebuildClaimTable(ctx context.Context, r domain.InferenceRoster) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.rebuildLocked(ctx, r)
+}
+func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRoster) error {
+	table, err := domain.NewClaimTable(r.Revision(), r.IDs())
+	if err != nil {
+		return err
+	}
+	table.Recovered()
+	recheck := map[string]bool{}
+	err = p.db.InferenceRecords(ctx, func(row domain.InferenceRecord) error {
+
+		e := table.Admit(row.Job.Packet.Job, domain.InferenceDigest(row.Job))
+		if e != nil {
+			return e
+		}
+		if row.State == "queued" {
+			if !table.Member(row.Job.Owner) {
+				recheck[row.Job.Packet.Job] = true
+			}
+		} else {
+			c := row.Claim
+			if row.State == "finished" {
+				c.Revision = r.Revision()
+			}
+			table.Transition(c.Executor, "confirm", c)
+			table.Transition(c.Executor, "own", c)
+			if row.State == "finished" {
+				table.Transition(c.Executor, "finish", c)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	p.recheckJobs = recheck
+	p.waitingVotes.Clear()
+	p.roster = r
+	p.table = table
+	p.signal()
+	return nil
+}
+
+// Only jobs already queued when the table was rebuilt can have lost this
+// executor's volatile proposal. Inspect before a fresh vote can displace it.
+// Inspection never substitutes for the subsequent confirm and own rounds.
+func (p *inferencePool) recoverProposal(ctx context.Context, voters domain.InferenceRoster, candidate domain.InferenceClaim) (domain.InferenceClaim, bool) {
+	replies := p.fanout(ctx, voters, domain.InferenceCommand{Operation: "inspect", Claim: candidate})
+	if !p.votesReceived(candidate.Job, voters, replies) {
+		return candidate, false
+	}
+	var prior domain.InferenceClaim
+	for _, reply := range replies {
+		answer := reply.Answer
+		h := answer.Holder
+		if h.Executor != p.self {
+			continue
+		}
+		if answer.State != "reserved" && answer.State != "owned" {
+			return candidate, false
+		}
+		expected := candidate
+		expected.Attempt = h.Attempt
+		if h != expected || !domain.ValidID(h.Attempt) || prior.Executor != "" && prior != h {
+			return candidate, false
+		}
+		prior = h
+	}
+	if prior.Executor != "" {
+		return prior, true
+	}
+	return candidate, true
+}
+
+func (p *inferencePool) votesReceived(job string, voters domain.InferenceRoster, replies map[string]domain.InferenceReply) bool {
+	var missing []string
+	for _, peer := range voters.Peers {
+		_, ok := replies[peer.ID]
+		if !ok && peer.ID != p.self {
+			missing = append(missing, peer.ID)
+		}
+	}
+	if len(missing) > 0 {
+		slices.Sort(missing)
+		p.waitingVotes.Store(job, missing)
+	} else {
+		p.waitingVotes.Delete(job)
+	}
+	return len(replies) == len(voters.Peers)
 }
 
 func (p *inferencePool) startWorkers(ctx context.Context, workers *sync.WaitGroup) {

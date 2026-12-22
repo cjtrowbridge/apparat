@@ -46,7 +46,7 @@ The canonical delivery allocates the number in release.txt before compilation. R
 - `inference_job.go`: defines roster identities, model-step records, canonical digests and the four-priority ordering.
 
 - `global_artifact.go`: Global session replica envelope and deterministic transcript writer.
-- `inference_claim_test.go`: Checks adaptive timing, cold-start votes, withdrawal replay and owner fencing.
+- `inference_claim_test.go`: Checks adaptive timing, cold-start votes, withdrawal replay and owner fencing. TestInferenceWithdrawalOrder sends a newer withdrawal before releasing an older live reservation. The later attempt stays fenced.
 
 - `chat_terminal.go`: Defines a pending terminal observation or command and consumes a result for its matching model job.
 

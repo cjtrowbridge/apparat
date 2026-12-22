@@ -241,6 +241,10 @@ Authenticated inference operation `model-speed` takes a ModelRef and returns the
 
 `POST /v1/inventory/hardware` exchanges installed capacity on the existing authenticated worker connection. A GUI can update only the device bound to its session. The worker returns reports for visible approved GUI devices, excluding revoked devices. Live utilization and model availability still use timestamped inventory.
 
+For a queued job, `job-state` can return more than one worker ID in `Status.Awaiting`. This is the responding worker’s latest observation of unanswered votes. An empty list supplies no evidence of ownership or completion. The planning client merges known IDs across responding replicas. Its claim checks resolve on the corresponding claim or result. The checklist can retain prior waits while the job is still queued.
+
+After rebuilding its claim table, a candidate executor uses the existing peer operation `inspect` for a queued client-owned job. It waits for all required replies. A prior reserved or owned attempt must match the same executor, job, digest and revision, and the reported attempt IDs for that executor must agree. The executor repeats `confirm` and `own` before provider start. A missing packet can be replicated with its original identity. An interrupted provider start still follows the indeterminate-result path. Reordered withdrawals preserve the highest withdrawn attempt for each executor in the live claim table.
+
 Use JSON POST bodies of at most 512 KiB on the inference route. Unknown command fields fail decoding. For a client-owned job, `cancel-generation` uses the original job ID and the authenticated device and user. A disconnected request may have no effect. Read `job-state` and `result` by ID. A finished job whose output has `finish` equal to `cancelled` is distinct from a completed answer. The worker-owned chat controller propagates its own stop to roster members. A client may never assume a missing receipt means it should start another job.
 
 ## Apparat transit v1

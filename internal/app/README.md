@@ -97,7 +97,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `model_choices.go`: Resolves chat choices at the project owner or from a user's cluster default replica.
 
-- `model_watch.go`: Follows model invalidations on currently accessible workers and repairs dropped watches.
+- `model_watch.go`: Follows model invalidations on currently accessible workers. Reconcile both subscriptions every ten seconds and replace changed endpoints. TestModelWatchMigration in inference_recovery_test.go checks a live move with the same worker pin.
 
 - `workspace_agent_chat.go`: creates and reads project-scoped repository transcripts and accepts model-bound turns through the local and authorized remote workspace command. Filesystem checkouts support these sessions. Legacy threads and document-provider checkouts retain their existing workspace records.
 - `inference_pool.go`: handles authenticated inference commands, worker roster installation, RAM claim checks and durable ownership/result transitions.
@@ -108,7 +108,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 - `global_artifact.go`: Authenticates global session mutations and publishes transcript revisions.
 
 - `planning_snapshot.go`: Loads private local session history, transcripts and outstanding changes for display during a worker refresh.
-- `planning_client.go`: Reads replicated planning sessions and posts durable commands.
+- `planning_client.go`: Reads replicated planning sessions, combines outstanding validator IDs from known workers for planning_checks.go and posts durable commands.
 
 - `inference_roster.go`: Derives claim participants from authenticated worker registrations and preserves remembered peers across disconnects.
 - `inference_acceptance_test.go`: Exercises independent TLS workers, full-roster agreement, priority, restart, global replication and optional live Ollama execution. The synthetic direct and routed cases check executor-specific rates and exclude cached tokens and mismatched digests. TestMeshAgreement disconnects the client during peer dispatch and checks for one project reply after reconnect.
@@ -117,7 +117,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `inference_observer.go`: Tracks slot occupancy, waiting eligible jobs and peer round observations and emits coalesced WebSocket hints.
 
-- `inference_recovery_test.go`: Tests a missing validator, indeterminate provider recovery and a replicated transcript larger than one HTTP envelope.
+- `inference_recovery_test.go`: TestClientClaimRestart checks a cold executor with two disconnected validators, a missing packet, conflicting reservations and matching receipts. Also tests a missing validator, indeterminate provider recovery and a replicated transcript larger than one HTTP envelope.
 
 - `global_projects.go`: Federates visible project metadata across the validator roster and reports unavailable workers in tool results.
 
@@ -138,7 +138,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `planning_hosts.go`: Resolves authenticated planning replicas and reports failed host reads alongside usable results.
 
-- `inference_delivery.go`: Selects claim participants and delivers completed inference receipts to returning replicas independently of the executor slot.
+- `inference_delivery.go`: Rebuilds the claim table for inference_pool.go, flags queued client jobs for inspection and records unanswered votes. Selects claim participants and delivers completed inference receipts to returning replicas independently of the executor slot.
 
 - `session_titles.go`: queues tool-free naming inference against fresh worker inventory. The owner applies a short single-line result only while the fallback title matches.
 - `title_model_download.go`: asks authenticated administrators’ worker connections to ensure the chosen model through each node’s configured loopback Ollama. Failed downloads retry on a later inventory refresh.
