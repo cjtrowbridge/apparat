@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"net"
+	"os"
 	"testing"
 	"time"
 
@@ -326,5 +327,42 @@ func verifyMeshCancellation(t *testing.T, client *httpapi.WorkerClient, destinat
 	}
 	if destination.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
 		t.Fatal("cancellation replayed the job")
+	}
+}
+
+func TestDesktopFirstUnlock(t *testing.T) {
+	root := t.TempDir()
+	mustInference(t, os.Chmod(root, 0700))
+	cfg, err := config.Load(config.Options{DefaultMode: config.ModeHeadless, BinaryName: "apparatd", Args: []string{"--runtime-dir", root, "--desktop-service"}})
+	mustInference(t, err)
+	n, err := NewRuntimeWithConfig(cfg)
+	mustInference(t, err)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	mustInference(t, n.Initialize(ctx))
+	defer func() {
+		_ = n.Close()
+	}()
+	wait := func(want string) {
+		for n.DesktopStatus().Transit != want {
+			if ctx.Err() != nil {
+				t.Fatal("status did not refresh", want, n.DesktopStatus().Transit)
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+	wait("setup_required")
+	mustInference(t, n.Keys.Install(nil, "", "plain", "", "", true))
+	mustInference(t, n.Personal.Create("Fixture", []byte("test only")))
+	_, release, err := n.beginDesktopSession(ctx, os.Getpid(), func(string) string {
+		return `"Allow this client"`
+	})
+	mustInference(t, err)
+	defer release()
+	wait("transit_disabled")
+	pending, err := n.database.NeedsNetworkSelection(ctx)
+	mustInference(t, err)
+	if !pending {
+		t.Fatal("changed grants during setup")
 	}
 }

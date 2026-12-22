@@ -28,6 +28,7 @@ import (
 type Runtime struct {
 	requests            deviceInbox
 	desktopState        atomic.Value
+	desktopReady        chan struct{}
 	desktopClients      desktopClients
 	windowEvents        windowEvents
 	inference           *inferencePool
@@ -102,7 +103,7 @@ func NewRuntimeWithConfig(cfg config.Config) (*Runtime, error) {
 	if mode == ModeGUI || cfg.DesktopService || cfg.ManagedWorker {
 		personal = identity.NewPersonal(filepath.Join(cfg.RootDir, "user-identity"))
 	}
-	return &Runtime{syncHint: make(chan struct{}, 1), inventoryHint: make(chan struct{}, 1), Personal: personal, Keys: identity.NewSession(cfg.IdentityDir), mode: mode, config: cfg, state: "stopped", drivers: map[string]Probe{}}, nil
+	return &Runtime{desktopReady: make(chan struct{}, 1), syncHint: make(chan struct{}, 1), inventoryHint: make(chan struct{}, 1), Personal: personal, Keys: identity.NewSession(cfg.IdentityDir), mode: mode, config: cfg, state: "stopped", drivers: map[string]Probe{}}, nil
 }
 func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	node.lifecycle.Lock()

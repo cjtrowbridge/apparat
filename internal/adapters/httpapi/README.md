@@ -74,7 +74,7 @@ Both HTTP servers use a fixed transport error event because standard handshake d
 
 `MeshTLS` negotiates route reports before legacy hints for transit. Enrollment still offers only its own protocol. Verify both generations with the mesh negotiation tests.
 
-- `local_access.go`: Restricts diagnostic queries to a saved loopback permission and one rotating five-minute owner read credential. Invalid credentials get a Bearer challenge. The device manifest stays readable while locked.
+- `local_access.go`: Restricts diagnostic queries to a saved loopback permission and one rotating five-minute owner read credential. Invalid credentials get a Bearer challenge. The device manifest stays readable while locked. Display-issued credentials also expire on personal lock for plain device keys.
 - `local_access_test.go`: TestLocalCredentials checks anonymous, malformed, expired, locked, re-unlocked and insufficient-scope requests with a synthetic identity. TestContractRoutes runs the diagnostic projections through authenticated requests.
 
 TestDocumentedRecovery decodes each line of the API guide’s lost-reply example through decodeInference. The job ID stays fixed and the command with an unsupported destination is rejected.

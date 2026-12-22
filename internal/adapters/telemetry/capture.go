@@ -10,7 +10,6 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"io"
 	"os"
-	"path/filepath"
 	"sync"
 	"time"
 )
@@ -111,30 +110,55 @@ func Save(ctx context.Context, dir string, c Capture) (string, error) {
 	path := f.Name()[:len(f.Name())-len(".partial")] + ".ndjson"
 	return path, os.Rename(f.Name(), path)
 }
+
+// Capture segments are immutable once published. Limit each page by both
+// records and bytes, and never split a record across two display pages.
+const pageBytes = 512 << 10
+
 func ReadPage(path string, offset int64) ([]string, int64, error) {
-	f, err := os.Open(filepath.Clean(path))
+	info, err := os.Lstat(path)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !info.Mode().IsRegular() || offset < 0 || offset > info.Size() {
+		return nil, 0, errors.New("invalid capture or offset")
+	}
+	f, err := os.Open(path)
 	if err != nil {
 		return nil, 0, err
 	}
 	defer func() {
 		_ = f.Close()
 	}()
-	_, err = f.Seek(offset, io.SeekStart)
-	if err != nil {
-		return nil, 0, err
+	opened, err := f.Stat()
+	if err != nil || !os.SameFile(info, opened) {
+		return nil, 0, errors.New("capture changed while opening")
 	}
-	reader := bufio.NewReaderSize(f, 4096)
+	if offset > 0 {
+		var prior [1]byte
+		_, err = f.ReadAt(prior[:], offset-1)
+		if err != nil || prior[0] != '\n' {
+			return nil, 0, errors.New("invalid capture cursor")
+		}
+	}
+	reader := bufio.NewReader(io.NewSectionReader(f, offset, pageBytes))
 	var rows []string
-	for len(rows) < 24 {
-		line, err := reader.ReadSlice('\n')
+	for len(rows) < 24 && offset < info.Size() {
+		line, err := reader.ReadBytes('\n')
 		if err == io.EOF {
-			return rows, 0, nil
+			if len(rows) == 0 {
+				return nil, 0, errors.New("capture record is incomplete or too large")
+			}
+			break
 		}
 		if err != nil {
 			return nil, 0, err
 		}
 		rows = append(rows, string(line[:len(line)-1]))
 		offset += int64(len(line))
+	}
+	if offset == info.Size() {
+		return rows, 0, nil
 	}
 	return rows, offset, nil
 }

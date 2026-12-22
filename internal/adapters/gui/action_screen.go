@@ -303,6 +303,7 @@ func (g *Game) settingsCardControls(c *widget.Container, id string) {
 		}
 		if runtime.GOOS == "linux" {
 			g.projectButton(c, networkTitle, g.configureAPI)
+			g.diagnosticControls(c)
 		} else {
 			c.AddChild(g.detailText("Client only · scoped hosting unavailable on this platform"))
 		}

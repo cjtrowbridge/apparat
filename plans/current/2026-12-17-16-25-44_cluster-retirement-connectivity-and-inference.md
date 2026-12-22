@@ -559,3 +559,11 @@ Follow the daemon M8 foreground observer check. Separate a paused display from a
 [Foreground verification](../../journal/2026-12-22.md#m8-and-stage-05--foreground-observer-checks) passed cancellation and fresh status checks in the packaged runtime fixture. A suspended screen is separate from policy denial. The Android article now explains how to confirm a receipt after returning.
 
 Stage 0.1. [Three same-probe comparisons](../../journal/2026-12-22.md#m0-and-v02--repeat-comparisons) stayed inside the 0.1.181 investigation threshold. Retain direct and relayed code. The route tests cover local fixtures. The outstanding LAN cost and live endpoint comparison still require hardware.
+
+[0.2.37](../../journal/2026-12-22.md#0237-delivery-and-activity-recovery) passed publication, Pixel installation and recovery of the same Activity after Home. Foreground CPU remains high on the protected screen. This exercise did not include live authorized subscriptions. Keep the 0.8 gate open and stages 1–6 paused.
+
+### December 22 · Stage 0.7d repeated missing-route question
+
+[Three 0.2.37 attempts](../../journal/2026-12-22.md#stage-07d-missing-route-replay-on-0237) selected nodes/troubleshooting and answered UNKNOWN. Check the full set after stamping and verify the updated networking/interfaces text in every qualified build. Keep prior misses visible.
+
+[Preflight after 0.2.37](../../journal/2026-12-22.md#stage-08-preflight-after-0237) confirmed mixed versions on the four running Linux services. Steam Machine accepted transit with the owner locked. Only that bridge answered the Pixel’s direct controls. Keep the authenticated and alternate-route gates open.

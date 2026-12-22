@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -105,9 +104,7 @@ func (g *Game) registerSettingsActions(add registerAction, index int, tab hud.Ta
 	if g.runtimeInfo.EditName != nil && g.serviceProjection.ScreenName != "" {
 		add("screen", owner, "edit-name", "Edit screen name", "Settings / Personal identity / Edit screen name", g.editName)
 	}
-	if runtime.GOOS == "linux" && !attached {
-		add("screen", owner, "api-hosting", networkTitle, "Settings / Network interfaces / "+networkTitle, g.configureAPI)
-	}
+	g.registerNetworkActions(add, owner)
 	add("screen", owner, "actions", "Command directory", "Settings / Voice Commands / Command directory", g.openActionBrowser)
 }
 func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab) {

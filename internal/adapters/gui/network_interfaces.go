@@ -90,6 +90,7 @@ func (g *Game) loadNetworks(s *interfaceSelection, save *domain.NetworkInterface
 }
 
 func (g *Game) pollNetworkSelection() {
+	g.pollDiagnosticReview()
 	s := g.actions.networks
 	if s == nil {
 		source, ok := g.runtimeInfo.Queries.(interface{ TakeNetworkSetupRequest() bool })
@@ -179,4 +180,71 @@ func (g *Game) networkForm(c *widget.Container, s *interfaceSelection) {
 	g.projectButton(c, "Reload interfaces", func() {
 		g.loadNetworks(s, nil)
 	})
+}
+
+const diagnosticTitle = "Review local API access"
+
+type diagnosticSource interface {
+	ReviewLocalDiagnostics(context.Context) error
+}
+
+type diagnosticReview struct {
+	pending <-chan error
+	failed  bool
+}
+
+func (g *Game) registerNetworkActions(add registerAction, owner string) {
+	if runtime.GOOS != "linux" || g.displayOnly() {
+		return
+	}
+	const path = "Settings / Network interfaces / "
+	add("screen", owner, "api-hosting", networkTitle, path+networkTitle, g.configureAPI)
+	if g.diagnosticReviewer() != nil {
+		add("screen", owner, "review-diagnostics", diagnosticTitle, path+diagnosticTitle, g.reviewDiagnostics)
+	}
+}
+
+func (g *Game) diagnosticReviewer() diagnosticSource {
+	if runtime.GOOS != "linux" || g.displayOnly() || g.diagnostics.pending != nil {
+		return nil
+	}
+	source, _ := g.runtimeInfo.Queries.(diagnosticSource)
+	return source
+}
+
+func (g *Game) diagnosticControls(c *widget.Container) {
+	if g.diagnostics.pending != nil {
+		c.AddChild(g.detailText("Check the local approval window."))
+	} else if g.diagnosticReviewer() != nil {
+		g.projectButton(c, diagnosticTitle, g.reviewDiagnostics)
+		if g.diagnostics.failed {
+			c.AddChild(g.detailText("Review unavailable. Check loopback permission and your unlocked session, then retry."))
+		}
+	}
+}
+
+func (g *Game) reviewDiagnostics() {
+	source := g.diagnosticReviewer()
+	if source == nil {
+		return
+	}
+	ch := make(chan error, 1)
+	g.diagnostics = diagnosticReview{pending: ch}
+	g.layoutDirty = true
+	ctx := g.runContext
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	go func() {
+		ch <- source.ReviewLocalDiagnostics(ctx)
+	}()
+}
+
+func (g *Game) pollDiagnosticReview() {
+	select {
+	case err := <-g.diagnostics.pending:
+		g.diagnostics = diagnosticReview{failed: err != nil}
+		g.layoutDirty = true
+	default:
+	}
 }

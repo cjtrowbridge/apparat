@@ -160,8 +160,18 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 		if filepath.Base(r.Target) != r.Target || !strings.HasSuffix(r.Target, ".ndjson") {
 			return p, errors.New("unknown capture")
 		}
-		offset, _ := strconv.ParseInt(r.Pool, 10, 64)
+		var offset int64
+		if r.Pool != "" {
+			cursor, err := strconv.ParseInt(r.Pool, 10, 64)
+			if err != nil || cursor < 0 {
+				return p, errors.New("invalid capture cursor")
+			}
+			offset = cursor
+		}
 		rows, next, err := telemetry.ReadPage(filepath.Join(dir, r.Target), offset)
+		if err != nil {
+			return p, err
+		}
 		exporter, ok := n.documents.(interface{ ExportCapture(string) error })
 		if ok {
 			p.Options = append(p.Options, domain.ClusterOption{Label: "Export capture", Run: func(context.Context, string) error {

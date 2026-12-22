@@ -3,10 +3,12 @@
 package app
 
 import (
+	"context"
 	"encoding/json"
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -119,4 +121,139 @@ func TestLocalDiagnosticService(t *testing.T) {
 			t.Fatal("listener survived shutdown")
 		}
 	}
+}
+
+type diagnosticDisplay struct {
+	*fixtureConsent
+	reviewed chan bool
+}
+
+func (d *diagnosticDisplay) ReviewDiagnosticToken(ctx context.Context, _ identity.Dialog) error {
+	d.reviewed <- true
+	return d.Runtime.ReviewDiagnosticToken(ctx, func(string) string {
+		return "null"
+	})
+}
+
+func TestLocalDiagnosticReview(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	mustInference(t, os.Chmod(root, 0700))
+	cfg, err := config.Load(config.Options{Args: []string{"--desktop-service", "--runtime-dir", root}, BinaryName: "apparatd", DefaultMode: config.ModeHeadless})
+	mustInference(t, err)
+	n, err := NewRuntimeWithConfig(cfg)
+	mustInference(t, err)
+	mustInference(t, n.Initialize(ctx))
+	defer func() {
+		_ = n.Close()
+	}()
+	mustInference(t, n.Keys.Install(nil, "", "plain", "", "", true))
+	password := []byte("test only")
+	mustInference(t, n.Personal.Create("Fixture", password))
+	grant := func(enable bool) {
+		active := map[string]bool{diagnosticProfile: true}
+		state, e := n.database.InterfaceSelection(ctx, active, nil)
+		mustInference(t, e)
+		state.Selected = []string{}
+		if enable {
+			state.Selected = []string{diagnosticProfile}
+		}
+		_, e = n.database.InterfaceSelection(ctx, active, &state)
+		mustInference(t, e)
+	}
+	var token, last string
+	var beforeApproval func()
+	accept := false
+	dialog := func(packet string) string {
+		var request struct{ Op, Message string }
+		mustInference(t, json.Unmarshal([]byte(packet), &request))
+		last = request.Op
+		switch last {
+		case "choose":
+			if beforeApproval != nil {
+				beforeApproval()
+			}
+			if accept {
+				return `"Issue read token"`
+			}
+		case "diagnostic-token":
+			lines := strings.Split(request.Message, "\n\n")
+			if len(lines) != 3 || lines[1] != "http://"+n.Address() || len(lines[2]) != 43 {
+				t.Fatal("invalid private notice")
+			}
+			token = lines[2]
+		case "notice":
+		default:
+			t.Fatal("unexpected prompt")
+		}
+		return "null"
+	}
+	err = n.ReviewDiagnosticToken(ctx, dialog)
+	if err == nil || last != "notice" || n.Address() != "" {
+		t.Fatal("missing grant")
+	}
+	grant(true)
+	mustInference(t, n.ReviewDiagnosticToken(ctx, dialog))
+	if last != "choose" || n.Address() != "" {
+		t.Fatal("cancelled review opened listener")
+	}
+	accept = true
+	beforeApproval = func() {
+		grant(false)
+	}
+	err = n.ReviewDiagnosticToken(ctx, dialog)
+	if err == nil || token != "" || n.Address() != "" {
+		t.Fatal("withdrawal during approval")
+	}
+	grant(true)
+	beforeApproval = func() {
+		n.Personal.Lock()
+		mustInference(t, n.Personal.Unlock(password))
+	}
+	err = n.ReviewDiagnosticToken(ctx, dialog)
+	if err == nil || token != "" {
+		t.Fatal("approval survived re-unlock")
+	}
+	beforeApproval = nil
+	mustInference(t, n.ReviewDiagnosticToken(ctx, dialog))
+	if last != "diagnostic-token" {
+		t.Fatal("missing private notice")
+	}
+	read := func(want int) {
+		req, e := http.NewRequestWithContext(ctx, "GET", "http://"+n.Address()+"/v1", nil)
+		mustInference(t, e)
+		req.Header.Set("Authorization", "Bearer "+token)
+		response, e := http.DefaultClient.Do(req)
+		mustInference(t, e)
+		_ = response.Body.Close()
+		if response.StatusCode != want {
+			t.Fatal("unexpected read status", response.StatusCode)
+		}
+	}
+	read(200)
+	display := &diagnosticDisplay{&fixtureConsent{Runtime: n}, make(chan bool, 2)}
+	display.approved.Store(true)
+	server, err := localclient.Publish(ctx, root, display)
+	mustInference(t, err)
+	defer server.Close()
+	client, err := localclient.Attach(ctx, root)
+	mustInference(t, err)
+	session, stop := context.WithCancel(ctx)
+	defer stop()
+	personal, err := client.Unlock(session)
+	mustInference(t, err)
+	mustInference(t, personal.ReviewLocalDiagnostics(ctx))
+	if len(display.reviewed) != 1 {
+		t.Fatal("missing local review")
+	}
+	read(200)
+	stop()
+	err = personal.ReviewLocalDiagnostics(ctx)
+	if err == nil || len(display.reviewed) != 1 {
+		t.Fatal("expired lease opened review")
+	}
+	n.Personal.Lock()
+	read(401)
+	mustInference(t, n.Personal.Unlock(password))
+	read(401)
 }

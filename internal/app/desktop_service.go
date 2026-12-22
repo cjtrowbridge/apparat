@@ -74,6 +74,7 @@ func (node *Runtime) runDesktopRelay(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
+		case <-node.desktopReady:
 		case <-time.After(10 * time.Second):
 		}
 	}

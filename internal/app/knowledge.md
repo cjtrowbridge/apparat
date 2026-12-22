@@ -180,7 +180,7 @@ Use knowledge/apparat/networking/interfaces for hosting scope and knowledge/appa
 Select only the networks intended for incoming Apparat traffic.
 Settings and first run share a network page. An explicit selection covers incoming Apparat and permitted transit. Existing narrower grants stay narrow until reviewed and saved. Client-only operation can still initiate outbound connections. Never infer public exposure or its absence from a saved host list. Inspect effective grants and bound addresses separately for Apparat and each provider.
 
-For local diagnostics on a Linux desktop service or managed worker, the owner must explicitly allow loopback. The service account can run apparatd api-address to open the listener. The device public key stays available while locked. Protected reads require an owner-issued five-minute credential. Never request or display the token in chat. Disabling loopback closes the listener.
+For local diagnostics on a Linux desktop service or managed worker, the owner must explicitly allow loopback. The service account can run apparatd api-address to open the listener. The device public key stays available while locked. Protected reads require an owner-issued credential. In an unlocked personal Linux display, open Settings → Network interfaces → Review local API access. Confirm only on a private screen. Approval replaces the previous token. The token expires within five minutes, on lock or when the last personal session closes. Cancel preserves the previous token. Never request or display the token in chat. Disabling loopback closes the listener.
 
 ## knowledge/apparat/networking/tailscale
 Prove a routed read when Wi-Fi cannot reach the destination.

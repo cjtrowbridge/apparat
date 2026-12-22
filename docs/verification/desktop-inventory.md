@@ -56,7 +56,6 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `"settings", owner, "title-download", "Toggle automatic naming model download", "Settings / Chat session names / Toggle automatic naming model download"`
 - `"title-model", owner, name, name, "Settings / Chat session names / "+name`
 - `"screen", owner, "edit-name", "Edit screen name", "Settings / Personal identity / Edit screen name", g.editName)`
-- `"screen", owner, "api-hosting", networkTitle, "Settings / Network interfaces / "+networkTitle, g.configureAPI)`
 - `"screen", owner, "actions", "Command directory", "Settings / Voice Commands / Command directory", g.openActionBrowser)`
 - `"screen", owner, "cluster-settings", "Cluster settings", "Cluster / Cluster settings"`
 - `"performance-command", owner, o.Label, o.Label, "Cluster / Performance / "+o.Label`
@@ -82,6 +81,8 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `"workspace", p.ID, "refresh-chat", "Refresh conversation", path+" / Chat / Refresh conversation"`
 - `"workspace", p.ID, "older-chats", "Older sessions", path+" / Chat / Older sessions"`
 - `"chat", p.ID, thread.ID, thread.Label, path+" / Chat / "+thread.Label`
+- `"screen", owner, "api-hosting", networkTitle, path+networkTitle, g.configureAPI)`
+- `"screen", owner, "review-diagnostics", diagnosticTitle, path+diagnosticTitle, g.reviewDiagnostics)`
 
 ## Literal page references
 
@@ -103,6 +104,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `chatTerminalStore.ChatTerminal(context.Context, domain.WorkspaceRequest) (domain.WorkspaceView, error)`
 - `clusterSource.ClusterPage(context.Context, domain.ClusterRoute) (domain.ClusterPage, error)`
 - `desktopSource.LocalStatus(context.Context) (domain.DesktopStatus, error)`
+- `diagnosticSource.ReviewLocalDiagnostics(context.Context) error`
 - `directoryWatcher.WatchDirectory(context.Context, string, string, string, func(*domain.WorkspaceView)) error`
 - `geometryStore.SaveWindowState(context.Context, domain.WindowState) error`
 - `geometryStore.WindowState(context.Context) (domain.WindowState, error)`

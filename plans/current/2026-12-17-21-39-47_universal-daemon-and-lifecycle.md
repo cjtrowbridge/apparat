@@ -184,3 +184,16 @@ The Pixel 4a on 0.2.36 created a second Activity on a launcher intent after Home
 M0. [Authenticated historical manifest comparison](../../docs/verification/migration-baseline.md#historical-release-comparison--december-22) separated the 0.1.180 live regression evidence from 0.1.181, recorded all ten package digests and both Android codes, and compared fresh-root smoke measurements. This does not complete the native prompt and per-surface tracing requirements.
 
 [Display and latency rehearsal](../../journal/2026-12-22.md#m0-and-v02--repeat-comparisons) passed for both published Linux versions. M0 loopback medians stayed within threshold. V02 remains open for personal graphical mixed-version operation and independent accounts.
+
+- [x] Verify [M8 same-task launcher return on 0.2.37](../../journal/2026-12-22.md#0237-delivery-and-activity-recovery). The Pixel kept the same Activity and process after a minute at Home. Keep authenticated background traffic, eviction and permission withdrawal separate.
+- [x] Verify [native Linux personal attachment](../../journal/2026-12-22.md#v02-and-v11--native-personal-session) with both adjacent versions, password-only first run, denial, wrong credentials, release of the lease and restart. System keyring and independent account tests remain open.
+
+### December 22 · V02, V11 and V14
+
+[Packaged Linux rehearsal](../../journal/2026-12-22.md#linux-display-interruption-and-offline-recovery) passed simultaneous display consent, eleven interrupted password setup prompts, original-daemon WAL recovery and separate offline restore after a later write. Keep external credential stores, import, pairing and in-place rollback boundaries open.
+
+### December 22 · M4 first-run status
+
+The packaged Linux display reported identity setup required alongside a newly unlocked owner until the next daemon retry. Wake the relay on completed setup and personal transfer. Verify the transition on an unconfigured disposable service without granting any network.
+
+[Packaged recovery checks](../../journal/2026-12-22.md#native-recovery-supervisor-refresh-and-update-interruption) passed interrupted local imports, wrong password, denied file access and cancelled enrollment before transfer. Two targeted race runs passed the first-unlock status regression. V13 covered five interrupted publication points and four simulated clock and capacity refusals. Keep real OS credential providers, in-flight pairing interruption and managed upgrade health checks separate.

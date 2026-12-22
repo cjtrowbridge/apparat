@@ -1,7 +1,7 @@
 # Local identity dialogs
 
 - `desktop.go`: Selects the native dialog helper, passing requests and responses over private pipes.
-- `linux.py`: Uses GTK 3 file and password dialogs and a user Secret Service collection when available.
+- `linux.py`: Uses GTK 3 file and password dialogs and a user Secret Service collection when available. Only the diagnostic result uses a selectable secret label. Closing it returns no text. Verify Escape and explicit Tab then Enter with dummy values under Xvfb.
 - `windows.ps1`: Uses WinForms, masked password entry and user-scoped DPAPI.
 - `macos.js`: Uses Standard Additions for local macOS choices, password entry and file selection.
 - `mac_stub.go`: Leaves Apple credential operations unavailable outside a native macOS build.

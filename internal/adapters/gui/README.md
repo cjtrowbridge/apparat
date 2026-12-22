@@ -312,7 +312,7 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 
 - `chat_context_picker.go`: Shows supported context limits and saves chat overrides or scoped defaults.
 - `chat_context_picker_test.go`: Exercises scope selection, inheritance and bounded rendered context dialogs at phone and desktop widths.
-- `network_interfaces.go`: Renders a full network page at first setup and from local and worker settings. Back discards edits. Save checks the revision.
+- `network_interfaces.go`: Renders a full network page at first setup and from local and worker settings. Back discards edits. Save checks the revision. Settings and command search share a single pending personal diagnostic review. Failed requests allow retry.
 - `pull_refresh.go`: Captures top-edge drags on remote lists and shares read handlers with Refresh buttons. Test short lists, reversals and excluded conversation panes.
 - `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. The control and command address capture the attempt and request digest. TestModelProgressRecovery checks narrow and wide layouts, stale cancellation and download confirmations.
 - `pull_refresh_test.go`: Exercises gesture exclusions, network modal and model verification display on two layouts.
@@ -321,7 +321,7 @@ One selection per interface enables incoming connections and authenticated Appar
 - `cluster_tables.go`: Preserves cell borders and column widths on narrow screens. Horizontal drags and arrow controls move columns. Verify vertical scrolling, focus recovery and touch release in the rendered Cluster views.
 
 TestSlideLockSurvivesReleaseUntilDraggedHome holds the pointer on the overlapping boundary before overshooting Lock. Use absolute press coordinates for return motion. TestDisabledPoolModelLabel checks the global model picker warning for a version with no enabled worker.
-- `attached_linux_test.go`: Linux GUI build contract for personal client method coverage and display-only privilege separation.
+- `attached_linux_test.go`: Linux GUI build contract for personal client method coverage and display-only privilege separation. TestDiagnosticReviewSettings exercises focus, activation, retry and stale command selection at two widths.
 
 The narrow Cluster and Projects lists and Cluster detail panes include trailing space for the floating microphone. Scroll the last row clear before selecting its rightmost control. TestMatrixClearance draws both top and bottom placements. Keep fixed action toolbars and chat anchoring independent of list clearance.
 

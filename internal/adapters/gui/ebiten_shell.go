@@ -47,6 +47,7 @@ type Game struct {
 	bubbleText                     bubbleTextSelection
 	clipboardNotice                clipboardNotice
 	actions                        actionScreen
+	diagnostics                    diagnosticReview
 	nav                            navigation
 	voice                          voiceState
 	preview                        chatPreviewUI

@@ -11,6 +11,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
 const diagnosticProfile = "lo/loopback/local/127.0.0.1"
@@ -23,6 +24,10 @@ func diagnosticGrant(ctx context.Context, db *persistence.DB) bool {
 // LocalDiagnostics is called by the account-checked Unix service. The address
 // remains useful while locked. Issuance requires an unlocked signing session.
 func (n *Runtime) LocalDiagnostics(ctx context.Context, issue bool) (string, string, error) {
+	return n.localDiagnostics(ctx, issue, 0, 0)
+}
+
+func (n *Runtime) localDiagnostics(ctx context.Context, issue bool, device, owner uint64) (string, string, error) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	db := n.database
@@ -48,7 +53,7 @@ func (n *Runtime) LocalDiagnostics(ctx context.Context, issue bool) (string, str
 	if !issue {
 		return n.server.Address(), "", nil
 	}
-	token, err := n.localAccess.Issue(ctx)
+	token, err := n.localAccess.IssueForSession(ctx, device, owner)
 	if err != nil {
 		return "", "", err
 	}
@@ -79,4 +84,40 @@ func (n *Runtime) monitorDiagnostics(ctx context.Context) {
 			n.checkDiagnostics(ctx)
 		}
 	}
+}
+
+// ReviewDiagnosticToken keeps both the approval and the secret in native
+// prompts. The display receives only the result of its request for review.
+func (n *Runtime) ReviewDiagnosticToken(ctx context.Context, dialog identity.Dialog) error {
+	if dialog == nil || ctx.Err() != nil || !n.claimMu.TryLock() {
+		return domain.ErrUnavailable
+	}
+	defer n.claimMu.Unlock()
+	const title = "Local API access"
+	const approve = "Issue read token"
+	owner := n.Personal.UnlockEpoch()
+	_, device, _, valid := n.Keys.DiagnosticIdentity()
+	if !valid || device == 0 || owner == 0 {
+		return domain.ErrUnavailable
+	}
+	n.mu.Lock()
+	allowed := n.state == "ready" && n.database != nil && !n.config.OutboundOnly && (n.config.DesktopService || n.config.ManagedWorker) && diagnosticGrant(ctx, n.database)
+	n.mu.Unlock()
+	if !allowed {
+		nativeQuestion(dialog, "notice", title, "Select and save IPv4 loopback in Network interfaces before requesting local access.")
+		return domain.ErrUnavailable
+	}
+	answer, ok := nativeQuestion(dialog, "choose", title, "Start local diagnostics and replace any earlier token? Anyone with the token on this computer can read diagnostic data for up to five minutes. Continue only on a private screen.", approve)
+	if !ok || answer != approve {
+		return nil
+	}
+	if ctx.Err() != nil || owner != n.Personal.UnlockEpoch() {
+		return domain.ErrUnavailable
+	}
+	address, token, err := n.localDiagnostics(ctx, true, device, owner)
+	if err != nil || ctx.Err() != nil {
+		return domain.ErrUnavailable
+	}
+	nativeQuestion(dialog, "diagnostic-token", "Local diagnostic token", "Read access for up to five minutes. Keep this token private.\n\nhttp://"+address+"\n\n"+token)
+	return nil
 }

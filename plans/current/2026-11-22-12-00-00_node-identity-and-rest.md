@@ -121,3 +121,13 @@ TestLocalDiagnosticService passed on a private Linux runtime through its real ow
 ### December 22 · Phase 10 packaged diagnostics
 
 The [0.2.36 delivery](../../journal/2026-12-22.md#0236-delivery-and-compatibility) exercised a temporary Linux installation through the public CLI. Both status clients worked across the upgrade. Unsupported issuance and absent permission failed closed. The public fingerprint survived restart. Old tokens failed after rotation and restart, and withdrawal stopped listening. Keep native UI issuance, other platforms and physical interface changes open.
+
+[Native Linux GTK verification](../../journal/2026-12-22.md#v02-and-v11--native-personal-session) passed with password-protected disposable keys. Both wrong passwords and withheld client consent failed closed. The detached user locked. Both credentials worked after a restart. The test environment had no system keyring.
+
+### December 22 · Phase 10 Linux owner review
+
+Extend the existing local diagnostic contract to the approved Linux personal display. Confirm rotation in a daemon-owned prompt, bind the read credential to both uninterrupted unlock sessions and keep its value out of the display protocol. Verify consent, withdrawal, lock, stale actions, transport isolation and keyboard operation. Preserve account-only headless operation.
+
+- [x] Verify Linux personal review, native keyboard handling, lease separation and read revocation [in isolated tests](../../journal/2026-12-22.md#concurrent-workspace-capture-and-linux-api-review). Keep packaged and other platform checks separate.
+
+[Native Linux recovery](../../journal/2026-12-22.md#native-recovery-supervisor-refresh-and-update-interruption) preserved the same device fingerprint and encrypted owner bundle after separate interruptions. Wrong credentials and file permission denial did not overwrite the owner. This covers the isolated Linux password path.

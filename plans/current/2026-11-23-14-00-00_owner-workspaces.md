@@ -101,3 +101,9 @@ TestWithdrawnProjectCatalog reproduced the late list on the narrow screen. A sub
 Repeat the routed offline save and conflict check through a Linux desktop client. Replace the local service and reopen its database while the edit is pending. Reject the original session before retrying with fresh consent. Verify the same draft and operation ID, an unchanged checkout before replay, conflict protection and restoration.
 
 - [x] Verify [attached pending edits after a relay outage](../../journal/2026-12-22.md#policy-and-attached-recovery-after-0236) on isolated Linux stores. Physical registration removal and client load remain separate.
+
+### December 22 · Phase 11C · Capture and concurrent load
+
+Drive the existing owner read and save path from independent device sessions under concurrent load. Exercise the Performance page against a disposable authorized worker, match correlation IDs in both parts, verify the outage fallback and reopen recorded history. Check saturation, write failure and page boundaries with full-sized valid capture headers. Fix any missing records or invalid next-page state without broadening access or collecting payloads.
+
+- [x] Check two independent clients, conflicting saves, paired capture, fallback, bounded pages and cancelled export [on disposable stores](../../journal/2026-12-22.md#concurrent-workspace-capture-and-linux-api-review). Physical device load and Android export remain open.

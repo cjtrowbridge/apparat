@@ -45,7 +45,7 @@ def inventory():
         if 'Queries.(speech.Selection)' in body:
             interfaces.append('speech.Selection')
         for line in body.splitlines():
-            if line.strip().startswith('add(') and source.name == 'action_catalog.go':
+            if line.strip().startswith('add(') and source.name in ('action_catalog.go', 'network_interfaces.go'):
                 actions.append(line.strip().split(', func(')[0].removeprefix('add('))
         routes.update(re.findall(r'\bPage: "([^"]+)"', body))
     section('Action provider registrations', actions)

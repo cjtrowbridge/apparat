@@ -70,8 +70,10 @@ def prompt(req):
     label = Gtk.Label(label=req["Message"])
     label.set_line_wrap(True)
     label.set_max_width_chars(48)
+    if op == "diagnostic-token":
+        label.set_selectable(True)
     box.add(label)
-    dialog.add_button("Close" if op=="notice" else "Cancel", Gtk.ResponseType.CANCEL)
+    dialog.add_button("Close" if op in ("notice", "diagnostic-token") else "Cancel", Gtk.ResponseType.CANCEL)
     if op in ("password","text"):
         entry = Gtk.Entry()
         entry.set_visibility(op == "text")

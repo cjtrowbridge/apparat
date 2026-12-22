@@ -61,6 +61,9 @@ func (node *Runtime) beginDesktopSession(ctx context.Context, pid int, dialog id
 	}
 	sessions.enrolling = user == ""
 	sessions.count++
+	if sessions.count == 1 && user != "" {
+		node.notifyDesktopReady()
+	}
 	node.RequestSync()
 	return user, sync.OnceFunc(func() {
 		sessions.Lock()
@@ -79,6 +82,15 @@ func (node *Runtime) beginDesktopSession(ctx context.Context, pid int, dialog id
 	}), nil
 }
 
+// Coalesce completed unlocks while the relay is waiting for credentials.
+// Only the supervisor can declare a listener available.
+func (n *Runtime) notifyDesktopReady() {
+	select {
+	case n.desktopReady <- struct{}{}:
+	default:
+	}
+}
+
 func (n *Runtime) ReceiveDesktopIdentity(ctx context.Context, network, host string) error {
 	if network == "" || host == "" || n.DirectoryOwner() != "" || n.Keys.State() != "unlocked" || !n.claimMu.TryLock() {
 		return fmt.Errorf("identity transfer unavailable")
@@ -91,6 +103,8 @@ func (n *Runtime) ReceiveDesktopIdentity(ctx context.Context, network, host stri
 	if err != nil {
 		n.Personal.Lock()
 		nativeQuestion(dialog, "notice", "Pair personal devices", "The transfer could not finish. Check the other device and retry.")
+	} else {
+		n.notifyDesktopReady()
 	}
 	return err
 }

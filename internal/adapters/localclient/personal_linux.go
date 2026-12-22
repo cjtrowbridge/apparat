@@ -104,7 +104,7 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 		} else {
 			r.Requests, err = inbox.DeviceRequests(ctx)
 		}
-	case "rename", "check-worker", "pair", "claim":
+	case "review-diagnostics", "rename", "check-worker", "pair", "claim":
 		return interactive(ctx, n, q)
 	case "speech":
 		r.ID, err = n.SpeechModel(ctx)

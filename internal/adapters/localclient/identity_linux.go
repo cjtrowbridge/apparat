@@ -23,6 +23,11 @@ func interactive(ctx context.Context, n identityService, q personalRequest) pers
 		return keydialog.Run(ctx, packet)
 	}
 	switch q.Action {
+	case "review-diagnostics":
+		reviewer, ok := n.(interface {
+			ReviewDiagnosticToken(context.Context, identity.Dialog) error
+		})
+		return personalResult{Failed: !ok || reviewer.ReviewDiagnosticToken(ctx, dialog) != nil}
 	case "rename":
 		n.EditScreenName(ctx, dialog)
 	case "check-worker":
@@ -40,6 +45,11 @@ func interactive(ctx context.Context, n identityService, q personalRequest) pers
 
 func (p *Personal) DeviceFingerprint() string {
 	return p.grant.DeviceKey
+}
+
+func (p *Personal) ReviewLocalDiagnostics(ctx context.Context) error {
+	_, err := p.call(ctx, personalRequest{Action: "review-diagnostics"})
+	return err
 }
 
 func (p *Personal) EditName() {

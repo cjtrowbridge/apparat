@@ -19,16 +19,17 @@ import (
 )
 
 type LocalAccess struct {
-	keys       *identity.Session
-	owner      *identity.Personal
-	ownerEpoch uint64
-	granted    func(context.Context) bool
-	now        func() time.Time
-	mu         sync.Mutex
-	verifier   [32]byte
-	epoch      uint64
-	expires    time.Time
-	read       bool
+	keys         *identity.Session
+	owner        *identity.Personal
+	ownerEpoch   uint64
+	requireOwner bool
+	granted      func(context.Context) bool
+	now          func() time.Time
+	mu           sync.Mutex
+	verifier     [32]byte
+	epoch        uint64
+	expires      time.Time
+	read         bool
 }
 
 func NewLocalAccess(keys *identity.Session, owner *identity.Personal, granted func(context.Context) bool) *LocalAccess {
@@ -37,11 +38,21 @@ func NewLocalAccess(keys *identity.Session, owner *identity.Personal, granted fu
 
 // Issue rotates the previous verifier. No HTTP operation calls this method.
 func (a *LocalAccess) Issue(ctx context.Context) (string, error) {
+	return a.IssueForSession(ctx, 0, 0)
+}
+
+// IssueForSession binds a display approval to uninterrupted device and owner
+// sessions. Only the account control path passes two zero epochs.
+func (a *LocalAccess) IssueForSession(ctx context.Context, device, owner uint64) (string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	_, epoch, protected, ok := a.keys.DiagnosticIdentity()
 	ownerEpoch := a.owner.UnlockEpoch()
-	if !ok || (protected && ownerEpoch == 0) || epoch == 0 || !a.granted(ctx) {
+	display := device != 0 || owner != 0
+	if display && (device != epoch || owner == 0 || owner != ownerEpoch) {
+		return "", errors.New("local session changed")
+	}
+	if ctx.Err() != nil || !ok || (protected && ownerEpoch == 0) || epoch == 0 || !a.granted(ctx) {
 		return "", errors.New("local diagnostics unavailable")
 	}
 	var key [32]byte
@@ -50,6 +61,7 @@ func (a *LocalAccess) Issue(ctx context.Context) (string, error) {
 	a.verifier = sha256.Sum256([]byte(token))
 	a.epoch = epoch
 	a.ownerEpoch = ownerEpoch
+	a.requireOwner = display || protected
 	a.expires = a.now().Add(5 * time.Minute)
 	a.read = true
 	return token, nil
@@ -67,7 +79,10 @@ func (a *LocalAccess) authorized(r *http.Request) (bool, bool) {
 		return false, false
 	}
 	_, epoch, protected, valid := a.keys.DiagnosticIdentity()
-	return valid && (!protected || (a.ownerEpoch != 0 && a.ownerEpoch == a.owner.UnlockEpoch())) && epoch != 0 && a.epoch == epoch, a.read
+	if (protected || a.requireOwner) && (a.ownerEpoch == 0 || a.ownerEpoch != a.owner.UnlockEpoch()) {
+		return false, false
+	}
+	return valid && epoch != 0 && a.epoch == epoch, a.read
 }
 
 func (a *LocalAccess) admit(w http.ResponseWriter, r *http.Request) bool {

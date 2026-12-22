@@ -15,7 +15,7 @@ A watch returns a fresh complete snapshot. Resume from its revision. On a droppe
 - `personal_linux.go`: Typed GUI calls and explicit daemon dispatch for authorized project, workspace, model, personal, planning and network operations. For wide planning views the existing planning request carries History so the daemon returns the selected chat and remote headers together. Narrow chat reads can omit history. TestPersonalSessionBoundary checks owner isolation and forwarding. Rejects unsupported methods and does not marshal callbacks.
 - `directory_linux.go`: Maps private directory and device measurements without exposing these fields in the public JSON protocol. The HUD reads cached values after the asynchronous directory query.
 - `pages_linux.go`: Converts cluster pages to data and expiring one-use session references. A denied, stale or consumed command needs a newly fetched page. Never send functions across IPC.
-- `identity_linux.go`: Runs identity and worker trust prompts on the daemon desktop for an approved lease. The GUI receives setup hints and claim status only.
+- `identity_linux.go`: Runs identity and worker trust prompts on the daemon desktop for an approved lease. The GUI receives setup hints and claim status only. A diagnostic review sends only an action and receives completion status.
 - `watch_linux.go`: Streams workspace invalidations, terminal screens and scoped chat previews in order. One focused directory per personal client. Reconnect with bounded backoff after a dropped stream.
 - `enrollment_linux.go`: Receive-only discovery during first pairing. The lease permits no project, command, sender or network edits. The client reopens for separate consent after an approved transfer.
 
