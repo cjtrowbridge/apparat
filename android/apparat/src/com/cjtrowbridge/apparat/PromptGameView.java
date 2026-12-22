@@ -6,7 +6,9 @@ package com.cjtrowbridge.apparat;
 
 import android.app.Activity;
 import android.content.Context;
+import android.opengl.GLSurfaceView;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.os.Build;
 import android.view.KeyEvent;
 import android.view.View;
@@ -21,12 +23,72 @@ final class PromptGameView extends EbitenView {
     private final android.util.SparseBooleanArray shortcutKeys = new android.util.SparseBooleanArray();
 
     private boolean finishing;
+    private final HudFrames frames = new HudFrames();
+    private GLSurfaceView surface;
+    private final Runnable pace = new Runnable() {
+        @Override public void run() {
+            boolean quiet = frames.idle(SystemClock.uptimeMillis(), Apparatmobile.activeTab(),
+                    findFocus() instanceof EditText, finishing);
+            rendering(quiet);
+            if (quiet && surface != null) surface.requestRender();
+            postDelayed(this, HudFrames.SAMPLE_MS);
+        }
+    };
+
+    private void rendering(boolean quiet) {
+        if (surface == null) return;
+        int mode = quiet ? GLSurfaceView.RENDERMODE_WHEN_DIRTY : GLSurfaceView.RENDERMODE_CONTINUOUSLY;
+        if (surface.getRenderMode() != mode) surface.setRenderMode(mode);
+    }
+
+    private void wake() {
+        frames.input(SystemClock.uptimeMillis());
+        rendering(false);
+    }
+
+    @Override public void resumeGame() {
+        removeCallbacks(pace);
+        frames.resume(SystemClock.uptimeMillis());
+        rendering(false);
+        super.resumeGame();
+        if (surface != null) postDelayed(pace, HudFrames.SAMPLE_MS);
+    }
+
+    @Override public void suspendGame() {
+        removeCallbacks(pace);
+        frames.pause();
+        super.suspendGame();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        removeCallbacks(pace);
+        super.onDetachedFromWindow();
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        frames.touch(SystemClock.uptimeMillis(), action != MotionEvent.ACTION_UP
+                && action != MotionEvent.ACTION_CANCEL);
+        rendering(false);
+        return super.dispatchTouchEvent(event);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        wake();
+        return super.dispatchGenericMotionEvent(event);
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        wake();
+        return super.dispatchKeyEvent(event);
+    }
 
     // A recreated GLSurfaceView needs the saved atlas to avoid a process exit.
     // Allow the renderer to finish the copy without blocking the Activity thread.
     void finishAfterSave(final Activity activity) {
         if (finishing) return;
         finishing = true;
+        wake();
         final long deadline = SystemClock.uptimeMillis() + 1500;
         saveGPUResources();
         post(new Runnable() {
@@ -43,9 +105,18 @@ final class PromptGameView extends EbitenView {
 
     PromptGameView(Context context) {
         super(context);
+        int i = 0;
+        while (i < getChildCount()) {
+            if (getChildAt(i) instanceof GLSurfaceView) {
+                surface = (GLSurfaceView) getChildAt(i);
+                break;
+            }
+            i++;
+        }
     }
 
     @Override public boolean dispatchKeyEventPreIme(KeyEvent event) {
+        wake();
         int key = event.getKeyCode();
         boolean editingShortcut = (event.isCtrlPressed() || event.isMetaPressed()) &&
                 (key == KeyEvent.KEYCODE_A || key == KeyEvent.KEYCODE_C ||

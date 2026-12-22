@@ -47,7 +47,31 @@ public final class StartupDisplayTest extends StartupDisplay {
         }
     }
 
+    private static void checkFrames() {
+        HudFrames frames = new HudFrames();
+        String tab = "projects";
+        frames.resume(100);
+        if (frames.idle(2099, tab, false, false) || !frames.idle(2100, tab, false, false)
+                || frames.idle(3000, "stmpck", false, false)
+                || frames.idle(3000, "", false, false)
+                || frames.idle(3000, tab, true, false)
+                || frames.idle(3000, tab, false, true)) {
+            throw new AssertionError("Unexpected idle transition");
+        }
+        frames.touch(3100, true);
+        if (frames.idle(7100, tab, false, false)) throw new AssertionError("Held input");
+        frames.touch(7300, false);
+        if (!frames.idle(9300, tab, false, false)) throw new AssertionError("Release");
+        frames.input(9400);
+        if (frames.idle(9500, tab, false, false)) throw new AssertionError("Key");
+        frames.pause();
+        if (frames.idle(15000, tab, false, false)) throw new AssertionError("Home");
+        frames.resume(16000);
+        if (frames.idle(16000, tab, false, false)) throw new AssertionError("Return");
+    }
+
     public static void main(String[] args) {
+        checkFrames();
         check("RRFTTX", "+-");
         check("RTTFX", "+-+-");
         check("RTHFRX", "+-+-");

@@ -211,3 +211,26 @@ A normal Back from Projects followed by launching the packaged 0.2.38 Activity c
 - [x] [Retained service reinstall](../../journal/2026-12-22.md#v16--retained-service-reinstall) with the signed desktop generation and simulated user manager.
 - [x] Implement [explicit GUI removal](../../journal/2026-12-22.md#v16--explicit-linux-gui-removal-and-reinstall) through a matching signed headless generation and a verified stopped checkpoint. Preserve daemon identity, service integration and the normal update prohibition on implicit removal. Exercise interrupted selection, reinstall and foreign files on disposable state.
 - [ ] Test removal of owned binaries with retention and separately previewed scoped purge on disposable stopped installations. Require exact path and backup checks. Preserve external checkouts, other accounts, provider storage, cluster history and unrelated units. No live removal.
+
+- [x] [0.2.39 Pixel startup](../../journal/2026-12-22.md#pixel-4a-startup-on-0239) verified the same process across root Back and one relaunch. Verified the biometric title, cancellation and Projects recovery. CPU behind the prompt fell to 0.51 s per minute. This does not establish the visible or connected budget.
+
+### V16 · Separate package and scoped state removal
+
+Bind the preview to the accepted installation, signed package contents, exact paths, stopped owner and current state. Require absent user services before package removal. Purge only the listed local credentials and node database with a separate verified offline backup. Exclude workspaces, user files, caches, logs, providers, archived credentials and backups. Refuse stale plans, substituted paths, missing proof or active services. Use only disposable fixtures for all removal commands.
+
+### M8 and V17 · Idle foreground HUD
+
+The 0.2.39 visible Projects view consumed 39.2 CPU seconds in one minute. Pace the idle Android HUD through the existing surface. Restore continuous rendering on input, resume, editing, game use and GPU save. Keep timers and remote refreshes advancing while visible. Recheck key navigation, biometric cancellation, Home, root Back, CPU and traffic on the Pixel. Preserve desktop and runtime ownership.
+
+- [x] V16 offline package reinstall and scoped purge passed with the real 0.2.39 daemon, synthetic installation, simulated manager and independent backup. See [removal rehearsal](../../journal/2026-12-22.md#v16--package-removal-and-protected-recovery).
+
+### V17 · Android upgrade refusal
+
+Verify the package, signer and monotonic version checks used at download and installer handoff. Include missing, empty, changed and additional signers, old and equal codes and a valid upgrade. Keep system install approval separate. Compare real published APK metadata off device. Do not install any older or differently signed package.
+
+- [x] [V17 background eviction and update policy](../../journal/2026-12-22.md#v17--android-background-eviction-and-update-eligibility) passed for the locked Pixel task and offline metadata respectively. System installer denial, reboot and authenticated handoff remain open.
+- [x] [V16 interrupted removal](../../journal/2026-12-22.md#v16--interrupted-disposable-removal) restored the exact disposable inventory in an independent software and data root.
+
+### V22 · Physical game setup
+
+- [x] [0.2.39 Pixel setup and return](../../journal/2026-12-22.md#v22--pixel-gallery-and-voice-fixtures-on-0239) passed all 18 gallery titles. The isolated voice dispatcher covered all 18 setup and resume transitions. Check physical voice input and gameplay separately.

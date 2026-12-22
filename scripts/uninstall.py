@@ -1,5 +1,5 @@
-"""Remove a managed Linux user service or explicitly detach the GUI offline.
-Retain previous signed generations and node data for recovery.
+"""Remove a Linux service, detach the GUI or preview offline removal.
+Package removal and scoped purge require separate confirmation.
 """
 import argparse
 import json
@@ -11,9 +11,10 @@ if __name__=='__main__':
     sys.dont_write_bytecode = True
 
 try:
-    from scripts import node_service as service
+    from scripts import node_service as service, node_removal
 except ImportError:
     import node_service as service
+    import node_removal
 
 activation = service.activation
 lifecycle = service.lifecycle
@@ -67,29 +68,45 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--role',choices=('relay','worker'),help='Stop and remove only the matching user service')
     mode.add_argument('--gui-only',action='store_true',help='Select a staged same-version headless generation with the node stopped')
+    mode.add_argument('--remove-packages',action='store_true',help='Remove signed packages while retaining node data')
+    mode.add_argument('--purge-node',action='store_true',help='Remove packages and listed database and local credentials with an existing verified checkpoint')
+    parser.add_argument('--confirm',help='Exact confirmation digest from a reviewed removal preview')
+    parser.add_argument('--receipt',help='Independent inventory SHA-256 from node_recovery.py')
     parser.add_argument('--home',required=True,type=Path)
     parser.add_argument('--runtime-dir',required=True,type=Path)
-    parser.add_argument('--checkpoint',type=Path,help='Independent recovery location for GUI removal')
+    parser.add_argument('--checkpoint',type=Path,help='New GUI checkpoint or existing purge backup')
     parser.add_argument('--resume',help='Interrupted GUI removal transaction ID')
     parser.add_argument('--dry-run',action='store_true',help='Check without changing files or the service')
     args = parser.parse_args()
-    if not args.gui_only:
+    removal = args.remove_packages or args.purge_node
+    if not removal and (args.confirm is not None or args.receipt is not None):
+        parser.error('Confirmation and receipt require offline removal')
+    if args.role:
         if args.checkpoint or args.resume is not None:
-            parser.error('Only GUI removal accepts checkpoint or resume')
+            parser.error('Service removal does not accept checkpoint or resume')
         return service.main('remove')
-    if not args.checkpoint:
+    if args.gui_only and not args.checkpoint:
         parser.error('GUI removal needs --checkpoint')
+    if removal and (args.resume is not None or args.confirm is not None and args.dry_run):
+        parser.error('Use a separate removal preview and confirmation')
+    if args.purge_node and not (args.checkpoint and args.receipt):
+        parser.error('Purge requires --checkpoint and --receipt')
+    if args.remove_packages and (args.checkpoint or args.receipt is not None):
+        parser.error('Package removal retains data. Omit checkpoint and receipt.')
     try:
         lifecycle.architecture()
-        result = gui_only(args.home,args.runtime_dir,args.checkpoint,args.resume,args.dry_run)
+        if removal:
+            result = node_removal.remove(args.home,args.runtime_dir,args.checkpoint,args.receipt,args.confirm)
+        else:
+            result = gui_only(args.home,args.runtime_dir,args.checkpoint,args.resume,args.dry_run)
         print(json.dumps(result))
         return 0
     except KeyboardInterrupt:
-        print('Interrupted. Check node_activation.py before retrying.',file=sys.stderr)
+        print('Interrupted. Inspect the release home, node and backup before recovery.',file=sys.stderr)
         return 130
     except (KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as error:
         print(str(error) if type(error) is ValueError else
-              'Check the staged headless release, stopped node, checkpoint and permissions.',file=sys.stderr)
+              'Inspect the release home, stopped node, user manager, checkpoint and remaining paths.',file=sys.stderr)
         return 1
 
 

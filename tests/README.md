@@ -55,11 +55,20 @@ python3 scripts/build_gate.py -- java -cp .tmp/lan-test com.cjtrowbridge.apparat
 
 BuildPipelineTest.test_android_launcher_reuses_top_activity in build_pipeline_test.py checks the MainActivity launch mode to catch duplicate top Activity creation on launcher reentry. Use make test-build, then check the packaged Pixel application with the procedure in the Android wrapper directory.
 
-- `StartupDisplayTest.java`: Runs the production startup display state machine through ten sequences of Home, resume, timeout, identity completion, replacement and destruction. No device or identity files are needed. A failed assertion names the callback order and the observed resume and pause events. Use OpenJDK 21.
+- `StartupDisplayTest.java`: Runs the production startup display state machine and foreground timing, editing, game, input and graphics save exclusions. Checks startup through ten sequences of Home, resume, timeout, identity completion, replacement and destruction. No device or identity files are needed. A failed assertion names the callback order and the observed resume and pause events. Use OpenJDK 21.
 
 ```bash
-python3 scripts/build_gate.py -- javac -d .tmp/startup-display-test android/apparat/src/com/cjtrowbridge/apparat/StartupDisplay.java tests/StartupDisplayTest.java
+python3 scripts/build_gate.py -- javac -d .tmp/startup-display-test android/apparat/src/com/cjtrowbridge/apparat/StartupDisplay.java android/apparat/src/com/cjtrowbridge/apparat/HudFrames.java tests/StartupDisplayTest.java
 python3 scripts/build_gate.py -- java -cp .tmp/startup-display-test com.cjtrowbridge.apparat.StartupDisplayTest
 ```
 
 - `component_removal_test.py`: Uses linux_manifest_test disposable keys and SQLite fixtures to verify Linux GUI removal, retained state, interruption and reinstall. Run unittest discovery with this file pattern and OpenSSL on PATH. Never point the tests at a real unit or node.
+
+The Linux component suite also uses a simulated user manager for preview cancellation, busy state, altered backup, stale inventory, scoped purge and retained package reinstall. All selected paths are in temporary directories.
+
+- `UpdateEligibilityTest.java`: Tests the package, signer and version rejection codes with synthetic metadata. It uses no package manager or credentials. With OpenJDK 21 run the following from the repository root.
+
+```bash
+python3 scripts/build_gate.py -- javac -d .tmp/update-policy android/apparat/src/com/cjtrowbridge/apparat/UpdateEligibility.java tests/UpdateEligibilityTest.java
+python3 scripts/build_gate.py -- java -cp .tmp/update-policy com.cjtrowbridge.apparat.UpdateEligibilityTest
+```

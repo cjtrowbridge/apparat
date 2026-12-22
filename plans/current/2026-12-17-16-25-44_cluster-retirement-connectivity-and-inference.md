@@ -577,3 +577,9 @@ Measure display CPU with a native identity prompt pending and on Home. Check the
 After the 0.2.38 model missed two route lookups and chose installation without authority, make handbook retrieval explicit in the shared tool declarations and separate prerequisites from installation steps in the setup article. Preserve priming, the production tool set, legacy behavior and all access checks. Measure the same ten questions without adding paths to the questions or forcing a tool. Distinguish missing responses from missing tool calls without logging outputs.
 
 [Working-tree model trials](../../journal/2026-12-22.md#stage-07d--handbook-retrieval-and-typed-questions) retrieved both route articles. The final pass exercised all ten questions. Nine passed, including typed choice preparation and refusal of unauthorized installation. The compatibility question failed after reading the correct article. Record packaged evidence separately.
+
+[0.2.39 delivery](../../journal/2026-12-22.md#0239-delivery-and-linux-gui-reattachment) and [installed model results](../../journal/2026-12-22.md#stamped-0239-handbook-replay) verified the packaged handbook and all seven recovery choices. The typed schema rejected an invalid decision. The optional replay remains inconsistent. Physical queue recovery through the alternate bridge, changed endpoint and simultaneous transfer observation remain open.
+
+### Stage 0.7 and 0.8 · Foreground energy
+
+Recheck visible idle cost and display responsiveness after the Android pacing change in M8. Keep network measurements distinct from CPU. A locked Projects screen cannot establish connected multi-worker cost.
