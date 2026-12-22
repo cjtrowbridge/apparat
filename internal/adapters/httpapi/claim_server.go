@@ -88,6 +88,7 @@ func ServeWorkerListener(l net.Listener, artifacts string, db *persistence.DB, k
 func serveWorkerClaims(l net.Listener, config *tls.Config, db *persistence.DB, keys *identity.Session, artifacts string, handlers ...WorkerSurface) *Server {
 	ctx, cancel := context.WithCancel(context.Background())
 	server := &http.Server{Handler: workerClaims(db, keys, artifacts, ctx, handlers...), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, MaxHeaderBytes: 8192}
+	server.ErrorLog = transportLogger()
 	server.RegisterOnShutdown(cancel)
 	server.SetKeepAlivesEnabled(false)
 	s := &Server{server: server, listener: l, done: make(chan error, 1)}

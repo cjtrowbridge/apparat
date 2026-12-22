@@ -67,3 +67,7 @@ TestModelBlockResponseLimit checks the dedicated worker model-block envelope wit
 
 - `device_jobs.go`: serves authenticated user submissions, status and cancellation and certificate-bound executor claims, renewal and signed completion on the seven [device job routes](../../../docs/api.md#direct-device-jobs). Invalid workload, grant or fence fails at the owner.
 - `device_job_client.go`: records the immutable outbound job before submission, verifies result bindings and uses the same pinned client transport for worker pulls. TestMeshDeviceJobs uses isolated endpoints and no production grants.
+
+Both HTTP servers use a fixed transport error event because standard handshake diagnostics can include the peer address. `TestTransportLogPrivacy` checks suppression of private input.
+
+`TestWorkerSchemaFields` compares the exported JSON names of 22 worker types and both inference requests and replies to OpenAPI, including omitted optional values. Update the corresponding schema with wire changes. Pinned session and direct job tests check actual sample payloads separately.

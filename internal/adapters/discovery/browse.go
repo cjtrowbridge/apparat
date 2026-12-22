@@ -25,10 +25,12 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		return err
 	}
 	var local net.IP
+	var network *net.IPNet
 	for _, a := range addrs {
-		ip, _, _ := net.ParseCIDR(a.String())
+		ip, subnet, _ := net.ParseCIDR(a.String())
 		if ip.To4() != nil {
 			local = ip.To4()
+			network = subnet
 			break
 		}
 	}
@@ -93,7 +95,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 			return err
 		}
 		var reply []byte
-		if err == nil && from.Port == 5353 {
+		if err == nil && localReply(from, network) {
 			reply = buf[:n]
 		}
 		names := expires.refresh(time.Now().Round(0), name, reply)
@@ -143,7 +145,7 @@ func (records browseRecords) refresh(now time.Time, service dnsmessage.Name, dat
 		}
 	}
 	var response dnsmessage.Message
-	if len(data) > 0 && response.Unpack(data) == nil && response.Response && !response.Truncated && response.RCode == dnsmessage.RCodeSuccess {
+	if len(data) > 0 && response.Unpack(data) == nil && response.Response && response.OpCode == 0 && !response.Truncated && response.RCode == dnsmessage.RCodeSuccess {
 		suffix := "." + service.String()
 		for _, r := range response.Answers {
 			ptr, ok := r.Body.(*dnsmessage.PTRResource)

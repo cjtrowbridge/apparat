@@ -140,11 +140,6 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 	return devices, retired.Err()
 }
 
-func (db *DB) UpdateWorkerAddress(ctx context.Context, pin, user, address string) error {
-	_, err := db.sql.ExecContext(ctx, "UPDATE claimed_workers SET address=? WHERE worker=? AND owner=?", address, pin, user)
-	return err
-}
-
 // ReplaceWorkerPin changes one selected registration. Historical receipts remain keyed to the old signer.
 func (db *DB) ReplaceWorkerPin(ctx context.Context, old, newPin, address string, a Access) error {
 	if !a.Admin || a.Admission != "approved" {
@@ -188,4 +183,36 @@ func (db *DB) RetiredPin(ctx context.Context, id string) (bool, error) {
 	var exists bool
 	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM device_participation WHERE target=? AND json_extract(body,'$.Edit.Value')='retired')", id).Scan(&exists)
 	return exists, err
+}
+
+func (db *DB) WorkerEndpointCurrent(ctx context.Context, w domain.ClusterDevice, user string) bool {
+	var found bool
+	err := db.sql.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM claimed_workers
+ WHERE worker=? AND owner=? AND cluster=? AND host=? AND address=?
+ AND NOT EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND target=? AND
+ (paused=1 OR json_extract(body,'$.Edit.Value') IN ('retired','joining'))))`,
+		w.Fingerprint, user, w.Cluster, w.Host, w.Address, w.Cluster, w.Fingerprint).Scan(&found)
+	return err == nil && found
+}
+
+// MoveWorkerAddress only replaces the endpoint observed by this login. A later
+// registration, participation change or address collision takes precedence.
+func (db *DB) MoveWorkerAddress(ctx context.Context, w domain.ClusterDevice, a Access, address string) error {
+	if a.Cluster != w.Cluster || a.Admission != "approved" || address == "" {
+		return domain.ErrUnavailable
+	}
+	res, err := db.sql.ExecContext(ctx, `UPDATE claimed_workers SET address=?
+ WHERE worker=? AND owner=? AND cluster=? AND host=? AND address IN (?,?)
+ AND NOT EXISTS(SELECT 1 FROM claimed_workers other WHERE other.worker<>? AND other.address=?
+ AND NOT EXISTS(SELECT 1 FROM device_participation p WHERE p.cluster=other.cluster AND p.target=other.worker AND json_extract(p.body,'$.Edit.Value')='retired'))
+ AND NOT EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND target=? AND
+ (paused=1 OR json_extract(body,'$.Edit.Value') IN ('retired','joining')))`, address, w.Fingerprint, a.User, w.Cluster, w.Host, w.Address, address, w.Fingerprint, address, w.Cluster, w.Fingerprint)
+	if err != nil {
+		return err
+	}
+	count, err := res.RowsAffected()
+	if err != nil || count != 1 {
+		return domain.ErrUnavailable
+	}
+	return nil
 }

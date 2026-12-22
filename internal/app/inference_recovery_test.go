@@ -331,7 +331,10 @@ func TestModelWatchMigration(t *testing.T) {
 		t.Fatal("missing authenticated status at saved address, expected busy", busy)
 	}
 	wait(false, 4*time.Second)
-	err = n.database.UpdateWorkerAddress(ctx, remote.peer.ID, actor.person.Fingerprint(), l.Addr().String())
+	row := domain.ClusterDevice{Host: "moving", Fingerprint: remote.peer.ID, Address: remote.peer.Address, Cluster: remote.c.Access.Cluster}
+	verified, err := httpapi.OpenWorker(ctx, l.Addr().String(), row.Fingerprint, actor.person, actor.device)
+	mustInference(t, err)
+	err = n.database.MoveWorkerAddress(ctx, row, verified.Access, l.Addr().String())
 	mustInference(t, err)
 	wait(true, 13*time.Second)
 	newPool.observer.slot(false)

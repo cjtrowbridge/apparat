@@ -154,3 +154,5 @@ The host inventory test caught two missing composition fields. PlayMessage and M
 ### December 22 · M4–M5 verification
 
 The attached directory negotiates status flags using the existing request variant. Older callers receive the previous response shape. TestDirectoryStatusNegotiation passed with absent, unknown and supported variants. Desktop session selection, resize, history during reads, terminal clipboard, refresh and action catalog passed two shuffled runs on Xvfb. The [migration evidence](../../docs/verification/migration-baseline.md) now separates the two-bridge Files recovery from the outstanding queue test. No logout, reboot or production migration was performed.
+
+On 0.2.33 the [stamped checks](../../journal/2026-12-22.md#0233--release-verification-and-current-limits) include TestPersonalSessionBoundary, TestManagedWorkerAttachment, TestLocalProcessCrash, TestDesktopServiceDiscovery, TestDesktopRelayLockedPerson, TestTransitWithdrawal and TestTransitListenerFailureAtCapacity. Keep the independent OS lifecycle checks open.

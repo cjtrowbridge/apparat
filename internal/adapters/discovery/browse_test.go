@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"net/netip"
 	"slices"
 	"testing"
 	"time"
@@ -83,4 +84,91 @@ func TestBrowseCancellation(t *testing.T) {
 		return
 	}
 	t.Skip("no IPv4 loopback interface")
+}
+
+func TestSavedNetwork(t *testing.T) {
+	up := net.FlagUp | net.FlagMulticast
+	devices := []net.Interface{{Name: "lan", Flags: up}, {Name: "other", Flags: net.FlagUp}}
+	previous := netip.MustParseAddr("192.0.2.6")
+	addresses := func(i *net.Interface) ([]net.Addr, error) {
+		if i.Name == "other" {
+			return []net.Addr{&net.IPNet{IP: net.ParseIP("192.0.2.7"), Mask: net.CIDRMask(25, 32)}}, nil
+		}
+		return []net.Addr{
+			&net.IPNet{IP: net.ParseIP("198.51.100.2"), Mask: net.CIDRMask(24, 32)},
+			&net.IPNet{IP: net.ParseIP("192.0.2.2"), Mask: net.CIDRMask(24, 32)},
+		}, nil
+	}
+	i, n, err := savedNetwork(previous, devices, addresses)
+	if err != nil || i.Name != "lan" || !n.IP.Equal(net.ParseIP("192.0.2.2")) {
+		t.Fatalf("wrong saved interface %v %v %v", i, n, err)
+	}
+	devices[1].Flags = up
+	_, _, err = savedNetwork(previous, devices, addresses)
+	if err == nil {
+		t.Fatal("accepted overlapping interfaces")
+	}
+	devices[1].Flags = net.FlagMulticast
+	_, _, err = savedNetwork(previous, devices[1:], addresses)
+	if err == nil {
+		t.Fatal("accepted down interface")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, err = resolveWorker(ctx, i, n, "alpha")
+	if err != context.Canceled {
+		t.Fatal(err)
+	}
+}
+
+func TestWorkerAnswer(t *testing.T) {
+	_, network, _ := net.ParseCIDR("192.0.2.2/24")
+	name := dnsmessage.MustNewName("alpha._apparat._tcp.local.")
+	for _, kind := range []string{"fresh", "expired", "port", "other", "target", "class", "truncated", "failure", "query", "opcode", "malformed", "moved", "source"} {
+		t.Run(kind, func(t *testing.T) {
+			from := &net.UDPAddr{IP: net.ParseIP("192.0.2.6"), Port: 5353}
+			srv := &dnsmessage.SRVResource{Port: 44571, Target: dnsmessage.MustNewName("ALPHA.local.")}
+			header := dnsmessage.ResourceHeader{Name: name, Class: dnsmessage.ClassINET | 0x8000, TTL: 30}
+			h := dnsmessage.Header{Response: true}
+			want := ""
+			switch kind {
+			case "fresh":
+				want = "192.0.2.6:44571"
+			case "expired":
+				header.TTL = 0
+			case "port":
+				srv.Port = 0
+			case "other":
+				header.Name = dnsmessage.MustNewName("beta._apparat._tcp.local.")
+			case "target":
+				srv.Target = dnsmessage.MustNewName("beta.local.")
+			case "class":
+				header.Class = 3
+			case "truncated":
+				h.Truncated = true
+			case "failure":
+				h.RCode = dnsmessage.RCodeServerFailure
+			case "query":
+				h.Response = false
+			case "opcode":
+				h.OpCode = 1
+			case "moved":
+				from.IP = net.ParseIP("198.51.100.6")
+			case "source":
+				from.Port++
+			}
+			msg := dnsmessage.Message{Header: h, Answers: []dnsmessage.Resource{{Header: header, Body: srv}}}
+			raw, err := msg.Pack()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kind == "malformed" {
+				raw = raw[:len(raw)-1]
+			}
+			got := workerAnswer(raw, from, network, name, "alpha")
+			if got != want {
+				t.Fatalf("got %q want %q", got, want)
+			}
+		})
+	}
 }

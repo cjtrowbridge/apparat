@@ -266,12 +266,15 @@ func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevi
 	if n.database == nil {
 		return nil, domain.ErrUnavailable
 	}
+	err = n.database.MoveWorkerAddress(ctx, worker, client.Access, address)
+	if err != nil {
+		return nil, err
+	}
 	n.workerPaths.Store(client.Access.User+"/"+worker.Fingerprint, "LAN")
-	err = n.database.UpdateWorkerAddress(ctx, worker.Fingerprint, client.Access.User, address)
-	if err == nil && n.serviceManager != nil {
+	if n.serviceManager != nil {
 		n.serviceManager.notify()
 	}
-	return client, err
+	return client, nil
 }
 
 func (n *Runtime) ScreenName() string {

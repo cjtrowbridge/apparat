@@ -11,8 +11,8 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | ID | Plan | Status | Next result |
 | --- | --- | --- | --- |
 | 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
-| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.1–0.8. Direct-device fixtures passed. Check endpoint discovery, overlapping networks, mobile idle costs, remaining model operations, installed agent reliability and physical alternate delivery. |
-| 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Browser fixtures cover expiry and replacement. Check physical roaming and fresh listener defaults on each platform, then local token lifecycle. |
+| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.1–0.8. Direct-device fixtures passed. Check live endpoint discovery, overlapping physical networks, mobile idle costs, remaining model operations, installed agent reliability and physical alternate delivery. |
+| 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Discovery fixtures cover expiry, replacement, subnet selection and invalid replies. Check physical roaming and fresh listener defaults on each platform, then local token lifecycle. |
 | 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Policy receipt recovery and independent administrator edits passed in isolation. Retention remains open. |
 | 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Repeat isolated load measurements across devices and check interrupted saves. A physical routed save and restore passed. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
@@ -33,6 +33,8 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] On 0.2.10 the Pixel on separate Wi-Fi reached three workers, refreshed Projects and Tasks and completed a real global chat with the desktop GUI closed. A second GUI and three replicas agreed on the executor and result.
 - [x] In isolation, interrupt a running job, read the claim through a second device, make all routes unavailable, restore the backup and then the primary, and require a single provider call.
 - [x] In isolation, restart the worker listener on a new port, reject another key and persist the verified endpoint. The resolver supplied the candidate address.
+- [x] With injected name results, reject a different key before HTTP, authenticate a moved worker, prevent stale and conflicting updates, and recover over a GUI relay when lookup is empty.
+- [x] With synthetic interfaces and DNS-SD packets, select a matching secondary IPv4 address, reject overlapping active interfaces, expired and malformed records and off-subnet responses. Physical roaming with a changed address remains open.
 - [x] Interrupt the only physical bridge during a Projects read. The Pixel showed three unavailable workers. On 0.2.10 recovery required manual Refresh.
 - [x] On 0.2.11 the attached 1280-pixel desktop showed remote history alongside the active conversation and opened the same test reply.
 - [x] On 0.2.11 the Pixel showed worker errors and restored Projects automatically within 36 seconds of relay restart after a 15-second outage.

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"runtime"
 	"strconv"
 	"strings"
@@ -240,5 +241,75 @@ func checkWorkerDenials(t *testing.T, admin, revoked *WorkerClient, person *iden
 	_, err = admin.Participation(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Compare top-level names even for optional fields absent from the pinned
+// session fixtures. The operation tests exercise actual serialized values.
+func TestWorkerSchemaFields(t *testing.T) {
+	data, err := os.ReadFile("../../../docs/openapi/apparat-v1.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type schema struct {
+		Properties map[string]json.RawMessage
+	}
+	type body struct {
+		Content map[string]struct{ Schema schema }
+	}
+	var doc struct {
+		Components struct{ Schemas map[string]schema }
+		Paths      map[string]struct {
+			Post struct {
+				RequestBody body
+				Responses   map[string]body
+			}
+		}
+	}
+	err = json.Unmarshal(data, &doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(name string, value any, fields map[string]json.RawMessage) {
+		t.Helper()
+		typ := reflect.TypeOf(value)
+		count := 0
+		for i := range typ.NumField() {
+			field := typ.Field(i)
+			key, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+			if !field.IsExported() || key == "-" {
+				continue
+			}
+			if key == "" {
+				key = field.Name
+			}
+			if fields[key] == nil {
+				t.Errorf("%s missing field %s", name, key)
+			}
+			count++
+		}
+		if count != len(fields) {
+			t.Errorf("%s documents %d fields, expected %d", name, len(fields), count)
+		}
+	}
+	for name, value := range map[string]any{
+		"DeviceJob": persistence.DeviceJob{}, "JobStatus": persistence.JobStatus{},
+		"DeviceResult": persistence.DeviceResult{}, "DeviceLease": persistence.DeviceLease{},
+		"JobPoll": JobPoll{}, "WorkerAccess": persistence.Access{},
+		"DeviceProof": identity.SignedBinding{}, "WorkerLogin": identity.Login{},
+		"PolicyProposal": identity.Proposal{}, "PolicyEvent": persistence.PolicyEvent{},
+		"PolicyCursor": persistence.PolicyCursor{}, "PolicyPage": persistence.PolicyPage{},
+		"HardwareCapacity": domain.HardwareCapacity{}, "ChatModelRef": domain.ModelRef{},
+		"ChatModelDefault": domain.ModelDefault{}, "ChatModelCommand": ModelCommand{},
+		"ChatModelSettings": domain.ModelSettings{}, "GovernanceView": persistence.GovernanceView{},
+		"GitWorkerProject": domain.Project{}, "GitProvider": domain.GitProvider{},
+		"GitWorkerRequest": domain.GitRequest{}, "GitWorkerStatus": domain.GitStatus{},
+	} {
+		check(name, value, doc.Components.Schemas[name].Properties)
+	}
+	for _, path := range []string{"/v1/inference", "/v1/inference/peer"} {
+		op := doc.Paths[path].Post
+		check(path+" request", domain.InferenceCommand{}, op.RequestBody.Content["application/json"].Schema.Properties)
+		check(path+" reply", domain.InferenceReply{}, op.Responses["200"].Content["application/json"].Schema.Properties)
 	}
 }

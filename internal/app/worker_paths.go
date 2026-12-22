@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/netip"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -76,7 +77,7 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 				label = "alternate"
 			}
 			if path == stable && path != w.Address && path != w.Alternate && w.Host != "" && n.database != nil {
-				_ = n.database.UpdateWorkerAddress(ctx, w.Fingerprint, client.Access.User, path)
+				_ = n.database.MoveWorkerAddress(ctx, w, client.Access, path)
 			}
 			n.workerPaths.Store(client.Access.User+"/"+w.Fingerprint, label)
 			return client, nil
@@ -87,6 +88,10 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 		last = err
 	}
 	if n.database != nil && ctx.Err() == nil {
+		recovered, recoveryErr := n.recoverWorkerName(ctx, w)
+		if recovered != nil || recoveryErr != nil {
+			return recovered, recoveryErr
+		}
 		dial := func(call context.Context, _, _ string) (net.Conn, error) {
 			return n.meshDial(call, w.Cluster, w.Fingerprint)
 		}
@@ -206,4 +211,84 @@ func (n *Runtime) NetworkInterfaces(ctx context.Context, worker string, selectio
 		err = json.Unmarshal(raw, &state)
 	}
 	return state, err
+}
+
+// A saved label supplies candidates only. Probe without personal credentials
+// before using the normal pinned login. Do not offer pin replacement for DNS.
+func (n *Runtime) recoverWorkerName(ctx context.Context, w domain.ClusterDevice) (*httpapi.WorkerClient, error) {
+	n.mu.Lock()
+	db := n.database
+	n.mu.Unlock()
+	if !domain.ValidDeviceName(w.Host) || db == nil || w.Paused || w.Joining || w.AccessDenied {
+		return nil, nil
+	}
+	lookup := n.workerNameLookup
+	if lookup == nil {
+		if stableAddress(w.Address, "44571") == "" {
+			return nil, nil
+		}
+		lookup = workerNameAddresses
+	}
+	call, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	if !db.WorkerEndpointCurrent(call, w, n.Personal.Fingerprint()) {
+		return nil, nil
+	}
+	addresses := lookup(call, w.Host)
+	limit := min(4, len(addresses))
+	for i, addr := range addresses[:limit] {
+		if addr == w.Address || addr == w.Alternate || addr == stableAddress(w.Address, "44571") || call.Err() != nil {
+			continue
+		}
+		end, _ := call.Deadline()
+		attempt, release := context.WithTimeout(call, time.Until(end)/time.Duration(limit-i))
+		pin, err := httpapi.ProbeWorker(attempt, addr)
+		release()
+		if err != nil || pin != w.Fingerprint {
+			continue
+		}
+		c, err := n.openEndpoint(call, w, addr)
+		if err != nil {
+			if errors.Is(err, httpapi.ErrDenied) {
+				return nil, err
+			}
+			continue
+		}
+		if c.Access.Admission != "approved" {
+			return nil, httpapi.ErrDenied
+		}
+		err = db.MoveWorkerAddress(call, w, c.Access, addr)
+		if err != nil {
+			continue
+		}
+		n.workerPaths.Store(c.Access.User+"/"+w.Fingerprint, "saved address")
+		return c, nil
+	}
+	return nil, nil
+}
+
+func workerNameAddresses(ctx context.Context, host string) []string {
+	ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+	if err != nil {
+		return nil
+	}
+	return workerNameCandidates(ips)
+}
+
+func workerNameCandidates(ips []netip.Addr) []string {
+	var out []string
+	for _, ip := range ips {
+		ip = ip.Unmap()
+		if !ip.IsGlobalUnicast() || ip.Zone() != "" {
+			continue
+		}
+		address := netip.AddrPortFrom(ip, 44571).String()
+		if !slices.Contains(out, address) {
+			out = append(out, address)
+		}
+		if len(out) == 4 {
+			break
+		}
+	}
+	return out
 }

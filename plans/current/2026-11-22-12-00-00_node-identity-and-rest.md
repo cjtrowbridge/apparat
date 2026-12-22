@@ -101,3 +101,11 @@ On 0.2.25 Android registered scoped discovery on entry, withdrew it on pause and
 TestDiscoveryDeviceBack reproduced Android declining the second navigation step at width 390. Both race runs passed at 390 and 1280 after consolidating the HUD handler. The normal Activity exit remains available at the root. The physical 0.2.25 pause and resume on Azula had no local candidates.
 
 **Pixel 4a, 0.2.26 (208), 04e4968.** Confirmed Add New Device immediately below Cluster Devices. On Azula, backgrounding removed the scoped Android listener. Returning installed one fresh listener. System Back, the visible Back button and a held Escape each restored the list and withdrew the listener. Android recorded four starts and four stops across these checks. No candidates were advertised on this network. Positive roaming, actual device sleep and other operating systems remain separate verification.
+
+### Phase 10 · Recovery on another subnet
+
+Verify that recovery using a saved hostname on the stable worker port cannot change the pinned identity. Reject mismatched candidates before personal login. Keep known explicit endpoints usable and recheck the original registration before a delayed endpoint update. See the Stage 0.1–0.3 cluster checks for the shared evidence.
+
+### December 22 · Worker name and interface recovery
+
+The console probes bounded system name results before login, preserves existing trust on a wrong answer and checks participation and conflicting bindings before recording an endpoint. The Go LAN resolver binds a matching IPv4 address and closes on cancellation. Three race runs of discovery passed with overlapping prefixes, a secondary address, a down interface and 13 SRV cases. See [the recovery evidence](../../journal/2026-12-22.md#saved-address-recovery-and-discovery). Live roaming, listener defaults and token lifecycle remain separate.

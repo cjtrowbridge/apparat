@@ -24,15 +24,23 @@ func ResolveWorker(ctx context.Context, device, host string) (string, error) {
 		return "", err
 	}
 	for _, a := range addrs {
-		ip, _, err := net.ParseCIDR(a.String())
+		ip, network, err := net.ParseCIDR(a.String())
 		if err == nil && ip.To4() != nil {
-			return resolveWorker(ctx, iface, ip, host)
+			network.IP = ip
+			return resolveWorker(ctx, iface, network, host)
 		}
 	}
 	return "", errors.New("selected network has no IPv4 address")
 }
 
-func resolveWorker(ctx context.Context, iface *net.Interface, local net.IP, host string) (string, error) {
+func resolveWorker(ctx context.Context, iface *net.Interface, network *net.IPNet, host string) (string, error) {
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	if !ValidLabel(host) {
+		return "", errors.New("invalid worker name")
+	}
+	local := network.IP
 	name, err := dnsmessage.NewName(host + "._apparat._tcp.local.")
 	if err != nil {
 		return "", err
@@ -49,13 +57,25 @@ func resolveWorker(ctx context.Context, iface *net.Interface, local net.IP, host
 	defer func() {
 		_ = c.Close()
 	}()
-	err = ipv4.NewPacketConn(c).SetMulticastInterface(iface)
+	stop := context.AfterFunc(ctx, func() {
+		_ = c.Close()
+	})
+	defer stop()
+	conn := ipv4.NewPacketConn(c)
+	err = conn.SetMulticastInterface(iface)
+	if err != nil {
+		return "", err
+	}
+	err = conn.SetMulticastTTL(255)
 	if err != nil {
 		return "", err
 	}
 	dest := &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
 	buf := make([]byte, 9000)
 	for attempt := 0; attempt < 3 && ctx.Err() == nil; attempt++ {
+		if !interfaceActive(iface, local) {
+			return "", errors.New("selected network changed")
+		}
 		_, err = c.WriteToUDP(packet, dest)
 		if err != nil {
 			return "", err
@@ -66,20 +86,42 @@ func resolveWorker(ctx context.Context, iface *net.Interface, local net.IP, host
 		}
 		for {
 			n, from, err := c.ReadFromUDP(buf)
+			if ctx.Err() != nil {
+				return "", ctx.Err()
+			}
 			if err != nil {
+				var timeout net.Error
+				if !errors.As(err, &timeout) || !timeout.Timeout() {
+					return "", err
+				}
 				break
 			}
-			var msg dnsmessage.Message
-			if from.Port != 5353 || msg.Unpack(buf[:n]) != nil || !msg.Response {
-				continue
-			}
-			for _, r := range msg.Answers {
-				srv, ok := r.Body.(*dnsmessage.SRVResource)
-				if ok && r.Header.TTL > 0 && srv.Port != 0 && strings.EqualFold(r.Header.Name.String(), name.String()) && strings.EqualFold(srv.Target.String(), host+".local.") {
-					return net.JoinHostPort(from.IP.String(), strconv.Itoa(int(srv.Port))), nil
-				}
+			address := workerAnswer(buf[:n], from, network, name, host)
+			if address != "" && interfaceActive(iface, local) {
+				return address, nil
 			}
 		}
 	}
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
 	return "", errors.New("the worker is no longer visible on the selected network")
+}
+
+func localReply(from *net.UDPAddr, network *net.IPNet) bool {
+	return from.Port == 5353 && network.Contains(from.IP) && (from.IP.IsGlobalUnicast() || from.IP.IsLinkLocalUnicast())
+}
+
+func workerAnswer(packet []byte, from *net.UDPAddr, network *net.IPNet, name dnsmessage.Name, host string) string {
+	var msg dnsmessage.Message
+	if !localReply(from, network) || msg.Unpack(packet) != nil || !msg.Response || msg.Truncated || msg.RCode != dnsmessage.RCodeSuccess || msg.OpCode != 0 {
+		return ""
+	}
+	for _, r := range msg.Answers {
+		srv, ok := r.Body.(*dnsmessage.SRVResource)
+		if ok && r.Header.Class&0x7fff == dnsmessage.ClassINET && r.Header.TTL > 0 && srv.Port != 0 && strings.EqualFold(r.Header.Name.String(), name.String()) && strings.EqualFold(srv.Target.String(), host+".local.") {
+			return net.JoinHostPort(from.IP.String(), strconv.Itoa(int(srv.Port)))
+		}
+	}
+	return ""
 }

@@ -42,6 +42,7 @@ type Runtime struct {
 	WorkerEvents                io.Writer
 	workerPaths                 sync.Map
 	mesh                        meshState
+	workerNameLookup            func(context.Context, string) []string
 	ResolveSaved                func(context.Context, string, string) (string, error)
 	ResolvePeer                 func(context.Context, string, string) (string, error)
 	syncHint                    chan struct{}

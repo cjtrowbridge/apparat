@@ -204,7 +204,7 @@ Use the pinned worker listener on an enabled interface. All four Git routes requ
 
 | Step | JSON contract |
 | --- | --- |
-| Discover | `GET /v1/admin/git/providers` returns an array with `ID`, `Name`, `Tool`, `Installed`, `Accounts`, `CanInstall`, `CanEnroll` and `Reason`. Interpret capability flags independently. |
+| Discover | `GET /v1/admin/git/providers` returns an array with `ID`, `Name`, `Tool`, `Installed`, `Accounts`, `CanInstall`, `CanEnroll`, `Reason` and optional `EnrollmentReason`. A locked keyring can prevent enrollment while a saved account remains usable. Interpret capability flags independently. |
 | Start | POST to `/v1/admin/git/operation` with `{"Provider":"github","Operation":"clone","ID":"01ARZ3NDEKTSV4RRFFQ69G5FAV","Repo":"example/project","Account":""}`. Omit or empty the account for anonymous GitHub access. Use `install` or `enroll` with their own new IDs. |
 | Follow | POST the same provider and ID with `Operation` set to `status` or `cancel`. The GUI polls pending jobs every two seconds. HTTP 200 carries a `State` of `pending`, `completed` or `failed`. Read `Message` for progress or failure, `Code` during device approval, `Username` after enrollment and `Project` after a clone. |
 | Recover | A different initiating device cannot poll or cancel the job. Reuse the original ID and identical inputs to retry a clone. An unrelated request for an occupied checkout fails. After restart or status expiry, refresh the worker listing to find a completed registration. |
@@ -314,3 +314,7 @@ Sync processes all requested pool batches and one authorized policy receipt page
 The Linux desktop's existing granted TCP 44572 listener negotiates TLS 1.3 with device certificates. ALPN `apparat-relay-join/1` accepts one purpose byte (1 for relay, 2 for identity) after the client verifies the server device pin. The server binds the pending entry to the peer key, owner and live connection for at most 300 seconds. Only a personal lease can list or resolve entries by ID. A positive decision returns one JSON object containing either Grant or Identity. Failure closes the stream. Never log transfer bodies. See [approval semantics](node-identity.md#personal-device-pairing).
 
 For transit, `apparat-mesh-hints/1` permits success byte 2 followed by a big-endian uint16 length and at most 1024 bytes of owner-signed JSON for one alternate. Verify owner, cluster, target and expiry before caching. Since each v1 announcement lasts 24 hours, only a strictly later signed Unix expiry replaces the stored alternate for the same owner, cluster and target. Equal-second conflicts retain the first candidate. Run TestRelayHintFreshness and TestMeshSearchRecovery. Other successes use byte 1. Every next hop must prove the pinned device key. Run TestDeviceRequestInbox and TestDeviceRequestExchange with isolated roots.
+
+### Reconnecting to a saved name
+
+Name recovery uses the existing TLS probe and authenticated session endpoints. DNS supplies candidate addresses only. The console checks the saved pin before sending a personal login and requires approved access before recording a move. Worker and loopback HTTP listeners report a fixed transport error without peer addresses or raw handshake diagnostics. Verify with `TestTransportLogPrivacy` and `TestMeshWorkerNameRecovery`.

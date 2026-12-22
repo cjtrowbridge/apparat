@@ -18,27 +18,48 @@ func ResolveSaved(ctx context.Context, host, previous string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var selected string
+	iface, network, err := savedNetwork(addr.Addr().Unmap(), interfaces, (*net.Interface).Addrs)
+	if err != nil {
+		return "", err
+	}
+	return resolveWorker(ctx, iface, network, host)
+}
+
+func savedNetwork(previous netip.Addr, interfaces []net.Interface, addresses func(*net.Interface) ([]net.Addr, error)) (*net.Interface, *net.IPNet, error) {
+	var selected *net.Interface
+	var network *net.IPNet
 	for _, i := range interfaces {
 		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagMulticast == 0 {
 			continue
 		}
-		prefixes, err := i.Addrs()
+		prefixes, err := addresses(&i)
 		if err != nil {
 			continue
 		}
+		var candidate *net.IPNet
+		matched := false
 		for _, p := range prefixes {
-			prefix, err := netip.ParsePrefix(p.String())
-			if err == nil && prefix.Contains(addr.Addr()) {
-				if selected != "" && selected != i.Name {
-					return "", errors.New("ambiguous saved network")
-				}
-				selected = i.Name
+			ip, subnet, err := net.ParseCIDR(p.String())
+			if err != nil {
+				continue
+			}
+			contains := subnet.Contains(previous.AsSlice())
+			matched = matched || contains
+			if ip.To4() != nil && (candidate == nil || contains) {
+				subnet.IP = ip
+				candidate = subnet
 			}
 		}
+		if !matched {
+			continue
+		}
+		if selected != nil {
+			return nil, nil, errors.New("ambiguous saved network")
+		}
+		selected, network = &i, candidate
 	}
-	if selected == "" {
-		return "", errors.New("previous network is unavailable")
+	if network == nil {
+		return nil, nil, errors.New("previous network is unavailable")
 	}
-	return ResolveWorker(ctx, selected, host)
+	return selected, network, nil
 }

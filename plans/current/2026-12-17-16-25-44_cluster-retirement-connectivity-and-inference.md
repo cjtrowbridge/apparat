@@ -238,9 +238,9 @@ On 04d7653 a 15-second interruption of Steam Machine during Projects reads showe
 
 | Stage | Verified here or previously | Remaining evidence |
 | --- | --- | --- |
-| 0.1 | Direct and routed read timings, physical failure and recovery baseline | Audit all callers, idle and mobile costs |
+| 0.1 | Direct and routed read timings, inner byte and dial counts, physical failure and recovery baseline | Full refresh and physical control costs, moved worker behind a GUI |
 | 0.2 | Same-user signed directory admission, paired path, grant withdrawal | Overlapping networks, revocation across offline replicas |
-| 0.3 | Bounded routes, alternate and two-hop tests, changed-port listener with injected resolver and two physical bridges | Real endpoint discovery and network changes |
+| 0.3 | Bounded routes, alternate and two-hop tests, changed-port listener, injected DNS recovery, subnet and SRV fixtures, two physical bridges | Real endpoint discovery and network changes |
 | 0.4 | Pinned reads, wrong pin rejected, subscription ends on lock. Paired sockets checked rate, lifetime, idle close and blocked writes. Full listener shutdown passed | Sustained physical traffic and overlapping network changes |
 | 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal | Live mid-job alternate delivery and remaining administrative and pool coverage |
 | 0.6 | Isolated four-pool agreement and one active dispatch across two locked-person relays. The running claim survived primary loss. Both locked denied reads. Backup returned the result and primary confirmed the original executor with one provider call. | Independent owner and validator faults, interrupted delivery across a live alternate path, offline catch-up |
@@ -485,3 +485,23 @@ TestMeshStreamLimits and TestMeshReplayCapacity verified independent idle and li
 Deterministic handbook checks pass in both scopes. The installed model sometimes skips an article or misreads compatibility despite successful individual replays. Keep 0.7d open. See the December 22 journal and the migration baseline for the evidence limits. Physical and overlapping-network gates remain open.
 
 Stage 0.1 and 0.7. On 0.2.32 the Pixel used 19.59 foreground and 0.37 background CPU seconds over separate intervals of about 30 seconds. App UID byte counters did not increase. See the [sample scope and accounting limits](../../journal/2026-12-22.md#0232--pixel-foreground-and-home). Authenticated idle and battery checks remain open.
+
+### Stage 0.1–0.3 · Hostname recovery and measured refresh
+
+Phase 10 and Phase 13. Count client dials, authenticated inventory and status traffic, and quiet watch bytes for identical direct and GUI-relayed fixture reads. Keep transport overhead and physical power observations separate. Reproduce a saved worker moving subnets when multicast cannot supply a new port. After the explicit endpoints and stable port fail, try the saved host label through configured DNS, including MagicDNS where enabled, on worker port 44571. Bound candidate count and time. A DNS answer must never trigger enrollment, a replacement-key dialog, or a login to a different pin. Preserve direct explicit credentials, existing membership and ordinary mesh fallback. Bind a saved address change to the original registration, current active worker, authenticated user, cluster and pin. Check conflicting endpoints, old replies, mismatched pins, unavailable resolvers, successful migration and direct reuse with no second lookup. Record limitations and rollback.
+
+Stage 0.7 logging follow-up. A deliberate wrong-key test exposed a peer address in the standard HTTP server's handshake diagnostic. Replace raw transport output with a fixed structured event for both listeners, test a synthetic sensitive diagnostic and rerun the handshake case.
+
+### 0.2.33 qualification
+
+Full verification, worker, Pixel build 215, five downloads, paired manifest and authenticated main passed on canonical retry at 94823c2. [Release details](../../journal/2026-12-22.md#0233--release-verification-and-current-limits) include fixture timings, the first virtual display failure, physical scope and separate installed-model retry. Retain the physical and agent reliability gates.
+
+### December 22 · Stage 0.1–0.3 recovery and traffic checks
+
+TestMeshRefreshCost sampled direct and GUI-routed pinned sessions twice. Login and first inventory took 36.02–36.37 ms direct and 117.23–117.79 ms routed, with three inner dials each. Warm inventory plus status used two more dials and 12,361–12,364 inner bytes. One subscription dial carried no further inner bytes over 2.5 seconds after its initial signal. These figures exclude outer transport, search and failed direct paths. Longer physical measurements remain open.
+
+TestMeshWorkerNameRecovery and TestMeshNameFallback exercised a wrong key followed by the correct key, a missed lookup and a successful GUI path. The database rejected old, conflicting and unapproved moves. TestSavedNetwork and TestWorkerAnswer checked overlapping synthetic interfaces and SRV replies. See [the verification record](../../journal/2026-12-22.md#saved-address-recovery-and-discovery). No live endpoint migration or two-bridge queue result is claimed.
+
+The [caller inventory](../../docs/cluster-overlay.md#which-connection-a-request-uses) covers configured endpoints, trust probes and enrollment exceptions, saved-name and platform discovery, workspace and peer caches, inventory and planning, WebSocket upgrades, delivery and direct model sources. Android saved lookup uses foreground Wi-Fi generation checks. The global receipt path forwards to a session writer. Project chat and hash changes use their respective owners. The two-request cost sample excludes the full polling cycle.
+
+Stage 0.7a and 0.7d now have [automated component and inference field checks](../../journal/2026-12-22.md#stage-07a-and-07d--api-field-coverage). Provider enrollment and Git project fields were missing in OpenAPI. These are field-name checks, with separate pinned sample tests and operation comparisons.

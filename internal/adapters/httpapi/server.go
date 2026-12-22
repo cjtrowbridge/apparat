@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"log"
+	"log/slog"
 	"mime"
 	"net"
 	"net/http"
@@ -17,6 +19,21 @@ import (
 	"sync/atomic"
 	"time"
 )
+
+// net/http diagnostics can include peer addresses, request data or stacks.
+// No request correlation is available during the TLS handshake.
+type transportLog struct {
+	logger *slog.Logger
+}
+
+func (l transportLog) Write(p []byte) (int, error) {
+	l.logger.Warn("HTTP transport error", "component", "httpapi", "event", "transport_error", "command", "serve", "correlation", "", "error", "transport")
+	return len(p), nil
+}
+
+func transportLogger() *log.Logger {
+	return log.New(transportLog{logger: slog.Default()}, "", 0)
+}
 
 type Queries interface {
 	Health() domain.NodeHealth
@@ -41,6 +58,7 @@ func Listen(address string, queries Queries) (*Server, error) {
 		return nil, err
 	}
 	server := &http.Server{Handler: Handler(queries), ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 3 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 15 * time.Second, MaxHeaderBytes: 8192}
+	server.ErrorLog = transportLogger()
 	instance := &Server{server: server, listener: listener, done: make(chan error, 1)}
 	go func() {
 		instance.done <- server.Serve(listener)

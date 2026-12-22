@@ -112,3 +112,5 @@ preferences.go commits a caller-bound admission digest with initial setup progre
 - `device_leases.go`: serializes bounded claims, expiry and result validation with the queue journal. Successful polls and owner-generated leases have durable references in local_runtime. TestDeviceJobFencing covers interruption, expired attempts, cancellation and loss of permission.
 - `device_leases_test.go`: reopens an isolated database and tests exact expiry, reassignment, cancellation, permission loss, concurrent claims, per-reader retention and corrupt receipts.
 - `queue_retention.go`: applies a signed pool_history policy at the named owner. Zero or absent retains all events. Positive values retain the recent window and each task’s latest revision. TestPinnedWorkerClaim verifies signed offline catch-up and restart.
+
+In `claimed_workers.go`, `WorkerEndpointCurrent` checks a saved active endpoint before name resolution. `MoveWorkerAddress` compares that registration again after pinned login, rejects collisions and allows an identical concurrent move. Exercise stale and conflicting updates via the app’s `TestMeshWorkerNameRecovery`.

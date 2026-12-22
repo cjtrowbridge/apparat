@@ -12,6 +12,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/modelstore"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -19,6 +20,21 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestTransportLogPrivacy(t *testing.T) {
+	var buf bytes.Buffer
+	w := transportLog{logger: slog.New(slog.NewJSONHandler(&buf, nil))}
+	diagnostic := []byte("TLS handshake error from 192.0.2.1:9999 private-fixture")
+	n, err := w.Write(diagnostic)
+	if err != nil || n != len(diagnostic) || strings.Contains(buf.String(), "192.0.2.1") || strings.Contains(buf.String(), "private-fixture") {
+		t.Fatal("transport diagnostic escaped redaction or failed")
+	}
+	var fields map[string]any
+	err = json.Unmarshal(buf.Bytes(), &fields)
+	if err != nil || fields["event"] != "transport_error" || fields["component"] != "httpapi" {
+		t.Fatal("missing structured transport event")
+	}
+}
 
 type fixture struct {
 	list func(context.Context) ([]domain.Service, error)
