@@ -28,6 +28,35 @@ func (db *DB) RememberDevice(ctx context.Context, profile identity.SignedProfile
 }
 
 func (db *DB) RememberPairedDevice(ctx context.Context, profile identity.SignedProfile, binding identity.SignedBinding, workers []domain.ClusterDevice) error {
+	return db.rememberPair(ctx, profile, binding, workers, "")
+}
+
+const pendingIdentity = "pending-identity/v1"
+
+// The pending record never confers membership. It permits a stopped receiver
+// to retry the same sender and user after a local directory write failed.
+func (db *DB) BeginIdentitySave(ctx context.Context, sender, device, user string) error {
+	if len(sender) != 43 || len(device) != 43 || len(user) != 43 {
+		return errors.New("invalid identity receipt")
+	}
+	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime VALUES(?,?,0)", pendingIdentity, sender+"/"+device+"/"+user)
+	return err
+}
+
+func (db *DB) IdentitySavePending(ctx context.Context, sender, device, user string) bool {
+	var marker string
+	err := db.sql.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key=?", pendingIdentity).Scan(&marker)
+	return err == nil && marker == sender+"/"+device+"/"+user
+}
+
+func (db *DB) FinishIdentitySave(ctx context.Context, sender string, profile identity.SignedProfile, binding identity.SignedBinding, workers []domain.ClusterDevice) error {
+	if len(sender) != 43 {
+		return errors.New("invalid sender")
+	}
+	return db.rememberPair(ctx, profile, binding, workers, sender)
+}
+
+func (db *DB) rememberPair(ctx context.Context, profile identity.SignedProfile, binding identity.SignedBinding, workers []domain.ClusterDevice, sender string) error {
 	if !profile.Valid() || !binding.Valid() || !bytes.Equal(profile.Profile.Public, binding.Binding.User) {
 		return errors.New("invalid personal credentials")
 	}
@@ -73,6 +102,16 @@ func (db *DB) RememberPairedDevice(ctx context.Context, profile identity.SignedP
 		_, err = tx.ExecContext(ctx, "INSERT INTO claimed_workers(worker,cluster,owner,host,address) VALUES(?,?,?,?,?) ON CONFLICT(worker) DO NOTHING", worker.Fingerprint, worker.Cluster, user, worker.Host, worker.Address)
 		if err != nil {
 			return err
+		}
+	}
+	if sender != "" {
+		result, e := tx.ExecContext(ctx, "DELETE FROM local_runtime WHERE key=? AND value=?", pendingIdentity, sender+"/"+device+"/"+user)
+		if e != nil {
+			return e
+		}
+		count, e := result.RowsAffected()
+		if e != nil || count != 1 {
+			return errors.New("identity save is no longer pending")
 		}
 	}
 	return tx.Commit()

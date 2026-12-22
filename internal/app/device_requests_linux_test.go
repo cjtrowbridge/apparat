@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -83,6 +84,23 @@ func TestDeviceRequestInbox(t *testing.T) {
 			t.Fatal("block lost after restart")
 		}
 	}
+}
+
+// Cut the next response after the owner has made a decision.
+type interruptedDeviceReply struct {
+	net.Conn
+	armed atomic.Bool
+	cut   atomic.Bool
+}
+
+func (c *interruptedDeviceReply) Read(buf []byte) (int, error) {
+	n, err := c.Conn.Read(buf)
+	if n > 0 && c.armed.Load() {
+		c.cut.Store(true)
+		_ = c.Close()
+		return 1, net.ErrClosed
+	}
+	return n, err
 }
 
 func TestDeviceRequestExchange(t *testing.T) {
@@ -178,9 +196,28 @@ func TestDeviceRequestExchange(t *testing.T) {
 	<-issue("identity", pin)
 	wait(0)
 	for _, kind := range []string{"identity", "relay"} {
+		wire, e := net.DialTimeout("tcp", listener.Addr().String(), time.Second)
+		mustInference(t, e)
+		interrupted := &interruptedDeviceReply{Conn: wire}
+		call, stop := context.WithTimeout(ctx, 8*time.Second)
+		failed := make(chan bool, 1)
+		go func() {
+			partial, e := requestDevice(call, interrupted, client, admin, kind)
+			_ = wire.Close()
+			failed <- e != nil && partial.Grant == nil && len(partial.Identity) == 0
+		}()
+		previous := wait(1)[0]
+		interrupted.armed.Store(true)
+		mustInference(t, n.DecideDevice(ctx, previous.ID, "approve"))
+		rejected := <-failed
+		stop()
+		wait(0)
+		if !rejected || !interrupted.cut.Load() || n.DecideDevice(ctx, previous.ID, "approve") == nil {
+			t.Fatal("partial response or reusable approval", kind)
+		}
 		ch := issue(kind, admin)
 		r := wait(1)[0]
-		if r.Kind != kind || r.Device != pin || r.Host != "relay-test" {
+		if r.ID == previous.ID || r.Kind != kind || r.Device != pin || r.Host != "relay-test" {
 			t.Fatal("wrong requester presented")
 		}
 		mustInference(t, n.DecideDevice(ctx, r.ID, "approve"))

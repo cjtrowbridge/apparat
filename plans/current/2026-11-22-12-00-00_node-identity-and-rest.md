@@ -155,3 +155,9 @@ Check the anonymous JSON response and isolation from diagnostic routes, includin
 The [bootstrap contract and launch checks](../../journal/2026-12-22.md#phase-10--delayed-listener-startup-and-bootstrap-contract) passed on loopback and mocked bind and activation. The [system unlock exercise](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) verified recovery on the same daemon and credential loss on restart. Physical denied-interface service browsing remains open.
 
 - [x] Verify [foreground discovery and Back on the Pixel 4a](../../journal/2026-12-22.md#pixel-4a--foreground-discovery-on-0241) without app-owned listeners. Wi-Fi replacement, reverse hosting and live discovery of a consenting peer remain separate.
+
+### Phase 10 · Same-identity enrollment retry
+
+Follow the personal-cluster recovery exercise after an interrupted local save. An existing device or person must never be replaced to retry a transfer. Verify explicit fresh approval, user and receiver checks, password failure, directory rollback and restart behavior. Preserve the existing relay-only restriction.
+
+The [interrupted enrollment exercise](../../journal/2026-12-22.md#phase-10--local-enrollment-save-interruption) reproduced the existing command refusal and passed three race rounds after adding a public retry record. Existing unmarked installations cannot prove an interrupted save.

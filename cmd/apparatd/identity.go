@@ -272,7 +272,7 @@ func requestDevice(args []string) int {
 	if len(args) == 0 || args[0] == "--help" {
 		fmt.Println("apparatd request-device fingerprint [--runtime-dir PATH]")
 		fmt.Println("apparatd request-device relay|identity ADMIN_HOST ADMIN_DEVICE_PIN [--runtime-dir PATH]")
-		fmt.Println("Use a stopped installation with its own unlocked device key. The enrolled administrator has five minutes to respond on Cluster. Relay stores a public routing grant only. Identity requires a recovery password here.")
+		fmt.Println("Use a stopped installation with its own unlocked device key. The enrolled administrator has five minutes to respond on Cluster. Relay stores a public routing grant only. Identity requires a recovery password here. After an interrupted local save, retry identity with the original sender and device. The owner must approve again.")
 		return 0
 	}
 	mode := args[0]
@@ -303,7 +303,7 @@ func requestDevice(args []string) int {
 	defer cancel()
 	err = app.RequestDevice(ctx, cfg, mode, host, pin)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Enrollment failed. Check the selected installation, keyring, administrator pin, connection and decision.")
+		fmt.Fprintln(os.Stderr, "Enrollment failed. Check the installation, keyring, administrator pin, connection and decision. If identity saving was interrupted, resolve any worker name conflict and retry with the same sender. Preserve the identity files.")
 		return 1
 	}
 	fmt.Println("Device enrollment saved. Network selection is separate.")

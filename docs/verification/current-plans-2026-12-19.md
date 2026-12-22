@@ -74,6 +74,10 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Reserve the incomplete component on a disposable Linux volume. Simulate allocation failure before fetch, reject concurrent staging and resume after cancellation and interrupted local import.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
+### Stage 0.8 evidence on 0.2.42
+
+The [published device checks](../../journal/2026-12-22.md#0242-delivery-and-physical-controls) confirm the off-LAN control, phone discovery lifetime and primary bridge connectivity. They leave the second bridge, authenticated live operations and endpoint changes open. [Resource observations](../../journal/2026-12-22.md#stage-01-and-04--resource-comparison) isolate the additional cost of routed reads in the fixture. The direct median was close to the investigation threshold. [Recovery checks](../../journal/2026-12-22.md#v01-and-v11--signed-linux-recovery-on-0242) cover the two service roles and a private GNOME session. The [approved-response interruption](../../journal/2026-12-22.md#phase-10--interrupted-enrollment-replies-after-0242) is a subsequent receiver test.
+
 ### Stage 0.7a reference review through 0.2.41
 
 | Reference | Evidence and limit |

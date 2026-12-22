@@ -148,3 +148,17 @@ Verify a reloaded admin head with the event table unavailable in a disposable ow
 Apply a one-transition history window in a temporary worker database with a signed completion and an active lease. Restart, verify stable artifact and signature, prevent early replacement, expire the lease and require a new fence. Check that cancellation retains all attempt outcomes and that revoked users lose access independently of record retention.
 
 - [x] Verify [active lease and signed result retention](../../journal/2026-12-22.md#stage-06--retention-with-an-active-lease) through compaction and restart. The owner keeps attempt history, referenced digests and signed receipts. This does not implement an expiry policy for unrelated record families.
+
+### Phase 10 · Interrupted approved responses
+
+Exercise both request kinds after owner approval over loopback. Interrupt the receiver during the response, reject incomplete results and reuse of the old approval, then require a fresh inbox decision for successful retry. Use only generated test identities and retain the separate physical transfer gate.
+
+- [x] Verify [interrupted replies after approval](../../journal/2026-12-22.md#phase-10--interrupted-enrollment-replies-after-0242) for both request types on isolated connections. Retain the hardware and local persistence gates.
+
+### Phase 10 · Recovery after a local identity transfer interruption
+
+Reproduce a directory conflict after a receiver has stored a new encrypted identity. Preserve the original encrypted file and all existing worker pins. For a stopped installation record a pending receipt using public sender, user and device identifiers only. Require the same identities, another explicit owner approval and local password verification before retry. Clear the pending state in the same transaction as the completed binding and worker list. Reject unrelated identities, wrong passwords, changed pins and retries after completion. Never treat a pending entry as authorization. Exercise only temporary roots and synthetic users.
+
+The [0.2.42 interruption and receiver tests](../../journal/2026-12-22.md#phase-10--local-enrollment-save-interruption) verified the prior failure, scoped retry and rollback. Keep the packaged retry, physical enrollment and wider identity outcomes separate.
+
+The [timed packaged check](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) verified expiry and subsequent identity and relay refusals on private Linux loopback.

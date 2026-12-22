@@ -100,6 +100,10 @@ func (p *Personal) Create(name string, password []byte) error {
 }
 
 func (p *Personal) Import(data, password []byte) error {
+	return p.importBundle(data, password, nil)
+}
+
+func (p *Personal) importBundle(data, password []byte, beforeWrite func(string) error) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	bundle, key, err := unlockBundle(data, password)
@@ -115,6 +119,9 @@ func (p *Personal) Import(data, password []byte) error {
 	err = os.MkdirAll(dir, 0700)
 	if err == nil {
 		err = protectDirectory(dir)
+	}
+	if err == nil && beforeWrite != nil {
+		err = beforeWrite(Fingerprint(bundle.Profile.Profile.Public))
 	}
 	if err == nil {
 		err = atomicWrite(p.path, data, 0600)

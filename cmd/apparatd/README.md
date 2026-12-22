@@ -74,3 +74,5 @@ Terminal chat always starts outbound-only. On Linux, `apparatd api-address` and 
 - `admin_help_test.go`: Exercises 15 command help paths on a missing root and checks ordinary commands keep their handlers. Run TestAdministrativeHelp under the race detector.
 
 For a single Linux worker profile follow [Changing one Linux listener](../../docs/cluster-overlay.md#changing-one-linux-listener). A single incoming grant cannot enable new forwarding. The JSON transit field lists the enabled forwarding subset. Use a separate administrative connection for recovery.
+
+If an approved request-device identity transfer stops after writing the encrypted identity but before committing the directory, resolve any saved worker name conflict and repeat the same command. Use the same sender pin, local installation and personal password. The administrator must approve a new five-minute request. Completed installations and unrelated users remain ineligible for this retry. Never remove the identity files to retry. See [personal device pairing](../../docs/node-identity.md#personal-device-pairing).

@@ -224,7 +224,7 @@ The knowledge declaration comes first in `chat_tools.go` and points to setup, me
 - `device_setup.go`: receives the approved grant or password-protected identity on a stopped installation.
 - `relay_grant.go`: restricts a device-only relay to approved callers and pinned final workers.
 - `mesh_hints.go`: carries a signed, expiring alternate hop on compatible connections. A hint cannot authorize service access.
-- `device_requests_linux_test.go`: verifies single-use Cluster decisions, exact expiry, restart-safe blocks and real TLS enrollment with isolated accounts. TestMeshSearchRecovery checks the four-attempt cap and authentication through a fifth candidate on retry. TestMeshRouteCache checks expiry-ordered eviction at 256 entries and delayed failure handling.
+- `device_requests_linux_test.go`: verifies single-use Cluster decisions, exact expiry, restart-safe blocks and real TLS enrollment with isolated accounts. TestDeviceRequestExchange cuts each approved response, rejects partial data and requires a new decision. TestMeshSearchRecovery checks the four-attempt cap and authentication through a fifth candidate on retry. TestMeshRouteCache checks expiry-ordered eviction at 256 entries and delayed failure handling.
 - `mesh_device_jobs_test.go`: TestMeshDeviceJobs runs the owner job and lease protocol over authenticated transit, checking withdrawal, wrong executor, retry, signature, cancellation and read recovery with isolated stores.
 - `device_jobs.go`: polls explicitly enrolled hash owners on the active roster. Stops on shutdown, skips withdrawn peers and retries a lost response with the original identity. TestMeshDeviceJobs checks route and permission failures.
 
@@ -264,3 +264,5 @@ TestPackagedForeground in packaged_test.go runs the personal peer observer group
 TestPackagedPausedInventory stalls a disposable TLS connection, cancels the inventory cycle and checks that the last observed inventory and busy state survive. Explicit access denials remain authoritative. A pause must not turn into a retry warning or a lost worker.
 
 - `workspace_capture_linux_test.go`: TestMeshConcurrentWorkspace measures competing client reads and verifies conditional edits with two device keys. TestMeshWorkspaceCapture matches a synthetic owner read on both sides of the relay, checks local fallback, recording, reopening and a cancelled export callback. Run with the race detector. The callback substitutes for the Android picker.
+
+device_setup.go handles retries of an interrupted identity receipt for a stopped installation. Before contacting the sender it checks an existing user against the pending save. Require new approval, the original pin and local password verification. TestInterruptedIdentitySave in enrollment_linux_test.go uses conflicting worker names to check rollback, restart, wrong principals, preserved encrypted bytes and completion.

@@ -242,3 +242,5 @@ Verify the package, signer and monotonic version checks used at download and ins
 Exercise the Linux network page with synthetic profile snapshots and delayed owner responses. Check cancellation, stale revision recovery, legacy inbound-only preservation and an explicit client-only save through the action provider and shared input at both widths. Keep settings on the operating installation unchanged.
 
 - [x] Exercise the [network form](../../journal/2026-12-22.md#v19--network-form-recovery) on both Xvfb layouts and [Linux system unlock](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) on a temporary graphical session. Actual login, logout and reboot qualification remains separate.
+
+[0.2.42](../../journal/2026-12-22.md#v01-and-v11--signed-linux-recovery-on-0242) covered a read-only unavailable home, live OS unlock retry and fallback after losing a personal credential in disposable sessions. [Interrupted device replies](../../journal/2026-12-22.md#phase-10--interrupted-enrollment-replies-after-0242) cover the receiver before persistence. Login-manager, other account and hardware tests remain separate.

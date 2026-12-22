@@ -597,3 +597,7 @@ Phase 10 and the README's selected network rule require the Go DNS-SD browser an
 ### Stage 0.7a and 0.7d · Reference and installed-model audit
 
 The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#stage-07a-reference-review-through-0241) record the 0.2.41 baseline and outstanding physical limits. The [installed replay](../../journal/2026-12-22.md#stage-07d--installed-replay-on-0241) failed one missing-route lookup despite passing the separate mesh onboarding question. Retain the failure and leave the wider usability and physical gates open.
+
+### Stage 0.1–0.8 · 0.2.42 checkpoint
+
+[Published results and device controls](../../journal/2026-12-22.md#0242-delivery-and-physical-controls) cover the 137 race and 47 rendered cases. [Repeated refresh and heap measurements](../../journal/2026-12-22.md#stage-01-and-04--resource-comparison) retained direct timing as an investigation item. [Packaged withdrawal and OS credential checks](../../journal/2026-12-22.md#v01-and-v11--signed-linux-recovery-on-0242) passed in isolation. The physical phone exercised foreground search and shutdown with no direct worker path. The second desktop was offline and the personal session locked. Remaining physical gate rows and later-stage dependencies are unchanged.

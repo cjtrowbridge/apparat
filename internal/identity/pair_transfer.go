@@ -56,6 +56,12 @@ func (p *Personal) PairOffer(receiver ed25519.PublicKey, workers []domain.Cluste
 var errTransfer = errors.New("personal identity transfer could not be verified")
 
 func (p *Personal) AcceptPair(raw, password []byte, receiver ed25519.PublicKey) ([]domain.ClusterDevice, error) {
+	return p.ReceivePair(raw, password, receiver, nil)
+}
+
+// ReceivePair calls beforeWrite only after verifying a new bundle and password.
+// It passes the public user fingerprint, never the transfer or local secret.
+func (p *Personal) ReceivePair(raw, password []byte, receiver ed25519.PublicKey, beforeWrite func(string) error) ([]domain.ClusterDevice, error) {
 	var packet signedTransfer
 	if len(raw) > 256<<10 {
 		return nil, errTransfer
@@ -85,7 +91,7 @@ func (p *Personal) AcceptPair(raw, password []byte, receiver ed25519.PublicKey) 
 		}
 		return data.Workers, nil
 	}
-	err = p.Import(bundle, password)
+	err = p.importBundle(bundle, password, beforeWrite)
 	if err != nil {
 		return nil, err
 	}

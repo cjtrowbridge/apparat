@@ -33,7 +33,10 @@ func RequestDevice(ctx context.Context, cfg config.Config, kind, host, pin strin
 	dir := filepath.Join(cfg.RootDir, "user-identity")
 	_, statErr := os.Lstat(filepath.Join(dir, "user.json"))
 	if !os.IsNotExist(statErr) {
-		return errors.New("an existing identity must be preserved")
+		info, dbErr := os.Lstat(cfg.DatabasePath)
+		if statErr != nil || kind != "identity" || dbErr != nil || !info.Mode().IsRegular() {
+			return errors.New("an existing identity must be preserved")
+		}
 	}
 	keys := identity.NewSession(cfg.IdentityDir)
 	defer keys.Lock()
@@ -47,6 +50,9 @@ func RequestDevice(ctx context.Context, cfg config.Config, kind, host, pin strin
 	defer func() {
 		_ = db.Close()
 	}()
+	if statErr == nil && !pendingIdentitySave(ctx, db, dir, keys, pin) {
+		return errors.New("an existing identity must be preserved")
+	}
 	if db.Migrate(ctx) != nil {
 		return errRequest
 	}
@@ -87,9 +93,27 @@ func RequestDevice(ctx context.Context, cfg config.Config, kind, host, pin strin
 	if !ok {
 		return errRequest
 	}
+	return receiveStoppedIdentity(ctx, db, dir, keys, pin, reply.Identity, []byte(password))
+}
+
+func pendingIdentitySave(ctx context.Context, db *persistence.DB, dir string, keys *identity.Session, pin string) bool {
+	user, err := identity.NewPersonal(dir).StoredFingerprint()
+	return err == nil && db.IdentitySavePending(ctx, pin, identity.Fingerprint(keys.Public()), user)
+}
+
+func receiveStoppedIdentity(ctx context.Context, db *persistence.DB, dir string, keys *identity.Session, pin string, raw, password []byte) error {
 	person := identity.NewPersonal(dir)
 	defer person.Lock()
-	devices, err := person.AcceptPair(reply.Identity, []byte(password), keys.Public())
+	device := identity.Fingerprint(keys.Public())
+	_, statErr := os.Lstat(filepath.Join(dir, "user.json"))
+	if !os.IsNotExist(statErr) {
+		if statErr != nil || !pendingIdentitySave(ctx, db, dir, keys, pin) || person.Unlock(password) != nil || !db.IdentitySavePending(ctx, pin, device, person.Fingerprint()) {
+			return errRequest
+		}
+	}
+	devices, err := person.ReceivePair(raw, password, keys.Public(), func(user string) error {
+		return db.BeginIdentitySave(ctx, pin, device, user)
+	})
 	if err != nil {
 		return errRequest
 	}
@@ -97,5 +121,5 @@ func RequestDevice(ctx context.Context, cfg config.Config, kind, host, pin strin
 	if err != nil {
 		return errRequest
 	}
-	return db.RememberPairedDevice(ctx, profile, binding, devices)
+	return db.FinishIdentitySave(ctx, pin, profile, binding, devices)
 }

@@ -78,6 +78,12 @@ Each authenticated connection may have one active request. The sender allows fou
 
 Identity approval signs the encrypted portable bundle and saved worker pins for the certified receiver key. The receiver verifies the signature and password locally. The recovery password and system unlock references stay local. Relay approval only issues a signed public routing grant. See [bridge setup](cluster-overlay.md#adding-and-testing-a-second-linux-bridge).
 
+### Recovering an interrupted identity save
+
+For [request-device identity](../cmd/apparatd/README.md) on a stopped Linux installation, the encrypted personal file can reach disk before the public device binding and worker directory commit. Leave the file in place. Resolve any conflicting worker name at the source while preserving the verified worker pins. Repeat the same command on the original receiver with the original sender pin. Compare the device keys and approve the new five-minute request in Cluster. Enter the personal password on the receiver. A successful save retains the encrypted file and clears the pending record. Reopen the installation and verify the expected workers by fingerprint.
+
+This retry requires the same user, sender and receiver. Ordinary existing installations without an interrupted save refuse the transfer. Older releases through 0.2.42 did not write a pending record. Upgrading cannot establish that an earlier save was interrupted. Preserve those keys and use normal personal unlock to check saved workers before requesting any missing access. A relay request cannot resume an identity save. If the private file, device key or original database is missing or damaged, use the normal identity recovery procedure. Never replace keys to force an enrollment.
+
 ## Worker administration and app replicas
 
 After authenticating to a pinned worker, personal apps post a view revision and reader-specific queue cursors to `/v1/sync`. An unchanged batch returns an empty JSON object. Changes to worker governance return a signed snapshot binding the worker, cluster, user and device. The recipient verifies that signature and commits the new view and any removals to SQLite. Queue pages contain up to 64 visible transitions per pool. A changed snapshot arrives before queue catch-up. Apps reduce repeated network activity by coalescing triggers, using the policy interval and backing off on errors. A confirmed denial invalidates the reader's replica.

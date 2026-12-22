@@ -38,3 +38,5 @@ Identity code must redact private keys, passphrases, tokens, raw prompts, raw vo
 - `relay_hint.go`: signs and checks expiring, worker-specific relay candidates. Invalid or stale hints are ignored.
 
 DiagnosticIdentity requires an active, consistent device generation. Its unlock counter changes at lock, install and successful unlock. Personal.UnlockEpoch lets encrypted installations bind diagnostic reads to one continuous personal session. TestLocalDiagnosticOwner and TestLocalDiagnosticManifest in the HTTP adapter cover lock, re-entry and unavailable keys.
+
+ReceivePair in pair_transfer.go accepts a pre-write callback for a new personal identity. importBundle in personal.go runs it after transfer, password and destination checks and before installing the encrypted bundle. The callback receives only the public user fingerprint. A callback failure stops installation. Ordinary imports and existing unlocked users skip this hook. Verify with TestInterruptedIdentitySave in internal/app.

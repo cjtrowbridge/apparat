@@ -1,16 +1,20 @@
 // Check the restricted first-pairing control path with a real private socket.
-// The disposable receiver stands in for the code exchange tested by HTTP API.
+// Test interrupted saves with synthetic approved transfers and a reopened database.
 package app
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/localclient"
 	"github.com/cjtrowbridge/apparat/internal/config"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
 type pairingFixture struct {
@@ -93,5 +97,100 @@ func TestEnrollmentBoundary(t *testing.T) {
 	service.Close()
 	if n.DirectoryOwner() != "" || n.Keys.State() != "unlocked" {
 		t.Fatal("incorrect post-transfer lock")
+	}
+}
+
+func TestInterruptedIdentitySave(t *testing.T) {
+	ctx := t.Context()
+	path, _ := windowFixture(t)
+	db := openWindow(t, path).database
+	dir := t.TempDir()
+	owner := fixtureActor(t, "Owner")
+	sender := identity.Fingerprint(owner.device.Public())
+	receiver := fixtureDevice(t)
+	other := fixtureActor(t, "Other")
+	pin := identity.Fingerprint(other.device.Public())
+	password := []byte("acceptance fixture password")
+	a := domain.ClusterDevice{Host: "fixture", Fingerprint: pin, Cluster: "c", Address: "192.0.2.1:44571"}
+	b := a
+	b.Fingerprint = sender
+	raw, err := owner.person.PairOffer(receiver.Public(), []domain.ClusterDevice{a, b})
+	mustInference(t, err)
+	if receiveStoppedIdentity(ctx, db, dir, receiver, sender, raw, password) == nil {
+		t.Fatal("conflicting worker pins accepted")
+	}
+	read := func() []byte {
+		data, e := os.ReadFile(filepath.Join(dir, "user.json"))
+		mustInference(t, e)
+		return data
+	}
+	before := read()
+	if !pendingIdentitySave(ctx, db, dir, receiver, sender) || pendingIdentitySave(ctx, db, dir, fixtureDevice(t), sender) {
+		t.Fatal("interrupted save not bound to original receiver")
+	}
+	mustInference(t, db.Close())
+	db = openWindow(t, path).database
+	workers, err := db.KnownWorkers(ctx, owner.person.Fingerprint())
+	mustInference(t, err)
+	if len(workers) != 0 {
+		t.Fatal("partial directory committed")
+	}
+	valid, err := owner.person.PairOffer(receiver.Public(), []domain.ClusterDevice{a})
+	mustInference(t, err)
+	different, err := other.person.PairOffer(receiver.Public(), nil)
+	mustInference(t, err)
+	if receiveStoppedIdentity(ctx, db, dir, receiver, sender, different, password) == nil ||
+		receiveStoppedIdentity(ctx, db, dir, receiver, pin, valid, password) == nil ||
+		receiveStoppedIdentity(ctx, db, dir, receiver, sender, valid, []byte("wrong")) == nil {
+		t.Fatal("retry accepted changed user, sender or password")
+	}
+	mustInference(t, receiveStoppedIdentity(ctx, db, dir, receiver, sender, valid, password))
+	workers, err = db.KnownWorkers(ctx, owner.person.Fingerprint())
+	mustInference(t, err)
+	if len(workers) != 1 || workers[0].Fingerprint != pin || !bytes.Equal(before, read()) {
+		t.Fatal("directory missing or saved identity replaced")
+	}
+	if pendingIdentitySave(ctx, db, dir, receiver, sender) || receiveStoppedIdentity(ctx, db, dir, receiver, sender, valid, password) == nil {
+		t.Fatal("completed transfer was still pending")
+	}
+}
+
+// A failure before file installation and a changed receipt at commit must
+// both leave the destination without a usable registration.
+func TestIdentitySaveReceipt(t *testing.T) {
+	ctx := t.Context()
+	path, _ := windowFixture(t)
+	db := openWindow(t, path).database
+	owner := fixtureActor(t, "Owner")
+	sender := identity.Fingerprint(owner.device.Public())
+	receiver := fixtureDevice(t)
+	target := identity.Fingerprint(receiver.Public())
+	user := owner.person.Fingerprint()
+	directory := []domain.ClusterDevice{{Host: "fixture", Fingerprint: sender, Cluster: "c", Address: "192.0.2.1:44571"}}
+	packet, err := owner.person.PairOffer(receiver.Public(), directory)
+	mustInference(t, err)
+	receiverDir := t.TempDir()
+	if receiveStoppedIdentity(ctx, db, receiverDir, receiver, sender, packet, []byte("incorrect")) == nil || db.IdentitySavePending(ctx, sender, target, user) {
+		t.Fatal("incorrect password created a pending receipt")
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if receiveStoppedIdentity(cancelled, db, receiverDir, receiver, sender, packet, []byte("acceptance fixture password")) == nil {
+		t.Fatal("cancelled receipt installed an identity")
+	}
+	_, err = os.Lstat(filepath.Join(receiverDir, "user.json"))
+	if !os.IsNotExist(err) {
+		t.Fatal("wrote a personal file without a durable pending record")
+	}
+	profile, binding, err := owner.person.Credentials(receiver.Public())
+	mustInference(t, err)
+	mustInference(t, db.BeginIdentitySave(ctx, sender, target, user))
+	if db.FinishIdentitySave(ctx, target, profile, binding, directory) == nil || !db.IdentitySavePending(ctx, sender, target, user) {
+		t.Fatal("nonmatching sender consumed the pending receipt")
+	}
+	rows, err := db.KnownWorkers(ctx, user)
+	mustInference(t, err)
+	if len(rows) != 0 {
+		t.Fatal("nonmatching receipt left a partial registration")
 	}
 }
