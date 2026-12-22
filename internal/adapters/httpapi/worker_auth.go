@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -25,6 +26,31 @@ type credential struct {
 	access persistence.Access
 	until  time.Time
 }
+
+// A socket retains the original worker pin across key lock and replacement.
+// Only a missing membership row is an explicit workspace denial.
+type workerStream struct {
+	credential
+	keys   *identity.Session
+	worker string
+}
+
+func (a *workerAuth) streamAccess(ctx context.Context, stream workerStream) error {
+	pub := stream.keys.Public()
+	if !time.Now().Before(stream.until) || len(pub) == 0 || identity.Fingerprint(pub) != stream.worker {
+		return domain.ErrUnavailable
+	}
+	_, err := a.db.CurrentAccess(ctx, stream.access.Cluster, stream.access.User, stream.access.Device)
+	if err != nil {
+		return err
+	}
+	paused, err := a.db.IsPaused(ctx, stream.access.Cluster, stream.worker)
+	if paused || err != nil {
+		return domain.ErrUnavailable
+	}
+	return nil
+}
+
 type workerAuth struct {
 	inference    InferenceAPI
 	modelChanged chan struct{}
@@ -186,8 +212,9 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 			a.chatModels(w, r, access, worker)
 			return true
 		}
+		stream := workerStream{record, keys, worker}
 		if r.URL.Path == "/v1/inference/preview" {
-			a.previewSocket(w, r, record)
+			a.previewSocket(w, r, stream)
 			return true
 		}
 		if r.URL.Path == "/v1/inference/live" {
@@ -196,11 +223,11 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 				respond(w, 503, "inference unavailable")
 				return true
 			}
-			a.watchChanges(w, r, record, s.InferenceSignal)
+			a.watchChanges(w, r, stream, s.InferenceSignal)
 			return true
 		}
 		if r.URL.Path == "/v1/chat/models/live" {
-			a.modelLive(w, r, record)
+			a.watchChanges(w, r, stream, a.modelSignal)
 			return true
 		}
 		if r.URL.Path == "/v1/inventory/hardware" {
@@ -216,7 +243,7 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 			return true
 		}
 		if r.URL.Path == "/v1/workspace/live" {
-			a.live(w, r, record, worker)
+			a.live(w, r, stream)
 			return true
 		}
 		if r.URL.Path == "/v1/workspace" {

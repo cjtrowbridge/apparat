@@ -28,8 +28,8 @@ type Notice struct {
 	Screen   *domain.WorkspaceView
 }
 
-func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credential, worker string) {
-	if r.Method != "GET" || !a.db.OwnerConfirmed(r.Context(), worker) {
+func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerStream) {
+	if r.Method != "GET" || !a.db.OwnerConfirmed(r.Context(), record.worker) {
 		respond(w, 403, map[string]string{"error": "access_denied"})
 		return
 	}
@@ -98,10 +98,7 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 		}
 		sequence := uint64(0)
 		send := func(sub Watch, reset bool) bool {
-			if time.Now().After(record.until) {
-				return false
-			}
-			_, err := a.db.CurrentAccess(ctx, record.access.Cluster, record.access.User, record.access.Device)
+			err := a.streamAccess(ctx, record)
 			if !allowed(err) {
 				return false
 			}
@@ -170,10 +167,7 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record credent
 					}
 				}
 			case <-accessTick.C:
-				if time.Now().After(record.until) {
-					return
-				}
-				_, err := a.db.CurrentAccess(ctx, record.access.Cluster, record.access.User, record.access.Device)
+				err := a.streamAccess(ctx, record)
 				if !allowed(err) {
 					return
 				}

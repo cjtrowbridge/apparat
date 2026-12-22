@@ -145,7 +145,6 @@ func TestMeshModelRetry(t *testing.T) {
 		t.Helper()
 		reply, err := a.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
 		mustInference(t, err)
-		n.rememberStatus(ctx, user, worker, reply.Status)
 		return reply.Status
 	}
 	start := func() (context.CancelFunc, <-chan bool, domain.InferenceStatus) {
@@ -176,14 +175,31 @@ func TestMeshModelRetry(t *testing.T) {
 			}
 		}
 	}
+	// Two independent consoles must recover via the normal watch loop.
+	// The driver's status reads never populate either console's cache.
+	watch, stopWatch := context.WithCancel(ctx)
+	defer stopWatch()
+	for _, console := range []*Runtime{n, second} {
+		console.discoveryWorkers.Add(1)
+		go console.watchModelWorkers(watch)
+		t.Cleanup(console.discoveryWorkers.Wait)
+	}
 	observe := func(want domain.ModelSetup) {
 		t.Helper()
-		reply, e := observer.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
-		mustInference(t, e)
-		second.rememberStatus(ctx, user, worker, reply.Status)
-		if reply.Status.Setups[tag] != want || second.database.TransferReplica(ctx, user, worker, tag) != want {
-			t.Fatal("second client disagreed with destination", want.Phase)
+		started := time.Now()
+		for i, console := range []*Runtime{n, second} {
+			for {
+				v, ok := console.peerInference.Load(user + "/" + worker)
+				if ok && v.(domain.InferenceStatus).Setups[tag] == want && console.database.TransferReplica(ctx, user, worker, tag) == want {
+					break
+				}
+				if time.Since(started) > 15*time.Second {
+					t.Fatal("console did not converge", i, want.Phase)
+				}
+				time.Sleep(25 * time.Millisecond)
+			}
 		}
+		t.Log("both consoles observed", want.Phase, time.Since(started))
 	}
 	original := q
 	interrupt, done, first := start()
@@ -239,6 +255,9 @@ func TestMeshModelRetry(t *testing.T) {
 	}
 	final := status().Setups[tag]
 	observe(final)
+	stopWatch()
+	n.discoveryWorkers.Wait()
+	second.discoveryWorkers.Wait()
 	mustInference(t, send(q))
 	if !errors.Is(send(original), domain.ErrSetupChanged) {
 		t.Fatal("delayed admission revived superseded model transfer")
@@ -309,76 +328,5 @@ func TestMeshModelRetry(t *testing.T) {
 	q.ID = commandID()
 	if pool.orderModel(ctx, a.c.Access, q) == nil {
 		t.Fatal("paused worker accepted a new install")
-	}
-}
-
-func TestModelAccessWithdrawal(t *testing.T) {
-	ctx := t.Context()
-	owner, guest := fixtureActor(t, "Owner"), fixtureActor(t, "Guest")
-	port := stalledModelRegistry(t)
-	a := workerFixture(t, owner.person, owner.device, port)
-	admin := a.c
-	login := func() *httpapi.WorkerClient {
-		t.Helper()
-		client, err := httpapi.OpenWorker(ctx, a.peer.Address, a.peer.ID, guest.person, guest.device)
-		mustInference(t, err)
-		return client
-	}
-	user := login().Access.User
-	var base uint64
-	var hash string
-	change := func(kind, target, value, service string) {
-		t.Helper()
-		edit := identity.PolicyEdit{ID: commandID(), Kind: kind, Target: target, Value: value, Service: service, Cluster: admin.Access.Cluster, Base: base}
-		event, err := admin.ChangePolicy(ctx, owner.person, owner.device, edit, hash)
-		mustInference(t, err)
-		hash = event.Hash()
-		base++
-	}
-	change("order_on_worker", a.peer.ID, admin.Access.User, admin.Access.Device)
-	change("user_role", user, "admin", "")
-	a.c = login()
-	_, _ = routeFixtureClients(t, guest.person, guest.device, port, &a)
-	const tag = "laya:latest"
-	q := domain.InferenceCommand{ID: commandID(), Operation: "install-model", Pool: "decision-generation", Model: domain.ModelRef{Worker: a.peer.ID, Name: tag, Provider: "ollama"}}
-	_, err := a.c.Inference(ctx, q)
-	mustInference(t, err)
-	stopped, cancel := context.WithCancel(ctx)
-	cancel()
-	s := &a.p.setup
-	s.mu.Lock()
-	err = a.p.cancelQueuedSetup(stopped, tag, s.results[tag])
-	intact := s.pending != nil && s.results[tag].Phase == "Queued"
-	s.mu.Unlock()
-	if err == nil || !intact {
-		t.Fatal("failed cancellation lost queued setup")
-	}
-	run, stop := context.WithTimeout(ctx, 12*time.Second)
-	defer stop()
-	done := make(chan bool, 1)
-	go func() {
-		done <- a.p.nextSetup(run)
-	}()
-	for s.snapshot()[tag].Completed != 32 {
-		select {
-		case <-done:
-			t.Fatal("setup did not reach registry", s.snapshot()[tag].Phase)
-		case <-run.Done():
-			t.Fatal("setup did not start")
-		case <-time.After(25 * time.Millisecond):
-		}
-	}
-	change("user_role", user, "approved", "")
-	select {
-	case <-done:
-	case <-time.After(5 * time.Second):
-		t.Fatal("withdrawal did not stop transfer")
-	}
-	if s.snapshot()[tag].Phase != "Access withdrawn" {
-		t.Fatal("missing withdrawal status", s.snapshot()[tag].Phase)
-	}
-	q.ID = commandID()
-	if a.p.orderModel(ctx, a.c.Access, q) == nil {
-		t.Fatal("stale role started another download")
 	}
 }

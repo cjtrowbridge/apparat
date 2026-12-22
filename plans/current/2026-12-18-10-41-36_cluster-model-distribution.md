@@ -123,3 +123,7 @@ TestMeshModelRetry reproduced a cancelled job returning to Downloading after the
 ### December 22 · Physical inventory comparison
 
 On Azula the unlocked Pixel 4a (0.2.28) refreshed Cluster and Decision Generation. Two presses of the right Columns arrow exposed the three workers. Six established transit connections were visible on the Linux VPN interface. The attached Linux client (0.2.19) refreshed the same table. All twelve cells agreed. P40 offered Copy for Laya and Clef from V100 and for Nemotron and Clef 2 from trashcan0. V100 showed Ready for Laya, Runner check failed for Clef and the same two copies from trashcan0. All four on trashcan0 were Installed. This covers the narrow and wide inventory comparison. No production model was changed or worker interrupted mid-transfer.
+
+### December 22 · Check D · Automatic observer recovery
+
+Stage 0.5 and Phase 12. The previous fixture manually copied status into each console. TestMeshModelRetry now uses two independent watch loops and two relays. The isolated worker restarts from the original database while the mock registry is stalled at 32 of 100 bytes. Both consoles must agree with the destination in memory and in SQLite for Downloading, Interrupted, a new Downloading attempt and Cancelled. Three race runs observed Interrupted in 10.045–10.094 seconds. The consoles required no refresh. The physical grid comparison above and this isolated restart still leave a simultaneous physical transfer and restart open.

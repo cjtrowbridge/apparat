@@ -28,10 +28,7 @@ func (a *workerAuth) modelSignal() <-chan struct{} {
 	}
 	return a.modelChanged
 }
-func (a *workerAuth) modelLive(w http.ResponseWriter, r *http.Request, c credential) {
-	a.watchChanges(w, r, c, a.modelSignal)
-}
-func (a *workerAuth) watchChanges(w http.ResponseWriter, r *http.Request, c credential, changed func() <-chan struct{}) {
+func (a *workerAuth) watchChanges(w http.ResponseWriter, r *http.Request, c workerStream, changed func() <-chan struct{}) {
 	if r.Method != "GET" {
 		respond(w, 405, "GET required")
 		return
@@ -47,18 +44,35 @@ func (a *workerAuth) watchChanges(w http.ResponseWriter, r *http.Request, c cred
 		}()
 		end := time.NewTimer(time.Until(c.until))
 		defer end.Stop()
-		for {
-			signal := changed()
-			_, err := a.db.CurrentAccess(r.Context(), c.access.Cluster, c.access.User, c.access.Device)
-			if err != nil {
-				return
-			}
-			_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-			if websocket.JSON.Send(ws, true) != nil {
-				return
+		// Clients only receive hints. Detect disconnects even when the
+		// worker is quiet and reject unsolicited application frames.
+		ws.MaxPayloadBytes = 32
+		ended := make(chan struct{})
+		go func() {
+			defer close(ended)
+			var unused string
+			_ = ws.SetReadDeadline(c.until)
+			_ = websocket.Message.Receive(ws, &unused)
+		}()
+		tick := time.NewTicker(2 * time.Second)
+		defer tick.Stop()
+		signal := changed()
+		notify := true
+		for a.streamAccess(r.Context(), c) == nil {
+			if notify {
+				_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
+				if websocket.JSON.Send(ws, true) != nil {
+					return
+				}
 			}
 			select {
 			case <-signal:
+				signal = changed()
+				notify = true
+			case <-tick.C:
+				notify = false
+			case <-ended:
+				return
 			case <-end.C:
 				return
 			case <-a.gitContext.Done():

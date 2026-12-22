@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func (a *workerAuth) previewSocket(w http.ResponseWriter, r *http.Request, c credential) {
+func (a *workerAuth) previewSocket(w http.ResponseWriter, r *http.Request, c workerStream) {
 	job := r.URL.Query().Get("job")
 	provider, ok := a.inference.(interface {
 		OpenPreview(string, string) (func(int) domain.PreviewFrame, error)
@@ -42,12 +42,14 @@ func (a *workerAuth) previewSocket(w http.ResponseWriter, r *http.Request, c cre
 		}()
 		tick := time.NewTicker(100 * time.Millisecond)
 		defer tick.Stop()
+		accessTick := time.NewTicker(2 * time.Second)
+		defer accessTick.Stop()
 		offset := 0
 		last := ""
 		for time.Now().Before(c.until) {
 			frame := read(offset)
 			if last != frame.Stage || frame.Text != "" || frame.Done {
-				_, err := a.db.CurrentAccess(r.Context(), c.access.Cluster, c.access.User, c.access.Device)
+				err := a.streamAccess(r.Context(), c)
 				if err != nil {
 					return
 				}
@@ -59,6 +61,12 @@ func (a *workerAuth) previewSocket(w http.ResponseWriter, r *http.Request, c cre
 				last = frame.Stage
 			}
 			select {
+			case <-accessTick.C:
+				if a.streamAccess(r.Context(), c) != nil {
+					return
+				}
+			case <-a.gitContext.Done():
+				return
 			case <-disconnected:
 				return
 			case <-r.Context().Done():

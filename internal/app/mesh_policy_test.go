@@ -3,10 +3,12 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -137,4 +139,196 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	if cursor() != head {
 		t.Fatal("new administrator session did not rebuild receipts")
 	}
+	closed := idleModelStreams(t, reader)
+	role("blocked")
+	closed()
+}
+
+func idleModelStreams(t *testing.T, client *httpapi.WorkerClient) func() {
+	t.Helper()
+	ctx, cancel := context.WithCancel(t.Context())
+	t.Cleanup(cancel)
+	type event struct {
+		name  string
+		ended bool
+	}
+	events := make(chan event, 8)
+	for name, watch := range map[string]func(context.Context, func()) error{"settings": client.WatchModels, "inference": client.WatchInference} {
+		go func() {
+			send := func(ended bool) {
+				select {
+				case events <- event{name, ended}:
+				case <-ctx.Done():
+				}
+			}
+			_ = watch(ctx, func() {
+				send(false)
+			})
+			send(true)
+		}()
+	}
+	wait := func(ended bool) {
+		t.Helper()
+		timeout := time.NewTimer(4 * time.Second)
+		defer timeout.Stop()
+		pending := map[string]bool{"settings": true, "inference": true}
+		for len(pending) > 0 {
+			select {
+			case e := <-events:
+				if !pending[e.name] || e.ended != ended {
+					t.Fatal("unexpected idle stream event", e)
+				}
+				delete(pending, e.name)
+			case <-timeout.C:
+				t.Fatal("idle stream timeout", pending, "waiting for closure", ended)
+			}
+		}
+	}
+	wait(false)
+	return func() {
+		t.Helper()
+		wait(true)
+	}
+}
+
+func TestMeshIdlePause(t *testing.T) {
+	actor := fixtureActor(t, "Owner")
+	port := stalledModelRegistry(t)
+	target := workerFixture(t, actor.person, actor.device, port)
+	admin := target.c
+	_, _ = routeFixtureClients(t, actor.person, actor.device, port, &target)
+	closed := idleModelStreams(t, target.c)
+	time.Sleep(2200 * time.Millisecond)
+	pause, err := actor.person.Propose(actor.device, identity.PolicyEdit{Kind: "device_participation", Cluster: admin.Access.Cluster, Target: target.peer.ID, ID: commandID(), Base: 1, Value: "paused"})
+	mustInference(t, err)
+	_, err = admin.Participation(t.Context(), &pause)
+	mustInference(t, err)
+	closed()
+}
+
+func TestIdleWorkerLock(t *testing.T) {
+	actor := fixtureActor(t, "Owner")
+	target := workerFixture(t, actor.person, actor.device, stalledModelRegistry(t))
+	closed := idleModelStreams(t, target.c)
+	target.p.keys.Lock()
+	closed()
+}
+
+func TestModelAccessWithdrawal(t *testing.T) {
+	ctx := t.Context()
+	owner, guest := fixtureActor(t, "Owner"), fixtureActor(t, "Guest")
+	port := stalledModelRegistry(t)
+	a := workerFixture(t, owner.person, owner.device, port)
+	admin := a.c
+	login := func() *httpapi.WorkerClient {
+		t.Helper()
+		client, err := httpapi.OpenWorker(ctx, a.peer.Address, a.peer.ID, guest.person, guest.device)
+		mustInference(t, err)
+		return client
+	}
+	user := login().Access.User
+	var base uint64
+	var hash string
+	change := func(kind, target, value, service string) {
+		t.Helper()
+		edit := identity.PolicyEdit{ID: commandID(), Kind: kind, Target: target, Value: value, Service: service, Cluster: admin.Access.Cluster, Base: base}
+		event, err := admin.ChangePolicy(ctx, owner.person, owner.device, edit, hash)
+		mustInference(t, err)
+		hash = event.Hash()
+		base++
+	}
+	change("order_on_worker", a.peer.ID, admin.Access.User, admin.Access.Device)
+	change("user_role", user, "admin", "")
+	a.c = login()
+	_, _ = routeFixtureClients(t, guest.person, guest.device, port, &a)
+	const tag = "laya:latest"
+	q := domain.InferenceCommand{ID: commandID(), Operation: "install-model", Pool: "decision-generation", Model: domain.ModelRef{Worker: a.peer.ID, Name: tag, Provider: "ollama"}}
+	_, err := a.c.Inference(ctx, q)
+	mustInference(t, err)
+	stopped, cancel := context.WithCancel(ctx)
+	cancel()
+	s := &a.p.setup
+	s.mu.Lock()
+	err = a.p.cancelQueuedSetup(stopped, tag, s.results[tag])
+	intact := s.pending != nil && s.results[tag].Phase == "Queued"
+	s.mu.Unlock()
+	if err == nil || !intact {
+		t.Fatal("failed cancellation lost queued setup")
+	}
+	run, stop := context.WithTimeout(ctx, 12*time.Second)
+	defer stop()
+	done := make(chan bool, 1)
+	go func() {
+		done <- a.p.nextSetup(run)
+	}()
+	for s.snapshot()[tag].Completed != 32 {
+		select {
+		case <-done:
+			t.Fatal("setup did not reach registry", s.snapshot()[tag].Phase)
+		case <-run.Done():
+			t.Fatal("setup did not start")
+		case <-time.After(25 * time.Millisecond):
+		}
+	}
+	change("user_role", user, "approved", "")
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("withdrawal did not stop transfer")
+	}
+	if s.snapshot()[tag].Phase != "Access withdrawn" {
+		t.Fatal("missing withdrawal status", s.snapshot()[tag].Phase)
+	}
+	q.ID = commandID()
+	if a.p.orderModel(ctx, a.c.Access, q) == nil {
+		t.Fatal("stale role started another download")
+	}
+}
+
+func TestMeshPrivateStreamPause(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	actor := fixtureActor(t, "Owner")
+	port := stalledModelRegistry(t)
+	target := workerFixture(t, actor.person, actor.device, port)
+	admin := target.c
+	project := domain.Project{ID: "fixture", Name: "fixture", Location: t.TempDir()}
+	mustInference(t, target.p.db.RegisterProject(ctx, project))
+	job, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	target.p.previews.Store(job, &liveGeneration{user: admin.Access.User, stage: "working"})
+	_, _ = routeFixtureClients(t, actor.person, actor.device, port, &target)
+	workspace := make(chan error, 3)
+	preview := make(chan error, 3)
+	go func() {
+		workspace <- target.c.Watch(ctx, []httpapi.Watch{{Project: project.ID, Directory: "."}}, func(httpapi.Notice) {
+			workspace <- nil
+		})
+	}()
+	go func() {
+		preview <- target.c.WatchPreview(ctx, job, func(domain.PreviewFrame) {
+			preview <- nil
+		})
+	}()
+	check := func(ended bool) {
+		t.Helper()
+		timeout := time.NewTimer(4 * time.Second)
+		defer timeout.Stop()
+		for name, stream := range map[string]chan error{"preview": preview, "workspace": workspace} {
+			select {
+			case err := <-stream:
+				if (err != nil) != ended || errors.Is(err, httpapi.ErrDenied) {
+					t.Fatal("unexpected stream event", name, err)
+				}
+			case <-timeout.C:
+				t.Fatal("idle stream timed out", name, "waiting for closure", ended)
+			}
+		}
+	}
+	check(false)
+	pause, err := actor.person.Propose(actor.device, identity.PolicyEdit{Kind: "device_participation", Cluster: admin.Access.Cluster, Target: target.peer.ID, ID: commandID(), Base: 1, Value: "paused"})
+	mustInference(t, err)
+	_, err = admin.Participation(ctx, &pause)
+	mustInference(t, err)
+	check(true)
 }

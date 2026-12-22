@@ -435,3 +435,17 @@ The Phase 10 caller audit found that model and inference subscriptions retain th
 ### December 22 · Recovery results
 
 Two shuffled race rounds passed for each of the [restart and address checks](../../internal/app/inference_recovery_test.go). A missing validator prevented execution. Once reachable, matching reservations and ownership receipts yielded a single invocation under the original attempt, including when a peer needed the packet. Conflicting attempts yielded none. Delayed withdrawal replay passed two race rounds. With the old listener still answering and the worker key unchanged, the replacement supplied busy and idle updates in both runs. This checks the inference stream. Both streams share cancellation, but the test did not measure a separate model inventory update.
+
+### December 22 · Stage 0.6–0.8 · 0.2.30
+
+[Delivery evidence](../../journal/2026-12-22.md#0230-delivery) covers main at 70a5e38, five packages, the manifest, trashcan0, Pixel 4a and 20 stamped race checks. The updated queue article passed both installed-model choices before stamping. Preserve the distinction between simulated interruption and physical failover. cj-chromebase was offline. The live alternate queue path, model transfer restart with two observers and remaining service matrix checks keep 0.8 open.
+
+### Stage 0.4–0.5 · Idle model streams and restart
+
+Phase 10 revocation and Phase 12 progress. On disposable workers verify that both pinned subscriptions detach on membership withdrawal and worker pause without a status change. Check that idle authorization polling emits no hints. Exercise independent console watches across a stalled registry transfer, worker restart and retry without manual status injection. Retain current wire formats and direct LAN restrictions for model bytes.
+
+Apply the same pause and worker identity checks to existing workspace and generation preview connections. Verify closure while idle, keep explicit workspace denial distinct from temporary worker unavailability and retain normal preview delivery and workspace reconnect behavior.
+
+### December 22 · Stage 0.4, 0.5 and 0.7a · Stream withdrawal
+
+Blocking the member and pausing the worker both left the original model and inference watches open after four seconds of silence. An independent routed workspace watch also timed out during a pause. With shared checks, TestMeshPolicyRecovery, TestMeshIdlePause, TestIdleWorkerLock and TestMeshPrivateStreamPause passed. Normal preview, workspace restart and terminal grant withdrawal passed under race detection. The [model plan](2026-12-18-10-41-36_cluster-model-distribution.md#december-22--check-d--automatic-observer-recovery) records the two automatic observers. The OpenAPI operation lists now match 29 user and 27 peer cases. Top-level request and reply field names match the Go envelope. Nested payload semantics require separate checks.
