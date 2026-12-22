@@ -143,7 +143,7 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 			}
 		}
 		n.mu.Lock()
-		if n.database != nil {
+		if n.database != nil && !n.deniedWorkers[c.Access.User+"/"+id] {
 			_ = n.database.SaveRosterInventory(ctx, id, c.Access, members)
 		}
 		n.mu.Unlock()

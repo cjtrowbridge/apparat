@@ -10,6 +10,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/adapters/telemetry"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"golang.org/x/sync/errgroup"
 	"strconv"
 	"strings"
@@ -41,6 +42,7 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 				group.Go(func() error {
 					user := n.Personal.Fingerprint()
 					key := user + "/" + w.Fingerprint
+					device := identity.Fingerprint(n.Keys.Public())
 					started := time.Now()
 					call, cancel := context.WithTimeout(ctx, 25*time.Second)
 					defer cancel()
@@ -68,6 +70,9 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 									mu.Unlock()
 								}
 							} else {
+								if errors.Is(statusErr, httpapi.ErrDenied) {
+									err = statusErr
+								}
 								n.inferenceOffline(key)
 							}
 						} else {
@@ -85,10 +90,14 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 								prior = *w.Inventory
 							}
 							prior.Retrying = true
-							n.peerInventory.Store(key, prior)
+							n.mu.Lock()
+							if !n.deniedWorkers[key] {
+								n.peerInventory.Store(key, prior)
+							}
+							n.mu.Unlock()
 						} else {
 							n.peerInventory.Delete(key)
-							if errors.Is(err, httpapi.ErrDenied) || errors.As(err, &changed) {
+							if errors.As(err, &changed) {
 								n.mu.Lock()
 								if n.database != nil {
 									_ = n.database.RememberInventory(ctx, user, w.Fingerprint, nil)
@@ -96,17 +105,11 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 								n.mu.Unlock()
 							}
 						}
-						n.notifyInventory()
-					}
-					if errors.Is(err, httpapi.ErrDenied) && !errors.Is(err, domain.ErrWorkerSessionExpired) {
-						n.peerInference.Delete(key)
-						n.mu.Lock()
-						if n.database != nil {
-							access := persistence.Access{User: user, Cluster: w.Cluster}
-							_ = n.database.SaveHardware(ctx, w.Fingerprint, access, nil)
-							_ = n.database.SaveRosterInventory(ctx, w.Fingerprint, access, domain.RosterInventory{})
+						if errors.Is(err, httpapi.ErrDenied) && !errors.Is(err, domain.ErrWorkerSessionExpired) {
+							_ = n.syncFailure(ctx, w.Fingerprint, persistence.Access{User: user, Cluster: w.Cluster, Device: device}, err)
+						} else {
+							n.notifyInventory()
 						}
-						n.mu.Unlock()
 					}
 					n.observations.Observe(telemetry.Event{Operation: "worker-inventory", Peer: w.Fingerprint, Failed: err != nil, Elapsed: time.Since(started).Microseconds()})
 					return nil
@@ -208,23 +211,25 @@ func (n *Runtime) refreshCapacity(ctx context.Context, c *httpapi.WorkerClient, 
 	}
 	reports[w.Fingerprint] = capacity
 	n.mu.Lock()
-	db := n.database
+	if n.database != nil && !n.deniedWorkers[c.Access.User+"/"+w.Fingerprint] {
+		err = n.database.SaveHardware(ctx, w.Fingerprint, c.Access, reports)
+	}
 	n.mu.Unlock()
-	if db != nil {
-		err = db.SaveHardware(ctx, w.Fingerprint, c.Access, reports)
-		if err == nil {
-			n.notifyInventory()
-		}
+	if err == nil {
+		n.notifyInventory()
 	}
 }
 
 func (n *Runtime) rememberInventory(ctx context.Context, user, worker string, v domain.WorkerInventory) {
-	v.LastContact = time.Now().Unix()
-	n.peerInventory.Store(user+"/"+worker, v)
 	n.mu.Lock()
-	db := n.database
-	n.mu.Unlock()
-	if db != nil {
-		_ = db.RememberInventory(ctx, user, worker, &v)
+	defer n.mu.Unlock()
+	key := user + "/" + worker
+	if ctx.Err() != nil || n.deniedWorkers[key] {
+		return
+	}
+	v.LastContact = time.Now().Unix()
+	n.peerInventory.Store(key, v)
+	if n.database != nil {
+		_ = n.database.RememberInventory(ctx, user, worker, &v)
 	}
 }

@@ -167,3 +167,39 @@ func TestRegistryPagesAndReaderVisibility(t *testing.T) {
 		t.Fatal("incomplete catalog")
 	}
 }
+
+func TestWorkspaceLoginDuringDemotion(t *testing.T) {
+	actor := fixtureActor(t, "Owner")
+	n := Runtime{Personal: actor.person, Keys: actor.device}
+	access := persistence.Access{User: actor.person.Fingerprint(), Device: identity.Fingerprint(actor.device.Public()), Admission: "approved", Admin: true}
+	admin := &httpapi.WorkerClient{Worker: "target", Access: access}
+	member := access
+	member.Admin = false
+	other := &httpapi.WorkerClient{Worker: "other", Access: access}
+	open := func() (*httpapi.WorkerClient, error) {
+		return other, nil
+	}
+	_, err := n.cachedWorker(t.Context(), "worker-other", open)
+	mustInference(t, err)
+	_, err = n.cachedWorker(t.Context(), "worker-target", func() (*httpapi.WorkerClient, error) {
+		n.workspaceConnection.refreshRole("target", member)
+		return admin, nil
+	})
+	if !errors.Is(err, domain.ErrWorkerSessionExpired) {
+		t.Fatal("delayed administrator login survived demotion", err)
+	}
+	retry, err := n.cachedWorker(t.Context(), "worker-target", func() (*httpapi.WorkerClient, error) {
+		return &httpapi.WorkerClient{Worker: "target", Access: member}, nil
+	})
+	mustInference(t, err)
+	if retry.Access.Admin {
+		t.Fatal("demoted login was cached")
+	}
+	kept, err := n.cachedWorker(t.Context(), "worker-other", func() (*httpapi.WorkerClient, error) {
+		return nil, errors.New("unrelated credential evicted")
+	})
+	mustInference(t, err)
+	if kept != other {
+		t.Fatal("wrong worker credential")
+	}
+}

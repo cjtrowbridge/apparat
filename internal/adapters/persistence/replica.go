@@ -29,7 +29,13 @@ CREATE TABLE worker_replicas(worker TEXT NOT NULL,user TEXT NOT NULL,device TEXT
 CREATE TABLE replica_queue(worker TEXT NOT NULL,user TEXT NOT NULL,device TEXT NOT NULL,pool TEXT NOT NULL,revision INTEGER NOT NULL,body BLOB NOT NULL,PRIMARY KEY(worker,user,device,pool,revision));
 `
 
+func replicaResetKey(worker string, a Access) string {
+	return "replica-reset/" + worker + "/" + a.User + "/" + a.Device
+}
+
 type SyncCursor struct {
+	// Local only. A revision can return to zero on removal and repeat on readmission.
+	reset     string
 	UsageHead string `json:"-"`
 	Revision  uint64
 	Queues    map[string]int64
@@ -126,11 +132,11 @@ func (db *DB) LocalReplica(ctx context.Context, w string, a Access) (SignedRepli
 	var r SignedReplica
 	cursor := SyncCursor{Queues: map[string]int64{}}
 	var raw []byte
-	err := db.sql.QueryRowContext(ctx, `SELECT r.body,coalesce(CAST(json_extract(w.usage,'$.Prompts') AS TEXT),'') FROM worker_replicas r LEFT JOIN claimed_workers w ON w.worker=r.worker AND w.owner=r.user WHERE r.worker=? AND r.user=? AND r.device=?`, w, a.User, a.Device).Scan(&raw, &cursor.UsageHead)
-	if errors.Is(err, sql.ErrNoRows) {
-		return r, cursor, nil
-	}
-	if err != nil {
+	err := db.sql.QueryRowContext(ctx, `SELECT r.body,coalesce(CAST(json_extract(w.usage,'$.Prompts') AS TEXT),''),coalesce(m.value,'')
+ FROM (SELECT 1) LEFT JOIN worker_replicas r ON r.worker=? AND r.user=? AND r.device=?
+ LEFT JOIN claimed_workers w ON w.worker=r.worker AND w.owner=r.user
+ LEFT JOIN local_runtime m ON m.key=?`, w, a.User, a.Device, replicaResetKey(w, a)).Scan(&raw, &cursor.UsageHead, &cursor.reset)
+	if err != nil || raw == nil {
 		return r, cursor, err
 	}
 	err = json.Unmarshal(raw, &r)

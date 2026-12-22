@@ -51,6 +51,7 @@ func (game *Game) receiveServices() {
 			}
 			old := game.presentedTab(tab)
 			selected := game.selectedSectionIndex(old)
+			game.dismissWithdrawnPages(projection)
 			game.serviceProjection = projection
 			if game.lan.claim == nil && game.lan.selected != "" && !slices.Contains(game.discoverableNames(), game.lan.selected) {
 				game.leavePeer()

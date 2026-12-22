@@ -4,11 +4,11 @@ package persistence
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"slices"
+	"time"
 )
 
 type SyncPage struct {
@@ -31,11 +31,14 @@ func (db *DB) ApplyReplica(ctx context.Context, w string, a Access, cursor SyncC
 	}()
 	var stored uint64
 	var raw []byte
-	err = tx.QueryRowContext(ctx, "SELECT revision,body FROM worker_replicas WHERE worker=? AND user=? AND device=?", w, a.User, a.Device).Scan(&stored, &raw)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	var reset string
+	err = tx.QueryRowContext(ctx, `SELECT coalesce(r.revision,0),r.body,coalesce(m.value,'')
+ FROM (SELECT 1) LEFT JOIN worker_replicas r ON r.worker=? AND r.user=? AND r.device=?
+ LEFT JOIN local_runtime m ON m.key=?`, w, a.User, a.Device, replicaResetKey(w, a)).Scan(&stored, &raw, &reset)
+	if err != nil {
 		return err
 	}
-	if stored != cursor.Revision {
+	if stored != cursor.Revision || reset != cursor.reset {
 		return errors.New("concurrent replica change")
 	}
 	var r SignedReplica
@@ -128,11 +131,27 @@ func (db *DB) ForgetReplica(ctx context.Context, w string, a Access) error {
 	defer func() {
 		_ = tx.Rollback()
 	}()
+	// Invalidate even outstanding requests made with an empty local view.
+	reset, err := NewID()
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime(key,value,updated_at_ms) VALUES(?,?,?)", replicaResetKey(w, a), reset, UTCMillis(time.Now()))
+	if err != nil {
+		return err
+	}
 	for _, stmt := range []string{"DELETE FROM replica_policy WHERE worker=? AND user=? AND device=?", "DELETE FROM replica_queue WHERE worker=? AND user=? AND device=?", "DELETE FROM worker_replicas WHERE worker=? AND user=? AND device=?"} {
 		_, err = tx.ExecContext(ctx, stmt, w, a.User, a.Device)
 		if err != nil {
 			return err
 		}
+	}
+	// Match the exact reader and worker. Fingerprints can contain SQL
+	// wildcard characters, and other users and cluster replicas must survive.
+	prefix := "model-transfer/" + a.User + "/" + w + "/"
+	_, err = tx.ExecContext(ctx, "DELETE FROM local_runtime WHERE substr(key,1,length(?))=?", prefix, prefix)
+	if err != nil {
+		return err
 	}
 	_, err = tx.ExecContext(ctx, "UPDATE claimed_workers SET hardware=NULL,roster_hardware=NULL,usage=NULL,inventory=NULL,heard=0 WHERE worker=? AND owner=?", w, a.User)
 	if err != nil {

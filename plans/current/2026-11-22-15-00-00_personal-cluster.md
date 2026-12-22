@@ -124,3 +124,9 @@ TestPinnedWorkerClaim now drives compaction through the signed administrator pol
 The current Cluster inbox supersedes the historical code exchange at 0.1.48. Preserve the explicit Approve, Deny and Block actions. Enforce the displayed five-minute wall deadline as well as elapsed time during suspend and clock changes. A disconnected or expired request must release capacity before a new request from the same key is considered, even if its old transport has not exited yet. Verify both request kinds, restart-safe blocking and the review-only action provider.
 
 TestDeviceRequestInbox failed when the old connection retained an expired slot. Three race runs of the inbox and TLS exchange now pass. The owner checks the displayed expiry and elapsed time before releasing either response. A withdrawn discovery result also cancels its pending fingerprint question. These tests used disposable identities.
+
+### December 22 · Phase 10 and Stage 0.6 · Delayed initial policy view
+
+Exercise a signed response requested before the first replica exists but received after membership withdrawal and local cleanup. An empty cursor must not suffice to restore the withdrawn reader's view. Verify a fresh sync still installs after reapproval, including when the worker's revision is unchanged. Keep local invalidation state out of the wire protocol.
+
+TestQueueSnapshotWithdrawalDuringCatchup reproduced a delayed initial response restoring the removed reader. A reset marker now changes inside the same SQLite transaction as removal. Local reads include it even when no replica exists. Two shuffled race runs rejected the original empty cursor and the old full cursor, installed a fresh response at the same revision and retained independent readers. Pinned worker and two-console policy tests passed in both runs. No protocol or schema change was required.

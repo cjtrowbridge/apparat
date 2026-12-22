@@ -59,7 +59,7 @@ func (n *Runtime) rememberStatus(ctx context.Context, user, worker string, statu
 	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if n.database == nil {
+	if n.database == nil || n.deniedWorkers[user+"/"+worker] {
 		return
 	}
 	key := user + "/" + worker

@@ -135,6 +135,9 @@ func (o *inferenceObserver) propagationTime(key string, start time.Time, complet
 func (n *Runtime) inferenceOffline(key string) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.deniedWorkers[key] {
+		return
+	}
 	now := time.Now().UnixMilli()
 	old, ok := n.peerInference.Load(key)
 	if ok && old.(domain.InferenceStatus).OfflineSince > 0 {

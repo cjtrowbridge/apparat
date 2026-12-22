@@ -230,3 +230,85 @@ func TestDiscoveryDeviceBack(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestClusterRoleWithdrawal(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		if width > 500 {
+			g.prefs.Placement = "left_rail"
+		}
+		updates := make(chan ServiceProjection, 1)
+		g.serviceUpdates = updates
+		worker := g.serviceProjection.Devices[0]
+		worker.ReplicaRevision = 2
+		publish := func(d domain.ClusterDevice) {
+			projection := g.serviceProjection
+			projection.Devices = []domain.ClusterDevice{d}
+			updates <- projection
+			g.receiveServices()
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+		}
+		publish(worker)
+		route := domain.ClusterRoute{Worker: worker.Fingerprint, Page: "settings"}
+		link := domain.ClusterOption{Label: "Test policy", Route: domain.ClusterRoute{Worker: worker.Fingerprint, Page: "people"}}
+		page := domain.ClusterPage{Title: "Policy", Options: []domain.ClusterOption{link}}
+		g.clusterPush(clusterFrame{route: route, page: page})
+		publish(worker)
+		var address hud.ActionAddress
+		for _, entry := range g.actionCatalog() {
+			if entry.Name == link.Label {
+				address = entry.Address
+			}
+		}
+		if address.Target == "" {
+			t.Fatal("missing authorized page after ordinary refresh")
+		}
+		g.clusterPush(clusterFrame{form: &link})
+		late := make(chan clusterResponse, 1)
+		g.cluster.pending = late
+		member := worker
+		member.Admin = false
+		member.ReplicaRevision++
+		publish(member)
+		late <- clusterResponse{page: page}
+		g.pollCluster()
+		if g.clusterTop() != nil || g.cluster.pending != nil {
+			t.Fatal("obsolete policy stack survived demotion", width)
+		}
+		g.invokeAction(address)
+		if g.clusterTop() != nil || g.actions.mode == "" {
+			t.Fatal("stale policy command reopened the page")
+		}
+		g.closeActionScreen()
+		publish(worker)
+		g.selectNetworks(worker.Fingerprint)
+		publish(member)
+		if g.actions.networks != nil {
+			t.Fatal("worker interface editor survived demotion")
+		}
+		g.focusStrip()
+		g.moveFocus(g.inward())
+		renderNavigation(g)
+		if g.nav.strip {
+			t.Fatal("withdrawal prevented reentry into Cluster", width)
+		}
+		g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+		worker.Inference = &domain.InferenceStatus{Installer: true}
+		publish(worker)
+		_, download := g.matrixChoice(worker, "laya:latest", "decision-generation")
+		if download.Run == nil || download.Label != "Download" {
+			t.Fatal("expected administrator download")
+		}
+		g.clusterSelect(download)
+		if g.clusterTop() == nil {
+			t.Fatal("missing confirmation")
+		}
+		member.Inference = worker.Inference
+		publish(member)
+		if g.clusterTop() != nil || g.currentDownload(download) {
+			t.Fatal("stale download confirmation survived demotion")
+		}
+		g.Close()
+	}
+}

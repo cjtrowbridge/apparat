@@ -46,7 +46,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 - `workspace_save.go`: Records file transaction identity, base, outcome and rejection before allowing a replay.
 - `claim.go`: Probes the selected worker and requests an explicit fingerprint decision on its discovery page, signs with both unlocked identities and records the acknowledged worker.
 - `personal_pair.go`: Advertise on a granted profile and verify the selected sender key before submitting a five-minute identity request. Recover the receiver-bound bundle locally.
-- `reconcile.go`: Coalesces peer sync after local activity, refreshes on the worker-configured interval, retries unavailable workers, and invalidates denied reader views.
+- `reconcile.go`: Coalesces peer sync after local activity, refreshes on the worker-configured interval, retries unavailable workers, and invalidates denied reader views. Explicit denials clear worker observations and prevent late status updates until the next authorized sync. Session expiry and transport failures preserve the last known state. TestMeshPolicyRecovery checks both devices through demotion, blocking and readmission.
 
 - `cluster_pages.go`: Projects current worker governance and revision-bound commands.
 - `cluster_task_pages.go`: Reads pool queue history and submits or cancels tasks.
@@ -68,7 +68,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 
 - `workspace_terminal.go`: Maps terminal viewing and control to separate explicit grants on the project owner.
 
-- `workspace_cache.go`: Keeps a bounded client cache of recently verified owner reads.
+- `workspace_cache.go`: Keeps a bounded client cache of recently verified owner reads. Reconciliation evicts credentials whose role changed for the same user, device and worker. TestWorkspaceLoginDuringDemotion in owner_workspace_test.go covers an older login finishing after demotion and a separate unaffected worker.
 
 - `workspace_live.go`: Subscribes while a directory or terminal is visible. A failed live watch discards its cached client before reconnecting, so worker restarts obtain a new device-bound session. Cancelling the view leaves the shared client intact.
 

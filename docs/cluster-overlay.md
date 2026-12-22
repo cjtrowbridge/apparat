@@ -60,6 +60,12 @@ The [worker client](../internal/adapters/httpapi/worker_client.go) uses the chos
 
 A cached credential, a successful connection and a current receipt answer different questions. Verify an owner-side change or a new job result after roaming. The Pixel test saw a changed file after reopening it. An already open editor retained its previous text during the observation. For timing and remaining limits see the [recovery checks](verification/current-plans-2026-12-19.md#recovery-checks-shared-across-plans) and [transit protocol](api.md#apparat-transit-v1).
 
+### Permission changes across consoles
+
+Each console synchronizes independently. A fresh login with a different role invalidates that reader’s cached connections to the worker across routes. A delayed login started under the previous role cannot restore it to the cache. Each protected request still checks the worker’s current permissions. Losing an administrator role while remaining a member can leave ordinary inventory visible.
+
+When a worker denies membership during reconciliation or inventory refresh, the console keeps the registration, clears local policy and queue projections, and drops inventory and model progress. Delayed status updates are ignored until a successful sync. A timeout or expired bearer alone preserves the last authorized view. If access returns, refresh Cluster on each console and check its new role. An offline console can lag behind until it reconnects. See [the routed role check](../internal/app/mesh_policy_test.go) and [storage rules](database.md#daemon-migration-ownership-and-recovery).
+
 ## Required mesh milestone
 
 [Stage 0 of the active plan](../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md#0-automatic-authenticated-apparat-mesh) takes priority. Apparat must automatically find a path through authorized GUI or headless peers across approved networks. The primary test keeps the workers LAN-only and reaches them through Steam Machine from the Pixel 4a. Direct connections and operator-managed subnet routes remain optional alternatives. They cannot prove the mesh works.

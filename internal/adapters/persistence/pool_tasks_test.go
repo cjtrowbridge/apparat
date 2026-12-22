@@ -391,4 +391,5 @@ func TestQueueSnapshotWithdrawalDuringCatchup(t *testing.T) {
 	if len(rows) != 1 || rows[0].State != "succeeded" {
 		t.Fatal("fresh task view missing after re-grant")
 	}
+	checkDelayedInitialView(t, db, worker, reader)
 }

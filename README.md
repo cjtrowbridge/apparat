@@ -226,6 +226,8 @@ A Pipeline is not a separate repository or workflow authority. It is a project t
 
 Cluster Status lists connection and inference separately for each device. Connected means authenticated inventory contact within two minutes. Text available requires a fresh healthy text advertisement. Pool eligibility and model memory capacity are separate checks. Retrying, stale or unknown reports retain historical totals. A roster entry alone gives no direct reachability evidence. Narrow screens stack the device details.
 
+After an administrator changes your role, refresh Cluster. When the console next synchronizes with the worker, it discards credentials for the previous role. Open settings and confirmations for a worker can close when access changes. Check the result of an action already sent before trying it again. A denied sign-in clears the worker’s cached policy, inventory and transfer progress for that reader. Its saved address and fingerprint remain available for reconnecting. If the worker is unreachable, last-known values can still appear. Check fresh worker status before acting on them.
+
 The worker uses the loaded context first, then Ollama’s reported serving window or configured num_ctx. The architecture maximum remains a separate value. A new pull may replace local model defaults. Recheck the serving window and available memory before loading a large context.
 
 See the [Decision Generation guide](docs/decision-generation.md) for typed scoring and model availability, and the [overlay investigation](docs/cluster-overlay.md) for current reachability limits.

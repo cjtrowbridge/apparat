@@ -91,12 +91,13 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 		if c.Access.Admission != "approved" {
 			err = httpapi.ErrDenied
 		} else {
+			n.workspaceConnection.refreshRole(w.Fingerprint, c.Access)
 			if c.ParticipationSupported || slices.ContainsFunc(w.Roster, func(d domain.PoolDevice) bool {
 				return d.Worker && d.PoolControls
 			}) {
 				err = syncParticipation(ctx, db, c)
 				if err != nil {
-					return 0, err
+					return 0, n.syncFailure(ctx, w.Fingerprint, a, err)
 				}
 				if n.pausedPeer(ctx, w.Cluster, w.Fingerprint) {
 					return time.Minute, nil
@@ -109,6 +110,9 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 				if err != nil {
 					break
 				}
+				n.mu.Lock()
+				delete(n.deniedWorkers, user+"/"+w.Fingerprint)
+				n.mu.Unlock()
 				if seconds > 0 {
 					return time.Duration(seconds) * time.Second, nil
 				}
@@ -128,11 +132,34 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 	if errors.As(err, &change) {
 		n.notifyReplacement(w, change)
 	}
-	if errors.Is(err, httpapi.ErrDenied) && !errors.Is(err, domain.ErrWorkerSessionExpired) {
-		return 0, errors.Join(err, db.ForgetReplica(ctx, w.Fingerprint, a))
-	}
 	if err == nil {
 		err = errors.New("worker identity mismatch")
 	}
-	return 0, err
+	return 0, n.syncFailure(ctx, w.Fingerprint, a, err)
+}
+
+// Silence delayed observations until a fresh authorized sync succeeds.
+// Ordinary contact loss and session expiry preserve last-known state.
+func (n *Runtime) syncFailure(ctx context.Context, worker string, a persistence.Access, err error) error {
+	if !errors.Is(err, httpapi.ErrDenied) || errors.Is(err, domain.ErrWorkerSessionExpired) {
+		return err
+	}
+	a.Admission = ""
+	n.workspaceConnection.refreshRole(worker, a)
+	key := a.User + "/" + worker
+	n.mu.Lock()
+	if n.deniedWorkers == nil {
+		n.deniedWorkers = make(map[string]bool)
+	}
+	n.deniedWorkers[key] = true
+	n.peerInventory.Delete(key)
+	n.peerInference.Delete(key)
+	if n.database != nil {
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		err = errors.Join(err, n.database.ForgetReplica(cleanup, worker, a))
+		cancel()
+	}
+	n.mu.Unlock()
+	n.notifyInventory()
+	return err
 }

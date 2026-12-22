@@ -149,6 +149,15 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 	user := node.Personal.Fingerprint()
 	rows, err := node.database.WorkerSummaries(ctx, user, identity.Fingerprint(node.Keys.Public()))
 	for i, w := range rows {
+		// Preserve the registration for a fresh login, even if local
+		// cleanup failed or an older sync reply arrived after denial.
+		if node.deniedWorkers[user+"/"+w.Fingerprint] {
+			rows[i] = domain.ClusterDevice{
+				Fingerprint: w.Fingerprint, Host: w.Host, Address: w.Address, Alternate: w.Alternate,
+				Cluster: w.Cluster, Paused: w.Paused, Joining: w.Joining, ParticipationPending: w.ParticipationPending,
+			}
+			continue
+		}
 		path, known := node.workerPaths.Load(user + "/" + w.Fingerprint)
 		if known {
 			rows[i].Path = path.(string)

@@ -449,3 +449,17 @@ Apply the same pause and worker identity checks to existing workspace and genera
 ### December 22 · Stage 0.4, 0.5 and 0.7a · Stream withdrawal
 
 Blocking the member and pausing the worker both left the original model and inference watches open after four seconds of silence. An independent routed workspace watch also timed out during a pause. With shared checks, TestMeshPolicyRecovery, TestMeshIdlePause, TestIdleWorkerLock and TestMeshPrivateStreamPause passed. Normal preview, workspace restart and terminal grant withdrawal passed under race detection. The [model plan](2026-12-18-10-41-36_cluster-model-distribution.md#december-22--check-d--automatic-observer-recovery) records the two automatic observers. The OpenAPI operation lists now match 29 user and 27 peer cases. Top-level request and reply field names match the Go envelope. Nested payload semantics require separate checks.
+
+### December 22 · Stage 0.4–0.8 · Published 0.2.31
+
+[Qualification](../../journal/2026-12-22.md#0231-qualification) records 38 stamped race checks, automatic two-console recovery, eight-reader terminal delivery after primary lock, physical Pixel installation, worker qualification and authenticated package read-back at 67041c7. The phone's previous Projects observation was local-only and cj-chromebase remained offline. Retain the live queue handoff, worker endpoint change, per-GUI permissions and concurrent physical model restart checks.
+
+### Stage 0.5 · Per-console permission changes
+
+Phase 10 directory and Phase 13 replicated worker policy. Exercise two independently routed installations for one user. Check that demotion removes cached administrative controls, an explicit worker denial removes cached inventory, transfer progress and policy even after a cold read, and a later approved session can refresh. Exercise stale observations and distinguish actual denial from an unavailable route or expired login. Keep the worker pin and unrelated readers intact. Use disposable identities and databases.
+
+Verify the same Phase 10 role change at the GUI boundary. Close obsolete worker settings, confirmation forms and worker interface selections when authority is withdrawn. Discard late replies, remove stale command addresses and preserve unrelated devices and ordinary refreshes. Exercise narrow and wide rendered projections and normal navigation.
+
+### Stage 0.5 and 0.7 · Role refresh results
+
+TestMeshPolicyRecovery first reproduced the old administrator credential and restored inventory and progress on both consoles after denial. Two shuffled race rounds then passed the expanded checks including delayed login, interruption, expiry, separate scopes and authorized readmission. TestClusterRoleWithdrawal exposed a policy page left open after demotion at 390 pixels. Rendering the updated projection at 390 and 1280 pixels now closes the stale policy, network editor and cost confirmation. The old action address no longer resolves and the delayed response cannot reopen the page. Test data and device identities were disposable. No production grant changed. These checks cover runtime and rendered layers separately.

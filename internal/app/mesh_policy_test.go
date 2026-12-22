@@ -139,9 +139,70 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	if cursor() != head {
 		t.Fatal("new administrator session did not rebuild receipts")
 	}
+	other := target
+	second, _ := routeFixtureClients(t, member.person, fixtureDevice(t), provider.port, &other)
+	consoles := []*Runtime{origin, second}
+	user := reader.Access.User
+	row := func(n *Runtime) domain.ClusterDevice {
+		t.Helper()
+		rows, e := n.WorkerDirectory(ctx)
+		mustInference(t, e)
+		if len(rows) != 1 || rows[0].Fingerprint != pin {
+			t.Fatal("lost pinned worker")
+		}
+		return rows[0]
+	}
+	const tag = "laya:latest"
+	progress := domain.InferenceStatus{Setups: map[string]domain.ModelSetup{tag: {ID: commandID(), Phase: "Downloading", Revision: 7}}}
+	refresh := func(n *Runtime, wantAdmin bool) {
+		t.Helper()
+		_, e := n.syncOne(ctx, n.database, row(n), user)
+		mustInference(t, e)
+		c, e := n.workspaceClient(ctx, "worker-"+pin)
+		mustInference(t, e)
+		if c.Access.Admin != wantAdmin || row(n).Admin != wantAdmin {
+			t.Error("cached role disagrees with worker", wantAdmin)
+		}
+		n.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
+		n.rememberStatus(ctx, user, pin, progress)
+		if row(n).Inference == nil || row(n).Inventory == nil {
+			t.Fatal("missing authorized observations")
+		}
+	}
+	for _, n := range consoles {
+		refresh(n, true)
+		for _, failure := range []error{context.DeadlineExceeded, errors.Join(httpapi.ErrDenied, domain.ErrWorkerSessionExpired)} {
+			_ = n.syncFailure(ctx, pin, persistence.Access{User: user, Cluster: access.Cluster, Device: identity.Fingerprint(n.Keys.Public())}, failure)
+			kept := row(n)
+			if !kept.Admin || kept.Inventory == nil || kept.Inference == nil {
+				t.Fatal("transient failure cleared authorized state")
+			}
+		}
+	}
+	role("approved")
+	for _, n := range consoles {
+		refresh(n, false)
+	}
 	closed := idleModelStreams(t, reader)
 	role("blocked")
 	closed()
+	for _, n := range consoles {
+		_, err = n.syncOne(ctx, n.database, row(n), user)
+		if !errors.Is(err, httpapi.ErrDenied) {
+			t.Fatal("expected explicit denial", err)
+		}
+		n.inferenceOffline(user + "/" + pin)
+		n.rememberStatus(ctx, user, pin, progress)
+		n.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
+		w := row(n)
+		if w.ReplicaRevision != 0 || w.Inventory != nil || w.Inference != nil || n.database.TransferReplica(ctx, user, pin, tag).Revision != 0 {
+			t.Error("denied console retained worker data", w.ReplicaRevision, w.Inventory != nil, w.Inference != nil)
+		}
+	}
+	role("approved")
+	for _, n := range consoles {
+		refresh(n, false)
+	}
 }
 
 func idleModelStreams(t *testing.T, client *httpapi.WorkerClient) func() {

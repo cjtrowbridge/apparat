@@ -169,3 +169,46 @@ func (g *Game) discoveryLabel(host string) string {
 	}
 	return "Unnamed device"
 }
+
+// A permission refresh can arrive behind a settings page, its confirmation
+// or an in-flight read. Drop that stack and detach its buffered reply.
+// Commands already accepted by the owner continue under its own checks.
+func (g *Game) dismissWithdrawnPages(next ServiceProjection) {
+	if len(g.cluster.stack) == 0 && g.actions.networks == nil {
+		return
+	}
+	for _, prior := range g.serviceProjection.Devices {
+		id := prior.Fingerprint
+		if id == "" {
+			continue
+		}
+		retained := slices.ContainsFunc(next.Devices, func(d domain.ClusterDevice) bool {
+			return d.Fingerprint == id && d.Cluster == prior.Cluster &&
+				(!prior.Admin || d.Admin) && (prior.ReplicaRevision == 0 || d.ReplicaRevision != 0)
+		})
+		if retained && next.identity == g.serviceProjection.identity {
+			continue
+		}
+		if g.actions.networks != nil && g.actions.networks.worker == id {
+			g.closeActionScreen()
+		}
+		for _, f := range g.cluster.stack {
+			affected := f.route.Worker == id || f.form != nil && f.form.Route.Worker == id
+			if !affected && !slices.ContainsFunc(f.page.Options, func(o domain.ClusterOption) bool {
+				return o.Route.Worker == id
+			}) {
+				continue
+			}
+			g.cluster.pending = nil
+			g.cluster.stack = nil
+			g.detailOpen[hud.TabCluster] = g.cluster.previousDetail
+			delete(g.nav.memory, hud.TabCluster)
+			if g.shell.Snapshot().ActiveTab().ID() == hud.TabCluster && g.actions.mode == "" {
+				g.ui.ClearFocus()
+				g.nav.target = focusTarget{}
+			}
+			g.layoutDirty = true
+			break
+		}
+	}
+}

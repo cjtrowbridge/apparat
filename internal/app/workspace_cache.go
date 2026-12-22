@@ -11,6 +11,7 @@ import (
 
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"golang.org/x/sync/singleflight"
@@ -79,10 +80,36 @@ type ownerConnection struct {
 	mu      sync.Mutex
 	entries map[string]cachedCredential
 	open    singleflight.Group
+	roles   map[string]workerRole
+}
+type workerRole struct {
+	access  persistence.Access
+	changed time.Time
 }
 type cachedCredential struct {
 	client *httpapi.WorkerClient
 	until  time.Time
+}
+
+// A single worker can have several cached routes. A login started before
+// reconciliation must not put the superseded role back into any of them.
+func (cache *ownerConnection) refreshRole(worker string, access persistence.Access) {
+	cache.mu.Lock()
+	defer cache.mu.Unlock()
+	if cache.roles == nil {
+		cache.roles = map[string]workerRole{}
+	}
+	key := access.User + "/" + access.Device + "/" + worker
+	if cache.roles[key].access == access {
+		return
+	}
+	cache.roles[key] = workerRole{access, time.Now()}
+	for key, row := range cache.entries {
+		c := row.client
+		if c.Worker == worker && c.Access.User == access.User && c.Access.Device == access.Device && c.Access != access {
+			delete(cache.entries, key)
+		}
+	}
 }
 
 func (n *Runtime) workspaceClient(ctx context.Context, host string) (*httpapi.WorkerClient, error) {
@@ -113,6 +140,7 @@ func (n *Runtime) cachedWorker(ctx context.Context, host string, connect func() 
 	value, err, _ := cache.open.Do(key, func() (any, error) {
 		cache.mu.Lock()
 		old := cache.entries[key]
+		started := time.Now()
 		cache.mu.Unlock()
 		if old.client != nil && time.Now().Before(old.until) {
 			return old.client, nil
@@ -133,7 +161,13 @@ func (n *Runtime) cachedWorker(ctx context.Context, host string, connect func() 
 				delete(cache.entries, k)
 			}
 		}
-		cache.entries[key] = cachedCredential{c, time.Now().Add(4 * time.Minute)}
+		latest, known := cache.roles[user+"/"+c.Access.Device+"/"+c.Worker]
+		if !known || latest.access == c.Access {
+			cache.entries[key] = cachedCredential{c, time.Now().Add(4 * time.Minute)}
+		} else if latest.changed.After(started) {
+			cache.mu.Unlock()
+			return nil, domain.ErrWorkerSessionExpired
+		}
 		cache.mu.Unlock()
 		return c, nil
 	})

@@ -264,6 +264,22 @@ func TestTransferReplicaAndMaintenance(t *testing.T) {
 	if db.TransferReplica(ctx, "user", owner, "laya:latest").Revision != 4 || db.TransferReplica(ctx, "other", owner, "laya:latest").Revision != 0 {
 		t.Fatal("replica went backwards or crossed accounts")
 	}
+	// The underscore in a fingerprint is literal, even on a case-sensitive
+	// collision with another worker. A cluster replica has a separate scope.
+	other := "_" + owner[1:]
+	for _, scope := range []string{"user", "cluster"} {
+		err = db.SaveTransferReplica(ctx, scope, other, "laya:latest", domain.ModelSetup{Revision: 5})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	err = db.ForgetReplica(ctx, other, Access{User: "user", Device: "device"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if db.TransferReplica(ctx, "user", other, "laya:latest").Revision != 0 || db.TransferReplica(ctx, "user", owner, "laya:latest").Revision != 4 || db.TransferReplica(ctx, "cluster", other, "laya:latest").Revision != 5 {
+		t.Fatal("denial cleared the wrong progress replica")
+	}
 	exec := func(stmt string) {
 		_, e := db.sql.ExecContext(ctx, stmt)
 		if e != nil {
@@ -288,4 +304,31 @@ func TestTransferReplicaAndMaintenance(t *testing.T) {
 	check(true)
 	exec("DELETE FROM device_participation")
 	check(true)
+}
+
+func checkDelayedInitialView(t *testing.T, db *DB, worker string, reader Access) {
+	t.Helper()
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	signed, full, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	page := SyncPage{Snapshot: &signed}
+	check(db.ForgetReplica(ctx, worker, reader))
+	if db.ApplyReplica(ctx, worker, reader, SyncCursor{}, page) == nil {
+		t.Fatal("late initial snapshot restored a withdrawn reader")
+	}
+	_, empty, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	if empty.Revision != 0 {
+		t.Fatal("withdrawn replica was visible")
+	}
+	check(db.ApplyReplica(ctx, worker, reader, empty, page))
+	if db.ApplyReplica(ctx, worker, reader, full, page) == nil {
+		t.Fatal("old request survived withdrawal at the same policy revision")
+	}
 }
