@@ -157,6 +157,18 @@ func (s *Server) run(ctx context.Context, r command) result {
 	var snapshot domain.WindowSnapshot
 	var err error
 	switch {
+	case (r.Method == "api-address" || r.Method == "api-token") && r.Edit == nil && r.After == 0:
+		provider, ok := s.service.(interface {
+			LocalDiagnostics(context.Context, bool) (string, string, error)
+		})
+		if !ok {
+			return result{Code: "unavailable"}
+		}
+		address, token, e := provider.LocalDiagnostics(ctx, r.Method == "api-token")
+		if e != nil {
+			return result{Code: "unavailable"}
+		}
+		return result{Code: "ok", Diagnostics: &Diagnostics{Address: address, Token: token}}
 	case r.Method == "services" && r.Edit == nil && r.After == 0:
 		provider, ok := s.service.(interface {
 			List(context.Context) ([]domain.Service, error)

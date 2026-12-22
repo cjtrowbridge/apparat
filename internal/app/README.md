@@ -244,3 +244,11 @@ In `worker_paths.go`, active saved names get a two-second resolution and login b
 The inventory loop and TestMeshFullRefresh call the same refreshInventoryCycle. Compare cold and cached HTTP attempts with the terminal worker-inventory event. TestMeshPoolGrants in pool_enrollment_test.go uses two independently routed identities, all four inference pools and an isolated provider. It verifies private task reads and selection after withdrawal and restoration.
 
 TestInferenceAgreement and TestMeshAgreement use verifySlotDuringWait in inference_acceptance_test.go to execute a second synthetic job on the owner before resolving each terminal callback. The optional live-provider path omits the extra jobs. Fail if either replica cannot verify the executor or the expected completion.
+
+- `inference_receipt_test.go`: TestInferenceReceiptPartition drops an owner or voter after provider start. Run on disposable databases and ephemeral pinned listeners. A lost pending result, changed claim, repeated invocation or missing replica fails the test.
+- `diagnostics_linux.go`: Opens an ephemeral listener bound to lo only on local request with an active explicit loopback grant. Recheck the grant per request and close accepted connections after withdrawal.
+- `diagnostics_linux_test.go`: TestLocalDiagnosticService exercises the real local owner channel, credential issuance, shutdown, restart and grant withdrawal using a disposable Linux runtime. No live installation is required.
+
+TestInferenceStopWithoutExecutor checks live and reopened reads for a stopped, incompatible job. TestInferenceExpandedReceipt adds a third worker after the original two peers finish. The executor can retry the same receipt while altered receipts and other senders are refused.
+
+TestMeshDocumentedFrames checks the guide request against the meshRequest encoder, then checks nonce replay, the synthetic acknowledgement payload and expiry with the production admission and report logic. Its empty binding cannot authenticate anyone.

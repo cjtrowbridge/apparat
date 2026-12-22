@@ -124,23 +124,29 @@ Workers may return bounded inline results or artifact references. A queue owner 
 
 ## Current loopback operations
 
-Phase 8 exposed the following local diagnostic projections. The discovery release removes the legacy --listen switch and isolates bootstrap requests from these handlers. GUI startup defaults to client-only. An unconfigured Linux worker automatically starts its scoped LAN listener. The diagnostic router remains available to package tests. Product listeners use the isolated bootstrap handler described below.
+On Linux the desktop service and managed worker support a separate, read-only diagnostic listener. Terminal chat, including `chat --list`, starts without inbound hosting. No command-line address enables hosting.
+
+1. Explicitly select loopback in the service’s Network interfaces settings. This is a separate permission from LAN, tunnel and mesh transit.
+2. Run `apparatd api-address` under the service account. Add `--runtime-dir ABSOLUTE_PATH` for a nondefault root. The private Unix control channel returns JSON with an `address` field. The service binds an ephemeral IPv4 port to 127.0.0.1 on lo. Use HTTP only on this endpoint. The public key and anonymous response are available while locked.
+3. Have a trusted client capture `apparatd api-token` on a private pipe. Its output has `address` and a secret `token`. Send the token only in a single Authorization header using the Bearer scheme. Never include it in a URL, command argument, log, chat or worker request. Issuance requires an unlocked device. Encrypted installations also require an unlocked local personal session. This command cannot unlock the owner. Each issuance invalidates the previous credential. Only the verifier and authorization state remain in memory.
+4. A token lasts five minutes at most. A device lock, restart or closing the required personal session invalidates it. Remove the loopback grant to stop the listener and its connections. The service checks permissions at request time, immediately after local settings changes and once a second while serving. For an unavailable endpoint, check the service account, selected root, explicit permission and unlock state. Reopen after restart. Other platforms and standalone legacy workers lack this local control path.
+
 
 GET `/v1/health` returns version, lifecycle state and readiness; `/v1/device` returns OS, architecture and **local bootstrap-file** identity status. `/v1/services` and `/v1/services/{service_id}` return ID, name, mock driver, desired enablement/revision, health, observation time, safe error and capabilities. `/v1/capabilities` and `/v1/services/{service_id}/capabilities` expose service-scoped capability IDs and workload classes. Canonical ULIDs are required in paths. No provider address, filesystem path, credential reference, raw error, fail-injection switch or key is serialized.
 
 Responses are JSON with `Cache-Control: no-store` and a server-generated `X-Request-ID`. Accept negotiation supports JSON and media wildcards with positive quality. Bodies are rejected (400), non-GET methods return 405/Allow, unsupported Accept returns 406, unknown paths/IDs return 404, unavailable/busy returns 503 and cancelled queries return 504. Unexpected failures return safe codes, never raw errors. Admission is eight in-flight handlers; query deadline two seconds; read/write limits three seconds; headers 8 KiB; encoded responses at most 1 MiB; graceful shutdown three seconds. Query implementations must honor context cancellation. No CORS opt-in, command or setter is exposed.
 
-OpenAPI uses JSON-compatible YAML so Go's standard JSON decoder can parse the same contract without another dependency. Handler tests validate the six route schemas and required fields. Future schemas and mTLS declarations remain separately labeled in that file.
+OpenAPI uses JSON-compatible YAML so Go's standard JSON decoder can parse the same contract without another dependency. Handler tests validate all eight route schemas and required fields. Future schemas and mTLS declarations remain separately labeled in that file.
 
 ## First discovery milestone
 
 The initial anonymous milestone used a dedicated bootstrap handler serving the anonymous GET /v1 response from the contract below (401 with JSON explaining that authentication is required). It cannot dispatch protected or diagnostic handlers. Unknown paths receive JSON 404 and unsupported methods JSON 405. The installed worker’s current public-key, login and protected routes are described under First-owner enrollment and Pinned worker API below. Start the discovery listener only through the [hosting policy](node-identity.md#api-hosting-policy).
 
-## Planned Phase 10 local authentication contract
+## Phase 10 local authentication contract
 
 The following responses apply only on an enabled network/interface pair. A disabled server or unapproved ingress has no API listener, including for public-key lookup and the anonymous 401. Phase 10 replaces Phase 8's automatic loopback listener with scoped grants. Outbound API clients operate independently of hosting. See [API hosting policy](node-identity.md#api-hosting-policy).
 
-Extend the existing versioned read-only handler. The public-key URL works before and after authentication, including while the signing key is locked. See [node identity and credential issuance](node-identity.md).
+The public-key URL works before and after authentication, including while the signing key is locked. See [node identity and credential issuance](node-identity.md).
 
 | Request | Application response |
 | --- | --- |
@@ -150,7 +156,7 @@ Extend the existing versioned read-only handler. The public-key URL works before
 | Public key requested with absent, inconsistent or revoked identity | 503 with error code identity_unavailable. Return no partial key material. |
 | Existing health, device, service and capability GET routes | Preserve successful projections for authorized callers. Require the same authentication middleware and return 403 for insufficient scope. |
 
-All application responses, including 400, 401, 403, 404, 405, 406, busy and internal failures, use application/json and one error object with stable code and safe message. Preserve request IDs, no-store, timeouts, concurrency bounds and Allow on 405. Invalid and expired tokens follow the missing-credential response. Authenticate before protected resource lookup. Update diagnostic clients and smoke checks together with enforcement. A failed TLS handshake precedes the HTTP response.
+All application responses, including 400, 401, 403, 404, 405, 406, busy and internal failures, use application/json and one error object with stable code and safe message. Preserve request IDs, no-store, timeouts, concurrency bounds and Allow on 405. Invalid and expired tokens follow the missing-credential response. Authenticate before protected resource lookup. A failed TLS handshake precedes the HTTP response.
 
 ### First-owner enrollment on a granted Linux worker
 
@@ -174,7 +180,7 @@ Use the worker server in [OpenAPI](openapi/apparat-v1.yaml) for worker operation
 
 `POST /v1/chat/models` reads, binds, saves or merges model settings. Read access to a project is required for its model settings. A stale default returns 412. Refresh before editing again. The authenticated WebSockets at `/v1/chat/models/live` and `/v1/inference/live` send JSON true to request a fresh read. Clients send no application frames. Each stream checks the active worker key, session expiry, membership, device authorization and worker participation before sending and every two seconds while idle. Idle checks send no hints. A failed check closes the stream. Reconnect through normal authentication and read the current state. A close alone gives no reason for the interruption. The separate `/v1/inference/preview?job=JOB_ID` socket emits Stage, Text and Done for a visible job. An unavailable preview returns 404. The same stream access checks apply to preview frames. An interrupted preview does not cancel the provider call. Use the durable job result to establish completion.
 
-Run TestPinnedWorkerClaim with the HTTP adapter tests for representative pinned request and response checks. TestContractRoutes covers six loopback reads. These checks exercise selected exchanges and leave other operation variants and failure bodies for separate verification.
+Run TestPinnedWorkerClaim with the HTTP adapter tests for representative pinned request and response checks. TestContractRoutes covers eight loopback reads. TestLocalDiagnosticService exercises Linux owner access, revocation and restart. TestLocalCredentials and TestLocalDiagnosticOwner check scope, timeout and lock behavior. These checks exercise selected exchanges and leave other operation variants and failure bodies for separate verification.
 
 On a granted interface, the headless worker also accepts a TLS 1.3 session authenticated by a device certificate and signed user login. The authenticated worker API is separate from the Phase 8 local diagnostics listener. JSON `GET /v1/admin/view` returns the currently authorized administrator view. Signed writes use `POST /v1/admin/propose`; the current owner device signs the explicit initial handoff through `POST /v1/admin/order-on-worker`.
 
@@ -249,16 +255,16 @@ For a queued job, `job-state` can return more than one worker ID in `Status.Awai
 
 After rebuilding its claim table, a candidate executor uses the existing peer operation `inspect` for a queued client-owned job. It waits for all required replies. A prior reserved or owned attempt must match the same executor, job, digest and revision, and the reported attempt IDs for that executor must agree. The executor repeats `confirm` and `own` before provider start. A missing packet can be replicated with its original identity. An interrupted provider start still follows the indeterminate-result path. Reordered withdrawals preserve the highest withdrawn attempt for each executor in the live claim table.
 
-Use JSON POST bodies of at most 512 KiB on the inference route. Unknown command fields fail decoding. For a client-owned job, `cancel-generation` uses the original job ID and the authenticated device and user. A disconnected request may have no effect. Read `job-state` and `result` by ID. A finished job whose output has `finish` equal to `cancelled` is distinct from a completed answer. The worker-owned chat controller propagates its own stop to roster members. A client may never assume a missing receipt means it should start another job.
+Use JSON POST bodies of at most 512 KiB on the inference route. Unknown command fields fail decoding. For a client-owned job, `cancel-generation` uses the original job ID and the authenticated device and user. A disconnected request may have no effect. Read `job-state` and `result` by ID. If Stop arrives while queued, the task list, individual task, job-state and result reads show `cancelled` without an output. This state survives a scheduler restart. A finished job whose output has `finish` equal to `cancelled` is distinct from a completed answer. The worker-owned chat controller propagates its own stop to roster members. A client may never assume a missing receipt means it should start another job.
 
 ## Apparat transit v1
 
 Transit is a connection layer below the existing HTTPS and WebSocket APIs. It has no URL. A Linux peer accepts mutually authenticated TLS 1.3 on an explicitly granted interface at TCP 44572. Each neighbor verifies the node certificate chain and checks the peer key against its own directory. Discovery uses already authenticated device names or roster IPs. DNS answers supply candidates only.
 
-The client sends one JSON object of at most 4096 bytes. The following schematic uses placeholders for keys, time and signatures. See the production encoder in [mesh.go](../internal/app/mesh.go) and [round trips](../internal/app/mesh_test.go).
+The client sends one JSON object of at most 4096 bytes. The following schematic uses placeholders for keys, time and signatures. Empty key and signature fields do not authenticate a user. The admission test substitutes a fresh deadline and separately checks replay. See the production encoder in [mesh.go](../internal/app/mesh.go) and [round trips](../internal/app/mesh_test.go).
 
 ```json
-{"Version":1,"Cluster":"cluster-id","Target":"worker-pin","Nonce":"0123456789abcdef0123456789abcdef","Expires":1893456000,"Path":["caller-pin"],"Binding":{"Binding":{},"Signature":"..."}}
+{"Version":1,"Cluster":"cluster-id","Target":"worker-pin","Nonce":"0123456789abcdef0123456789abcdef","Expires":1893456000,"Path":["caller-pin"],"Binding":{"Binding":{"Domain":"apparat/personal-device/v1","User":"","Device":""},"Signature":""}}
 ```
 
 Use a random 128-bit hex nonce and Unix expiry nine seconds ahead. Reject malformed hex, empty path members and expiry at or before the current second. Hexadecimal letter case does not change nonce identity. Each forwarder appends its own pin and supplies its own signed GUI binding or uses worker membership. The last entry must match the TLS peer. Each receiver checks local scope, active target and caller. Unknown fields, expired or over-15-second requests, repeated IDs, duplicate paths, loops, unknown targets and unsupported versions close the stream. Addresses, URLs and ports are never request parameters. A relay uses the locally registered unicast worker address on TCP 44571 or tries another authorized peer. Ordinary direct connections can still use explicit ports.
@@ -269,12 +275,38 @@ Each peer tries up to four candidates with a four-entry path limit. The initiati
 
 Inference status includes Host for reconciling authorized peers and Setups by tag. Install requests require an exact catalog tag and destination worker. A worker returns the last terminal phase and digest after restart. When finish is invalid due to a peer changing membership, the executor checks participation-state before using restore-result with the original job, claim and output. Never re-dispatch a sealed receipt or replace conflicting ownership.
 
+### Synthetic discovery and recovery
+
+A saved-name lookup uses the selected interface. In [TestDocumentedDiscovery](../internal/adapters/discovery/browse_test.go) a DNS-SD response from 192.0.2.6 on the selected 192.0.2.0/24 network supplies this SRV answer. A zero TTL withdraws the candidate. Verify the expected pin before login.
+
+```text
+alpha._apparat._tcp.local. 30 IN SRV 0 0 44571 alpha.local.
+```
+
+For the schematic request above, a negotiated route report starts with byte 0x03 and a two-byte big-endian length. This example shows the payload alone. Observation and expiry use milliseconds. [TestMeshDocumentedFrames](../internal/app/mesh_reports_test.go) checks the report at its observation time and rejects it at expiry.
+
+```json
+{"Version":1,"Origin":"bridge-pin","Cluster":"cluster-id","Target":"worker-pin","Nonce":"0123456789abcdef0123456789abcdef","Role":"console","Path":["caller-pin","bridge-pin"],"Hops":1,"Sequence":1,"Observed":1893455991000,"Expires":1893456021000}
+```
+
+An acknowledgement opens transport only. The console then authenticates the pinned destination over the inner connection. After losing an admission reply, sign in again and send the first request below. Use one JSON object per POST to `/v1/inference`. The second reads the saved result. Send the third only for an authorized Stop, then check the original ID again. The final example is deliberately invalid. A caller cannot supply a new transport destination in this request.
+
+```jsonl
+{"Operation":"job-state","ID":"01ARZ3NDEKTSV4RRFFQ69G5FAV"}
+{"Operation":"result","ID":"01ARZ3NDEKTSV4RRFFQ69G5FAV"}
+{"Operation":"cancel-generation","ID":"01ARZ3NDEKTSV4RRFFQ69G5FAV"}
+{"Operation":"result","ID":"01ARZ3NDEKTSV4RRFFQ69G5FAV","Destination":"example.invalid"}
+```
+
+[TestDocumentedRecovery](../internal/adapters/httpapi/worker_contract_test.go) exercises the decoder. The owner’s queued receipt confirms durable admission. Ownership identifies the agreed executor and attempt. Dispatch records the start boundary. A finished receipt carries the outcome. A lost response at any step calls for reconciliation of that same ID. [Receipt recovery tests](../internal/app/inference_receipt_test.go) verify these boundaries on independent stores.
+
 ## Experimental Linux local API v1
 
 The development Linux endpoint is private to one installation. See the [protocol implementation](../internal/adapters/localclient/README.md), [authorization design](architecture/daemon-client.md) and [tests](verification/desktop-rehearsal.md). A client obtains the installation-bound locator from the private node root and authenticates the Unix socket owner. An ephemeral capability, directional message proofs, fresh challenges and a server epoch protect the exchange. Reject a mismatched version or owner before forwarding personal data. Do not expose the locator over HTTP or include its contents in diagnostic output.
 
 | Grant | Wire operations | Owner and verification |
 | --- | --- | --- |
+| Local diagnostics | `api-address`, `api-token` | Checked local account, private endpoint capability and explicit loopback permission. Issuance also requires an unlocked device and, for encrypted installations, an unlocked owner session. |
 | Display | `status`, `services`, `read`, `watch`, `change`, `display`, `display-save` | The daemon reports PID, role, version, local device key state, transit and personal lock separately. Placement uses a durable revision. Display edits require their original base. Reload on conflict. |
 | Local consent | `authorize` | The Linux daemon verifies the kernel peer executable against the pinned signed GUI catalog or asks for explicit process approval. The live socket holds one of at most four leases. Further requests require the same PID and token. Close, identity change or expiry withdraws the grant. |
 | Enrollment only | `receive-identity` | A user who chose Join can receive one identity through the daemon prompt. Reconnect and authorize before using personal commands. |

@@ -23,6 +23,11 @@ func (node *Runtime) startBackground(ctx context.Context) context.Context {
 		})
 		node.inference.startWorkers(workCtx, &node.discoveryWorkers)
 	}
+	if node.config.DesktopService || node.config.ManagedWorker {
+		node.discoveryWorkers.Go(func() {
+			node.monitorDiagnostics(workCtx)
+		})
+	}
 	if node.config.ManagedWorker {
 		node.discoveryWorkers.Go(func() {
 			node.superviseTransit(workCtx, func(state string) {
@@ -39,7 +44,7 @@ func (node *Runtime) startBackground(ctx context.Context) context.Context {
 			node.inventory.Run(workCtx)
 		})
 	}
-	if runtime.GOOS == "linux" && !node.config.DesktopService && !node.config.Maintenance() {
+	if runtime.GOOS == "linux" && !node.config.DesktopService && !node.config.OutboundOnly && !node.config.Maintenance() {
 		if !node.config.ManagedWorker {
 			node.discoveryWorkers.Go(func() {
 				node.serveMesh(workCtx)

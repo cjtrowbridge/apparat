@@ -38,9 +38,13 @@ Workers use the existing authenticated inference listener. Model bytes stay on t
 
 The embedded manifest descriptors fix the permitted components. A peer cannot supply arbitrary locations or revise a pin. The source verifies files before advertising. The recipient checks aligned lengths, SHA-256 and size before atomic promotion into its cache. It sends verified GGUF files and package metadata to loopback Ollama. The local manifest can differ after native context setup. Preserve the source manifest identifier separately. Memory, provider version and architecture support can still prevent execution.
 
+A Linux receiver permits one incoming package at a time. Before reading the next component over the LAN, it reserves the unfinished part of that file on the staging filesystem with fallocate and keeps the logical length unchanged. A second receiver cannot write the same store concurrently. A short write or interruption leaves only complete blocks eligible for resume. On normal cancellation the worker attempts to free unused reserved blocks. The whole file must pass its digest check before publication.
+
+**Insufficient disk** can mean a volume capacity or account quota limit. **Cannot reserve staging space** means the staging filesystem or its policy refused the reservation. Check Linux fallocate support and space on both the staging and Ollama volumes before retrying. The provider uses its own storage. The worker budgets for a transient copy but cannot reserve space inside another service’s volume. A hard stop may retain unused allocation in a partial file until retry. Do not delete live staging files.
+
 After local import a separate verified provider file allows deletion of the newly received large staging file. Pre-existing cache files remain. Reserve space for both copies during setup.
 
-Run TestModelActionInline, TestInstalledPackageView, TestInstalledPackagePins, TestPeerTransfer, TestPeerModelEndpoint, TestRegistryProgress, TestTransferReplicaAndMaintenance and TestRecommendedMatrix through the build gate. For live acceptance observe a missing cell, cancel mid-copy, compare observer state, retry to Ready, inspect the provider context and submit a synthetic decision. Leave another worker missing that tag for a second operator. See the [execution plan](../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md).
+Run TestModelStagingPressure, TestModelActionInline, TestInstalledPackageView, TestInstalledPackagePins, TestPeerTransfer, TestPeerModelEndpoint, TestRegistryProgress, TestTransferReplicaAndMaintenance and TestRecommendedMatrix through the build gate. For live acceptance observe a missing cell, cancel mid-copy, compare observer state, retry to Ready, inspect the provider context and submit a synthetic decision. Leave another worker missing that tag for a second operator. See the [execution plan](../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md).
 
 ### Startup and runner checks
 

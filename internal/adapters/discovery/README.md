@@ -24,3 +24,5 @@ In managed worker mode, the helper serves existing approved worker endpoints onl
 - `browse_test.go`: feeds wire replies and elapsed time to the portable browser. Run the discovery package tests to verify malformed records, duplicate refresh, goodbye, the 128-name limit and expiration after sleep. Browse closes on cancellation and checks the selected address before repeating each query. A lost interface ends that search.
 
 The Go resolver checks the selected local address before each attempt and before accepting an answer. Cancellation closes its UDP socket. PTR and SRV replies must come from port 5353 on the selected subnet. Only current, complete IN-class SRV answers for the requested name and target supply a port. Run `TestSavedNetwork`, `TestWorkerAnswer`, `TestBrowseCancellation` and `TestBrowseRecords` with the race detector. These use synthetic prefixes, wire messages and loopback. Check physical roaming separately.
+
+TestDocumentedDiscovery packs the synthetic SRV line from the API guide and requires workerAnswer to accept it on the selected fixture network. TestWorkerAnswer checks expiration and rejected replies. Neither test sends multicast.

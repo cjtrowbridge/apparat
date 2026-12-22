@@ -130,3 +130,25 @@ func (e Endpoint) PrepareUpgrade(ctx context.Context) error {
 	_, err := e.call(ctx, command{Method: "prepare-upgrade"})
 	return err
 }
+
+// Diagnostics is returned only over the private service channel. Never log it.
+type Diagnostics struct {
+	Address string `json:"address"`
+	Token   string `json:"token,omitempty"`
+}
+
+func (e Endpoint) Diagnostics(ctx context.Context, issue bool) (Diagnostics, error) {
+	err := e.check()
+	if err != nil {
+		return Diagnostics{}, err
+	}
+	request := command{Method: "api-address"}
+	if issue {
+		request = command{Method: "api-token"}
+	}
+	reply, err := e.exchange(ctx, request)
+	if err != nil || reply.Code != "ok" || reply.Diagnostics == nil || reply.Diagnostics.Address == "" || (reply.Diagnostics.Token != "") != issue {
+		return Diagnostics{}, ErrUnavailable
+	}
+	return *reply.Diagnostics, nil
+}

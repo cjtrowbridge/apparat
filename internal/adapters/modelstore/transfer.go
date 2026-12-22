@@ -4,14 +4,30 @@ package modelstore
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 )
+
+var ErrSpace = errors.New("insufficient staging capacity")
+var ErrReservation = errors.New("staging reservation unavailable")
 
 type Fetch func(context.Context, Layer, int64) ([]byte, error)
 type Progress func(int64, int64)
 
 func (s *Store) Receive(ctx context.Context, tag string, fetch Fetch, progress Progress) error {
+	if !s.staging.TryLock() {
+		return ErrUnavailable
+	}
+	defer s.staging.Unlock()
+	err := s.receivePackage(ctx, tag, fetch, progress)
+	if spaceFailure(err) {
+		return ErrSpace
+	}
+	return err
+}
+
+func (s *Store) receivePackage(ctx context.Context, tag string, fetch Fetch, progress Progress) error {
 	p := Lookup(tag)
 	total := p.Size()
 	if total <= 0 || !filepath.IsAbs(s.cache) {
@@ -71,6 +87,14 @@ func (s *Store) receive(ctx context.Context, l Layer, fetch Fetch, progress Prog
 	if offset != l.Size {
 		offset -= offset % Block
 	}
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	release, err := s.reserve(f, offset, l.Size)
+	if err != nil {
+		return err
+	}
+	defer release()
 	for offset < l.Size {
 		if ctx.Err() != nil {
 			return ctx.Err()

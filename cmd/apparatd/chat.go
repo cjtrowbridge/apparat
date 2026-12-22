@@ -50,7 +50,7 @@ func terminalChat(args []string, input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
-	cfg.Listen = "127.0.0.1:0"
+	cfg.OutboundOnly = true
 	node, err := app.NewRuntimeWithConfig(cfg)
 	if err != nil {
 		return err

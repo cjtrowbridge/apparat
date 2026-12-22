@@ -63,7 +63,7 @@ func (g *Game) refreshTarget(pane *widget.ScrollContainer) (string, func()) {
 		}
 		if pane == g.detailScroll.pane && g.inWorkspace() {
 			w := &g.projects.workspace
-			if workspaceRead(w) != "" {
+			if g.workspaceRefreshAction() != "" {
 				return fmt.Sprint(w.id, "/", w.mode, "/", w.path), g.refreshWorkspace
 			}
 		}
@@ -104,8 +104,15 @@ func workspaceRead(w *workspacePanel) string {
 	}
 	return ""
 }
+func (g *Game) workspaceRefreshAction() string {
+	f := &g.projects
+	if f.withdrawnProject != "" && f.workspace.id == f.withdrawnProject {
+		return ""
+	}
+	return workspaceRead(&f.workspace)
+}
 func (g *Game) refreshWorkspace() {
-	action := workspaceRead(&g.projects.workspace)
+	action := g.workspaceRefreshAction()
 	if action != "" && g.projects.pending == nil {
 		g.workspaceRequest(action)
 	}
@@ -148,6 +155,20 @@ func (g *Game) replaceProjects(rows []domain.Project) {
 		}
 	}
 	g.projects.rows = rows
+	f := &g.projects
+	if f.withdrawnProject != "" {
+		id := f.withdrawnProject
+		f.withdrawnProject = ""
+		for _, row := range rows {
+			if row.ID == id {
+				return
+			}
+		}
+		if f.workspace.id == id && f.workspace.mode == "files" {
+			f.workspace = workspacePanel{}
+			g.detailOpen[hud.TabProjects] = false
+		}
+	}
 }
 func (g *Game) refreshActions(add registerAction) {
 	switch g.shell.Snapshot().ActiveTab().ID() {
@@ -155,7 +176,7 @@ func (g *Game) refreshActions(add registerAction) {
 		if g.projects.store != nil {
 			add("refresh", "projects", "catalog", "Refresh projects", "Projects / Refresh projects", g.refreshProjects)
 		}
-		if g.inWorkspace() && workspaceRead(&g.projects.workspace) != "" {
+		if g.inWorkspace() && g.workspaceRefreshAction() != "" {
 			add("refresh", g.projects.workspace.id, g.projects.workspace.mode, "Refresh list", "Projects / Refresh list", g.refreshWorkspace)
 		}
 	case hud.TabCluster:

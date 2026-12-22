@@ -8,7 +8,7 @@ created_at: 2026-11-22-12-00-00
 
 # Node setup, key protection and authenticated REST
 
-Bound to [Phase 10 local identity and authenticated loopback REST](../../ROADMAP.md#local-identity-and-authenticated-loopback-rest). Preserve the Phase 8 diagnostic projections, shared runtime lock and offline workspace. Implement the [identity design](../../docs/node-identity.md) and [HTTP contract](../../docs/api.md#planned-phase-10-local-authentication-contract) in the existing identity package, core and REST adapter.
+Bound to [Phase 10 local identity and authenticated loopback REST](../../ROADMAP.md#local-identity-and-authenticated-loopback-rest). Preserve the Phase 8 diagnostic projections, shared runtime lock and offline workspace. Implement the [identity design](../../docs/node-identity.md) and [HTTP contract](../../docs/api.md#phase-10-local-authentication-contract) in the existing identity package, core and REST adapter.
 
 Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` closed task
 
@@ -111,3 +111,9 @@ Verify that recovery using a saved hostname on the stable worker port cannot cha
 The console probes bounded system name results before login, preserves existing trust on a wrong answer and checks participation and conflicting bindings before recording an endpoint. The Go LAN resolver binds a matching IPv4 address and closes on cancellation. Three race runs of discovery passed with overlapping prefixes, a secondary address, a down interface and 13 SRV cases. See [the recovery evidence](../../journal/2026-12-22.md#saved-address-recovery-and-discovery). Live roaming, listener defaults and token lifecycle remain separate.
 
 [0.2.34](../../journal/2026-12-22.md#0234--delivery-and-recovery-evidence) passed authenticated read-back and on-device qualification. The new component field check passed, including the previously missing provider and project fields. OpenAPI path parameters and references resolved. Physical endpoint changes remain unproved.
+
+### December 22 · Phase 10 local identity and authenticated loopback REST
+
+Bind this checkpoint to the roadmap’s local identity and authenticated loopback REST section and the README hosting rule. Eliminate implicit diagnostic startup in terminal chat and the address-only configuration path. Scope the first Linux diagnostic listener to the explicitly approved loopback pair and local owner channel. Check anonymous lookup, read scope, lock and restart invalidation, malformed credentials, grant withdrawal, outbound-only operation and contract conformance. Keep GUI issuance, physical cross-platform and roaming checks distinct.
+
+TestLocalDiagnosticService passed on a private Linux runtime through its real owner socket. It rejected unapproved access, served the same fingerprint through restart, rejected the old credential, supported locked lookup and closed the listener on withdrawal. TestLocalDiagnosticOwner checked a separate encrypted installation, including personal lock and re-entry. TestLocalDiagnosticManifest rejected missing, revoked and corrupt device manifests. TestContractRoutes checked eight response projections. TestTerminalClientOnly sampled the process’s own listening descriptors during chat and listing. TestTerminalConversation separately verified outbound traffic. The Linux command path requires an existing desktop or managed worker service. GUI issuance, other platforms and physical identity migration remain open.

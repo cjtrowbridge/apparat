@@ -73,3 +73,8 @@ Both HTTP servers use a fixed transport error event because standard handshake d
 `TestWorkerSchemaFields` compares the exported JSON names of 22 worker types and both inference requests and replies to OpenAPI, including omitted optional values. Update the corresponding schema with wire changes. Pinned session and direct job tests check actual sample payloads separately.
 
 `MeshTLS` negotiates route reports before legacy hints for transit. Enrollment still offers only its own protocol. Verify both generations with the mesh negotiation tests.
+
+- `local_access.go`: Restricts diagnostic queries to a saved loopback permission and one rotating five-minute owner read credential. Invalid credentials get a Bearer challenge. The device manifest stays readable while locked.
+- `local_access_test.go`: TestLocalCredentials checks anonymous, malformed, expired, locked, re-unlocked and insufficient-scope requests with a synthetic identity. TestContractRoutes runs the diagnostic projections through authenticated requests.
+
+TestDocumentedRecovery decodes each line of the API guide’s lost-reply example through decodeInference. The job ID stays fixed and the command with an unsupported destination is rejected.

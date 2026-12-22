@@ -48,16 +48,20 @@ type Server struct {
 	done     chan error
 }
 
-func Listen(address string, queries Queries) (*Server, error) {
-	parsed, err := netip.ParseAddrPort(address)
-	if err != nil || !parsed.Addr().IsLoopback() {
-		return nil, errors.New("REST listen address must be a numeric loopback IP:port")
+func localAddress(value string) (netip.AddrPort, error) {
+	address, err := netip.ParseAddrPort(value)
+	if err != nil || !address.Addr().IsLoopback() {
+		return netip.AddrPort{}, errors.New("invalid diagnostic listener")
 	}
-	listener, err := net.Listen("tcp", address)
-	if err != nil {
-		return nil, err
+	return address, nil
+}
+
+func ServeLocal(listener net.Listener, queries Queries, access *LocalAccess) (*Server, error) {
+	_, err := localAddress(listener.Addr().String())
+	if err != nil || access == nil || access.keys == nil || access.granted == nil {
+		return nil, errors.New("diagnostics require an authorized local listener")
 	}
-	server := &http.Server{Handler: Handler(queries), ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 3 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 15 * time.Second, MaxHeaderBytes: 8192}
+	server := &http.Server{Handler: Handler(queries, access), ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 3 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 15 * time.Second, MaxHeaderBytes: 8192}
 	server.ErrorLog = transportLogger()
 	instance := &Server{server: server, listener: listener, done: make(chan error, 1)}
 	go func() {
@@ -84,34 +88,40 @@ func (server *Server) Close() error {
 	}
 	return serveErr
 }
-func Handler(queries Queries) http.Handler {
+func Handler(queries Queries, access *LocalAccess) http.Handler {
 	slots := make(chan struct{}, 8)
 	var sequence atomic.Uint64
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		writer.Header().Set("Content-Type", "application/json")
 		writer.Header().Set("X-Request-ID", fmt.Sprint(sequence.Add(1)))
 		writer.Header().Set("Cache-Control", "no-store")
-		if request.Method != http.MethodGet {
-			writer.Header().Set("Allow", "GET")
-			respond(writer, 405, map[string]string{"error": "method_not_allowed"})
-			return
-		}
-		if request.ContentLength > 0 || len(request.TransferEncoding) > 0 {
-			respond(writer, 400, map[string]string{"error": "body_not_allowed"})
-			return
-		}
-		accept := request.Header.Get("Accept")
-		if !acceptsJSON(accept) {
-			respond(writer, 406, map[string]string{"error": "not_acceptable"})
-			return
-		}
 		select {
 		case slots <- struct{}{}:
 			defer func() {
 				<-slots
 			}()
 		default:
-			respond(writer, 503, map[string]string{"error": "busy"})
+			localError(writer, 503, "busy")
+			return
+		}
+		if !access.allowed(request) {
+			panic(http.ErrAbortHandler)
+		}
+		if request.Method != http.MethodGet {
+			writer.Header().Set("Allow", "GET")
+			localError(writer, 405, "method_not_allowed")
+			return
+		}
+		if request.ContentLength > 0 || len(request.TransferEncoding) > 0 {
+			localError(writer, 400, "body_not_allowed")
+			return
+		}
+		accept := request.Header.Get("Accept")
+		if !acceptsJSON(accept) {
+			localError(writer, 406, "not_acceptable")
+			return
+		}
+		if !access.admit(writer, request) {
 			return
 		}
 		ctx, cancel := context.WithTimeout(request.Context(), 2*time.Second)
@@ -132,10 +142,19 @@ func Handler(queries Queries) http.Handler {
 				code = 504
 				message = "query_cancelled"
 			}
-			respond(writer, code, map[string]string{"error": message})
+			localError(writer, code, message)
 			return
 		}
-		respond(writer, 200, result)
+		data, encodeErr := json.Marshal(result)
+		if encodeErr != nil || len(data) > 1<<20 {
+			localError(writer, 500, "response_unavailable")
+			return
+		}
+		valid, read := access.authorized(request)
+		if !valid || !read || !access.allowed(request) {
+			panic(http.ErrAbortHandler)
+		}
+		_, _ = writer.Write(data)
 	})
 }
 func route(ctx context.Context, path string, queries Queries) (any, error) {
@@ -205,4 +224,11 @@ func acceptsJSON(header string) bool {
 		}
 	}
 	return false
+}
+
+// AbortLocal cancels active diagnostic requests on permission withdrawal.
+func (server *Server) AbortLocal() error {
+	err := server.server.Close()
+	<-server.done
+	return err
 }

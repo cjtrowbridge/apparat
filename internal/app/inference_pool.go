@@ -176,7 +176,7 @@ func (p *inferencePool) InferenceUser(ctx context.Context, a persistence.Access,
 	case "tasks":
 		v.Tasks, err = p.db.InferenceTasks(ctx, a.User, q.Pool, q.ID)
 	case "task", "result", "job-state":
-		row, e := p.db.InferenceRecord(ctx, q.ID)
+		row, e := p.db.VisibleInferenceRecord(ctx, q.ID)
 		if errors.Is(e, sql.ErrNoRows) && q.Operation == "task" {
 			v.Task, err = p.db.ReceiptTask(ctx, a.User, q.ID)
 			return v, err

@@ -313,3 +313,26 @@ func TestWorkerSchemaFields(t *testing.T) {
 		check(path+" reply", domain.InferenceReply{}, op.Responses["200"].Content["application/json"].Schema.Properties)
 	}
 }
+
+func TestDocumentedRecovery(t *testing.T) {
+	data, err := os.ReadFile("../../../docs/api.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, section, _ := strings.Cut(string(data), "### Synthetic discovery and recovery")
+	_, section, _ = strings.Cut(section, "```jsonl\n")
+	body, _, _ := strings.Cut(section, "\n```")
+	lines := strings.Split(body, "\n")
+	if len(lines) != 4 {
+		t.Fatal("missing recovery exchange")
+	}
+	for i, op := range []string{"job-state", "result", "cancel-generation", "result"} {
+		r := httptest.NewRequest("POST", "/v1/inference", strings.NewReader(lines[i]))
+		r.Header.Set("Content-Type", "application/json")
+		var q domain.InferenceCommand
+		ok := decodeInference(httptest.NewRecorder(), r, &q)
+		if ok != (i < 3) || q.Operation != op || q.ID != "01ARZ3NDEKTSV4RRFFQ69G5FAV" || !domain.ValidID(q.ID) {
+			t.Fatal("invalid documented recovery request", i)
+		}
+	}
+}

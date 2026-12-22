@@ -175,7 +175,7 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 		}
 	}
 	for i, s := range g.presentedTab(tab).Sections {
-		if s.IsSelectorHeading() {
+		if s.IsSelectorHeading() || (s.ProjectID != "" && s.ProjectID == g.projects.withdrawnProject) {
 			continue
 		}
 		kind, key := "section", s.ActionID

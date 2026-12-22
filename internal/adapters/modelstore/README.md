@@ -13,3 +13,7 @@ ScanOffers inspects file sizes, announces pending packages and verifies small pa
 - `installed.json`: Additional approved public package snapshots for native context variants and alternate quantizations. The exact local manifest digest must match the descriptor key. Review layer hashes, licenses and the installed tag before extending this file.
 
 Import reads renderer and parser from the verified configuration only. TestPeerTransfer checks distinct renderer and parser names and rejects copying unrelated configuration into the create request.
+
+- `reserve_linux.go`: Reserves the unfinished extent with KEEP_SIZE before peer fetch. The partial file length remains the resume marker. On interruption, release unfilled allocation where supported. Disk and quota failures stop the copy. Unsupported reservation fails closed.
+- `reserve_other.go`: Keeps portable store tests independent of Linux worker disk allocation. No native reservation is claimed outside Linux.
+- `reserve_linux_test.go`: TestModelStagingPressure injects disk and quota errors, checks real file allocation and length, rejects a concurrent receiver, resumes one remaining range and retries a local import after permission loss. Run on a Linux filesystem supporting fallocate and loopback.

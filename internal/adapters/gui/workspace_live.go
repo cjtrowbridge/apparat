@@ -92,6 +92,11 @@ func (g *Game) applyLiveDirectory() {
 			g.terminalOutput = nil
 			w.report = "Terminal access was withdrawn."
 		} else {
+			// Recheck registrations once after any older read drains. A
+			// terminal-only withdrawal leaves the project grant unchanged.
+			f.withdrawnProject = w.id
+			f.catalogInitialized = false
+			f.catalogLoaded = false
 			if w.surface != nil {
 				w.surface.ime.Cancel()
 			}

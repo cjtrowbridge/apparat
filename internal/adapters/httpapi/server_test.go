@@ -13,6 +13,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -83,13 +84,13 @@ func TestContractRoutes(t *testing.T) {
 	for path, entry := range contract["paths"].(map[string]any) {
 		for method, value := range entry.(map[string]any) {
 			operation, ok := value.(map[string]any)
-			if !ok || operation["x-phase"] != float64(8) {
+			if !ok || (operation["x-phase"] != float64(8) && operation["x-phase"] != float64(10)) {
 				continue
 			}
 			count++
 			request := httptest.NewRequest(strings.ToUpper(method), strings.ReplaceAll(path, "{service_id}", "00000000000000000000000000"), nil)
 			response := httptest.NewRecorder()
-			Handler(fixture{}).ServeHTTP(response, request)
+			authorizedHandler(t, fixture{}).ServeHTTP(response, request)
 			if response.Code != 200 || response.Header().Get("Content-Type") != "application/json" || response.Header().Get("X-Request-ID") == "" {
 				t.Fatal(path, response)
 			}
@@ -104,7 +105,7 @@ func TestContractRoutes(t *testing.T) {
 			validateSchema(t, contract, schema, body)
 		}
 	}
-	if count != 6 {
+	if count != 8 {
 		t.Fatal("implemented route count", count)
 	}
 }
@@ -115,6 +116,10 @@ func validateSchema(t *testing.T, doc, schema map[string]any, value any) {
 		if ok {
 			schema = doc["components"].(map[string]any)["schemas"].(map[string]any)[strings.TrimPrefix(ref, "#/components/schemas/")].(map[string]any)
 		}
+	}
+	expected, hasConstant := schema["const"]
+	if hasConstant && expected != value {
+		t.Fatal("unexpected constant")
 	}
 	kind := schema["type"]
 	kinds, nullable := kind.([]any)
@@ -192,7 +197,7 @@ func TestTransportRejectionsAndSanitization(t *testing.T) {
 		r := httptest.NewRequest(test.method, test.path, strings.NewReader(test.body))
 		r.Header.Set("Accept", test.accept)
 		w := httptest.NewRecorder()
-		Handler(fixture{}).ServeHTTP(w, r)
+		authorizedHandler(t, fixture{}).ServeHTTP(w, r)
 		if w.Code != test.status {
 			t.Fatal(test, w.Code)
 		}
@@ -205,7 +210,7 @@ func TestTransportRejectionsAndSanitization(t *testing.T) {
 			return nil, test.err
 		}}
 		w := httptest.NewRecorder()
-		Handler(f).ServeHTTP(w, httptest.NewRequest("GET", "/v1/services", nil))
+		authorizedHandler(t, f).ServeHTTP(w, httptest.NewRequest("GET", "/v1/services", nil))
 		if w.Code != test.status || strings.Contains(w.Body.String(), "private") {
 			t.Fatal(w)
 		}
@@ -215,7 +220,7 @@ func TestAdmissionLimit(t *testing.T) {
 	entered := make(chan struct{}, 8)
 	release := make(chan struct{})
 	done := make(chan struct{}, 8)
-	handler := Handler(fixture{list: func(ctx context.Context) ([]domain.Service, error) {
+	handler := authorizedHandler(t, fixture{list: func(ctx context.Context) ([]domain.Service, error) {
 		entered <- struct{}{}
 		select {
 		case <-release:
@@ -246,14 +251,18 @@ func TestAdmissionLimit(t *testing.T) {
 func TestLoopbackOnlyAndShutdown(t *testing.T) {
 	for _, address := range []string{"0.0.0.0:0", "localhost:0", "192.0.2.1:0", "[::]:0", "/tmp/api.sock"} {
 		{
-			server, err := Listen(address, fixture{})
+			_, err := localAddress(address)
 			if err == nil {
-				_ = server.Close()
 				t.Fatal(address)
 			}
 		}
 	}
-	server, err := Listen("127.0.0.1:0", fixture{})
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	access, _ := accessFixture(t)
+	server, err := ServeLocal(l, fixture{}, access)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,6 +271,9 @@ func TestLoopbackOnlyAndShutdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = response.Body.Close()
+	if response.StatusCode != 401 {
+		t.Fatal("anonymous diagnostic read")
+	}
 	{
 		err = server.Close()
 		if err != nil {
@@ -275,7 +287,7 @@ func TestNegotiationAndResponseLimit(t *testing.T) {
 		request := httptest.NewRequest("GET", "/v1/health", nil)
 		request.Header.Set("Accept", accept)
 		response := httptest.NewRecorder()
-		Handler(fixture{}).ServeHTTP(response, request)
+		authorizedHandler(t, fixture{}).ServeHTTP(response, request)
 		if response.Code != 200 {
 			t.Fatal(accept, response.Code)
 		}

@@ -12,3 +12,5 @@ Configuration code should stay deterministic and testable without opening databa
 - `config_test.go`: Verifies defines configuration values and their defaults.
 
 The experimental Linux `apparatd --desktop-service` mode selects a non-worker role. It rejects GUI, demo, maintenance and smoke combinations. It never implies provider setup. Existing worker invocations are unchanged.
+
+OutboundOnly excludes terminal chat from worker eligibility and inbound discovery. An address alone cannot enable the local diagnostic service. TestTerminalClientOnly in cmd/apparatd checks Linux process sockets while creating and listing a conversation.

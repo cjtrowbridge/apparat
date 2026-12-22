@@ -115,6 +115,13 @@ func scanInference(row interface{ Scan(...any) error }) (r domain.InferenceRecor
 	}
 	return
 }
+
+// VisibleInferenceRecord applies the same Stop projection as task lists.
+// Keep claim recovery on the original persisted state.
+func (db *DB) VisibleInferenceRecord(ctx context.Context, id string) (domain.InferenceRecord, error) {
+	return scanInference(db.sql.QueryRowContext(ctx, "SELECT body,"+displayedJobState+",claim,output FROM inference_jobs WHERE id=?", id))
+}
+
 func (db *DB) InferenceRecord(ctx context.Context, id string) (domain.InferenceRecord, error) {
 	return scanInference(db.sql.QueryRowContext(ctx, "SELECT body,state,claim,output FROM inference_jobs WHERE id=?", id))
 }

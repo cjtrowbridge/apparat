@@ -35,10 +35,11 @@ type personalBundle struct {
 }
 
 type Personal struct {
-	mu   sync.Mutex
-	path string
-	name string
-	key  ed25519.PrivateKey
+	epoch uint64
+	mu    sync.Mutex
+	path  string
+	name  string
+	key   ed25519.PrivateKey
 }
 
 func NewPersonal(dir string) *Personal {
@@ -119,6 +120,7 @@ func (p *Personal) Import(data, password []byte) error {
 		err = atomicWrite(p.path, data, 0600)
 	}
 	if err == nil {
+		p.epoch++
 		p.key = bytes.Clone(key)
 		p.name = bundle.Profile.Profile.Name
 	}
@@ -135,6 +137,7 @@ func (p *Personal) Unlock(password []byte) error {
 	bundle, key, err := unlockBundle(data, password)
 	if err == nil {
 		clear(p.key)
+		p.epoch++
 		p.key = key
 		p.name = bundle.Profile.Profile.Name
 	}
@@ -145,6 +148,7 @@ func (p *Personal) Lock() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	clear(p.key)
+	p.epoch++
 	p.key = nil
 	p.name = ""
 }
@@ -203,4 +207,17 @@ func (p *Personal) StoredFingerprint() (string, error) {
 		return "", errors.New("invalid signed personal profile")
 	}
 	return Fingerprint(bundle.Profile.Profile.Public), nil
+}
+
+// UnlockEpoch identifies one uninterrupted owner session without revealing its identity.
+func (p *Personal) UnlockEpoch() uint64 {
+	if p == nil {
+		return 0
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if len(p.key) == 0 {
+		return 0
+	}
+	return p.epoch
 }

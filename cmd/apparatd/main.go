@@ -37,7 +37,7 @@ func run() (code int) {
 	if len(os.Args) > 1 && os.Args[1] == "initialize-worker" {
 		return initializeWorker(os.Args[2:])
 	}
-	if len(os.Args) > 1 && (os.Args[1] == "desktop-status" || os.Args[1] == "prepare-upgrade") {
+	if len(os.Args) > 1 && (os.Args[1] == "api-token" || os.Args[1] == "api-address" || os.Args[1] == "desktop-status" || os.Args[1] == "prepare-upgrade") {
 		return desktopStatus(os.Args[2:])
 	}
 	if len(os.Args) > 1 && os.Args[1] == "chat" {

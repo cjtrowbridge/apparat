@@ -87,6 +87,7 @@ type command struct {
 }
 
 type result struct {
+	Diagnostics *Diagnostics `json:",omitempty"`
 	Grant       *sessionGrant
 	Personal    *personalResult
 	Preferences *domain.Preferences

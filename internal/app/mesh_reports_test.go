@@ -5,7 +5,9 @@ package app
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -132,5 +134,39 @@ func checkDistance(t *testing.T, n *Runtime, cluster, target, peer string, hops 
 	n.mesh.mu.Unlock()
 	if v.hops != hops || v.received.IsZero() || !time.Now().Before(v.until) {
 		t.Fatalf("expected %d active relays, observed %d", hops, v.hops)
+	}
+}
+
+func TestMeshDocumentedFrames(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/api.md")
+	mustInference(t, err)
+	_, section, found := strings.Cut(string(raw), "## Apparat transit v1")
+	if !found {
+		t.Fatal("no transit examples")
+	}
+	_, section, _ = strings.Cut(section, "```json\n")
+	request, section, _ := strings.Cut(section, "\n```")
+	_, section, _ = strings.Cut(section, "```json\n")
+	report, _, _ := strings.Cut(section, "\n```")
+	var q meshRequest
+	mustInference(t, json.Unmarshal([]byte(request), &q))
+	encoded, err := json.Marshal(q)
+	mustInference(t, err)
+	if string(encoded) != request || len(encoded) > 4096 || q.Binding.Valid() {
+		t.Fatal("request shape drift or placeholder accepted")
+	}
+	now := time.Unix(q.Expires-9, 0)
+	r, ok := readRouteReport([]byte(report), q, "bridge-pin", now)
+	if !ok || r.Hops != 1 || r.Observed != now.UnixMilli() {
+		t.Fatal("guide report rejected")
+	}
+	_, ok = readRouteReport([]byte(report), q, "bridge-pin", now.Add(30*time.Second))
+	if ok {
+		t.Fatal("expired guide report accepted")
+	}
+	q.Expires = time.Now().Unix() + 9
+	var state meshState
+	if !state.admit(q, "caller-pin", "bridge-pin") || state.admit(q, "caller-pin", "bridge-pin") {
+		t.Fatal("request admission or replay mismatch")
 	}
 }

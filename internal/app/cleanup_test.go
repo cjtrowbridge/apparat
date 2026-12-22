@@ -54,7 +54,6 @@ func TestShutdownOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Listen = "127.0.0.1:0"
 	node, err := NewRuntimeWithConfig(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +75,7 @@ func TestShutdownOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	expected := []string{"supervision_stopped", "listener_stopped", "database_closed", "lock_releasing"}
+	expected := []string{"supervision_stopped", "database_closed", "lock_releasing"}
 	if len(stages) != len(expected) {
 		t.Fatal(stages)
 	}

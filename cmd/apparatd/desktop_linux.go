@@ -31,6 +31,19 @@ func desktopService(ctx context.Context, node *app.Runtime, root string) int {
 }
 
 func desktopStatus(args []string) int {
+	diagnostics := len(os.Args) > 1 && (os.Args[1] == "api-address" || os.Args[1] == "api-token")
+	if diagnostics {
+		const usage = "apparatd api-address | api-token [--runtime-dir ABSOLUTE_PATH]\nUse the local Linux service account with loopback allowed. Both commands open the listener on demand. api-address prints its JSON address. api-token rotates the five-minute read credential and prints secret JSON. Capture it privately after unlocking the device and any required personal session."
+		if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+			_, _ = fmt.Fprintln(os.Stdout, usage)
+			return 0
+		}
+		if len(args) > 0 && (len(args) != 2 || args[0] != "--runtime-dir" || !filepath.IsAbs(args[1])) {
+			fmt.Fprintln(os.Stderr, usage)
+			return 2
+		}
+	}
+
 	cfg, err := config.Load(config.Options{Args: args, DefaultMode: config.ModeHeadless, BinaryName: "apparatd"})
 	if err != nil || !filepath.IsAbs(cfg.RootDir) {
 		fmt.Fprintln(os.Stderr, "use desktop-status [--runtime-dir ABSOLUTE_PATH]")
@@ -45,6 +58,14 @@ func desktopStatus(args []string) int {
 	defer cancel()
 	client, err := localclient.Discover(cfg.RootDir)
 	if err == nil {
+		if diagnostics {
+			report, e := client.Diagnostics(ctx, os.Args[1] == "api-token")
+			if e == nil && json.NewEncoder(os.Stdout).Encode(report) == nil {
+				return 0
+			}
+			fmt.Fprintln(os.Stderr, "Local diagnostics unavailable. Check loopback permission, device unlock and any required personal session.")
+			return 1
+		}
 		if prepare {
 			if client.PrepareUpgrade(ctx) == nil {
 				return 0

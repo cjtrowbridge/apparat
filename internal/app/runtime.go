@@ -72,6 +72,7 @@ type Runtime struct {
 	drivers                     map[string]Probe
 	claimServer                 *httpapi.Server
 	server                      *httpapi.Server
+	localAccess                 *httpapi.LocalAccess
 	state                       string
 	cancel                      context.CancelFunc
 	stopped                     chan struct{}
@@ -234,15 +235,6 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	if result != nil {
 		return result
 	}
-	if node.config.Listen != "" {
-		node.server, result = httpapi.Listen(node.config.Listen, node)
-		if result != nil {
-			return result
-		}
-	}
-	if node.server != nil {
-		_ = node.RecordLastRun("info", "http", "listener_ready", "loopback listener started", map[string]any{"address": node.server.Address(), "ready": false})
-	}
 	result = node.stage("listener")
 	if result != nil {
 		return result
@@ -338,6 +330,7 @@ func (node *Runtime) closeLocked() error {
 	if node.server != nil {
 		server := node.server
 		node.server = nil
+		node.localAccess = nil
 		node.mu.Unlock()
 		result = errors.Join(result, server.Close())
 		node.mu.Lock()

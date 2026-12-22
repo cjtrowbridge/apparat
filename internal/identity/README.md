@@ -36,3 +36,5 @@ Identity code must redact private keys, passphrases, tokens, raw prompts, raw vo
 
 - `model_default.go`: Signs and verifies global model default revisions for authenticated replication.
 - `relay_hint.go`: signs and checks expiring, worker-specific relay candidates. Invalid or stale hints are ignored.
+
+DiagnosticIdentity requires an active, consistent device generation. Its unlock counter changes at lock, install and successful unlock. Personal.UnlockEpoch lets encrypted installations bind diagnostic reads to one continuous personal session. TestLocalDiagnosticOwner and TestLocalDiagnosticManifest in the HTTP adapter cover lock, re-entry and unavailable keys.

@@ -256,3 +256,57 @@ func TestProjectChatViewport(t *testing.T) {
 		}
 	}
 }
+
+func TestWithdrawnProjectCatalog(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		t.Cleanup(g.Close)
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabProjects)
+		f := &g.projects
+		f.store = recoveringCatalog{}
+		f.active, f.catalogInitialized, f.catalogLoaded = true, true, true
+		const id = "worker-fixture/removed"
+		f.rows = []domain.Project{{ID: id, Name: "Fixture", Available: true}}
+		f.workspace = workspacePanel{id: id, mode: "files", dir: "."}
+		g.detailOpen[hud.TabProjects] = true
+		g.selectSection(hud.TabProjects, len(projectEntrySections))
+		hasTarget := func() bool {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			for _, item := range g.actionCatalog() {
+				if item.Address.Target == id || item.Address.Owner == id {
+					return true
+				}
+			}
+			return false
+		}
+		if !hasTarget() {
+			t.Fatal("fixture action unavailable", width)
+		}
+		f.pending = make(chan projectResult, 1)
+		f.catalogReading = true
+		f.pending <- projectResult{reload: true, rows: []domain.Project{{ID: id, Name: "Stale"}}}
+		f.live = liveDirectory{project: id, cancel: func() {
+		}, withdrawn: make(chan struct{}, 1)}
+		f.live.withdrawn <- struct{}{}
+		g.applyLiveDirectory()
+		if hasTarget() {
+			t.Fatal("withdrawn command remained available during refresh", width)
+		}
+		g.pollProjects()
+		if len(f.rows) > 0 && f.rows[0].Name == "Stale" {
+			t.Fatal("accepted pre-withdrawal catalog", width)
+		}
+		g.pollProjects()
+		f.workers.Wait()
+		g.pollProjects()
+		if len(f.rows) != 1 || f.rows[0].ID != "returned" || g.detailOpen[hud.TabProjects] || f.workspace.id != "" || hasTarget() {
+			t.Fatal("withdrawn project remained selectable", width)
+		}
+		g.pollProjects()
+		if f.pending != nil {
+			t.Fatal("catalog refresh loop")
+		}
+	}
+}

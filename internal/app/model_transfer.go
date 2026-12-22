@@ -180,6 +180,12 @@ func (p *inferencePool) copyModel(ctx context.Context, a persistence.Access, q d
 			last = time.Now()
 		}
 	})
+	if err == modelstore.ErrSpace {
+		return "Insufficient disk"
+	}
+	if err == modelstore.ErrReservation {
+		return "Cannot reserve staging space"
+	}
 	if err != nil {
 		return "Copy failed"
 	}

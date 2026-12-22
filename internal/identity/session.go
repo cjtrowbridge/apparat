@@ -24,6 +24,7 @@ type generation struct {
 type Session struct {
 	mu        sync.Mutex
 	dir       string
+	epoch     uint64
 	launchKey []byte
 	key       ed25519.PrivateKey
 }
@@ -107,6 +108,7 @@ func (s *Session) Unlock(secret string) error {
 	}
 	key, err := loadPair(dir, gen.Mode, []byte(secret))
 	if err == nil {
+		s.epoch++
 		clear(s.key)
 		s.key = key
 		s.setLaunchKey(gen.Mode, secret)
@@ -117,6 +119,7 @@ func (s *Session) Unlock(secret string) error {
 func (s *Session) Lock() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.epoch++
 	clear(s.key)
 	s.key = nil
 	clear(s.launchKey)
@@ -202,6 +205,7 @@ func (s *Session) Install(backup []byte, oldPassword, mode, secret, reference st
 		return err
 	}
 	committed = true
+	s.epoch++
 	clear(s.key)
 	s.key = verified
 	s.setLaunchKey(mode, secret)
@@ -216,4 +220,26 @@ func (s *Session) Sign(message []byte) ([]byte, error) {
 		return nil, errors.New("node identity is locked")
 	}
 	return Sign(s.key, message), nil
+}
+
+// DiagnosticIdentity reads only a consistent active generation. A lock or
+// replacement invalidates earlier diagnostic credentials even after re-unlock.
+func (s *Session) DiagnosticIdentity() (Manifest, uint64, bool, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	gen, dir, err := current(s.dir)
+	if err != nil || Classify(s.dir) != StatusReady {
+		return Manifest{}, 0, false, false
+	}
+	m, err := readManifest(filepath.Join(dir, "device.manifest.json"))
+	if err != nil || m.Kind != "device" || m.RevokedAt != "" {
+		return Manifest{}, 0, false, false
+	}
+	if len(s.key) == 0 {
+		return m, 0, gen.Mode != "plain", true
+	}
+	if m.Fingerprint != Fingerprint(s.key.Public().(ed25519.PublicKey)) {
+		return Manifest{}, 0, false, false
+	}
+	return m, s.epoch, gen.Mode != "plain", true
 }

@@ -5,10 +5,12 @@ package app_test
 import (
 	"context"
 	"encoding/json"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/mockprovider"
 	"github.com/cjtrowbridge/apparat/internal/app"
 	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"net"
 	"net/http"
 	"testing"
 )
@@ -19,7 +21,6 @@ func nodeFor(t *testing.T, root string, demo bool) *app.Runtime {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Listen = "127.0.0.1:0"
 	cfg.Demo = demo
 	node, err := app.NewRuntimeWithConfig(cfg)
 	if err != nil {
@@ -62,7 +63,37 @@ func TestThreeServicesRESTAndRestart(t *testing.T) {
 	if err != nil || list[0].Health != "unhealthy" || list[1].Health != "healthy" || list[2].Health != "healthy" {
 		t.Fatal(list, err)
 	}
-	response, err := http.Get("http://" + node.Address() + "/v1/services")
+	if node.Address() != "" {
+		t.Fatal("automatic diagnostic listener")
+	}
+	err = node.Keys.Install(nil, "", "plain", "", "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	access := httpapi.NewLocalAccess(node.Keys, node.Personal, func(context.Context) bool {
+		return true
+	})
+	srv, err := httpapi.ServeLocal(l, node, access)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = srv.Close()
+	}()
+	token, err := access.Issue(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := http.NewRequestWithContext(ctx, "GET", "http://"+srv.Address()+"/v1/services", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("Authorization", "Bearer "+token)
+	response, err := http.DefaultClient.Do(request)
 	if err != nil {
 		t.Fatal(err)
 	}

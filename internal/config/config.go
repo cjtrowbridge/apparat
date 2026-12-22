@@ -22,6 +22,7 @@ type Config struct {
 	DesktopService bool
 	ManagedWorker  bool
 	WorkerService  bool
+	OutboundOnly   bool
 	Mode           Mode
 	BinaryName     string
 	RootDir        string
@@ -35,7 +36,6 @@ type Config struct {
 	RecoveryDir    string
 	Doctor         bool
 	SmokeTest      bool
-	Listen         string
 	Demo           bool
 	Inspect        bool
 	Backup         string
@@ -228,7 +228,7 @@ func environ() map[string]string {
 // WorkerEligible confines legacy worker enrollment to an explicit daemon launch.
 // Maintenance, display and embedded clients must never acquire this authority.
 func (cfg Config) WorkerEligible() bool {
-	return runtime.GOOS == "linux" && cfg.BinaryName == "apparatd" && cfg.Mode == ModeHeadless && !cfg.DesktopService && !cfg.Maintenance()
+	return runtime.GOOS == "linux" && cfg.BinaryName == "apparatd" && cfg.Mode == ModeHeadless && !cfg.DesktopService && !cfg.OutboundOnly && !cfg.Maintenance()
 }
 
 func (cfg Config) Maintenance() bool {

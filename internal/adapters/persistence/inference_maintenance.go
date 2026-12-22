@@ -39,12 +39,15 @@ func (db *DB) RestoreInferenceRecord(ctx context.Context, r domain.InferenceReco
 	if !r.Job.Valid() || r.State != "queued" && r.State != "finished" {
 		return errors.New("invalid recovery record")
 	}
-	err := db.AdmitInference(ctx, r.Job)
-	if err != nil || r.State == "queued" {
-		return err
+	if r.State == "queued" {
+		return db.AdmitInference(ctx, r.Job)
 	}
-	if r.Output == nil || r.Claim.Digest != domain.InferenceDigest(r.Job) {
+	if r.Output == nil || r.Claim.Job != r.Job.Packet.Job || !domain.ValidID(r.Claim.Attempt) || r.Claim.Executor == "" || r.Claim.Revision == "" || r.Claim.Digest != domain.InferenceDigest(r.Job) {
 		return errors.New("invalid completed receipt")
+	}
+	body, err := json.Marshal(r.Job)
+	if err != nil {
+		return err
 	}
 	claim, err := json.Marshal(r.Claim)
 	if err != nil {
@@ -54,6 +57,14 @@ func (db *DB) RestoreInferenceRecord(ctx context.Context, r domain.InferenceReco
 	if err != nil {
 		return err
 	}
-	result, err := db.sql.ExecContext(ctx, `UPDATE inference_jobs SET state='finished',claim=?,output=?,delivered=CASE WHEN json_extract(?,'$.Executor')=(SELECT worker FROM worker_cluster LIMIT 1) THEN delivered ELSE 1 END WHERE id=? AND (state='queued' OR state='owned' AND claim=? OR state='finished' AND claim=? AND output=?)`, claim, output, claim, r.Job.Packet.Job, claim, claim, output)
+	// A terminal receipt must never be visible as runnable during recovery.
+	result, err := db.sql.ExecContext(ctx, `INSERT INTO inference_jobs(id,digest,body,state,claim,output,delivered)
+ VALUES(?,?,?,'finished',?,?,CASE WHEN ?=(SELECT worker FROM worker_cluster LIMIT 1) THEN 0 ELSE 1 END)
+ ON CONFLICT(id) DO UPDATE SET state='finished',claim=excluded.claim,output=excluded.output,
+ delivered=CASE WHEN excluded.delivered=0 THEN inference_jobs.delivered ELSE 1 END
+ WHERE inference_jobs.digest=excluded.digest AND
+ (inference_jobs.state='queued' OR inference_jobs.state='owned' AND inference_jobs.claim=excluded.claim
+ OR inference_jobs.state='finished' AND inference_jobs.claim=excluded.claim AND inference_jobs.output=excluded.output)`,
+		r.Job.Packet.Job, r.Claim.Digest, body, claim, output, r.Claim.Executor)
 	return inferenceChange(result, err)
 }

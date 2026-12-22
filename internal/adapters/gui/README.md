@@ -342,3 +342,5 @@ TestClusterConnectionStates renders Cluster Status at 390 and 1280 pixels. It ch
 
 In chat_terminal_approval.go the decision callback and chat_terminal_layout.go action provider share the same check against the displayed wait, live permission, shell and host. A pending decision or changed request disables stale actions. TestTerminalPermissionRefresh in terminal_output_test.go uses a recording store at both widths in both scopes. No shell command runs.
 - `chat_terminal_focus_test.go`: Exercises both scopes at two widths through the shared directional route with inert terminal input. Check the draft, touch target and focus after the permission overlay closes.
+
+TestWithdrawnProjectCatalog checks a stale catalog arriving after Files access ends. workspace_live.go invalidates the affected command addresses and schedules a new read. projects.go discards a late registration list, and pull_refresh.go closes the detail page if the fresh list omits that project. TestVisibleWorkspaceWithdrawal covers terminal-only loss. Run both under the rendered navigation suite.

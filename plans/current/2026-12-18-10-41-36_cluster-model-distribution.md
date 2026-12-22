@@ -127,3 +127,9 @@ On Azula the unlocked Pixel 4a (0.2.28) refreshed Cluster and Decision Generatio
 ### December 22 · Check D · Automatic observer recovery
 
 Stage 0.5 and Phase 12. The previous fixture manually copied status into each console. TestMeshModelRetry now uses two independent watch loops and two relays. The isolated worker restarts from the original database while the mock registry is stalled at 32 of 100 bytes. Both consoles must agree with the destination in memory and in SQLite for Downloading, Interrupted, a new Downloading attempt and Cancelled. Three race runs observed Interrupted in 10.045–10.094 seconds. The consoles required no refresh. The physical grid comparison above and this isolated restart still leave a simultaneous physical transfer and restart open.
+
+### December 22 · Phase 12, Stage 0.5 and V09 · Staging capacity
+
+- [x] Reserve the unreceived extent of the current pinned component on Linux before fetching bytes. Preserve logical length across interruption, release unused space when possible, reject concurrent staging on the same destination and identify quota or capacity failures. Exercise synthetic exhaustion, cancellation, restart, native import interruption and retry. Keep actual provider volume use, large weight transfers and hardware acceptance separate.
+
+Two race rounds of TestModelStagingPressure verified Linux allocation without logical growth. Injected quota and space errors stopped the operation before any fetch. A nested receiver was refused. A fresh store resumed one remaining block and verified the complete digest. Withdrawal after blob upload prevented provider creation, then another store reused the verified bytes and completed one synthetic create. The peer, registry and two-observer interruption tests passed twice. This reserves the current component only. Native provider storage, physical pressure and live transfer observation remain unverified.

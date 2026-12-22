@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"os"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -170,5 +172,33 @@ func TestWorkerAnswer(t *testing.T) {
 				t.Fatalf("got %q want %q", got, want)
 			}
 		})
+	}
+}
+
+func TestDocumentedDiscovery(t *testing.T) {
+	data, err := os.ReadFile("../../../docs/api.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, section, _ := strings.Cut(string(data), "### Synthetic discovery and recovery")
+	_, section, _ = strings.Cut(section, "```text\n")
+	line, _, _ := strings.Cut(section, "\n```")
+	var name, target string
+	var ttl uint32
+	var port uint16
+	count, err := fmt.Sscanf(line, "%s %d IN SRV 0 0 %d %s", &name, &ttl, &port, &target)
+	if err != nil || count != 4 || ttl != 30 {
+		t.Fatal("invalid example SRV")
+	}
+	record := dnsmessage.Resource{Header: dnsmessage.ResourceHeader{Name: dnsmessage.MustNewName(name), Class: dnsmessage.ClassINET, TTL: ttl}, Body: &dnsmessage.SRVResource{Port: port, Target: dnsmessage.MustNewName(target)}}
+	msg := dnsmessage.Message{Header: dnsmessage.Header{Response: true}, Answers: []dnsmessage.Resource{record}}
+	packet, err := msg.Pack()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, network, _ := net.ParseCIDR("192.0.2.0/24")
+	sender := &net.UDPAddr{IP: net.ParseIP("192.0.2.6"), Port: 5353}
+	if workerAnswer(packet, sender, network, dnsmessage.MustNewName("alpha._apparat._tcp.local."), "alpha") != "192.0.2.6:44571" {
+		t.Fatal("guide SRV was not accepted")
 	}
 }

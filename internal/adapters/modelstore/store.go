@@ -72,6 +72,8 @@ type file struct {
 	info os.FileInfo
 }
 type Store struct {
+	staging  sync.Mutex
+	reserve  func(*os.File, int64, int64) (func(), error)
 	cache    string
 	dirs     []string
 	mu       sync.RWMutex
@@ -82,7 +84,7 @@ type Store struct {
 
 func New(cache string, sources ...string) *Store {
 	cache = filepath.Join(cache, "model-blobs")
-	return &Store{cache: cache, dirs: append(slices.Clone(sources), cache), files: map[string]file{}, slots: make(chan struct{}, 2)}
+	return &Store{reserve: reserveComponent, cache: cache, dirs: append(slices.Clone(sources), cache), files: map[string]file{}, slots: make(chan struct{}, 2)}
 }
 
 func (l Layer) open(path string) (*os.File, error) {

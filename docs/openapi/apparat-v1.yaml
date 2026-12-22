@@ -3,11 +3,11 @@
   "info": {
     "title": "Apparat API",
     "version": "0.1.0",
-    "description": "Phase 8 implements only the six read-only loopback operations marked x-phase: 8. Worker Git operations use a separate granted TLS listener, pinned worker identity and device-bound administrator session. Operations marked future are planned."
+    "description": "The six Phase 8 diagnostic projections now require a local read credential. Phase 10 adds the diagnostic root and anonymous device identity. Worker Git operations use a separate granted TLS listener, pinned worker identity and device-bound administrator session. Operations marked future are planned."
   },
   "x-apparat-inference-status": {"Host":"Worker display name, never a trust anchor","Setups":"Terminal setup phases by model tag survive restart"},
   "x-apparat-transit": {"version": 1, "port": 44572, "transport": "Mutual TLS carrying a JSON route request, binary acknowledgement and original worker TLS. See docs/api.md. No HTTP proxy endpoint."},
-  "servers": [{"url": "http://127.0.0.1:{port}", "variables": {"port": {"default": "8080", "description": "Use the actual runtime-reported ephemeral port."}}}],
+  "servers": [{"url": "http://127.0.0.1:{port}", "variables": {"port": {"default": "8080", "description": "Use the ephemeral port returned by apparatd api-address."}}}],
   "paths": {
     "/v1/public-key": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"get":{"x-phase":"worker","summary":"Read the installation key for independent verification","security":[],"responses":{"200":{"description":"Successful response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/WorkerKey"}}}},"503":{"description":"Worker locked or unavailable"}}}},
     "/v1/auth/challenge": {"servers":[{"url":"https://{authority}","variables":{"authority":{"default":"worker.example.invalid","description":"Use the approved interface address and port of the pinned worker."}}}],"get":{"x-phase":"worker","summary":"Request a single-use challenge and supported login features","security":[],"responses":{"200":{"description":"Successful response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LoginChallenge"}}}},"405":{"description":"GET required"},"429":{"description":"Challenge capacity reached"},"503":{"description":"Worker locked or unavailable"}}}},
@@ -44,11 +44,15 @@
     "/v1/admin/git/providers": {"servers": [{"url": "https://{authority}", "variables": {"authority": {"default": "worker.example.invalid", "description": "Use the approved interface address and port of the pinned worker."}}}], "get": {"x-phase": "worker", "summary": "Inspect available provider actions", "security": [{"mutualTLS": [], "workerBearer": []}], "responses": {"200": {"description": "Inspect available provider actions", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/GitProvider"}}}}}, "default": {"description": "Worker rejected the request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GitWorkerError"}}}},"401":{"description":"Device-bound session required"},"403":{"description":"Membership required or access denied"},"423":{"description":"Worker participation paused or unavailable"},"503":{"description":"Worker locked or unavailable"}}}},
     "/v1/admin/git/projects": {"servers": [{"url": "https://{authority}", "variables": {"authority": {"default": "worker.example.invalid", "description": "Use the approved interface address and port of the pinned worker."}}}], "get": {"x-phase": "worker", "summary": "List checkouts registered through this worker clone API", "security": [{"mutualTLS": [], "workerBearer": []}], "responses": {"200": {"description": "List checkouts registered through this worker clone API", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/GitWorkerProject"}}}}}, "default": {"description": "Worker rejected the request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GitWorkerError"}}}},"401":{"description":"Device-bound session required"},"403":{"description":"Membership required or access denied"},"423":{"description":"Worker participation paused or unavailable"},"503":{"description":"Worker locked or unavailable"}}}},
     "/v1/admin/git/operation": {"servers": [{"url": "https://{authority}", "variables": {"authority": {"default": "worker.example.invalid", "description": "Use the approved interface address and port of the pinned worker."}}}], "post": {"x-phase": "worker", "summary": "Start, poll or cancel an administrator-owned worker job", "security": [{"mutualTLS": [], "workerBearer": []}], "responses": {"200": {"description": "Start, poll or cancel an administrator-owned worker job", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GitWorkerStatus"}}}}, "default": {"description": "Worker rejected the request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GitWorkerError"}}}},"401":{"description":"Device-bound session required"},"403":{"description":"Membership required or access denied"},"423":{"description":"Worker participation paused or unavailable"},"503":{"description":"Worker locked or unavailable"}}, "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GitWorkerRequest"}}}}}},
+    "/v1": {"get":{"x-phase":10,"summary":"Check local credential","security":[{"localRead":[]}],"responses":{"200":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalSession"}}}},"400":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"401":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},"405":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"406":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"500":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"503":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"504":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}}}}},
+    "/v1/identity/public-key": {"get":{"x-phase":10,"summary":"Read local signing identity","security":[],"responses":{"200":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalPublicKey"}}}},"400":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"405":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"406":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"500":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"503":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},"504":{"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}}}}},
     "/v1/health": {
       "get": {
         "summary": "Inspect local health",
         "responses": {
           "200": {"description": "Safe local projection", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalHealth"}}}},
+          "401": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},
+          "403": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},
           "400": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "404": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "405": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
@@ -58,7 +62,7 @@
           "504": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}}
         },
         "x-phase": 8,
-        "security": []
+        "security": [{"localRead":[]}]
       }
     },
     "/v1/device": {
@@ -66,6 +70,8 @@
         "summary": "Inspect local device",
         "responses": {
           "200": {"description": "Safe local projection", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalDevice"}}}},
+          "401": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},
+          "403": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},
           "400": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "404": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "405": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
@@ -75,7 +81,7 @@
           "504": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}}
         },
         "x-phase": 8,
-        "security": []
+        "security": [{"localRead":[]}]
       }
     },
     "/v1/capabilities": {
@@ -83,6 +89,8 @@
         "summary": "Inspect local capabilities",
         "responses": {
           "200": {"description": "Safe local projection", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/LocalCapability"}}}}},
+          "401": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},
+          "403": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},
           "400": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "404": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "405": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
@@ -92,7 +100,7 @@
           "504": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}}
         },
         "x-phase": 8,
-        "security": []
+        "security": [{"localRead":[]}]
       }
     },
     "/v1/services": {
@@ -100,6 +108,8 @@
         "summary": "Inspect local services",
         "responses": {
           "200": {"description": "Safe local projection", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/LocalService"}}}}},
+          "401": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},
+          "403": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},
           "400": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "404": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "405": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
@@ -109,7 +119,7 @@
           "504": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}}
         },
         "x-phase": 8,
-        "security": []
+        "security": [{"localRead":[]}]
       }
     },
     "/v1/services/{service_id}": {
@@ -118,6 +128,8 @@
         "parameters": [{"$ref": "#/components/parameters/ServiceID"}],
         "responses": {
           "200": {"description": "Safe local projection", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalService"}}}},
+          "401": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},
+          "403": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},
           "400": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "404": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "405": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
@@ -127,7 +139,7 @@
           "504": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}}
         },
         "x-phase": 8,
-        "security": []
+        "security": [{"localRead":[]}]
       }
     },
     "/v1/services/{service_id}/capabilities": {
@@ -136,6 +148,8 @@
         "parameters": [{"$ref": "#/components/parameters/ServiceID"}],
         "responses": {
           "200": {"description": "Safe local projection", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/LocalCapability"}}}}},
+          "401": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}},"headers":{"WWW-Authenticate":{"schema":{"type":"string","const":"Bearer"}}}},
+          "403": {"description":"Local diagnostic response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LocalError"}}}},
           "400": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "404": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
           "405": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}},
@@ -145,7 +159,7 @@
           "504": {"description": "Bounded safe error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocalError"}}}}
         },
         "x-phase": 8,
-        "security": []
+        "security": [{"localRead":[]}]
       }
     },
     "/v1/projects": {
@@ -236,7 +250,7 @@
     }
   },
   "components": {
-    "securitySchemes": {"mutualTLS": {"type": "mutualTLS"}, "workerBearer": {"type": "http", "scheme": "bearer", "description": "Short-lived session bound to the verified client device."}},
+    "securitySchemes": {"localRead":{"type":"http","scheme":"bearer","description":"Five-minute local read credential from the owner channel. Never send to a worker."}, "mutualTLS": {"type": "mutualTLS"}, "workerBearer": {"type": "http", "scheme": "bearer", "description": "Short-lived session bound to the verified client device."}},
     "parameters": {
       "ID": {"name": "id", "in": "path", "required": true, "schema": {"type": "string"}},
       "ProjectID": {"name": "project_id", "in": "path", "required": true, "schema": {"type": "string"}},
@@ -333,7 +347,9 @@
       "LocalDevice": {"type": "object", "additionalProperties": false, "properties": {"os": {"type": "string"}, "architecture": {"type": "string"}, "identity_status": {"type": "string"}}, "required": ["os", "architecture", "identity_status"]},
       "LocalCapability": {"type": "object", "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"}, "service_id": {"type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"}, "workload_class": {"type": "string", "enum": ["text_generation", "image_generation"]}}, "required": ["id", "service_id", "workload_class"]},
       "LocalService": {"type": "object", "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"}, "name": {"type": "string", "maxLength": 80}, "driver": {"type": "string", "enum": ["mock-text", "mock-image"]}, "enabled": {"type": "boolean"}, "revision": {"type": "integer", "minimum": 1}, "health": {"type": "string", "enum": ["unknown", "disabled", "healthy", "unhealthy", "stale"]}, "observed_at_ms": {"type": "integer"}, "error": {"type": "string", "enum": ["probe_failed"]}, "capabilities": {"type": "array", "items": {"$ref": "#/components/schemas/LocalCapability"}}}, "required": ["id", "name", "driver", "enabled", "revision", "health", "observed_at_ms", "capabilities"]},
-      "LocalError": {"type": "object", "additionalProperties": false, "properties": {"error": {"type": "string"}}, "required": ["error"]}
+      "LocalSession": {"type":"object","additionalProperties":false,"required":["api_version","authenticated"],"properties":{"api_version":{"type":"string","const":"v1"},"authenticated":{"type":"boolean","const":true}}},
+      "LocalPublicKey": {"type":"object","additionalProperties":false,"required":["algorithm","encoding","public_key","fingerprint"],"properties":{"algorithm":{"type":"string","const":"Ed25519"},"encoding":{"type":"string","const":"base64"},"public_key":{"type":"string"},"fingerprint":{"type":"string"}}},
+      "LocalError": {"type":"object","additionalProperties":false,"required":["error"],"properties":{"error":{"type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"type":"string"},"message":{"type":"string"}}}}}
     }
   }
 }

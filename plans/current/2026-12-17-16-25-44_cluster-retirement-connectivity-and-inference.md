@@ -243,7 +243,7 @@ On 04d7653 a 15-second interruption of Steam Machine during Projects reads showe
 | 0.3 | Negotiated role, request path, sequence, hop count, expiry and bounded ranking, alternate and two-hop tests, changed-port listener, injected DNS recovery, subnet and SRV fixtures, two physical bridges | Real endpoint discovery and network changes |
 | 0.4 | Pinned reads, wrong pin rejected, subscription ends on lock. Paired sockets checked rate, lifetime, idle close and blocked writes. Full listener shutdown passed | Sustained physical traffic and overlapping network changes |
 | 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal and two-user default pool grants | Live mid-job alternate delivery and remaining administrative coverage |
-| 0.6 | Isolated four-pool agreement and one active dispatch across two locked-person relays. The running claim survived primary loss. Both locked denied reads. Backup returned the result and primary confirmed the original executor with one provider call. | Independent owner and validator faults, interrupted delivery across a live alternate path, offline catch-up |
+| 0.6 | Isolated four-pool agreement and one active dispatch across two locked-person relays. The running claim survived primary loss. Both locked denied reads. Backup returned the result and primary confirmed the original executor with one provider call. | Owner and voter outages passed separately in TestInferenceReceiptPartition. Live alternate delivery and offline replica catch-up remain open |
 | 0.7 | Cluster status, root discovery, scoped observations, task schemas and scripted replay | Complete reference review, physical status checks and installed model reliability |
 | 0.8 | Physical gate 3 on 0.2.10, sole-path recovery and LAN return on 0.2.11, bidirectional Files recovery on 0.2.19 | Remaining service and documentation evidence |
 
@@ -519,3 +519,23 @@ Stage 0.5–0.6 service checks under Phase 13. Exercise two routed clients, one 
 Two final targeted race rounds covered cold and warm full inventory cycles, one-hop and two-hop reports, silent preferred neighbor, bounded search, conflicting sequences, expiry and withdrawal. A stopped worker failed contact, restarted on a different loopback port and was found by its authorized GUI using the injected name answer. Only the GUI changed its saved endpoint. See [the measurements](../../journal/2026-12-22.md#relay-reports-and-queue-grants). Real subnet changes and client failover with two physical relays remain pending.
 
 The four default pools permitted one user's text submissions only under the corresponding service grants. An independent administrator could not read the member's task. A disabled grant prevented selection while another user's lower-priority work proceeded. Restoring access resumed the same job. The finite test verifies priority and same-pool ordering. It gives no guarantee of bounded delay under a continuous higher-priority workload.
+
+### December 22 · Stage 0.6 independent owner and voter interruption
+
+Exercise a synthetic provider on a third worker. Disconnect the remote worker owner or a required client-job voter after the provider receives the request. Require the undelivered result to survive scheduler reconstruction, reconnect the lost identity on a changed port and compare all receipts and the provider count. Keep physical alternate-path delivery separate.
+
+Both TestInferenceReceiptPartition cases passed twice under race detection. The worker owner and the required voter each held the original grant when disconnected. The isolated executor retained one sealed reply across scheduler reconstruction. Reconnecting the same peer on another loopback port let all three workers converge with one provider start and one delivery acknowledgement per job. The test supplies the new endpoint directly. Physical discovery and handoff are still open.
+
+0.2.35 (ce76946) passed make verify before stamping, 88 stamped race cases and 29 rendered cases. The canonical build verified five downloads and the manifest. Pixel 4a code 217 and trashcan0 qualification passed. The installed qwen3.5:4b read nodes/troubleshooting and selected the expected route recovery in 67.56 seconds. Retain the previous misses when assessing reliability. The second bridge remained offline.
+
+### December 22 · Stage 0.6 and 0.7 · Cancellation and late results
+
+TestInferenceStopWithoutExecutor and TestInferenceExpandedReceipt passed twice with race detection after correcting the read projection and terminal receipt import. A queued Stop applies consistently across task, job-state and result. An expanded roster accepts the original sealed result once and acknowledges an identical replay. A rejected receipt leaves no runnable row. A physical executor reboot and alternate-bridge completion remain open.
+
+Stage 0.7d. An additional installed-model run read all six requested articles. Compatibility, lost reply, failed runner, unauthorized install and retirement passed. Offline owner failed. After revising queues/recovery, the same model passed offline owner and lost reply twice each. This is limited evidence using synthetic questions. Verify packaging on the next build.
+
+### Stage 0.7a and 0.7d · Wire examples
+
+Check the guide’s synthetic discovery record, request, route acknowledgement, lost response, resume, cancellation and rejected input against the production packet parser, admission and replay checks, route report reader and bounded HTTP decoder. Distinguish placeholder identities from authenticated runtime examples. Keep test data out of live services.
+
+TestDocumentedDiscovery, TestMeshDocumentedFrames and TestDocumentedRecovery passed twice with race detection. The guide’s sample SRV packet resolved on the selected fixture network. The placeholder binding supplied no authentication. The request round-tripped, duplicate admission failed, the acknowledgement expired as specified and the bounded command decoder rejected a destination override. Login and real neighbor exchange remain separate checks. README now diagrams each path and explains the two voting rules. ROADMAP links the examples and distinguishes physical work.

@@ -40,6 +40,7 @@ Establish the actual target OS, GPU, driver and supported container runtime. Con
 ## knowledge/apparat/inference/model-selection
 Identify the models requested for this workload and verify exact tags on the worker.
 Use the chat model picker and configured global or project default for the task. Session naming has its own model setting. Confirm requested model tags or digests, capacity and available storage on the target. Choose text or decision generation first. Open Cluster and the relevant inference type, then check Models by Host on the actual target. Verify the administrator grant and disk and memory headroom before setup. Copy requires a verified source. Download requires confirmation. Keep explicit context overrides and never create context aliases. Check knowledge/apparat/inference/test-worker-readiness and knowledge/apparat/inference/decision-generation. There is no mandatory model bundle for every newly enrolled worker. Ask for a model choice only when inference is requested and no applicable choice is known.
+Linux peer copies reserve staging space before receiving a component. For Insufficient disk, check the destination quota and both staging and provider volumes. For Cannot reserve staging space, check filesystem support for fallocate. A partial file is not an installed model. Retry through the same authorized setup and check the final runner result.
 
 ## knowledge/apparat/inference/test-worker-readiness
 Distinguish service health, advertised capacity and a verified inference on the target.
@@ -144,9 +145,10 @@ Use the current Cluster pool and task views to check service grants, enabled dev
 The direct-hash-text worker API sends at most 4096 bytes to one explicitly enrolled peer. It cannot run a model or command. The original requester checks its job ID on the pinned owner. A cached status is only the last confirmed observation. A worker whose grant was removed must obtain a fresh lease after re-enrollment.
 
 ## knowledge/apparat/queues/recovery
-Reconcile a lost reply, pending vote or uncertain provider start before retrying.
-If a reply goes missing, reconcile the existing job ID with its owner. For example, a connection drops after sending job A. Query A on reconnect. Creating job B could run the same work twice, even if A already finished.
-Report only the last state confirmed by an owner receipt. For example, if the owner goes offline after accepting a job into its queue, say “Last confirmed queued. Current progress unknown.” Completion requires a verified terminal result. A lost reply calls for reconciliation with the original ID, even if a different route appears.
+Report the last verified receipt and reconcile lost replies by the original job ID.
+An offline owner leaves current progress unknown. If the last receipt was queued, report “Last confirmed queued. Current progress unknown.” Only a verified terminal receipt can establish completion.
+If the reply to job A goes missing, look up A on reconnect. Submitting a new job B risks running the same work twice. A second route changes how to reach the owner. It does not change the job ID.
+For a job stopped before any executor started, check its owner for the cancelled state. A running job can instead finish with a cancelled output. An unanswered Stop still needs confirmation.
 Several workers may be waiting to confirm the same job. Check each named worker in Cluster Status. A restarted executor can recover an existing client-owned attempt only after the required validators respond. Missing or conflicting votes can keep the job queued.
 Record the original job ID and owner. Reconnect using knowledge/apparat/nodes/mesh and request the same job or session again. Transport acknowledgement, durable submission, claim, provider start and committed result are separate events. If the owner is offline, a required validator is missing or a replica is stale, report the last confirmed state. Do not duplicate a submission or change membership to force progress. For an uncertain start ask the operator to reconcile the receipt. Request cancellation only through an available authorized operation and verify the terminal state before reporting success. See knowledge/apparat/queues.
 
@@ -177,6 +179,8 @@ Use knowledge/apparat/networking/interfaces for hosting scope and knowledge/appa
 ## knowledge/apparat/networking/interfaces
 Select only the networks intended for incoming Apparat traffic.
 Settings and first run share a network page. An explicit selection covers incoming Apparat and permitted transit. Existing narrower grants stay narrow until reviewed and saved. Client-only operation can still initiate outbound connections. Never infer public exposure or its absence from a saved host list. Inspect effective grants and bound addresses separately for Apparat and each provider.
+
+For local diagnostics on a Linux desktop service or managed worker, the owner must explicitly allow loopback. The service account can run apparatd api-address to open the listener. The device public key stays available while locked. Protected reads require an owner-issued five-minute credential. Never request or display the token in chat. Disabling loopback closes the listener.
 
 ## knowledge/apparat/networking/tailscale
 Prove a routed read when Wi-Fi cannot reach the destination.

@@ -37,6 +37,7 @@ type projectResult struct {
 	reload                  bool
 }
 type projectForm struct {
+	withdrawnProject                                           string
 	catalogRetry                                               time.Time
 	catalogDelay                                               time.Duration
 	catalogReading                                             bool
@@ -134,6 +135,9 @@ func (g *Game) pollProjects() {
 	}
 	select {
 	case r := <-f.pending:
+		if f.discardWorkspaceReply && f.withdrawnProject != "" {
+			r.reload = false
+		}
 		if f.catalogReading {
 			f.catalogReading = false
 			f.scheduleCatalog(r.catalogStatus)

@@ -131,5 +131,9 @@ func (n *Runtime) desktopNetworks(ctx context.Context, edit *domain.NetworkInter
 	if err != nil {
 		return domain.NetworkInterfaces{}, err
 	}
-	return n.database.InterfaceSelection(ctx, active, edit)
+	state, err := n.database.InterfaceSelection(ctx, active, edit)
+	if edit != nil && err == nil {
+		n.checkDiagnostics(ctx)
+	}
+	return state, err
 }

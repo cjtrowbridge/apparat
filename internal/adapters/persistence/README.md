@@ -114,3 +114,5 @@ preferences.go commits a caller-bound admission digest with initial setup progre
 - `queue_retention.go`: applies a signed pool_history policy at the named owner. Zero or absent retains all events. Positive values retain the recent window and each task’s latest revision. TestPinnedWorkerClaim verifies signed offline catch-up and restart.
 
 In `claimed_workers.go`, `WorkerEndpointCurrent` checks a saved active endpoint before name resolution. `MoveWorkerAddress` compares that registration again after pinned login, rejects collisions and allows an identical concurrent move. Exercise stale and conflicting updates via the app’s `TestMeshWorkerNameRecovery`.
+
+VisibleInferenceRecord uses the task list’s cancellation projection for individual user reads. RestoreInferenceRecord validates a terminal receipt before one conditional insert or update. An invalid digest cannot leave runnable work behind, and a different result cannot replace a sealed one. Verify with TestCancelledUnservedRequest and the application’s TestInferenceStopWithoutExecutor and TestInferenceExpandedReceipt.

@@ -1,0 +1,138 @@
+// Use a disposable two-block package. Exercise actual Linux file reservation
+// and injected allocation errors without filling or modifying a live volume.
+package modelstore
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+
+	"golang.org/x/sys/unix"
+)
+
+func TestModelStagingPressure(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	tag := "fixture-pressure:latest"
+	config := []byte("{}")
+	weights := bytes.Repeat([]byte("r"), Block+32768)
+	layer := func(kind string, data []byte) Layer {
+		return Layer{"application/vnd.ollama.image." + kind, fmt.Sprintf("sha256:%x", sha256.Sum256(data)), int64(len(data))}
+	}
+	model := layer("model", weights)
+	pack := Package{Digest: "fixture"}
+	pack.Manifest.Config = layer("config", config)
+	pack.Manifest.Layers = []Layer{model}
+	packages[tag] = pack
+	defer delete(packages, tag)
+	store := New(root)
+	reads := 0
+	get := func(ctx context.Context, l Layer, offset int64) ([]byte, error) {
+		reads++
+		if l == model {
+			return weights[offset:min(l.Size, offset+Block)], nil
+		}
+		return config, nil
+	}
+	ignore := func(int64, int64) {
+	}
+	for _, reason := range []error{unix.ENOSPC, unix.EDQUOT} {
+		store.reserve = func(*os.File, int64, int64) (func(), error) {
+			return nil, &os.PathError{Op: "reserve", Path: "fixture", Err: reason}
+		}
+		err := store.Receive(ctx, tag, get, ignore)
+		if err != ErrSpace || reads != 0 || store.Offers()[tag] != 0 {
+			t.Fatal("capacity failure allowed transfer or publication")
+		}
+	}
+	store.reserve = func(f *os.File, start, end int64) (func(), error) {
+		release, err := reserveComponent(f, start, end)
+		if err != nil {
+			return nil, err
+		}
+		var stat unix.Stat_t
+		err = unix.Fstat(int(f.Fd()), &stat)
+		if err != nil || stat.Size != start || stat.Blocks*512 < end {
+			t.Fatal("reservation changed length or failed to allocate the component")
+		}
+		return release, nil
+	}
+	interrupted, cancel := context.WithCancel(ctx)
+	defer cancel()
+	err := store.Receive(interrupted, tag, get, func(done, total int64) {
+		if done >= Block {
+			nested := store.Receive(ctx, tag, get, ignore)
+			if nested != ErrUnavailable {
+				t.Fatal("concurrent receiver admitted")
+			}
+			cancel()
+		}
+	})
+	if err == nil || store.Offers()[tag] != 0 {
+		t.Fatal("incomplete offer after interruption")
+	}
+	part := filepath.Join(store.cache, model.name()+".partial")
+	info, err := os.Stat(part)
+	if err != nil || info.Size() != Block {
+		t.Fatal("allocation advanced restart offset")
+	}
+	store = New(root)
+	store.Scan(ctx)
+	reads = 0
+	err = store.Receive(ctx, tag, func(ctx context.Context, l Layer, offset int64) ([]byte, error) {
+		if offset != Block || l != model {
+			t.Fatal("repeated a completed range")
+		}
+		return get(ctx, l, offset)
+	}, ignore)
+	if err != nil || reads != 1 || store.Offers()[tag] != pack.Size() {
+		t.Fatal("resumed transfer failed", err)
+	}
+	var uploads, creates atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/blobs/" + model.Digest:
+			data, e := io.ReadAll(r.Body)
+			if e != nil || !bytes.Equal(weights, data) {
+				t.Error("unverified provider bytes")
+			}
+			uploads.Add(1)
+			w.WriteHeader(http.StatusCreated)
+		case "/api/create":
+			creates.Add(1)
+			_, _ = io.WriteString(w, `{"status":"success"}`)
+		default:
+			t.Error("unexpected provider operation")
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	port := server.Listener.Addr().(*net.TCPAddr).Port
+	err = store.Import(ctx, port, tag, func() bool {
+		return uploads.Load() == 0
+	})
+	if err != ErrAdmission || uploads.Load() != 1 || creates.Load() != 0 {
+		t.Fatal("admission loss did not prevent create")
+	}
+	store = New(root)
+	store.Scan(ctx)
+	err = store.Receive(ctx, tag, get, ignore)
+	if err != nil || reads != 1 {
+		t.Fatal("retry refetched verified weights")
+	}
+	err = store.Import(ctx, port, tag, func() bool {
+		return true
+	})
+	if err != nil || creates.Load() != 1 {
+		t.Fatal("provider retry failed", err)
+	}
+}
