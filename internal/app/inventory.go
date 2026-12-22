@@ -62,7 +62,7 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 							n.refreshCapacity(call, client, w, v)
 							reply, statusErr := client.Inference(call, domain.InferenceCommand{Operation: "status", Roster: membershipFor(w.Cluster, workers)})
 							if statusErr == nil {
-								n.rememberStatus(call, user, w.Fingerprint, reply.Status)
+								n.observeWorkerStatus(call, user, w.Fingerprint, reply)
 								if reply.Protocol == 2 {
 									mu.Lock()
 									views[w.Fingerprint] = reply.Roster

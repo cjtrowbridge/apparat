@@ -72,6 +72,8 @@ type RosterInventory struct {
 }
 
 type ClusterDevice struct {
+	AccessDenied         bool                        `json:"-"`
+	Incompatible         bool                        `json:"-"`
 	Alternate            string                      `json:"-"`
 	Path                 string                      `json:"-"`
 	Joining              bool                        `json:",omitempty"`

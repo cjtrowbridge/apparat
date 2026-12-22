@@ -18,7 +18,11 @@ type directoryService interface {
 	ProjectHostname() string
 }
 
+const directoryStatus = "worker-status-v1"
+
 type workerView struct {
+	AccessDenied                                      bool `json:",omitempty"`
+	Incompatible                                      bool `json:",omitempty"`
 	Device                                            domain.ClusterDevice
 	Alternate, Path                                   string
 	RosterUsage                                       map[string]domain.DeviceUsage
@@ -43,7 +47,7 @@ type directoryView struct {
 	Peers      []domain.PoolDevice
 }
 
-func loadDirectory(ctx context.Context, n directoryService) (*directoryView, error) {
+func loadDirectory(ctx context.Context, n directoryService, withStatus bool) (*directoryView, error) {
 	workers, err := n.WorkerDirectory(ctx)
 	if err != nil {
 		return nil, err
@@ -55,6 +59,10 @@ func loadDirectory(ctx context.Context, n directoryService) (*directoryView, err
 	v := &directoryView{Local: n.LocalClusterDevice(), Inventory: n.LocalInventory(), Name: n.ScreenName(), Host: n.ProjectHostname(), Peers: peers}
 	for _, w := range workers {
 		v.Workers = append(v.Workers, workerView{Device: w, Alternate: w.Alternate, Path: w.Path, RosterUsage: w.RosterUsage, Usage: w.Usage, RosterHardware: w.RosterHardware, Hardware: w.Hardware, Inference: w.Inference, Inventory: w.Inventory, PoolNames: w.PoolNames, Roster: w.Roster, ReplicaRevision: w.ReplicaRevision, PolicyRevision: w.PolicyRevision, ThinkingRevision: w.ThinkingRevision, Admin: w.Admin, PoolCount: w.PoolCount, PollSeconds: w.PollSeconds, SystemThinking: w.SystemThinking})
+		if withStatus {
+			view := &v.Workers[len(v.Workers)-1]
+			view.AccessDenied, view.Incompatible = w.AccessDenied, w.Incompatible
+		}
 	}
 	return v, nil
 }
@@ -67,14 +75,19 @@ func (p *Personal) DirectoryOwner() string {
 }
 
 func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice, error) {
-	r, err := p.call(ctx, personalRequest{Action: "directory"})
+	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus})
 	if err != nil || r.Directory == nil {
 		return nil, ErrUnavailable
 	}
 	p.view.Store(r.Directory)
+	return r.Directory.devices(), nil
+}
+
+func (v *directoryView) devices() []domain.ClusterDevice {
 	var rows []domain.ClusterDevice
-	for _, row := range r.Directory.Workers {
+	for _, row := range v.Workers {
 		w := row.Device
+		w.AccessDenied, w.Incompatible = row.AccessDenied, row.Incompatible
 		w.Alternate, w.Path = row.Alternate, row.Path
 		w.RosterUsage, w.Usage = row.RosterUsage, row.Usage
 		w.RosterHardware, w.Hardware = row.RosterHardware, row.Hardware
@@ -85,7 +98,7 @@ func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice,
 		w.Admin, w.PoolCount, w.PollSeconds = row.Admin, row.PoolCount, row.PollSeconds
 		rows = append(rows, w)
 	}
-	return rows, nil
+	return rows
 }
 
 func (p *Personal) cached() *directoryView {

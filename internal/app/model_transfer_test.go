@@ -292,6 +292,21 @@ func TestMeshModelRetry(t *testing.T) {
 	if late.(domain.InferenceStatus).Setups[tag] != final {
 		t.Error("equal revision changed a terminal result")
 	}
+	// Unsupported status data cannot replace a known result, even at a higher revision.
+	stale.Revision++
+	conflicting.Setups[tag] = stale
+	n.observeWorkerStatus(ctx, user, worker, domain.InferenceReply{Protocol: 3, Status: conflicting})
+	rows, err := n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || !rows[0].Incompatible || rows[0].Inference != nil || n.database.TransferReplica(ctx, user, worker, tag) != final {
+		t.Fatal("incompatible status affected progress or appeared usable")
+	}
+	n.observeWorkerStatus(ctx, user, worker, domain.InferenceReply{Protocol: 2, Status: retry})
+	rows, err = n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].Incompatible || rows[0].Inference == nil || rows[0].Inference.Setups[tag] != final {
+		t.Fatal("compatible status did not recover the terminal result")
+	}
 	restarted, err := newInferencePool(ctx, a.p.db, a.p.keys, a.p.inventory)
 	mustInference(t, err)
 	mustInference(t, restarted.orderModel(ctx, a.c.Access, q))

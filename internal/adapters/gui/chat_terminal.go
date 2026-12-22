@@ -26,6 +26,7 @@ type chatTerminalPane struct {
 	denialField                                          *widget.TextInput
 	denialButton                                         *widget.Button
 	exactCommands                                        map[string]bool
+	approvalCurrent                                      func() bool
 	approveButton, allowButton                           *widget.Button
 	deferred                                             func()
 	modal                                                *widget.Window

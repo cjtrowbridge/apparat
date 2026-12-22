@@ -72,47 +72,46 @@ func (p *inferencePool) mergeMembership(ctx context.Context, r domain.InferenceR
 // remains in each worker's durable membership until an authenticated lifecycle transition.
 func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]domain.InferenceRoster, clients map[string]*httpapi.WorkerClient, workers []domain.ClusterDevice) {
 	known := map[string]domain.InferencePeer{}
-	for _, r := range views {
-		for _, p := range r.Peers {
-			known[p.ID] = p
-		}
+	local := map[string]domain.ClusterDevice{}
+	for _, w := range workers {
+		local[w.Fingerprint] = w
 	}
+	candidates := map[string]*httpapi.WorkerClient{}
 	for _, r := range views {
 		for _, p := range r.Peers {
-			if clients[p.ID] != nil || n.pausedPeer(ctx, r.Cluster, p.ID) {
+			if clients[p.ID] != nil && clients[p.ID].Access.Cluster == r.Cluster {
+				known[p.ID] = p
+				continue
+			}
+			if local[p.ID].Fingerprint != "" || candidates[p.ID] != nil || n.pausedPeer(ctx, r.Cluster, p.ID) {
 				continue
 			}
 			c, e := n.cachedWorker(ctx, p.ID+"/"+p.Address, func() (*httpapi.WorkerClient, error) {
 				return n.openWorkerPaths(ctx, domain.ClusterDevice{Fingerprint: p.ID, Address: p.Address, Cluster: r.Cluster})
 			})
 			if e == nil && c.Access.Cluster == r.Cluster && c.Access.Admission == "approved" {
-				clients[p.ID] = c
+				candidates[p.ID] = c
+				known[p.ID] = p
 			}
 		}
 	}
 	// Promote a roster hint only after independent device login and a matching worker status.
-	local := map[string]domain.ClusterDevice{}
-	for _, w := range workers {
-		local[w.Fingerprint] = w
-	}
 	samples := map[string]domain.WorkerInventory{}
-	for id, c := range clients {
-		if local[id].Fingerprint != "" {
-			continue
-		}
+	for id, c := range candidates {
 		report, e := c.Inventory(ctx)
 		if e == nil {
-			samples[id] = report
 			peer := known[id]
 			if peer.ID != id || c.Access.User != n.Personal.Fingerprint() || n.pausedPeer(ctx, c.Access.Cluster, id) {
 				continue
 			}
 			reply, statusErr := c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
-			if statusErr != nil || reply.Roster.Cluster != c.Access.Cluster || !slices.Contains(reply.Roster.IDs(), id) || !domain.ValidDeviceName(reply.Status.Host) {
+			if statusErr != nil || reply.Protocol != 2 || reply.Roster.Cluster != c.Access.Cluster || !slices.Contains(reply.Roster.IDs(), id) || !domain.ValidDeviceName(reply.Status.Host) {
 				continue
 			}
 			err := n.database.SaveWorkerAccess(ctx, reply.Status.Host, peer.Address, id, c.Access)
 			if err == nil {
+				clients[id] = c
+				samples[id] = report
 				n.rememberInventory(ctx, c.Access.User, id, report)
 				n.rememberStatus(ctx, c.Access.User, id, reply.Status)
 				n.RequestSync()

@@ -150,3 +150,7 @@ Updated [V03–V10](../../docs/verification/migration-baseline.md#remaining-qual
 ### December 20 · M0 client surface
 
 The host inventory test caught two missing composition fields. PlayMessage and MessagePlaying are Android host callbacks for PR-09 and AG-01. They do not add daemon API methods. Updated the inventory, page hierarchy and register. All 110 host tests and the full GUI and HUD race suites passed. The original listening check and cross-platform M0 measurements remain open.
+
+### December 22 · M4–M5 verification
+
+The attached directory negotiates status flags using the existing request variant. Older callers receive the previous response shape. TestDirectoryStatusNegotiation passed with absent, unknown and supported variants. Desktop session selection, resize, history during reads, terminal clipboard, refresh and action catalog passed two shuffled runs on Xvfb. The [migration evidence](../../docs/verification/migration-baseline.md) now separates the two-bridge Files recovery from the outstanding queue test. No logout, reboot or production migration was performed.

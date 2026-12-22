@@ -50,7 +50,7 @@ func (n *Runtime) watchModelWorkers(ctx context.Context) {
 						_ = c.WatchInference(watch, func() {
 							v, err := c.Inference(watch, domain.InferenceCommand{Operation: "status"})
 							if err == nil && c.Access.User == n.Personal.Fingerprint() {
-								n.rememberStatus(watch, c.Access.User, row.Fingerprint, v.Status)
+								n.observeWorkerStatus(watch, c.Access.User, row.Fingerprint, v)
 								n.mu.Lock()
 								if n.serviceManager != nil {
 									n.serviceManager.notify()

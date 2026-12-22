@@ -11,13 +11,13 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 | ID | Plan | Status | Next result |
 | --- | --- | --- | --- |
 | 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
-| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.5–0.8. Check direct-device tasks, remaining model operations, live agent answers and physical alternate routing. |
+| 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.1–0.8. Direct-device fixtures passed. Check endpoint discovery, overlapping networks, mobile idle costs, remaining model operations, installed agent reliability and physical alternate delivery. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Browser fixtures cover expiry and replacement. Check physical roaming and fresh listener defaults on each platform, then local token lifecycle. |
 | 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Queue recovery passed with the latest event retained for each task. Policy receipt recovery and independent administrator edits passed in isolation. Retention remains open. |
 | 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Repeat isolated load measurements across devices and check interrupted saves. A physical routed save and restore passed. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
-| 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Exercise clipboard, approval waits and reconnect in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
+| 8 | [Chat terminals](../../plans/current/2026-11-25-13-35-07_chat-terminals.md) | Active | Check physical clipboard and approval recovery across a route change in both chat scopes. The project shell passed isolated failover and grant withdrawal. |
 | 9 | [Owner agent harness](../../plans/future/2026-11-23-21-00-00_owner-agent-harness.md) | Future | Migrate one fixture conversation, rebuild its index and recover a lost acknowledgement. |
 | 10 | [Local project repositories](../../plans/future/2026-11-17-20-34-03_local-project-repos.md) | Future | Verify device-code enrollment and private clones for two separate Linux users. |
 | 11 | [Offline local workspaces](../../plans/future/2026-11-18-10-27-42_local-project-workspaces.md) | Future | Run the offline Deck edit and the first-time Pixel editing check. |
@@ -48,7 +48,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Recover from a cursor older than the retained history using signed reader pages. Restart the local replica after 64 rows. Confirm withdrawal removes a first page committed while a policy snapshot was in flight.
 - [x] Reopen the queue database, repeat a signed completion after lease expiry and deny a revoked device access to current and stale cursors.
 - [x] Interrupt a synthetic download, restart the worker pool and listener, cancel a retry and reject delayed progress from both attempts.
-- [x] Walk the handbook from its root in both chat scopes and check unavailable observations, six guidance scenarios and a scripted decision replay.
+- [x] Walk the handbook from its root in both chat scopes and check unavailable observations, seven guidance scenarios and a scripted decision replay.
 - [x] With qwen3.5:4b, read the setup, mesh troubleshooting and decision articles and validate a typed decision without dispatch. The mesh case passed after adding its reference to the knowledge tool. Answer quality remains a separate check.
 - [x] In isolation, verify project task approval and immutable artifact recovery, per-executor rates, a signed pause and permanent withdrawal of a disposable peer.
 - [x] On 0.2.12, an isolated directory watch regained a fresh snapshot and later file updates after worker restart. Leaving the view preserved the shared client. The release passed on Pixel 4a and trashcan0.
@@ -59,6 +59,8 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Recover a single authenticated read when the preferred relay accepts TCP but stalls before TLS completes. [TestMeshSilentNeighbor](../../internal/app/device_requests_linux_test.go) checks the alternate, caller and worker identity.
 - [x] Restart a client job executor while two validators are offline. Reconnect them separately. [TestClientClaimRestart](../../internal/app/inference_recovery_test.go) checks the remaining wait, preserves the original attempt and blocks conflicting votes.
 - [x] Change one user's role on a disposable worker with two independently routed consoles. Both drop cached administrator access and clear denied projections. Reconnect with ordinary member rights. Verify that a timeout or expired session preserves the last observation.
+- [x] Render connection and inference separately across nine transitions at 390 and 1280 pixels. Verify denial and unsupported status through the negotiated directory view. See [GUI checks](../../internal/adapters/gui/cluster_pages_test.go) and [local frames](../../internal/adapters/localclient/wire_linux_test.go).
+- [x] Exercise bounded relay forwarding with paired sockets and virtual time. A blocked downstream writer halted upstream progress. Silence and lifetime expired independently. The [fixture](../../internal/app/mesh_load_linux_test.go) also covers the full replay cache and incompatible roster participants.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
 ### Bounded route search and alternate announcements

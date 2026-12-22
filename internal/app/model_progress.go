@@ -53,6 +53,14 @@ func initialSetup(q domain.InferenceCommand) domain.ModelSetup {
 	return setup
 }
 
+func (n *Runtime) observeWorkerStatus(ctx context.Context, user, worker string, reply domain.InferenceReply) {
+	if reply.Protocol != 2 {
+		n.rememberStatus(ctx, user, worker, domain.InferenceStatus{Incompatible: true})
+		return
+	}
+	n.rememberStatus(ctx, user, worker, reply.Status)
+}
+
 func (n *Runtime) rememberStatus(ctx context.Context, user, worker string, status domain.InferenceStatus) {
 	if ctx.Err() != nil || user == "" || n.Personal == nil || n.Personal.Fingerprint() != user {
 		return

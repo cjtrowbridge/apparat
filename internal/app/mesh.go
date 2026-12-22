@@ -99,11 +99,16 @@ func (n *Runtime) acceptMesh(ctx context.Context, l net.Listener) {
 
 func (m *meshState) admit(q meshRequest, caller, self string) bool {
 	now := time.Now().Unix()
-	if q.Version != 1 || q.Expires < now || q.Expires > now+15 || len(q.Nonce) != 32 || len(q.Path) < 1 || len(q.Path) > 4 || q.Path[len(q.Path)-1] != caller || q.Target == self || q.Target == "" || q.Cluster == "" {
+	if q.Version != 1 || q.Expires <= now || q.Expires > now+15 || len(q.Nonce) != 32 || len(q.Path) < 1 || len(q.Path) > 4 || q.Path[len(q.Path)-1] != caller || q.Target == self || q.Target == "" || q.Cluster == "" {
 		return false
 	}
+	nonce, err := hex.DecodeString(q.Nonce)
+	if err != nil {
+		return false
+	}
+	q.Nonce = hex.EncodeToString(nonce)
 	for i, id := range q.Path {
-		if id == self || id == q.Target || slices.Contains(q.Path[:i], id) {
+		if id == "" || id == self || id == q.Target || slices.Contains(q.Path[:i], id) {
 			return false
 		}
 	}
@@ -113,7 +118,7 @@ func (m *meshState) admit(q meshRequest, caller, self string) bool {
 		m.seen = map[string]int64{}
 	}
 	for id, expires := range m.seen {
-		if expires < now {
+		if expires <= now {
 			delete(m.seen, id)
 		}
 	}
@@ -167,16 +172,50 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	if err != nil {
 		return
 	}
+	pumpMesh(ctx, raw, c, next, 2*time.Minute, func() bool {
+		return identity.Fingerprint(n.Keys.Public()) == self && n.permitMesh(ctx, q, caller, n.meshDirectory(ctx, q.Cluster))
+	})
+}
+
+// Each direction has one blocking writer. Charge bytes against a moving
+// deadline so a slow destination never accumulates more than one burst.
+type meshWriter struct {
+	dst     io.Writer
+	idle    *time.Timer
+	timeout time.Duration
+	due     time.Time
+}
+
+func (w *meshWriter) Write(p []byte) (int, error) {
+	const rate = 8 << 20
+	const burst = 256 << 10
+	now := time.Now()
+	if w.due.Before(now) {
+		w.due = now
+	}
+	w.due = w.due.Add(time.Duration(len(p)) * time.Second / rate)
+	time.Sleep(time.Until(w.due) - burst*time.Second/rate)
+	n, err := w.dst.Write(p)
+	if n > 0 {
+		w.idle.Reset(w.timeout)
+	}
+	return n, err
+}
+
+func pumpMesh(ctx context.Context, raw net.Conn, inner io.ReadWriter, next net.Conn, timeout time.Duration, allowed func() bool) {
 	deadline := time.Now().Add(5 * time.Minute)
 	_ = raw.SetDeadline(deadline)
 	_ = next.SetDeadline(deadline)
+	idle := time.NewTimer(timeout)
+	defer idle.Stop()
 	done := make(chan struct{}, 2)
-	copyStream := func(dst, src net.Conn) {
-		_, _ = io.Copy(dst, io.LimitReader(src, 32<<20))
+	copyStream := func(dst io.Writer, src io.Reader) {
+		w := &meshWriter{dst: dst, idle: idle, timeout: timeout}
+		_, _ = io.Copy(w, io.LimitReader(src, 32<<20))
 		done <- struct{}{}
 	}
-	go copyStream(next, c)
-	go copyStream(c, next)
+	go copyStream(next, inner)
+	go copyStream(inner, next)
 	tick := time.NewTicker(2 * time.Second)
 	defer tick.Stop()
 	for {
@@ -187,8 +226,9 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 			<-done
 			return
 		case <-ctx.Done():
+		case <-idle.C:
 		case <-tick.C:
-			if identity.Fingerprint(n.Keys.Public()) == self && n.permitMesh(ctx, q, caller, n.meshDirectory(ctx, q.Cluster)) {
+			if allowed() {
 				continue
 			}
 		}

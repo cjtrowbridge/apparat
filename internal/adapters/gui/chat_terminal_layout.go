@@ -148,10 +148,11 @@ func (g *Game) terminalActions(add registerAction) {
 		})
 	}
 	wait := g.currentTerminalWait(a)
-	if wait != nil && t.approveButton != nil && !t.permissionPage && wait.Approver == "" && !wait.Dispatched {
+	current := t.approvalCurrent != nil && t.approvalCurrent()
+	if current && wait != nil && t.approveButton != nil && !t.permissionPage && wait.Approver == "" && !wait.Dispatched {
 		button := t.approveButton
 		add("chat-terminal", owner, "review-"+wait.Job, "Review pending command", "Chat / Review pending command", func() {
-			if t.approveButton == button {
+			if t.approveButton == button && t.approvalCurrent != nil && t.approvalCurrent() {
 				g.ui.SetFocusedWidget(button)
 			}
 		})
@@ -164,18 +165,18 @@ func (g *Game) terminalActions(add registerAction) {
 			}
 		})
 	}
-	if wait != nil && t.denialButton != nil && !t.permissionPage && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
+	if current && wait != nil && t.denialButton != nil && !t.permissionPage && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
 		button := t.denialButton
 		add("chat-terminal", owner, "denial-message-"+wait.Job, "Deny with message", "Chat / Deny with message", func() {
-			if t.denialButton == button {
+			if t.denialButton == button && t.approvalCurrent != nil && t.approvalCurrent() {
 				button.Click()
 			}
 		})
 	}
-	if wait != nil && !wait.Open && !wait.Observe && !t.permissionPage && t.allowButton != nil && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
+	if current && wait != nil && !wait.Open && !wait.Observe && !t.permissionPage && t.allowButton != nil && !wait.Dispatched && t.handled != wait.Job && t.tracking != wait.Job {
 		button := t.allowButton
 		add("chat-terminal", owner, "review-exact-"+wait.Job, "Review exact command approval", "Chat / Review exact command approval", func() {
-			if t.allowButton == button {
+			if t.allowButton == button && t.approvalCurrent != nil && t.approvalCurrent() {
 				g.ui.SetFocusedWidget(button)
 			}
 		})

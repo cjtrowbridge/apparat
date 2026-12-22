@@ -86,20 +86,20 @@ A separate adoption drill verified the published 0.1.181 worker digest, initiali
 
 ## Remaining qualification by acceptance case
 
-Keep this table alongside [the full procedures](daemon-migration.md). V03–V10 include the [December 19–20 recovery checks](current-plans-2026-12-19.md#recovery-checks-shared-across-plans). Partial evidence does not close a case. A locally passing candidate remains ineligible for deployment while the migration hold is active.
+Keep this table alongside [the full procedures](daemon-migration.md). V03–V10 include the [December 19–22 recovery checks](current-plans-2026-12-19.md#recovery-checks-shared-across-plans). Partial evidence does not close a case. A locally passing candidate remains ineligible for deployment while the migration hold is active.
 
 | Case | Evidence already available | Missing proof or correction |
 | --- | --- | --- |
 | V01 | Exclusive writer, simultaneous clients, independent systemd restart | Service under user lock, logout, physical reboot, unavailable home and actual OS key release |
 | V02 | Stale locator and token denial, bounded frames, same-process consent checks | Independent OS accounts, release compatibility combinations, real credential-store failures |
 | V03 | Lost placement reply, ordered previews, routed draft recovery and idempotent saves | General pending mutation lookup, expiry during editing and large transfers |
-| V04 | Reopened signed result, duplicate completion and revoked reader checks | Full replica divergence, tombstone compaction and stale restoration after membership changes |
+| V04 | Reopened signed result and duplicate completion. Two routed consoles lost cached roles and progress on denial. SQLite rejected a delayed initial snapshot across withdrawal and readmission | Full replica divergence, tombstone compaction and stale restoration after membership changes |
 | V05 | Loopback grant and profile withdrawal stopped open and new sockets. Direct LAN and separate Wi-Fi controls on Pixel | Overlapping networks and physical interface withdrawal |
 | V06 | Off-LAN Pixel reached three workers through the personally locked Steam Machine with its GUI closed. Global result agreed across replicas on 0.2.10. Changed owner file reopened on 0.2.11 | Repeat both on one release from cold start with empty caches and stale endpoints |
-| V07 | 0.2.11 recovered automatically after a 15-second physical relay outage. Direct LAN and separate Wi-Fi transitions passed. Fixtures covered endpoint changes and alternate routing | Physical second relay, cellular, VPN cycling, suspend and full timing distribution |
+| V07 | 0.2.11 recovered automatically after a 15-second physical relay outage. Direct LAN and separate Wi-Fi transitions passed. On 0.2.19 Pixel Files received new owner entries through each surviving physical bridge. Fixtures covered endpoint changes and alternate routing | In-flight physical queue failover, cellular, VPN cycling, suspend and full timing distribution |
 | V08 | Competing claims, single provider execution and retrying Stop through an alternate fixture relay | Worker reboot with outstanding obligations, Stop without an executor and old roster receipts |
-| V09 | Routed mock registry interruption, worker pool restart, cancellation and late snapshot rejection. Synthetic block transfer resumed separately | Physical restart during transfer, disk pressure, native allocation and actual GPU placement |
-| V10 | Routed shell failover, independent view and control withdrawal, draft conflict and terminal result recovery | Attached GUI approval, pending edits on restart, host migration and task interruption |
+| V09 | Routed mock registry interruption, worker pool restart, cancellation and late snapshot rejection. Two fixture consoles observed the same restart and cancellation. Synthetic block transfer resumed separately | Physical restart during transfer, disk pressure, native allocation and actual GPU placement |
+| V10 | Routed shell failover with eight fixture readers, independent view and control withdrawal, draft conflict and terminal result recovery | Attached GUI approval, pending edits on restart, host migration and task interruption |
 | V11 | New worker, interactive desktop and repeat setup | Remote lifecycle parity, interruption at each choice and permission denial |
 | V12 | GUI addition, transient service crash recovery and simulated CDI setup | Physical logout and reboot, GPU hosts, user manager restrictions and existing Docker deployment |
 | V13 | Disposable signature checks, atomic selection, failed snapshot and mismatched readiness | Release trust transition, interrupted updater at every boundary, clock and filesystem pressure |

@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"context"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"strings"
 	"testing"
@@ -232,5 +233,103 @@ func TestTerminalHistoryScrollSurvivesRefresh(t *testing.T) {
 			t.Fatal("new output page inherited previous position")
 		}
 		g.Close()
+	}
+}
+
+type terminalApprovalRecorder struct {
+	*exactApprovalStore
+	address domain.ChatAddress
+}
+
+func (s *terminalApprovalRecorder) DecideChatTerminal(ctx context.Context, a domain.ChatAddress, call string, d domain.TerminalDecision) error {
+	s.address = a
+	return s.exactApprovalStore.DecideChatTerminal(ctx, a, call, d)
+}
+
+func TestTerminalPermissionRefresh(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, project := range []string{"", "p"} {
+			g := horizontalGame()
+			g.Layout(width, 844)
+			w := &domain.ChatTerminalWait{Job: "first", CallID: "tool", Command: "pwd", TimeoutSeconds: 10}
+			if project == "" {
+				selectTabThroughStrip(t, g, hud.TabGlobalSession)
+				s := g.planning.current
+				s.TerminalHost = "test-device"
+				s.Turns = []domain.ChatTurn{{ID: "turn", Input: "test", Steps: []domain.ChatStep{{Job: w.Job, Wait: w}}}}
+			} else {
+				g.projects.store = layoutRegistry{}
+				g.projects.rows = []domain.Project{{ID: project, Name: "workspace", Available: true}}
+				selectTabThroughStrip(t, g, hud.TabProjects)
+				g.projects.workspace = workspacePanel{id: project, thread: "01M7QZQGAVAVCRGVB7ET1A5QGV", agentThread: true, mode: "conversation", terminalWait: w}
+				g.detailOpen[hud.TabProjects] = true
+				g.selectSection(hud.TabProjects, len(projectEntrySections))
+			}
+			store := &terminalApprovalRecorder{exactApprovalStore: &exactApprovalStore{attachPlanningTestStore(g)}}
+			g.runtimeInfo.Queries = store
+			a, pane := g.currentChatTerminal()
+			pane.selected = a.session
+			show := func() *widget.Button {
+				pane.permission = "always-ask"
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				b := pane.allowButton
+				if b == nil || b.GetWidget().Rect.Empty() || b.GetWidget().Rect.Max.X > width {
+					t.Fatal("missing or clipped approval", project, width)
+				}
+				return b
+			}
+			review := func() func() {
+				var open func()
+				g.terminalActions(func(kind, owner, id, name, path string, run func()) {
+					if id == "review-exact-"+w.Job {
+						open = run
+					}
+				})
+				return open
+			}
+			b := show()
+			oldReview := review()
+			if oldReview == nil {
+				t.Fatal("missing approval action")
+			}
+			pane.permission = "read-only"
+			if review() != nil {
+				t.Fatal("stale approval action")
+			}
+			oldReview()
+			b.Click()
+			event.ExecuteDeferred()
+			if pane.decisionPending != nil {
+				<-pane.decisionPending
+				pane.decisionPending = nil
+				t.Error("old button authorized a command after permission changed", project, width)
+				g.Close()
+				continue
+			}
+			b = show()
+			w.Command = "date"
+			b.Click()
+			event.ExecuteDeferred()
+			if pane.decisionPending != nil || review() != nil {
+				t.Fatal("edited command retained old approval")
+			}
+			b = show()
+			b.Click()
+			event.ExecuteDeferred()
+			pending := pane.decisionPending
+			b.Click()
+			event.ExecuteDeferred()
+			if pending == nil || pane.decisionPending != pending {
+				t.Fatal("expected exactly one decision")
+			}
+			r := <-pending
+			pane.decisionPending = nil
+			if r.err != nil || store.address.Project != project || store.address.Session != a.session || store.address.Turn != w.Job || store.saved.Input != w.CallID || store.saved.Decision == nil || store.saved.Decision.Kind != "always" {
+				t.Fatal("wrong decision scope", project, width)
+			}
+			g.applyChatTerminalCallback(a, pane, w, r)
+			g.Close()
+		}
 	}
 }

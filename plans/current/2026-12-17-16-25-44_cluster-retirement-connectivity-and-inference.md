@@ -241,10 +241,10 @@ On 04d7653 a 15-second interruption of Steam Machine during Projects reads showe
 | 0.1 | Direct and routed read timings, physical failure and recovery baseline | Audit all callers, idle and mobile costs |
 | 0.2 | Same-user signed directory admission, paired path, grant withdrawal | Overlapping networks, revocation across offline replicas |
 | 0.3 | Bounded routes, alternate and two-hop tests, changed-port listener with injected resolver and two physical bridges | Real endpoint discovery and network changes |
-| 0.4 | Pinned reads, wrong pin rejected, subscription ends on lock | Stream recovery, backpressure and shutdown under load |
-| 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal | Generic direct-device jobs, remaining administrative and pool coverage |
+| 0.4 | Pinned reads, wrong pin rejected, subscription ends on lock. Paired sockets checked rate, lifetime, idle close and blocked writes. Full listener shutdown passed | Sustained physical traffic and overlapping network changes |
+| 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal | Live mid-job alternate delivery and remaining administrative and pool coverage |
 | 0.6 | Isolated four-pool agreement and one active dispatch across two locked-person relays. The running claim survived primary loss. Both locked denied reads. Backup returned the result and primary confirmed the original executor with one provider call. | Independent owner and validator faults, interrupted delivery across a live alternate path, offline catch-up |
-| 0.7 | Cluster status, root discovery, scoped observations, task schemas and scripted replay | Render all route states and reasons, complete reference and API coverage, verify live agent selection and answers |
+| 0.7 | Cluster status, root discovery, scoped observations, task schemas and scripted replay | Complete reference review, physical status checks and installed model reliability |
 | 0.8 | Physical gate 3 on 0.2.10, sole-path recovery and LAN return on 0.2.11, bidirectional Files recovery on 0.2.19 | Remaining service and documentation evidence |
 
 The 24 selected race tests and four GUI tests passed. The port test restarts the listener with the original key and database. No production worker address or participation policy changed.
@@ -463,3 +463,25 @@ Verify the same Phase 10 role change at the GUI boundary. Close obsolete worker 
 ### Stage 0.5 and 0.7 · Role refresh results
 
 TestMeshPolicyRecovery first reproduced the old administrator credential and restored inventory and progress on both consoles after denial. Two shuffled race rounds then passed the expanded checks including delayed login, interruption, expiry, separate scopes and authorized readmission. TestClusterRoleWithdrawal exposed a policy page left open after demotion at 390 pixels. Rendering the updated projection at 390 and 1280 pixels now closes the stale policy, network editor and cost confirmation. The old action address no longer resolves and the delayed response cannot reopen the page. Test data and device identities were disposable. No production grant changed. These checks cover runtime and rendered layers separately.
+
+### Stage 0.5 and 0.7 · Directory status and mixed versions
+
+Phase 10 directory and Phase 13 inference. Verify that both embedded and attached Cluster Status distinguish explicit denial from missing observations and distinguish incompatible inference from worker connectivity. Keep the authenticated route and last contact separate from model availability. Reject unsupported status data before caching transfer progress or promoting peers. Preserve the previous local directory response for clients without the display capability. Verify denial, reapproval, incompatible and compatible reports, stale contact, retry and advisory text on narrow and desktop layouts. No new command or permission.
+
+### Stage 0.4 · Bounded transit
+
+Phase 10 and Phase 13 authenticated routing. Bound sustained forwarding per direction and reclaim quiet connections while retaining the five-minute absolute deadline, byte ceiling, concurrency limit and permission checks. Keep readers and writers coupled under backpressure. Test one-way progress, idle shutdown, cancellation of blocked writes, byte and pacing boundaries, replay cache saturation and recovery. Rerun subscriptions, model restart, routed pool and project recovery tests. Record limits as local relay behavior, separate from inference job timeouts.
+
+### 0.2.32 · Permission and replica qualification
+
+Full make verify passed. On the stamped source 43 race-tested cases passed across application, HTTP, domain and storage, plus eight GUI cases. Direct and routed fixture reads took 35 and 127 ms. The silent preferred relay case took 3.54 s. Two automated consoles observed transfer interruption in 10.05 s and cancellation in 28 ms. These are individual fixture observations.
+
+Canonical build 214 qualified trashcan0 and the authorized Pixel 4a, including Projects. Authenticated main matched 031e55ee38e069df633f75f4319d8c3032eb5f90. All five downloads and packaged recovery guidance verified. The installed APK SHA-256 matched e9dc0ab43b9ac61fe81b16f37ff57486ae0698d2461c38f2f8bf54a4f06b4588. Steam Machine service active, second physical relay offline. No new physical queue, endpoint change, LAN return or model restart credit.
+
+### Stage 0.4–0.7 · December 22 follow-up
+
+TestMeshStreamLimits and TestMeshReplayCapacity verified independent idle and lifetime expiry, backpressure, rate, cancellation, malformed inputs, case-insensitive nonce identity and capacity. TestMeshRosterCompatibility reproduced an update to an unsupported peer, then observed zero updates until a compatible response and saved registration. Rendered Cluster Status separates direct, rediscovered LAN, alternate and relay paths from the worker's status version. Personal directory negotiation leaves legacy responses unchanged. TestTerminalPermissionRefresh covered changed permissions and commands in global and project views.
+
+Deterministic handbook checks pass in both scopes. The installed model sometimes skips an article or misreads compatibility despite successful individual replays. Keep 0.7d open. See the December 22 journal and the migration baseline for the evidence limits. Physical and overlapping-network gates remain open.
+
+Stage 0.1 and 0.7. On 0.2.32 the Pixel used 19.59 foreground and 0.37 background CPU seconds over separate intervals of about 30 seconds. App UID byte counters did not increase. See the [sample scope and accounting limits](../../journal/2026-12-22.md#0232--pixel-foreground-and-home). Authenticated idle and battery checks remain open.

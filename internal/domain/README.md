@@ -66,3 +66,5 @@ model_setup.go owns recommendation order, exact admission and progress states. C
 
 `WorkspaceView.AccessRevoked` in `project.go` signals explicit live watch denial across the personal session boundary. An empty screen alone does not indicate denial. Verify delivery with the app package’s `TestPersonalSessionBoundary`.
 - `device_request.go`: describes public request details for Cluster review. Request IDs expire and cannot be reused.
+
+ClusterDevice.AccessDenied and Incompatible are local directory observations. InferenceStatus.Incompatible is a local marker for unsupported status replies. None is part of public JSON or an authorization input. Verify with TestDirectoryStatusNegotiation and TestMeshModelRetry.

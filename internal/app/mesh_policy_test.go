@@ -160,7 +160,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		mustInference(t, e)
 		c, e := n.workspaceClient(ctx, "worker-"+pin)
 		mustInference(t, e)
-		if c.Access.Admin != wantAdmin || row(n).Admin != wantAdmin {
+		if row(n).AccessDenied || c.Access.Admin != wantAdmin || row(n).Admin != wantAdmin {
 			t.Error("cached role disagrees with worker", wantAdmin)
 		}
 		n.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
@@ -195,7 +195,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		n.rememberStatus(ctx, user, pin, progress)
 		n.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
 		w := row(n)
-		if w.ReplicaRevision != 0 || w.Inventory != nil || w.Inference != nil || n.database.TransferReplica(ctx, user, pin, tag).Revision != 0 {
+		if !w.AccessDenied || w.ReplicaRevision != 0 || w.Inventory != nil || w.Inference != nil || n.database.TransferReplica(ctx, user, pin, tag).Revision != 0 {
 			t.Error("denied console retained worker data", w.ReplicaRevision, w.Inventory != nil, w.Inference != nil)
 		}
 	}

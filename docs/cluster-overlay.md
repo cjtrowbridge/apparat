@@ -16,7 +16,7 @@ A phone on separate Wi-Fi can use its VPN to reach a Linux peer with both VPN an
 | Paused, stale or retrying | Verify the worker's intended participation and refresh its inventory. Loss of contact leaves membership and history intact. |
 | Queue pending | Locate the session home or project owner, required validators and eligible executors. Check the job receipt before taking further action. |
 
-Each Linux listener accepts up to 16 concurrent connections, including handshakes. Additional connections close immediately. A stream can carry up to 32 MiB in each direction and lasts up to five minutes. The relay rechecks authorization every two seconds. If the listener fails, the daemon closes its remaining streams before replacing the listener on a subsequent network check. After an interruption, check the owner receipt before retrying a change.
+Each Linux listener accepts up to 16 concurrent connections, including handshakes. Additional connections close immediately. A stream can carry up to 32 MiB in each direction and lasts up to five minutes. A relay closes both directions after two minutes without a successful write in either direction. Each direction allows a 256 KiB burst and sustains at most 8 MiB/s. A blocked destination stalls its reader. These are local forwarding limits. Closing a connection leaves the job with its owner. Resume a subscription or reconcile the original job ID. The relay rechecks authorization every two seconds. If the listener fails, the daemon closes its remaining streams before replacing the listener on a subsequent network check. After an interruption, check the owner receipt before retrying a change.
 
 To withdraw a network clear its selection and save. This removes both services. Reload after simultaneous edits. Keep an independent access path when editing a remote worker.
 
@@ -100,3 +100,7 @@ From outside the LAN with Wi-Fi disabled, test the approved address and port, th
 ## Targeted hash jobs
 
 A requester sends a stable job ID to its pinned owner over direct HTTPS or the authenticated tunnel. An enrolled worker polls that owner separately and signs the hash result. The requester can lose its relay without changing the executor or owner. Reconnect to the same owner and inspect the same ID. An earlier local observation cannot establish current progress. See [device job recovery](api.md#direct-device-jobs) for permissions, lease expiry and retries.
+
+### Reading Cluster Status
+
+Direct, Direct (LAN) and Direct (alternate) indicate a worker sign-in without transit. Apparat mesh records a routed sign-in. A stale or retrying row can show an earlier path. Verify a fresh owner read. An explicit denial hides the route and worker report until successful authorization. Incompatible inference means an unsupported status version, even when inventory is connected. Check both installations before using the worker. A compatible protocol 2 report restores inference information. The private desktop directory negotiates these two warnings independently of public REST. Older displays may show Unknown. Rolling back the display removes the extra guidance without changing membership or saved addresses.

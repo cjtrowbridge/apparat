@@ -11,9 +11,65 @@ import (
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
+
+func TestClusterConnectionStates(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+		for i, section := range tab.Sections {
+			if section.ActionID == "cluster-status" {
+				g.selectSection(hud.TabCluster, i)
+			}
+		}
+		d := &g.serviceProjection.Devices[0]
+		check := func(connection, inference, route, tip string) {
+			t.Helper()
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			s := g.liveServicesSection()
+			if !strings.Contains(s.Description, tip) || tip == "" && s.Description != "" {
+				t.Fatal(width, "unexpected advice", s.Description)
+			}
+			for _, row := range s.DetailSections[1].Cells {
+				if row[0] == d.DisplayName() {
+					if row[1] != connection || row[2] != inference || row[3] != route || (row[4] == "—") != (d.Inventory == nil || d.Inventory.LastContact == 0) {
+						t.Fatal(width, "incorrect connection report", row[1:5])
+					}
+					return
+				}
+			}
+			t.Fatal("missing device")
+		}
+		v := d.Inventory
+		check("Unknown", "Unknown", "—", "first worker report")
+		v.LastContact = time.Now().Unix()
+		d.Path = "saved address"
+		check("Connected", "Text available", "Direct", "")
+		d.Path = "LAN"
+		check("Connected", "Text available", "Direct (LAN)", "")
+		d.Path = "alternate"
+		d.Joining = true
+		check("Connected", "Catching up", "Direct (alternate)", "membership")
+		d.Joining = false
+		d.Path = "Apparat mesh"
+		d.Incompatible = true
+		check("Connected", "Incompatible", "Apparat mesh", "Update")
+		d.Incompatible = false
+		check("Connected", "Text available", "Apparat mesh", "")
+		v.LastContact -= 130
+		check("Stale", "Unknown", "Apparat mesh", "connectivity")
+		v.Retrying = true
+		check("Retrying", "Unavailable", "Apparat mesh", "network permissions")
+		d.Paused = true
+		check("Paused", "Paused", "—", "")
+		d.AccessDenied, d.Inventory, d.Admin = true, nil, false
+		check("Access denied", "Unavailable", "—", "administrator")
+	}
+}
 
 func TestClusterSettingsNavigation(t *testing.T) {
 	for _, width := range []int{460, 1200} {

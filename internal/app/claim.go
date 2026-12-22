@@ -153,7 +153,8 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 		// cleanup failed or an older sync reply arrived after denial.
 		if node.deniedWorkers[user+"/"+w.Fingerprint] {
 			rows[i] = domain.ClusterDevice{
-				Fingerprint: w.Fingerprint, Host: w.Host, Address: w.Address, Alternate: w.Alternate,
+				AccessDenied: true,
+				Fingerprint:  w.Fingerprint, Host: w.Host, Address: w.Address, Alternate: w.Alternate,
 				Cluster: w.Cluster, Paused: w.Paused, Joining: w.Joining, ParticipationPending: w.ParticipationPending,
 			}
 			continue
@@ -165,9 +166,12 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 		status, present := node.peerInference.Load(user + "/" + w.Fingerprint)
 		if present {
 			v := status.(domain.InferenceStatus)
-			rows[i].Inference = &v
+			rows[i].Incompatible = v.Incompatible
+			if !v.Incompatible {
+				rows[i].Inference = &v
+			}
 		}
-		if !present || rows[i].Inference.OfflineSince != 0 {
+		if !rows[i].Incompatible && (!present || rows[i].Inference.OfflineSince != 0) {
 			node.restoreTransferDisplay(ctx, user, &rows[i])
 		}
 		cached, ok := node.peerInventory.Load(user + "/" + w.Fingerprint)

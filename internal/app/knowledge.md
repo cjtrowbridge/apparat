@@ -187,8 +187,10 @@ Check route evidence while preserving end-to-end authorization.
 Use knowledge/apparat/nodes/mesh and knowledge/apparat/networking/troubleshooting. Prefer healthy direct paths, then permitted peers. A relay cannot pick a different project owner. Avoid manual gateways, ad hoc listeners or OS forwarding as substitutes for the approved mesh.
 
 ## knowledge/apparat/networking/troubleshooting
-Separate endpoint failure, authentication denial and unavailable work.
+Interpret Cluster Status, including incompatible inference, access denial and stale routes.
+If Cluster Status shows Connected with Incompatible inference, check the worker and console versions. Inference is unavailable until the worker returns a supported status report. Connected confirms inventory contact only.
 An unknown host may lack fresh evidence. Retrying indicates a pending recovery attempt. Check network handoff, service readiness, current addresses, expected fingerprint, membership, sync and a live owner query. When only one relay exists its loss can isolate the remote network. Preserve results and reconcile by work ID after reconnection.
+Cluster Status shows Direct or Direct (alternate) for worker connections and Apparat mesh for relay connections. A route during retries only records earlier success. Access denied requires a membership review. Older attached clients may lack these labels.
 
 ## knowledge/apparat/lifecycle
 Distinguish inspection, inactive staging and successful activation.

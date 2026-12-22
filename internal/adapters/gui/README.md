@@ -337,3 +337,7 @@ chat_speech.go binds the Android message player to the selected bubble, retains 
 - `device_alerts_test.go`: renders narrow and wide Cluster requests, checks all three choices and stale navigation.
 
 In compact project conversations, workspace_layout.go places navigation and bubbles in one scrolling viewport. At short heights it also scrolls the options from chat_terminal_layout.go and reserves a fixed PTT slot beside the composer. The existing button callbacks and action addresses are shared with the regular layout. TestProjectChatViewport in workspace_layout_test.go exercises focus, draft retention and non-overlap at phone and desktop sizes. For an isolated screenshot run that test alone under Xvfb with APPARAT_PROJECT_CHAT_PNG set to a writable PNG path and APPARAT_PROJECT_CHAT_HEIGHT set to 462, 844 or 900. A focused rerun with screenshots disabled checks the complete resize sequence.
+
+TestClusterConnectionStates renders Cluster Status at 390 and 1280 pixels. It checks last authenticated path and age separately from inference compatibility, synchronization, retry and access denial. Guidance is deduplicated and clears when the observation recovers.
+
+In chat_terminal_approval.go the decision callback and chat_terminal_layout.go action provider share the same check against the displayed wait, live permission, shell and host. A pending decision or changed request disables stale actions. TestTerminalPermissionRefresh in terminal_output_test.go uses a recording store at both widths in both scopes. No shell command runs.

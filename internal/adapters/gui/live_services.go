@@ -79,7 +79,11 @@ func (game *Game) liveServicesSection() hud.Section {
 	if len(game.serviceProjection.Devices) == 0 {
 		section.Description = "No saved inference workers."
 	}
-	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, time.Now()), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, time.Now())}
+	now := time.Now()
+	if len(game.serviceProjection.Devices) > 0 {
+		section.Description = statusGuidance(game.serviceProjection.Devices, now)
+	}
+	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, now), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, now)}
 	return section
 }
 
@@ -194,13 +198,22 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 			presence := workerPresence(d, now)
 			connection, available, _ = strings.Cut(presence, " · ")
 			connection, _, _ = strings.Cut(connection, " via ")
-			if d.Path != "" {
-				route = d.Path
+			switch d.Path {
+			case "saved address":
+				route = "Direct"
+			case "LAN":
+				route = "Direct (LAN)"
+			case "alternate":
+				route = "Direct (alternate)"
+			case "Apparat mesh":
+				route = "Apparat mesh"
 			}
 			if d.Inventory != nil && d.Inventory.LastContact > 0 {
 				age = time.Duration(max(int64(0), now.Unix()-d.Inventory.LastContact) * int64(time.Second)).String()
 			}
-			if d.Paused {
+			if d.AccessDenied {
+				route, age = "—", "—"
+			} else if d.Paused {
 				connection = "Paused"
 				route = "—"
 			}
@@ -230,7 +243,38 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 	return card
 }
 
+func statusGuidance(devices []domain.ClusterDevice, now time.Time) string {
+	var tips []string
+	for _, d := range devices {
+		presence := workerPresence(d, now)
+		var tip string
+		switch {
+		case d.AccessDenied:
+			tip = "Access denied. Ask a cluster administrator to review membership."
+		case d.Paused:
+			continue
+		case strings.HasPrefix(presence, "Retrying"):
+			tip = "Retrying. Check the worker and network permissions. The route shows the last successful connection."
+		case strings.HasPrefix(presence, "Stale"):
+			tip = "Stale. No recent worker contact. Check connectivity before relying on cached data."
+		case d.Incompatible:
+			tip = "Incompatible inference protocol. Update the worker and console."
+		case d.Joining || d.ParticipationPending:
+			tip = "Wait for membership to synchronize before submitting work."
+		case strings.HasPrefix(presence, "Unknown"):
+			tip = "Waiting for the first worker report. Check network access if this persists."
+		}
+		if tip != "" && !slices.Contains(tips, tip) {
+			tips = append(tips, tip)
+		}
+	}
+	return strings.Join(tips, "\n")
+}
+
 func workerPresence(d domain.ClusterDevice, now time.Time) string {
+	if d.AccessDenied {
+		return "Access denied · Unavailable"
+	}
 	v := d.Inventory
 	connection := "Unknown"
 	available := "Unknown"
@@ -249,6 +293,8 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 		}
 	}
 	switch {
+	case d.Incompatible && !d.Paused:
+		available = "Incompatible"
 	case d.Joining:
 		available = "Catching up"
 	case d.Paused:

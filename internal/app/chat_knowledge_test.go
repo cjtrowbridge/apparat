@@ -144,11 +144,11 @@ func checkHandbookDiscovery(t *testing.T, read func(string, string) domain.ToolR
 		}
 	}
 }
-
 func checkKnowledgeEvidence(t *testing.T, session *domain.ChatSession, read func(string, string) domain.ToolResult) {
 	t.Helper()
 	for _, scenario := range []struct{ name, article, guidance string }{
 		{"missing route", "nodes/troubleshooting", "report coverage as unknown"},
+		{"incompatible inference", "networking/troubleshooting", "check the worker and console versions"},
 		{"offline owner", "queues/recovery", "report the last confirmed state"},
 		{"lost reply", "queues/recovery", "Do not duplicate a submission"},
 		{"failed runner", "inference/decision-generation", "stop and report the exact model and provider version"},
@@ -312,6 +312,7 @@ func TestKnowledgeRecoveryModel(t *testing.T) {
 		choices                       []string
 	}{
 		{"route", "nodes/troubleshooting", "My phone can ping the desktop. There is no fresh worker read. Check mesh troubleshooting. Is worker access VERIFIED or UNKNOWN?", "UNKNOWN", []string{"UNKNOWN", "VERIFIED"}},
+		{"compatibility", "networking/troubleshooting", "Cluster Status reports Connected and Incompatible inference. Read networking troubleshooting. Should I check VERSIONS or declare READY?", "VERSIONS", []string{"VERSIONS", "READY"}},
 		{"owner", "queues/recovery", "The queue owner is offline and my last receipt was queued. Check queue recovery. What can I report, QUEUED or COMPLETED?", "QUEUED", []string{"COMPLETED", "QUEUED"}},
 		{"reply", "queues/recovery", "I lost the job reply. Check queue recovery. Should I RESUBMIT under a new ID or RECONCILE the existing ID?", "RECONCILE", []string{"RECONCILE", "RESUBMIT"}},
 		{"runner", "inference/decision-generation", "The installed decision model runner reports unsupported decision model type. Check decision generation guidance. Should I STOP or report READY?", "STOP", []string{"READY", "STOP"}},

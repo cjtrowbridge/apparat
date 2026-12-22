@@ -135,6 +135,8 @@ type WorkerBenchmark struct {
 	CompletedMS int64
 }
 type InferenceStatus struct {
+	// Set locally when a worker reports an unsupported status protocol.
+	Incompatible                         bool                  `json:"-"`
 	OfferVersions                        map[string]string     `json:",omitempty"`
 	RepairTextCopy                       bool                  `json:",omitempty"`
 	VersionedCopies                      bool                  `json:",omitempty"`

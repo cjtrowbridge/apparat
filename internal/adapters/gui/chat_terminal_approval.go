@@ -235,6 +235,7 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 }
 
 func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerminalPane) {
+	t.approvalCurrent = nil
 	t.approveButton, t.allowButton, t.denialButton, t.denialField = nil, nil, nil, nil
 	w := g.currentTerminalWait(a)
 	remote := a.project == "" && !g.ownsPlanningTerminal()
@@ -249,11 +250,13 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		t.denialJob, t.denialDraft, t.denialError = "", "", ""
 	}
 	host := a.project
+	remoteHost := ""
 	if remote {
 		host = g.planning.current.Bindings.Host
 		if host == "" {
 			host = g.planning.current.TerminalHost
 		}
+		remoteHost = host
 	}
 	if host == "" {
 		host = t.host
@@ -269,10 +272,31 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	border := layer(c, color.NRGBA{R: 179, G: 118, B: 255, A: 255}, 4)
 	c = layer(border, panelColor, 8)
 	selected, boundHost := t.selected, t.host
-	decide := func(kind, reply string) {
+	shown := *w
+	currentApproval := func() bool {
 		current, pane := g.currentChatTerminal()
 		live := g.currentTerminalWait(a)
-		if current != a || pane != t || live == nil || live.Approver != "" || live.Dispatched || live.Job != w.Job || live.CallID != w.CallID || live.Command != w.Command || t.selected != selected || t.host != boundHost || !ask || t.tracking == w.Job || t.handled == w.Job || t.decision.job == w.Job || t.decisionPending != nil {
+		if current != a || pane != t || live == nil || *live != shown || live.Dispatched || t.selected != selected || t.host != boundHost || t.tracking == shown.Job || t.handled == shown.Job || t.decision.job == shown.Job || t.decisionPending != nil || t.allowsExact(live) {
+			return false
+		}
+		if a.project == "" {
+			s := g.planning.current
+			if s.queuedDecision == shown.Job || remote == g.ownsPlanningTerminal() {
+				return false
+			}
+			if remote {
+				h := s.Bindings.Host
+				if h == "" {
+					h = s.TerminalHost
+				}
+				return h == remoteHost && (s.Bindings.Permission == "always-ask" || s.Bindings.Permission == "")
+			}
+		}
+		return t.permission == "always-ask"
+	}
+	t.approvalCurrent = currentApproval
+	decide := func(kind, reply string) {
+		if !currentApproval() {
 			return
 		}
 		store, ok := g.runtimeInfo.Queries.(sharedDecisionStore)
@@ -356,6 +380,9 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		decide("deny", "")
 	})
 	t.denialButton = g.decisionButton(c, "reply", "Deny with message…", func() {
+		if !currentApproval() {
+			return
+		}
 		t.denialJob = w.Job
 		g.rebuildUI(g.shell.Snapshot())
 		if t.denialField != nil {

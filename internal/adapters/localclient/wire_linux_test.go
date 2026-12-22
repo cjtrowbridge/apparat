@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -97,6 +98,55 @@ func TestLeasePageReferences(t *testing.T) {
 	owner.entries[req.ID] = op
 	if owner.invoke(t.Context(), req) == nil || count != 1 {
 		t.Fatal("expired action executed")
+	}
+}
+
+type directoryFixture struct {
+	modelSessionFixture
+}
+
+func (*directoryFixture) WorkerDirectory(context.Context) ([]domain.ClusterDevice, error) {
+	return []domain.ClusterDevice{{AccessDenied: true}, {Incompatible: true, Path: "Apparat mesh"}}, nil
+}
+
+func (*directoryFixture) GUIPeers(context.Context) ([]domain.PoolDevice, error) {
+	return nil, nil
+}
+
+func (*directoryFixture) LocalClusterDevice() domain.PoolDevice {
+	return domain.PoolDevice{}
+}
+
+func (*directoryFixture) LocalInventory() domain.WorkerInventory {
+	return domain.WorkerInventory{}
+}
+
+func (*directoryFixture) ScreenName() string {
+	return ""
+}
+
+func (*directoryFixture) ProjectHostname() string {
+	return ""
+}
+
+func TestDirectoryStatusNegotiation(t *testing.T) {
+	server := Server{service: &directoryFixture{}}
+	for _, variant := range []string{"", "other", directoryStatus} {
+		reply := server.handlePersonal(t.Context(), nil, personalRequest{Action: "directory", Variant: variant})
+		data, err := json.Marshal(reply.Directory)
+		if err != nil || reply.Failed {
+			t.Fatal("directory unavailable", err)
+		}
+		want := variant == directoryStatus
+		if bytes.Contains(data, []byte("AccessDenied")) != want || bytes.Contains(data, []byte("Incompatible")) != want {
+			t.Fatal("wrong response shape", variant)
+		}
+		var v directoryView
+		err = json.Unmarshal(data, &v)
+		rows := v.devices()
+		if err != nil || len(rows) != 2 || rows[0].AccessDenied != want || rows[1].Incompatible != want || rows[1].Path != "Apparat mesh" {
+			t.Fatal("directory lost status or route", variant, err)
+		}
 	}
 }
 
