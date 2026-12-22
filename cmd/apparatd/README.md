@@ -18,7 +18,7 @@ Use this binary for display-free devices, service-manager integration, and headl
 
 - `main.go`: Parses command options and runs the headless worker.
 
-Phase 8 adds `--demo-services`, `--services`, `--backup`, and `--restore-backup`. GUI/headless are alternative owners of the same locked node root; see root README for migration and recovery. On Linux, starting an unconfigured worker automatically saves a scoped grant for its first eligible LAN and publishes the worker in local discovery. An operator can disable or revoke that grant persistently. Linux headless configuration uses api-list, api-grant RULE, api-revoke RULE and api-disable.
+Phase 8 adds `--demo-services`, `--services`, `--backup`, and `--restore-backup`. GUI/headless are alternative owners of the same locked node root; see root README for migration and recovery. On Linux, starting an unconfigured legacy headless worker automatically saves a scoped grant for its first eligible LAN and publishes the worker in local discovery. An operator can disable or revoke that grant persistently. Linux headless configuration uses api-list, api-grant RULE, api-revoke RULE and api-disable.
 
 - `updates.go`: Coalesces request and owner signals, verifies the Linux worker release and initiates graceful restart.
 - `identity.go`: Provides offline owner setup with `apparatd identity-setup [--runtime-dir DIR]`, a controlling terminal and hidden password entry. Stop the node before using it. A fresh standalone Linux service creates its owner-only unattended identity. An existing database without a key requires an explicit recovery or creation choice.
@@ -69,3 +69,8 @@ Run `apparatd request-device fingerprint --runtime-dir PATH` on each initialized
 - `chat_linux_test.go`: TestTerminalClientOnly compares the process’s own listening socket descriptors while creating and listing a disposable session. It requires Linux procfs and Git. TestTerminalConversation independently checks outbound calls.
 
 Terminal chat always starts outbound-only. On Linux, `apparatd api-address` and `apparatd api-token` contact the existing desktop or managed worker service through its private owner channel. Both accept `--runtime-dir ABSOLUTE_PATH`. Explicitly allow loopback first. The token command returns secret JSON on standard output. Pass it directly to a trusted client, never to a log. See [diagnostic access](../../docs/api.md#current-loopback-operations).
+
+- `admin_help.go`: Handles local worker administration help before loading configuration, opening SQLite or contacting the owner. Run apparatd COMMAND --help on the intended worker or console. Use APPARAT_RUNTIME_DIR in the service account environment for commands without a runtime flag.
+- `admin_help_test.go`: Exercises 15 command help paths on a missing root and checks ordinary commands keep their handlers. Run TestAdministrativeHelp under the race detector.
+
+For a single Linux worker profile follow [Changing one Linux listener](../../docs/cluster-overlay.md#changing-one-linux-listener). A single incoming grant cannot enable new forwarding. The JSON transit field lists the enabled forwarding subset. Use a separate administrative connection for recovery.

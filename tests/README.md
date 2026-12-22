@@ -72,3 +72,5 @@ The Linux component suite also uses a simulated user manager for preview cancell
 python3 scripts/build_gate.py -- javac -d .tmp/update-policy android/apparat/src/com/cjtrowbridge/apparat/UpdateEligibility.java tests/UpdateEligibilityTest.java
 python3 scripts/build_gate.py -- java -cp .tmp/update-policy com.cjtrowbridge.apparat.UpdateEligibilityTest
 ```
+
+FirstStartTest in discovery_test.py uses temporary policy databases and a simulated profile inventory to check individual incoming edits, retained transit, delayed setup and stale revisions. Run the complete discovery suite on Linux with loopback socket access.

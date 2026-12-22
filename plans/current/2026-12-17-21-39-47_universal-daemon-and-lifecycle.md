@@ -234,3 +234,5 @@ Verify the package, signer and monotonic version checks used at download and ins
 ### V22 · Physical game setup
 
 - [x] [0.2.39 Pixel setup and return](../../journal/2026-12-22.md#v22--pixel-gallery-and-voice-fixtures-on-0239) passed all 18 gallery titles. The isolated voice dispatcher covered all 18 setup and resume transitions. Check physical voice input and gameplay separately.
+
+- [x] [0.2.40 visible cost and keyboard and touch recovery](../../journal/2026-12-22.md#pixel-frame-and-listener-controls) and [protected return](../../journal/2026-12-22.md#0240-protected-recovery) passed on Pixel 4a. The gallery kept its original frame interval. Two clients on each signed Linux owner stayed within the local read budget and a symlink could not start a second writer.

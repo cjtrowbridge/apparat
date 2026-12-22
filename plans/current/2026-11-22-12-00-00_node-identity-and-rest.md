@@ -131,3 +131,11 @@ Extend the existing local diagnostic contract to the approved Linux personal dis
 - [x] Verify Linux personal review, native keyboard handling, lease separation and read revocation [in isolated tests](../../journal/2026-12-22.md#concurrent-workspace-capture-and-linux-api-review). Keep packaged and other platform checks separate.
 
 [Native Linux recovery](../../journal/2026-12-22.md#native-recovery-supervisor-refresh-and-update-interruption) preserved the same device fingerprint and encrypted owner bundle after separate interruptions. Wrong credentials and file permission denial did not overwrite the owner. This covers the isolated Linux password path.
+
+### December 22 · Phase 10 · Android socket snapshots
+
+On the [upgraded Pixel](../../journal/2026-12-22.md#pixel-frame-and-listener-controls) with setup cancelled, the running app UID had no TCP or UDP sockets in either IP family on 0.2.39 or 0.2.40. The separate fresh-install, authorized outbound and authenticated inbound checks remain open. Never clear the operator installation to simulate a new identity.
+
+### Phase 10 · Linux administrative CLI
+
+Verify each administrative help route is safe on an empty installation. Scope single-rule changes to the target rule and preserve unrelated active grants. Exercise disabled, unavailable, inbound-only and transit selections in the discovery tests. Keep live service grants unchanged.

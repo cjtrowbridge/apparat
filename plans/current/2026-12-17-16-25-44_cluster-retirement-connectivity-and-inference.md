@@ -583,3 +583,9 @@ After the 0.2.38 model missed two route lookups and chose installation without a
 ### Stage 0.7 and 0.8 · Foreground energy
 
 Recheck visible idle cost and display responsiveness after the Android pacing change in M8. Keep network measurements distinct from CPU. A locked Projects screen cannot establish connected multi-worker cost.
+
+### Stage 0.2, 0.4 and 0.7a · Single-rule changes and worker help
+
+Phase 10 and V05. Exercise the real Linux command dispatch in a disposable policy database. A grant must keep existing active transit, exclude disabled grants and never grant transit implicitly. Revocation must remove only the specified rule and its forwarding permission. Disable must stop both listeners. Reject stale GUI saves after CLI changes. Verify administration help before config or database access. Check status and recovery documentation against the canonical candidate.
+
+[0.2.40 baseline](../../journal/2026-12-22.md#stage-07a--linux-listener-and-command-review) reproduced transit loss and unintended reactivation in an isolated stopped database. No permissions on a live installation were changed. [Pixel timing](../../journal/2026-12-22.md#pixel-frame-and-listener-controls) covers locked Projects and the gallery only. The authenticated idle case remains open.

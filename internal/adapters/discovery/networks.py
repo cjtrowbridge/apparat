@@ -13,12 +13,38 @@ def setup_networks(db, requested):
             print("Enter names for incoming Apparat connections and authenticated transit, or none for client only", file=out, flush=True)
             requested = inp.readline().split()
     if requested == ["none"]:
-        save(db, [])
+        rules = []
     elif requested and set(requested).issubset({dev for dev, _ in choices.values()}):
         rules = [rule for rule, (dev, _) in choices.items() if dev in requested]
-        save(db, rules, forward=rules)
     else:
         raise ValueError("Choose available network interfaces or none")
+    # An operator can save another selection while the terminal prompt is open.
+    db.execute("BEGIN IMMEDIATE")
+    with db:
+        if db.execute("SELECT 1 FROM local_runtime WHERE key IN (?, 'bootstrap_enabled')", (KEY,)).fetchone():
+            return
+        save(db, rules, forward=rules)
+
+
+def edit_rule(db, mode, args):
+    if mode=="grant" and (len(args)!=1 or args[0] not in profiles()):
+        raise ValueError("Select an available network rule from api-list")
+    db.execute("BEGIN IMMEDIATE")
+    with db:
+        if mode=="disable" and not args:
+            save(db, saved(db), False)
+            return
+        active = set(grants(db))
+        forward = active.intersection(transit(db))
+        if mode=="grant":
+            rules = sorted(active.union(args))
+            on = True
+        elif mode=="revoke" and len(args)==1:
+            rules = [rule for rule in saved(db) if rule!=args[0]]
+            on = enabled(db)
+        else:
+            raise ValueError("Expected one grant or revoke rule")
+        save(db, rules, on, sorted(forward.intersection(rules)))
 
 
 def transit(db):

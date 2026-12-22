@@ -361,13 +361,14 @@ def main():
         elif mode == "supervise":
             supervise(db, path, *args)
         elif mode == "list":
-            print(json.dumps({"available":list(profiles()), "granted":saved(db), "enabled":grants(db)}))
-        elif mode == "grant" and args[0] in profiles():
-            save(db, sorted(set(saved(db)).union(args)))
-        elif mode == "disable":
-            save(db, saved(db), False)
-        elif mode == "revoke":
-            save(db, [key for key in saved(db) if key != args[0]], enabled(db))
+            available = list(profiles())
+            db.execute("BEGIN")
+            with db:
+                active = grants(db)
+                print(json.dumps(dict(available=available, granted=saved(db), enabled=active,
+                                      transit=sorted(set(active).intersection(transit(db))))))
+        elif mode in ("grant","disable","revoke"):
+            edit_rule(db, mode, args)
         else:
             raise ValueError("Select an available network rule from api-list")
 if __name__ == "__main__":

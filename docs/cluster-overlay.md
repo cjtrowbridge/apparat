@@ -20,6 +20,15 @@ Each Linux listener accepts up to 16 concurrent connections, including handshake
 
 To withdraw a network clear its selection and save. This removes both services. Reload after simultaneous edits. Keep an independent access path when editing a remote worker.
 
+## Changing one Linux listener
+
+Use the initialized worker's Linux service account and its existing runtime directory. Keep a second management path such as SSH available before withdrawing access. For an offline selection or a daemon acting as a desktop bridge, first check the [service role](../cmd/apparatd/README.md#experimental-desktop-service). A desktop bridge only forwards on eligible transit profiles. A worker can also serve direct clients.
+
+1. Run `apparatd api-list` against the intended node. Check available profile keys, saved names in `granted`, currently enabled rules in `enabled` and forwarding permissions in `transit`. A saved rule can be absent from this network. A listener also needs a current matching profile and successful bind. Verify with an authorized client. On older releases that omit transit, check the interface selector before editing.
+2. On a worker with scoped CLI edits, `apparatd api-grant RULE` uses one exact available profile key. This enables inbound access and preserves existing active forwarding. It grants no new transit. For incoming and transit together use the interface selector and review every selection before saving. A stale draft requires reloading.
+3. Run `apparatd api-revoke RULE` to remove that profile from incoming and transit. Run `apparatd api-disable` only when disabling all profiles is intended. This keeps the previously saved names visible until another edit. After disable, granting a single rule replaces the disabled list with that rule alone. Recheck api-list and a fresh owner read. Older versions can clear unrelated transit on a single-rule edit or restore several disabled rules at once. Avoid those operations on older versions.
+4. For a failed change, use the independent management path. Restore only the previously authorized profiles that still apply. Compare the original pin before reconnecting. Check a new read and the original task receipt. If the upgraded binary cannot serve a compatible route, withdraw that path, use a previously authorized direct or alternate route and follow [offline recovery](lifecycle.md). Preserve new work, revocations and update receipts. Never restore obsolete membership or extend a network grant to work around a missing route.
+
 ## Adding and testing a second Linux bridge
 
 1. Sign in to the Linux desktop that will run Apparat. For system unlock, check that the account’s default keyring is unlocked. A working SSH session or a visible forwarded setup dialog can coexist with a locked keyring.

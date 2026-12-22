@@ -133,6 +133,62 @@ class FirstStartTest(unittest.TestCase):
         self.assertEqual(spawned.call_args.args[0][-2:], [self.overlay,"managed"])
         self.assertEqual(discovery.grants(db), [self.overlay])
 
+    def test_concurrent_setup_selection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = str(Path(folder)/"policy.db")
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                db.execute("create table local_runtime(key text primary key,value text,rev integer)")
+                def during_selection():
+                    with contextlib.closing(sqlite3.connect(path)) as other:
+                        discovery.save(other,[self.overlay],forward=[self.overlay])
+                    return {self.lan: ("ens18","192.168.1.130")}
+                with patch.object(discovery,"profiles",side_effect=during_selection):
+                    discovery.setup_networks(db,["ens18"])
+                self.assertEqual(discovery.grants(db),[self.overlay])
+                self.assertEqual(discovery.transit(db),[self.overlay])
+
+    def test_rule_edit_scope(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(discovery, "profiles", return_value={
+                self.lan: ("ens18","192.168.1.130"), self.overlay: ("tailscale0","100.64.0.1")}):
+            path = str(Path(folder)/"policy.db")
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                db.execute("create table local_runtime(key text primary key,value text,rev integer)")
+                def edit(*args):
+                    with patch.object(sys,"argv",["worker",args[0],path,*args[1:]]):
+                        discovery.main()
+                def view():
+                    with contextlib.redirect_stdout(io.StringIO()) as stream:
+                        discovery.interfaces(db)
+                    return json.loads(stream.getvalue())
+                discovery.save(db,[self.lan],forward=[self.lan])
+                previous = view()
+                edit("grant",self.overlay)
+                with self.subTest("add inbound"):
+                    self.assertCountEqual(discovery.grants(db),[self.lan,self.overlay])
+                    self.assertEqual(view()["Transit"],[self.lan])
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    edit("list")
+                self.assertEqual(json.loads(out.getvalue())["transit"],[self.lan])
+                with self.assertRaises(ValueError):
+                    edit("grant","unavailable")
+                self.assertCountEqual(discovery.grants(db),[self.lan,self.overlay])
+                with self.assertRaises(ValueError):
+                    discovery.interfaces(db,previous)
+                both = [self.lan,self.overlay]
+                discovery.save(db,both,forward=both)
+                edit("revoke",self.overlay)
+                with self.subTest("withdraw one"):
+                    self.assertEqual(discovery.grants(db),[self.lan])
+                    self.assertEqual(view()["Transit"],[self.lan])
+                discovery.save(db,both,forward=both)
+                edit("disable")
+                self.assertEqual(view()["Selected"],[])
+                self.assertEqual(view()["Transit"],[])
+                edit("grant",self.overlay)
+                with self.subTest("after disable"):
+                    self.assertEqual(view()["Selected"],[self.overlay])
+                    self.assertEqual(view()["Transit"],[])
+
     def test_network_selection_and_upgrade(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
