@@ -100,9 +100,11 @@ def activate(home,root,target,backup,minimum,resume=None):
         return select_locked(home,root,target,backup,minimum,resume)
 
 
-def select_locked(home,root,target,backup,minimum,resume=None):
+def select_locked(home,root,target,backup,minimum,resume=None,*,remove_gui=False):
     accepted,pending,pointer = inspect(home,root)
     if pending is not None:
+        if bool(pending.get('remove_gui'))!=remove_gui:
+            raise ValueError('Resume with the original component selection')
         if pending['id']!=resume or pending['target']!=target:
             raise ValueError('Interrupted update. Inspect the transaction and resume by ID.')
     elif resume:
@@ -119,7 +121,10 @@ def select_locked(home,root,target,backup,minimum,resume=None):
     expected = release['version']+('-desktop' if release['gui'] else '-headless')
     if target!=expected:
         raise ValueError('Generation name does not match the signed release')
-    if accepted and accepted['gui'] and not release['gui']:
+    if remove_gui:
+        if not accepted or release['gui'] or release['version']!=accepted['version']:
+            raise ValueError('GUI removal requires the matching signed headless generation')
+    elif accepted and accepted['gui'] and not release['gui']:
         raise ValueError('Removing the GUI requires explicit component removal')
     if accepted and pointer==target and pending is None:
         if accepted['fingerprint']!=lifecycle.inspect_root(root).get('fingerprint'):
@@ -145,6 +150,8 @@ def select_locked(home,root,target,backup,minimum,resume=None):
             pending = dict(format=1,id=uuid.uuid4().hex,installation=installation(root),root=str(root),
                            previous=pointer,target=target,checkpoint=checkpoint,phase='prepared',
                            fingerprint=original['fingerprint'],**release)
+            if remove_gui:
+                pending['remove_gui'] = True
             write_state(home,'transaction.json',pending)
         if pointer!=target:
             publish_pointer(home,target)

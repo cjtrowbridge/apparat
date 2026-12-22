@@ -136,3 +136,9 @@ TestQueueSnapshotWithdrawalDuringCatchup reproduced a delayed initial response r
 Use the routed policy fixture with two disposable administrators' consoles and a separate owner. Compare a disconnected replica with a caught-up one after signed history compaction. Demote and block the reader, check local removal and reject delayed snapshots before and after a new grant. Reconcile the same set of final task revisions. Retain the independent restart, unchanged cursor and duplicate completion checks.
 
 - [x] Verify the [first hash-queue recovery exercise](../../journal/2026-12-22.md#policy-and-attached-recovery-after-0236). Both disposable readers converged after signed compaction and readmission. Old authority, revoked cursors and duplicate completions could not change the outcome. The broader seven outcomes above include other identity, lifecycle and hardware requirements.
+
+### December 22 · Phase 10 · Unchanged policy and missing receipts
+
+Verify a reloaded admin head with the event table unavailable in a disposable owner database. Require current authorization before returning a quiet response. An older cursor must fail explicitly if a receipt is missing. Keep the audit history intact in production and check normal catch-up after restoring the test table.
+
+- [x] Verify [policy receipt continuity](../../journal/2026-12-22.md#policy-receipt-continuity) after reloading committed heads. The missing revision failed explicitly and the restored chain resumed. Broader retention and physical administration remain open.

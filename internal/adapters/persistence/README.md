@@ -46,7 +46,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `claim.go`: Preserves migration 10 for existing databases. First authentication now creates ownership in the login transaction.
 - `claim_test.go`: Verifies target substitution fails and competing first claims produce one approved admin.
 - `policy.go`: Migration 11 and signed administrative policy transactions. Replicas verify the authority, actor, revision and previous hash before applying changes. The last administrator cannot be removed.
-- `policy_sync.go`: Rebuilds committed policy heads from SQLite on startup, checks admin visibility on every request and pages at most 64 events. An up-to-date authorized caller avoids reading the event table.
+- `policy_sync.go`: Rebuilds committed policy heads from SQLite on startup, checks admin visibility on every request and pages at most 64 events. An up-to-date authorized caller avoids reading the event table. A backlog must progress through contiguous stored revisions, receipt hashes and the advertised head. TestOnlyOneOwner hides and restores the disposable event table and simulates a missing receipt.
 - `claimed_workers.go`: Preserves migration 12 and stores the authenticated worker fingerprint and address for reconnection.
 - `admission.go`: Migration 13 and dual-key user registration. Unknown users start pending on open nodes. Blocked users and revoked device keys cannot obtain service access.
 - `pool_tasks.go`: Migration 14 creates one task table across pools, an attempt history, artifact references and ordered per-pool revisions. Hash-text admission checks membership, dispatch rechecks current grants, and stale or cancelled leases cannot commit results.

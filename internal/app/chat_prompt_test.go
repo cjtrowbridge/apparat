@@ -3,6 +3,7 @@
 package app
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -85,7 +86,7 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 	}
 	t.Logf("shared system, tools and ready reply use %d JSON bytes", len(prefix))
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "167c611091a18f9b716b78d48fe193968f1a7f55269438fe897fb9287db43c1c" {
+	if got != "df7dc00ec0d7820763b4ca861b84eb71df19d18e62fa5d6ec5b1bdeb07efadb3" {
 		t.Fatalf("shared prefix changed: %s", got)
 	}
 }
@@ -184,5 +185,34 @@ func TestToolTakeawayModel(t *testing.T) {
 			t.Fatal("missing takeaway", call.ID)
 		}
 		t.Log(call.Name, call.Takeaway)
+	}
+}
+
+// Exercise the replay harness in ordinary CI without claiming model behavior.
+type handbookReplay struct {
+	t      *testing.T
+	target string
+}
+
+func (r handbookReplay) Dispatch(_ context.Context, packet domain.ChatRequest) (*domain.ChatOutput, error) {
+	last := packet.Messages[len(packet.Messages)-1]
+	call := domain.ToolCall{ID: "lookup", Name: "knowledge", Arguments: `{"operation":"read","path":"` + r.target + `","explanation":"Read the fixture guidance."}`}
+	if last.Role == "tool" {
+		if last.CallID != call.ID || !strings.HasPrefix(last.Text, r.target+"\n") {
+			r.t.Fatal("handbook result missing from replay")
+		}
+		questions := `{"resolved":{"type":"noul","instructions":"Did the retry succeed?"},"route":{"type":"choice","instructions":"Select a queue.","criteria":{"review":"Needs review","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate observed impact.","criteria":["none","temporary","persistent"]}}`
+		args, err := json.Marshal(map[string]string{"explanation": "Classify the synthetic event.", "model": "laya:latest", "state": "Retry succeeded", "questions": questions})
+		mustInference(r.t, err)
+		call = domain.ToolCall{ID: "classify", Name: "decision", Arguments: string(args)}
+	}
+	return &domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{call}}, nil
+}
+
+func TestKnowledgeReplayHarness(t *testing.T) {
+	for _, path := range []string{"nodes/how-to-add-a-node", "nodes/troubleshooting", "inference/decision-generation"} {
+		session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat}, Turns: []domain.ChatTurn{{Input: "Check synthetic recovery."}}}
+		provider := handbookReplay{t, "knowledge/apparat/" + path}
+		replayHandbook(t, provider, &session, provider.target, path == "inference/decision-generation")
 	}
 }

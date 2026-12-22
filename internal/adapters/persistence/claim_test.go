@@ -134,6 +134,14 @@ func verifyPolicy(ctx context.Context, t *testing.T, db *DB, p *identity.Persona
 	if err != nil || len(page.Events) != 1 || page.Head.Hash != event.Hash() {
 		t.Fatal("missing policy event", err)
 	}
+	err = db.loadPolicyHeads(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.sql.ExecContext(ctx, "ALTER TABLE policy_events RENAME TO hidden_policy")
+	if err != nil {
+		t.Fatal(err)
+	}
 	empty, err := db.AdminPolicyPage(ctx, user, device, cluster, page.Head)
 	if err != nil || len(empty.Events) != 0 {
 		t.Fatal("unexpected policy events", err)
@@ -141,6 +149,30 @@ func verifyPolicy(ctx context.Context, t *testing.T, db *DB, p *identity.Persona
 	_, err = db.AdminPolicyPage(ctx, user, "another device", cluster, page.Head)
 	if err == nil {
 		t.Fatal("disclosed head to unauthenticated device")
+	}
+	_, err = db.AdminPolicyPage(ctx, user, device, cluster, PolicyCursor{})
+	if err == nil {
+		t.Fatal("served backlog without its receipt table")
+	}
+	_, err = db.sql.ExecContext(ctx, "ALTER TABLE hidden_policy RENAME TO policy_events")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.sql.ExecContext(ctx, "UPDATE policy_events SET revision=0 WHERE cluster=?", cluster)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.AdminPolicyPage(ctx, user, device, cluster, PolicyCursor{})
+	if err == nil {
+		t.Fatal("missing receipt reported as quiet policy")
+	}
+	_, err = db.sql.ExecContext(ctx, "UPDATE policy_events SET revision=1 WHERE cluster=?", cluster)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := db.AdminPolicyPage(ctx, user, device, cluster, PolicyCursor{})
+	if err != nil || len(restored.Events) != 1 || restored.Head != page.Head {
+		t.Fatal("receipt recovery failed", err)
 	}
 	event.Previous = "changed"
 	if db.ApplyPolicy(ctx, event, d.Public()) == nil {

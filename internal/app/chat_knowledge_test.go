@@ -224,8 +224,11 @@ func replayHandbook(t *testing.T, provider domain.ChatProvider, session *domain.
 		packet, err := chatPacket(domain.ChatAddress{}, "cluster", "fixture", *session, "", false)
 		mustInference(t, err)
 		out, err := provider.Dispatch(ctx, packet)
-		if err != nil || out == nil || out.Finish != "tool_calls" || len(out.Calls) == 0 {
-			t.Fatal("expected handbook lookup or typed tool selection")
+		if err != nil || out == nil {
+			t.Fatal("handbook provider unavailable")
+		}
+		if out.Finish != "tool_calls" || len(out.Calls) == 0 {
+			t.Fatal("handbook response missing required tool call")
 		}
 		for _, call := range out.Calls {
 			if decision && found && len(out.Calls) == 1 && call.Name == "decision" {
@@ -266,35 +269,6 @@ func verifyReplayDecision(t *testing.T, call domain.ToolCall) {
 	err = json.Unmarshal([]byte(args["questions"]), &d.Questions)
 	if !valid || err != nil || d.Model != "laya:latest" || !d.Valid() || len(d.Questions) != 3 || d.Questions["resolved"].Type != "noul" || d.Questions["route"].Type != "choice" || d.Questions["impact"].Type != "score" {
 		t.Fatalf("invalid typed decision request, arguments valid=%t, questions parsed=%t, model matched=%t, schema valid=%t, question count=%d", valid, err == nil, d.Model == "laya:latest", d.Valid(), len(d.Questions))
-	}
-}
-
-// Exercise the replay harness in ordinary CI without claiming model behavior.
-type handbookReplay struct {
-	t      *testing.T
-	target string
-}
-
-func (r handbookReplay) Dispatch(_ context.Context, packet domain.ChatRequest) (*domain.ChatOutput, error) {
-	last := packet.Messages[len(packet.Messages)-1]
-	call := domain.ToolCall{ID: "lookup", Name: "knowledge", Arguments: `{"operation":"read","path":"` + r.target + `","explanation":"Read the fixture guidance."}`}
-	if last.Role == "tool" {
-		if last.CallID != call.ID || !strings.HasPrefix(last.Text, r.target+"\n") {
-			r.t.Fatal("handbook result missing from replay")
-		}
-		questions := `{"resolved":{"type":"noul","instructions":"Did the retry succeed?"},"route":{"type":"choice","instructions":"Select a queue.","criteria":{"review":"Needs review","closed":"Recovered"}},"impact":{"type":"score","instructions":"Rate observed impact.","criteria":["none","temporary","persistent"]}}`
-		args, err := json.Marshal(map[string]string{"explanation": "Classify the synthetic event.", "model": "laya:latest", "state": "Retry succeeded", "questions": questions})
-		mustInference(r.t, err)
-		call = domain.ToolCall{ID: "classify", Name: "decision", Arguments: string(args)}
-	}
-	return &domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{call}}, nil
-}
-
-func TestKnowledgeReplayHarness(t *testing.T) {
-	for _, path := range []string{"nodes/how-to-add-a-node", "nodes/troubleshooting", "inference/decision-generation"} {
-		session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat}, Turns: []domain.ChatTurn{{Input: "Check synthetic recovery."}}}
-		provider := handbookReplay{t, "knowledge/apparat/" + path}
-		replayHandbook(t, provider, &session, provider.target, path == "inference/decision-generation")
 	}
 }
 

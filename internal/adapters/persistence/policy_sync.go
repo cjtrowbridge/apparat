@@ -62,7 +62,7 @@ func (db *DB) AdminPolicyPage(ctx context.Context, user, device, cluster string,
 	if after.Revision >= page.Head.Revision || after.Revision == 0 && after.Hash != "" {
 		return PolicyPage{}, errors.New("unknown policy cursor")
 	}
-	rows, err := db.sql.QueryContext(ctx, "SELECT body FROM policy_events WHERE cluster=? AND revision>? ORDER BY revision LIMIT 64", cluster, after.Revision)
+	rows, err := db.sql.QueryContext(ctx, "SELECT revision,hash,body FROM policy_events WHERE cluster=? AND revision>? ORDER BY revision LIMIT 64", cluster, after.Revision)
 	if err != nil {
 		return PolicyPage{}, err
 	}
@@ -72,15 +72,25 @@ func (db *DB) AdminPolicyPage(ctx context.Context, user, device, cluster string,
 	for rows.Next() {
 		var body []byte
 		var event PolicyEvent
-		err = rows.Scan(&body)
+		var stored PolicyCursor
+		err = rows.Scan(&stored.Revision, &stored.Hash, &body)
 		if err == nil {
 			err = json.Unmarshal(body, &event)
 		}
-		if err != nil || event.Previous != after.Hash {
+		if err != nil || event.Previous != after.Hash || event.Proposal.Edit.Cluster != cluster ||
+			event.Proposal.Edit.Base != after.Revision || stored.Revision != after.Revision+1 || stored.Hash != event.Hash() {
 			return PolicyPage{}, errors.New("discontinuous policy cursor")
 		}
 		page.Events = append(page.Events, event)
-		after = PolicyCursor{event.Proposal.Edit.Base + 1, event.Hash()}
+		after = stored
 	}
-	return page, rows.Err()
+	err = rows.Err()
+	if err != nil {
+		return PolicyPage{}, err
+	}
+	if after.Revision > page.Head.Revision || (after.Revision == page.Head.Revision && after != page.Head) ||
+		(after.Revision < page.Head.Revision && len(page.Events) < 64) {
+		return PolicyPage{}, errors.New("incomplete policy history")
+	}
+	return page, nil
 }

@@ -23,3 +23,5 @@ Shared command completion uses a private terminal title marker containing the jo
 - `maintenance.go`: Refuse updates during a live terminal and prevent new shells while stopping.
 
 - `command_deadline_linux_test.go`: Runs an approved, bounded Bash read in a disposable Bubblewrap session. Requires Linux PTYs and user namespaces. Distinguishes a deadline from process termination and verifies duplicate delivery, stop and reopening from persisted receipts. No network or user checkout is required.
+
+- `scrollback_linux_test.go`: Exercises UTF-8 page and chunk boundaries, invalid cursors and inert control filtering against temporary terminal storage. Run TestTerminalHistoryBoundaries and TestTerminalHistoryLimits under the race detector. TestTerminalFullScreen also requires Vim as vi, Bubblewrap, user namespaces and the systemd user manager. It checks takeover, resize, return to the shell and reopening the final checkpoint against a temporary read-only checkout. Check for skips on hosts without prerequisites.

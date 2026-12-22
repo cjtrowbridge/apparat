@@ -567,3 +567,13 @@ Stage 0.1. [Three same-probe comparisons](../../journal/2026-12-22.md#m0-and-v02
 [Three 0.2.37 attempts](../../journal/2026-12-22.md#stage-07d-missing-route-replay-on-0237) selected nodes/troubleshooting and answered UNKNOWN. Check the full set after stamping and verify the updated networking/interfaces text in every qualified build. Keep prior misses visible.
 
 [Preflight after 0.2.37](../../journal/2026-12-22.md#stage-08-preflight-after-0237) confirmed mixed versions on the four running Linux services. Steam Machine accepted transit with the owner locked. Only that bridge answered the Pixel’s direct controls. Keep the authenticated and alternate-route gates open.
+
+### December 22 · Stage 0.7 and 0.8 · Pixel startup cost
+
+Measure display CPU with a native identity prompt pending and on Home. Check the M8 lifecycle change against the same phone and task. Keep these measurements separate from unlocked traffic and physical failover.
+
+### December 22 · Stage 0.7d · Procedure retrieval
+
+After the 0.2.38 model missed two route lookups and chose installation without authority, make handbook retrieval explicit in the shared tool declarations and separate prerequisites from installation steps in the setup article. Preserve priming, the production tool set, legacy behavior and all access checks. Measure the same ten questions without adding paths to the questions or forcing a tool. Distinguish missing responses from missing tool calls without logging outputs.
+
+[Working-tree model trials](../../journal/2026-12-22.md#stage-07d--handbook-retrieval-and-typed-questions) retrieved both route articles. The final pass exercised all ten questions. Nine passed, including typed choice preparation and refusal of unauthorized installation. The compatibility question failed after reading the correct article. Record packaged evidence separately.

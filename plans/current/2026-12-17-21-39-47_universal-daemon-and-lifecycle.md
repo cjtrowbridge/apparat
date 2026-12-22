@@ -197,3 +197,17 @@ M0. [Authenticated historical manifest comparison](../../docs/verification/migra
 The packaged Linux display reported identity setup required alongside a newly unlocked owner until the next daemon retry. Wake the relay on completed setup and personal transfer. Verify the transition on an unconfigured disposable service without granting any network.
 
 [Packaged recovery checks](../../journal/2026-12-22.md#native-recovery-supervisor-refresh-and-update-interruption) passed interrupted local imports, wrong password, denied file access and cancelled enrollment before transfer. Two targeted race runs passed the first-unlock status regression. V13 covered five interrupted publication points and four simulated clock and capacity refusals. Keep real OS credential providers, in-flight pairing interruption and managed upgrade health checks separate.
+
+### December 22 · M8 · Startup render cost
+
+On the existing Android Activity binding, pause HUD rendering and recurring display work while prolonged native key setup covers the view. Keep native dialogs, foreground completion, cancellation, Home, replacement and destruction independent from the node lifetime. Test callback orders and compare one-minute CPU and traffic observations on the authorized Pixel. Recheck the ordinary launch, Projects and same-task return path.
+
+### December 22 · M8 · Return after root Back
+
+A normal Back from Projects followed by launching the packaged 0.2.38 Activity caused Ebitengine to exit after graphics context loss. Use the embedded renderer’s asynchronous resource save before root Back finishes the Activity. Keep the wait bounded and preserve existing workspace, gameplay, identity lock and Home handling. Compare repeated same-process launches with the failed sequence on the Pixel.
+
+### December 22 · M6 and V16 · Linux component removal
+
+- [x] [Retained service reinstall](../../journal/2026-12-22.md#v16--retained-service-reinstall) with the signed desktop generation and simulated user manager.
+- [x] Implement [explicit GUI removal](../../journal/2026-12-22.md#v16--explicit-linux-gui-removal-and-reinstall) through a matching signed headless generation and a verified stopped checkpoint. Preserve daemon identity, service integration and the normal update prohibition on implicit removal. Exercise interrupted selection, reinstall and foreign files on disposable state.
+- [ ] Test removal of owned binaries with retention and separately previewed scoped purge on disposable stopped installations. Require exact path and backup checks. Preserve external checkouts, other accounts, provider storage, cluster history and unrelated units. No live removal.

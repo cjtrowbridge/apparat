@@ -21,8 +21,8 @@ type chatTool struct {
 
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
+	{"knowledge", "Read the Apparat handbook or list available sources. Use this first for procedures and troubleshooting. For mesh routes, bridge reachability or retirement read knowledge/apparat/nodes/troubleshooting. For worker setup read knowledge/apparat/nodes/how-to-add-a-node. For offline owners or missing replies read knowledge/apparat/queues/recovery. Use cursor for project pages.", []string{"operation", "path", "cursor"}, readKnowledge},
 	decisionTool,
-	{"knowledge", "List or read only. Mesh or retirement: knowledge/apparat/nodes/troubleshooting. Setup: knowledge/apparat/nodes/how-to-add-a-node. Offline owner or lost reply: knowledge/apparat/queues/recovery. Use cursor for project pages.", []string{"operation", "path", "cursor"}, readKnowledge},
 	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh shell on the same host (host-account shell in global chat). After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},
 	{"terminal_command", "Request user approval for one command in this chat’s selected terminal. Call alone. Supply command and timeout_seconds as strings (1–1800 seconds).", []string{"command", "timeout_seconds"}, nil},
@@ -47,9 +47,11 @@ func (t chatTool) declaration() domain.ChatTool {
 	required := []string{"explanation"}
 	if t.name == "decision" {
 		required = append(required, t.fields...)
+		properties["questions"]["description"] = "Encode a JSON object as a string. Each named question needs type and instructions. Omit criteria for noul. For choice use a criteria object mapping option keys to descriptions. For score use a criteria array of ordered level descriptions."
 	}
 	if t.name == "knowledge" {
 		required = append(required, "operation")
+		properties["operation"]["description"] = "Use read for a known article. Use list to find a path."
 		properties["operation"]["enum"] = []string{"list", "read"}
 		properties["path"]["description"] = "Exact handbook or live directory path; defaults to knowledge."
 	}

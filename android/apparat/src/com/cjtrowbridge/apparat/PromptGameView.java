@@ -4,7 +4,9 @@
  */
 package com.cjtrowbridge.apparat;
 
+import android.app.Activity;
 import android.content.Context;
+import android.os.SystemClock;
 import android.os.Build;
 import android.view.KeyEvent;
 import android.view.View;
@@ -17,6 +19,27 @@ import com.cjtrowbridge.apparat.apparatmobile.EbitenView;
 
 final class PromptGameView extends EbitenView {
     private final android.util.SparseBooleanArray shortcutKeys = new android.util.SparseBooleanArray();
+
+    private boolean finishing;
+
+    // A recreated GLSurfaceView needs the saved atlas to avoid a process exit.
+    // Allow the renderer to finish the copy without blocking the Activity thread.
+    void finishAfterSave(final Activity activity) {
+        if (finishing) return;
+        finishing = true;
+        final long deadline = SystemClock.uptimeMillis() + 1500;
+        saveGPUResources();
+        post(new Runnable() {
+            @Override public void run() {
+                if (activity.isDestroyed() || activity.isFinishing()) return;
+                if (areGPUResourcesSaved() || SystemClock.uptimeMillis() >= deadline) {
+                    activity.finish();
+                    return;
+                }
+                postDelayed(this, 16);
+            }
+        });
+    }
 
     PromptGameView(Context context) {
         super(context);

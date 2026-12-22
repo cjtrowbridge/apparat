@@ -38,12 +38,20 @@ final class NodeKeys implements KeyDialogs {
         this.protection = new AndroidKeyProtection(activity);
     }
 
-    synchronized void start() {
+    synchronized void start(final StartupDisplay display) {
         if (started || closed) return;
         started = true;
         new Thread(new Runnable() {
             @Override public void run() {
-                Apparatmobile.setupKeys(NodeKeys.this);
+                try {
+                    Apparatmobile.setupKeys(NodeKeys.this);
+                } finally {
+                    activity.runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            display.setupFinished();
+                        }
+                    });
+                }
             }
         }, "Apparat-key-setup").start();
     }

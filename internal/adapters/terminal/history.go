@@ -3,14 +3,15 @@
 package terminal
 
 import (
+	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 const chunkSize = 32768
@@ -66,28 +67,44 @@ func readOutput(dir, cursor string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	end := last*chunkSize + info.Size()
+	limit := last*chunkSize + info.Size()
+	end := limit
 	if cursor != "" {
 		end, err = strconv.ParseInt(cursor, 10, 64)
 		if err != nil {
 			return "", "", err
 		}
 	}
+	if end < 0 || end > limit {
+		return "", "", errors.New("invalid terminal history position")
+	}
 	if end <= first*chunkSize {
 		return "End of retained output", "", nil
 	}
-	start := max(first*chunkSize, end-4096, (end-1)/chunkSize*chunkSize)
-	f, err := os.Open(filepath.Join(dir, fmt.Sprintf("output-%016x", start/chunkSize)))
-	if err != nil {
-		return "", "", err
-	}
-	defer func() {
+	// Read up to three preceding bytes to detect a character spanning the
+	// page boundary. A read can cross at most one storage chunk boundary.
+	start := max(first*chunkSize, end-4096)
+	base := max(first*chunkSize, start-(utf8.UTFMax-1))
+	data := make([]byte, end-base)
+	for pos := base; pos < end; {
+		size := min(end-pos, chunkSize-pos%chunkSize)
+		f, err := os.Open(filepath.Join(dir, fmt.Sprintf("output-%016x", pos/chunkSize)))
+		if err != nil {
+			return "", "", err
+		}
+		_, err = f.ReadAt(data[pos-base:pos-base+size], pos%chunkSize)
 		_ = f.Close()
-	}()
-	data := make([]byte, end-start)
-	n, err := f.ReadAt(data, start%chunkSize)
-	if err != nil && err != io.EOF {
-		return "", "", err
+		if err != nil {
+			return "", "", err
+		}
+		pos += size
+	}
+	for pos := base; pos < start; pos++ {
+		_, size := utf8.DecodeRune(data[pos-base:])
+		if pos+int64(size) > start {
+			start = pos + int64(size)
+			break
+		}
 	}
 	// Render inert text. Control data is never interpreted by the host console or the clipboard.
 	value := strings.Map(func(r rune) rune {
@@ -95,7 +112,7 @@ func readOutput(dir, cursor string) (string, string, error) {
 			return r
 		}
 		return -1
-	}, string(data[:n]))
+	}, string(data[start-base:]))
 	next := ""
 	if start > first*chunkSize {
 		next = strconv.FormatInt(start, 10)

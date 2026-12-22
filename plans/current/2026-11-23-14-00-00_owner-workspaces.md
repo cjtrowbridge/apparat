@@ -107,3 +107,7 @@ Repeat the routed offline save and conflict check through a Linux desktop client
 Drive the existing owner read and save path from independent device sessions under concurrent load. Exercise the Performance page against a disposable authorized worker, match correlation IDs in both parts, verify the outage fallback and reopen recorded history. Check saturation, write failure and page boundaries with full-sized valid capture headers. Fix any missing records or invalid next-page state without broadening access or collecting payloads.
 
 - [x] Check two independent clients, conflicting saves, paired capture, fallback, bounded pages and cancelled export [on disposable stores](../../journal/2026-12-22.md#concurrent-workspace-capture-and-linux-api-review). Physical device load and Android export remain open.
+
+### December 22 · Phase 11C · Terminal screen and scrollback
+
+Verify the restricted owner PTY with an interactive full-screen program, controller change, resizing, restart and history retrieval. Test that multi-byte UTF-8 survives both page and storage chunk boundaries and that byte cursors stay bounded. Preserve inert rendering and existing control authority.

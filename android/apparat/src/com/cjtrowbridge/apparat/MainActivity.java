@@ -27,19 +27,33 @@ import java.net.URL;
 
 import go.Seq;
 import com.cjtrowbridge.apparat.apparatmobile.Apparatmobile;
-import com.cjtrowbridge.apparat.apparatmobile.EbitenView;
 
 public class MainActivity extends Activity {
     private static final String TAG = "ApparatUpdate";
     private static final String UPDATE_URL = "https://raw.githubusercontent.com/cjtrowbridge/apparat/main/releases/android/arm64/apparat/latest.apk";
     private static final String UPDATE_AUTHORITY = "com.cjtrowbridge.apparat.update";
     private static final String APK_MIME_TYPE = "application/vnd.android.package-archive";
-    private EbitenView view;
+    private PromptGameView view;
     private ProjectDocuments documents;
     private DocumentEditor editor;
     private ActionVoice voice;
     LanBrowser lanBrowser;
     private NodeKeys nodeKeys;
+    private final StartupDisplay display = new StartupDisplay() {
+        @Override boolean current() {
+            return binding != 0 && binding == currentBinding;
+        }
+        @Override void change(boolean enabled) {
+            lanBrowser.foreground(enabled);
+            Apparatmobile.setDisplayActive(enabled);
+            if (enabled) {
+                view.resumeGame();
+            } else {
+                Apparatmobile.suspendInput();
+                view.suspendGame();
+            }
+        }
+    };
     private File downloadedUpdate;
     private final AtomicBoolean checking = new AtomicBoolean();
     private volatile boolean destroyed;
@@ -83,6 +97,7 @@ public class MainActivity extends Activity {
         PromptGameView.fitKeyboard(this, content);
         setContentView(content);
         nodeKeys = new NodeKeys(this);
+        view.postDelayed(display, StartupDisplay.GRACE_MS);
         voice = new ActionVoice(this);
         Apparatmobile.registerActionSpeech(voice);
         editor = new DocumentEditor(this);
@@ -131,41 +146,31 @@ public class MainActivity extends Activity {
             Apparatmobile.arcadeBack();
             return;
         }
-        finish();
+        if (view != null) {
+            view.finishAfterSave(this);
+        } else {
+            finish();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (nodeKeys!=null) nodeKeys.start();
-        if (lanBrowser != null) lanBrowser.foreground(true);
-        if (binding != 0 && binding == currentBinding) Apparatmobile.setDisplayActive(true);
-        if (view != null) {
-            view.resumeGame();
-        }
-
+        if (nodeKeys != null) nodeKeys.start(display);
+        display.foreground(true);
     }
-
 
     @Override
     protected void onPause() {
         super.onPause();
         if (voice != null) voice.playMessage("");
-        if (lanBrowser != null) lanBrowser.foreground(false);
-        if (binding != 0 && binding == currentBinding) {
-            Apparatmobile.setDisplayActive(false);
-            Apparatmobile.suspendInput();
-        }
-
-        if (view != null) {
-            view.suspendGame();
-        }
+        display.foreground(false);
     }
-
-
 
     @Override
     protected void onDestroy() {
+        if (view != null) view.removeCallbacks(display);
+        display.close();
         if (nodeKeys!=null) nodeKeys.close();
         if (binding != 0 && binding == currentBinding) {
             if (isFinishing()) Apparatmobile.lockKeys();
