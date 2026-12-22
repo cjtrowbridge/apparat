@@ -119,3 +119,7 @@ TestMeshModelRetry reproduced a cancelled job returning to Downloading after the
 ### 0.2.27 · Worker restart and Linux inventory
 
 [Release observations](../../journal/2026-12-21.md#0227--release-and-live-decision-generation-inventory) cover the installed Linux client attached across trashcan0 qualification. Refresh resolved all four unknown cells to Installed. The other two host columns retained distinct readiness and failure states. The Pixel passed offline qualification. Keep the simultaneous Android and Linux observation of a live transfer open.
+
+### December 22 · Physical inventory comparison
+
+On Azula the unlocked Pixel 4a (0.2.28) refreshed Cluster and Decision Generation. Two presses of the right Columns arrow exposed the three workers. Six established transit connections were visible on the Linux VPN interface. The attached Linux client (0.2.19) refreshed the same table. All twelve cells agreed. P40 offered Copy for Laya and Clef from V100 and for Nemotron and Clef 2 from trashcan0. V100 showed Ready for Laya, Runner check failed for Clef and the same two copies from trashcan0. All four on trashcan0 were Installed. This covers the narrow and wide inventory comparison. No production model was changed or worker interrupted mid-transfer.

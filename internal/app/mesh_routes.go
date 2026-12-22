@@ -202,8 +202,10 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 			ids = slices.Concat(ids[i+1:], ids[:i+1])
 		}
 	}
-	count := 0
-	var last string
+	type candidate struct {
+		id, address string
+	}
+	var candidates []candidate
 	for _, id := range ids {
 		addr := hosts[id]
 		if addr == "" || id == q.Target || slices.Contains(q.Path, id) {
@@ -216,14 +218,31 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 		if addr == "" {
 			continue
 		}
-		count++
-		if count > 4 || ctx.Err() != nil {
+		candidates = append(candidates, candidate{id, addr})
+		if len(candidates) == 4 {
 			break
 		}
-		last = id
-		c, err := n.meshHop(ctx, q, id, addr)
+	}
+	var last string
+	for i, hop := range candidates {
+		if ctx.Err() != nil {
+			break
+		}
+		// Share the remaining dial budget across distinct viable peers. A
+		// connected but silent TLS or acknowledgement stream can otherwise
+		// exhaust the entire search. Unused time rolls to later candidates.
+		call := ctx
+		cancel := func() {}
+		end, bounded := ctx.Deadline()
+		left := len(candidates) - i
+		if bounded && left > 1 {
+			call, cancel = context.WithTimeout(ctx, time.Until(end)/time.Duration(left))
+		}
+		last = hop.id
+		c, err := n.meshHop(call, q, hop.id, hop.address)
+		cancel()
 		if err == nil {
-			n.mesh.remember(key, hint, meshHint{peer: id, until: time.Now().Add(30 * time.Second)})
+			n.mesh.remember(key, hint, meshHint{peer: hop.id, until: time.Now().Add(30 * time.Second)})
 			return c, nil
 		}
 	}

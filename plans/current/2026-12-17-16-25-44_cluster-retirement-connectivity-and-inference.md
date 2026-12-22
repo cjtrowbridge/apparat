@@ -411,3 +411,13 @@ Roadmap Phase 10 API and authorization. Compare every worker operation with the 
 The paused worker returned 423 on every ordinary authenticated route. For Stage 0.7 diagnostic clarity, distinguish this from a malformed reply in the shared JSON client. The worker also uses 423 when it cannot verify participation. Preserve that uncertainty, avoid login or transport retry and keep the distinction from revoked authority. Verify with a real Inventory call during the fixture pause and the normal release pipeline.
 
 [Worker contract results](../../journal/2026-12-21.md#stage-07a-and-07d--pinned-worker-errors) cover 44 operations with locked keys and 33 with a device-bound session. The client test reproduced an ambiguous pause and now verifies recovery guidance without revocation or transport retry. The common denial cases passed twice under race detection. Operation-specific failures beyond these four responses and live alternate queue recovery remain outside this result.
+
+### Stage 0.1 and 0.7–0.8 · 0.2.28
+
+[Published evidence and Pixel CPU samples](../../journal/2026-12-21.md#0228--release-and-pixel-idle-observations) verify the worker error guidance in five artifacts at f896c41. Background CPU fell below one percent of one core during the short Home sample. Foreground cost remained material on both observed screens. Keep energy and discovery traffic attribution separate from process CPU. Authenticated phone inventory and the real alternate queue path remain open.
+
+### December 22 · Stage 0.3–0.5 · Unresponsive first relay
+
+Roadmap Phase 10 authenticated mesh. Exercise an approved next hop that accepts TCP and never finishes TLS while another eligible relay can reach the worker. Require the same search to reach the original pinned destination within the caller budget. Preserve the four-peer ceiling, caller cancellation, full single-route time and immutable operation identity. Test the protocol fixture under race detection and verify normal delivery.
+
+[December 22 results](../../journal/2026-12-22.md) include live Pixel relay traffic during refresh, Linux and Android model agreement and isolated fallback with a silent preferred peer. TestMeshSilentNeighbor timed out before the correction and recovered twice in under 3.55 seconds afterward. Verification of a live queue operation changing bridges remains open. No change to later stage eligibility.

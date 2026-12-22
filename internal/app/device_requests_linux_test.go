@@ -292,6 +292,46 @@ func TestMeshSearchRecovery(t *testing.T) {
 	}
 }
 
+// An unresponsive preferred neighbor must leave time to authenticate through
+// another route during the same read. The idle listener never answers TLS.
+func TestMeshSilentNeighbor(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	p := newPriorityProvider(t, "fixture", "chosen")
+	worker := workerFixture(t, actor.person, actor.device, p.port)
+	origin, relay := routeFixtureClients(t, actor.person, actor.device, p.port, &worker)
+	cluster, target := worker.c.Access.Cluster, worker.peer.ID
+	d := origin.meshDirectory(ctx, cluster)
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = l.Close()
+	}()
+	other := identity.NewSession(t.TempDir())
+	mustInference(t, other.Install(nil, "", "plain", "", "", true))
+	id := identity.Fingerprint(other.Public())
+	mustInference(t, origin.database.RememberGUIPeer(ctx, d.user, domain.PoolDevice{ID: id, Host: "silent"}))
+	origin.mesh.fixture[id] = l.Addr().String()
+	key := identity.Fingerprint(actor.device.Public()) + "/" + d.user + "/" + cluster + "/" + target
+	origin.mesh.remember(key, meshHint{}, meshHint{peer: id, until: time.Now().Add(time.Minute)})
+	call, cancel := context.WithTimeout(ctx, 6*time.Second)
+	defer cancel()
+	start := time.Now()
+	who, err := worker.c.WhoAmI(call)
+	mustInference(t, err)
+	origin.mesh.mu.Lock()
+	selected := origin.mesh.routes[key].peer
+	origin.mesh.mu.Unlock()
+	if selected != identity.Fingerprint(relay.Keys.Public()) || who.Device != worker.c.Access.Device || worker.c.Worker != target {
+		t.Fatal("wrong alternate, caller or destination")
+	}
+	mustInference(t, l.(*net.TCPListener).SetDeadline(time.Now().Add(time.Second)))
+	conn, err := l.Accept()
+	mustInference(t, err)
+	_ = conn.Close()
+	t.Log("authenticated read with silent preferred relay", time.Since(start))
+}
+
 func TestMeshRouteCache(t *testing.T) {
 	var m meshState
 	expiry := time.Now().Add(time.Minute)
