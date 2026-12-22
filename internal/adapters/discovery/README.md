@@ -28,3 +28,11 @@ The Go resolver checks the selected local address before each attempt and before
 TestDocumentedDiscovery packs the synthetic SRV line from the API guide and requires workerAnswer to accept it on the selected fixture network. TestWorkerAnswer checks expiration and rejected replies. Neither test sends multicast.
 
 Linux CLI edits serialize the latest enabled set and its active transit subset in one SQLite transaction. A grant adds incoming access only. A revoke removes that key from both sets. After disable the next grant starts from the empty active set. The setup prompt checks again for a prior selection after acquiring the write lock. Test with FirstStartTest.test_rule_edit_scope and test_concurrent_setup_selection against temporary SQLite files. For operational checks see [single-rule changes](../../../docs/cluster-overlay.md#changing-one-linux-listener).
+
+- `ingress.go`: Reject missing and wrong inbound interface indices before accepting a DNS-SD candidate. Decode the two Windows control header widths for packet information.
+- `ingress_unix.go`: Request the receive interface through IPv4 socket control messages on non-Windows systems.
+- `ingress_windows.go`: Request Winsock IP_PKTINFO and read the interface from the UDP control buffer.
+
+Binding the source of a multicast query does not identify the adapter that received its unicast reply. The Go browser and saved-name resolver require a matching receive index, local prefix and UDP source port 5353. Missing metadata discards the answer. If the option cannot be enabled, discovery returns an error. Check the adapter and try again. Authentication still requires the saved fingerprint. Run the discovery package tests for overlapping subnets, loopback delivery and synthetic Winsock records. Linux Avahi and Android native NSD use separate paths.
+
+A delayed Linux listener child rechecks the current grant before binding and before listening. A vanished profile or withdrawn rule stops startup. BootstrapTest in tests/discovery_test.py exercises both windows alongside the anonymous response contract.

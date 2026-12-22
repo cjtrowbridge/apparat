@@ -305,3 +305,65 @@ func TestQueueHistoryWindow(t *testing.T) {
 		t.Fatal("revision sequence changed")
 	}
 }
+
+func verifyCompactedLease(t *testing.T, db *DB, open func() *DB, owner Access, keys *identity.Session, before ResultReceipt, now time.Time) *DB {
+	t.Helper()
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	worker := identity.Fingerprint(keys.Public())
+	check(db.SubmitHash(ctx, owner, "p", "live", "fixture"))
+	active, err := db.LeaseHash(ctx, "c", worker, now)
+	check(err)
+	tx, err := db.sql.BeginTx(ctx, nil)
+	check(err)
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	check(setQueueHistory(ctx, tx, identity.PolicyEdit{Cluster: "c", Target: worker, Pool: "p", Value: "1"}))
+	check(tx.Commit())
+	check(db.Close())
+	db = open()
+	var rows int
+	check(db.sql.QueryRowContext(ctx, "SELECT count(*) FROM pool_queue_events").Scan(&rows))
+	if rows != 2 {
+		t.Fatal("compaction must keep one current row per task", rows)
+	}
+	reference, err := db.ResultReference(ctx, owner, "p", before.Task)
+	check(err)
+	recovered, err := db.ResultReceipt(ctx, owner, "p", before.Task, reference)
+	check(err)
+	if reference != before.Digest || !recovered.Valid(worker) || string(recovered.Signature) != string(before.Signature) {
+		t.Fatal("compaction changed a completed result")
+	}
+	_, err = db.LeaseHash(ctx, "c", worker, now.Add(59*time.Second))
+	if !errors.Is(err, sql.ErrNoRows) {
+		t.Fatal("compaction released an active lease", err)
+	}
+	later := now.Add(time.Minute)
+	next, err := db.LeaseHash(ctx, "c", worker, later)
+	check(err)
+	if next.ID != active.ID || next.Fence != active.Fence+1 || db.CommitResult(ctx, active, keys, reference, later) == nil {
+		t.Fatal("compaction lost the lease fence")
+	}
+	check(db.CancelTask(ctx, owner, "p", next.ID))
+	for _, a := range []struct {
+		task    Task
+		outcome string
+	}{{active, "expired"}, {next, "cancelled"}} {
+		var outcome string
+		check(db.sql.QueryRowContext(ctx, "SELECT outcome FROM pool_task_attempts WHERE task=? AND fence=?", a.task.ID, a.task.Fence).Scan(&outcome))
+		if outcome != a.outcome {
+			t.Fatal("wrong retained attempt", outcome)
+		}
+	}
+	check(db.sql.QueryRowContext(ctx, "SELECT count(*) FROM pool_task_attempts WHERE outcome='succeeded'").Scan(&rows))
+	if rows != 1 {
+		t.Fatal("original successful attempt missing or duplicated")
+	}
+	return db
+}

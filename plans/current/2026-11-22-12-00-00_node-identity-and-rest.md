@@ -19,7 +19,7 @@ Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` clo
 Execute the hosting-default and activation-control tasks below first, limited to the isolated anonymous responder. Use an owner-local administration path for headless configuration. Exercise installation upgrades as well as fresh roots. The first deliverable ends at browsing and a JSON authentication-required response.
 
 - [x] On Linux headless startup, initialize an absent hosting policy with the first eligible hardware LAN profile. Retry after late networking, preserve saved grants and explicit disable/revoke, verify discovery from a second machine.
-- [ ] Move the existing add-new-device selector directly below the Cluster Devices heading. Reuse the Projects plus glyph and keep the stable action ID. Populate the right pane with Local network discovery and provide the usual back navigation on narrow layouts. Verify action catalog, voice, keyboard, controller and pointer navigation by ID after reordering.
+- [x] Move the existing add-new-device selector directly below the Cluster Devices heading. Reuse the Projects plus glyph and keep the stable action ID. Populate the right pane with Local network discovery and provide the usual back navigation on narrow layouts. Verify action catalog, voice, keyboard, controller and pointer navigation by ID after reordering.
 - [ ] Add a bounded, per-interface DNS-SD browser and publisher. Publish only after successful listener activation. Test cancellation, goodbye/expiry, duplicates, malformed records, link loss, app suspension and blocked multicast. Display candidates without storing trusted devices or enabling an add/join action.
 - [ ] Implement the bootstrap HTTP contract independently of the current Phase 8 router. Verify the exact JSON 401 and absence of health, projects and service data on that listener. Probe that no socket or advertisement is reachable on a denied interface before and after grant changes.
 - [ ] Exercise Linux GUI and headless hosting, Pixel foreground browsing with hosting off, and reversed roles wherever network scoping is enforceable. Verify layout on a narrow Pixel and desktop/Deck split pane. On Windows validate adapter/profile and firewall behavior, on macOS Bonjour interface scope and permission denial, and on Android validate network-specific NSD and callbacks across Wi-Fi/VPN changes at supported API levels. Report unavailable target checks explicitly. Never use an all-interface fallback.
@@ -139,3 +139,19 @@ On the [upgraded Pixel](../../journal/2026-12-22.md#pixel-frame-and-listener-con
 ### Phase 10 · Linux administrative CLI
 
 Verify each administrative help route is safe on an empty installation. Scope single-rule changes to the target rule and preserve unrelated active grants. Exercise disabled, unavailable, inbound-only and transit selections in the discovery tests. Keep live service grants unchanged.
+
+[Linux system unlock and CLI results](../../journal/2026-12-22.md#stage-07a--cli-and-linux-system-credentials) verified signed 0.2.41 binaries on a synthetic Xvfb session with an unlocked, missing and locked Secret Service, including personal lease release and noninteractive retry. The separate worker namespace verified denied access before grant and after withdrawal and stale tokens on restart. Native Steam Deck, Windows and macOS qualification and a fresh Android identity remain open.
+
+### Phase 10 · Anonymous discovery on overlapping networks
+
+Verify the incoming interface on each DNS-SD answer in both the transient browser and the saved worker resolver. Record native and simulated platform coverage in the journal. Continue to treat a valid record as a candidate only.
+
+[TestDiscoverySelectorRoutes and Back](../../journal/2026-12-22.md#phase-10--discovery-selector) verified the existing selector and shared navigation. Physical network and enrollment evidence remains separate.
+
+### Phase 10 · Bootstrap listener launch race
+
+Check the anonymous JSON response and isolation from diagnostic routes, including a delayed listener child that starts after a grant is removed. Require the current rule before bind and activation and verify a denied child never advertises. Cover incoming and transit changes separately.
+
+The [bootstrap contract and launch checks](../../journal/2026-12-22.md#phase-10--delayed-listener-startup-and-bootstrap-contract) passed on loopback and mocked bind and activation. The [system unlock exercise](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) verified recovery on the same daemon and credential loss on restart. Physical denied-interface service browsing remains open.
+
+- [x] Verify [foreground discovery and Back on the Pixel 4a](../../journal/2026-12-22.md#pixel-4a--foreground-discovery-on-0241) without app-owned listeners. Wi-Fi replacement, reverse hosting and live discovery of a consenting peer remain separate.

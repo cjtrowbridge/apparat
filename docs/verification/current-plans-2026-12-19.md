@@ -74,6 +74,16 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Reserve the incomplete component on a disposable Linux volume. Simulate allocation failure before fetch, reject concurrent staging and resume after cancellation and interrupted local import.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
+### Stage 0.7a reference review through 0.2.41
+
+| Reference | Evidence and limit |
+| --- | --- |
+| [README](../../README.md) and [ROADMAP](../../ROADMAP.md) | The path diagram distinguishes direct, routed, local and disconnected work, then separates session home, queue, validator, executor and receipt. The Phase 10 physical gate remains open. The current second bridge was offline during verification. |
+| [Overlay](../cluster-overlay.md) and [identity](../node-identity.md) | Checked fixed port, fresh managed and legacy policy, explicit grant changes, expiry, two-bridge diagnosis and direct recovery. [Packaged checks](../../journal/2026-12-22.md#stage-07a--cli-and-linux-system-credentials) exercised grant changes and disabled startup. The next discovery revision adds receive-interface checks. Physical port migration remains open. |
+| [API](../api.md) and [OpenAPI](../openapi/apparat-v1.yaml) | TestContractRoutes and TestWorkerSchemaFields checked worker operations and fields. TestDocumentedDiscovery, TestMeshDocumentedFrames and TestDocumentedRecovery checked synthetic SRV, mesh and recovery examples. Discovery, transport acknowledgement, admission, claim, provider start and final receipt remain distinct. |
+| [Controls](../controller-map.md), local guides, installer and help | Matched discovery and network labels, confirmation and Back behavior to rendered narrow and wide views. Checked 18 packaged help commands and seven scripts. The installer and removal rehearsals used disposable roots. Native Windows, macOS and Steam Deck sessions remain unverified. |
+| [Decision guide](../decision-generation.md) and [model management](../../README.md) | Checked typed examples, exact model identity, capacity, context, readiness and routed setup against the guide and embedded procedures. The [installed replay](../../journal/2026-12-22.md#stage-07d--installed-replay-on-0241) generated a valid typed request. It did not run the decision provider. The missing-route case failed its required article read. |
+
 ### Bounded route search and alternate announcements
 
 On the 0.2.21 source, TestMeshSearchRecovery removes the warm path in an isolated client. Four unavailable candidates share the reachable relay’s display name. The original selector exhausted four attempts on every call. The corrected selector respects the same limit and authenticates to the worker through the fifth candidate on retry. TestRelayHintFreshness reopens SQLite before replaying older and equal-expiry hints. The newer entry and a separate target are preserved. TestMeshPoolBacklog switches paths mid-dispatch and again after ten results. All twenty eligible jobs finish in order. All seventeen incompatible jobs remain queued. This exercises the transport and dispatcher without relying on a second powered-on host.
@@ -138,7 +148,7 @@ Roadmap Phase 10 lines 1788–1802, Phases 11–14 and M5. The plan still names 
 
 ### 3. [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) · Narrow to remaining identity and listener checks
 
-Phase 10 lines 1772–1786 still makes this a prerequisite to enrollment, yet installer reservation, claim withdrawal and paired clients already exist. Discovery placement is checked in the roadmap and pending in the plan. Its original local API language also predates the [private daemon API](../api.md) and managed listener lifetime.
+Phase 10 lines 1772–1786 still makes this a prerequisite to enrollment, yet installer reservation, claim withdrawal and paired clients already exist. Discovery placement and all five selector routes passed at both widths in [rendered tests](../../journal/2026-12-22.md#phase-10--discovery-selector). Its original local API language also predates the [private daemon API](../api.md) and managed listener lifetime.
 
 **Next step** — Separate anonymous discovery, authenticated network access and private local client access in the checklist. For fresh, locked, restored and damaged identities, verify stable fingerprints, denied reads, opt-in binds, credential expiry and active-stream withdrawal after a grant change. Exercise Linux and Pixel cancellation and recovery, and list other OS unlock options by actual support. Close the original discovery and startup work against that matrix. Assign listener lifetime to M3/M5 and user policy to plan 4.
 

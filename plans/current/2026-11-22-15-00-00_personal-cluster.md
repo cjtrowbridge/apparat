@@ -142,3 +142,9 @@ Use the routed policy fixture with two disposable administrators' consoles and a
 Verify a reloaded admin head with the event table unavailable in a disposable owner database. Require current authorization before returning a quiet response. An older cursor must fail explicitly if a receipt is missing. Keep the audit history intact in production and check normal catch-up after restoring the test table.
 
 - [x] Verify [policy receipt continuity](../../journal/2026-12-22.md#policy-receipt-continuity) after reloading committed heads. The missing revision failed explicitly and the restored chain resumed. Broader retention and physical administration remain open.
+
+### Phase 10 and 13 · Queue retention across live leases
+
+Apply a one-transition history window in a temporary worker database with a signed completion and an active lease. Restart, verify stable artifact and signature, prevent early replacement, expire the lease and require a new fence. Check that cancellation retains all attempt outcomes and that revoked users lose access independently of record retention.
+
+- [x] Verify [active lease and signed result retention](../../journal/2026-12-22.md#stage-06--retention-with-an-active-lease) through compaction and restart. The owner keeps attempt history, referenced digests and signed receipts. This does not implement an expiry policy for unrelated record families.

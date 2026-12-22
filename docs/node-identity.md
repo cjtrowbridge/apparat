@@ -52,6 +52,8 @@ Use DNS-SD over link-local mDNS with service type `_apparat._tcp.local.`. Publis
 
 Opening Local network discovery starts a cancellable browse on a user-selected local network. Leaving the screen stops it. Browsing requires neither inbound API activation nor advertising this client. Show searching, empty, permission-denied, unavailable and discovered states. Associate results with their receiving interface, expire stale entries, suppress self and bound untrusted labels and result counts. No automatic URL fetch or membership write. Link-local multicast can be unavailable across VPNs or isolated Wi-Fi; report that condition without widening the search or requesting router port mappings.
 
+The Go browser and saved-name resolver check the receive interface on every unicast reply. A missing or different interface index discards the reply even when two networks use the same addresses. If multiple active multicast interfaces cover a saved endpoint, select the worker on the intended network again and verify its fingerprint.
+
 Each browser tracks at most 128 valid host labels, comparing ASCII names without regard to case. On Linux both address families can advertise a host. The last withdrawal removes it. The portable browser expires entries within 30 seconds without refresh. On Android, pause and Wi-Fi replacement clear the active set. A failed Android search waits five seconds before restarting while the page remains open. Replacement announcements invalidate the previous lookup and selection. A manually entered endpoint follows the independent fingerprint check.
 
 ## Caller credentials and network boundaries

@@ -236,3 +236,9 @@ Verify the package, signer and monotonic version checks used at download and ins
 - [x] [0.2.39 Pixel setup and return](../../journal/2026-12-22.md#v22--pixel-gallery-and-voice-fixtures-on-0239) passed all 18 gallery titles. The isolated voice dispatcher covered all 18 setup and resume transitions. Check physical voice input and gameplay separately.
 
 - [x] [0.2.40 visible cost and keyboard and touch recovery](../../journal/2026-12-22.md#pixel-frame-and-listener-controls) and [protected return](../../journal/2026-12-22.md#0240-protected-recovery) passed on Pixel 4a. The gallery kept its original frame interval. Two clients on each signed Linux owner stayed within the local read budget and a symlink could not start a second writer.
+
+### V19 · SE-03 network selection
+
+Exercise the Linux network page with synthetic profile snapshots and delayed owner responses. Check cancellation, stale revision recovery, legacy inbound-only preservation and an explicit client-only save through the action provider and shared input at both widths. Keep settings on the operating installation unchanged.
+
+- [x] Exercise the [network form](../../journal/2026-12-22.md#v19--network-form-recovery) on both Xvfb layouts and [Linux system unlock](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) on a temporary graphical session. Actual login, logout and reboot qualification remains separate.

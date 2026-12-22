@@ -158,7 +158,10 @@ def update_command(db, action, args):
 
 
 def serve(db, rule, headless=False, mesh=False, managed=False):
-    dev, addr = profiles()[rule]
+    selection = profiles().get(rule)
+    if selection is None:
+        return
+    dev, addr = selection
     index = socket.if_nametoindex(dev)
     database_path = db.execute("pragma database_list").fetchone()[2]
     connections = threading.local()
@@ -265,7 +268,12 @@ def serve(db, rule, headless=False, mesh=False, managed=False):
     port = 44572 if mesh else 44571 if headless else 0
     with ScopedServer((addr, port), Handler, bind_and_activate=False) as listener:
         listener.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, dev.encode()+b"\0")
+        # The supervisor may have launched this child just before withdrawal.
+        if not permitted():
+            return
         listener.server_bind()
+        if not permitted():
+            return
         listener.server_activate()
         listener.timeout = 1
         Handler.timeout = 2

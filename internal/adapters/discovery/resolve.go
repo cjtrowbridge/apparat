@@ -61,6 +61,10 @@ func resolveWorker(ctx context.Context, iface *net.Interface, network *net.IPNet
 		_ = c.Close()
 	})
 	defer stop()
+	read, err := replyReader(c)
+	if err != nil {
+		return "", err
+	}
 	conn := ipv4.NewPacketConn(c)
 	err = conn.SetMulticastInterface(iface)
 	if err != nil {
@@ -85,7 +89,7 @@ func resolveWorker(ctx context.Context, iface *net.Interface, network *net.IPNet
 			return "", err
 		}
 		for {
-			n, from, err := c.ReadFromUDP(buf)
+			n, from, received, err := read(buf)
 			if ctx.Err() != nil {
 				return "", ctx.Err()
 			}
@@ -95,6 +99,9 @@ func resolveWorker(ctx context.Context, iface *net.Interface, network *net.IPNet
 					return "", err
 				}
 				break
+			}
+			if !selectedReply(iface.Index, received, from, network) {
+				continue
 			}
 			address := workerAnswer(buf[:n], from, network, name, host)
 			if address != "" && interfaceActive(iface, local) {

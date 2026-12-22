@@ -202,3 +202,74 @@ func TestDocumentedDiscovery(t *testing.T) {
 		t.Fatal("guide SRV was not accepted")
 	}
 }
+
+func TestDiscoveryIngress(t *testing.T) {
+	_, subnet, _ := net.ParseCIDR("192.0.2.2/24")
+	peer := &net.UDPAddr{IP: net.ParseIP("192.0.2.6"), Port: 5353}
+	for _, received := range []int{0, 8, 7} {
+		if selectedReply(7, received, peer, subnet) != (received == 7) {
+			t.Errorf("selected interface 7, received on %d", received)
+		}
+	}
+	if selectedReply(0, 0, peer, subnet) || selectedReply(7, 7, nil, subnet) {
+		t.Error("incomplete evidence accepted")
+	}
+}
+
+func TestDiscoveryPacket(t *testing.T) {
+	devices, err := net.Interfaces()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, device := range devices {
+		if device.Flags&net.FlagLoopback == 0 || !interfaceActive(&device, net.IPv4(127, 0, 0, 1)) {
+			continue
+		}
+		socket, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			_ = socket.Close()
+		}()
+		read, err := replyReader(socket)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = socket.SetDeadline(time.Now().Add(2 * time.Second))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = socket.WriteToUDP([]byte("local"), socket.LocalAddr().(*net.UDPAddr))
+		if err != nil {
+			t.Fatal(err)
+		}
+		buf := make([]byte, 128)
+		n, peer, index, err := read(buf)
+		if err != nil || index != device.Index || peer == nil || !peer.IP.IsLoopback() || string(buf[:n]) != "local" {
+			t.Fatalf("incorrect UDP ingress %d, expected %d, error %v", index, device.Index, err)
+		}
+		return
+	}
+	t.Skip("no IPv4 loopback interface")
+}
+
+func TestDiscoveryPacketInfo(t *testing.T) {
+	for _, word := range []int{4, 8} {
+		data := make([]byte, word+16)
+		data[0] = byte(len(data))
+		data[word+4] = 19
+		data[word+12] = 7
+		data[word+13] = 1
+		if packetInfoIndex(data, word, 19) != 263 || packetInfoIndex(data[:len(data)-1], word, 19) != 0 {
+			t.Fatal("bad Windows packet information length or index")
+		}
+		for _, field := range []int{0, word, word + 4} {
+			data[field]++
+			if packetInfoIndex(data, word, 19) != 0 {
+				t.Fatal("accepted invalid control header")
+			}
+			data[field]--
+		}
+	}
+}

@@ -278,7 +278,7 @@ Inference status includes Host for reconciling authorized peers and Setups by ta
 
 ### Synthetic discovery and recovery
 
-A saved-name lookup uses the selected interface. In [TestDocumentedDiscovery](../internal/adapters/discovery/browse_test.go) a DNS-SD response from 192.0.2.6 on the selected 192.0.2.0/24 network supplies this SRV answer. A zero TTL withdraws the candidate. Verify the expected pin before login.
+The Go saved-name resolver accepts a unicast reply only when the operating system identifies the selected receive interface and the source belongs to its subnet on port 5353. A matching source address on another adapter is insufficient. In [TestDocumentedDiscovery](../internal/adapters/discovery/browse_test.go) a DNS-SD response from 192.0.2.6 on the selected 192.0.2.0/24 network supplies this SRV answer. A zero TTL withdraws the candidate. Verify the expected pin before login.
 
 ```text
 alpha._apparat._tcp.local. 30 IN SRV 0 0 44571 alpha.local.

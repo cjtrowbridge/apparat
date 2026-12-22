@@ -25,6 +25,33 @@ exec(source.with_name("networks.py").read_text(), discovery.__dict__)
 
 @unittest.skipUnless(hasattr(socket, "SO_BINDTODEVICE"), "Linux device binding required")
 class BootstrapTest(unittest.TestCase):
+    def test_withdrawal_before_child_start(self):
+        rule = "lo/loopback/local/127.0.0.1"
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            db.execute("create table local_runtime(key text primary key, value text, rev integer)")
+            discovery.save(db, [rule], forward=[rule])
+            for mesh in (True, False):
+                discovery.save(db, [rule] if mesh else [], forward=[])
+                with self.subTest(mesh=mesh), patch.object(discovery, "profiles", return_value={rule: ("lo", "127.0.0.1")}), \
+                     patch.object(discovery.http.server.ThreadingHTTPServer, "server_bind") as bind, \
+                     patch.object(discovery.http.server.ThreadingHTTPServer, "server_activate") as activate:
+                    discovery.serve(db, rule, headless=True, mesh=mesh)
+                    bind.assert_not_called()
+                    activate.assert_not_called()
+
+    def test_withdrawal_between_bind_and_listen(self):
+        rule = "lo/loopback/local/127.0.0.1"
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            db.execute("create table local_runtime(key text primary key, value text, rev integer)")
+            discovery.save(db, [rule])
+            base = discovery.http.server.ThreadingHTTPServer
+            with patch.object(discovery, "profiles", return_value={rule: ("lo", "127.0.0.1")}), \
+                 patch.object(base, "server_bind", side_effect=lambda: discovery.save(db, [])) as bind, \
+                 patch.object(base, "server_activate") as activate:
+                discovery.serve(db, rule)
+                bind.assert_called_once()
+                activate.assert_not_called()
+
     def test_scoped_responder_and_revocation(self):
         rule = "lo/loopback/local/127.0.0.1"
         ready = queue.Queue()
@@ -50,6 +77,7 @@ class BootstrapTest(unittest.TestCase):
             try:
                 port = ready.get(timeout=4)
                 for method, path, status in (("GET", "/v1", 401), ("GET", "/v1/services", 404),
+                                            ("GET", "/v1/health", 404), ("GET", "/v1/projects", 404),
                                             ("POST", "/v1", 405)):
                     client = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
                     try:
@@ -57,7 +85,14 @@ class BootstrapTest(unittest.TestCase):
                         response = client.getresponse()
                         self.assertEqual(response.status, status)
                         self.assertEqual(response.getheader("Content-Type"), "application/json")
-                        self.assertIn("error", json.load(response))
+                        self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                        self.assertEqual(response.getheader("WWW-Authenticate"), "Bearer" if status == 401 else None)
+                        code, message = {
+                            401: ("authentication_required", "Authentication is needed to use the API."),
+                            404: ("not_found", "Resource not found."),
+                            405: ("request_rejected", "Request rejected."),
+                        }[status]
+                        self.assertEqual(json.load(response), {"error": {"code": code, "message": message}})
                     finally:
                         client.close()
             finally:

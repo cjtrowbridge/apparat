@@ -283,3 +283,55 @@ func TestCompactGalleryToolbarAndFirstTile(t *testing.T) {
 		s.Move(-len(s.Order()), h)
 	}
 }
+
+func TestDiscoverySelectorRoutes(t *testing.T) {
+	const id = "add-new-device"
+	for _, width := range []int{390, 1280} {
+		for _, route := range []string{"catalog", "voice", "pointer", "keyboard", "controller"} {
+			g := NewGame()
+			g.Layout(width, 844)
+			selectTabThroughStrip(t, g, hud.TabCluster)
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+			if len(tab.Sections) < 2 || !tab.Sections[0].IsSelectorHeading() || tab.Sections[0].Title != "Cluster Devices" || tab.Sections[1].ActionID != id || tab.Sections[1].Description != "Local network discovery" {
+				t.Fatal("discovery position or description", width)
+			}
+			match := g.queryActions("open Add New Device", true)
+			if !match.Exact || len(match.Choices) != 1 || match.Choices[0].Address.Target != id {
+				t.Fatal("discovery address", width)
+			}
+			switch route {
+			case "catalog":
+				g.invokeAction(match.Choices[0].Address)
+			case "voice":
+				g.voiceCommand("open Add New Device")
+			default:
+				g.focusStrip()
+				g.moveFocus(g.inward())
+				for range len(g.bodyTargets()) {
+					if focusLabel(g.nav.target.w) == "Add New Device" {
+						break
+					}
+					g.moveFocus(image.Pt(0, 1))
+				}
+				button, ok := g.nav.target.w.(*widget.Button)
+				if !ok || focusLabel(button) != "Add New Device" {
+					t.Fatal("discovery unreachable", width, route, focusLabel(g.nav.target.w))
+				}
+				if route == "pointer" {
+					button.Click()
+				} else {
+					g.routeNavigation(image.Point{}, false, route == "controller", route == "keyboard", 0)
+				}
+				event.ExecuteDeferred()
+			}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			if g.shell.Snapshot().ActiveTab().ID() != hud.TabCluster || g.selectedSectionIndex(tab) != 1 || width == 390 && !g.detailOpen[hud.TabCluster] {
+				t.Fatal("discovery destination", width, route)
+			}
+			g.Close()
+		}
+	}
+}

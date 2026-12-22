@@ -116,3 +116,5 @@ preferences.go commits a caller-bound admission digest with initial setup progre
 In `claimed_workers.go`, `WorkerEndpointCurrent` checks a saved active endpoint before name resolution. `MoveWorkerAddress` compares that registration again after pinned login, rejects collisions and allows an identical concurrent move. Exercise stale and conflicting updates via the app’s `TestMeshWorkerNameRecovery`.
 
 VisibleInferenceRecord uses the task list’s cancellation projection for individual user reads. RestoreInferenceRecord validates a terminal receipt before one conditional insert or update. An invalid digest cannot leave runnable work behind, and a different result cannot replace a sealed one. Verify with TestCancelledUnservedRequest and the application’s TestInferenceStopWithoutExecutor and TestInferenceExpandedReceipt.
+
+TestSignedCompletionAfterRestart uses verifyCompactedLease in device_leases_test.go to recheck signed artifact references and active attempts after queue history compaction. The test advances the owner clock across lease expiry, rejects a stale completion and checks cancellation and retained outcomes on disposable SQLite data.

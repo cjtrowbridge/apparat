@@ -79,7 +79,7 @@ Use approved interfaces and existing external network connectivity. Preserve cli
 
 Treat documentation as part of each delivered behavior. During Stage 0 document the mesh, existing features and their actual limits. After the mesh gate, apply the same checks to each resumed change in stages 1–6. Keep future operations clearly labeled in design documents and out of executable agent instructions. Each procedure needs prerequisites, permissions, steps, observable success, failure recovery, verification and a link to the authoritative contract.
 
-- [ ] **0.7a Update the human and developer references.** Review the following files against the shipped code, UI and test results. Resolve contradictions in the same change. Record the applicable release and any platform gaps.
+- [x] **0.7a Update the human and developer references.** Review the following files against the shipped code, UI and test results. Resolve contradictions in the same change. Record the applicable release and any platform gaps.
 
 | Source | Required content and acceptance |
 | --- | --- |
@@ -589,3 +589,11 @@ Recheck visible idle cost and display responsiveness after the Android pacing ch
 Phase 10 and V05. Exercise the real Linux command dispatch in a disposable policy database. A grant must keep existing active transit, exclude disabled grants and never grant transit implicitly. Revocation must remove only the specified rule and its forwarding permission. Disable must stop both listeners. Reject stale GUI saves after CLI changes. Verify administration help before config or database access. Check status and recovery documentation against the canonical candidate.
 
 [0.2.40 baseline](../../journal/2026-12-22.md#stage-07a--linux-listener-and-command-review) reproduced transit loss and unintended reactivation in an isolated stopped database. No permissions on a live installation were changed. [Pixel timing](../../journal/2026-12-22.md#pixel-frame-and-listener-controls) covers locked Projects and the gallery only. The authenticated idle case remains open.
+
+### Stage 0.2 and 0.3 · Receive interface on overlapping networks
+
+Phase 10 and the README's selected network rule require the Go DNS-SD browser and saved-name resolver to check incoming interface evidence before accepting candidates. Exercise equal source prefixes on different adapters, missing metadata, real loopback packet information, expiry, cancellation and saved network ambiguity. Preserve the separate pinned authentication requirement. Distinguish cross-compilation from native tests.
+
+### Stage 0.7a and 0.7d · Reference and installed-model audit
+
+The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#stage-07a-reference-review-through-0241) record the 0.2.41 baseline and outstanding physical limits. The [installed replay](../../journal/2026-12-22.md#stage-07d--installed-replay-on-0241) failed one missing-route lookup despite passing the separate mesh onboarding question. Retain the failure and leave the wider usability and physical gates open.

@@ -44,6 +44,10 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 	defer func() {
 		_ = conn.Close()
 	}()
+	read, err := replyReader(conn)
+	if err != nil {
+		return err
+	}
 	packet := ipv4.NewPacketConn(conn)
 	err = packet.SetMulticastInterface(iface)
 	if err != nil {
@@ -86,7 +90,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		if err != nil {
 			return err
 		}
-		n, from, err := conn.ReadFromUDP(buf)
+		n, from, received, err := read(buf)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -95,7 +99,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 			return err
 		}
 		var reply []byte
-		if err == nil && localReply(from, network) {
+		if err == nil && selectedReply(iface.Index, received, from, network) {
 			reply = buf[:n]
 		}
 		names := expires.refresh(time.Now().Round(0), name, reply)

@@ -74,3 +74,5 @@ python3 scripts/build_gate.py -- java -cp .tmp/update-policy com.cjtrowbridge.ap
 ```
 
 FirstStartTest in discovery_test.py uses temporary policy databases and a simulated profile inventory to check individual incoming edits, retained transit, delayed setup and stale revisions. Run the complete discovery suite on Linux with loopback socket access.
+
+BootstrapTest checks the complete anonymous JSON error, absence of diagnostic data, loopback withdrawal and a simulated child startup delayed across a grant change. The startup races intercept bind or activation. They do not authorize external listeners.

@@ -8,7 +8,10 @@ import (
 	"context"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
 	"image"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -153,5 +156,125 @@ func TestDiagnosticReviewSettings(t *testing.T) {
 		if g.actions.prompt == "" || g.diagnostics.pending != nil {
 			t.Fatal("stale selection")
 		}
+	}
+}
+
+type networkReviewFixture struct {
+	settingsTestRuntime
+	requests chan *domain.NetworkInterfaces
+	replies  chan interfaceResult
+}
+
+func (f networkReviewFixture) NetworkInterfaces(ctx context.Context, worker string, save *domain.NetworkInterfaces) (domain.NetworkInterfaces, error) {
+	if worker != "" {
+		return domain.NetworkInterfaces{}, domain.ErrUnavailable
+	}
+	f.requests <- save
+	select {
+	case result := <-f.replies:
+		return result.state, result.err
+	case <-ctx.Done():
+		return domain.NetworkInterfaces{}, ctx.Err()
+	}
+}
+
+func TestNetworkSelectionRecovery(t *testing.T) {
+	const lan = "lan/one/local/192.0.2.1"
+	const vpn = "tailscale0/two/local/192.0.2.2"
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		g.Layout(width, 844)
+		f := networkReviewFixture{requests: make(chan *domain.NetworkInterfaces, 4), replies: make(chan interfaceResult, 1)}
+		g.runtimeInfo.Queries = f
+		selectTabThroughStrip(t, g, hud.TabSettings)
+		draw := func() {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+		}
+		draw()
+		lookup := g.queryActions("open "+networkTitle, true)
+		if !lookup.Exact || len(lookup.Choices) != 1 || lookup.Choices[0].Address.Target != "api-hosting" {
+			t.Fatal("network page missing from catalog")
+		}
+		request := func() *domain.NetworkInterfaces {
+			select {
+			case r := <-f.requests:
+				return r
+			case <-time.After(time.Second):
+				t.Fatal("network request missing")
+				return nil
+			}
+		}
+		reply := func(state domain.NetworkInterfaces, err error) {
+			f.replies <- interfaceResult{state, err}
+			deadline := time.Now().Add(time.Second)
+			for g.actions.networks != nil && g.actions.networks.pending != nil {
+				if time.Now().After(deadline) {
+					t.Fatal("network response missing")
+				}
+				g.pollNetworkSelection()
+				time.Sleep(time.Millisecond)
+			}
+			draw()
+		}
+		click := func(label string) {
+			targets := g.bodyTargets()
+			for i, target := range targets {
+				button, ok := target.w.(*widget.Button)
+				if ok && strings.Contains(focusLabel(button), label) {
+					g.focusBody(targets, i)
+					if label == "Back" {
+						button.Click()
+					} else {
+						g.routeNavigation(image.Point{}, false, width == 390, width != 390, 0)
+					}
+					event.ExecuteDeferred()
+					draw()
+					return
+				}
+			}
+			t.Fatal("missing network control", label, width)
+		}
+		load := func(rev string) {
+			if request() != nil {
+				t.Fatal("load changed a grant")
+			}
+			reply(domain.NetworkInterfaces{Revision: rev, Available: []string{lan, vpn}, Selected: []string{lan}}, nil)
+		}
+		g.invokeAction(lookup.Choices[0].Address)
+		load("first")
+		click("Tailscale")
+		click("Back")
+		if len(f.requests) != 0 || g.actions.networks != nil {
+			t.Fatal("Back committed a draft")
+		}
+		g.voiceCommand("open " + networkTitle)
+		load("second")
+		click("Tailscale")
+		click("Save selection")
+		save := request()
+		if save == nil || save.Revision != "second" || !slices.Equal(save.Selected, []string{lan, vpn}) || !slices.Equal(save.Transit, []string{vpn}) {
+			t.Fatal("legacy inbound scope changed")
+		}
+		if len(g.bodyTargets()) != 1 || !strings.Contains(focusLabel(g.bodyTargets()[0].w), "Back") {
+			t.Fatal("pending save permits another edit")
+		}
+		reply(domain.NetworkInterfaces{}, domain.ErrUnavailable)
+		if g.actions.networks == nil || !strings.Contains(g.actions.networks.message, "reload") {
+			t.Fatal("lost conflict recovery")
+		}
+		click("Reload interfaces")
+		load("third")
+		click("lan")
+		click("Save selection")
+		save = request()
+		if save == nil || save.Revision != "third" || save.Selected == nil || len(save.Selected) != 0 || len(save.Transit) != 0 {
+			t.Fatal("missing explicit client-only selection")
+		}
+		reply(domain.NetworkInterfaces{}, nil)
+		if g.actions.mode != "" || g.shell.Snapshot().ActiveTab().ID() != hud.TabSettings {
+			t.Fatal("save did not return to Settings")
+		}
+		g.Close()
 	}
 }

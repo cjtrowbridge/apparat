@@ -137,3 +137,5 @@ Two race rounds of TestModelStagingPressure verified Linux allocation without lo
 ### December 22 · D · Stamped recovery timing
 
 On [0.2.36](../../journal/2026-12-22.md#0236-delivery-and-compatibility) both fixture readers observed Downloading in 102 ms, Interrupted in 10.04 s, retry Downloading in 77 ms and Cancelled in under 1 ms. The five packages contain the updated reservation troubleshooting instructions. The interrupted worker, provider and console observers were isolated. Physical Android and second GUI convergence remains open.
+
+[0.2.41 stamped recovery](../../journal/2026-12-22.md#0241-delivery-and-listener-verification) repeated all four observations across two isolated clients. No second physical observer or live transfer restart was available.
