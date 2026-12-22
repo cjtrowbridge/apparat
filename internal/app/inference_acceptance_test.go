@@ -253,7 +253,11 @@ func exerciseAgreement(t *testing.T, routed bool) {
 			t.Fatal("missing global Markdown reply")
 		}
 	}
-	checkClusterTerminalToolContinuation(t, nodes, r, user, device)
+	checkClusterTerminalToolContinuation(t, nodes, r, user, device, func(waiting inferenceFixture) {
+		if live == "" {
+			verifySlotDuringWait(t, nodes, waiting, r, ref)
+		}
+	})
 	checkWorkerApprovalHandoff(t, nodes, user)
 }
 
@@ -339,5 +343,30 @@ func checkExecutorStats(t *testing.T, node inferenceFixture, model domain.ModelR
 	mustInference(t, err)
 	if other.Speed == nil || other.Speed.Prefill != nil || other.Speed.Eval != nil {
 		t.Fatal("unmeasured model inherited another digest's sample")
+	}
+}
+
+// The owner must still execute a different job before a terminal result
+// arrives. Run only against the isolated providers, never a live model.
+func verifySlotDuringWait(t *testing.T, nodes []inferenceFixture, owner inferenceFixture, roster domain.InferenceRoster, model domain.ModelRef) {
+	t.Helper()
+	ctx := t.Context()
+	id, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	packet := domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: model, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}
+	job := domain.InferenceJob{Revision: roster.Revision(), Pool: "Chat Pool", Owner: owner.c.Access.Device, User: owner.c.Access.User, Packet: packet}
+	for _, node := range nodes {
+		_, err = node.c.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: job})
+		mustInference(t, err)
+	}
+	if !owner.p.dispatchNext(ctx) {
+		t.Fatal("no slot while waiting for terminal result")
+	}
+	for _, node := range nodes {
+		result, e := node.c.Inference(ctx, domain.InferenceCommand{Operation: "task", ID: id})
+		mustInference(t, e)
+		if result.Task == nil || result.Task.Claim.Executor != owner.peer.ID || result.State != "finished" || result.Output == nil || result.Output.Text != "OK" {
+			t.Fatal("other job did not finish on the waiting owner")
+		}
 	}
 }

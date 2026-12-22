@@ -8,6 +8,8 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"io"
+	"net"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -25,39 +27,79 @@ func (n *Runtime) publishRelay(ctx context.Context, owner string, t relayTarget,
 	}
 }
 
-func (n *Runtime) sendHopAck(ctx context.Context, c *tls.Conn, q meshRequest, d meshDirectory) error {
+func (n *Runtime) sendHopAck(ctx context.Context, c *tls.Conn, q meshRequest, d meshDirectory, next net.Conn) error {
 	buf := []byte{1}
-	if c.ConnectionState().NegotiatedProtocol == httpapi.MeshHints && d.user != "" && q.Binding.Valid() && d.user == identity.Fingerprint(q.Binding.Binding.User) && d.allowed == nil {
+	protocol := c.ConnectionState().NegotiatedProtocol
+	var hint []byte
+	if (protocol == httpapi.MeshHints || protocol == httpapi.MeshRoutes) && d.user != "" && q.Binding.Valid() && d.user == identity.Fingerprint(q.Binding.Binding.User) && d.allowed == nil {
 		raw := n.database.RelayHint(ctx, hintKey(d.user, q.Cluster, q.Target))
 		var h identity.RelayHint
 		if len(raw) <= 1024 && json.Unmarshal([]byte(raw), &h) == nil && h.Valid(d.user, q.Cluster, q.Target) {
-			buf = append(binary.BigEndian.AppendUint16([]byte{2}, uint16(len(raw))), raw...)
+			hint = []byte(raw)
 		}
+	}
+	if protocol == httpapi.MeshRoutes {
+		report := n.routeReport(q, d, next)
+		report.Hint = hint
+		raw, err := json.Marshal(report)
+		if err != nil || len(raw) > maxRouteReport {
+			return domain.ErrUnavailable
+		}
+		buf = append(binary.BigEndian.AppendUint16([]byte{3}, uint16(len(raw))), raw...)
+	} else if len(hint) != 0 {
+		buf = append(binary.BigEndian.AppendUint16([]byte{2}, uint16(len(hint))), hint...)
 	}
 	_, err := c.Write(buf)
 	return err
 }
-func (n *Runtime) receiveHopAck(ctx context.Context, c *tls.Conn, q meshRequest) error {
+func (n *Runtime) receiveHopAck(ctx context.Context, c *tls.Conn, q meshRequest, id, scope string, started time.Time) (net.Conn, error) {
 	var ack [1]byte
 	_, err := io.ReadFull(c, ack[:])
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if ack[0] == 1 {
-		return nil
-	}
-	if ack[0] != 2 || c.ConnectionState().NegotiatedProtocol != httpapi.MeshHints || !q.Binding.Valid() {
-		return domain.ErrUnavailable
+	protocol := c.ConnectionState().NegotiatedProtocol
+	limit := uint16(1024)
+	if protocol == httpapi.MeshRoutes {
+		if ack[0] != 3 {
+			return nil, domain.ErrUnavailable
+		}
+		limit = maxRouteReport
+	} else if ack[0] == 1 {
+		return c, nil
+	} else if ack[0] != 2 || protocol != httpapi.MeshHints || !q.Binding.Valid() {
+		return nil, domain.ErrUnavailable
 	}
 	var size uint16
-	if binary.Read(c, binary.BigEndian, &size) != nil || size > 1024 {
-		return domain.ErrUnavailable
+	if binary.Read(c, binary.BigEndian, &size) != nil || size == 0 || size > limit {
+		return nil, domain.ErrUnavailable
 	}
 	raw := make([]byte, size)
 	_, err = io.ReadFull(c, raw)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var stream net.Conn = c
+	if protocol == httpapi.MeshRoutes {
+		report, valid := readRouteReport(raw, q, id, time.Now())
+		if !valid {
+			return nil, domain.ErrUnavailable
+		}
+		if !n.mesh.observeRoute(scope, report, started, time.Now()) {
+			// The stream may still authenticate the worker, but this sample
+			// cannot change preferences or propagate stale route evidence.
+			return &reportedStream{Conn: c, stale: true}, nil
+		}
+		stream = &reportedStream{Conn: c, hops: report.Hops}
+		raw = report.Hint
+	}
+	if len(raw) > 0 && len(raw) <= 1024 && q.Binding.Valid() {
+		n.saveHopHint(ctx, q, raw)
+	}
+	return stream, nil
+}
+
+func (n *Runtime) saveHopHint(ctx context.Context, q meshRequest, raw []byte) {
 	user := identity.Fingerprint(q.Binding.Binding.User)
 	var h identity.RelayHint
 	if json.Unmarshal(raw, &h) == nil && h.Valid(user, q.Cluster, q.Target) {
@@ -67,5 +109,4 @@ func (n *Runtime) receiveHopAck(ctx context.Context, c *tls.Conn, q meshRequest)
 			_ = n.database.SetRelayHint(ctx, key, string(canonical))
 		}
 	}
-	return nil
 }

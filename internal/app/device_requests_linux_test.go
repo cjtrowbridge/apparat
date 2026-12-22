@@ -258,6 +258,7 @@ func TestMeshSearchRecovery(t *testing.T) {
 	d := origin.meshDirectory(ctx, cluster)
 	origin.mesh.mu.Lock()
 	clear(origin.mesh.routes)
+	clear(origin.mesh.observed)
 	origin.mesh.mu.Unlock()
 	id := identity.Fingerprint(relay.Keys.Public())
 	// Five distinct peers have the same display name. Four are offline.
@@ -313,7 +314,11 @@ func TestMeshSilentNeighbor(t *testing.T) {
 	mustInference(t, origin.database.RememberGUIPeer(ctx, d.user, domain.PoolDevice{ID: id, Host: "silent"}))
 	origin.mesh.fixture[id] = l.Addr().String()
 	key := identity.Fingerprint(actor.device.Public()) + "/" + d.user + "/" + cluster + "/" + target
-	origin.mesh.remember(key, meshHint{}, meshHint{peer: id, until: time.Now().Add(time.Minute)})
+	// Seed a formerly responsive first hop with the same distance and
+	// lowest cost bucket as the working alternate.
+	now := time.Now()
+	origin.mesh.observeRoute(key, routeReport{Origin: id, Hops: 1, Sequence: 1, Expires: now.Add(30 * time.Second).UnixMilli()}, now, now)
+	origin.mesh.remember(key, meshHint{}, meshHint{peer: id, until: now.Add(30 * time.Second)})
 	call, cancel := context.WithTimeout(ctx, 6*time.Second)
 	defer cancel()
 	start := time.Now()

@@ -238,11 +238,11 @@ On 04d7653 a 15-second interruption of Steam Machine during Projects reads showe
 
 | Stage | Verified here or previously | Remaining evidence |
 | --- | --- | --- |
-| 0.1 | Direct and routed read timings, inner byte and dial counts, physical failure and recovery baseline | Full refresh and physical control costs, moved worker behind a GUI |
+| 0.1 | Direct and routed read timings, inner byte and dial counts, complete fixture refresh, changed listener behind GUI, physical failure and recovery baseline | Physical LAN cost comparison and real endpoint move |
 | 0.2 | Same-user signed directory admission, paired path, grant withdrawal | Overlapping networks, revocation across offline replicas |
-| 0.3 | Bounded routes, alternate and two-hop tests, changed-port listener, injected DNS recovery, subnet and SRV fixtures, two physical bridges | Real endpoint discovery and network changes |
+| 0.3 | Negotiated role, request path, sequence, hop count, expiry and bounded ranking, alternate and two-hop tests, changed-port listener, injected DNS recovery, subnet and SRV fixtures, two physical bridges | Real endpoint discovery and network changes |
 | 0.4 | Pinned reads, wrong pin rejected, subscription ends on lock. Paired sockets checked rate, lifetime, idle close and blocked writes. Full listener shutdown passed | Sustained physical traffic and overlapping network changes |
-| 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal | Live mid-job alternate delivery and remaining administrative and pool coverage |
+| 0.5 | Physical inventory, Projects, file change on reopen, directory refresh, Chat Pool and global chat. Isolated routed edit, permission withdrawal, project reply and shell failover. Routed hash recovery, approved project snapshot, inference cancellation, executor measurements, interrupted mock installation and signed voter removal and two-user default pool grants | Live mid-job alternate delivery and remaining administrative coverage |
 | 0.6 | Isolated four-pool agreement and one active dispatch across two locked-person relays. The running claim survived primary loss. Both locked denied reads. Backup returned the result and primary confirmed the original executor with one provider call. | Independent owner and validator faults, interrupted delivery across a live alternate path, offline catch-up |
 | 0.7 | Cluster status, root discovery, scoped observations, task schemas and scripted replay | Complete reference review, physical status checks and installed model reliability |
 | 0.8 | Physical gate 3 on 0.2.10, sole-path recovery and LAN return on 0.2.11, bidirectional Files recovery on 0.2.19 | Remaining service and documentation evidence |
@@ -505,3 +505,17 @@ TestMeshWorkerNameRecovery and TestMeshNameFallback exercised a wrong key follow
 The [caller inventory](../../docs/cluster-overlay.md#which-connection-a-request-uses) covers configured endpoints, trust probes and enrollment exceptions, saved-name and platform discovery, workspace and peer caches, inventory and planning, WebSocket upgrades, delivery and direct model sources. Android saved lookup uses foreground Wi-Fi generation checks. The global receipt path forwards to a session writer. Project chat and hash changes use their respective owners. The two-request cost sample excludes the full polling cycle.
 
 Stage 0.7a and 0.7d now have [automated component and inference field checks](../../journal/2026-12-22.md#stage-07a-and-07d--api-field-coverage). Provider enrollment and Git project fields were missing in OpenAPI. These are field-name checks, with separate pinned sample tests and operation comparisons.
+
+[0.2.34 delivery](../../journal/2026-12-22.md#0234--delivery-and-recovery-evidence) verified main, the worker, Pixel installation and 97 stamped tests. Direct phone connections failed on Azula while the transit listener was reachable. The stamped model skipped the article. Physical recovery and reliable model selection remain open.
+
+### December 22 · Stages 0.1–0.4, GUI recovery and route observations
+
+Phase 10 identity and Phase 13 discovery and routing. Measure complete cold and warm inventory cycles, then move a listener behind an authorized GUI with multicast unavailable. Preserve the local endpoint rule and the original caller. Use negotiated, nonce-bound neighbor acknowledgements to report current route role, path, sequence, expiry and cost. Reject stale, inconsistent and looping reports before they influence the bounded local cache. Never expand membership or change grants based on reports. Preserve legacy framing. Verify mixed peers, partitions, expiry, contention and alternate selection with isolated fixtures.
+
+Stage 0.5–0.6 service checks under Phase 13. Exercise two routed clients, one an administrator and one an approved member. For each of the four inference pools, distinguish a decision grant from a text grant, admit one permitted job, verify caller and receipt visibility, withdraw the grant and retry. Check priority during continued arrivals under the documented strict ordering. Use a synthetic provider and disposable policy only.
+
+### December 22 · Refresh, relay and queue evidence
+
+Two final targeted race rounds covered cold and warm full inventory cycles, one-hop and two-hop reports, silent preferred neighbor, bounded search, conflicting sequences, expiry and withdrawal. A stopped worker failed contact, restarted on a different loopback port and was found by its authorized GUI using the injected name answer. Only the GUI changed its saved endpoint. See [the measurements](../../journal/2026-12-22.md#relay-reports-and-queue-grants). Real subnet changes and client failover with two physical relays remain pending.
+
+The four default pools permitted one user's text submissions only under the corresponding service grants. An independent administrator could not read the member's task. A disabled grant prevented selection while another user's lower-priority work proceeded. Restoring access resumed the same job. The finite test verifies priority and same-pool ordering. It gives no guarantee of bounded delay under a continuous higher-priority workload.

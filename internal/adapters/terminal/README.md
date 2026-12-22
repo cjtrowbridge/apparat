@@ -21,3 +21,5 @@ Chat-scoped workspace actions use the `chat-terminal-` prefix and require a cano
 Shared command completion uses a private terminal title marker containing the job ID after the evaluated output. A numeric exit file alone can race the PTY reader. Capture the persisted result only after the terminal parser reaches that marker. A busy or expired command has no output marker. Exercise `TestApprovedChatCommand` repeatedly with the race detector and verify the recovered shell result includes the expected working directory.
 
 - `maintenance.go`: Refuse updates during a live terminal and prevent new shells while stopping.
+
+- `command_deadline_linux_test.go`: Runs an approved, bounded Bash read in a disposable Bubblewrap session. Requires Linux PTYs and user namespaces. Distinguishes a deadline from process termination and verifies duplicate delivery, stop and reopening from persisted receipts. No network or user checkout is required.

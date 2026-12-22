@@ -112,3 +112,60 @@ func TestPairCodeFormat(t *testing.T) {
 		}
 	}
 }
+
+func TestMeshNegotiation(t *testing.T) {
+	device := func() *identity.Session {
+		k := identity.NewSession(t.TempDir())
+		err := k.Install(nil, "", "plain", "", "", true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return k
+	}
+	server, client := device(), device()
+	for _, mode := range []string{"current", "legacy-client", "legacy-server", "join", "no-extension"} {
+		t.Run(mode, func(t *testing.T) {
+			a, b := net.Pipe()
+			defer func() {
+				_ = a.Close()
+				_ = b.Close()
+			}()
+			s, err := MeshTLS(a, server, true, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c, err := MeshTLS(b, client, false, mode == "join")
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := MeshRoutes
+			switch mode {
+			case "legacy-client":
+				c, err = deviceTLS(b, client, false, []string{MeshHints})
+				want = MeshHints
+			case "legacy-server":
+				s, err = deviceTLS(a, server, true, []string{MeshHints, RelayJoin})
+				want = MeshHints
+			case "join":
+				want = RelayJoin
+			case "no-extension":
+				c, err = deviceTLS(b, client, false, nil)
+				want = ""
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+			defer cancel()
+			serverDone := make(chan error, 1)
+			go func() {
+				serverDone <- s.HandshakeContext(ctx)
+			}()
+			clientErr := c.HandshakeContext(ctx)
+			serverErr := <-serverDone
+			if serverErr != nil || clientErr != nil || c.ConnectionState().NegotiatedProtocol != want || s.ConnectionState().NegotiatedProtocol != want {
+				t.Fatal("unexpected mesh negotiation", clientErr, serverErr)
+			}
+		})
+	}
+}

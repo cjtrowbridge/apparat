@@ -29,9 +29,11 @@ type meshRequest struct {
 }
 
 type meshState struct {
-	mu     sync.Mutex
-	seen   map[string]int64
-	routes map[string]meshHint
+	mu       sync.Mutex
+	seen     map[string]int64
+	routes   map[string]meshHint
+	observed map[string]meshObservation
+	sequence int64
 	// Isolated integration tests use disposable ports on loopback.
 	fixture map[string]string
 }
@@ -168,7 +170,7 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	defer func() {
 		_ = next.Close()
 	}()
-	err = n.sendHopAck(ctx, c, q, directory)
+	err = n.sendHopAck(ctx, c, q, directory, next)
 	if err != nil {
 		return
 	}
@@ -252,7 +254,8 @@ func (n *Runtime) meshDial(ctx context.Context, cluster, target string) (net.Con
 	return n.meshConnect(call, q, n.meshDirectory(call, cluster), false)
 }
 
-func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address string) (net.Conn, error) {
+func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address, scope string) (net.Conn, error) {
+	started := time.Now()
 	d := net.Dialer{Timeout: 1200 * time.Millisecond}
 	raw, err := d.DialContext(ctx, "tcp", address)
 	if err != nil {
@@ -271,9 +274,10 @@ func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address string
 	}
 	err = json.NewEncoder(c).Encode(q)
 	if err == nil {
-		if n.receiveHopAck(ctx, c, q) == nil {
+		stream, ackErr := n.receiveHopAck(ctx, c, q, id, scope, started)
+		if ackErr == nil {
 			_ = raw.SetDeadline(time.Time{})
-			return c, nil
+			return stream, nil
 		}
 	}
 	_ = raw.Close()

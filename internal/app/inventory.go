@@ -31,104 +31,108 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 	tick := time.NewTicker(40 * time.Second)
 	defer tick.Stop()
 	for {
-		workers, err := n.KnownWorkers(ctx)
-		if err == nil {
-			var group errgroup.Group
-			var mu sync.Mutex
-			views := map[string]domain.InferenceRoster{}
-			clients := map[string]*httpapi.WorkerClient{}
-			group.SetLimit(4)
-			for _, w := range workers {
-				group.Go(func() error {
-					user := n.Personal.Fingerprint()
-					key := user + "/" + w.Fingerprint
-					device := identity.Fingerprint(n.Keys.Public())
-					started := time.Now()
-					call, cancel := context.WithTimeout(ctx, 25*time.Second)
-					defer cancel()
-					client, err := n.workspaceClient(call, "worker-"+w.Fingerprint)
-					if err == nil {
-						v, readErr := client.Inventory(call)
-						err = readErr
-
-						if readErr == nil {
-							if v.Observed == 0 && w.Inventory != nil {
-								v = *w.Inventory
-								v.Retrying = false
-							}
-							n.rememberInventory(call, client.Access.User, w.Fingerprint, v)
-							n.notifyInventory()
-							n.requestTitleModel(call, client, v)
-							n.refreshCapacity(call, client, w, v)
-							reply, statusErr := client.Inference(call, domain.InferenceCommand{Operation: "status", Roster: membershipFor(w.Cluster, workers)})
-							if statusErr == nil {
-								n.observeWorkerStatus(call, user, w.Fingerprint, reply)
-								if reply.Protocol == 2 {
-									mu.Lock()
-									views[w.Fingerprint] = reply.Roster
-									clients[w.Fingerprint] = client
-									mu.Unlock()
-								}
-							} else {
-								if errors.Is(statusErr, httpapi.ErrDenied) {
-									err = statusErr
-								}
-								n.inferenceOffline(key)
-							}
-						} else {
-							n.inferenceOffline(key)
-						}
-					} else {
-						n.inferenceOffline(key)
-					}
-					if err != nil {
-						n.invalidateWorkerClient(client)
-						var changed *httpapi.ChangedWorker
-						if domain.ContactInterrupted(err) {
-							prior := domain.WorkerInventory{}
-							if w.Inventory != nil {
-								prior = *w.Inventory
-							}
-							prior.Retrying = true
-							n.mu.Lock()
-							if !n.deniedWorkers[key] {
-								n.peerInventory.Store(key, prior)
-							}
-							n.mu.Unlock()
-						} else {
-							n.peerInventory.Delete(key)
-							if errors.As(err, &changed) {
-								n.mu.Lock()
-								if n.database != nil {
-									_ = n.database.RememberInventory(ctx, user, w.Fingerprint, nil)
-								}
-								n.mu.Unlock()
-							}
-						}
-						if errors.Is(err, httpapi.ErrDenied) && !errors.Is(err, domain.ErrWorkerSessionExpired) {
-							_ = n.syncFailure(ctx, w.Fingerprint, persistence.Access{User: user, Cluster: w.Cluster, Device: device}, err)
-						} else {
-							n.notifyInventory()
-						}
-					}
-					n.observations.Observe(telemetry.Event{Operation: "worker-inventory", Peer: w.Fingerprint, Failed: err != nil, Elapsed: time.Since(started).Microseconds()})
-					return nil
-				})
-			}
-			_ = group.Wait()
-			n.convergeMemberships(ctx, views, clients, workers)
-			n.mu.Lock()
-			if n.serviceManager != nil && len(workers) > 0 {
-				n.serviceManager.notify()
-			}
-			n.mu.Unlock()
-		}
+		n.refreshInventoryCycle(ctx)
 		select {
 		case <-ctx.Done():
 			return
 		case <-n.inventoryHint:
 		case <-tick.C:
 		}
+	}
+}
+
+func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
+	workers, err := n.KnownWorkers(ctx)
+	if err == nil {
+		var group errgroup.Group
+		var mu sync.Mutex
+		views := map[string]domain.InferenceRoster{}
+		clients := map[string]*httpapi.WorkerClient{}
+		group.SetLimit(4)
+		for _, w := range workers {
+			group.Go(func() error {
+				user := n.Personal.Fingerprint()
+				key := user + "/" + w.Fingerprint
+				device := identity.Fingerprint(n.Keys.Public())
+				started := time.Now()
+				call, cancel := context.WithTimeout(ctx, 25*time.Second)
+				defer cancel()
+				client, err := n.workspaceClient(call, "worker-"+w.Fingerprint)
+				if err == nil {
+					v, readErr := client.Inventory(call)
+					err = readErr
+
+					if readErr == nil {
+						if v.Observed == 0 && w.Inventory != nil {
+							v = *w.Inventory
+							v.Retrying = false
+						}
+						n.rememberInventory(call, client.Access.User, w.Fingerprint, v)
+						n.notifyInventory()
+						n.requestTitleModel(call, client, v)
+						n.refreshCapacity(call, client, w, v)
+						reply, statusErr := client.Inference(call, domain.InferenceCommand{Operation: "status", Roster: membershipFor(w.Cluster, workers)})
+						if statusErr == nil {
+							n.observeWorkerStatus(call, user, w.Fingerprint, reply)
+							if reply.Protocol == 2 {
+								mu.Lock()
+								views[w.Fingerprint] = reply.Roster
+								clients[w.Fingerprint] = client
+								mu.Unlock()
+							}
+						} else {
+							if errors.Is(statusErr, httpapi.ErrDenied) {
+								err = statusErr
+							}
+							n.inferenceOffline(key)
+						}
+					} else {
+						n.inferenceOffline(key)
+					}
+				} else {
+					n.inferenceOffline(key)
+				}
+				if err != nil {
+					n.invalidateWorkerClient(client)
+					var changed *httpapi.ChangedWorker
+					if domain.ContactInterrupted(err) {
+						prior := domain.WorkerInventory{}
+						if w.Inventory != nil {
+							prior = *w.Inventory
+						}
+						prior.Retrying = true
+						n.mu.Lock()
+						if !n.deniedWorkers[key] {
+							n.peerInventory.Store(key, prior)
+						}
+						n.mu.Unlock()
+					} else {
+						n.peerInventory.Delete(key)
+						if errors.As(err, &changed) {
+							n.mu.Lock()
+							if n.database != nil {
+								_ = n.database.RememberInventory(ctx, user, w.Fingerprint, nil)
+							}
+							n.mu.Unlock()
+						}
+					}
+					if errors.Is(err, httpapi.ErrDenied) && !errors.Is(err, domain.ErrWorkerSessionExpired) {
+						_ = n.syncFailure(ctx, w.Fingerprint, persistence.Access{User: user, Cluster: w.Cluster, Device: device}, err)
+					} else {
+						n.notifyInventory()
+					}
+				}
+				n.observations.Observe(telemetry.Event{Operation: "worker-inventory", Peer: w.Fingerprint, Failed: err != nil, Elapsed: time.Since(started).Microseconds()})
+				return nil
+			})
+		}
+		_ = group.Wait()
+		n.convergeMemberships(ctx, views, clients, workers)
+		n.mu.Lock()
+		if n.serviceManager != nil && len(workers) > 0 {
+			n.serviceManager.notify()
+		}
+		n.mu.Unlock()
 	}
 }
 func (n *Runtime) inventoryPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {

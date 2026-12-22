@@ -6,8 +6,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"net/netip"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -143,5 +145,136 @@ func TestWorkerNameCandidates(t *testing.T) {
 	got := workerNameCandidates(ips)
 	if !slices.Equal(got, []string{"192.0.2.4:44571", "[2001:db8::1]:44571", "192.0.2.5:44571", "192.0.2.6:44571"}) {
 		t.Fatal("wrong name candidate limits")
+	}
+}
+
+func TestMeshFullRefresh(t *testing.T) {
+	actor := fixtureActor(t, "Owner")
+	port := stalledModelRegistry(t)
+	target := workerFixture(t, actor.person, actor.device, port)
+	original := target.c.Access
+	direct := workerFixture(t, actor.person, actor.device, port)
+	local := &Runtime{Keys: actor.device, Personal: actor.person, database: direct.p.db}
+	ctx := t.Context()
+	mustInference(t, local.database.SaveWorkerAccess(ctx, "target", target.peer.Address, target.peer.ID, original))
+	routed, _ := routeFixtureClients(t, actor.person, actor.device, port, &target)
+	for _, n := range []*Runtime{local, routed} {
+		for round := range 2 {
+			prior := n.observations.Snapshot("console", "", 0)
+			begin := time.Now()
+			n.refreshInventoryCycle(ctx)
+			elapsed := time.Since(begin)
+			events := n.observations.Snapshot("console", "", uint64(len(prior.Events))).Events
+			var auth, failedAuth, requests, bytes, observed int
+			for _, event := range events {
+				if event.Operation == "worker-inventory" && !event.Failed {
+					observed++
+				}
+				if strings.HasPrefix(event.Operation, "http-") {
+					requests++
+					bytes += event.Received + event.Sent
+				}
+				if event.Operation == "http-auth" {
+					if event.Failed {
+						failedAuth++
+					} else {
+						auth++
+					}
+				}
+			}
+			rows, err := n.WorkerDirectory(ctx)
+			mustInference(t, err)
+			if len(rows) != 1 || rows[0].Inventory == nil || rows[0].Inventory.LastContact == 0 || (rows[0].Path == "Apparat mesh") != (n == routed) {
+				t.Fatal("missing fresh observation on expected path")
+			}
+			t.Log("full refresh", rows[0].Path, round, elapsed, "requests", requests, "auth", auth, "failed challenge", failedAuth, "payload bytes", bytes)
+			wantFailures := 0
+			if round == 0 && n == routed {
+				wantFailures = 1
+			}
+			if observed != 1 || failedAuth != wantFailures || requests != 3+auth+failedAuth || bytes == 0 || (round == 0 && auth != 2) || (round == 1 && auth != 0) {
+				t.Fatal("unexpected refresh traffic")
+			}
+		}
+	}
+}
+
+func TestMeshBridgeMove(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	port := stalledModelRegistry(t)
+	worker := workerFixture(t, actor.person, actor.device, port)
+	origin := workerFixture(t, actor.person, actor.device, port)
+	relay := workerFixture(t, actor.person, actor.device, port)
+	n := &Runtime{Keys: actor.device, Personal: actor.person, database: origin.p.db}
+	b := &Runtime{Keys: relay.p.keys, Personal: actor.person, database: relay.p.db}
+	user := actor.person.Fingerprint()
+	mustInference(t, n.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: relay.peer.ID, Host: "bridge"}))
+	mustInference(t, b.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: n.DeviceFingerprint(), Host: "caller"}))
+	w := domain.ClusterDevice{Cluster: worker.c.Access.Cluster, Host: "target", Fingerprint: worker.peer.ID, Address: worker.peer.Address}
+	mustInference(t, b.database.SaveWorkerAccess(ctx, w.Host, w.Address, w.Fingerprint, worker.c.Access))
+	remote := w
+	remote.Address = "127.0.0.1:1"
+	mustInference(t, n.database.SaveWorkerAccess(ctx, w.Host, remote.Address, w.Fingerprint, worker.c.Access))
+	next, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = next.Close()
+	}()
+	address := next.Addr().String()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = l.Close()
+	}()
+	n.mesh.fixture = map[string]string{relay.peer.ID: l.Addr().String()}
+	b.mesh.fixture = map[string]string{w.Fingerprint + "/" + w.Address: w.Address, w.Fingerprint + "/" + address: address}
+	b.workerNameLookup = func(context.Context, string) []string {
+		return []string{address}
+	}
+	n.ResolveSaved = func(context.Context, string, string) (string, error) {
+		return "", domain.ErrUnavailable
+	}
+	b.ResolveSaved = n.ResolveSaved
+	run, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		b.acceptMesh(run, l)
+	}()
+	defer func() {
+		cancel()
+		<-done
+	}()
+	read := func() {
+		client, err := n.openSavedWorker(ctx, remote)
+		mustInference(t, err)
+		who, err := client.WhoAmI(ctx)
+		mustInference(t, err)
+		if who.Device != n.DeviceFingerprint() || who.User != user || client.Worker != w.Fingerprint {
+			t.Fatal("lost origin or target identity")
+		}
+	}
+	read()
+	worker.stop()
+	_, err = n.openSavedWorker(ctx, remote)
+	if err == nil {
+		t.Fatal("stopped endpoint remained available")
+	}
+	start := time.Now()
+	restarted := httpapi.ServeWorkerListener(next, worker.p.runtime.config.ArtifactsDir, worker.p.db, worker.p.keys, httpapi.WorkerSurface{Inference: worker.p})
+	defer func() {
+		_ = restarted.Close()
+	}()
+	_, err = b.openSavedWorker(ctx, w)
+	mustInference(t, err)
+	read()
+	t.Log("bridge rediscovery and origin read", time.Since(start))
+	for node, want := range map[*Runtime]string{n: remote.Address, b: address} {
+		rows, err := node.WorkerDirectory(ctx)
+		mustInference(t, err)
+		if len(rows) != 1 || rows[0].Address != want {
+			t.Fatal("address change escaped the recovering GUI")
+		}
 	}
 }

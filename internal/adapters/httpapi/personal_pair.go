@@ -251,10 +251,11 @@ func PairTLS(conn net.Conn, device *identity.Session, sending bool) (*tls.Conn, 
 
 // Only mesh sockets negotiate enrollment or the optional route hint acknowledgement.
 const RelayJoin = "apparat-relay-join/1"
+const MeshRoutes = "apparat-mesh-routes/1"
 const MeshHints = "apparat-mesh-hints/1"
 
 func MeshTLS(conn net.Conn, device *identity.Session, sending, join bool) (*tls.Conn, error) {
-	protocols := []string{MeshHints}
+	protocols := []string{MeshRoutes, MeshHints}
 	if sending {
 		protocols = append(protocols, RelayJoin)
 	} else if join {

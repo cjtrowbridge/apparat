@@ -109,3 +109,5 @@ Verify that recovery using a saved hostname on the stable worker port cannot cha
 ### December 22 · Worker name and interface recovery
 
 The console probes bounded system name results before login, preserves existing trust on a wrong answer and checks participation and conflicting bindings before recording an endpoint. The Go LAN resolver binds a matching IPv4 address and closes on cancellation. Three race runs of discovery passed with overlapping prefixes, a secondary address, a down interface and 13 SRV cases. See [the recovery evidence](../../journal/2026-12-22.md#saved-address-recovery-and-discovery). Live roaming, listener defaults and token lifecycle remain separate.
+
+[0.2.34](../../journal/2026-12-22.md#0234--delivery-and-recovery-evidence) passed authenticated read-back and on-device qualification. The new component field check passed, including the previously missing provider and project fields. OpenAPI path parameters and references resolved. Physical endpoint changes remain unproved.

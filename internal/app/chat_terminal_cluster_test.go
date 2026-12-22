@@ -41,7 +41,7 @@ func finishToolReview(t *testing.T, n *Runtime, a domain.ChatAddress, s domain.C
 	return s
 }
 
-func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture, roster domain.InferenceRoster, user *identity.Personal, device *identity.Session) {
+func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture, roster domain.InferenceRoster, user *identity.Personal, device *identity.Session, checkSlot func(inferenceFixture)) {
 	t.Helper()
 	ctx := t.Context()
 	w := nodes[0]
@@ -146,6 +146,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		if !found {
 			t.Fatal("dispatched command did not update history", headers)
 		}
+		checkSlot(w)
 		if global {
 			g.Turn, g.Input = job, "/project"
 			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})

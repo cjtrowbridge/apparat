@@ -63,6 +63,7 @@ func TestMeshReconnect(t *testing.T) {
 		t.Fatal("wrong identity")
 	}
 	t.Log("routed authenticated read", time.Since(start))
+	checkDistance(t, &n, w.Cluster, w.Fingerprint, b.peer.ID, 1)
 
 	_, err = client.Inventory(ctx)
 	mustInference(t, err)
@@ -133,6 +134,7 @@ func TestMeshReconnect(t *testing.T) {
 	if access.Device != identity.Fingerprint(key.Public()) {
 		t.Fatal("two-hop device mismatch")
 	}
+	checkDistance(t, &n, w.Cluster, w.Fingerprint, b.peer.ID, 2)
 	n.mesh.fixture[b.peer.ID] = next.Addr().String()
 	_, err = client.WhoAmI(ctx)
 	if err == nil {

@@ -4,10 +4,13 @@ package app
 
 import (
 	"encoding/json"
+	"errors"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"slices"
 	"testing"
+	"time"
 )
 
 func TestInferencePoolEnrollment(t *testing.T) {
@@ -70,5 +73,127 @@ func TestRefreshJoinRoutes(t *testing.T) {
 	_, changed, err = refreshJoinRoutes(next, directory, "c")
 	if changed || err != nil {
 		t.Fatal("stable endpoints renewed a signed join", err)
+	}
+}
+
+func TestMeshPoolGrants(t *testing.T) {
+	ctx := t.Context()
+	owner := fixtureActor(t, "Owner")
+	member := fixtureActor(t, "Member")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	provider.release()
+	target := workerFixture(t, owner.person, owner.device, provider.port)
+	_, _ = routeFixtureClients(t, owner.person, owner.device, provider.port, &target)
+	admin := target.c
+	roster := domain.InferenceRoster{Cluster: admin.Access.Cluster, Peers: []domain.InferencePeer{target.peer}}
+	status, err := admin.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: roster})
+	mustInference(t, err)
+	if status.Roster.Revision() != roster.Revision() {
+		t.Fatal("missing voting roster")
+	}
+	login := func() *httpapi.WorkerClient {
+		c, e := httpapi.OpenWorker(ctx, target.peer.Address, target.peer.ID, member.person, member.device)
+		mustInference(t, e)
+		return c
+	}
+	guest := login().Access.User
+	var revision uint64
+	var hash string
+	change := func(kind, principal, pool, service, value string) {
+		t.Helper()
+		edit := identity.PolicyEdit{Kind: kind, ID: commandID(), Base: revision, Cluster: roster.Cluster, Target: principal, Pool: pool, Service: service, Value: value}
+		v, e := admin.ChangePolicy(ctx, owner.person, owner.device, edit, hash)
+		mustInference(t, e)
+		revision++
+		hash = v.Hash()
+	}
+	change("order_on_worker", target.peer.ID, "", admin.Access.Device, admin.Access.User)
+	change("user_role", guest, "", "", "approved")
+	target.c = login()
+	_, _ = routeFixtureClients(t, member.person, member.device, provider.port, &target)
+	reader := target.c
+	if reader.Access.Admin || reader.Access.User != guest || reader.Access.Admission != "approved" {
+		t.Fatal("expected a non-admin second user")
+	}
+	pools := domain.DefaultPools()
+	start := time.Now()
+	seq := 0
+	submit := func(c *httpapi.WorkerClient, pool string, allowed bool) string {
+		t.Helper()
+		seq++
+		id, e := domain.NewID(start.Add(time.Duration(seq)*time.Millisecond), nil)
+		mustInference(t, e)
+		packet := domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}
+		job := domain.InferenceJob{Revision: roster.Revision(), Owner: c.Access.Device, User: c.Access.User, Pool: pool, Packet: packet}
+		_, e = c.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: job})
+		if allowed {
+			mustInference(t, e)
+		} else if !errors.Is(e, httpapi.ErrDenied) {
+			t.Fatal("expected pool denial", pool, e)
+		}
+		return id
+	}
+	read := func(c *httpapi.WorkerClient, id, state string) {
+		t.Helper()
+		reply, e := c.Inference(ctx, domain.InferenceCommand{Operation: "task", ID: id})
+		mustInference(t, e)
+		if reply.State != state || reply.Task == nil || reply.Task.Job.User != c.Access.User || reply.Task.Job.Packet.Job != id {
+			t.Fatal("wrong task or state", state, reply.State)
+		}
+	}
+	older := submit(admin, pools[3].Name, true)
+	for i, pool := range pools {
+		change("pool_grant", guest, pool.Name, "decision-generation", "add")
+		submit(reader, pool.Name, false)
+		change("pool_grant", guest, pool.Name, "text-generation", "add")
+		id := submit(reader, pool.Name, true)
+		read(reader, id, "queued")
+		for _, operation := range []string{"task", "job-state", "result"} {
+			reply, e := admin.Inference(ctx, domain.InferenceCommand{Operation: operation, ID: id})
+			if !errors.Is(e, httpapi.ErrDenied) || reply.Task != nil || reply.Output != nil {
+				t.Fatal("another user could read a private task", operation, e)
+			}
+		}
+		rows, e := reader.Inference(ctx, domain.InferenceCommand{Operation: "tasks", Pool: pool.Name})
+		mustInference(t, e)
+		if len(rows.Tasks) != 1 || rows.Tasks[0].ID != id {
+			t.Fatal("wrong personal task list")
+		}
+		if !target.p.dispatchNext(ctx) {
+			t.Fatal("eligible job stalled")
+		}
+		if i == 3 {
+			read(admin, older, "finished")
+			read(reader, id, "queued")
+			if !target.p.dispatchNext(ctx) {
+				t.Fatal("job behind older peer stalled")
+			}
+		} else {
+			read(admin, older, "queued")
+		}
+		read(reader, id, "finished")
+		change("pool_grant", guest, pool.Name, "text-generation", "remove")
+		submit(reader, pool.Name, false)
+		read(reader, id, "finished")
+		change("pool_grant", guest, pool.Name, "decision-generation", "remove")
+	}
+	// Withdraw before selection. An authorized lower-priority request must
+	// remain runnable, and restoring access must resume the original ID.
+	change("pool_grant", guest, pools[0].Name, "text-generation", "add")
+	pending := submit(reader, pools[0].Name, true)
+	change("pool_grant", guest, pools[0].Name, "text-generation", "remove")
+	lower := submit(admin, pools[3].Name, true)
+	if !target.p.dispatchNext(ctx) || target.p.dispatchNext(ctx) {
+		t.Fatal("revoked submission ran or obstructed authorized work")
+	}
+	read(admin, lower, "finished")
+	read(reader, pending, "queued")
+	change("pool_grant", guest, pools[0].Name, "text-generation", "add")
+	if !target.p.dispatchNext(ctx) {
+		t.Fatal("restored access did not resume queued work")
+	}
+	read(reader, pending, "finished")
+	if target.p.dispatchNext(ctx) || provider.calls.Load() != 7 {
+		t.Fatal("wrong number of executions")
 	}
 }

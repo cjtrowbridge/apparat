@@ -139,7 +139,11 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 	if forward {
 		address := stableAddress(d.workers[q.Target], "44571")
 		if n.mesh.fixture != nil {
-			address = n.mesh.fixture[q.Target]
+			// A moving fixture may provide several disposable endpoints for one pin.
+			address = n.mesh.fixture[q.Target+"/"+d.workers[q.Target]]
+			if address == "" {
+				address = n.mesh.fixture[q.Target]
+			}
 		}
 		if address != "" {
 			dialer := net.Dialer{Timeout: 1200 * time.Millisecond}
@@ -193,10 +197,12 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 	n.mesh.mu.Lock()
 	hint := n.mesh.routes[key]
 	n.mesh.mu.Unlock()
-	if time.Now().Before(hint.until) && hosts[hint.peer] != "" {
+	now := time.Now().Round(0)
+	if now.Before(hint.until) && hint.until.Sub(now) <= 30*time.Second && hosts[hint.peer] != "" {
 		ids = append([]string{hint.peer}, ids...)
 	}
-	if hint.after != "" && time.Now().Before(hint.until) {
+	n.mesh.rankNeighbors(key, ids, now)
+	if hint.after != "" && now.Before(hint.until) && hint.until.Sub(now) <= 5*time.Minute {
 		i := slices.Index(ids, hint.after)
 		if i >= 0 {
 			ids = slices.Concat(ids[i+1:], ids[:i+1])
@@ -239,15 +245,23 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 			call, cancel = context.WithTimeout(ctx, time.Until(end)/time.Duration(left))
 		}
 		last = hop.id
-		c, err := n.meshHop(call, q, hop.id, hop.address)
+		started := time.Now()
+		c, err := n.meshHop(call, q, hop.id, hop.address, key)
 		cancel()
 		if err == nil {
-			n.mesh.remember(key, hint, meshHint{peer: hop.id, until: time.Now().Add(30 * time.Second)})
+			report, ok := c.(*reportedStream)
+			if ok && report.stale {
+				return c, nil
+			}
+			n.mesh.remember(key, hint, meshHint{peer: hop.id, until: time.Now().Round(0).Add(30 * time.Second)})
 			return c, nil
+		}
+		if ctx.Err() == nil {
+			n.mesh.withdrawObservation(key, hop.id, started)
 		}
 	}
 	if last != "" && ctx.Err() != context.Canceled {
-		n.mesh.remember(key, hint, meshHint{after: last, until: time.Now().Add(5 * time.Minute)})
+		n.mesh.remember(key, hint, meshHint{after: last, until: time.Now().Round(0).Add(5 * time.Minute)})
 	}
 	return nil, domain.ErrUnavailable
 }

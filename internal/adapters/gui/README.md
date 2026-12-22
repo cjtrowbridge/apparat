@@ -341,3 +341,4 @@ In compact project conversations, workspace_layout.go places navigation and bubb
 TestClusterConnectionStates renders Cluster Status at 390 and 1280 pixels. It checks last authenticated path and age separately from inference compatibility, synchronization, retry and access denial. Guidance is deduplicated and clears when the observation recovers.
 
 In chat_terminal_approval.go the decision callback and chat_terminal_layout.go action provider share the same check against the displayed wait, live permission, shell and host. A pending decision or changed request disables stale actions. TestTerminalPermissionRefresh in terminal_output_test.go uses a recording store at both widths in both scopes. No shell command runs.
+- `chat_terminal_focus_test.go`: Exercises both scopes at two widths through the shared directional route with inert terminal input. Check the draft, touch target and focus after the permission overlay closes.
