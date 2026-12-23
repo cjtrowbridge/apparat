@@ -78,9 +78,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-0252"></a>
 
-### Stage 0 audit through 0.2.53
+### Stage 0 audit through 0.2.54
 
-The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached both route columns with injected gestures while locked. The release passed [174 race checks](../../journal/2026-12-22.md#0253-release-stamp) and 51 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
+The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached both route columns with injected gestures while locked. The [0.2.54 follow-up](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) verified both unlock notices and 53 GUI checks. Version 0.2.53 passed [174 race checks](../../journal/2026-12-22.md#0253-release-stamp) and 51 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |

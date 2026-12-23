@@ -339,3 +339,102 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Text conveys missing readings without color. Verify screen reader and scaling on device. |
 | 27 | TestMeshReconnect, TestOverlayFallback, TestDirectoryStatusNegotiation, TestClusterConnectionStates and TestDeviceColumnsNavigation. |
 | 28 | Cluster Stage 0.7 and V07. Physical handoff and input checks remain open. |
+
+## AG-02.sessions · Planning session history
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-02.sessions r1. Address by current owner and durable session ID. |
+| 2 | Session history, plus glyph for New session, Refresh and each session title. Check screen reader names on device. |
+| 3 | Apparat Global Planning Agent → Session history. First column on desktop, separate page on narrow screens. |
+| 4 | Planning session history focuses the pane or opens the page. Back from narrow chat returns to the list. |
+| 5 | Select a prior session. Its own transcript, draft and terminal should replace the previous selection together. |
+| 6 | Direct personal runtime and attached Linux personal display. A display-only lease cannot read personal sessions. |
+| 7 | Use the current signed-in reader. Discard a response after the reader or selected session changes. |
+| 8 | SavedPlanningView reads the private replica. PlanningDesktopView also requests headers while checking the selected transcript with workers. |
+| 9 | Selecting a row changes local focus and cancels the previous read. It sends no chat message. |
+| 10 | Check the local result before the worker result. Retry after a completed poll. Refresh advances the next check. |
+| 11 | Newest start first. Show title, status icon and Last Update. Check two sessions with matching titles. |
+| 12 | New session, Refresh and Resume by ID. Resize sessions and chat is available with a live desktop divider. |
+| 13 | Selecting opens a conversation. Editing its title is a separate action. |
+| 14 | Cancel the previous read on selection. A late reply may not replace the selected chat. |
+| 15 | Check loading with empty storage and with headers already available. |
+| 16 | An empty list explains how to start. Keep saved rows when the remote check is incomplete. |
+| 17 | Check the worker notice with no remote hosts. Reconnect and verify the authoritative revision separately. |
+| 18 | Lock the reader and check that session titles, drafts and actions disappear. Reauthorize before resuming. |
+| 19 | Switch chats with different unsent drafts. Returning restores the in-memory draft for that session. |
+| 20 | Local headers page by 32. Scroll past the boundary and select the oldest. Verify Refresh and retained offset. |
+| 21 | Use Alt+6 and focus the pane. Check Tab order, arrow traversal and Enter outside editors. |
+| 22 | Test D-pad and confirm. Back leaves resize mode before leaving the page. |
+| 23 | Activate a title, drag a divider and scroll the list. A scroll gesture must not send a prompt. |
+| 24 | Planning session history and Resume use planningActions. Text focus owns dictation. Check ambiguous titles. |
+| 25 | Paired packaged Linux displays at 1280×800. Verify narrow history, scaling and safe insets on hardware. |
+| 26 | Title and date identify the row. Check non-color status and spoken labels. Record no real transcripts. |
+| 27 | TestDesktopPlanningSessionSelectionAndResize, TestPersonalSessionBoundary and TestPersonalHistoryLimit. |
+| 28 | V03 and V20, planning owner. [Packaged selection](../../journal/2026-12-22.md#m4--first-history-selection-correction) passed with local fixtures. Live handoff remains open. |
+
+## CL-02.devices · Saved device directory
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.devices r1. Identify a worker by pin within the current reader's directory. |
+| 2 | Cluster Status → Devices. Cluster Devices is the selector group. Check accessible names on hardware. |
+| 3 | Cluster → Cluster Status. The Devices table follows Cluster hardware. |
+| 4 | Select Cluster Status or return from its settings gear. Narrow Back returns to the selector. |
+| 5 | Distinguish a local inventory, an unavailable directory and an authorized empty list before adding a device. |
+| 6 | Direct GUI and personal Linux display. A display-only session needs a personal display to inspect saved workers. |
+| 7 | Check the reader before and after retrieval. A different user or a locked session loses previous rows. |
+| 8 | WorkerDirectory and GUIPeers supply the current projection. Check contact age separately from service state. |
+| 9 | Refresh asks for another sync. Opening the table never pairs, approves or updates a worker. |
+| 10 | WatchServices coalesces change hints with a ten-second ticker and bounds each query cycle to two seconds. |
+| 11 | Order by visible name. Check connection, inference, route, contact age, relay count, sign-in time, hardware and usage. |
+| 12 | Columns arrows change horizontal position. The device controls live in the selector. |
+| 13 | Open the status gear separately. No cell edits or confirmation on the read-only table. |
+| 14 | Retain a previous result after a failed read only for matching personal and local device IDs. Show incomplete refresh. |
+| 15 | Check the first read and refresh while an owner is slow. |
+| 16 | Only an authorized empty directory should report no saved inference workers. A failed read suggests Refresh. |
+| 17 | Retained observations may be stale. Check their age before relying on them and recover with a fresh read. |
+| 18 | Locked readers need personal unlock. Check access denied and incompatible status independently on each row. |
+| 19 | No editable fields or drafts. |
+| 20 | Check the current row and horizontal offset after rebuilding. Scroll the detail view separately. |
+| 21 | Alt+3 opens Cluster. Use the shared focus route for status and Columns arrows. |
+| 22 | Use D-pad and confirm to scroll. Back returns to the selector on narrow screens. |
+| 23 | Vertical swipe reveals Devices. Drag across a row to move columns. Check the lower edge near PTT. |
+| 24 | Use the existing Cluster Status destination. Guidance text adds no operation or voice command. |
+| 25 | Verify wide and narrow states and repeat under font scaling. Compare the signed-out phone with both fixture widths. |
+| 26 | Text distinguishes reader and refresh states. Do not record identifiers, peer names or addresses in diagnostics. |
+| 27 | TestDirectoryReadBoundary, TestClusterDirectoryGuidance, TestAttachedDisplayCatalog and TestDeviceColumnsNavigation. |
+| 28 | V21, Cluster owner. [Pixel gestures](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached missing readings. [Locked guidance](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) passed. Authenticated live failover remains open. |
+
+## BO-01.connect · Linux display consent
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-01.connect r1. Scope is one installation, daemon lifetime and requesting process. |
+| 2 | Connect Apparat display. The explicit approval choice is Allow this client. Verify accessible title and choice labels on hardware. |
+| 3 | Launch → attach → personal display. Admission precedes the HUD. |
+| 4 | Launch apparat attach --personal for the selected root. Cancel closes the attempt and leaves the daemon available. |
+| 5 | Attach a personal client under local authority and release that authority on final disconnect. |
+| 6 | Linux private service. The ordinary display connection carries no personal grant. |
+| 7 | Check local peer account, secret locator, requester PID and consent or recognized display. The current device and person must permit access. |
+| 8 | Discover the current endpoint. The service issues a temporary token tied to the process and current session. |
+| 9 | authorize reserves a slot for its control socket. It can initiate local unlock or enrollment but never approves a remote join. |
+| 10 | Connection loss cancels the lease. Check service availability independently before opening another client. |
+| 11 | Verify the local process description before approving. There are no sortable rows. |
+| 12 | Four personal slots include pending approval and cleanup. A fifth caller cannot prompt. Display-only status has its own request. |
+| 13 | Native consent can lead to separate node and personal prompts or enrollment. |
+| 14 | Reject an unknown process or a display that was not just launched. Reconnect using fresh consent. |
+| 15 | Initial connection allows three seconds. Approval has a separate three-minute deadline. |
+| 16 | A missing locator, failed approval or full service leaves the client without personal data. |
+| 17 | Close an unused display before retrying at capacity. Never launch a fallback writer against the same root. |
+| 18 | A stale endpoint cannot open the new daemon. Changing identity ends existing personal access. |
+| 19 | Do not persist the session token or credentials in the client. No chat draft is created by consent. |
+| 20 | One approval per incoming request. No refresh gesture or automatic approval replay. |
+| 21 | Verify native Tab order, Return on the selected choice and Escape cancellation. |
+| 22 | Verify controller access to the native prompt and safe cancellation independently of HUD focus. |
+| 23 | Check pointer and touch dismissal. A repeated activation cannot authorize a different client. |
+| 24 | Consent has no action catalog address. Never route voice input to a private prompt. |
+| 25 | Check native dialog sizes on Linux and handhelds. Packaged fixtures use Xvfb. |
+| 26 | Record only counts and outcomes. Omit passwords, tokens and local identifiers from evidence. |
+| 27 | TestPersonalDisplayCapacity, TestPersonalSessionBoundary and TestDesktopServiceDiscovery. |
+| 28 | V02 and V19, desktop service owner. Verify display capacity separately from native input and platform checks. |

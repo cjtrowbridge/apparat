@@ -98,6 +98,16 @@ func (s *Server) personalCall(ctx context.Context, c *net.UnixConn, h greeting, 
 }
 
 func (s *Server) authorize(ctx context.Context, c *net.UnixConn, h greeting, provider consent, pid int) {
+	// Count pending consent and draining sessions against the same limit.
+	// Never prompt the owner for a display we cannot admit.
+	select {
+	case s.displays <- struct{}{}:
+		defer func() {
+			<-s.displays
+		}()
+	default:
+		return
+	}
 	session, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
 	_ = c.SetDeadline(time.Now().Add(30 * time.Minute))
@@ -123,10 +133,6 @@ func (s *Server) authorize(ctx context.Context, c *net.UnixConn, h greeting, pro
 	s.sessions.Lock()
 	if s.sessions.entries == nil {
 		s.sessions.entries = map[string]*lease{}
-	}
-	if len(s.sessions.entries) >= 4 {
-		s.sessions.Unlock()
-		return
 	}
 	s.sessions.entries[token] = entry
 	s.sessions.Unlock()

@@ -146,3 +146,33 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(registered['authorize'],'Local consent')
         self.assertEqual({k for k,v in registered.items() if v=='Display'},
                          {'status','services','read','watch','change','display','display-save','display-check'})
+
+    def test_detailed_surface_records(self):
+        register = (ROOT/'docs/ui/surface-register.md').read_text()
+        rows = re.findall(r'^\| ([A-Z]{2}-\d\d) \| ([^|]+) \| .+ \|$', register, re.M)
+        children = {family+'.'+name for family,names in rows for name in names.split()}
+        sections = re.split(r'^## ', register, flags=re.M)
+        tests = {name for directory in ('internal','cmd') for source in (ROOT/directory).rglob('*_test.go')
+                 for name in re.findall(r'^func (Test[A-Z]\w*)\(',source.read_text(),re.M)}
+        records = set()
+        for section in sections:
+            heading, _, body = section.partition('\n')
+            if ' · ' not in heading:
+                continue
+            key, title = heading.split(' · ', 1)
+            with self.subTest(record=key):
+                self.assertTrue(title.strip())
+                self.assertIn(key, children)
+                self.assertNotIn(key, records)
+                records.add(key)
+                fields = re.findall(r'^\| (\d+) \| (.*?) \|$', body, re.M)
+                self.assertEqual([int(n) for n,_ in fields], list(range(1,29)))
+                self.assertRegex(fields[0][1], '^'+re.escape(key)+r' r1\b')
+                self.assertTrue(all(value.strip() for _,value in fields))
+                named = set(re.findall(r'\bTest[A-Z]\w*',fields[26][1]))
+                self.assertTrue(named)
+                self.assertFalse(named-tests, 'Missing test declarations: '+str(sorted(named-tests)))
+        required = {'BO-01.connect','CL-05.alert','PR-16.runs','PR-11.directory','PR-15.isolated',
+                    'PR-10.approve','AG-02.terminal','PR-16.delete','CL-02.route',
+                    'AG-02.sessions','CL-02.devices'}
+        self.assertFalse(required-records, 'Missing detailed records: '+str(sorted(required-records)))

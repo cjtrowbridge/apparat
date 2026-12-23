@@ -1,5 +1,5 @@
 // Verify bounded frame parsing and separation between authenticated messages.
-// No device credentials or live listeners are required for these checks.
+// Use disposable private sockets and synthetic consent, without device credentials.
 package localclient
 
 import (
@@ -8,7 +8,11 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"net"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -241,4 +245,146 @@ func TestPersonalHistoryLimit(t *testing.T) {
 	if !errors.Is(err, ErrFrame) || wire.Len() != 0 {
 		t.Fatal("oversized history published a partial response")
 	}
+}
+
+type displayConsent struct {
+	domain.WindowService
+	calls       atomic.Int32
+	released    chan struct{}
+	waiting     chan struct{}
+	proceed     chan struct{}
+	interrupted chan struct{}
+}
+
+func (d *displayConsent) DirectoryOwner() string {
+	return "owner"
+}
+
+func (d *displayConsent) DesktopStatus() domain.DesktopStatus {
+	return domain.DesktopStatus{Version: "fixture"}
+}
+
+func (d *displayConsent) BeginDesktopSession(ctx context.Context, _ int) (string, func(), error) {
+	switch d.calls.Add(1) {
+	case 1:
+		return "", nil, ErrUnavailable
+	case 6:
+		close(d.interrupted)
+		<-ctx.Done()
+		return "", nil, ctx.Err()
+	case 5:
+		close(d.waiting)
+		select {
+		case <-d.proceed:
+		case <-ctx.Done():
+			return "", nil, ctx.Err()
+		}
+	}
+	return d.DirectoryOwner(), func() {
+		d.released <- struct{}{}
+	}, nil
+}
+
+func TestPersonalDisplayCapacity(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	dir := t.TempDir()
+	err := os.Chmod(dir, 0700)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := Endpoint{Path: filepath.Join(dir, "display.sock"), Installation: "test"}
+	_, _ = rand.Read(e.Secret[:])
+	d := &displayConsent{interrupted: make(chan struct{}), released: make(chan struct{}, 10), waiting: make(chan struct{}), proceed: make(chan struct{})}
+	server, err := Listen(ctx, e, d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Close()
+	open := func() net.Conn {
+		var control net.Conn
+		_, _ = e.request(ctx, command{Method: "authorize"}, &control, nil)
+		return control
+	}
+	if open() != nil {
+		t.Fatal("denied display received a grant")
+	}
+	closeControl := func(c net.Conn) {
+		_ = c.Close()
+	}
+	var first net.Conn
+	for i := range 3 {
+		control := open()
+		if control == nil {
+			t.Fatal("display refused", i)
+		}
+		defer closeControl(control)
+		if i == 0 {
+			first = control
+		}
+	}
+	fourth := make(chan net.Conn, 1)
+	go func() {
+		fourth <- open()
+	}()
+	select {
+	case <-d.waiting:
+	case <-ctx.Done():
+		t.Fatal("missing fourth consent")
+	}
+	extra := open()
+	if extra != nil {
+		_ = extra.Close()
+		t.Error("extra display took the pending slot")
+	}
+	close(d.proceed)
+	control := <-fourth
+	if control == nil {
+		t.Fatal("pending display lost its reservation")
+	}
+	defer closeControl(control)
+	if open() != nil || d.calls.Load() != 5 {
+		t.Fatal("full server requested another approval")
+	}
+	status, err := e.Status(ctx)
+	if err != nil || status.Version != "fixture" {
+		t.Fatal("display limit blocked status")
+	}
+	_ = first.Close()
+	select {
+	case <-d.released:
+	case <-ctx.Done():
+		t.Fatal("disconnect did not release display")
+	}
+	pending, abort := context.WithCancel(ctx)
+	defer abort()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for pending.Err() == nil {
+			var c net.Conn
+			_, _ = e.request(pending, command{Method: "authorize"}, &c, nil)
+			if c != nil {
+				_ = c.Close()
+				return
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}()
+	select {
+	case <-d.interrupted:
+		abort()
+	case <-ctx.Done():
+		t.Fatal("missing replacement prompt")
+	}
+	<-done
+	for ctx.Err() == nil {
+		replacement := open()
+		if replacement != nil {
+			_ = replacement.Close()
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatal("replacement display could not attach")
 }

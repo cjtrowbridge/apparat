@@ -76,3 +76,5 @@ python3 scripts/build_gate.py -- java -cp .tmp/update-policy com.cjtrowbridge.ap
 FirstStartTest in discovery_test.py uses temporary policy databases and a simulated profile inventory to check individual incoming edits, retained transit, delayed setup and stale revisions. Run the complete discovery suite on Linux with loopback socket access.
 
 BootstrapTest checks the complete anonymous JSON error, absence of diagnostic data, loopback withdrawal and a simulated child startup delayed across a grant change. The startup races intercept bind or activation. They do not authorize external listeners.
+
+In daemon_inventory_test.py, test_detailed_surface_records checks the explicit 28-field tables in docs/ui/surface-register.md against declared child keys and first-party Go test names. A failure can mean an incomplete or duplicate table, a changed identifier or an obsolete test reference. Preserve stable record IDs when updating coverage. Declaration checks establish neither test execution nor physical acceptance.

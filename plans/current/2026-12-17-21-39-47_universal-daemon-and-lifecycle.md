@@ -313,3 +313,15 @@ Compare the desktop inventory with every GUI function accepting registerAction, 
 [Two packaged displays](../../journal/2026-12-22.md#m4-v14-and-v15--packaged-history-over-two-pages) reached the oldest synthetic session beyond the first 32 headers. Verify the initial selection separately. Local paging and clean offline recovery leave live worker history, interrupted handoff and connected load open.
 
 The [calibrated first click](../../journal/2026-12-22.md#m4--first-history-selection-correction) passed on 0.2.19 and 0.2.53. Both newest and oldest synthetic transcripts matched across the two displays.
+
+### M0 · Detailed page record checks
+
+Extend the registration inventory check to the detailed surface register. Reject unregistered or duplicate keys, missing or unordered fields, mismatched record versions and missing named test declarations. Capture the [packaged history and directory checks](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) separately from unresolved hardware coverage.
+
+### M1–M2 · V02 concurrent personal displays
+
+Exercise the documented four-client limit on the private Linux socket. Require the fifth request to stop before prompting for credentials or taking personal authority, including while an earlier consent is pending. Verify that releasing a connection admits another client, rejection and cancellation return capacity, and permitted readers retain service. Use only disposable client roots and synthetic consent. Keep the same transport, authorization policy and wire version.
+
+The [detailed surface checks](../../journal/2026-12-22.md#m0--detailed-surface-evidence) now cover ten explicit records and reject six deliberately broken inputs. They do not certify visual parity for inherited records.
+
+The [V02 capacity comparison](../../journal/2026-12-22.md#v02--pending-consent-and-display-capacity) covers independent socket callers and four real packaged displays. Repeat the full-capacity prompt check on the new release. Keep native handheld and independent account checks separate.

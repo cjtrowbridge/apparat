@@ -19,6 +19,7 @@ type Server struct {
 	admission sync.RWMutex
 	drained   chan struct{}
 	sessions  sessionTable
+	displays  chan struct{}
 	locator   string
 	cleanup   sync.Once
 	endpoint  Endpoint
@@ -44,7 +45,7 @@ func Listen(ctx context.Context, e Endpoint, service domain.WindowService) (*Ser
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(ctx)
-	s := &Server{drained: make(chan struct{}), endpoint: e, service: service, listener: listener, cancel: cancel, done: make(chan struct{})}
+	s := &Server{displays: make(chan struct{}, 4), drained: make(chan struct{}), endpoint: e, service: service, listener: listener, cancel: cancel, done: make(chan struct{})}
 	_, _ = rand.Read(s.epoch[:])
 	go s.serve(ctx)
 	return s, nil

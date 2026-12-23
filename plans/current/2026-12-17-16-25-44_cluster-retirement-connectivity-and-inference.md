@@ -686,3 +686,5 @@ The [two-console readmission regression](../../journal/2026-12-22.md#stage-04-an
 [0.2.53 qualification](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reproduced the locked directory message on the authorized phone. Distinguish an empty authorized directory from missing identity, read failure and retained observations. Reject a directory read spanning an identity change. Verify the header and Cluster Devices guidance at both widths and repeat the locked Pixel check. These read-only states introduce no new action.
 
 The [directory state tests](../../journal/2026-12-22.md#stage-07--directory-states-after-0253) cover an identity change during the query and a display with no personal access. Physical signed-out rendering and authenticated recovery are separate checks.
+
+[0.2.54 delivery](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) confirmed both locked messages on Pixel and 53 GUI checks. Only the primary physical bridge answered. Keep Stage 0.8 and the service matrix open.
