@@ -15,7 +15,7 @@ Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` clo
 - [x] Show hostname-qualified project titles and five emoji destinations, including explicit availability. Exercise keyboard, controller and narrow layouts.
 - [?] Measure bounded operations in memory. Export recent NDJSON and record capped diagnostic sessions off the request path. Provide historical inspection, Android export and correlated authorized peer capture. Exercise write failure, saturation and restart.
 - [?] Serve paged directories, reads and conditional saves on the owner with operation-specific grants. Preserve private drafts and retry receipts. Exercise concurrent edits, lost acknowledgement and reconnect on Pixel and Linux.
-- [?] Share one optional authenticated connection per active client/owner, replay from cursors, handle compaction, backpressure and revocation, and release idle subscriptions.
+- [x] Share one optional authenticated connection per active client/owner, replay from cursors, handle compaction, backpressure and revocation, and release idle subscriptions.
 - [x] Group Apparat tasks, VS Code tasks and launch configurations. Report unsupported execution requirements and preserve verified artifacts. Page history and measure invocation and completion separately.
 - [?] Qualify a restricted Linux PTY and VT emulator, screen checkpoints and chunked scrollback, explicit single-controller transfer and independent read/control permissions. Validate interactive and full-screen programs, slow consumers and restart.
 - [?] Run the full canonical pipeline and record eligible platform and real-device acceptance. Use disposable working files in an authorized checkout for destructive test cases. Automated performance analysis and tuning remain deferred.
@@ -129,3 +129,9 @@ Exercise the actual 30-minute personal display deadline without changing service
 Exercise a disposable task catalog and paged history through the shared owner API. Confirm the executor requirements for VS Code tasks and launches, unsupported Apparat actions and verified retained artifacts. Separate owner admission through durable reservation from execution through final recording. Keep end-to-end run timing, avoid duplicate execution measurements on replay and keep paths, labels, commands and results out of capture data. Verify direct owner and routed requests, failure recovery and stale approval.
 
 - [x] Verify [task grouping, run paging and distinct timing](../../journal/2026-12-22.md#phase-11c--owner-task-timing-history-and-lost-replies) in direct and routed Linux fixtures. Keep the [PR-16 hardware checks](../../docs/ui/surface-register.md#pr-16runs--task-history-and-outputs) and physical load acceptance separate.
+
+### Phase 11C · Shared foreground watches
+
+Exercise the live subscription row through a routed owner with two views of one directory, another directory and a blocked reader. Verify a single upstream change per resource, bounded pending updates, scoped withdrawal, cancellation and last-reader teardown. Reconnect from the last delivered cursor, coalesce retained invalidations into the current snapshot and handle compaction or owner restart with a fresh reset. Preserve the existing worker API for older peers. Never replay writes, terminal input or historical screen contents.
+
+[Shared watch evidence](../../journal/2026-12-22.md#phase-11c-and-stage-05--shared-workspace-watches) passed twice on isolated Linux workers. The authenticated watch replays retained invalidations as one fresh reset and falls back to the same reset after compaction. The separate cross-device load and Android export checks remain open.

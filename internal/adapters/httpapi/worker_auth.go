@@ -52,6 +52,7 @@ func (a *workerAuth) streamAccess(ctx context.Context, stream workerStream) erro
 }
 
 type workerAuth struct {
+	cursors      watchHistory
 	inference    InferenceAPI
 	modelChanged chan struct{}
 	inventory    InventorySource

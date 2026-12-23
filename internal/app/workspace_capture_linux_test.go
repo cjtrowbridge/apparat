@@ -6,6 +6,7 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -307,5 +308,89 @@ func TestMeshTaskHistory(t *testing.T) {
 	}
 	if admissions != 31 || completions != 31 || failures != 1 {
 		t.Fatal("incorrect task timing counts", admissions, completions, failures)
+	}
+}
+
+func TestMeshSharedDirectory(t *testing.T) {
+	n, _, owner, id, root, _ := meshWorkspace(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 18*time.Second)
+	var wg sync.WaitGroup
+	defer func() {
+		cancel()
+		wg.Wait()
+	}()
+	start := func(dir string, block <-chan struct{}) <-chan bool {
+		events := make(chan bool, 8)
+		wg.Go(func() {
+			_ = n.WatchDirectory(ctx, id, dir, "", func(view *domain.WorkspaceView) {
+				select {
+				case events <- view != nil && view.AccessRevoked:
+				case <-ctx.Done():
+				}
+				if block != nil {
+					select {
+					case <-block:
+					case <-ctx.Done():
+					}
+				}
+			})
+		})
+		return events
+	}
+	wait := func(ch <-chan bool) {
+		t.Helper()
+		select {
+		case revoked := <-ch:
+			if revoked {
+				t.Fatal("unrelated view denied")
+			}
+		case <-ctx.Done():
+			t.Fatal("missing directory update")
+		}
+	}
+	mustInference(t, os.Mkdir(filepath.Join(root, "sub"), 0700))
+	gate := make(chan struct{})
+	slow := start(".", gate)
+	first := start(".", nil)
+	second := start("sub", nil)
+	wait(slow)
+	wait(first)
+	wait(second)
+	count := func() int {
+		total := 0
+		for _, e := range owner.p.runtime.observations.Snapshot("worker", "test", 0).Events {
+			if e.Operation == "subscribe" {
+				total++
+			}
+		}
+		return total
+	}
+	time.Sleep(350 * time.Millisecond)
+	before := count()
+	mustInference(t, os.WriteFile(filepath.Join(root, "change"), nil, 0600))
+	wait(first)
+	time.Sleep(450 * time.Millisecond)
+	delta := count() - before
+	if delta != 1 {
+		t.Fatalf("owner sent %d notices for one change to two readers", delta)
+	}
+	mustInference(t, os.WriteFile(filepath.Join(root, "sub", "change"), nil, 0600))
+	wait(second)
+	close(gate)
+	wait(slow)
+	cancel()
+	wg.Wait()
+	until := time.Now().Add(2 * time.Second)
+	for {
+		n.workspaceConnection.mu.Lock()
+		active := len(n.workspaceConnection.watches)
+		n.workspaceConnection.mu.Unlock()
+		if active == 0 {
+			return
+		}
+		if time.Now().After(until) {
+			t.Fatal("last reader left an upstream watch open")
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }

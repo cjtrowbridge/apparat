@@ -15,17 +15,25 @@ import (
 	"golang.org/x/net/websocket"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
-type Watch struct{ Project, Directory, Session string }
+type Watch struct {
+	Project, Directory, Session string
+	After                       string `json:",omitempty"`
+}
 type Notice struct {
-	Denied   bool `json:",omitempty"`
-	Resource Watch
-	Sequence uint64
-	Reset    bool
-	Screen   *domain.WorkspaceView
+	Unavailable bool     `json:",omitempty"`
+	Cursor      string   `json:",omitempty"`
+	Replay      []string `json:",omitempty"`
+	Denied      bool     `json:",omitempty"`
+	Resource    Watch
+	Sequence    uint64
+	Reset       bool
+	Screen      *domain.WorkspaceView
 }
 
 func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerStream) {
@@ -59,10 +67,14 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 		// Only an explicit authorization loss should clear the reader's view.
 		// A locked worker, expiring credential or transient database failure
 		// still closes the connection without a withdrawal signal.
-		allowed := func(err error) bool {
+		allowed := func(err error, resource Watch) bool {
 			if errors.Is(err, sql.ErrNoRows) && r.Header.Get("Apparat-Watch-Denial") == "1" {
 				_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-				_ = websocket.JSON.Send(ws, Notice{Denied: true})
+				if r.Header.Get("Apparat-Watch-Replay") != "1" {
+					resource = Watch{}
+				}
+				resource.After = ""
+				_ = websocket.JSON.Send(ws, Notice{Denied: true, Resource: resource})
 			}
 			return err == nil
 		}
@@ -73,13 +85,25 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 			}
 			return a.db.WorkspaceLocation(ctx, sub.Project, record.access.User, scope)
 		}
+		unavailable := func(sub Watch) {
+			if r.Header.Get("Apparat-Watch-Replay") == "1" {
+				sub.After = ""
+				_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
+				_ = websocket.JSON.Send(ws, Notice{Unavailable: true, Resource: sub})
+			}
+		}
 		watchers := map[string][]Watch{}
 		for _, sub := range subs {
 			if sub.Session != "" && !domain.ValidID(sub.Session) {
+				unavailable(sub)
 				return
 			}
 			location, err := locationFor(sub)
-			if !allowed(err) || !projectgit.WorkspacePath(sub.Directory) {
+			if !allowed(err, sub) {
+				return
+			}
+			if !projectgit.WorkspacePath(sub.Directory) {
+				unavailable(sub)
 				return
 			}
 			path := filepath.Join(location, filepath.FromSlash(sub.Directory))
@@ -88,10 +112,12 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 			}
 			real, err := filepath.EvalSymlinks(path)
 			if err != nil || real != path {
+				unavailable(sub)
 				return
 			}
 			err = watcher.Add(path)
 			if err != nil {
+				unavailable(sub)
 				return
 			}
 			watchers[path] = append(watchers[path], sub)
@@ -99,24 +125,30 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 		sequence := uint64(0)
 		send := func(sub Watch, reset bool) bool {
 			err := a.streamAccess(ctx, record)
-			if !allowed(err) {
+			if !allowed(err, Watch{}) {
 				return false
 			}
 			_, err = locationFor(sub)
-			if !allowed(err) {
+			if !allowed(err, sub) {
 				return false
 			}
 			var screen *domain.WorkspaceView
 			if sub.Session != "" {
 				view, e := a.workspace(ctx, record.access, domain.WorkspaceRequest{Action: "terminal-screen", ProjectID: sub.Project, Path: ".", ID: sub.Session})
 				if e != nil {
+					unavailable(sub)
 					return false
 				}
 				screen = &view
 			}
 			sequence++
 			_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-			payload, err := json.Marshal(Notice{Resource: sub, Sequence: sequence, Reset: reset, Screen: screen})
+			notice := Notice{Resource: sub, Sequence: sequence, Reset: reset, Screen: screen}
+			notice.Resource.After = ""
+			if r.Header.Get("Apparat-Watch-Replay") == "1" {
+				a.cursors.advance(record, &notice, sub.After)
+			}
+			payload, err := json.Marshal(notice)
 			if err != nil {
 				return false
 			}
@@ -161,6 +193,12 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 				if !ok {
 					return
 				}
+				if e.Has(fsnotify.Remove) || e.Has(fsnotify.Rename) {
+					for _, sub := range watchers[e.Name] {
+						unavailable(sub)
+						return
+					}
+				}
 				for _, path := range []string{e.Name, filepath.Dir(e.Name)} {
 					for _, sub := range watchers[path] {
 						pending[sub] = true
@@ -168,12 +206,12 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 				}
 			case <-accessTick.C:
 				err := a.streamAccess(ctx, record)
-				if !allowed(err) {
+				if !allowed(err, Watch{}) {
 					return
 				}
 				for _, sub := range subs {
 					_, err = locationFor(sub)
-					if !allowed(err) {
+					if !allowed(err, sub) {
 						return
 					}
 				}
@@ -196,6 +234,7 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 	config.TlsConfig = c.http.Transport.(*http.Transport).TLSClientConfig.Clone()
 	config.TlsConfig.MinVersion = tls.VersionTLS13
 	config.Header.Set("Apparat-Watch-Denial", "1")
+	config.Header.Set("Apparat-Watch-Replay", "1")
 	config.Header.Set("Authorization", "Bearer "+c.token)
 	ws, err := c.dialSocket(ctx, config)
 	if err != nil {
@@ -213,7 +252,15 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 	for err == nil {
 		var n Notice
 		err = websocket.JSON.Receive(ws, &n)
+		if err == nil && n.Unavailable && !n.Denied {
+			n.Resource.After = ""
+			return watchFailure{n.Resource, domain.ErrUnavailable}
+		}
 		if err == nil && n.Denied {
+			if n.Resource.Project != "" {
+				n.Resource.After = ""
+				return watchFailure{n.Resource, ErrDenied}
+			}
 			return ErrDenied
 		}
 		if err == nil {
@@ -221,4 +268,58 @@ func (c *WorkerClient) Watch(ctx context.Context, subs []Watch, receive func(Not
 		}
 	}
 	return err
+}
+
+// A denial with no resource applies to the entire credential.
+type watchFailure struct {
+	resource Watch
+	cause    error
+}
+
+func (d watchFailure) Error() string {
+	return d.cause.Error()
+}
+func (d watchFailure) Unwrap() error {
+	return d.cause
+}
+func (d watchFailure) FailedWatch() Watch {
+	return d.resource
+}
+
+// Each cursor represents a coalesced invalidation. Retain no screen or file
+// contents. The final fresh snapshot also covers changes while disconnected.
+type watchKey struct {
+	worker, cluster, user, device string
+	resource                      Watch
+}
+type watchHistory struct {
+	mu   sync.Mutex
+	rows map[watchKey][]string
+}
+
+func (h *watchHistory) advance(record workerStream, n *Notice, after string) {
+	key := watchKey{record.worker, record.access.Cluster, record.access.User, record.access.Device, n.Resource}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.rows == nil {
+		h.rows = make(map[watchKey][]string)
+	}
+	row := h.rows[key]
+	if row == nil && len(h.rows) >= 128 {
+		for old := range h.rows {
+			delete(h.rows, old)
+			break
+		}
+	}
+	if n.Reset && after != "" {
+		index := slices.Index(row, after)
+		if index >= 0 {
+			n.Replay = slices.Clone(row[index+1:])
+		}
+	}
+	n.Cursor = nonce()
+	if len(row) == 32 {
+		row = row[:copy(row, row[1:])]
+	}
+	h.rows[key] = append(row, n.Cursor)
 }

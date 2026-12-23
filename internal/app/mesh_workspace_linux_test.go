@@ -110,7 +110,7 @@ func TestMeshTerminalResume(t *testing.T) {
 
 func TestMeshTerminalRevocation(t *testing.T) {
 	requireMeshTerminal(t)
-	n, _, owner, id, _, _ := meshWorkspace(t)
+	n, _, owner, id, root, _ := meshWorkspace(t)
 	_, project, _ := strings.Cut(id, "/")
 	ctx := t.Context()
 	member := fixtureActor(t, "Member")
@@ -162,8 +162,35 @@ func TestMeshTerminalRevocation(t *testing.T) {
 		screen, err = call("terminal-screen", "")
 		mustInference(t, err)
 	}
-	watch, cancel := context.WithTimeout(ctx, 7*time.Second)
+	watch, cancel := context.WithTimeout(ctx, 12*time.Second)
 	defer cancel()
+	files := make(chan bool, 8)
+	finished := make(chan struct{})
+	go func() {
+		defer close(finished)
+		_ = client.WatchDirectory(watch, id, ".", "", func(v *domain.WorkspaceView) {
+			select {
+			case files <- v != nil && v.AccessRevoked:
+			case <-watch.Done():
+			}
+		})
+	}()
+	defer func() {
+		cancel()
+		<-finished
+	}()
+	expectFiles := func() {
+		t.Helper()
+		select {
+		case lost := <-files:
+			if lost {
+				t.Fatal("terminal withdrawal revoked Files")
+			}
+		case <-watch.Done():
+			t.Fatal("Files did not recover")
+		}
+	}
+	expectFiles()
 	started, withdrawn := make(chan struct{}, 1), make(chan error, 1)
 	cleared := false
 	go func() {
@@ -183,11 +210,15 @@ func TestMeshTerminalRevocation(t *testing.T) {
 	case <-watch.Done():
 		t.Fatal("missing terminal snapshot")
 	}
+	expectFiles()
 	grant("terminal-view", false)
 	err = <-withdrawn
 	if !cleared || !errors.Is(err, httpapi.ErrDenied) {
 		t.Fatal("terminal withdrawal did not clear the routed view", err)
 	}
+	expectFiles()
+	mustInference(t, os.WriteFile(filepath.Join(root, "after"), nil, 0600))
+	expectFiles()
 	_, err = call("terminal-screen", "")
 	if !errors.Is(err, httpapi.ErrDenied) {
 		t.Fatal("expected view denial", err)
@@ -321,4 +352,40 @@ func TestMeshWatchWorkerRestart(t *testing.T) {
 	if shared != active {
 		t.Fatal("leaving the view discarded a healthy worker session")
 	}
+}
+
+func TestMeshWatchMissingDirectory(t *testing.T) {
+	n, _, _, id, _, _ := meshWorkspace(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
+	defer cancel()
+	host, project, _ := strings.Cut(id, "/")
+	c, err := n.workspaceClient(ctx, host)
+	mustInference(t, err)
+	done := make(chan error, 1)
+	ready := make(chan struct{}, 4)
+	go func() {
+		done <- n.workspaceConnection.follow(ctx, c, httpapi.Watch{Project: project, Directory: "."}, func(httpapi.Notice) {
+			ready <- struct{}{}
+		})
+	}()
+	wait := func() {
+		t.Helper()
+		select {
+		case <-ready:
+		case <-ctx.Done():
+			t.Fatal("healthy view lost")
+		case e := <-done:
+			t.Fatal("healthy view failed", e)
+		}
+	}
+	wait()
+	err = n.workspaceConnection.follow(ctx, c, httpapi.Watch{Project: project, Directory: "missing"}, func(httpapi.Notice) {
+		t.Error("unexpected snapshot")
+	})
+	if !errors.Is(err, domain.ErrUnavailable) {
+		t.Fatal(err)
+	}
+	wait()
+	cancel()
+	<-done
 }

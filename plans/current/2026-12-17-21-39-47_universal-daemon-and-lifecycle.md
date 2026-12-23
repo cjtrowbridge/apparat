@@ -271,3 +271,9 @@ ROADMAP Phases 1 and 8, local owner and attached Settings state. Exercise both a
 - [x] Verify [superseded preferences and uncertain confirmation](../../journal/2026-12-22.md#v03--superseded-display-edits) on direct and attached clients, with [durable receipt retention](../../docs/database.md#local-display-edit-receipts).
 
 - [x] Verify [0.2.47 signed packages and adjacent Linux displays](../../journal/2026-12-22.md#0247-delivery-and-display-recovery) with unchanged identity and personal session isolation.
+
+### V03 · Terminate an attached watch on explicit withdrawal
+
+[Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) now ends a personal directory or terminal watch independently of GUI scheduling. TestPersonalSessionBoundary covers a segmented screen and remote history. General pending mutation reconciliation and other payloads remain open.
+
+- [x] Record [PR-11.directory and PR-15.isolated](../../journal/2026-12-22.md#m0-and-v20--files-and-isolated-terminal) with 28 fields each and distinguish implemented behavior from outstanding physical interaction checks.

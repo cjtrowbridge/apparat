@@ -61,7 +61,7 @@ TestModelBlockResponseLimit checks the dedicated worker model-block envelope wit
 
 - `model_registry.go`: Pull-only HTTPS manifest and bounded range reads on the existing worker listener. Requires the pinned device chain and active roster at every read. TestPeerModelEndpoint checks both transports.
 
-`live_workspace.go` rechecks idle watches every two seconds and negotiates explicit denial with the client. `TestPinnedWorkerClaim` exercises revocation without triggering a file event.
+`live_workspace.go` rechecks idle watches every two seconds and negotiates explicit denial with the client. `TestPinnedWorkerClaim` exercises revocation without triggering a file event and resumes a second socket from a directory cursor. With replay negotiated the worker returns scoped errors and keeps a bounded window of opaque invalidation IDs per authorized resource. TestWatchCompaction checks key isolation and both retention bounds. A reset always refreshes current state, including after restart or cursor loss.
 
 `replication.go` implements replica catch-up. TestPinnedWorkerClaim uses a signed pool_history proposal to compact the disposable owner, then restores a reader from a cursor older than retained events. Sync processes all requested pool batches and one authorized policy receipt page before retrying full queue pages. A verified demotion replaces the administrator view and clears its receipt cursor before requesting reconnection. A promotion requires fresh authorization. Verify with TestMeshPolicyRecovery in internal/app.
 

@@ -77,12 +77,15 @@ func (p *Personal) WatchDirectory(ctx context.Context, id, dir, terminal string,
 	cmd := command{Method: "personal", Access: p.grant.Token, Personal: &q}
 	delay := time.Second
 	for ctx.Err() == nil {
-		_, _ = p.endpoint.request(ctx, cmd, nil, func(view event) {
+		_, err := p.endpoint.request(ctx, cmd, nil, func(view event) {
 			delay = time.Second
 			if ctx.Err() == nil {
 				update(view.View)
 			}
 		})
+		if err == ErrUnavailable {
+			return err
+		}
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
@@ -104,6 +107,9 @@ func (e Endpoint) notices(ctx context.Context, c net.Conn, h greeting, update fu
 			return nil
 		}
 		update(view)
+		if view.View != nil && view.View.AccessRevoked {
+			return ErrUnavailable
+		}
 	}
 	return ctx.Err()
 }

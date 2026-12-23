@@ -91,7 +91,7 @@ Phase 12 cluster reporting and navigation: implement the nine November 29 inbox 
 
 - [x] Phase 10 trusted membership and Phase 12 health. Show contact and inference availability in Cluster Status from existing authenticated observations, preserving cached totals, membership and pause policy. Presence state tests and narrow and wide rendering passed. Use the canonical delivery report for publication status.
 - [x] Document decision contracts and remote list refresh acceptance. Verify embedded knowledge traversal and docs. Leave decision routing, model installation controls and overlay failover for design discussion.
-- [?] Verify native model defaults and remove confirmed context aliases on saved inference workers. Preserve base weights and other parameters. Record inaccessible hosts and distinguish configuration from loaded capacity.
+- [x] Verify native model defaults and remove confirmed context aliases on saved inference workers. Preserve base weights and other parameters. Record inaccessible hosts and distinguish configuration from loaded capacity.
 
 All twelve base tags on three reachable workers reported native windows after configuration. Fifteen context aliases removed on trashcan0. Inventory reads numeric serving_context_length for scientific-notation parameters, with loaded windows taking precedence. The owner confirmed that big-ai no longer exists. Do not retry model maintenance on it. The [cluster retirement plan](../current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) tracks its permanent removal and full-window qualification on surviving hosts.
 
@@ -170,3 +170,7 @@ The [packaged retry](../../journal/2026-12-22.md#0243-delivery-and-enrollment-re
 The [retention review](../../docs/database.md#what-current-queue-cleanup-retains) separates owner history, reader snapshots, pending commands, terminal callbacks and deferred results. The queue window leaves other durable families outside its limit. Keep any future cleanup dependent on explicit retention and recovery rules.
 
 [Signed 0.2.45](../../journal/2026-12-22.md#0245-delivery-and-delayed-receipt-recovery) verified the relay-request deadline and refusal of both request types after a block. Both timed tests used isolated Linux displays.
+
+### Phase 12 · Native model defaults rechecked
+
+The [December 22 read-only audit](../../journal/2026-12-22.md#phase-12--native-model-defaults-on-the-three-surviving-workers) confirmed 19 installed entries on the three active hosts and no context aliases after subsequent pulls. All were unloaded. Full-window execution and physical readiness remain separate.

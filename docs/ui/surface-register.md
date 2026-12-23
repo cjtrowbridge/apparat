@@ -141,3 +141,69 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | State and executor requirements use text. [Performance captures](../workspaces.md#reading-task-timings) contain durations and correlation IDs without private labels, file names or output. |
 | 27 | TestMeshTaskHistory, TestMeshProjectTaskRecovery, TestWorkspaceFileAndArtifactProtection and TestTaskTiming exercise owner behavior. |
 | 28 | Workspace owner, V20. Physical keyboard, controller, touch, accessibility, remote control availability and end-to-end load checks remain open. |
+
+## PR-11.directory · Files and owner changes
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.directory r1. Bind the directory to the registration and its owner. |
+| 2 | Files, More files and Next directory page. Check the platform accessibility names for file and folder rows. |
+| 3 | Projects → checkout → Files → directory → file. |
+| 4 | Back follows the parent directory and returns to Projects from the root. Check the same route from the parent row. |
+| 5 | Observe a current listing and open a specific path without changing the checkout. |
+| 6 | Local registrations support offline browsing. A remote registration needs its owner for current reads. |
+| 7 | The worker verifies membership and project read access. Saving requires current administrator rights. |
+| 8 | Read the owner listing, then Git status. Associate each response with its checkout and relative directory. |
+| 9 | A directory selection reads a page. Opening a tracked deletion goes to review. A normal file requests its contents. |
+| 10 | Focused remote Files subscribes through WatchDirectory. The latest pending invalidation causes a fresh list read. An open editor retains its buffer. |
+| 11 | Show the path, parent when nested, icons and Git markers. Sort folders before files within the available results. |
+| 12 | Reveal another 24 visible rows with More files. At the end request another owner page when a cursor exists. |
+| 13 | Local Folder options exposes New file, New folder and Repository details. Local File options exposes Rename or move, Delete and Discard draft. |
+| 14 | Validate the name or destination before applying a local change. Test conflicts and the confirmation boundary in disposable checkouts. |
+| 15 | Checking Git status… distinguishes the outstanding Git scan from a file read. A listing reply must not override a foreground request. |
+| 16 | Preserve the location and parent navigation when a folder is empty. |
+| 17 | A dropped watch backs off and requests current contents on return. Missing directories retry independently with supporting peers. |
+| 18 | Explicit withdrawal clears visible rows, suppresses late results and rechecks registration. Confirm removal before abandoning the project selection. |
+| 19 | Changing directories clears paging state. Keep a private editor draft separate from the list cache. |
+| 20 | Owner pages cover 64 raw entries. Reopen after the one-minute cursor lifetime. Verify scrolling after a rename or deletion. |
+| 21 | Exercise Tab in both directions and Enter on a file, parent and page control. |
+| 22 | Check directional focus, one activation per press and controller Back from a nested path. |
+| 23 | Scroll through long names without opening a file. Verify a single tap opens the selected item. |
+| 24 | The workspace action resolves Files for an available project. A duplicate name needs a location. Navigation never submits a save. |
+| 25 | Check long paths, narrow page controls, large text and an empty listing at both widths. |
+| 26 | Changes use a marker in addition to tint. Keep real names and contents out of captures. |
+| 27 | TestDirectoryItemsIncludeDirectChangesAndMissingSubtrees, TestVisibleWorkspaceWithdrawal, TestMeshSharedDirectory and TestMeshWatchMissingDirectory cover the projection and recovery. |
+| 28 | V20, Projects and workspace maintainers. [Routed fixture evidence](../../journal/2026-12-22.md#phase-11c-and-stage-05--shared-workspace-watches) complements the earlier Pixel marker check. Physical load and input comparisons remain open. |
+
+## PR-15.isolated · Workspace terminal sessions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.isolated r1. Keep the checkout, user and session ID together. |
+| 2 | Terminal, Start isolated terminal, Take control, End session, Retained output and Refresh screen. |
+| 3 | Projects → checkout → Terminal → session → Retained output. |
+| 4 | Back from history reads the current screen. Back from the live view lists sessions. Neither exit sends End session. |
+| 5 | Resume a running process on its owner and distinguish current state from retained text. |
+| 6 | A Linux owner supplies isolation and process limits. Android can operate a session through an authorized connection. |
+| 7 | The owner checks terminal-view separately from terminal-control. One device holds control. |
+| 8 | Select by session ID. The initial screen and current status come from the host. A live screen watch follows only the foreground session. |
+| 9 | Starting assigns a new ID. Send line appends carriage return. Send text without Enter sends the draft unchanged. |
+| 10 | A route change requests the current screen. A reader must never reproduce input to reconstruct missed output. |
+| 11 | Show current screen and state. History pages preserve valid UTF-8 across storage boundaries. |
+| 12 | Live controls include Enter, Tab, Escape, Interrupt, arrows and sizes 40x20, 80x24 and 120x40. Ended sessions omit input. |
+| 13 | More sessions and Older output require cursors. Retained output is a child of the current session. |
+| 14 | Taking control is explicit. Test a write from the previous controller immediately afterward and recheck permission at the owner. |
+| 15 | A blocked display retains at most one pending screen. Test refresh during an output burst and a pending foreground request. |
+| 16 | Check the first session offer on an eligible empty owner and the reason when execution is unavailable. |
+| 17 | After disconnect or owner restart, verify the running or ended state before sending new input. |
+| 18 | Revoking view clears the screen and returns to the list. A control-only denial must preserve permitted observation. |
+| 19 | Switching sessions clears the input draft. A passive screen refresh must leave the current draft alone. |
+| 20 | Read up to 4 KiB of source history per page within the retained 8 MiB. Preserve scroll and selection during updates. |
+| 21 | Verify editor ownership of typing and Tab navigation separately from sending the terminal Tab key. |
+| 22 | Exercise controller focus around the terminal output and input. Back must stay distinct from shell Escape and Interrupt. |
+| 23 | Verify long-press selection, copying and live paste into a draft. Sending requires a separate action. |
+| 24 | The workspace destination opens Terminal for the selected project. Dictation in Terminal input must remain text. |
+| 25 | Exercise each screen size in narrow and wide layouts with wrap, long lines and a visible keyboard. |
+| 26 | Keep output inert and out of telemetry. Check readable denial and ended status with a screen reader. |
+| 27 | TestMeshTerminalFanout, TestMeshTerminalRevocation, TestPersonalSessionBoundary, TestProjectTerminalClipboardViews and TestTerminalHistoryScrollSurvivesRefresh exercise this route. |
+| 28 | V20, workspace and Linux terminal maintainers. [Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) and isolated fan-out passed. Physical controller and clipboard checks remain separate from both chat approval paths. |

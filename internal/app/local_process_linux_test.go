@@ -301,7 +301,7 @@ func TestPersonalSessionBoundary(t *testing.T) {
 	}
 	_, err = one.SpeechModel(ctx)
 	mustInference(t, err)
-	watch, done := context.WithCancel(ctx)
+	watch, done := context.WithTimeout(ctx, 3*time.Second)
 	defer done()
 	updates := 0
 	err = one.WatchDirectory(watch, "worker-test/a", "dir", "term", func(v *domain.WorkspaceView) {
@@ -312,11 +312,11 @@ func TestPersonalSessionBoundary(t *testing.T) {
 		if updates == 2 && (v == nil || len(v.Report) != 65536) {
 			t.Fatal("missing screen")
 		}
-		if updates == 3 && v != nil && v.AccessRevoked {
-			done()
+		if updates == 3 && (v == nil || !v.AccessRevoked) {
+			t.Fatal("missing withdrawal")
 		}
 	})
-	if updates != 3 || !errors.Is(err, context.Canceled) {
+	if updates != 3 || !errors.Is(err, localclient.ErrUnavailable) || watch.Err() != nil {
 		t.Fatal("watch failed", updates, err)
 	}
 	if one.DirectoryOwner() == "" || one.DirectoryOwner() != n.DirectoryOwner() {

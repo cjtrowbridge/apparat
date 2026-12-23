@@ -77,6 +77,7 @@ func conditional(q domain.WorkspaceRequest, v domain.WorkspaceView, err error) (
 
 // All callers for a device share its short-lived credential, including concurrent sessions.
 type ownerConnection struct {
+	watches map[*httpapi.WorkerClient]*ownerWatch
 	mu      sync.Mutex
 	entries map[string]cachedCredential
 	open    singleflight.Group

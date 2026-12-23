@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"os"
@@ -56,6 +57,18 @@ func exerciseWorkspaceWatch(t *testing.T, c *WorkerClient, db *persistence.DB, d
 	if n.Reset || n.Resource.Directory != "sub" {
 		t.Fatal(n)
 	}
+	// A new connection resumes from the previously delivered subdirectory
+	// cursor. Recover the missed notification with a fresh reset.
+	resume, stop := context.WithCancel(ctx)
+	defer stop()
+	var replay Notice
+	_ = c.Watch(resume, []Watch{{Project: p, Directory: "sub", After: second.Cursor}}, func(note Notice) {
+		replay = note
+		stop()
+	})
+	if !replay.Reset || replay.Cursor == "" || len(replay.Replay) == 0 || replay.Replay[0] != n.Cursor {
+		t.Fatal("missing cross-connection invalidation replay")
+	}
 	fixture, err := sql.Open("sqlite", dbPath)
 	check(err)
 	defer func() {
@@ -96,5 +109,43 @@ func exerciseWorkspaceWatch(t *testing.T, c *WorkerClient, db *persistence.DB, d
 		}
 	case <-time.After(4 * time.Second):
 		t.Fatal("idle watch did not close after revoke")
+	}
+}
+
+func TestWatchCompaction(t *testing.T) {
+	var history watchHistory
+	var stream workerStream
+	stream.worker = "worker"
+	stream.access.User = "user"
+	stream.access.Device = "device"
+	next := func(after string) Notice {
+		n := Notice{Resource: Watch{Project: "p", Directory: "."}, Reset: true}
+		history.advance(stream, &n, after)
+		return n
+	}
+	first := next("").Cursor
+	second := next("").Cursor
+	stream.access.Device = "different"
+	if len(next(first).Replay) != 0 {
+		t.Fatal("cursor crossed device identity")
+	}
+	stream.access.Device = "device"
+	resumed := next(first)
+	if len(resumed.Replay) != 1 || resumed.Replay[0] != second {
+		t.Fatal("missing invalidation")
+	}
+	for range 32 {
+		next("")
+	}
+	expired := next(first)
+	if len(expired.Replay) != 0 || expired.Cursor == "" || !expired.Reset {
+		t.Fatal("compact history must reset")
+	}
+	for i := range 150 {
+		stream.access.Device = fmt.Sprint(i)
+		next("")
+	}
+	if len(history.rows) != 128 {
+		t.Fatal("history bound")
 	}
 }
