@@ -250,13 +250,16 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		t.denialJob, t.denialDraft, t.denialError = "", "", ""
 	}
 	host := a.project
-	remoteHost := ""
+	var bindings domain.ChatBindings
+	var terminalHost string
+	if a.project == "" {
+		bindings, terminalHost = g.planning.current.Bindings, g.planning.current.TerminalHost
+	}
 	if remote {
-		host = g.planning.current.Bindings.Host
+		host = bindings.Host
 		if host == "" {
-			host = g.planning.current.TerminalHost
+			host = terminalHost
 		}
-		remoteHost = host
 	}
 	if host == "" {
 		host = t.host
@@ -271,25 +274,21 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	}
 	border := layer(c, color.NRGBA{R: 179, G: 118, B: 255, A: 255}, 4)
 	c = layer(border, panelColor, 8)
-	selected, boundHost := t.selected, t.host
+	selected, boundHost, environment := t.selected, t.host, t.environment
 	shown := *w
 	currentApproval := func() bool {
 		current, pane := g.currentChatTerminal()
 		live := g.currentTerminalWait(a)
-		if current != a || pane != t || live == nil || *live != shown || live.Dispatched || t.selected != selected || t.host != boundHost || t.tracking == shown.Job || t.handled == shown.Job || t.decision.job == shown.Job || t.decisionPending != nil || t.allowsExact(live) {
+		if current != a || pane != t || live == nil || *live != shown || live.Dispatched || t.selected != selected || t.host != boundHost || t.environment != environment || t.tracking == shown.Job || t.handled == shown.Job || t.decision.job == shown.Job || t.decisionPending != nil || t.allowsExact(live) {
 			return false
 		}
 		if a.project == "" {
 			s := g.planning.current
-			if s.queuedDecision == shown.Job || remote == g.ownsPlanningTerminal() {
+			if s.Bindings != bindings || s.TerminalHost != terminalHost || s.queuedDecision == shown.Job || remote == g.ownsPlanningTerminal() {
 				return false
 			}
 			if remote {
-				h := s.Bindings.Host
-				if h == "" {
-					h = s.TerminalHost
-				}
-				return h == remoteHost && (s.Bindings.Permission == "always-ask" || s.Bindings.Permission == "")
+				return bindings.Permission == "always-ask" || bindings.Permission == ""
 			}
 		}
 		return t.permission == "always-ask"

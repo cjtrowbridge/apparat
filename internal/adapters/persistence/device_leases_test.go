@@ -306,7 +306,7 @@ func TestQueueHistoryWindow(t *testing.T) {
 	}
 }
 
-func verifyCompactedLease(t *testing.T, db *DB, open func() *DB, owner Access, keys *identity.Session, before ResultReceipt, now time.Time) *DB {
+func verifyCompactedLease(t *testing.T, db *DB, open func() *DB, path *string, owner Access, keys *identity.Session, before ResultReceipt, now time.Time) *DB {
 	t.Helper()
 	ctx := t.Context()
 	check := func(err error) {
@@ -328,6 +328,7 @@ func verifyCompactedLease(t *testing.T, db *DB, open func() *DB, owner Access, k
 	check(tx.Commit())
 	check(db.Close())
 	db = open()
+	db = restoreQueueOwner(t, db, path, open)
 	var rows int
 	check(db.sql.QueryRowContext(ctx, "SELECT count(*) FROM pool_queue_events").Scan(&rows))
 	if rows != 2 {
@@ -366,4 +367,26 @@ func verifyCompactedLease(t *testing.T, db *DB, open func() *DB, owner Access, k
 		t.Fatal("original successful attempt missing or duplicated")
 	}
 	return db
+}
+
+// Switch the disposable owner only after the last committed state was
+// snapshotted and the original writer stopped. No external service runs.
+func restoreQueueOwner(t *testing.T, db *DB, path *string, open func() *DB) *DB {
+	t.Helper()
+	ctx := t.Context()
+	snapshot := t.TempDir() + "/queue-backup.db"
+	err := db.Backup(ctx, snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	*path = t.TempDir() + "/restored.db"
+	err = RestoreBackup(ctx, snapshot, *path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return open()
 }

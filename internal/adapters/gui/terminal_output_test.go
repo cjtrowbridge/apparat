@@ -288,6 +288,68 @@ func TestTerminalPermissionRefresh(t *testing.T) {
 				})
 				return open
 			}
+			pane.environment = "isolated"
+			stale := func(change func(), label string) {
+				t.Helper()
+				button := show()
+				old := review()
+				if old == nil {
+					t.Fatal("missing initial review", label)
+				}
+				change()
+				old()
+				button.Click()
+				event.ExecuteDeferred()
+				if pane.decisionPending != nil {
+					<-pane.decisionPending
+					pane.decisionPending = nil
+					t.Errorf("stale approval dispatched after %s changed, width %d", label, width)
+				}
+				if review() != nil {
+					t.Error("stale review available", label, width)
+				}
+				pane.decision = terminalDecisionState{}
+			}
+			stale(func() {
+				pane.environment = "host-account"
+			}, "shell mode")
+			pane.environment = "isolated"
+			if project == "" {
+				s := g.planning.current
+				s.TerminalHost = "other-host"
+				s.Bindings = domain.ChatBindings{Host: "other-host", Terminal: "session-1", Checkout: "first", Permission: "always-ask"}
+				stale(func() {
+					s.Bindings.Terminal = "session-2"
+				}, "remote terminal")
+				stale(func() {
+					s.Bindings.Checkout = "second"
+				}, "remote checkout")
+				stale(func() {
+					s.Bindings.Mode = "isolated"
+				}, "remote mode")
+				fresh := show()
+				open := review()
+				if open == nil {
+					t.Fatal("missing new remote target")
+				}
+				open()
+				if pane.decisionPending != nil || g.ui.GetFocusedWidget() != fresh {
+					t.Fatal("review must only focus the updated approval")
+				}
+				fresh.Click()
+				event.ExecuteDeferred()
+				if pane.decisionPending == nil {
+					t.Fatal("fresh remote approval did not dispatch")
+				}
+				reply := <-pane.decisionPending
+				if reply.err != nil || store.address.Session != a.session || store.address.Turn != w.Job {
+					t.Fatal("wrong remote approval")
+				}
+				pane.decisionPending = nil
+				pane.decision = terminalDecisionState{}
+				s.TerminalHost = "test-device"
+				s.Bindings = domain.ChatBindings{}
+			}
 			b := show()
 			oldReview := review()
 			if oldReview == nil {

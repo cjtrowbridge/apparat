@@ -304,9 +304,10 @@ func TestSignedCompletionAfterRestart(t *testing.T) {
 	if len(page) != 0 {
 		t.Fatal("unchanged cursor replayed events")
 	}
-	db = verifyCompactedLease(t, db, open, owner, keys, before, later)
+	db = verifyCompactedLease(t, db, open, &path, owner, keys, before, later)
 	_, err = db.sql.ExecContext(ctx, "INSERT INTO revoked_devices VALUES('c','d')")
 	check(err)
+	db = restoreQueueOwner(t, db, &path, open)
 	for _, after := range []int64{0, cursor} {
 		page, err = db.QueueAfter(ctx, owner, "p", after)
 		if err == nil || len(page) != 0 {

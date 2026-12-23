@@ -112,7 +112,9 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	if cursor() != head {
 		t.Fatal("receipt chain did not resume after restart")
 	}
-	role("approved")
+	checkStaleReaderBackup(t, db, reader, pool, func() {
+		role("approved")
+	})
 	_, err = reader.Sync(ctx, db)
 	if err == nil {
 		t.Fatal("stale administrator session did not request fresh login")

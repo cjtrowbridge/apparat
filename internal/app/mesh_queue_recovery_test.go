@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"path/filepath"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
@@ -97,4 +98,73 @@ func checkDivergentQueues(t *testing.T, consoles []*Runtime, target inferenceFix
 		refresh(n, false)
 		read(n, 0)
 	}
+}
+
+// Restore only a database in a new private directory. No cloned runtime
+// starts or signs requests. The existing test client rechecks the owner.
+func checkStaleReaderBackup(t *testing.T, source *persistence.DB, client *httpapi.WorkerClient, pool string, demote func()) {
+	t.Helper()
+	ctx := t.Context()
+	file := filepath.Join(t.TempDir(), "admin.db")
+	mustInference(t, source.Backup(ctx, file))
+	worker, actor := client.Worker, client.Access
+	before, cursor, err := source.LocalReplica(ctx, worker, actor)
+	mustInference(t, err)
+	if !before.View.Admin || cursor.Queues[pool] != 64 {
+		t.Fatal("missing administrator and first task page")
+	}
+	demote()
+	dest := filepath.Join(t.TempDir(), "offline.db")
+	mustInference(t, persistence.RestoreBackup(ctx, file, dest))
+	db, err := persistence.Open(ctx, dest)
+	mustInference(t, err)
+	defer func() {
+		mustInference(t, db.Close())
+	}()
+	mustInference(t, db.Migrate(ctx))
+	head, err := db.ReplicaPolicyCursor(ctx, worker, actor)
+	mustInference(t, err)
+	previous, err := source.ReplicaPolicyCursor(ctx, worker, actor)
+	mustInference(t, err)
+	restored, stored, err := db.LocalReplica(ctx, worker, actor)
+	mustInference(t, err)
+	rows, err := db.LocalPoolTasks(ctx, worker, actor, pool)
+	mustInference(t, err)
+	if !restored.View.Admin || stored.Revision != cursor.Revision || stored.Queues[pool] != 64 || len(rows) != 64 {
+		t.Fatal("backup did not contain the stale administrator and queue")
+	}
+	if head != previous || head.Revision == 0 {
+		t.Fatal("missing restored policy head", head.Revision)
+	}
+	// The old credential can request a downgrade but cannot continue as admin.
+	_, err = client.Sync(ctx, db)
+	if err == nil {
+		t.Fatal("restored administrator session remained current")
+	}
+	after, current, err := db.LocalReplica(ctx, worker, actor)
+	mustInference(t, err)
+	if after.View.Admin || after.View.Governance != nil || current.Revision <= cursor.Revision {
+		t.Fatal("restored administrator permissions survived reconciliation")
+	}
+	mustInference(t, db.Close())
+	reopened, err := persistence.Open(ctx, dest)
+	mustInference(t, err)
+	db = reopened
+	persisted, latest, err := db.LocalReplica(ctx, worker, actor)
+	mustInference(t, err)
+	if persisted.View.Admin || persisted.View.Governance != nil || latest.Revision != current.Revision {
+		t.Fatal("restored replica lost its downgrade across restart")
+	}
+	remaining, err := db.LocalPoolTasks(ctx, worker, actor, pool)
+	mustInference(t, err)
+	head, err = db.ReplicaPolicyCursor(ctx, worker, actor)
+	mustInference(t, err)
+	if head.Revision != 0 || len(remaining) != 0 {
+		t.Fatal("withdrawn queue or policy still present")
+	}
+	err = db.ApplyReplica(ctx, worker, actor, cursor, persistence.SyncPage{Snapshot: &before})
+	if err == nil {
+		t.Fatal("restored administrator snapshot replayed after downgrade")
+	}
+	mustInference(t, db.Integrity(ctx))
 }

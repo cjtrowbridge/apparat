@@ -277,3 +277,17 @@ ROADMAP Phases 1 and 8, local owner and attached Settings state. Exercise both a
 [Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) now ends a personal directory or terminal watch independently of GUI scheduling. TestPersonalSessionBoundary covers a segmented screen and remote history. General pending mutation reconciliation and other payloads remain open.
 
 - [x] Record [PR-11.directory and PR-15.isolated](../../journal/2026-12-22.md#m0-and-v20--files-and-isolated-terminal) with 28 fields each and distinguish implemented behavior from outstanding physical interaction checks.
+
+### M3 and V04 · Stale reader restore
+
+Take a verified backup of the isolated routed reader after its policy head and first queue page commit. Downgrade the fixture user while the backup is offline. Restore into a separate disposable database, reconcile against the original owner and reject the old signed view. Check that policy and queue data are pruned without starting a second installation or modifying any live account.
+
+- [x] Verify [stale reader restoration](../../journal/2026-12-22.md#v04--restored-reader-after-demotion) and a second restart after the signed downgrade. The original [0.2.49 release](../../journal/2026-12-22.md#0249-delivery-and-owner-watches) predates this test extension.
+
+### V04, V08 and V14 · Current owner snapshot
+
+Exercise a current owner backup with an open lease, signed result, compacted history and separate revoked reader. Close the source before restoring to a new directory. Recheck the receipt, expiry boundary, attempt history and withdrawal in the new database. Use only disposable data and preserve the separate restriction against replacing a live owner with an obsolete copy.
+
+- [x] Verify [current owner backup recovery](../../journal/2026-12-22.md#v04-and-v14--owner-restore-with-an-active-lease) with exact lease expiry and durable reader revocation. Keep stale owner reconciliation and retirement markers open.
+
+- [x] Record [PR-10.approve and AG-02.terminal](../../journal/2026-12-22.md#v20--stale-terminal-target-during-approval) in M0 and verify V20 activation after a shell or checkout change in the isolated GUI.

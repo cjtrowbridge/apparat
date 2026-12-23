@@ -207,3 +207,69 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep output inert and out of telemetry. Check readable denial and ended status with a screen reader. |
 | 27 | TestMeshTerminalFanout, TestMeshTerminalRevocation, TestPersonalSessionBoundary, TestProjectTerminalClipboardViews and TestTerminalHistoryScrollSurvivesRefresh exercise this route. |
 | 28 | V20, workspace and Linux terminal maintainers. [Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) and isolated fan-out passed. Physical controller and clipboard checks remain separate from both chat approval paths. |
+
+## PR-10.approve · Terminal decisions in project chat
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-10.approve r1. Identify the project, thread, waiting job and tool call. |
+| 2 | Terminal command needs your approval or Open a new terminal? Show the terminal and checkout context. |
+| 3 | Projects → checkout → Chat → thread → pending terminal request. |
+| 4 | Return to the same request after closing the permission page. Cancelling a denial restores focus to Deny with message… |
+| 5 | Record one informed decision on the matching tool step. |
+| 6 | A project shell starts isolated. Host account access requires its own authorization. Check the displayed shell before approval. |
+| 7 | DecideChatTerminal addresses the project owner. The host checks the current requester, permissions and terminal before execution. |
+| 8 | Project terminal waits come from the conversation view. Compare the rendered wait, project, session, pane, selected terminal, host and shell environment again on activation. |
+| 9 | Send agent-terminal-decide with the job, call and decision. A tracked result is separate from accepting the decision. |
+| 10 | A pending decision prevents a second click. A changed target requires a new review. A screen refresh can proceed independently. |
+| 11 | Show the explanation, exact command or shell opening request, host, terminal and state. Keep long commands in a scrollable area. |
+| 12 | Approve once, Deny and Deny with message… apply to both requests. Always allow this exact command is absent for opening a shell. |
+| 13 | Deny with message… opens Message to agent. Cancel returns to review without submitting. |
+| 14 | Reject whitespace-only text. The denial prefix and raw reply together must fit in 4,096 bytes. Preserve the draft for correction. |
+| 15 | Distinguish Waiting for your decision, Waiting for session host and Waiting for command exit. Execution timeout begins on dispatch. |
+| 16 | Omit the prompt if no eligible wait exists. Do not show it for passive observation. |
+| 17 | Reopen the pending request after a failed decision. A saved result retry must never repeat terminal input. |
+| 18 | Changing Read-Only, the terminal, host, shell or command invalidates the old action. Revalidate on the host independently. |
+| 19 | Keep the denial draft for its own job only. The ordinary composer and terminal input are separate editors. |
+| 20 | Preserve selection while reviewing long commands and returning from permissions. Compare scroll behavior during a transcript refresh. |
+| 21 | Check Tab order across decision controls and the denial form. Enter in the denial form uses the same validation as Deny and send. |
+| 22 | Exercise directional focus and one activation per confirm. Back must not imply approval or denial. |
+| 23 | Verify that dragging the command scroller leaves the request pending and that a touch on a stale control has no effect. |
+| 24 | Review pending command and Review exact command approval focus a button. Deny with message opens an editor. Focused speech stays in the field. |
+| 25 | Test all decisions at 390 and 1280 pixels. Check large text, the keyboard and command visibility above the composer separately. |
+| 26 | Status text accompanies the icons. Keep commands, denial bodies and session labels out of diagnostics. |
+| 27 | TestTerminalPermissionRefresh, TestChatTerminalFocus, TestMeshAgreement and TestAttachedTerminalReconnect exercise rendering, focus and isolated recovery. |
+| 28 | V10 and V20, workspace and chat owners. The physical two-bridge approval, clipboard, controller and assistive input checks remain open. |
+
+## AG-02.terminal · Global terminal decisions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-02.terminal r1. Resolve the global session, writer, terminal host, waiting job and call ID for the current user. |
+| 2 | Use the terminal decision labels in [project review](#pr-10approve--terminal-decisions-in-project-chat). Opening a host shell describes the selected host's OS account. |
+| 3 | Apparat Global Planning Agent → session → pending terminal request. |
+| 4 | Switching sessions changes the conversation and terminal together. Return to a pending question by selecting its session. |
+| 5 | Let an authorized display submit the user's decision to the session writer. |
+| 6 | Wide desktop keeps the terminal beside history and conversation. Narrow displays support Chat, Split and Terminal. |
+| 7 | The global writer records the decision. The bound host independently authorizes the terminal operation. A provider slot can serve another job while waiting. |
+| 8 | Use the current terminal wait and its session bindings. Check host, sender, checkout, mode, terminal, permission and local ownership before delivery. |
+| 9 | Submit global-terminal-decide to the writer. Verify that the returned artifact names the same user and session before local storage. |
+| 10 | Display a pending decision immediately. Reconcile on refresh. A completed or superseded job cannot reuse the old controls. |
+| 11 | Review the explanation, command, terminal and host. Prefer an explicit terminal on the wait, then the remote binding and session fallback. |
+| 12 | Only outstanding human decisions offer approval. Read-Only and a remembered exact rule change eligibility. A changed character requires new review. |
+| 13 | The permission view and denial editor own focus separately. Closing either returns to the current chat. |
+| 14 | The reply shares the project validation limit. Confirm that an empty message leaves the decision pending. |
+| 15 | Acknowledgement, execution and command completion have separate states. A shell can remain active after a command wait expires. |
+| 16 | No eligible wait means no approval controls. Verify completed decision cards on reopening the session. |
+| 17 | After a failed route, check the writer for an accepted decision before retry. Retried result delivery must reuse the saved outcome. |
+| 18 | Changing the remote checkout, terminal or mode on the same host invalidates the old action. Refresh the question before choosing. |
+| 19 | Keep the composer, denial text and terminal draft separate when changing the layout or opening permissions. |
+| 20 | Preserve the user's reading position during new output. Exercise Jump to bottom separately from approval. |
+| 21 | Review by keyboard must move focus without dispatch. Activate the refreshed button explicitly. |
+| 22 | Check D-pad and Back in each pane, including a pending approval when the permission view closes. |
+| 23 | Test touch selection, a stale tap after a refresh, and a deliberate fresh tap. Verify a single owner decision. |
+| 24 | Command search rechecks the visible job. Spoken review can focus the exact approval button. It cannot grant that permission. |
+| 25 | Test 390 × 844 and 1280 × 844. Inspect safe insets, readable shell details and the denial keyboard on hardware. |
+| 26 | The transcript labels manual, automatic and denied decisions. Keep terminal content and typed replies private. |
+| 27 | TestDenyWithMessage, TestExactCommandApproval, TestTerminalPermissionRefresh and TestAttachedTerminalReconnect cover distinct parts of the flow. |
+| 28 | V10 and V20, planning writer and terminal host. Hardware acceptance still requires a pending approval during physical alternate delivery. |

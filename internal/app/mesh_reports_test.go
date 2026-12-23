@@ -251,3 +251,61 @@ func TestMeshPendingWithdrawal(t *testing.T) {
 		}
 	}
 }
+
+// Alternate order to separate address selection from ordinary login and
+// the protected identity read. Timing is evidence, never a CI pass limit.
+func TestMeshReadPhases(t *testing.T) {
+	for _, savedFirst := range []bool{true, false} {
+		t.Run(fmt.Sprintf("savedFirst=%t", savedFirst), func(t *testing.T) {
+			checkReadPhases(t, savedFirst)
+		})
+	}
+}
+func checkReadPhases(t *testing.T, savedFirst bool) {
+	// Match the three-owner setup in TestMeshReconnect.
+	user := identity.NewPersonal(t.TempDir())
+	mustInference(t, user.Create("Fixture", []byte("test password")))
+	key := fixtureDevice(t)
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	local := workerFixture(t, user, key, provider.port)
+	workerFixture(t, user, key, provider.port)
+	owner := workerFixture(t, user, key, provider.port)
+	w := domain.ClusterDevice{Fingerprint: owner.peer.ID, Address: owner.peer.Address, Cluster: owner.c.Access.Cluster}
+	n := Runtime{Keys: key, Personal: user, database: local.p.db}
+	ctx := t.Context()
+	var cursor uint64
+	for i := range 8 {
+		startSaved := (i%2 == 0) == savedFirst
+		for _, saved := range []bool{startSaved, !startSaved} {
+			var c *httpapi.WorkerClient
+			var err error
+			start := time.Now()
+			if saved {
+				c, err = n.openSavedWorker(ctx, w)
+			} else {
+				c, err = httpapi.OpenWorker(ctx, w.Address, w.Fingerprint, n.Personal, n.Keys, &n.observations)
+			}
+			mustInference(t, err)
+			access, err := c.WhoAmI(ctx)
+			elapsed := time.Since(start).Microseconds()
+			mustInference(t, err)
+			if access != owner.c.Access || c.Worker != owner.peer.ID {
+				t.Fatal("wrong worker or reader")
+			}
+			capture := n.observations.Snapshot("client", "fixture", cursor)
+			events := capture.Events
+			if len(events) != 3 || capture.Lost != 0 {
+				t.Fatal("unexpected request count", len(events), capture.Lost)
+			}
+			pending := elapsed
+			for j, op := range []string{"http-auth", "http-auth", "http-other"} {
+				if events[j].Failed || events[j].Operation != op {
+					t.Fatal("unexpected operation", j)
+				}
+				pending -= events[j].Elapsed
+			}
+			cursor = events[2].Seq
+			t.Logf("saved=%t total=%d challenge=%d login=%d identity=%d outside=%d us", saved, elapsed, events[0].Elapsed, events[1].Elapsed, events[2].Elapsed, pending)
+		}
+	}
+}
