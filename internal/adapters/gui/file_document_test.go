@@ -6,6 +6,8 @@ package gui
 
 import (
 	"context"
+	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
 	"os"
 	"path/filepath"
 	"testing"
@@ -150,5 +152,46 @@ func TestExternalDocumentRoundTrip(t *testing.T) {
 	_, err = copy.read()
 	if err == nil {
 		t.Fatal("invalid working copy accepted")
+	}
+}
+
+type outputRecorder struct {
+	ServiceQueries
+	requests []domain.WorkspaceRequest
+}
+
+func (r *outputRecorder) Workspace(_ context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+	r.requests = append(r.requests, q)
+	return domain.WorkspaceView{}, nil
+}
+
+func checkOutputConfirmation(t *testing.T, g *Game, project, run string) {
+	t.Helper()
+	recorder := &outputRecorder{}
+	g.runtimeInfo.Queries = recorder
+	key := g.queryActions("Review output deletion", false)
+	if !key.Exact || len(key.Choices) != 1 {
+		t.Fatal("missing local review")
+	}
+	for _, label := range []string{"Delete output", "Confirm Delete output"} {
+		g.invokeAction(key.Choices[0].Address)
+		if focusLabel(g.nav.target.w) != label {
+			t.Fatal("incorrect review target")
+		}
+		button := g.nav.target.w.(*widget.Button)
+		button.Click()
+		button.Click()
+		event.ExecuteDeferred()
+		g.projects.workers.Wait()
+		if label == "Delete output" && len(recorder.requests) != 0 {
+			t.Fatal("repeated first click bypassed confirmation")
+		}
+	}
+	if len(recorder.requests) != 1 {
+		t.Fatal("unexpected output request count", len(recorder.requests))
+	}
+	q := recorder.requests[0]
+	if q.Action != "delete-artifact" || q.ProjectID != project || q.ID != run {
+		t.Fatal("wrong output request")
 	}
 }

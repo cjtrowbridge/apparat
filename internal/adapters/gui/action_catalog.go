@@ -32,6 +32,7 @@ func (g *Game) actionCatalog() []catalogAction {
 		actions = append(actions, catalogAction{hud.Destination{Address: key, Name: name, Path: path}, open})
 	}
 	g.bubbleActions(add)
+	g.taskOutputActions(add)
 	g.deviceAlertActions(add)
 	g.refreshActions(add)
 	g.matrixActions(add)

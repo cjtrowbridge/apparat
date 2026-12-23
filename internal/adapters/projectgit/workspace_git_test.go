@@ -4,13 +4,17 @@ package projectgit
 
 import (
 	"errors"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/go-git/go-billy/v5"
+	"github.com/go-git/go-billy/v5/memfs"
 	"github.com/go-git/go-billy/v5/osfs"
+	git "github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/cache"
 	"github.com/go-git/go-git/v5/storage/filesystem"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -47,5 +51,104 @@ func TestReferenceReplacementFailurePreservesOriginal(t *testing.T) {
 	_, err = os.Stat(requirePath + ".lock")
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("leaked lock")
+	}
+}
+
+// Simulate provider acknowledgement loss after the rename took effect.
+type lostPublication struct {
+	billy.Filesystem
+	target string
+}
+
+func (f *lostPublication) Rename(from, to string) error {
+	err := f.Filesystem.Rename(from, to)
+	if err == nil && f.target != "" && to == f.target {
+		f.target = ""
+		return errors.New("fixture lost acknowledgement")
+	}
+	return err
+}
+
+func TestWorkspaceGitPublicationRecovery(t *testing.T) {
+	meta := &lostPublication{Filesystem: memfs.New()}
+	work := memfs.New()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	open := func() *git.Repository {
+		t.Helper()
+		repo, err := git.Open(filesystem.NewStorage(meta, cache.NewObjectLRUDefault()), work)
+		check(err)
+		return repo
+	}
+	_, err := git.Init(filesystem.NewStorage(meta, cache.NewObjectLRUDefault()), work)
+	check(err)
+	const path = "example.txt"
+	current := ""
+	write := func(body string) {
+		t.Helper()
+		f, err := work.Create(path)
+		check(err)
+		_, err = f.Write([]byte(body))
+		check(err)
+		check(f.Close())
+		current = body
+	}
+	q := domain.WorkspaceRequest{Path: path, Base: Digest("reviewed"), Action: "stage"}
+	apply := func() error {
+		_, err := GitOnFilesystems(t.Context(), meta, work, q, func(string) (string, error) {
+			return current, nil
+		})
+		return err
+	}
+	lost := func(target string) {
+		t.Helper()
+		meta.target = target
+		err := apply()
+		if err == nil || meta.target != "" || !strings.Contains(err.Error(), "fixture lost acknowledgement") {
+			t.Fatal("publication did not reach the acknowledgement boundary", err)
+		}
+	}
+	write("reviewed")
+	lost("index")
+	write("changed")
+	if apply() == nil {
+		t.Fatal("stale stage replaced the reviewed contents")
+	}
+	idx, err := open().Storer.Index()
+	check(err)
+	entry, err := idx.Entry(path)
+	check(err)
+	if entry.Hash != plumbing.ComputeHash(plumbing.BlobObject, []byte("reviewed")) {
+		t.Fatal("previously staged bytes lost")
+	}
+	q.Action = "commit"
+	q.Argument = "fixture"
+	if apply() == nil {
+		t.Fatal("changed working file accepted")
+	}
+	write("reviewed")
+	head, err := open().Reference(plumbing.HEAD, false)
+	check(err)
+	lost(head.Target().String())
+	first, err := open().Head()
+	check(err)
+	if apply() == nil {
+		t.Fatal("duplicate commit accepted")
+	}
+	repo := open()
+	last, err := repo.Head()
+	check(err)
+	commit, err := repo.CommitObject(last.Hash())
+	check(err)
+	file, err := commit.File(path)
+	check(err)
+	body, err := file.Contents()
+	check(err)
+	if last.Hash() != first.Hash() || commit.NumParents() != 0 || body != "reviewed" {
+		t.Fatal("lost acknowledgement changed commit history or contents")
 	}
 }

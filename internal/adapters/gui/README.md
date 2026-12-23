@@ -210,7 +210,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 
 - `workspace_terminal.go`: Routes terminal lifecycle, controller handoff and bounded input via workspace operations.
 
-- `workspace_tasks.go`: Presents project tasks, artifacts and local chat in the workspace detail pane.
+- `workspace_tasks.go`: Presents project tasks, artifacts and local chat in the workspace detail pane. Only verified local run details offer deletion. The review action focuses the button without approving deletion. TestTaskOutputControls covers the two layouts and stale requests.
 
 - `workspace_live.go`: Releases directory watches when the Projects view loses focus or changes owner.
 
@@ -219,7 +219,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 - `file_document.go`: Owns view, edit, cancel and save controls for the selected document.
 - `document_surface.go`: Renders multiline UTF-8 text, selection and caret and receives keyboard, touch and IME edits inside the workspace.
 - `document_exchange.go`: Exchanges text with the clipboard and imports optional Linux external working copies as scoped drafts.
-- `file_document_test.go`: Verifies view-first opening, draft cancellation and undo, checkout-bound saves and external text validation.
+- `file_document_test.go`: Verifies view-first opening, draft cancellation and undo, checkout-bound saves and external text validation. Its output recorder also verifies exactly one request for a confirmed local run without touching real artifacts.
 
 - `global_session.go`: Anchors the global prompt, retains the in-memory draft and focuses its editor during a PTT handoff. Manual entry uses the canvas editor and its platform IME connection. Voice entry keeps the keyboard dismissed until the user taps or activates Prompt.
 - `ptt_drag.go`: Captures mouse and touch before HUD or arcade input and handles the lock and global destinations.

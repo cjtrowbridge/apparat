@@ -137,3 +137,19 @@ Exercise the live subscription row through a routed owner with two views of one 
 [Shared watch evidence](../../journal/2026-12-22.md#phase-11c-and-stage-05--shared-workspace-watches) passed twice on isolated Linux workers. The authenticated watch replays retained invalidations as one fresh reset and falls back to the same reset after compaction. The separate cross-device load and Android export checks remain open.
 
 [Deep directory verification](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches) covers the Phase 11C foreground reader limit, including reconnect cursors and legacy worker capacity. The physical checks remain open.
+
+### V10 · Owner interruption after artifact creation
+
+Use a disposable owner and a SQLite trigger to interrupt the run completion write after publishing the artifact. Exit the child without closing the database. Reopen through normal startup and verify run history, duplicate admission and artifact access, then run a new approved task with different content. Never interrupt an installed worker.
+
+### V10 · Interrupted Git publication
+
+Use an in-memory Git fixture for lost acknowledgements of index and branch publication. Verify a changed working file blocks stale staging, the reviewed index survives, and a duplicate commit cannot create a second entry after a lost branch acknowledgement.
+
+[Owner task and Git write interruption](../../journal/2026-12-22.md#v10--owner-task-and-git-write-interruption) passed twice under the race detector in the isolated fixtures. Keep live host migration, scheduled tasks and physical permissions separate.
+
+### Phase 11C and V20 · PR-16.delete
+
+The workspace screen offers Delete output on remote runs even though the worker protocol excludes it. Check the rendered remote and local views at both widths. Keep deletion local, bind confirmation to the selected project and run and make the catalog review-only. Verify stale actions and Back without deleting user data.
+
+[Rendered task controls](../../journal/2026-12-22.md#v20--local-output-deletion) passed at 390 and 1280 pixels. The local control binds confirmation to project and run. The remote API and its permissions are unchanged. Physical input and interrupted deletion checks remain open.

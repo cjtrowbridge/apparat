@@ -74,9 +74,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Reserve the incomplete component on a disposable Linux volume. Simulate allocation failure before fetch, reject concurrent staging and resume after cancellation and interrupted local import.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
-### Stage 0 audit through 0.2.50
+### Stage 0 audit through 0.2.51
 
-The [release checks](../../journal/2026-12-22.md#0250-delivery-and-changed-terminal-targets) included 165 race tests and 49 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
+The [release checks](../../journal/2026-12-22.md#0251-release-stamp) included 169 race tests and 49 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |

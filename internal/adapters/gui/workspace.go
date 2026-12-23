@@ -346,7 +346,7 @@ func (g *Game) workspaceActions(c *widget.Container, labels ...string) {
 		label, action := labels[i], labels[i+1]
 		confirm := false
 		switch action {
-		case "terminal-stop", "terminal-take", "delete-artifact", "delete", "move", "switch", "commit", "discard", "rebase", "resolve", "run", "save":
+		case "terminal-stop", "terminal-take", "delete", "move", "switch", "commit", "discard", "rebase", "resolve", "run", "save":
 			confirm = true
 		}
 		if confirm && w.confirmation == action {

@@ -126,7 +126,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 11 | Show task, state, failure reason when present and start time when available. Page newest IDs first, thirty per page. |
 | 12 | Next task page and Older runs require a cursor. External definitions have no Run button. Completed runs offer Open output. |
 | 13 | Result, output and Output details are child views. Attachment selection returns to the project conversation. |
-| 14 | Run requires selection and explicit activation. Deletion changes to Confirm Delete output before dispatch. Recheck remote availability of this control during hardware review. |
+| 14 | Run requires selection and explicit activation. Deletion changes to Confirm Delete output before dispatch. [Deletion review](#pr-16delete--local-output-deletion) is local only. |
 | 15 | Ignore another row activation while the workspace request is pending. Check progress under a slow owner. |
 | 16 | Empty history reports No local Task runs. Separate an unsupported executor from an empty catalog. |
 | 17 | After route loss, open history or reconcile by the original run ID. An unrelated new ID can start a new run. |
@@ -273,3 +273,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | The transcript labels manual, automatic and denied decisions. Keep terminal content and typed replies private. |
 | 27 | TestDenyWithMessage, TestExactCommandApproval, TestTerminalPermissionRefresh and TestAttachedTerminalReconnect cover distinct parts of the flow. |
 | 28 | V10 and V20, planning writer and terminal host. Hardware acceptance still requires a pending approval during physical alternate delivery. |
+
+## PR-16.delete · Local output deletion
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.delete r1. Address kind task-output-review, owner project ID, target run ID. |
+| 2 | Delete output changes to Confirm Delete output. Check the spoken and accessible names on hardware. |
+| 3 | Projects → checkout → Tasks → Run history → result → Open output → Output details. |
+| 4 | Back from details cancels confirmation and returns to the selected result. |
+| 5 | Delete the local run's output while retaining the history entry and other runs using those bytes. |
+| 6 | Shared desktop and narrow detail pane. Remote worker IDs have no local deletion route. |
+| 7 | Project owner reads the run by project and ID. Only completed runs enter deletion. |
+| 8 | Check the current run state and recorded digest at the owner. A cached label grants no authority. |
+| 9 | The first activation changes only the confirmation. The second sends delete-artifact with the same project and run. |
+| 10 | The owner marks the record deleted before checking other references. On success the client reloads history. |
+| 11 | Details show the verified artifact metadata. Keep content and digest out of diagnostics. |
+| 12 | No editable values. Require a valid local project, run and selected detail view without pending work. |
+| 13 | Output details is a child view. Confirmation reuses the existing control. |
+| 14 | A repeated click on the original button cannot confirm. Changing the run invalidates the prior confirmation. |
+| 15 | A pending request prevents a second dispatch. Check the busy label on a slow device. |
+| 16 | An interrupted run has no verified output to delete. Remote details remain readable. |
+| 17 | If the reply is lost, reopen Run history and check the durable state before any further action. |
+| 18 | An old catalog address or button cannot operate on a replacement run. Check removal during review. |
+| 19 | No draft is involved. Deleting output leaves the original source file alone. |
+| 20 | Check history paging and selection after the refresh and after rotation. |
+| 21 | Verify Tab, Shift+Tab and Enter against the current label. Review must never send a request. |
+| 22 | Use the shared D-pad route. Back cancels even after the first activation. |
+| 23 | Test a touch activation and a repeated tap on the stale control. Confirm only on the rebuilt button. |
+| 24 | “Open review output deletion” focuses the local button. A missing or stale target sends no request. |
+| 25 | Render at 390 and 1280 pixels wide. Hardware font scaling and safe insets still require observation. |
+| 26 | Text distinguishes confirmation without color. Keep private checkout names and outputs out of evidence. |
+| 27 | TestTaskOutputControls checks visibility, focus, double activation, stale identity, Back and a synthetic request. TestWorkspaceFileAndArtifactProtection checks retention. |
+| 28 | V10 and V20, project owner. Physical input, accessibility and interrupted removal remain open. |

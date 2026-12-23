@@ -8,12 +8,14 @@ import (
 	"errors"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
+	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 )
 
@@ -308,5 +310,79 @@ func TestWithdrawnProjectCatalog(t *testing.T) {
 		if f.pending != nil {
 			t.Fatal("catalog refresh loop")
 		}
+	}
+}
+
+func TestTaskOutputControls(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		t.Cleanup(g.Close)
+		g.Layout(width, 844)
+		g.projects.store = layoutRegistry{}
+		selectTabThroughStrip(t, g, hud.TabProjects)
+		w := &g.projects.workspace
+		const run = "01M00000000000000000000000"
+		const local = "01M00000000000000000000001"
+		show := func(id string) {
+			g.projects.rows = []domain.Project{{ID: id, Name: "fixture", Available: true}}
+			*w = workspacePanel{id: id, mode: "output-options", runID: run, outputDetails: "fixture"}
+			g.detailOpen[hud.TabProjects] = true
+			g.selectSection(hud.TabProjects, len(projectEntrySections))
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+		}
+		visible := func(label string) bool {
+			for _, target := range g.bodyTargets() {
+				if focusLabel(target.w) == label {
+					return true
+				}
+			}
+			return false
+		}
+		show("worker-fixture/" + local)
+		if visible("Delete output") || g.queryActions("open review output deletion", true).Exact {
+			t.Fatal("remote output offered local deletion", width)
+		}
+		show(local)
+		if !visible("Delete output") {
+			t.Fatal("local output missing deletion", width)
+		}
+
+		match := g.queryActions("open review output deletion", true)
+		if !match.Exact || len(match.Choices) != 1 {
+			t.Fatal("missing output review", width)
+		}
+		key := match.Choices[0].Address
+		g.voiceCommand("open review output deletion")
+		if focusLabel(g.nav.target.w) != "Delete output" || w.confirmation != "" || g.projects.pending != nil {
+			t.Fatal("review must only focus", width, focusLabel(g.nav.target.w), len(g.bodyTargets()), g.actions.mode, g.projects.pending != nil, g.inWorkspace(), w.mode)
+		}
+		b := g.nav.target.w.(*widget.Button)
+		b.Click()
+		event.ExecuteDeferred()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		if !visible("Confirm Delete output") || g.projects.pending != nil {
+			t.Fatal("first activation must require confirmation", width)
+		}
+		g.invokeAction(key)
+		if focusLabel(g.nav.target.w) != "Confirm Delete output" || g.projects.pending != nil {
+			t.Fatal("review confirmed deletion", width)
+		}
+		old := g.nav.target.w.(*widget.Button)
+		w.runID = "01M00000000000000000000002"
+		old.Click()
+		event.ExecuteDeferred()
+		g.invokeAction(key)
+		if !strings.Contains(g.actions.prompt, "no longer available") || g.projects.pending != nil || w.readIssue != "" {
+			t.Fatal("stale output action survived", width)
+		}
+		g.closeActionScreen()
+		g.workspaceBack()
+		if w.mode != "result" || w.confirmation != "" {
+			t.Fatal("Back retained confirmation", width)
+		}
+		show(local)
+		checkOutputConfirmation(t, g, local, run)
 	}
 }

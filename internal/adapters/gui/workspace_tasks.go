@@ -83,7 +83,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		return
 	case "output-options":
 		c.AddChild(g.detailText(w.outputDetails))
-		g.workspaceActions(c, "Delete output", "delete-artifact")
+		g.taskOutputDelete(c, w)
 	case "chat":
 		message, busy := g.projectChatStatus()
 		g.historyMessage(c, message, busy, g.detailPanePreferredWidth()-48)
@@ -250,4 +250,60 @@ func (g *Game) newProjectChat() {
 	w.chatDraft = true
 	w.chatError = false
 	g.workspaceGo("conversation", "")
+}
+
+// The worker API permits reading a run but does not offer deletion.
+// Only a local project with a selected run exposes this control.
+func (g *Game) canDeleteOutput(project, run string) bool {
+	w := &g.projects.workspace
+	return domain.ValidID(project) && domain.ValidID(run) && w.id == project && w.runID == run && w.mode == "output-options" && g.projects.pending == nil && g.inWorkspace()
+}
+
+func (g *Game) taskOutputDelete(c *widget.Container, w *workspacePanel) {
+	project, run := w.id, w.runID
+	if !g.canDeleteOutput(project, run) {
+		return
+	}
+	key := "delete-artifact/" + project + "/" + run
+	confirm := w.confirmation == key
+	label := "Delete output"
+	if confirm {
+		label = "Confirm Delete output"
+	}
+	button := g.projectButton(c, label, func() {
+		if !g.canDeleteOutput(project, run) || confirm != (w.confirmation == key) {
+			return
+		}
+		if !confirm {
+			w.confirmation = key
+			g.layoutDirty = true
+			return
+		}
+		g.workspaceRequest("delete-artifact")
+	})
+	button.GetWidget().CustomData = label
+}
+
+func (g *Game) taskOutputActions(add registerAction) {
+	w := &g.projects.workspace
+	project, run := w.id, w.runID
+	if !g.canDeleteOutput(project, run) {
+		return
+	}
+	add("task-output-review", project, run, "Review output deletion", "Projects / Tasks / Run history / Output details / Review output deletion", func() {
+		if !g.canDeleteOutput(project, run) {
+			return
+		}
+		if g.layoutDirty {
+			g.rebuildUI(g.shell.Snapshot())
+		}
+		targets := g.bodyTargets()
+		for i, target := range targets {
+			switch focusLabel(target.w) {
+			case "Delete output", "Confirm Delete output":
+				g.focusBody(targets, i)
+				return
+			}
+		}
+	})
 }

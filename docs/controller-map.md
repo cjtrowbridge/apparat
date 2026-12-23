@@ -31,7 +31,7 @@ cancels a held capture rather than submitting it.
 ## Debian GUI
 
 - `Ctrl+PageUp` / `Ctrl+PageDown`: previous/next top-level tab.
-- `Alt+1` through `Alt+7`: Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings. Routing and Tasks are selected within Cluster.
+- `Alt+1` through `Alt+7`: Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings. Routing and Tasks are selected within Cluster. Project task outputs are under Projects → checkout → Tasks → Run history. In local Output details, use the shared focus route to reach Delete output. Activate once to review and again to confirm. Back cancels. Saying “open review output deletion” focuses the current button without activating it. Remote output has no deletion control.
 - `Tab` / `Shift+Tab`: next/previous focusable control.
 - Arrows: list, tree, grid, menu, and spatial focus movement.
 - `Enter`: activate or submit.
