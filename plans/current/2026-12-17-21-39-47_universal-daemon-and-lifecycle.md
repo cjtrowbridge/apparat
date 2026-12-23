@@ -210,7 +210,7 @@ A normal Back from Projects followed by launching the packaged 0.2.38 Activity c
 
 - [x] [Retained service reinstall](../../journal/2026-12-22.md#v16--retained-service-reinstall) with the signed desktop generation and simulated user manager.
 - [x] Implement [explicit GUI removal](../../journal/2026-12-22.md#v16--explicit-linux-gui-removal-and-reinstall) through a matching signed headless generation and a verified stopped checkpoint. Preserve daemon identity, service integration and the normal update prohibition on implicit removal. Exercise interrupted selection, reinstall and foreign files on disposable state.
-- [ ] Test removal of owned binaries with retention and separately previewed scoped purge on disposable stopped installations. Require exact path and backup checks. Preserve external checkouts, other accounts, provider storage, cluster history and unrelated units. No live removal.
+- [x] Test [removal of owned binaries](../../journal/2026-12-22.md#v16--signed-0246-worker-recovery) with retention and separately previewed scoped purge on disposable stopped installations. Require exact path and backup checks. Preserve external checkouts, other accounts, provider storage, cluster history and unrelated units. No live removal.
 
 - [x] [0.2.39 Pixel startup](../../journal/2026-12-22.md#pixel-4a-startup-on-0239) verified the same process across root Back and one relaunch. Verified the biometric title, cancellation and Projects recovery. CPU behind the prompt fell to 0.51 s per minute. This does not establish the visible or connected budget.
 
@@ -254,3 +254,18 @@ The [unavailable directory rehearsal](../../journal/2026-12-22.md#v01--unavailab
 - [x] Verify [Linux startup with no HOME and unavailable explicit storage](../../journal/2026-12-22.md#0244-delivery-and-linux-storage-recovery) in private mounts with signed 0.2.44. Physical encrypted-home startup, logout and reboot remain open.
 
 V03 verified the [30-minute display deadline during editing](../../journal/2026-12-22.md#v03--real-personal-display-expiry) in isolation. General pending mutation lookup and other payload classes remain open.
+
+### M2 and M6 · Linux account and manager isolation
+
+- [x] Verify [independent Linux UIDs](../../journal/2026-12-22.md#v02--two-linux-accounts-on-0246) in both directions on the published daemon, including stale endpoints and service replacement in a disposable guest.
+- [x] Verify [unavailable user manager](../../journal/2026-12-22.md#v12--missing-linux-user-manager) at install for both Linux roles with no unit or state changes. Physical login, keyring and encrypted home evidence remains separate.
+- [x] Exercise [real user service installation, automatic restart, manager replacement, supervised upgrade, capacity refusal and removal](../../journal/2026-12-22.md#v01-v12-v13-and-v16--managed-guest-service) inside a disposable Linux guest. Preserve the distinction between this test and physical migration.
+- [x] Verify [updater process loss at five publication boundaries and real ENOSPC during two copies](../../journal/2026-12-22.md#v13--interrupted-managed-upgrades) with the signed adjacent workers and a guest user manager.
+- [x] Test [version floor, later SQLite write and revoked manifest](../../journal/2026-12-22.md#v14--refusing-stale-recovery-on-both-signed-component-sets) with headless and matched desktop packages. Keep first conversion, safe rollback and remote revocation open.
+- [x] Record [CL-05.alert](../../docs/ui/surface-register.md#cl-05alert--cluster-device-requests) in M0 with all 28 fields and the exact boundary between review navigation and approval.
+
+### M2 and V03 · Reconcile a delayed display preference edit
+
+ROADMAP Phases 1 and 8, local owner and attached Settings state. Exercise both adapters when one display loses its acknowledgment and another restores the previous preference. Prevent a delayed retry from changing that newer decision, including across restart and a direct preference save. Support a read-only check of an exact local display edit without repeating the write or granting personal operations. Keep the last receipt for older clients, test legacy conversion and document retention and unknown results. No new GUI action or network operation.
+
+- [x] Verify [superseded preferences and uncertain confirmation](../../journal/2026-12-22.md#v03--superseded-display-edits) on direct and attached clients, with [durable receipt retention](../../docs/database.md#local-display-edit-receipts).

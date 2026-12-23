@@ -5,6 +5,7 @@ package persistence
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
@@ -119,12 +120,106 @@ func (db *DB) ChangeDisplay(ctx context.Context, edit domain.DisplayEdit) error 
 	return db.ChangePreferenceSnapshot(ctx, edit, false)
 }
 
-func (db *DB) ChangePreferenceSnapshot(ctx context.Context, edit domain.DisplayEdit, personal bool) error {
+func validateDisplayEdit(edit domain.DisplayEdit, personal bool) error {
 	_, err := hex.DecodeString(edit.ID)
 	if err != nil || len(edit.ID) != 32 || !edit.State.Valid() || !edit.Base.Valid() ||
 		!personal && (edit.State.Thinking != edit.Base.Thinking || edit.State.TitleModel != edit.Base.TitleModel ||
 			edit.State.DownloadTitleModel != edit.Base.DownloadTitleModel) {
 		return domain.ErrWindowInvalid
+	}
+	return nil
+}
+
+func displayReceiptKey(id string) string {
+	return "display_accepted/v1/" + id
+}
+
+func displayDigest(edit domain.DisplayEdit) (string, error) {
+	body, err := json.Marshal(edit)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(body)
+	return hex.EncodeToString(sum[:]), nil
+}
+
+// Move a legacy last receipt into the durable index before replacing it.
+func retainDisplayEdit(ctx context.Context, tx *sql.Tx, edit domain.DisplayEdit) error {
+	digest, err := displayDigest(edit)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "INSERT INTO local_runtime VALUES(?,?,?) ON CONFLICT(key) DO NOTHING", displayReceiptKey(edit.ID), digest, time.Now().UnixMilli())
+	return err
+}
+
+func lastDisplayEdit(ctx context.Context, tx *sql.Tx) (domain.DisplayEdit, error) {
+	var prior domain.DisplayEdit
+	var raw string
+	err := tx.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key='display_receipt'").Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return prior, nil
+	}
+	if err != nil {
+		return prior, err
+	}
+	err = json.Unmarshal([]byte(raw), &prior)
+	if err == nil {
+		err = validateDisplayEdit(prior, true)
+	}
+	return prior, err
+}
+
+// CheckDisplayEdit confirms past acceptance only. Read the current preferences
+// separately because another client may already have replaced this result.
+func (db *DB) CheckDisplayEdit(ctx context.Context, edit domain.DisplayEdit) error {
+	err := validateDisplayEdit(edit, false)
+	if err != nil {
+		return err
+	}
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	prior, err := lastDisplayEdit(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if prior == edit {
+		return nil
+	}
+	if prior.ID == edit.ID {
+		return domain.ErrWindowConflict
+	}
+	return checkPastDisplayEdit(ctx, tx, edit)
+}
+
+func checkPastDisplayEdit(ctx context.Context, tx *sql.Tx, edit domain.DisplayEdit) error {
+	var recorded string
+	err := tx.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key=?", displayReceiptKey(edit.ID)).Scan(&recorded)
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.ErrDisplayUnknown
+	}
+	if err != nil {
+		return err
+	}
+	want, err := displayDigest(edit)
+	if err != nil {
+		return err
+	}
+	if recorded != want {
+		return domain.ErrWindowConflict
+	}
+	return nil
+}
+
+func (db *DB) ChangePreferenceSnapshot(ctx context.Context, edit domain.DisplayEdit, personal bool) error {
+	err := validateDisplayEdit(edit, personal)
+	if err != nil {
+		return err
 	}
 	tx, err := db.sql.BeginTx(ctx, nil)
 	if err != nil {
@@ -137,25 +232,35 @@ func (db *DB) ChangePreferenceSnapshot(ctx context.Context, edit domain.DisplayE
 	if err != nil {
 		return err
 	}
-	var raw string
-	err = tx.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key='display_receipt'").Scan(&raw)
-	if err == nil {
-		var prior domain.DisplayEdit
-		err = json.Unmarshal([]byte(raw), &prior)
-		if err != nil {
-			return err
-		}
-		if prior.ID == edit.ID {
-			if prior == edit && current == prior.State {
-				return nil
-			}
-			return domain.ErrWindowConflict
-		}
-	} else if !errors.Is(err, sql.ErrNoRows) {
+	prior, err := lastDisplayEdit(ctx, tx)
+	if err != nil {
 		return err
+	}
+	if prior.ID == edit.ID {
+		if prior == edit && current == prior.State {
+			return nil
+		}
+		return domain.ErrWindowConflict
 	}
 	if current != edit.Base {
 		return domain.ErrWindowConflict
+	}
+	err = checkPastDisplayEdit(ctx, tx, edit)
+	if err == nil {
+		return domain.ErrWindowConflict
+	}
+	if !errors.Is(err, domain.ErrDisplayUnknown) {
+		return err
+	}
+	if prior.ID != "" {
+		err = retainDisplayEdit(ctx, tx, prior)
+		if err != nil {
+			return err
+		}
+	}
+	err = retainDisplayEdit(ctx, tx, edit)
+	if err != nil {
+		return err
 	}
 	err = writePreferences(ctx, tx, edit.State)
 	if err != nil {

@@ -87,6 +87,10 @@ func (n *Runtime) SaveSystemThinking(ctx context.Context, level domain.ThinkingL
 	return n.database.SavePreferences(ctx, p)
 }
 
+func (n *Runtime) CheckDisplayEdit(ctx context.Context, edit domain.DisplayEdit) error {
+	return n.database.CheckDisplayEdit(ctx, edit)
+}
+
 func (n *Runtime) ChangeDisplay(ctx context.Context, edit domain.DisplayEdit) error {
 	return n.database.ChangeDisplay(ctx, edit)
 }

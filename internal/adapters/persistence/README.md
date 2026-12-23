@@ -96,7 +96,7 @@ The model_setups local_runtime entry holds the latest completed operation per ta
 
 Keep the cancellation marker and immutable job separate. Exclude cancelled queued rows from dispatch and queue totals and display their cancelled state in history. TestCancelledUnservedRequest covers this even without an eligible worker. TestDesktopPlacement checks all six window values.
 
-- `local_window.go`: Commits a placement and its latest operation receipt atomically for reconnect.
+- `local_window.go`: Commits placement and its latest receipt atomically. Preserves accepted preference edit IDs across direct saves and exposes read-only confirmation. TestLegacyDisplayReceipt covers the older single receipt.
 - `transit.go`: Reads the local binding and active transit directory. TransitCaller verifies the selected worker’s signed replica, audience, revision and participation state for an incoming GUI caller. Missing or invalid records deny directory admission.
 - `interfaces.go`: The desktop daemon reads and replaces legacy interface grants in one transaction. Reject changed revisions, newly unavailable networks and transit without inbound permission.
 - `interfaces_test.go`: Exercises narrow legacy selections, stale edits, lost interfaces, unauthorized transit and revocation in a disposable database.

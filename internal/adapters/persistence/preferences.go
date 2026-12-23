@@ -46,6 +46,16 @@ func (db *DB) SavePreferences(ctx context.Context, p domain.Preferences) error {
 	defer func() {
 		_ = tx.Rollback()
 	}()
+	prior, err := lastDisplayEdit(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if prior.ID != "" {
+		err = retainDisplayEdit(ctx, tx, prior)
+		if err != nil {
+			return err
+		}
+	}
 	err = writePreferences(ctx, tx, p)
 	if err != nil {
 		return err

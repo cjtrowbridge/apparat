@@ -151,7 +151,7 @@ func (s *Server) handle(ctx context.Context, c *net.UnixConn) {
 }
 
 func (s *Server) run(ctx context.Context, r command) result {
-	if r.Display != nil && r.Method != "display-save" {
+	if r.Display != nil && r.Method != "display-save" && r.Method != "display-check" {
 		return result{Code: "invalid"}
 	}
 	var snapshot domain.WindowSnapshot
@@ -181,7 +181,7 @@ func (s *Server) run(ctx context.Context, r command) result {
 			return result{Code: "unavailable"}
 		}
 		return result{Code: "ok", Services: list}
-	case (r.Method == "display" || r.Method == "display-save") && r.After == 0 && r.Edit == nil:
+	case (r.Method == "display" || r.Method == "display-save" || r.Method == "display-check") && r.After == 0 && r.Edit == nil:
 		provider, ok := s.service.(domain.DisplayService)
 		if !ok {
 			return result{Code: "unavailable"}
@@ -196,7 +196,11 @@ func (s *Server) run(ctx context.Context, r command) result {
 		if r.Display == nil {
 			return result{Code: "invalid"}
 		}
-		err = provider.ChangeDisplay(ctx, *r.Display)
+		if r.Method == "display-check" {
+			err = provider.CheckDisplayEdit(ctx, *r.Display)
+		} else {
+			err = provider.ChangeDisplay(ctx, *r.Display)
+		}
 	case r.Method == "status" && r.Edit == nil && r.After == 0:
 		provider, ok := s.service.(interface{ DesktopStatus() domain.DesktopStatus })
 		if !ok {
@@ -216,6 +220,8 @@ func (s *Server) run(ctx context.Context, r command) result {
 	switch {
 	case err == nil:
 		return result{Code: "ok", Snapshot: snapshot}
+	case errors.Is(err, domain.ErrDisplayUnknown):
+		return result{Code: "unknown"}
 	case errors.Is(err, domain.ErrWindowConflict):
 		return result{Code: "conflict"}
 	case errors.Is(err, domain.ErrWindowInvalid):

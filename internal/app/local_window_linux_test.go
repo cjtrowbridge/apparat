@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -196,5 +197,123 @@ func TestLocalWindowDisconnect(t *testing.T) {
 	t.Logf("100 local reads median %v p95 %v", times[49], times[94])
 	if times[94] > 50*time.Millisecond {
 		t.Fatal("local read budget exceeded")
+	}
+}
+
+func TestDisplayReplay(t *testing.T) {
+	for _, transport := range []string{"direct", "socket"} {
+		t.Run(transport, func(t *testing.T) {
+			path, endpoint := windowFixture(t)
+			ctx := t.Context()
+			n := openWindow(t, path)
+			var client domain.DisplayService = n
+			if transport == "socket" {
+				server, err := localclient.Listen(ctx, endpoint, n)
+				mustInference(t, err)
+				defer server.Close()
+				client = endpoint
+			}
+			base, err := client.Preferences(ctx)
+			mustInference(t, err)
+			changed := base
+			changed.Font = 18
+			first := domain.DisplayEdit{ID: strings.Repeat("a", 32), Base: base, State: changed}
+			restore := domain.DisplayEdit{ID: strings.Repeat("b", 32), Base: changed, State: base}
+			err = client.CheckDisplayEdit(ctx, first)
+			if !errors.Is(err, domain.ErrDisplayUnknown) {
+				t.Fatal("unseen ID reported as accepted", err)
+			}
+			mustInference(t, client.ChangeDisplay(ctx, first))
+			mustInference(t, client.CheckDisplayEdit(ctx, first))
+			mustInference(t, client.ChangeDisplay(ctx, first))
+			mustInference(t, client.ChangeDisplay(ctx, restore))
+			mustInference(t, client.CheckDisplayEdit(ctx, first))
+			mustInference(t, client.CheckDisplayEdit(ctx, restore))
+			other := first
+			other.State.Font = 20
+			err = client.CheckDisplayEdit(ctx, other)
+			if !errors.Is(err, domain.ErrWindowConflict) {
+				t.Fatal("changed content confirmed", err)
+			}
+			other.State.TitleModel = "model:latest"
+			err = client.CheckDisplayEdit(ctx, other)
+			if !errors.Is(err, domain.ErrWindowInvalid) {
+				t.Fatal("personal operation checked with display grant", err)
+			}
+			err = client.ChangeDisplay(ctx, first)
+			if !errors.Is(err, domain.ErrWindowConflict) {
+				t.Fatal("delayed retry accepted after restore", err)
+			}
+			got, err := client.Preferences(ctx)
+			if err != nil || got != base {
+				t.Fatal("restored preference lost")
+			}
+			mustInference(t, n.database.Close())
+			n = openWindow(t, path)
+			mustInference(t, n.CheckDisplayEdit(ctx, first))
+			mustInference(t, n.CheckDisplayEdit(ctx, restore))
+			err = n.ChangeDisplay(ctx, first)
+			if !errors.Is(err, domain.ErrWindowConflict) {
+				t.Fatal("accepted old operation after restart", err)
+			}
+			first.ID = strings.Repeat("c", 32)
+			mustInference(t, n.ChangeDisplay(ctx, first))
+		})
+	}
+}
+
+type uncertainDisplay struct {
+	*Runtime
+	calls atomic.Int32
+}
+
+func (*uncertainDisplay) DesktopStatus() domain.DesktopStatus {
+	return domain.DesktopStatus{Role: "relay"}
+}
+
+func (s *uncertainDisplay) ChangeDisplay(ctx context.Context, edit domain.DisplayEdit) error {
+	call := s.calls.Add(1)
+	if call == 3 {
+		return domain.ErrUnavailable
+	}
+	err := s.Runtime.ChangeDisplay(ctx, edit)
+	if err != nil {
+		return err
+	}
+	if call == 2 {
+		err = s.SavePreferences(ctx, edit.Base)
+		if err != nil {
+			return err
+		}
+	}
+	return domain.ErrUnavailable
+}
+
+func TestDisplayReconciliation(t *testing.T) {
+	ctx := t.Context()
+	path, _ := windowFixture(t)
+	root := filepath.Dir(path)
+	source := &uncertainDisplay{Runtime: openWindow(t, path)}
+	server, err := localclient.Publish(ctx, root, source)
+	mustInference(t, err)
+	defer server.Close()
+	d, err := localclient.Attach(ctx, root)
+	mustInference(t, err)
+	p, err := d.Preferences(ctx)
+	mustInference(t, err)
+	p.Font = 18
+	mustInference(t, d.SavePreferences(ctx, p))
+	p.Font = 20
+	err = d.SavePreferences(ctx, p)
+	if !errors.Is(err, domain.ErrWindowConflict) {
+		t.Fatal("superseded acceptance reported as current", err)
+	}
+	err = d.SavePreferences(ctx, p)
+	if !errors.Is(err, localclient.ErrUnavailable) {
+		t.Fatal("unconfirmed operation reported as accepted", err)
+	}
+	current, err := d.Preferences(ctx)
+	if err != nil || current.Font != 18 || source.calls.Load() != 3 {
+		t.Fatal("reconciliation retried a mutation or changed the winning preference")
 	}
 }

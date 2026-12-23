@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"sync"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -64,6 +65,11 @@ func (e Endpoint) Preferences(ctx context.Context) (domain.Preferences, error) {
 	return *reply.Preferences, nil
 }
 
+func (e Endpoint) CheckDisplayEdit(ctx context.Context, edit domain.DisplayEdit) error {
+	_, err := e.call(ctx, command{Method: "display-check", Display: &edit})
+	return err
+}
+
 func (e Endpoint) ChangeDisplay(ctx context.Context, edit domain.DisplayEdit) error {
 	_, err := e.call(ctx, command{Method: "display-save", Display: &edit})
 	return err
@@ -99,11 +105,32 @@ func (d *Display) SavePreferences(ctx context.Context, p domain.Preferences) err
 	if err != nil {
 		return err
 	}
-	err = e.ChangeDisplay(ctx, domain.DisplayEdit{ID: editID(), Base: *d.preferences, State: p})
+	edit := domain.DisplayEdit{ID: editID(), Base: *d.preferences, State: p}
+	err = e.ChangeDisplay(ctx, edit)
+	if err != nil && ctx.Err() == nil && !errors.Is(err, domain.ErrWindowInvalid) && !errors.Is(err, domain.ErrWindowConflict) {
+		err = d.reconcileDisplay(ctx, edit, err)
+	}
 	if err == nil {
 		d.preferences = &p
 	}
 	return err
+}
+
+// A lost acknowledgment permits reads only. The accepted operation may
+// already have been superseded by a different display.
+func (d *Display) reconcileDisplay(ctx context.Context, edit domain.DisplayEdit, original error) error {
+	e, err := Discover(d.root)
+	if err != nil || e.CheckDisplayEdit(ctx, edit) != nil {
+		return original
+	}
+	current, err := e.Preferences(ctx)
+	if err != nil {
+		return original
+	}
+	if current != edit.State {
+		return domain.ErrWindowConflict
+	}
+	return nil
 }
 
 func (d *Display) WindowState(ctx context.Context) (domain.WindowState, error) {

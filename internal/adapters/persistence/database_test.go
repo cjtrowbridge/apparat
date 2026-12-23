@@ -360,3 +360,35 @@ func checkDelayedInitialView(t *testing.T, db *DB, worker string, reader Access)
 		t.Fatal("old request survived withdrawal at the same policy revision")
 	}
 }
+
+func TestLegacyDisplayReceipt(t *testing.T) {
+	ctx := t.Context()
+	db := serviceDB(t)
+	base := domain.DefaultPreferences()
+	first := domain.DisplayEdit{ID: strings.Repeat("a", 32), Base: base, State: base}
+	first.State.Font = 18
+	raw, err := json.Marshal(first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.sql.ExecContext(ctx, "INSERT INTO local_runtime VALUES('display_receipt',?,0)", string(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.CheckDisplayEdit(ctx, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.SavePreferences(ctx, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.CheckDisplayEdit(ctx, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.ChangeDisplay(ctx, first)
+	if !errors.Is(err, domain.ErrWindowConflict) {
+		t.Fatal("lost prior receipt on direct preference save", err)
+	}
+}

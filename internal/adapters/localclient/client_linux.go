@@ -44,6 +44,8 @@ func (e Endpoint) call(ctx context.Context, r command) (domain.WindowSnapshot, e
 			if r.Method != "watch" {
 				return empty, ErrFrame
 			}
+		case "unknown":
+			return empty, domain.ErrDisplayUnknown
 		case "conflict":
 			return empty, domain.ErrWindowConflict
 		case "invalid":

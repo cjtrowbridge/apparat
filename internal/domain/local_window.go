@@ -45,7 +45,12 @@ type DisplayEdit struct {
 	State Preferences
 }
 
+// ErrDisplayUnknown means no matching acceptance record is available.
+// A missing record does not authorize automatic resubmission.
+var ErrDisplayUnknown = errors.New("display edit acceptance unknown")
+
 type DisplayService interface {
+	CheckDisplayEdit(context.Context, DisplayEdit) error
 	Preferences(context.Context) (Preferences, error)
 	ChangeDisplay(context.Context, DisplayEdit) error
 }

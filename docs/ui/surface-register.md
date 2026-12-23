@@ -49,7 +49,7 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 | CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
 | CL-04 | settings people groups person group access | ClusterPage with current administrator access. Recheck effective roles. |
-| CL-05 | add discovery manual pairing send receive trust replacement | ClaimWorker and PairDialog. Discovery supplies no authority. |
+| CL-05 | add discovery manual pairing send receive trust replacement alert | ClaimWorker and PairDialog cover setup. [Inline device requests](#cl-05alert--cluster-device-requests) use the approving owner’s inbox. Discovery supplies no authority. |
 | CL-06 | hardware providers models resources usage | Selected fingerprint and inventory. Check loaded versus configured model. |
 | CL-07 | registration alternate update network pause rejoin | ClusterPage and NetworkInterfaces. Confirm the specific worker and check propagation. |
 | CL-08 | remove confirmation cancel retired | Worker membership owner. Test tombstone, preserved history and scratch setup warning on a disposable identity. |
@@ -73,3 +73,38 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 | SE-08 | capabilities providers models limits background | Setup journal and provider inventory. Review without re-enrolling. |
 | SE-09 | doctor smoke logs verify | Read-only diagnostic paths. Redact payloads and credentials. |
 | SE-10 | settings actions | Use each stable Settings action in desktop-inventory. Verify dynamic availability and return focus. |
+
+## CL-05.alert · Cluster device requests
+
+The approving device shows both kinds of request inline. The sender’s setup and the separate worker claim flow have different permissions. These observations cover the approving view on 0.2.46.
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.alert r1 |
+| 2 | Device request · host (OS). The Cluster icon gains a dot. Check the accessible name independently. |
+| 3 | Cluster root, depth zero, above the selector rows. |
+| 4 | Enter through the tab or Review request action. The latter opens the master pane and moves the selected request to the top. |
+| 5 | Decide one pending relay join or encrypted identity transfer. Only the receiver can confirm completion of local setup. |
+| 6 | [Linux GUI](../../internal/adapters/gui/device_alerts_test.go) with a request source. Attached personal sessions use device-requests and device-decision. |
+| 7 | The directory owner must match the pending request. The device key must be unlocked to decide. |
+| 8 | [DeviceRequests](../../internal/app/device_requests.go) prunes expired entries and sorts by expiry. The five-minute deadline belongs to the original request. |
+| 9 | DecideDevice takes the request ID and one decision. Deny ends this request. Block device also persists rejection for that device key. Approve permits the displayed exchange only. |
+| 10 | Poll every two seconds while idle. Drop the old pending read on decision, then refresh. Expire visible rows locally even during a read. |
+| 11 | Show host, OS, purpose, address, local expiry time, device key and block consequences. Identity requests also explain transfer of a password-protected personal key and saved worker directory. |
+| 12 | Deny, Approve, Block device in order. While a decision is pending, disable the other decisions. Opening a request makes no choice. |
+| 13 | No approval popup or code entry. Any receiving device password prompt belongs to that device. |
+| 14 | Check row identity and expiry again before dispatch. An unsuccessful decision explains possible expiry or handling elsewhere. |
+| 15 | A badge can appear while another tab stays active. Preserve focus on that tab. |
+| 16 | No matching requests means no alert rows. A read failure also clears the list, so absence alone cannot establish a decision. |
+| 17 | Retry by polling. Require a new request after expiry and never infer approval from a lost reply. |
+| 18 | Reject a changed owner, locked key, already handled request or stale action. An unavailable request source supplies no new rows. |
+| 19 | No editable draft. Pending requests are temporary. Blocking a key persists beyond the current request. |
+| 20 | The review action scrolls to the top. No paging control. Check focus and scroll after a second request arrives. |
+| 21 | Traverse the three buttons in display order. Explicit activation invokes the focused decision. |
+| 22 | Use shared navigation. Check physical D-pad traversal and Back without sending a decision. |
+| 23 | Tap a single named control. Verify scrolling over a long key never activates a decision. |
+| 24 | The open action uses kind device-request, owner cluster and target request ID. Voice can navigate to review. It cannot decide. |
+| 25 | Rendered at 390 and 1280 pixels wide by 844 high. Verify maximum text scale and safe insets on hardware. |
+| 26 | Purpose and expiry are textual. Keep addresses, fingerprints, passwords and identity material out of logs and public captures. |
+| 27 | TestClusterDeviceAlerts, TestDeviceRequestInbox and TestDeviceRequestExchange passed on 0.2.46. |
+| 28 | Cluster and identity owners. [Timed denial and block](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) and [recovery](../../journal/2026-12-22.md#0246-delivery-and-relay-recheck) used private Linux installations. Keep V19 and V21 hardware input and accessibility checks open. |

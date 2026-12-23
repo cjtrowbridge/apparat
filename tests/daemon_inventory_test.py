@@ -124,4 +124,4 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(registered['receive-identity'],'Enrollment only')
         self.assertEqual(registered['authorize'],'Local consent')
         self.assertEqual({k for k,v in registered.items() if v=='Display'},
-                         {'status','services','read','watch','change','display','display-save'})
+                         {'status','services','read','watch','change','display','display-save','display-check'})
