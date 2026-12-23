@@ -78,7 +78,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-0252"></a>
 
-### Stage 0 audit through 0.2.54
+### Stage 0 audit through 0.2.55
 
 The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached both route columns with injected gestures while locked. The [0.2.54 follow-up](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) verified both unlock notices and 53 GUI checks. Version 0.2.53 passed [174 race checks](../../journal/2026-12-22.md#0253-release-stamp) and 51 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
@@ -88,10 +88,10 @@ The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-tab
 | 0.2 | TestMeshWorkerNameRecovery, TestMeshWorkerPortRecovery, TestDiscoveryIngress and [two guest networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) | Discover a moved physical peer without manual address replacement and check conflicting networks. |
 | 0.3 | TestMeshReportRanking, TestMeshReportValidation and TestMeshReplayCapacity | Follow both physical routes through loss and LAN return. Check the selected path and expiry independently of queue membership. |
 | 0.4 | TestMeshPendingWithdrawal, TestMeshStreamLimits, TestTransitWithdrawal and TestMeshPolicyRecovery | Observe permission withdrawal and connected idle costs on the actual client and bridges. |
-| 0.5 | [Worker process interruption and deep directory checks](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches), TestAttachedMeshSaveRecovery, TestAttachedTerminalReconnect and TestMeshWatchWorkerRestart | Compare live model progress, cancellation and shell recovery on both consoles. See the [service matrix](#stage-0-service-coverage-on-0217). |
+| 0.5 | [Worker process interruption and deep directory checks](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches), TestAttachedMeshSaveRecovery, TestAttachedTerminalReconnect and TestMeshWatchWorkerRestart, plus [terminal input handoff](../../journal/2026-12-22.md#v20--terminal-input-handoff) | Compare live model progress, cancellation and shell recovery on both consoles. See the [service matrix](#stage-0-service-coverage-on-0217). |
 | 0.6 | TestInferenceReceiptPartition, TestMeshPoolBacklog and TestMeshDeviceJobs | Reconcile a physical in-flight job through the surviving bridge with the original claim and provider count. |
-| 0.7 | TestKnowledge, TestKnowledgeProjectScope and rendered controls | [All 17 bounded cases passed](../../journal/2026-12-22.md#stage-07d--complete-handbook-replay-on-0246). Verify connected mobile cost and remaining hardware interaction checks. |
-| 0.8 | [Earlier Files failover](#two-bridge-recovery-on-0219) was observed on hardware. Current probes reached one bridge. | Require the complete live topology and service checks before resuming later stages. |
+| 0.7 | TestKnowledge, TestKnowledgeProjectScope and rendered controls | [All 17 bounded cases passed](../../journal/2026-12-22.md#stage-07d--complete-handbook-replay-on-0246). The [0.2.55 follow-up](../../journal/2026-12-22.md#0255--release-tests-and-handbook-follow-up) missed a compatibility choice. The [candidate replay](../../journal/2026-12-22.md#stage-07d--compatibility-choice-repeated) still missed one global answer. Verify connected mobile cost and remaining hardware interaction checks. |
+| 0.8 | [Earlier Files failover](#two-bridge-recovery-on-0219) was observed on hardware. [Current probes](../../journal/2026-12-22.md#0255-delivery-and-four-personal-displays) reached one bridge. | Require the complete live topology and service checks before resuming later stages. |
 
 ### Stage 0.8 evidence on 0.2.42
 

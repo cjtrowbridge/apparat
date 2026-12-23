@@ -74,7 +74,25 @@ class InventoryTest(unittest.TestCase):
     maxDiff = None
 
     def test_desktop_surface(self):
-        self.assertEqual(FIXTURE.read_text(), inventory())
+        snapshot = FIXTURE.read_text()
+        before, actions = snapshot.split('## Action provider registrations')
+        actions, after = actions.split('## Literal page references')
+        register = (ROOT/'docs/ui/surface-register.md').read_text()
+        rows = re.findall(r'^\| ([A-Z]{2}-\d\d) \| ([^|]+) \| .+ \|$', register, re.M)
+        children = {family+'.'+name for family,names in rows for name in names.split()}
+        declarations = []
+        for line in actions.splitlines(keepends=True):
+            if line.startswith('- '):
+                declaration, _, refs = line.partition(' → ')
+                keys = refs.split()
+                self.assertTrue(keys, 'Missing surface for '+declaration)
+                self.assertEqual(len(keys), len(set(keys)), declaration)
+                self.assertFalse(set(keys)-children, line)
+                line = declaration+'\n'
+            declarations.append(line)
+        actual = (before+'## Action provider registrations'+''.join(declarations)
+                  +'## Literal page references'+after)
+        self.assertEqual(actual, inventory())
 
     def test_action_registration_sources(self):
         actions = inventory().split('## Action provider registrations')[1].split('## Literal page references')[0]
@@ -91,7 +109,7 @@ class InventoryTest(unittest.TestCase):
     def test_surface_records(self):
         pages = (ROOT / 'docs/ui/page-hierarchy.md').read_text()
         register = (ROOT / 'docs/ui/surface-register.md').read_text()
-        families = set(re.findall(r'^(?:\| |\*\*)([A-Z]{2}-\d\d)(?: \||\*\*)', pages, re.M))
+        families = set(re.findall(r'^(?:\| |(?:- )?\*\*)([A-Z]{2}-\d\d)(?: \||\*\*)', pages, re.M))
         rows = re.findall(r'^\| ([A-Z]{2}-\d\d) \| ([^|]+) \| (.+) \|$', register, re.M)
         self.assertEqual(families, {row[0] for row in rows})
         self.assertEqual(len(families), len(rows))
@@ -174,5 +192,5 @@ class InventoryTest(unittest.TestCase):
                 self.assertFalse(named-tests, 'Missing test declarations: '+str(sorted(named-tests)))
         required = {'BO-01.connect','CL-05.alert','PR-16.runs','PR-11.directory','PR-15.isolated',
                     'PR-10.approve','AG-02.terminal','PR-16.delete','CL-02.route',
-                    'AG-02.sessions','CL-02.devices'}
+                    'AG-02.sessions','CL-02.devices','PR-19.paste'}
         self.assertFalse(required-records, 'Missing detailed records: '+str(sorted(required-records)))

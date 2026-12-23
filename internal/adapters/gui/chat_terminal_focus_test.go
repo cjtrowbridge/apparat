@@ -20,10 +20,10 @@ func TestChatTerminalFocus(t *testing.T) {
 	}
 }
 
-func checkChatTerminalFocus(t *testing.T, width int, project string) {
+func renderedChatFixture(t *testing.T, width int, project string) *Game {
 	t.Helper()
 	g := horizontalGame()
-	defer g.Close()
+	t.Cleanup(g.Close)
 	g.Layout(width, 844)
 	if project == "" {
 		selectTabThroughStrip(t, g, hud.TabGlobalSession)
@@ -37,6 +37,12 @@ func checkChatTerminalFocus(t *testing.T, width int, project string) {
 		g.detailOpen[hud.TabProjects] = true
 		g.selectSection(hud.TabProjects, len(projectEntrySections))
 	}
+	return g
+}
+
+func checkChatTerminalFocus(t *testing.T, width int, project string) {
+	t.Helper()
+	g := renderedChatFixture(t, width, project)
 	a, pane := g.currentChatTerminal()
 	pane.selected, pane.state, pane.screen, pane.view = "selected", "Running", "fixture output", ""
 	wideGlobal := project == "" && g.desktopPlanning()
@@ -136,7 +142,7 @@ func checkChatTerminalFocus(t *testing.T, width int, project string) {
 			t.Fatal("terminal did not receive keyboard focus", project, width, view.mode)
 		}
 		live.enqueue("x")
-		if pane.queueID != pane.selected || pane.queue != "x" || *draft != "unsent draft" {
+		if pane.queueTarget.session != pane.selected || pane.queue != "x" || *draft != "unsent draft" {
 			t.Fatal("input reached wrong destination", project, width)
 		}
 		pane.queue = ""
@@ -148,6 +154,87 @@ func checkChatTerminalFocus(t *testing.T, width int, project string) {
 		if wideGlobal {
 			edit(false)
 			break
+		}
+	}
+}
+
+func TestChatTerminalHandoff(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, project := range []string{"", "p"} {
+			g := renderedChatFixture(t, width, project)
+			_, pane := g.currentChatTerminal()
+			pane.selected, pane.state, pane.view = "session", "Running", "terminal"
+			pane.host, pane.environment = "first", "isolated"
+			reads := 0
+			g.runtimeInfo.PasteText = func() (string, error) {
+				reads++
+				return "fixture", nil
+			}
+			refresh := func() catalogAction {
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				for _, action := range g.terminalClipboardActions() {
+					if action.Address.Target == "paste" {
+						return action
+					}
+				}
+				t.Fatal("missing paste", width, project)
+				return catalogAction{}
+			}
+			current := refresh()
+			for _, change := range []string{"host", "environment"} {
+				previous := current
+				old := pane.surface
+				reads = 0
+				old.enqueue("pending")
+				if pane.queue != "pending" {
+					t.Fatal("initial input unavailable")
+				}
+				if change == "host" {
+					pane.host = "second"
+				} else {
+					pane.environment = "Host account"
+				}
+				previous.open()
+				old.enqueue("late")
+				if reads != 0 || len(g.terminalClipboardActions()) != 0 || pane.queue != "pending" {
+					t.Fatal("stale terminal still accepted input before refresh", change, width, project)
+				}
+				current = refresh()
+				previous.open()
+				old.enqueue("late")
+				if current.Address == previous.Address || reads != 0 || pane.queue != "" {
+					t.Fatal("old terminal input survived handoff", change, width, project)
+				}
+				current.open()
+				if reads != 1 || pane.queue != "fixture" {
+					t.Fatal("fresh paste unavailable", change, width, project)
+				}
+				pane.queue = ""
+			}
+			for _, op := range []string{"screen", "input", "resize"} {
+				previous := current
+				reads = 0
+				pane.surface.enqueue("pending")
+				pane.failedRequest(domain.WorkspaceRequest{Action: "chat-terminal-" + op, ID: pane.selected})
+				previous.open()
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				if pane.queue != "" || reads != 0 || pane.surface != nil || len(g.terminalClipboardActions()) != 0 {
+					t.Fatal("unavailable shell still accepted input", op, width, project)
+				}
+				pane.state = "Running"
+				current = refresh()
+				previous.open()
+				if reads != 0 {
+					t.Fatal("reconnected shell accepted stale callback", op)
+				}
+				current.open()
+				if reads != 1 || pane.queue != "fixture" {
+					t.Fatal("reconnected shell did not accept fresh paste", op)
+				}
+				pane.queue = ""
+			}
 		}
 	}
 }

@@ -274,3 +274,5 @@ The project task owner measures admission once after ReserveEntry succeeds and c
 - `task_process_linux_test.go`: TestOwnerTaskProcessRecovery interrupts the completion write on a disposable owner using an SQLite trigger, exits the test subprocess without shutdown and checks startup recovery. The old ID must remain interrupted and unavailable for artifact access. Only a new approved ID may return the updated text.
 
 worker_paths.go keeps one sign-in sample per user and worker in memory. Capture the final dial's reported relay count and elapsed time only after approved login. TestOverlayFallback checks a direct alternate. TestMeshReconnect checks one and two relays. TestWorkerReadIsolation covers delayed and unapproved replies.
+
+TestTerminalInputHandoff in chat_terminal_wait_test.go binds a disposable global session after preparing local input and resize. workspace_terminal.go checks the private display's expected checkout before selecting a terminal owner. A stale request must fail without a worker call or shell. See the private terminal request in docs/api.md for older peers.

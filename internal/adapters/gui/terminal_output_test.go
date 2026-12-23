@@ -89,7 +89,7 @@ func TestTerminalOutputClipboard(t *testing.T) {
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)
 		stale.paste()
-		if pane.queue != "echo café" || g.terminalOutput == o {
+		if pane.queue != "" || g.terminalOutput == o {
 			t.Fatal("stale paste reached new terminal")
 		}
 		pane.history = value

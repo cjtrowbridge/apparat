@@ -688,3 +688,11 @@ The [two-console readmission regression](../../journal/2026-12-22.md#stage-04-an
 The [directory state tests](../../journal/2026-12-22.md#stage-07--directory-states-after-0253) cover an identity change during the query and a display with no personal access. Physical signed-out rendering and authenticated recovery are separate checks.
 
 [0.2.54 delivery](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) confirmed both locked messages on Pixel and 53 GUI checks. Only the primary physical bridge answered. Keep Stage 0.8 and the service matrix open.
+
+[0.2.55 physical checks](../../journal/2026-12-22.md#0255-delivery-and-four-personal-displays) verified installation and the separate network control. The Pixel had no direct TCP path to any worker. Steam Machine was reachable and cj-chromebase remained offline. Do not count this as an authenticated request or alternate delivery.
+
+### Stage 0.7d · Incompatible inference after the route column update
+
+Repeat the failed compatibility case in each scope with the same model, article path, question, tool, schema and expected choice. Clarify the distinction between inventory contact and inference readiness in the article and measure the revised guidance with the same replay. Preserve failed attempts in the journal.
+
+[Controlled compatibility replays](../../journal/2026-12-22.md#stage-07d--compatibility-choice-repeated) passed three of six on the release and five of six on the candidate. All twelve looked up the expected article. A correct lookup still permits an incorrect conclusion. Keep this limitation distinct from live service readiness.

@@ -18,6 +18,8 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 
 ## Controls and owners
 
+Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-provider-registrations) connect declarations to the child keys below. Shared constructors can cover several controls. The direct construction in actionCatalog builds the command directory entry for each registration. For dynamic destinations, check the selected instance and authority at activation. These links establish static coverage only.
+
 | Family | Stable child keys | Authority and observable effect |
 | --- | --- | --- |
 | BO-01 | connect unlock retry mismatch repair | DesktopStatus and OS key broker. A failed attach leaves the installation unchanged. |
@@ -45,6 +47,9 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 | PR-14 | history branches detail switch rebase conflict | GitSession. Preserve unstaged work and show conflict recovery. |
 | PR-15 | isolated input resize history attach takeover stop | Terminal host and control lease. Never repeat input after disconnect. |
 | PR-16 | definitions confirm runs result output attach delete | Task owner by run ID. Check [durable results and history](#pr-16runs--task-history-and-outputs) after reconnect. |
+| PR-17 | history new rename send newline draft copy info playback | Shared conversation controls. Session owner persists titles and turns. The client owns drafts, clipboard, bubble focus and playback. Verify Stop leaves generation running. |
+| PR-18 | picker save default thinking context cancel | AvailableChatModels and session settings. Recheck administrator rights for a scope default and keep the previous choice on cancellation or refusal. |
+| PR-19 | select copy paste send interrupt navigation scroll | [Live Paste](#pr-19paste--input-to-a-live-chat-terminal). Client clipboard and scroll state. Check the terminal control lease before input. Workspace paste stages a draft while live chat paste sends input. |
 | CL-01 | hardware capacity totals | Inventory and peer observations. Count physical hosts once. |
 | CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
@@ -438,3 +443,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Record only counts and outcomes. Omit passwords, tokens and local identifiers from evidence. |
 | 27 | TestPersonalDisplayCapacity, TestPersonalSessionBoundary and TestDesktopServiceDiscovery. |
 | 28 | V02 and V19, desktop service owner. Verify display capacity separately from native input and platform checks. |
+
+## PR-19.paste · Input to a live chat terminal
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.paste r1. Resolve the conversation, terminal ID, host and shell environment. |
+| 2 | Paste. Check the visible button and the command directory name against the accessible label. |
+| 3 | Project chat or Apparat Global Planning Agent → Terminal or Split → live shell. |
+| 4 | Enter through the button, Ctrl+Shift+V or the live terminal clipboard task. Return focus to the same shell. |
+| 5 | Deliver the requested text, including line breaks, once to the selected terminal. A trailing newline can run a command. |
+| 6 | Desktop can show chat and shell together. Narrow layouts share the terminal controls. Check native clipboard access separately. |
+| 7 | Require a live selected shell and active chat. The global terminal belongs to its assigned device. The owner checks admission and terminal control. |
+| 8 | The client reads the platform clipboard on activation. The terminal owner supplies state and screen updates. Reject a replaced target before reading. |
+| 9 | The terminal-clipboard task queues input for chat-terminal-input. Global input carries the expected checkout to the runtime. |
+| 10 | Invalidate the old action on target change. Rebuild the surface and check the newly displayed host before another paste. |
+| 11 | Review the displayed host, environment, live screen and caret. Keep retained history and live output distinct. |
+| 12 | Offer Paste on live input only. A selection enables Copy. An ended terminal and retained history can still support copying. |
+| 13 | Permission review, shell choices and history take input ownership. Check that a delayed paste cannot act there. |
+| 14 | Reject empty or malformed clipboard text and NUL. The queue holds at most 65,536 bytes. Preserve the selection on a read failure. |
+| 15 | Wait for a Running screen. Observe the response before assuming completion. A successful local clipboard read does not establish execution. |
+| 16 | Exercise an empty clipboard, non-text content and an empty terminal. Verify the visible diagnostic and a new paste after recovery. |
+| 17 | Drop queued input on a failed terminal request or replacement. Inspect the recovered screen before entering anything again. |
+| 18 | Test revoked control, a locked personal session, an expired display lease and an older service without the binding check. |
+| 19 | The separate Projects terminal stages its input in a draft. Live chat Paste sends immediately. Preserve the unsent chat composer in either case. |
+| 20 | Freeze selected output during updates. Check scroll and selection across split layout changes and clear them on a different target. |
+| 21 | Ctrl+Shift+V pastes, Ctrl+Shift+C copies, Ctrl+C interrupts and Ctrl+] returns to navigation. Check Tab order around Copy and Paste. |
+| 22 | Use the D-pad to focus Paste and activate once. Back from history must restore the selected session without input. |
+| 23 | Tap Paste and select output by drag or touch hold. Verify selection remains separate from scroll and resize gestures. |
+| 24 | Resolve the terminal-clipboard task against the live address at invocation. Keep focused dictation and command navigation separate. |
+| 25 | Exercise 390 and 1280 pixel widths. Check keyboard insets, large type and button reachability on hardware. |
+| 26 | Announce focus and error text without exposing clipboard content, terminal bytes or session credentials in logs. |
+| 27 | TestChatTerminalHandoff, TestTerminalInputHandoff, TestTerminalOutputClipboard and TestProjectTerminalClipboardViews cover target changes and rendering. |
+| 28 | V10 and V20. [Packaged Linux baseline](../../journal/2026-12-22.md#v20--linux-terminal-clipboard-baseline-on-0255) and [fixture handoff](../../journal/2026-12-22.md#v20--terminal-input-handoff). Physical Pixel relay transitions and native controller checks remain open. |

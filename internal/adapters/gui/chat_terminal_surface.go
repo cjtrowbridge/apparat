@@ -6,6 +6,8 @@ package gui
 import (
 	"fmt"
 
+	"github.com/cjtrowbridge/apparat/internal/domain"
+
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/exp/textinput"
@@ -19,7 +21,6 @@ import (
 type chatTerminalSurface struct {
 	*widget.TextInput
 	g       *Game
-	id      string
 	address modelAddress
 	t       *chatTerminalPane
 	output  *terminalOutput
@@ -29,7 +30,7 @@ type chatTerminalSurface struct {
 }
 
 func (g *Game) newChatTerminalSurface(a modelAddress, t *chatTerminalPane) *chatTerminalSurface {
-	e := &chatTerminalSurface{TextInput: g.newProjectInput("", ignoreDocumentTextChange), g: g, address: a, id: t.selected, t: t}
+	e := &chatTerminalSurface{TextInput: g.newProjectInput("", ignoreDocumentTextChange), g: g, address: a, t: t}
 	e.GetWidget().CustomData = e
 	size := float64(max(10, min(16, g.prefs.Font)))
 	e.cell = text.Advance("M", mdStyle{mono: true, size: size}.face())
@@ -49,15 +50,47 @@ func (g *Game) newChatTerminalSurface(a modelAddress, t *chatTerminalPane) *chat
 func (e *chatTerminalSurface) PreferredSize() (int, int) {
 	return 44, 44
 }
+func (t *chatTerminalPane) failedRequest(q domain.WorkspaceRequest) {
+	t.queue = ""
+	switch q.Action {
+	case "chat-terminal-screen", "chat-terminal-input", "chat-terminal-resize":
+		if q.ID == t.selected {
+			t.state = "Terminal unavailable. Reopen it from Terminal sessions."
+			t.surface = nil
+			t.size = ""
+		}
+	}
+}
+
+func (t *chatTerminalPane) liveTarget(a modelAddress) terminalOutputID {
+	return terminalOutputID{chat: a, session: t.selected, host: t.host, page: "live", environment: t.environment}
+}
+
+func (t *chatTerminalPane) discardChangedInput(a modelAddress) {
+	if t.state != "Running" || t.queueTarget != t.liveTarget(a) {
+		t.queue = ""
+	}
+}
+
+func (e *chatTerminalSurface) currentInput() bool {
+	t := e.t
+	if e.output == nil || e.g.terminalOutput != e.output || e.output.live != e || e.output.id != t.liveTarget(e.address) {
+		return false
+	}
+	if t.state != "Running" || t.permissionPage || t.chooser || t.hosts || t.controls || t.readingHistory {
+		return false
+	}
+	a, ok := e.g.modelAddress()
+	return ok && a == e.address && (a.project != "" || e.g.ownsPlanningTerminal())
+}
+
 func (e *chatTerminalSurface) enqueue(s string) {
 	t := e.t
-	if s == "" || e.id != t.selected {
+	if s == "" || !e.currentInput() {
 		return
 	}
-	if t.queueID != t.selected {
-		t.queue = ""
-		t.queueID = t.selected
-	}
+	t.discardChangedInput(e.address)
+	t.queueTarget = e.output.id
 	if len(t.queue)+len(s) > 65536 {
 		t.notice = "Terminal input buffer full."
 		e.g.layoutDirty = true
@@ -93,6 +126,10 @@ func (e *chatTerminalSurface) Render(screen *ebiten.Image) {
 }
 func (e *chatTerminalSurface) Update(info *widget.UpdateObject) {
 	e.GetWidget().Update(info)
+	if !e.currentInput() {
+		e.ime.Cancel()
+		return
+	}
 	r := e.GetWidget().Rect
 	if r.Dx() > 0 && r.Dy() > 0 && e.t.pending == nil && e.t.notice == "" {
 		size := fmt.Sprintf("%dx%d", max(20, min(200, int(float64(r.Dx()-8)/e.cell))), max(5, min(80, (r.Dy()-8)/e.line)))

@@ -33,7 +33,8 @@ type chatTerminalPane struct {
 	permissionButton                                     *widget.Button
 	caret, environment                                   string
 	surface                                              *chatTerminalSurface
-	queue, queueID, size                                 string
+	queueTarget                                          terminalOutputID
+	queue, size                                          string
 	controls                                             bool
 	history, historyCursor                               string
 	readingHistory                                       bool
@@ -71,6 +72,9 @@ func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, 
 		return
 	}
 	q := domain.WorkspaceRequest{Action: "chat-terminal-" + action, Thread: a.session, ProjectID: a.project, ID: id, Argument: arg}
+	if a.project == "" && (action == "input" || action == "resize") {
+		q.Base = "terminal/" + t.host
+	}
 	wait := g.currentTerminalWait(a)
 	if wait != nil {
 		q.Correlation = wait.Job
@@ -132,6 +136,7 @@ func (g *Game) pollChatTerminal() {
 		return
 	}
 	if a.project == "" && !g.ownsPlanningTerminal() {
+		t.queue = ""
 		return
 	}
 	if t.pending != nil {
@@ -143,7 +148,7 @@ func (g *Game) pollChatTerminal() {
 				return
 			}
 			if r.err != nil {
-				t.queue = ""
+				t.failedRequest(r.request)
 				t.notice = r.err.Error()
 				g.layoutDirty = true
 				return
@@ -160,12 +165,13 @@ func (g *Game) pollChatTerminal() {
 				return
 			}
 			if r.request.Action == "chat-terminal-bind" {
-				t.environment = ""
+				t.environment, t.queue, t.state, t.screen = "", "", "", ""
 				t.host, t.hosts, t.initialized, t.chooser, t.notice = v.Detail, false, false, false, ""
 				g.layoutDirty = true
 				return
 			}
-			if v.Base != "" {
+			if v.Base != "" && t.host != v.Base {
+				g.layoutDirty = true
 				t.host = v.Base
 			}
 			if r.request.Action == "chat-terminal-list" {
@@ -180,6 +186,9 @@ func (g *Game) pollChatTerminal() {
 			}
 			t.screen = v.Report
 			t.caret = v.Text
+			if t.environment != v.ComparedBase {
+				g.layoutDirty = true
+			}
 			t.environment = v.ComparedBase
 			if t.selected != r.request.ID {
 				t.size = ""
@@ -211,7 +220,6 @@ func (g *Game) pollChatTerminal() {
 		g.requestChatTerminal(a, t, "permissions", "", "")
 		return
 	}
-
 	if t.permissionPage {
 		return
 	}
@@ -228,7 +236,8 @@ func (g *Game) pollChatTerminal() {
 	if g.serviceChatTerminalWait(a, t, wait) || t.view == "" && !g.desktopPlanning() {
 		return
 	}
-	if t.queue != "" && t.queueID == t.selected {
+	t.discardChangedInput(a)
+	if t.queue != "" {
 		chunk := min(4096, len(t.queue))
 		for chunk < len(t.queue) && !utf8.RuneStart(t.queue[chunk]) {
 			chunk--
@@ -249,7 +258,6 @@ func (g *Game) chatViewButtons(c *widget.Container, t *chatTerminalPane) {
 	} {
 		b := g.planningIcon(option.icon, option.label, func() {
 			t.view = option.view
-
 			g.layoutDirty = true
 		})
 		row.AddChild(b)

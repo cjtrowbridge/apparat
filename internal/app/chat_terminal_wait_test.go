@@ -151,3 +151,26 @@ func TestTerminalCallbackRestart(t *testing.T) {
 		t.Fatal("delivered callbacks still pending")
 	}
 }
+
+func TestTerminalInputHandoff(t *testing.T) {
+	ctx := t.Context()
+	db, err := persistence.Open(ctx, t.TempDir()+"/terminal.db")
+	mustInference(t, err)
+	defer func() {
+		_ = db.Close()
+	}()
+	mustInference(t, db.Migrate(ctx))
+	actor := fixtureActor(t, "Owner")
+	n := &Runtime{Keys: actor.device, Personal: actor.person, database: db}
+	session, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	for _, action := range []string{"chat-terminal-input", "chat-terminal-resize"} {
+		q := domain.WorkspaceRequest{Action: action, ID: session, Thread: session, Base: "terminal/"}
+		_, err = db.TerminalProject(ctx, n.PlanningUser(), session, "worker-fixture/checkout")
+		mustInference(t, err)
+		_, err = n.ChatTerminal(ctx, q)
+		if err == nil || !strings.Contains(err.Error(), "terminal host changed") {
+			t.Fatal("stale local request reached a new binding", action)
+		}
+	}
+}

@@ -306,14 +306,16 @@ func (g *Game) chatTerminalWorkspace(a modelAddress, t *chatTerminalPane) widget
 	g.chatTerminalContent(head, a, t)
 	if t.state == "Running" && !t.hosts && !t.controls && !t.chooser && !t.readingHistory && (a.project != "" || g.ownsPlanningTerminal()) {
 		live := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true}))))
-		if t.surface == nil || t.surface.id != t.selected {
+		id := t.liveTarget(a)
+		t.discardChangedInput(a)
+		if t.surface == nil || t.surface.output == nil || t.surface.output.id != id {
+			t.size = ""
 			t.surface = g.newChatTerminalSurface(a, t)
 		} else {
 			reattachEditor(t.surface.TextInput)
 		}
 		e := t.surface
 		row := controlRow(head)
-		id := terminalOutputID{chat: a, session: t.selected, host: t.host, page: "live"}
 		e.output = g.bindOutput(id, e.GetWidget(), row, float64(max(10, min(16, g.prefs.Font))), e)
 		width := g.chatSplitAvailable(a)
 		if g.desktopPlanning() {

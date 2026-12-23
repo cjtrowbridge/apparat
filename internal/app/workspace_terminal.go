@@ -161,6 +161,12 @@ func (n *Runtime) routeChatTerminal(ctx context.Context, q domain.WorkspaceReque
 	if q.Action == "chat-terminal-bind" {
 		return domain.WorkspaceView{Detail: host}, nil
 	}
+	if (q.Action == "chat-terminal-input" || q.Action == "chat-terminal-resize") && q.Base != "" {
+		if q.Base != "terminal/"+host {
+			return domain.WorkspaceView{}, errors.New("terminal host changed before input. Reopen the terminal")
+		}
+		q.Base = ""
+	}
 	if host != "" {
 		q.ProjectID = host
 		q.Action = "global-" + q.Action

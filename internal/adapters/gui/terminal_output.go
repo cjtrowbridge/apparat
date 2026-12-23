@@ -16,8 +16,8 @@ import (
 )
 
 type terminalOutputID struct {
-	chat                        modelAddress
-	session, host, page, cursor string
+	chat                                     modelAddress
+	session, host, page, cursor, environment string
 }
 
 type terminalOutput struct {
@@ -80,15 +80,14 @@ func (o *terminalOutput) frozen() bool {
 	return o.game.bubbleText.pending == p || p.layout != nil && p.layout.selectionStart != p.layout.selectionEnd
 }
 func (o *terminalOutput) copySelection() {
-	if o.game.terminalOutput == o && o.passage.layout != nil {
+	if o.game.terminalOutput == o && o.passage.layout != nil && (o.live == nil || o.live.currentInput()) {
 		o.game.copyDocument(o.passage.selected())
 	}
 }
 func (e *chatTerminalSurface) paste() {
-	if e.output == nil || e.g.terminalOutput != e.output || e.id != e.t.selected || e.t.permissionPage {
+	if !e.currentInput() {
 		return
 	}
-	e.g.bubbleText.clear()
 	e.g.pasteInto(e.enqueue)
 }
 
@@ -195,10 +194,13 @@ func (g *Game) terminalClipboardActions() []catalogAction {
 	if o == nil || o.passage.layout == nil {
 		return nil
 	}
-	if o.live != nil && (o.live.t.permissionPage || o.live.t.selected != o.id.session) {
+	if o.live != nil && !o.live.currentInput() {
 		return nil
 	}
 	owner := o.id.chat.project + "/" + o.id.chat.session + "/" + o.id.host + "/" + o.id.session + "/" + o.id.page + "/" + o.id.cursor
+	if o.id.environment != "" {
+		owner += "/" + o.id.environment
+	}
 	action := func(id, name string, run func()) catalogAction {
 		address := hud.ActionAddress{Operation: "task", Kind: "terminal-clipboard", Owner: owner, Target: id}
 		return catalogAction{hud.Destination{Address: address, Name: name, Path: "Terminal / " + name}, run}

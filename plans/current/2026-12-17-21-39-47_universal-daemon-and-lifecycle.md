@@ -318,10 +318,16 @@ The [calibrated first click](../../journal/2026-12-22.md#m4--first-history-selec
 
 Extend the registration inventory check to the detailed surface register. Reject unregistered or duplicate keys, missing or unordered fields, mismatched record versions and missing named test declarations. Capture the [packaged history and directory checks](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) separately from unresolved hardware coverage.
 
+The [detailed surface checks](../../journal/2026-12-22.md#m0--detailed-surface-evidence) now cover eleven explicit records and reject six deliberately broken inputs. They do not certify visual parity for inherited records.
+
 ### M1–M2 · V02 concurrent personal displays
 
 Exercise the documented four-client limit on the private Linux socket. Require the fifth request to stop before prompting for credentials or taking personal authority, including while an earlier consent is pending. Verify that releasing a connection admits another client, rejection and cancellation return capacity, and permitted readers retain service. Use only disposable client roots and synthetic consent. Keep the same transport, authorization policy and wire version.
 
-The [detailed surface checks](../../journal/2026-12-22.md#m0--detailed-surface-evidence) now cover ten explicit records and reject six deliberately broken inputs. They do not certify visual parity for inherited records.
+The [V02 capacity comparison](../../journal/2026-12-22.md#v02--pending-consent-and-display-capacity) covers independent socket callers and four real packaged displays. [0.2.55 qualification](../../journal/2026-12-22.md#0255-delivery-and-four-personal-displays) verified fifth-client refusal before consent, a replacement client and final disconnect. Keep native handheld and independent account checks separate.
 
-The [V02 capacity comparison](../../journal/2026-12-22.md#v02--pending-consent-and-display-capacity) covers independent socket callers and four real packaged displays. Repeat the full-capacity prompt check on the new release. Keep native handheld and independent account checks separate.
+### M0 · Action ownership
+
+Map each reviewed catalog declaration and direct construction site to the child records in the surface register. Verify the mappings alongside the declaration snapshot. Require an explicit review for a new site or a removed surface. Dynamic operations may use multiple records. Keep the rendered path, invocation and authorization checks separate.
+
+The [catalog audit](../../journal/2026-12-22.md#m0--catalog-to-surface-audit) exposed three missing requirement families. The inventory now checks all captured registration and construction sites against the amended register. Dynamic and physical checks remain open.

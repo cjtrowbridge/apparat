@@ -185,3 +185,5 @@ Terminal command review in global and project chat follows the same eligibility 
 When an owner withdraws Files access, the Projects selector requests a new catalog. The affected project’s commands disappear during the check. A registration missing from the new list closes its detail pane. Terminal-only withdrawal returns to the terminal list. Back, Refresh and the other project destinations retain their existing input routes.
 
 In Cluster Status → Devices use the Columns arrows to reach Via (relays) and Sign-in ms after Last contact. Use the normal focus and activation keys or D-pad and confirm. A horizontal drag moves the table. A vertical drag scrolls the details. These cells are read-only and add no focus stops.
+
+Live chat terminals bind input to the displayed conversation, host, session and shell environment. Change one during a pending paste and verify that keyboard input, deferred Paste and the previous directory selection cannot reach the new shell. A refreshed control should accept a fresh paste once. Verify both chat scopes. Read-only history retains its separate Copy operation.
