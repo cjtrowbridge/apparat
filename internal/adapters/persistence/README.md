@@ -73,7 +73,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 
 - `global_artifact.go`: Revisioned private global transcript replicas and publication receipts.
 
-- `planning_outbox.go`: Stores signed-in planning commands until acknowledged.
+- `planning_outbox.go`: Stores signed-in planning commands until acknowledged. The greatest removed sequence stays in local_runtime so a late replica cannot acknowledge a new message after the queue empties. TestPlanningOutboxDelayedReceipt in messaging_test.go checks legacy entries, duplicate sends, user isolation, transaction rollback, restart and offline backup restoration.
 
 - `inference_intake.go`: Stores authenticated global turn receipts on the receiving worker and tracks delivery to the session home. Repeated identical sends reuse the receipt; conflicting bodies fail.
 - `inference_maintenance.go`: Persists update generations and recovery phases, and restores missed jobs and completion receipts before the worker resumes.
@@ -90,7 +90,7 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 - `planning_checks.go`: persists observed host checklist items by user, session, turn, inference job and operation. Refresh updates each row in place.
 
 - `recent_benchmarks.go`: Timestamps completed jobs once and summarizes the five most recent successful tasks per user and executor. Older rows retain measurements without a completion time.
-- `participation.go`: Persists worker execution preferences and validates signed settings.
+- `participation.go`: Persists worker execution preferences and validates signed settings. InferenceDelivered changes deferred recipients only with an exact finished claim. TestTransferReplicaAndMaintenance checks rollback and repeated confirmation.
 
 The model_setups local_runtime entry holds the latest completed operation per tag. A failed write must surface in setup status. Check persistence with TestDecisionAgreement.
 

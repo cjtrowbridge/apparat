@@ -164,3 +164,7 @@ The [0.2.42 interruption and receiver tests](../../journal/2026-12-22.md#phase-1
 The [timed packaged check](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) verified expiry and subsequent identity and relay refusals on private Linux loopback.
 
 The [packaged retry](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) passed with both 0.2.42 and 0.2.43 approving consoles and a 0.2.43 receiver. No physical device identity was changed.
+
+### Phase 10 and 13 · Recovery records outside the transition window
+
+The [retention review](../../docs/database.md#what-current-queue-cleanup-retains) separates owner history, reader snapshots, pending commands, terminal callbacks and deferred results. The queue window leaves other durable families outside its limit. Keep any future cleanup dependent on explicit retention and recovery rules.

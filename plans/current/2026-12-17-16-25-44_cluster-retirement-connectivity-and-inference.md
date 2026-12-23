@@ -607,3 +607,23 @@ The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#st
 Exercise the same seven synthetic recovery questions with a valid disposable project address and project session facts. Keep global results distinct. Verify article selection before offering the unchanged two choices. Only the handbook tool may run. No real project, chat data or action is required. Record installed-model misses separately from deterministic verification.
 
 The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0243) separates the 0.2.43 regression selection from physical acceptance.
+
+The [two-scope replay](../../journal/2026-12-22.md#stage-07d--two-scope-installed-model-replay) passed 15 of 17 cases. Missing route failed in both scopes. Keep 0.7d open.
+
+### Stage 0.7d · Article-first route diagnosis
+
+The same missing-route question ended without the required article in both scopes. The common prompt contains the requested conclusion alongside an example tool call. Keep evidence rules in the article, name the relevant operation in the prompt and require retrieval before interpreting a reachability check. Preserve ordinary tools, scope, permissions and the original test questions. Check the installed model across both scopes and compare against the 15 of 17 baseline. Do not infer production reliability from a single successful run.
+
+### Stage 0.5–0.6 · Delayed planning receipts
+
+ROADMAP Phases 10 and 13. A second replica can return a matching global transcript after the first acknowledgment removed the local entry. Reproduce a delayed received marker and completion against a newer outbox row. Preserve command ordering, user isolation, outstanding legacy rows and duplicate request deduplication through empty queues and restart. Reconcile against the current owner and retain newer pending turns.
+
+- [x] Verify [delayed acknowledgments](../../journal/2026-12-22.md#stage-06--delayed-global-receipts) on direct and routed replicas, including an initially empty outbox and a legacy first acknowledgment. Keep the physical in-flight check open.
+
+### Stage 0.6 · Deferred result confirmation
+
+Test a late acknowledgment carrying a mismatched claim while an inactive replica becomes eligible for catch-up. A rejected update must leave the deferred result and ownership check intact. Verify valid completed claims and duplicate completion after restart in isolated stores. Do not change a production roster.
+
+- [x] Verify [stale claim rollback, duplicate confirmation and offline restoration](../../journal/2026-12-22.md#stage-06--deferred-delivery-and-offline-restore) using temporary databases.
+
+[The wording experiment](../../journal/2026-12-22.md#stage-07d--rejected-article-first-wording) scored 11 of 17. The proposed wording was reverted. The earlier 15 of 17 result remains the comparison for the unchanged instructions.

@@ -22,7 +22,13 @@ func (db *DB) SavePlanning(ctx context.Context, user, op string, q domain.Global
 	if err != nil {
 		return err
 	}
-	_, err = db.sql.ExecContext(ctx, "INSERT OR IGNORE INTO planning_outbox(user,body) VALUES(?,?)", user, b)
+	// Replicas can acknowledge the same entry after an earlier reply emptied
+	// the queue. Never give a later send the sequence held by that reply.
+	// Include existing rows from installations predating the durable counter.
+	_, err = db.sql.ExecContext(ctx, `INSERT INTO planning_outbox(seq,user,body)
+		VALUES (1 + max(coalesce((SELECT max(seq) FROM planning_outbox),0),
+		  coalesce((SELECT CAST(value AS INTEGER) FROM local_runtime WHERE key='planning_outbox_seq'),0)),?,?)
+		ON CONFLICT(user,body) DO NOTHING`, user, b)
 	return err
 }
 func (db *DB) PlanningEntries(ctx context.Context, user string) ([]PlanningEntry, error) {
@@ -53,8 +59,28 @@ func (db *DB) PlanningEntries(ctx context.Context, user string) ([]PlanningEntry
 	return out, rows.Err()
 }
 func (db *DB) AcknowledgePlanning(ctx context.Context, seq int64, user string) error {
-	_, err := db.sql.ExecContext(ctx, "DELETE FROM planning_outbox WHERE seq=? AND user=?", seq, user)
-	return err
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	// Record the highest removed sequence in the same transaction, including
+	// when the very first action after upgrade is a legacy acknowledgment.
+	_, err = tx.ExecContext(ctx, `INSERT INTO local_runtime(key,value,updated_at_ms)
+		SELECT 'planning_outbox_seq',CAST(seq AS TEXT),unixepoch('subsec')*1000
+		FROM planning_outbox WHERE seq=? AND user=?
+		ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at_ms=excluded.updated_at_ms
+		WHERE CAST(local_runtime.value AS INTEGER)<CAST(excluded.value AS INTEGER)`, seq, user)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "DELETE FROM planning_outbox WHERE seq=? AND user=?", seq, user)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // SessionHome is immutable across membership changes and lost submission acknowledgements.

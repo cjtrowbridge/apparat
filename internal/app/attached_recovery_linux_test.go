@@ -103,7 +103,7 @@ func checkMeshWorkspaceSave(t *testing.T, attached bool) {
 	}
 	operation, err := domain.NewID(time.Now(), nil)
 	mustInference(t, err)
-	save := domain.WorkspaceRequest{ProjectID: id, Path: read.Path, Base: first.Base, ID: operation, Text: "edited", Action: "save"}
+	save := domain.WorkspaceRequest{ProjectID: id, Path: read.Path, Base: first.Base, ID: operation, Text: strings.Repeat("&", domain.WorkspaceTextLimit-4) + "🌐", Action: "save"}
 	relay.Keys.Lock()
 	_, err = workspace(ctx, save)
 	if err == nil {
@@ -114,7 +114,20 @@ func checkMeshWorkspaceSave(t *testing.T, attached bool) {
 	if string(data) != "initial" {
 		t.Fatal("failed save mutated owner checkout")
 	}
+	tooLarge := save
+	tooLarge.Text += "x"
+	tooLarge.ID, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
 	mustInference(t, relay.Keys.Unlock(""))
+	_, err = workspace(ctx, tooLarge)
+	if err == nil {
+		t.Fatal("oversize edit accepted")
+	}
+	data, err = os.ReadFile(file)
+	mustInference(t, err)
+	if string(data) != "initial" {
+		t.Fatal("oversize edit changed the checkout")
+	}
 	closeClient()
 	mustInference(t, n.database.Close())
 	n = open()
@@ -126,13 +139,26 @@ func checkMeshWorkspaceSave(t *testing.T, attached bool) {
 			t.Fatal("retired desktop session saved pending edit")
 		}
 	}
+	base, body, pending, found, err := n.database.RemoteDraft(ctx, n.Personal.Fingerprint(), id, read.Path)
+	mustInference(t, err)
+	if !found || base != first.Base || body != save.Text || pending != operation {
+		t.Fatal("pending edit changed across rejection and reopen")
+	}
 	draft, err := workspace(ctx, read)
 	mustInference(t, err)
 	if draft.Text != save.Text || !draft.Editing {
 		t.Fatal("lost the local draft")
 	}
-	_, err = workspace(ctx, save)
+	retry := save
+	retry.ID, err = domain.NewID(time.Now(), nil)
 	mustInference(t, err)
+	_, err = workspace(ctx, retry)
+	mustInference(t, err)
+	_, _, _, found, err = n.database.RemoteDraft(ctx, n.Personal.Fingerprint(), id, read.Path)
+	mustInference(t, err)
+	if found {
+		t.Fatal("completed edit remained pending")
+	}
 	data, err = os.ReadFile(file)
 	mustInference(t, err)
 	if string(data) != save.Text {
@@ -269,5 +295,85 @@ func checkAttachedDecision(t *testing.T, global bool) {
 	step := chat.Turns[0].Steps[0]
 	if chat.TerminalWait() != nil || len(step.Results) != 1 || step.Decision == nil || *step.Decision != deny {
 		t.Fatal("terminal decision did not resolve once")
+	}
+}
+
+func TestAttachedDraftLock(t *testing.T) {
+	checkDraftAccessLoss(t, false)
+}
+
+func TestAttachedDraftExpiry(t *testing.T) {
+	if os.Getenv("APPARAT_TEST_DISPLAY_EXPIRY") != "1" {
+		t.Skip("optional 30-minute display lease")
+	}
+	checkDraftAccessLoss(t, true)
+}
+
+func checkDraftAccessLoss(t *testing.T, timed bool) {
+	t.Helper()
+	n, _, _, id, root, _ := meshWorkspace(t)
+	ctx := t.Context()
+	path := filepath.Join(root, "marker")
+	mustInference(t, os.WriteFile(path, []byte("initial"), 0600))
+	n.config.DesktopService = true
+	n.config.RootDir = displayRoot(t)
+	f := &fixtureConsent{Runtime: n}
+	server, err := localclient.Publish(ctx, n.config.RootDir, realDisplay{n, f})
+	mustInference(t, err)
+	defer server.Close()
+	display, err := localclient.Attach(ctx, n.config.RootDir)
+	mustInference(t, err)
+	f.approved.Store(true)
+	started := time.Now()
+	first, err := display.Unlock(ctx)
+	mustInference(t, err)
+	read := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
+	file, err := first.Workspace(ctx, read)
+	mustInference(t, err)
+	draft := domain.WorkspaceRequest{ProjectID: id, Path: read.Path, Action: "draft", Base: file.Base, Text: "unsaved"}
+	_, err = first.Workspace(ctx, draft)
+	mustInference(t, err)
+	f.approved.Store(false)
+	wait := 5 * time.Second
+	if timed {
+		wait = 31 * time.Minute
+		t.Log("draft stored, waiting for real display expiry")
+	} else {
+		n.Personal.Lock()
+	}
+	select {
+	case <-first.Context().Done():
+	case <-time.After(wait):
+		t.Fatal("display remained active")
+	}
+	if timed {
+		elapsed := time.Since(started)
+		t.Log("display disconnected after", elapsed)
+		if elapsed < 30*time.Minute || elapsed > 31*time.Minute {
+			t.Fatal("unexpected display lifetime")
+		}
+	}
+	mustInference(t, n.Personal.Unlock([]byte("test password")))
+	_, err = display.Unlock(ctx)
+	if err == nil {
+		t.Fatal("display recovered without fresh consent")
+	}
+	f.approved.Store(true)
+	next, err := display.Unlock(ctx)
+	mustInference(t, err)
+	save := draft
+	save.Action = "save"
+	save.ID, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	_, err = first.Workspace(ctx, save)
+	if !errors.Is(err, localclient.ErrPeer) {
+		t.Fatal("old display recovered access")
+	}
+	got, err := next.Workspace(ctx, read)
+	mustInference(t, err)
+	data, err := os.ReadFile(path)
+	mustInference(t, err)
+	if got.Text != draft.Text || got.Base != draft.Base || string(data) != "initial" {
+		t.Fatal("lock lost the edit or changed the checkout")
 	}
 }

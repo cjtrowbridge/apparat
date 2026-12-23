@@ -107,6 +107,8 @@ Schema 20 adds per-project and per-user workspace grants, client-side remote dra
 
 ### Chat inference recovery
 
+The local planning outbox keeps a sequence for each pending command. Acknowledgment records the largest removed sequence in `local_runtime` under `planning_outbox_seq` and deletes the matching user's entry in one transaction. Each new entry sorts above both this value and any pending rows, including legacy rows. A duplicate pending request from the same user keeps its existing sequence. An empty outbox retains only the counter for this purpose. Restore the counter and outbox together using the same database backup. Older builds can reuse sequence numbers, so avoid reverting while sends are pending.
+
 Migration 22 retires the Personal pool from active views. Migrations 23–27 add the pinned inference roster, immutable job packets, per-attempt ownership and terminal receipts, owner outboxes, user-scoped global sessions, client send and rename outboxes, and publication cursors. Schema checksums remain part of startup validation. The worker reconstructs its hot vote table before confirming any claim. An interrupted local dispatch becomes an indeterminate result. Offline clients replay stable turn IDs. Include the worker artifact root and each project checkout alongside SQLite in backups.
 
 Migration 28 preserves the previous participant identities in `inference_membership`. Session homes, worker intake receipts, originating-device acknowledgements and update generations survive restarts. Older unsent entries retain their turn IDs. The home commits a pending global transcript and its work in one transaction. Ownership receipts continue to fence provider execution during recovery.
@@ -114,6 +116,20 @@ Migration 28 preserves the previous participant identities in `inference_members
 Migration 29 indexes cached transcripts with an unanswered turn. Background sync checks their revision numbers and downloads changed transcripts even after the originating device has acknowledged delivery.
 
 The local_runtime key cpu_fp32_per_second retains the first successful CPU benchmark for the node. Both application entrypoints reuse it when opening the same database.
+
+### What current queue cleanup retains
+
+These rules describe the implemented SQLite stores. They do not authorize a general purge. Back up the owner and account for external artifact storage before attempting recovery.
+
+| Record | When it changes or disappears | Recovery check |
+| --- | --- | --- |
+| [Owner task transitions](../internal/adapters/persistence/queue_retention.go) | The named owner applies signed `pool_history` per cluster and pool. Zero or absent keeps all events. A positive window retains that many recent revisions plus the latest revision per creator and task. It does not remove attempts, leases, policy receipts or artifacts. | TestQueueHistoryWindow and TestPinnedWorkerClaim exercise compaction and catch-up. Check referenced results separately. |
+| [Reader snapshots](../internal/adapters/persistence/replica_apply.go) | A reader keeps the highest revision per task in its own worker, user, device and pool scope. Lost access invalidates that projection. A reset marker prevents earlier replies from recreating it. | TestQueueSnapshotWithdrawalDuringCatchup verifies stale page rejection. A new grant needs a new authorized read. |
+| [Originating chat commands](../internal/adapters/persistence/planning_outbox.go) | Receipt by intake marks the turn received. The client waits for the matching replicated turn before removing its pending entry. Other planning operations follow their own acknowledgment paths. | TestPlanningOutboxDelayedReceipt covers empty queues, late replies, rollback and restore. TestMeshAgreement checks a later turn on a routed client. |
+| [Terminal callbacks](../internal/app/chat_terminal_callback.go) | The client forgets a completed callback after handing it to the local global outbox or receiving success from the project workspace. Global handoff alone cannot establish delivery to the session home. | TestTerminalCallbackRestart checks recovery. Keep the global outbox with the callback store. |
+| [Deferred inference results](../internal/adapters/persistence/participation.go) | A finished claim can still owe a result to an inactive replica. Updating recipients and confirming the exact finished claim share one transaction. A mismatched claim cannot clear the backlog. | TestTransferReplicaAndMaintenance checks a stale claim and repeated confirmation. TestInferenceExpandedReceipt checks late delivery without rerunning the provider. |
+
+The owner history window does not set an age or disk limit on the number of distinct jobs, saved transcripts, signed policy history, usage, receipts or referenced artifacts. Those records can continue to grow. An inactive replica can retain a delivery obligation indefinitely. Check the owner and current grants before drawing conclusions from an offline copy.
 
 ## Daemon migration ownership and recovery
 

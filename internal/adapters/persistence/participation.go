@@ -166,7 +166,9 @@ func (db *DB) InferenceDelivered(ctx context.Context, c domain.InferenceClaim, r
 			}
 		}
 	}
-	_, err = tx.ExecContext(ctx, `UPDATE inference_jobs SET active_delivered=1, delivered=NOT EXISTS(SELECT 1 FROM deferred_results WHERE job=?) WHERE id=? AND claim=? AND state='finished'`, c.Job, c.Job, raw)
+	result, err := tx.ExecContext(ctx, `UPDATE inference_jobs SET active_delivered=1, delivered=NOT EXISTS(SELECT 1 FROM deferred_results WHERE job=?) WHERE id=? AND claim=? AND state='finished'`, c.Job, c.Job, raw)
+	// A stale claim must also roll back the per-replica changes above.
+	err = inferenceChange(result, err)
 	if err != nil {
 		return err
 	}

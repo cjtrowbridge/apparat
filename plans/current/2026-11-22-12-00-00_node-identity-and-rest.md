@@ -161,3 +161,5 @@ The [bootstrap contract and launch checks](../../journal/2026-12-22.md#phase-10-
 Follow the personal-cluster recovery exercise after an interrupted local save. An existing device or person must never be replaced to retry a transfer. Verify explicit fresh approval, user and receiver checks, password failure, directory rollback and restart behavior. Preserve the existing relay-only restriction.
 
 The [interrupted enrollment exercise](../../journal/2026-12-22.md#phase-10--local-enrollment-save-interruption) reproduced the existing command refusal and passed three race rounds after adding a public retry record. Existing unmarked installations cannot prove an interrupted save.
+
+[The signed Linux diagnostic token](../../journal/2026-12-22.md#phase-9--signed-linux-diagnostic-expiry) worked at 294 seconds and was denied at 301 seconds. This private listener test leaves the physical platform matrix open.

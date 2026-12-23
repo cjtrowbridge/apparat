@@ -137,6 +137,7 @@ func checkPersonalResume(t *testing.T, writer, replica inferenceFixture, user *i
 	replica.p.applyReceipts(ctx)
 	writer.p.applyReceipts(ctx)
 	gui.syncPlanning(ctx, user.Fingerprint(), entries, roster, clients)
+	delayed := entries
 	entries, err = db.PlanningEntries(ctx, user.Fingerprint())
 	mustInference(t, err)
 	if len(entries) != 0 {
@@ -148,6 +149,21 @@ func checkPersonalResume(t *testing.T, writer, replica inferenceFixture, user *i
 	last := view.Session.Turns[len(view.Session.Turns)-1]
 	if last.ID != turn || !strings.Contains(last.Reply, "Acceptance project") || len(last.Steps) != 0 {
 		t.Fatal("deterministic resumed turn failed")
+	}
+	// Another observer can still be polling the old accepted turn after
+	// the first observer removed it and the user queued a new message.
+	if len(delayed) != 1 {
+		t.Fatal("unexpected resume queue")
+	}
+	delayed[0].Received = true
+	q.Turn, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	mustInference(t, gui.SavePlanning(ctx, user.Fingerprint(), "global-post", q))
+	gui.syncPlanning(ctx, user.Fingerprint(), delayed, roster, clients)
+	entries, err = db.PlanningEntries(ctx, user.Fingerprint())
+	mustInference(t, err)
+	if len(entries) != 1 || entries[0].Received || entries[0].Request.Turn != q.Turn {
+		t.Fatal("old replica receipt acknowledged a newer message")
 	}
 }
 

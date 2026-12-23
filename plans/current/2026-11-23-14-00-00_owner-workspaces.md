@@ -111,3 +111,13 @@ Drive the existing owner read and save path from independent device sessions und
 ### December 22 · Phase 11C · Terminal screen and scrollback
 
 Verify the restricted owner PTY with an interactive full-screen program, controller change, resizing, restart and history retrieval. Test that multi-byte UTF-8 survives both page and storage chunk boundaries and that byte cursors stay bounded. Preserve inert rendering and existing control authority.
+
+### V03 · Routed edit bounds
+
+Phase 10 and Stage 0.5. Test the largest allowed UTF-8 draft with JSON escaping through direct and attached display paths. Refuse one extra byte without replacing the pending operation or changing the checkout. Reopen the display and database after route loss, require fresh consent, and compare the restored draft, save, conflict and undo results.
+
+Use the same attached daemon during a personal lock. Require the old display to lose access, deny an unapproved reconnection and restore the original draft on explicit reapproval. Distinguish lock-driven invalidation from the timed service lease.
+
+Exercise the actual 30-minute personal display deadline without changing service timing. Use an opt-in isolated run so ordinary test invocations stay bounded. Recheck the old display, explicit consent, owner text and private draft after expiry.
+
+- [x] [Maximum-size routed edits and lock recovery](../../journal/2026-12-22.md#v03--bounded-edits-and-personal-lock) passed direct and attached tests. The timed display lease is a separate check.

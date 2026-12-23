@@ -250,3 +250,5 @@ Exercise the Linux network page with synthetic profile snapshots and delayed own
 ROADMAP Phases 1 and 8 require a shared installation root for Linux. The signed desktop service created a separate temporary database when HOME was missing. Reject an empty directory argument or an implicit relative or unavailable default before installation access. Preserve explicit runtime selection and absolute XDG paths. Verify both roles in private mounts, concurrent readers and a competing owner through an alias. Keep physical logout and reboot separate.
 
 The [unavailable directory rehearsal](../../journal/2026-12-22.md#v01--unavailable-home) preserved the original managed worker fingerprint. Repeat the missing-home checks with the fixed Linux packages.
+
+- [x] Verify [Linux startup with no HOME and unavailable explicit storage](../../journal/2026-12-22.md#0244-delivery-and-linux-storage-recovery) in private mounts with signed 0.2.44. Physical encrypted-home startup, logout and reboot remain open.

@@ -117,7 +117,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `inference_observer.go`: Tracks slot occupancy, waiting eligible jobs and peer round observations and emits coalesced WebSocket hints.
 
-- `inference_recovery_test.go`: TestClientClaimRestart checks a cold executor with two disconnected validators, a missing packet, conflicting reservations and matching receipts. Also tests a missing validator, indeterminate provider recovery and a replicated transcript larger than one HTTP envelope.
+- `inference_recovery_test.go`: TestInferenceAgreement and TestMeshAgreement replay an older accepted turn after the same user queues a new turn and require the new entry to remain unsent. TestClientClaimRestart checks a cold executor with two disconnected validators, a missing packet, conflicting reservations and matching receipts. Also tests a missing validator, indeterminate provider recovery and a replicated transcript larger than one HTTP envelope.
 
 - `global_projects.go`: Federates visible project metadata across the validator roster and reports unavailable workers in tool results.
 
@@ -253,7 +253,7 @@ TestInferenceStopWithoutExecutor checks live and reopened reads for a stopped, i
 
 TestMeshDocumentedFrames checks the guide request against the meshRequest encoder, then checks nonce replay, the synthetic acknowledgement payload and expiry with the production admission and report logic. Its empty binding cannot authenticate anyone.
 
-- `attached_recovery_linux_test.go`: Run TestAttachedMeshSaveRecovery and TestMeshWorkspaceSaveRecovery on Linux. A disposable client loses its route with a pending edit. Compare the direct runtime with a consented personal display after database and socket replacement. Fail on inherited permission, lost draft, stale write or changed checkout after replay.
+- `attached_recovery_linux_test.go`: Run TestAttachedMeshSaveRecovery and TestMeshWorkspaceSaveRecovery on Linux. TestAttachedDraftLock verifies draft recovery after a personal lock and fresh consent on the same daemon. For the real 30-minute deadline use `APPARAT_TEST_DISPLAY_EXPIRY=1 python3 scripts/build_gate.py -- go test -race -timeout 35m -count=1 -run "^TestAttachedDraftExpiry$" ./internal/app` on Linux. Keep the host awake and allow local sockets. An early disconnect, retained authority or missing edit fails the run. A disposable client loses its route with a 64 KiB pending edit containing JSON escapes and a final four-byte character. Reject an extra byte without replacing the pending draft. Compare the direct runtime with a consented personal display after database and socket replacement. Fail on inherited permission, lost draft, stale write or changed checkout after replay.
 
 TestAttachedTerminalReconnect interrupts the only relay while a synthetic project or global terminal question awaits review. A replacement display on a backup route must show the same question and accept exactly one answer. The global case also checks the selected history. The test rejects the command without launching a shell.
 

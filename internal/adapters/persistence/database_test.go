@@ -4,6 +4,7 @@ package persistence
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"strings"
@@ -293,7 +294,15 @@ func TestTransferReplicaAndMaintenance(t *testing.T) {
 		}
 	}
 	exec("INSERT INTO worker_cluster(singleton,cluster,worker,owner_user,authority_device) VALUES(1,'c','executor','u','a')")
-	exec(`INSERT INTO inference_jobs(id,digest,body,state,claim) VALUES('job','digest','{}','finished','{"Executor":"executor"}')`)
+	claim := domain.InferenceClaim{Job: "job", Executor: "executor"}
+	raw, err := json.Marshal(claim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.sql.ExecContext(ctx, `INSERT INTO inference_jobs(id,digest,body,state,claim) VALUES('job','digest','{}','finished',?)`, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
 	check(true)
 	exec("INSERT INTO deferred_results VALUES('job','peer')")
 	exec("INSERT INTO device_participation VALUES('c','peer',1,'a',1,'{}')")
@@ -304,6 +313,25 @@ func TestTransferReplicaAndMaintenance(t *testing.T) {
 	check(true)
 	exec("DELETE FROM device_participation")
 	check(true)
+	roster := domain.InferenceRoster{Peers: []domain.InferencePeer{{ID: "peer"}}}
+	stale := domain.InferenceClaim{Job: "job", Executor: "other"}
+	err = db.InferenceDelivered(ctx, stale, roster)
+	var retained bool
+	countErr := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM deferred_results WHERE job='job' AND worker='peer')").Scan(&retained)
+	if countErr != nil || !retained {
+		t.Fatal("stale receipt lost pending replica", countErr)
+	}
+	check(true)
+	if err == nil {
+		t.Fatal("mismatched claim acknowledged deferred result")
+	}
+	for range 2 {
+		err = db.InferenceDelivered(ctx, claim, roster)
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(false)
+	}
 }
 
 func checkDelayedInitialView(t *testing.T, db *DB, worker string, reader Access) {
