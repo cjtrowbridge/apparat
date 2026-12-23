@@ -139,3 +139,9 @@ Two race rounds of TestModelStagingPressure verified Linux allocation without lo
 On [0.2.36](../../journal/2026-12-22.md#0236-delivery-and-compatibility) both fixture readers observed Downloading in 102 ms, Interrupted in 10.04 s, retry Downloading in 77 ms and Cancelled in under 1 ms. The five packages contain the updated reservation troubleshooting instructions. The interrupted worker, provider and console observers were isolated. Physical Android and second GUI convergence remains open.
 
 [0.2.41 stamped recovery](../../journal/2026-12-22.md#0241-delivery-and-listener-verification) repeated all four observations across two isolated clients. No second physical observer or live transfer restart was available.
+
+### Phase 12 and V21 · Decision model evidence
+
+Audit UI-CL-DG-001 through 020 against the released model matrix and the routed fixture. Extend the existing guide test at the request boundary with synthetic invalid inputs, inconsistent typed answers and unavailable model or digest. Verify a failed decision selection cannot dispatch to ordinary text generation. Separate contract checks from live cell navigation and provider availability.
+
+[Decision Generation audit](../../docs/verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [test results](../../journal/2026-12-22.md#v21--decision-generation-coverage) record per-case evidence. Live inventory, provider behavior and cross-device observations remain separate.

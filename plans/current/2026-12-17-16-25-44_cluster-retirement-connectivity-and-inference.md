@@ -627,3 +627,11 @@ Test a late acknowledgment carrying a mismatched claim while an inactive replica
 - [x] Verify [stale claim rollback, duplicate confirmation and offline restoration](../../journal/2026-12-22.md#stage-06--deferred-delivery-and-offline-restore) using temporary databases.
 
 [The wording experiment](../../journal/2026-12-22.md#stage-07d--rejected-article-first-wording) scored 11 of 17. The proposed wording was reverted. The earlier 15 of 17 result remains the comparison for the unchanged instructions.
+
+[0.2.45 delivery](../../journal/2026-12-22.md#0245-delivery-and-delayed-receipt-recovery) passed with 148 stamped race checks and 48 GUI checks. The physical alternate-route and connected phone gates remain open.
+
+### Stage 0.4 · Pending relay acknowledgment
+
+Use a private two-hop loopback connection to suspend the second acknowledgment while the first GUI loses its personal session. Require the first relay to recheck its current key and access before returning any acknowledgment, route metadata or data stream. Preserve normal supervised transit during personal lock when the device has an independent grant. Verify the unchanged direct path and an approved retry.
+
+- [x] Verify [pending withdrawal and approved retry](../../journal/2026-12-22.md#stage-04--withdrawal-before-acknowledgment) on private loopback. The 12-trial timing comparison used the same direct and routed workload as the earlier check.

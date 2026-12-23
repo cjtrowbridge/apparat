@@ -121,3 +121,5 @@ Use the same attached daemon during a personal lock. Require the old display to 
 Exercise the actual 30-minute personal display deadline without changing service timing. Use an opt-in isolated run so ordinary test invocations stay bounded. Recheck the old display, explicit consent, owner text and private draft after expiry.
 
 - [x] [Maximum-size routed edits and lock recovery](../../journal/2026-12-22.md#v03--bounded-edits-and-personal-lock) passed direct and attached tests. The timed display lease is a separate check.
+
+- [x] [Real display expiry during editing](../../journal/2026-12-22.md#v03--real-personal-display-expiry) retained the local draft and refused the original display after 30 minutes.

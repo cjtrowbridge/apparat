@@ -170,7 +170,13 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	defer func() {
 		_ = next.Close()
 	}()
-	err = n.sendHopAck(ctx, c, q, directory, next)
+	// The next hop may have taken the entire dial budget. Refresh permission
+	// before returning a route report or starting the forwarding loop.
+	current := n.meshDirectory(ctx, q.Cluster)
+	if ctx.Err() != nil || time.Now().Unix() >= q.Expires || identity.Fingerprint(n.Keys.Public()) != self || !n.permitMesh(ctx, q, caller, current) {
+		return
+	}
+	err = n.sendHopAck(ctx, c, q, current, next)
 	if err != nil {
 		return
 	}

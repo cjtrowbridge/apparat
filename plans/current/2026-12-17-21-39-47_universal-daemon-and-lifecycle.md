@@ -252,3 +252,5 @@ ROADMAP Phases 1 and 8 require a shared installation root for Linux. The signed 
 The [unavailable directory rehearsal](../../journal/2026-12-22.md#v01--unavailable-home) preserved the original managed worker fingerprint. Repeat the missing-home checks with the fixed Linux packages.
 
 - [x] Verify [Linux startup with no HOME and unavailable explicit storage](../../journal/2026-12-22.md#0244-delivery-and-linux-storage-recovery) in private mounts with signed 0.2.44. Physical encrypted-home startup, logout and reboot remain open.
+
+V03 verified the [30-minute display deadline during editing](../../journal/2026-12-22.md#v03--real-personal-display-expiry) in isolation. General pending mutation lookup and other payload classes remain open.

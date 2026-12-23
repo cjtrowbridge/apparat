@@ -5,6 +5,7 @@ package app
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -137,6 +138,130 @@ func TestDecisionGuide(t *testing.T) {
 		mustInference(t, json.Unmarshal([]byte(tool["questions"]), &decoded.Questions))
 		if !reflect.DeepEqual(req, decoded) || tool["explanation"] == "" || !req.Accepts(answer) {
 			t.Fatal("inconsistent decision example")
+		}
+		checkRejectedAnswers(t, req, answer)
+	}
+}
+
+// Exercise the decision contract before any client can send a provider request.
+func TestDecisionBounds(t *testing.T) {
+	q := domain.DecisionQuestion{Type: "noul", Instructions: "Did this succeed?"}
+	req := domain.DecisionRequest{Model: "laya:latest", State: json.RawMessage(`"X"`), Questions: map[string]domain.DecisionQuestion{"check": q}}
+	raw, err := json.Marshal(req)
+	mustInference(t, err)
+	size := (64 << 10) - len(raw) + 1
+	state := func(n int) json.RawMessage {
+		return json.RawMessage(`"` + strings.Repeat("x", n) + `"`)
+	}
+	req.State = state(size)
+	if !req.Valid() {
+		t.Fatal("rejected exact request limit")
+	}
+	for _, bad := range []json.RawMessage{state(size + 1), json.RawMessage("null"), json.RawMessage("true"), json.RawMessage("{"), json.RawMessage(`" "`)} {
+		req.State = bad
+		if req.Valid() {
+			t.Fatal("invalid state accepted")
+		}
+	}
+	req.State = json.RawMessage(`{"attempt":1}`)
+	for i := 1; i < 64; i++ {
+		req.Questions[fmt.Sprint(i)] = q
+	}
+	if !req.Valid() {
+		t.Fatal("rejected 64 questions")
+	}
+	req.Questions["extra"] = q
+	if req.Valid() {
+		t.Fatal("accepted more than 64 questions")
+	}
+	req.Questions = map[string]domain.DecisionQuestion{"check": q}
+	for _, bad := range []domain.DecisionQuestion{
+		{Type: "text", Instructions: "Answer freely"},
+		{Type: "score", Instructions: "Rate", Criteria: json.RawMessage(`["only"]`)},
+		{Type: "choice", Instructions: "Pick", Criteria: json.RawMessage(`{"one":"first"}`)},
+		{Type: "noul", Instructions: "Decide", Criteria: json.RawMessage(`{"true":"yes","maybe":"maybe"}`)},
+	} {
+		req.Questions["check"] = bad
+		if req.Valid() {
+			t.Fatal("invalid question accepted", bad.Type)
+		}
+	}
+	req.Questions["check"] = q
+	now := time.Now()
+	inventory := domain.WorkerInventory{Observed: now.Unix(), Version: "fixture", Port: 1, Models: []domain.InventoryModel{{Name: req.Model, Digest: "decision", Text: true}}}
+	packet := domain.ChatRequest{Decision: &req, Model: domain.ModelRef{Provider: "ollama", Name: req.Model, Digest: "decision"}}
+	if inventory.ServeModel(packet, now).Name != "" {
+		t.Fatal("decision request fell back to text")
+	}
+	inventory.Models[0].Digest = "other"
+	inventory.Models[0].Decision = true
+	inventory.Models[0].Text = false
+	if inventory.ServeModel(packet, now).Name != "" {
+		t.Fatal("wrong decision digest selected")
+	}
+	inventory.Models[0].Digest = packet.Model.Digest
+	if inventory.ServeModel(packet, now) != packet.Model {
+		t.Fatal("matching decision model unavailable")
+	}
+	inventory.Retrying = true
+	if inventory.ServeModel(packet, now).Name != "" {
+		t.Fatal("retrying inventory allowed a decision")
+	}
+}
+
+func checkRejectedAnswers(t *testing.T, req domain.DecisionRequest, valid domain.DecisionResult) {
+	t.Helper()
+	bad := valid
+	bad.Model = "different"
+	if req.Accepts(bad) {
+		t.Fatal("accepted a different model")
+	}
+	bad = valid
+	bad.Usage.Output = -1
+	if req.Accepts(bad) {
+		t.Fatal("accepted negative usage")
+	}
+	for name, original := range valid.Answers {
+		bad = valid
+		bad.Answers = maps.Clone(valid.Answers)
+		delete(bad.Answers, name)
+		if req.Accepts(bad) {
+			t.Fatal("accepted missing answer")
+		}
+		reject := func(answer domain.DecisionAnswer) {
+			t.Helper()
+			bad.Answers[name] = answer
+			if req.Accepts(bad) {
+				t.Fatal("accepted inconsistent answer", original.Type)
+			}
+		}
+		reject(domain.DecisionAnswer{Type: "text"})
+		answer := original
+		invalid := 1.1
+		switch original.Type {
+		case "noul":
+			answer.Noul = &invalid
+			reject(answer)
+		case "choice":
+			answer.Choice = "not-an-option"
+			reject(answer)
+		case "score":
+			answer.Legend = nil
+			reject(answer)
+			answer = original
+			wrong := *answer.Score + 0.01
+			answer.Score = &wrong
+			reject(answer)
+		default:
+			t.Fatal("unexpected guide answer type")
+		}
+		if original.Type != "noul" {
+			answer = original
+			answer.Confidence = &invalid
+			reject(answer)
+			answer = original
+			answer.Probabilities = map[string]float64{}
+			reject(answer)
 		}
 	}
 }

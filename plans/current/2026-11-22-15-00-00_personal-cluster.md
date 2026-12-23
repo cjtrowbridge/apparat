@@ -168,3 +168,5 @@ The [packaged retry](../../journal/2026-12-22.md#0243-delivery-and-enrollment-re
 ### Phase 10 and 13 · Recovery records outside the transition window
 
 The [retention review](../../docs/database.md#what-current-queue-cleanup-retains) separates owner history, reader snapshots, pending commands, terminal callbacks and deferred results. The queue window leaves other durable families outside its limit. Keep any future cleanup dependent on explicit retention and recovery rules.
+
+[Signed 0.2.45](../../journal/2026-12-22.md#0245-delivery-and-delayed-receipt-recovery) verified the relay-request deadline and refusal of both request types after a block. Both timed tests used isolated Linux displays.
