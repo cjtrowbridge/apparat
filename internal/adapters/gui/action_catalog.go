@@ -33,6 +33,7 @@ func (g *Game) actionCatalog() []catalogAction {
 	}
 	g.bubbleActions(add)
 	g.taskOutputActions(add)
+	g.registrationActions(add)
 	g.deviceAlertActions(add)
 	g.refreshActions(add)
 	g.matrixActions(add)

@@ -52,6 +52,7 @@ type projectForm struct {
 	externalCopies                                             map[[2]string]externalCopy
 	workspace                                                  workspacePanel
 	dataRoot                                                   string
+	removeButton                                               *widget.Button
 	removeID                                                   string
 	workers                                                    sync.WaitGroup
 	rows                                                       []domain.Project
@@ -274,23 +275,7 @@ func (g *Game) projectControls(c *widget.Container, s hud.Section) {
 					f.editAccount = p.Account
 					g.layoutDirty = true
 				})
-				removeLabel := "Remove from list"
-				if f.removeID == p.ID {
-					removeLabel = "Confirm removal of project records"
-				}
-				g.projectButton(c, removeLabel, func() {
-					if f.removeID != p.ID {
-						f.removeID = p.ID
-						g.layoutDirty = true
-						return
-					}
-					f.removeID = ""
-					g.changeProjects(func(ctx context.Context) error {
-						return store.RemoveProject(ctx, p.ID)
-					})
-					delete(g.selectedSections, hud.TabProjects)
-					g.detailOpen[hud.TabProjects] = false
-				})
+				g.removalButton(c, p)
 			}
 		}
 		return

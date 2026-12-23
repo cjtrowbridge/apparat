@@ -35,7 +35,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | PR-02 | device search public private existing | ProjectDefault and SetupLocalProject on the selected checkout host. |
 | PR-03 | enrollment account repository checkout | GitProviders and GitSession. Recheck account and destination before clone. |
 | PR-04 | folder tree register default | Platform picker and StoreProject. Restore on permission denial. |
-| PR-05 | registration checkout manual vscode | Checkout owner, RemoveProject and platform opener. Separate unregister from file deletion. |
+| PR-05 | registration checkout manual vscode | [Local registration removal](#pr-05registration--local-registration-removal), checkout owner, RemoveProject and platform opener. Separate unregister from file deletion. |
 | PR-06 | chat files editor terminal tasks | Workspace by checkout ID. Verify labels, spacing and tab focus. |
 | PR-07 | index older new general rename fork | Workspace and ForkChat. Preserve source session and pagination. |
 | PR-08 | composer attachments send stop steer preview | ControlChat and WatchChatPreview. Verify pending job and final reply separately. |
@@ -476,3 +476,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Announce focus and error text without exposing clipboard content, terminal bytes or session credentials in logs. |
 | 27 | TestChatTerminalHandoff, TestTerminalInputHandoff, TestTerminalOutputClipboard and TestProjectTerminalClipboardViews cover target changes and rendering. |
 | 28 | V10 and V20. [Packaged Linux baseline](../../journal/2026-12-22.md#v20--linux-terminal-clipboard-baseline-on-0255) and [fixture handoff](../../journal/2026-12-22.md#v20--terminal-input-handoff). Physical Pixel relay transitions and native controller checks remain open. |
+
+## PR-05.registration · Local registration removal
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-05.registration r1. Use the selected local project ID and the current rendered review. |
+| 2 | Remove from list, then Confirm removal of project records. Check accessible names and confirmation width separately. |
+| 3 | Projects → selected checkout → Files → Folder options → Repository details. Missing folders open the registration directly. |
+| 4 | Select a row or focus its removal control through Review project removal. Return to Projects after removal. |
+| 5 | Remove the selected registration and associated records while preserving the checkout and unrelated registrations. |
+| 6 | Exercise a personal desktop client and a narrow local client. A worker summary cannot offer local removal. |
+| 7 | The project must be local, selected, present and outside edit mode. Exclude a pending request or withdrawn project. |
+| 8 | Read the project catalog by registration ID. Replacing the catalog cancels the current review even if an ID survives. |
+| 9 | The first activation only changes the label. Only the new button can call RemoveProject. The owner serializes the change. |
+| 10 | Read the catalog again after the request. Confirm the removed ID disappears and no unrelated entry is removed. |
+| 11 | Check the host-qualified name, folder, checkout status and available task labels before removal. |
+| 12 | Offer Edit registration separately. Hide the removal control while editing or working. |
+| 13 | Confirmation stays inline. Opening a different project or leaving the tab must clear it. |
+| 14 | Reject an old button, repeated first click or duplicated final click. Inspect removal errors before retrying. |
+| 15 | Working and Cancel follow the existing Projects request lifecycle. Verify return after the owner responds. |
+| 16 | Test the last local record and a mixed list with an unavailable folder. An empty list still permits New Project. |
+| 17 | On a lost response read the list before retrying. Never repeat a removal as part of an automatic refresh. |
+| 18 | Reject a stale command after withdrawal. Check unavailable folders retain the local option to remove their registration. |
+| 19 | Switching to Edit registration cancels review. Removing project records can affect saved drafts. Do not promise draft recovery after removal. |
+| 20 | Refresh the list and check selection by ID after reordered rows. A changed index cannot stand for the old project. |
+| 21 | Use keyboard focus and separate activations. Navigation alone must not call the owner. |
+| 22 | Use the D-pad to reach the control. Back from narrow detail returns to the list and clears confirmation. |
+| 23 | Activate by pointer and touch. Switch to another row before confirming, then return and require the original label. |
+| 24 | The registration-review address uses the local project ID. A spoken exact match focuses the current control. It cannot submit either step. |
+| 25 | Check 390 and 1280 pixel layouts, safe insets and large type. Ensure confirmation remains readable with long folder names. |
+| 26 | Expose the changed label to focus navigation. Keep paths, project contents and private names out of diagnostics. |
+| 27 | TestRegistrationRemoval checks selection, voice focus, stale commands, Back, tabs, edit mode, refresh and one confirmed call. TestWithdrawnProjectCatalog covers withdrawal. |
+| 28 | V20, project owner. [Baseline and rendered regression](../../journal/2026-12-22.md#v20--registration-removal-review). The Pixel observing withdrawal on a remote owner remains separate. |

@@ -167,3 +167,15 @@ The [interrupted enrollment exercise](../../journal/2026-12-22.md#phase-10--loca
 ### Phase 10 · Independent interface controls
 
 - [x] Verify the [anonymous bootstrap and advertisement matrix](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) from two separate client networks before grant, during route loss and restoration and after withdrawal. The Linux guest used a profile ID fixture. Physical roaming, reverse hosting and other OS checks remain open.
+
+### Phase 10 · Boundary review on 0.2.56
+
+Use the [release race selection](../../journal/2026-12-22.md#phase-10--identity-and-policy-on-0256) together with the physical and package evidence below. This updates the December 20 assessment. A passed isolated row covers only the named behavior.
+
+| Boundary | Verified | Open |
+| --- | --- | --- |
+| Device identity | Missing pointer, malformed state, failed write cleanup and recovery tests. [Linux native restart and credential loss](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) | Protection conversion and recovery across actual OS entry points. Native Steam Deck, Windows and macOS qualification. |
+| Anonymous discovery | Browser cancellation, expiry, goodbye and duplicate suppression. [Two Linux networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) and [foreground Pixel browsing](../../journal/2026-12-22.md#pixel-4a--foreground-discovery-on-0241) | Physical sleep, roaming with the same address, denied multicast, reverse hosting and native platform scope. |
+| Authenticated network | Pinned claim, expired workspace sessions, denied implicit transit and grant withdrawal. [Separate Wi-Fi control](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) | Changed physical endpoint, overlapping interfaces and full platform ingress matrix. A successful TCP connection cannot prove session authentication. |
+| Loopback diagnostics | Locked manifest lookup, protected owner reads, credential rotation, restart and [observed expiry](../../journal/2026-12-22.md#phase-9--signed-linux-diagnostic-expiry) | Fresh Windows and Android listener census, native local issuance and OS credential recovery. |
+| Private local client | [Two Linux accounts](../../journal/2026-12-22.md#v02--two-linux-accounts-on-0246), enrollment confinement and [mixed Linux clients](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) | Other native clients and remaining M3/M5 session and listener checks. A display lease is separate from an HTTP credential. |

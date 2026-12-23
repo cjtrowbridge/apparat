@@ -174,3 +174,17 @@ The [retention review](../../docs/database.md#what-current-queue-cleanup-retains
 ### Phase 12 · Native model defaults rechecked
 
 The [December 22 read-only audit](../../journal/2026-12-22.md#phase-12--native-model-defaults-on-the-three-surviving-workers) confirmed 19 installed entries on the three active hosts and no context aliases after subsequent pulls. All were unloaded. Full-window execution and physical readiness remain separate.
+
+### Phase 10 and 13 · Seven outcomes on 0.2.56
+
+Reconcile the original scope above with the current Cluster approval flow. The [release tests](../../journal/2026-12-22.md#phase-10--identity-and-policy-on-0256) use isolated identities. Do not restore the older code exchange to satisfy its historical test description.
+
+| Outcome | Accepted evidence | Still required |
+| --- | --- | --- |
+| 1. Personal identity | Portable profile, setup continuity, device naming, interrupted save and native Linux restart | Lost-device and compromise recovery across installations |
+| 2. Pairing | Five-minute inbox, both request kinds, [timed block](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block), independent device keys and fresh approval after interrupted save | Physical identity transfer and recovery on current versions |
+| 3. Claim | Pinned claim, authenticated scope, claim restart and replacement persistence | Complete identity and listener matrix in the node plan |
+| 4. Policy | Signed admin changes and [receipt continuity](../../journal/2026-12-22.md#policy-receipt-continuity) | Lost-authority recovery and physical administration without changing live authority for a test |
+| 5. Replication | Stale snapshots rejected on withdrawal, [two-reader recovery](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles) and restart | Real devices converging across an interrupted operation |
+| 6. Queue | [Active leases through compaction](../../journal/2026-12-22.md#stage-06--retention-with-an-active-lease), signed results and reader withdrawal | Physical cancellation and recovery. The transition window leaves other record families intact. |
+| 7. GUI and hardware | [Verified Pixel installation and Linux terminals](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) | Two physical bridge paths during active work, both chat scopes and outstanding input checks |

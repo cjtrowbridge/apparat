@@ -331,3 +331,5 @@ The [V02 capacity comparison](../../journal/2026-12-22.md#v02--pending-consent-a
 Map each reviewed catalog declaration and direct construction site to the child records in the surface register. Verify the mappings alongside the declaration snapshot. Require an explicit review for a new site or a removed surface. Dynamic operations may use multiple records. Keep the rendered path, invocation and authorization checks separate.
 
 The [catalog audit](../../journal/2026-12-22.md#m0--catalog-to-surface-audit) exposed three missing requirement families. The inventory now checks all captured registration and construction sites against the amended register. Dynamic and physical checks remain open.
+
+[Mixed-version terminal checks](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) covered an actively used global shell and clipboard in both 0.2.19 and 0.2.56 client and service combinations. A previous service cannot enforce a newer display's checkout precondition.

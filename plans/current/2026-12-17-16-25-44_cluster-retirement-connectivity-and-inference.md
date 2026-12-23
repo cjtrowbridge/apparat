@@ -696,3 +696,7 @@ The [directory state tests](../../journal/2026-12-22.md#stage-07--directory-stat
 Repeat the failed compatibility case in each scope with the same model, article path, question, tool, schema and expected choice. Clarify the distinction between inventory contact and inference readiness in the article and measure the revised guidance with the same replay. Preserve failed attempts in the journal.
 
 [Controlled compatibility replays](../../journal/2026-12-22.md#stage-07d--compatibility-choice-repeated) passed three of six on the release and five of six on the candidate. All twelve looked up the expected article. A correct lookup still permits an incorrect conclusion. Keep this limitation distinct from live service readiness.
+
+The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) verified both Linux clipboard paths, the Pixel installation and the worker reachability control. Keep Stage 0.8 open for a live in-flight job and the remaining hardware rows.
+
+[0.2.56 installed model](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) passed mesh onboarding and the global compatibility choice. The project compatibility choice failed despite a correct read. Keep the optional replay limitation visible.

@@ -157,3 +157,5 @@ Exercise V09 with a disposable worker subprocess, a stalled loopback registry an
 Use only a disposable 3 MiB private Linux tmpfs to check the real allocator before resuming the last range. Require an unchanged partial length, no network read, no offer and one remaining range after releasing test storage. Do not fill a host volume.
 
 [Kernel capacity checks](../../journal/2026-12-22.md#v03-and-v09--attached-history-and-staging-boundaries) passed twice on an isolated tmpfs. Native provider volumes and live hardware checks remain separate.
+
+The [0.2.56 race selection](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) covered restart and cancellation in both worker pool and independent subprocess fixtures with two observers. D remains open for the authorized physical observation after Stage 0. Preserve the P40 comparison.

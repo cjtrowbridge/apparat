@@ -356,3 +356,6 @@ services.go checks the directory owner before and after a refresh. On a lock or 
 TestChatTerminalHandoff uses synthetic input and a recording clipboard in both chat scopes at 390 and 1280 pixels. A host or environment change invalidates the old surface and clipboard action address, even for an unchanged terminal ID. chat_terminal_surface.go checks the current input target and chat_terminal.go discards mismatched bytes before dispatch. Recheck TestTerminalOutputClipboard for split view, copy, paste, interrupt, history and session changes.
 
 On a failed live screen, input or resize, failedRequest retires the input surface for that session. Reopen from Terminal sessions to recover fresh state. TestChatTerminalHandoff checks that neither a retained callback nor buffered text survives the failed request and that a fresh paste succeeds after recovery.
+
+- `project_removal_test.go`: Exercises TestRegistrationRemoval at narrow and wide widths with a recording project store. Checks navigation, command focus, stale widgets and duplicate activation without touching a checkout.
+- `project_removal.go`: Resolves the selected local registration and resets its review on navigation, editing and catalog replacement. Review project removal only focuses the current control. TestRegistrationRemoval verifies that the original click cannot confirm a later deletion.

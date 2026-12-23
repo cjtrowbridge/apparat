@@ -115,6 +115,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `planning.go / planningActions / "planning-session", owner, session.ID, "Resume "+session.Description, tab.Title()+" / "+session.Description+" / "+session.Started.Local().Format("Jan 2 15:04:05")` → AG-02.sessions
 - `planning_checklist.go / progressActions / "planning-progress", s.ID+"/"+t.ID, operation, label, fmt.Sprintf("Global chat / %s / Message %d / %s", s.Description, i+1, label)` → AG-01.conversation
 - `pool_tabs.go / poolActions / kind, owner, id, name, path+" / "+name` → CL-09.devices CL-09.users CL-09.policy CL-10.filters CL-10.work
+- `project_removal.go / registrationActions / "registration-review", p.ID, "remove", "Review project removal", path` → PR-05.registration
 - `pull_refresh.go / refreshActions / "refresh", "projects", "catalog", "Refresh projects", "Projects / Refresh projects", g.refreshProjects` → PR-01.refresh
 - `pull_refresh.go / refreshActions / "refresh", g.projects.workspace.id, g.projects.workspace.mode, "Refresh list", "Projects / Refresh list", g.refreshWorkspace` → PR-06.chat PR-06.files PR-06.terminal PR-06.tasks PR-13.changes PR-14.history PR-14.branches
 - `pull_refresh.go / refreshActions / "refresh", "cluster", "inventory", "Refresh cluster", "Cluster / Refresh cluster", g.refreshCluster` → CL-02.devices

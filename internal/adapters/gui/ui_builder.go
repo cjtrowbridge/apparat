@@ -13,6 +13,7 @@ import (
 )
 
 func (game *Game) rebuildUI(snapshot hud.Snapshot) {
+	game.resetRemovalControl()
 	game.prepareScrollRebuild()
 	defer game.detachMissingOutput()
 	if game.actions.mode != "" {
@@ -227,7 +228,6 @@ func (game *Game) handleTabRadioGroupChange(active widget.RadioGroupElement) {
 		}
 	}
 }
-
 func (game *Game) selectTab(index int, button *widget.Button) {
 	for _, tabButton := range game.tabButtons {
 		tabButton.SetState(widget.WidgetUnchecked)

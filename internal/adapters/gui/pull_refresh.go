@@ -154,6 +154,7 @@ func (g *Game) replaceProjects(rows []domain.Project) {
 			}
 		}
 	}
+	g.projects.removeID, g.projects.removeButton = "", nil
 	g.projects.rows = rows
 	f := &g.projects
 	if f.withdrawnProject != "" {

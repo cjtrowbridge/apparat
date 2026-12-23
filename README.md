@@ -185,6 +185,8 @@ The full Cluster view will show:
 
 Project Repos lists working trees registered on this device and live checkout summaries from connected workers you administer. It works offline before the device joins any cluster. SQLite remembers the registration and its stable project ID. The checkout supplies the current Git branch and labeled tasks from a JSON-format .vscode/tasks.json. Apparat displays the labels without running repository commands. A moved or inaccessible checkout can be reconnected, and removing a registration leaves its files intact.
 
+To unregister a local project, open **Files → Folder options → Repository details**. A missing checkout opens directly to its registration. Select **Remove from list**, then **Confirm removal of project records**. Leaving the registration, editing it or reloading the list cancels the review. **Review project removal** in the command directory focuses the button. It cannot confirm removal.
+
 If a worker connection drops, leave the Projects list open. When all failures are temporary, Apparat retries the list after 10, 20, then 40 seconds and once a minute thereafter. Select **Refresh** for an immediate check. A successful read clears the warning. Resolve permission and identity problems before refreshing. Automatic checks never repeat a project change.
 
 Projects keeps **➕ New Project** pinned above the checkout list as you scroll.

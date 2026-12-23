@@ -155,3 +155,11 @@ The workspace screen offers Delete output on remote runs even though the worker 
 [Rendered task controls](../../journal/2026-12-22.md#v20--local-output-deletion) passed at 390 and 1280 pixels. The local control binds confirmation to project and run. The remote API and its permissions are unchanged. Physical input and interrupted deletion checks remain open.
 
 [0.2.52 qualification](../../journal/2026-12-22.md#0252-delivery-and-task-controls) includes local output review, Git acknowledgement loss and task interruption. Hardware control acceptance remains separate.
+
+### Phase 11C and V20 · Packaged registration removal
+
+Use the signed Linux personal display with two disposable local registrations, one unavailable. Verify removal needs confirmation, the other record survives and the registered files remain unchanged. Reopen the database after disconnect. Distinguish local removal from an owner withdrawing a remote registration while the Pixel is reading it.
+
+0.2.56 retained confirmation after switching projects. Require a fresh review after navigation, editing or catalog replacement. Bind the rendered confirmation to the current local registration and reject deferred or repeated clicks. Provide a review-only command that focuses the button without initiating removal. Exercise both widths, action withdrawal and persistence using disposable registrations.
+
+The [baseline and rendered checks](../../journal/2026-12-22.md#v20--registration-removal-review) reproduced and corrected stale local confirmation. Repeat against the published package and inspect both files and registration records.
