@@ -50,6 +50,23 @@ func (r *Ring) Observe(e Event) {
 	default:
 		return
 	}
+	r.record(e)
+}
+
+// TaskAdmitted records only newly reserved work. Keep the phase names
+// separate from client-supplied workspace actions.
+func (r *Ring) TaskAdmitted(start time.Time, correlation string) func(error) {
+	if !domain.ValidID(correlation) {
+		correlation = ""
+	}
+	admitted := time.Now()
+	r.record(Event{Operation: "task-admission", Correlation: correlation, Elapsed: admitted.Sub(start).Microseconds()})
+	return func(err error) {
+		r.record(Event{Operation: "task-completion", Correlation: correlation, Elapsed: time.Since(admitted).Microseconds(), Failed: err != nil})
+	}
+}
+
+func (r *Ring) record(e Event) {
 	e.At = time.Now().UTC().UnixMilli()
 	r.mu.Lock()
 	r.next++

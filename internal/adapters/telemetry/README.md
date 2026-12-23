@@ -5,3 +5,5 @@ capture.go records allowlisted operation names, monotonic durations, byte counts
 - `capture.go`: Retains a fixed ring of payload-free workspace observations.
 
 - `capture_test.go`: Verifies bounded storage, redaction, capture failure and the exported record format.
+
+TaskAdmitted records a successful owner reservation and returns the completion recorder for that execution. Supply only the workspace correlation ID. Invalid correlations are omitted. Ordinary workspace actions cannot inject either phase through Observe. TestTaskTiming checks the two timestamps, failure state, redaction and operation allowlist. See [Task timings](../../../docs/workspaces.md#reading-task-timings).

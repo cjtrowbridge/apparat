@@ -222,6 +222,8 @@ func TestMeshProjectTaskRecovery(t *testing.T) {
 		t.Fatal("unapproved task reserved a run")
 	}
 	q.Approved = true
+	q.Correlation, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
 	_, err = n.Workspace(ctx, q)
 	mustInference(t, err)
 	relay.Keys.Lock()
@@ -231,6 +233,7 @@ func TestMeshProjectTaskRecovery(t *testing.T) {
 		t.Fatal("client returned an unverified result without a route")
 	}
 	mustInference(t, os.WriteFile(input, []byte("later"), 0600))
+	mustInference(t, os.WriteFile(filepath.Join(root, ".apparat", "tasks.json"), []byte(`{"version":1,"tasks":[]}`), 0600))
 	mustInference(t, relay.Keys.Unlock(""))
 	recovered, err := n.Workspace(ctx, q)
 	mustInference(t, err)
@@ -254,6 +257,20 @@ func TestMeshProjectTaskRecovery(t *testing.T) {
 	mustInference(t, err)
 	if kind != "run" {
 		t.Fatal("owner did not retain the run")
+	}
+	var phases []string
+	for _, e := range owner.p.runtime.observations.Snapshot("worker", "fixture", 0).Events {
+		if e.Operation != "task-admission" && e.Operation != "task-completion" {
+			continue
+		}
+		if e.Correlation != q.Correlation || e.Failed || e.Elapsed < 0 || e.Sent != 0 || e.Received != 0 {
+			t.Fatal("invalid task timing")
+		}
+		phases = append(phases, e.Operation)
+		t.Log(e.Operation, e.Elapsed, "us")
+	}
+	if strings.Join(phases, ",") != "task-admission,task-completion" {
+		t.Fatal("expected one measured run across rejection, route loss and replay", phases)
 	}
 }
 

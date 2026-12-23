@@ -269,3 +269,5 @@ V03 verified the [30-minute display deadline during editing](../../journal/2026-
 ROADMAP Phases 1 and 8, local owner and attached Settings state. Exercise both adapters when one display loses its acknowledgment and another restores the previous preference. Prevent a delayed retry from changing that newer decision, including across restart and a direct preference save. Support a read-only check of an exact local display edit without repeating the write or granting personal operations. Keep the last receipt for older clients, test legacy conversion and document retention and unknown results. No new GUI action or network operation.
 
 - [x] Verify [superseded preferences and uncertain confirmation](../../journal/2026-12-22.md#v03--superseded-display-edits) on direct and attached clients, with [durable receipt retention](../../docs/database.md#local-display-edit-receipts).
+
+- [x] Verify [0.2.47 signed packages and adjacent Linux displays](../../journal/2026-12-22.md#0247-delivery-and-display-recovery) with unchanged identity and personal session isolation.

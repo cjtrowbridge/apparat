@@ -44,7 +44,7 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 | PR-13 | changes review stage commit discard | GitSession against the selected working tree and index. |
 | PR-14 | history branches detail switch rebase conflict | GitSession. Preserve unstaged work and show conflict recovery. |
 | PR-15 | isolated input resize history attach takeover stop | Terminal host and control lease. Never repeat input after disconnect. |
-| PR-16 | definitions confirm runs result output attach delete | Task owner by run ID. Check durable result and history after reconnect. |
+| PR-16 | definitions confirm runs result output attach delete | Task owner by run ID. Check [durable results and history](#pr-16runs--task-history-and-outputs) after reconnect. |
 | CL-01 | hardware capacity totals | Inventory and peer observations. Count physical hosts once. |
 | CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
@@ -108,3 +108,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Purpose and expiry are textual. Keep addresses, fingerprints, passwords and identity material out of logs and public captures. |
 | 27 | TestClusterDeviceAlerts, TestDeviceRequestInbox and TestDeviceRequestExchange passed on 0.2.46. |
 | 28 | Cluster and identity owners. [Timed denial and block](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) and [recovery](../../journal/2026-12-22.md#0246-delivery-and-relay-recheck) used private Linux installations. Keep V19 and V21 hardware input and accessibility checks open. |
+
+## PR-16.runs · Task history and outputs
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.runs r1. Keep one selected project and run through the result and output views. |
+| 2 | Tasks, Run history, Older runs, Open output, Output details and Delete output. Check the accessible names separately. |
+| 3 | Projects → checkout → Tasks → Run history → result → output → Output details. |
+| 4 | Open Tasks from the workspace or project action. Return from result to history, then to Tasks. Output details currently returns to the result. |
+| 5 | Reopen verified output for an existing run without starting another task. |
+| 6 | Desktop and narrow workspace clients use the same owner requests. Linux fixtures exercise direct execution and routed reads. |
+| 7 | The registered owner checks read access to history and output. Remote invocation also requires tasks access. The remote API does not expose deletion. |
+| 8 | Query runs by owner and project. Use the run ID for artifact reads. Verify the stored digest before rendering. |
+| 9 | Explicit Run creates an ID. Built-in execution reserves it once. Reopening output uses the existing ID. Request deletion separately on the local owner. |
+| 10 | Requery history after a lost acknowledgment. Treat a missing route as a failed read. Only the owner can report the retained state. |
+| 11 | Show task, state, failure reason when present and start time when available. Page newest IDs first, thirty per page. |
+| 12 | Next task page and Older runs require a cursor. External definitions have no Run button. Completed runs offer Open output. |
+| 13 | Result, output and Output details are child views. Attachment selection returns to the project conversation. |
+| 14 | Run requires selection and explicit activation. Deletion changes to Confirm Delete output before dispatch. Recheck remote availability of this control during hardware review. |
+| 15 | Ignore another row activation while the workspace request is pending. Check progress under a slow owner. |
+| 16 | Empty history reports No local Task runs. Separate an unsupported executor from an empty catalog. |
+| 17 | After route loss, open history or reconcile by the original run ID. An unrelated new ID can start a new run. |
+| 18 | Distinguish denied permissions, missing output, failed tasks and deleted or expired artifacts. Never substitute another checkout. |
+| 19 | A task result is read-only. Preserve the chosen run ID when attaching to a conversation. |
+| 20 | Next task page uses a catalog offset. Older runs uses the last returned ID as the exclusive cursor. Check refresh and scroll restoration with changing history. |
+| 21 | Check Tab and Shift+Tab across rows and the paging action. Enter must activate only the focused row. |
+| 22 | Verify directional focus and Back through every level on a controller. |
+| 23 | Check task row selection, vertical pan and pagination without accidental Run or deletion. |
+| 24 | TestCatalogFollowsRegistrations opens the selected project’s Tasks destination by voice. This navigation grants no execution permission. |
+| 25 | Verify long reasons and details at both widths and large text size. |
+| 26 | State and executor requirements use text. [Performance captures](../workspaces.md#reading-task-timings) contain durations and correlation IDs without private labels, file names or output. |
+| 27 | TestMeshTaskHistory, TestMeshProjectTaskRecovery, TestWorkspaceFileAndArtifactProtection and TestTaskTiming exercise owner behavior. |
+| 28 | Workspace owner, V20. Physical keyboard, controller, touch, accessibility, remote control availability and end-to-end load checks remain open. |

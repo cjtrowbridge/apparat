@@ -16,7 +16,7 @@ Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` clo
 - [?] Measure bounded operations in memory. Export recent NDJSON and record capped diagnostic sessions off the request path. Provide historical inspection, Android export and correlated authorized peer capture. Exercise write failure, saturation and restart.
 - [?] Serve paged directories, reads and conditional saves on the owner with operation-specific grants. Preserve private drafts and retry receipts. Exercise concurrent edits, lost acknowledgement and reconnect on Pixel and Linux.
 - [?] Share one optional authenticated connection per active client/owner, replay from cursors, handle compaction, backpressure and revocation, and release idle subscriptions.
-- [?] Group Apparat tasks, VS Code tasks and launch configurations. Report unsupported execution requirements and preserve verified artifacts. Page history and measure invocation and completion separately.
+- [x] Group Apparat tasks, VS Code tasks and launch configurations. Report unsupported execution requirements and preserve verified artifacts. Page history and measure invocation and completion separately.
 - [?] Qualify a restricted Linux PTY and VT emulator, screen checkpoints and chunked scrollback, explicit single-controller transfer and independent read/control permissions. Validate interactive and full-screen programs, slow consumers and restart.
 - [?] Run the full canonical pipeline and record eligible platform and real-device acceptance. Use disposable working files in an authorized checkout for destructive test cases. Automated performance analysis and tuning remain deferred.
 
@@ -123,3 +123,9 @@ Exercise the actual 30-minute personal display deadline without changing service
 - [x] [Maximum-size routed edits and lock recovery](../../journal/2026-12-22.md#v03--bounded-edits-and-personal-lock) passed direct and attached tests. The timed display lease is a separate check.
 
 - [x] [Real display expiry during editing](../../journal/2026-12-22.md#v03--real-personal-display-expiry) retained the local draft and refused the original display after 30 minutes.
+
+### Phase 11C · Task timing and retained results
+
+Exercise a disposable task catalog and paged history through the shared owner API. Confirm the executor requirements for VS Code tasks and launches, unsupported Apparat actions and verified retained artifacts. Separate owner admission through durable reservation from execution through final recording. Keep end-to-end run timing, avoid duplicate execution measurements on replay and keep paths, labels, commands and results out of capture data. Verify direct owner and routed requests, failure recovery and stale approval.
+
+- [x] Verify [task grouping, run paging and distinct timing](../../journal/2026-12-22.md#phase-11c--owner-task-timing-history-and-lost-replies) in direct and routed Linux fixtures. Keep the [PR-16 hardware checks](../../docs/ui/surface-register.md#pr-16runs--task-history-and-outputs) and physical load acceptance separate.

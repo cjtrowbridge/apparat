@@ -122,3 +122,18 @@ func TestCaptureByteLimit(t *testing.T) {
 		}
 	}
 }
+
+func TestTaskTiming(t *testing.T) {
+	var r Ring
+	r.Observe(Event{Operation: "task-admission"})
+	r.Observe(Event{Operation: "task-completion"})
+	end := r.TaskAdmitted(time.Now().Add(-time.Second), "private")
+	end(context.Canceled)
+	events := r.Snapshot("fixture", "test", 0).Events
+	if len(events) != 2 || events[0].Elapsed < 1000000 || events[0].Failed || !events[1].Failed {
+		t.Fatal("missing or forged task measurement")
+	}
+	if events[0].Correlation != "" || events[1].Correlation != "" {
+		t.Fatal("invalid correlation retained")
+	}
+}

@@ -30,6 +30,18 @@ Open Cluster, select this device and open Performance. Save recent telemetry wri
 
 Records include operation class, time, latency, measured bytes, row counts, outcome and an optional correlation ID. The transport measurements count application payload bytes, excluding TLS framing. Each node retains 1,024 recent events in memory and reports overwritten events in the capture header. No project names, filenames, file contents, typed commands or terminal output belong in these measurements. Recording and export perform file I/O off the request path. Captures support manual investigation. They do not change routing, pool policy or request limits.
 
+### Reading Task timings
+
+Filter the owner’s capture by correlation ID. Each newly reserved built-in Task has two measurements in microseconds. The original run measurement still covers the entire workspace call, so adding it to the two owner durations would count the same work twice.
+
+| Operation | Interval |
+| --- | --- |
+| `task-admission` | From entry into the owner’s task handler through definition lookup, approval checks, checkout inspection and successful reservation of the run ID. |
+| `task-completion` | From reservation through execution, artifact publication and the attempt to record the final state. A failed or cancelled run or failed final write sets failed. |
+| `run` | Total call time on the observing client or owner. The remote client measurement also includes connection and transport time. |
+
+A rejected request or replay can produce a run measurement without another admission. The bounded ring can overwrite either event and a crash can interrupt recording. Use Run history and verified artifacts to establish the actual outcome. A missing completion alone does not justify another submission. Only owner versions that record both phases provide this breakdown.
+
 ## Verification
 
 The owner tests exercise denied grants, base conflicts, retry after a lost acknowledgement, revocation and a directory with thousands of entries. The isolated Linux terminal test checks actual command output, controller transfer and resize. The telemetry tests exercise overflow, file permissions and failed writes. Release qualification uses the repository-wide build pipeline. A physical device acceptance check should include a separate editor, an external change and loss of the live connection.

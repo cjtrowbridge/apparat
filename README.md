@@ -210,7 +210,7 @@ Phase 9A provides offline file editing, Git operations, durable local drafts and
 
 To test a remote project using synthetic data, run `apparatd workspace-access trial` on the initialized worker as the service user. Keep the terminal open and finish within 30 minutes. Press Enter to delete the disposable checkout. See [trial cleanup](docs/workspaces.md#disposable-worker-project).
 
-For worker access, run `apparatd workspace-access grant PROJECT_ID USER_FINGERPRINT read` as the service user on the worker. Grant additional scopes individually. Select **Cluster → this device → Performance** to save a recent capture, record a diagnostic session or inspect a saved file. [Workspace operation and diagnostics guide](docs/workspaces.md)
+For worker access, run `apparatd workspace-access grant PROJECT_ID USER_FINGERPRINT read` as the service user on the worker. Grant additional scopes individually. Select **Cluster → this device → Performance** to save a recent capture, record a diagnostic session or inspect a saved file. Owner captures separate Task admission time from execution and final recording. [Workspace operation and diagnostics guide](docs/workspaces.md)
 
 The longer-term workspace includes:
 

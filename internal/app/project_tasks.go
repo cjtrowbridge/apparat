@@ -26,6 +26,7 @@ type artifactRun struct {
 }
 
 func (n *Runtime) projectTask(ctx context.Context, location string, q domain.WorkspaceRequest) (v domain.WorkspaceView, err error) {
+	start := time.Now()
 	if q.Action == "runs" {
 		rows, next, err := n.database.EntryPage(ctx, q.ProjectID, "run", q.Argument)
 		v.Cursor = next
@@ -169,6 +170,10 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 	if !created {
 		return v, errors.New("task already submitted; open Run history for its result")
 	}
+	complete := n.observations.TaskAdmitted(start, q.Correlation)
+	defer func() {
+		complete(err)
+	}()
 	timeout := selected.TimeoutSeconds
 	if timeout == 0 {
 		timeout = 15

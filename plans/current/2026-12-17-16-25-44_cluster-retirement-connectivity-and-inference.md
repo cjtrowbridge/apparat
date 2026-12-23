@@ -606,7 +606,7 @@ The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#st
 
 Exercise the same seven synthetic recovery questions with a valid disposable project address and project session facts. Keep global results distinct. Verify article selection before offering the unchanged two choices. Only the handbook tool may run. No real project, chat data or action is required. Record installed-model misses separately from deterministic verification.
 
-The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0246) separates the 0.2.46 regression selection from physical acceptance.
+The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0247) separates the 0.2.47 regression selection from physical acceptance.
 
 The [two-scope replay](../../journal/2026-12-22.md#stage-07d--two-scope-installed-model-replay) passed 15 of 17 cases. Missing route failed in both scopes. Keep 0.7d open.
 
@@ -644,3 +644,7 @@ Use a private two-hop loopback connection to suspend the second acknowledgment w
 ### Stage 0.7d · Release replay
 
 - [x] [0.2.46 passed all 17 cases](../../journal/2026-12-22.md#stage-07d--complete-handbook-replay-on-0246) including both formerly missed route reads. This closes the bounded handbook exercise. Preserve the earlier failures when assessing reliability. Stage 0.7 and 0.8 remain open for rendered and physical evidence.
+
+### Stage 0.8 · 0.2.47 qualification
+
+[Verified delivery, gateway reachability and release regression results](../../journal/2026-12-22.md#0247-delivery-and-display-recovery). Only Steam Machine was reachable as a bridge. No two-bridge service, live cancellation or model restart claim.
