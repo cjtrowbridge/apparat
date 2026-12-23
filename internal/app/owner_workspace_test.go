@@ -14,6 +14,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -201,5 +202,33 @@ func TestWorkspaceLoginDuringDemotion(t *testing.T) {
 	mustInference(t, err)
 	if kept != other {
 		t.Fatal("wrong worker credential")
+	}
+}
+
+func TestOwnerWatchCapacity(t *testing.T) {
+	legacy := &httpapi.WorkerClient{}
+	active := httpapi.Watch{Project: "fixture", Directory: strings.Repeat("&", 900)}
+	extra := active
+	extra.Directory += "x"
+	closed := false
+	group := &ownerWatch{readers: map[*viewReader]httpapi.Watch{new(viewReader): active}, cancel: func() {
+		closed = true
+	}}
+	cache := ownerConnection{watches: map[*httpapi.WorkerClient]*ownerWatch{legacy: group}}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	err := cache.follow(ctx, legacy, extra, nil)
+	if !errors.Is(err, errWatchCapacity) || closed || len(group.readers) != 1 {
+		t.Fatal("extra selection disturbed active session")
+	}
+	active.After = strings.Repeat("x", 43)
+	if !group.accepts(legacy, active) {
+		t.Fatal("duplicate resource was charged twice")
+	}
+	for len(group.readers) < 16 {
+		group.readers[new(viewReader)] = active
+	}
+	if group.accepts(legacy, active) {
+		t.Fatal("reader count ignored")
 	}
 }

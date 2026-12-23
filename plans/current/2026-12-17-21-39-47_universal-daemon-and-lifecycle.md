@@ -291,3 +291,9 @@ Exercise a current owner backup with an open lease, signed result, compacted his
 - [x] Verify [current owner backup recovery](../../journal/2026-12-22.md#v04-and-v14--owner-restore-with-an-active-lease) with exact lease expiry and durable reader revocation. Keep stale owner reconciliation and retirement markers open.
 
 - [x] Record [PR-10.approve and AG-02.terminal](../../journal/2026-12-22.md#v20--stale-terminal-target-during-approval) in M0 and verify V20 activation after a shell or checkout change in the isolated GUI.
+
+### V03 · Attached history transport limit
+
+Check a synthetic planning session at the 4 MiB encoded personal response limit. Drop the last segment, confirm no partial history replaces the prior response, read a complete retry, and confirm a message one byte larger publishes no frames. Keep live display timing separate.
+
+[Transport checks](../../journal/2026-12-22.md#v03-and-v09--attached-history-and-staging-boundaries) passed at the encoded limit and on incomplete and oversized replies. Live history and other mutation checks remain open.

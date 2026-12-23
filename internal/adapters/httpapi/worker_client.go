@@ -30,6 +30,7 @@ type WorkerClient struct {
 	http                   *http.Client
 	directory              bool
 	queuePages             bool
+	watch64K               bool
 	ParticipationSupported bool
 	base                   string
 	token                  string
@@ -63,7 +64,7 @@ func OpenRoutedWorker(ctx context.Context, addr, pin string, person *identity.Pe
 	if len(observers) > 0 {
 		client.metrics = observers[0]
 	}
-	var challenge struct{ Worker, Challenge, Directory, Participation, QueuePages string }
+	var challenge struct{ Worker, Challenge, Directory, Participation, QueuePages, Watch64K string }
 	err = client.call(ctx, "GET", "/v1/auth/challenge", nil, &challenge)
 	if err != nil {
 		return nil, err
@@ -93,6 +94,7 @@ func OpenRoutedWorker(ctx context.Context, addr, pin string, person *identity.Pe
 	client.ParticipationSupported = challenge.Participation == "1"
 	client.directory = challenge.Directory == "1"
 	client.queuePages = challenge.QueuePages == "1"
+	client.watch64K = challenge.Watch64K == "1"
 	client.Worker = pin
 	client.token = response.Token
 	client.Access = response.Access

@@ -19,7 +19,7 @@ func (n *Runtime) WatchDirectory(ctx context.Context, id, dir, session string, u
 		client, err := n.workspaceClient(ctx, host)
 		if err == nil {
 			err = n.workspaceConnection.follow(ctx, client, sub, func(note httpapi.Notice) {
-				sub.After = note.Cursor
+				sub.After = watchCursor(note.Cursor)
 				delay = time.Second
 				update(note.Screen)
 			})
@@ -69,14 +69,14 @@ func (cache *ownerConnection) follow(ctx context.Context, client *httpapi.Worker
 		cache.watches = make(map[*httpapi.WorkerClient]*ownerWatch)
 	}
 	group := cache.watches[client]
+	if !group.accepts(client, sub) {
+		cache.mu.Unlock()
+		return errWatchCapacity
+	}
 	if group == nil {
 		group = &ownerWatch{readers: make(map[*viewReader]httpapi.Watch)}
 		cache.watches[client] = group
 		go cache.runWatch(client, group)
-	}
-	if len(group.readers) >= 16 {
-		cache.mu.Unlock()
-		return errWatchCapacity
 	}
 	group.readers[reader] = sub
 	if group.cancel != nil {
@@ -117,12 +117,38 @@ func (cache *ownerConnection) follow(ctx context.Context, client *httpapi.Worker
 			cache.mu.Lock()
 			current, ok := group.readers[reader]
 			if ok {
-				current.After = note.Cursor
+				current.After = watchCursor(note.Cursor)
 				group.readers[reader] = current
 			}
 			cache.mu.Unlock()
 		}
 	}
+}
+
+// Check capacity before replacing a healthy socket. Identical selections
+// share one cursor reservation even if the readers are at different revisions.
+func (group *ownerWatch) accepts(client *httpapi.WorkerClient, sub httpapi.Watch) bool {
+	unique := map[httpapi.Watch]bool{resourceOf(sub): true}
+	if group != nil {
+		if len(group.readers) >= 16 {
+			return false
+		}
+		for _, current := range group.readers {
+			unique[resourceOf(current)] = true
+		}
+	}
+	subs := make([]httpapi.Watch, 0, len(unique))
+	for key := range unique {
+		subs = append(subs, key)
+	}
+	return client.FitsWatches(subs)
+}
+
+func watchCursor(cursor string) string {
+	if len(cursor) != 43 || strings.Trim(cursor, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") != "" {
+		return ""
+	}
+	return cursor
 }
 
 func resourceOf(sub httpapi.Watch) httpapi.Watch {

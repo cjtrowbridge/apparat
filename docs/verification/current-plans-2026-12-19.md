@@ -74,9 +74,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Reserve the incomplete component on a disposable Linux volume. Simulate allocation failure before fetch, reject concurrent staging and resume after cancellation and interrupted local import.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
-### Stage 0 audit through 0.2.49
+### Stage 0 audit through 0.2.50
 
-The [release checks](../../journal/2026-12-22.md#0249-release-matrix) included 162 race tests and [49 GUI tests](../../journal/2026-12-22.md#0249-delivery-and-owner-watches). The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
+The [release checks](../../journal/2026-12-22.md#0250-delivery-and-changed-terminal-targets) included 165 race tests and 49 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ The [release checks](../../journal/2026-12-22.md#0249-release-matrix) included 1
 | 0.2 | TestMeshWorkerNameRecovery, TestMeshWorkerPortRecovery, TestDiscoveryIngress and [two guest networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) | Discover a moved physical peer without manual address replacement and check conflicting networks. |
 | 0.3 | TestMeshReportRanking, TestMeshReportValidation and TestMeshReplayCapacity | Follow both physical routes through loss and LAN return. Check the selected path and expiry independently of queue membership. |
 | 0.4 | TestMeshPendingWithdrawal, TestMeshStreamLimits, TestTransitWithdrawal and TestMeshPolicyRecovery | Observe permission withdrawal and connected idle costs on the actual client and bridges. |
-| 0.5 | TestAttachedMeshSaveRecovery, TestAttachedTerminalReconnect and TestMeshWatchWorkerRestart | Compare live model progress, cancellation and shell recovery on both consoles. See the [service matrix](#stage-0-service-coverage-on-0217). |
+| 0.5 | [Worker process interruption and deep directory checks](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches), TestAttachedMeshSaveRecovery, TestAttachedTerminalReconnect and TestMeshWatchWorkerRestart | Compare live model progress, cancellation and shell recovery on both consoles. See the [service matrix](#stage-0-service-coverage-on-0217). |
 | 0.6 | TestInferenceReceiptPartition, TestMeshPoolBacklog and TestMeshDeviceJobs | Reconcile a physical in-flight job through the surviving bridge with the original claim and provider count. |
 | 0.7 | TestKnowledge, TestKnowledgeProjectScope and rendered controls | [All 17 bounded cases passed](../../journal/2026-12-22.md#stage-07d--complete-handbook-replay-on-0246). Verify connected mobile cost and remaining hardware interaction checks. |
 | 0.8 | [Earlier Files failover](#two-bridge-recovery-on-0219) was observed on hardware. Current probes reached one bridge. | Require the complete live topology and service checks before resuming later stages. |

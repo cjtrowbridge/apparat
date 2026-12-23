@@ -1,0 +1,177 @@
+// Exercise worker death during a registry pull without a shutdown callback.
+// Only the disposable test executable is killed. The two observers stay up.
+package app
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net"
+	"os"
+	"os/exec"
+	"testing"
+	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/domain"
+)
+
+type transferChild struct {
+	Store              receiptStore
+	Address, Artifacts string
+}
+
+func TestTransferWorkerChild(t *testing.T) {
+	if os.Getenv("APPARAT_FIXTURE_CHILD") != "model-worker" {
+		t.Skip("subprocess only")
+	}
+	var args transferChild
+	mustInference(t, json.NewDecoder(os.Stdin).Decode(&args))
+	p := args.Store.reopen(t)
+	l, err := net.Listen("tcp", args.Address)
+	mustInference(t, err)
+	server := httpapi.ServeWorkerListener(l, args.Artifacts, p.db, p.keys, httpapi.WorkerSurface{Inference: p, Inventory: p.inventory})
+	defer func() {
+		_ = server.Close()
+	}()
+	ready := os.NewFile(3, "ready")
+	_, err = ready.Write([]byte{1})
+	mustInference(t, err)
+	_ = ready.Close()
+	for t.Context().Err() == nil {
+		p.nextSetup(t.Context())
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func (args transferChild) launch(t *testing.T) func() {
+	t.Helper()
+	body, err := json.Marshal(args)
+	mustInference(t, err)
+	rd, wr, err := os.Pipe()
+	mustInference(t, err)
+	defer func() {
+		_ = rd.Close()
+	}()
+	defer func() {
+		_ = wr.Close()
+	}()
+	mustInference(t, rd.SetReadDeadline(time.Now().Add(10*time.Second)))
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	t.Cleanup(cancel)
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestTransferWorkerChild$")
+	cmd.Env = append(os.Environ(), "APPARAT_FIXTURE_CHILD=model-worker")
+	cmd.Stdin = bytes.NewReader(body)
+	cmd.ExtraFiles = []*os.File{wr}
+	cmd.Stdout = os.Stderr
+	cmd.Stderr = os.Stderr
+	mustInference(t, cmd.Start())
+	t.Cleanup(func() {
+		if cmd.ProcessState == nil {
+			cancel()
+			_ = cmd.Wait()
+		}
+	})
+	_ = wr.Close()
+	var ready [1]byte
+	_, err = rd.Read(ready[:])
+	mustInference(t, err)
+	return func() {
+		t.Helper()
+		mustInference(t, cmd.Process.Kill())
+		err := cmd.Wait()
+		if err == nil || cmd.ProcessState.ExitCode() != -1 {
+			t.Fatal("worker did not exit by signal")
+		}
+	}
+}
+
+func TestMeshModelProcessRecovery(t *testing.T) {
+	const tag = "laya:latest"
+	port := stalledModelRegistry(t)
+	actor := fixtureActor(t, "Owner")
+	a := workerFixture(t, actor.person, actor.device, port)
+	a.stop()
+	a.p.keys.Lock()
+	mustInference(t, a.p.db.Close())
+	args := transferChild{a.store, a.peer.Address, a.p.runtime.config.ArtifactsDir}
+	kill := args.launch(t)
+	observer := a
+	second, _ := routeFixtureClients(t, actor.person, fixtureDevice(t), port, &observer)
+	first, _ := routeFixtureClients(t, actor.person, actor.device, port, &a)
+	watch, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	consoles := []*Runtime{first, second}
+	for _, console := range consoles {
+		console.discoveryWorkers.Go(func() {
+			console.watchModelWorkers(watch)
+		})
+		t.Cleanup(console.discoveryWorkers.Wait)
+	}
+	user, worker := a.c.Access.User, a.peer.ID
+	q := domain.InferenceCommand{Operation: "install-model", ID: commandID(), Pool: "decision-generation", Model: domain.ModelRef{Worker: worker, Name: tag, Provider: "ollama"}}
+	send := func(cmd domain.InferenceCommand) {
+		t.Helper()
+		c, err := first.openWorkerPaths(watch, domain.ClusterDevice{Fingerprint: worker, Cluster: a.c.Access.Cluster, Address: "127.0.0.1:1"})
+		mustInference(t, err)
+		_, err = c.Inference(watch, cmd)
+		mustInference(t, err)
+	}
+	observe := func(phase string, after int64) domain.ModelSetup {
+		t.Helper()
+		start := time.Now()
+		var result domain.ModelSetup
+		for i, console := range consoles {
+			for {
+				row := console.database.TransferReplica(watch, user, worker, tag)
+				v, ok := console.peerInference.Load(user + "/" + worker)
+				if row.ID == q.ID && row.Phase == "Insufficient disk" {
+					t.Skip("worker disk admission requires 2 GiB")
+				}
+				if ok && (phase != "Downloading" || row.Completed == 32) && row.ID == q.ID && row.Phase == phase && row.Revision > after && v.(domain.InferenceStatus).Setups[tag] == row {
+					if i > 0 && result != row {
+						t.Fatal("observers disagreed", phase)
+					}
+					result = row
+					break
+				}
+				if time.Since(start) > 18*time.Second {
+					t.Fatal("observer", i, "expected", phase, "got", row.Phase)
+				}
+				time.Sleep(25 * time.Millisecond)
+			}
+		}
+		t.Log("both consoles observed", phase, time.Since(start))
+		return result
+	}
+	send(q)
+	active := observe("Downloading", 0)
+	if active.Completed != 32 || active.Total != 100 {
+		t.Fatal("missing registry progress")
+	}
+	kill()
+	kill = args.launch(t)
+	interrupted := observe("Interrupted", active.Revision)
+	if interrupted.Completed != active.Completed || interrupted.Total != active.Total {
+		t.Fatal("process restart lost progress")
+	}
+	send(q)
+	q.ID = commandID()
+	send(q)
+	retry := observe("Downloading", interrupted.Revision)
+	stop := q
+	stop.Operation = "cancel-model"
+	send(stop)
+	final := observe("Cancelled", retry.Revision)
+	kill()
+	kill = args.launch(t)
+	send(q)
+	client, err := httpapi.OpenWorker(watch, a.peer.Address, worker, actor.person, actor.device)
+	mustInference(t, err)
+	reply, err := client.Inference(watch, domain.InferenceCommand{Operation: "status"})
+	mustInference(t, err)
+	if reply.Status.Setups[tag] != final {
+		t.Fatal("restarted worker replayed a cancelled transfer")
+	}
+	kill()
+}

@@ -21,6 +21,33 @@ import (
 	"time"
 )
 
+const watchSelectionLimit = 64 << 10
+
+// Include JSON escaping and room for the next 32-byte base64url cursor.
+// Legacy workers close the entire stream above 8 KiB.
+func (c *WorkerClient) FitsWatches(subs []Watch) bool {
+	if len(subs) == 0 || len(subs) > 16 {
+		return false
+	}
+	limit := 8 << 10
+	if c.watch64K {
+		limit = watchSelectionLimit
+	}
+	size := 1
+	for _, sub := range subs {
+		if len(sub.Directory)+len(sub.Project)+len(sub.Session) > limit {
+			return false
+		}
+		sub.After = strings.Repeat("a", 43)
+		data, err := json.Marshal(sub)
+		size += 1 + len(data)
+		if err != nil || size > limit {
+			return false
+		}
+	}
+	return true
+}
+
 type Watch struct {
 	Project, Directory, Session string
 	After                       string `json:",omitempty"`
@@ -50,7 +77,7 @@ func (a *workerAuth) live(w http.ResponseWriter, r *http.Request, record workerS
 		defer func() {
 			_ = ws.Close()
 		}()
-		ws.MaxPayloadBytes = 8192
+		ws.MaxPayloadBytes = watchSelectionLimit
 		_ = ws.SetDeadline(time.Now().Add(4 * time.Second))
 		var subs []Watch
 		if websocket.JSON.Receive(ws, &subs) != nil || len(subs) == 0 || len(subs) > 16 {

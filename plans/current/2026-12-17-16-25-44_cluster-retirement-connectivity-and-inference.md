@@ -606,7 +606,7 @@ The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#st
 
 Exercise the same seven synthetic recovery questions with a valid disposable project address and project session facts. Keep global results distinct. Verify article selection before offering the unchanged two choices. Only the handbook tool may run. No real project, chat data or action is required. Record installed-model misses separately from deterministic verification.
 
-The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0249) separates the 0.2.49 regression selection from physical acceptance.
+The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0250) separates the 0.2.50 regression selection from physical acceptance.
 
 The [two-scope replay](../../journal/2026-12-22.md#stage-07d--two-scope-installed-model-replay) passed 15 of 17 cases. Missing route failed in both scopes. Keep 0.7d open.
 
@@ -658,3 +658,11 @@ Use a private two-hop loopback connection to suspend the second acknowledgment w
 A quiet twelve-trial loopback comparison crossed the direct-read investigation threshold. Expand the sample. Alternate a direct pinned worker client and the saved address resolver on the same listener. Require a matching identity, one challenge, one authentication and one identity read. Report aggregate timings only. Preserve the historical numbers and keep real LAN comparisons separate.
 
 [Observed timing](../../journal/2026-12-22.md#stage-01--direct-read-investigation-on-0249) remained above threshold for the original direct test. Both starting orders over 48 three-worker fixtures showed a slower first read. The paired median differed by six microseconds. Retain the existing paths and keep first-read variability and physical comparisons open.
+
+[0.2.50 qualification](../../journal/2026-12-22.md#0250-delivery-and-changed-terminal-targets) verified release delivery, updated approval controls, reader and owner backup checks, active lease fencing and the direct read comparison fixture. Physical checks still require the separate approved bridge and an unlocked phone. The Stage 0.8 gate remains open.
+
+### Stage 0.5 and 0.6 · Workspace subscription size
+
+Check the 16-reader limit with deep directories and reconnect cursors in Phase 11c. Reproduce the existing 8 KiB boundary on a pinned connection. Keep a finite selection size, negotiate any increase with the worker and preserve healthy subscriptions when another view exceeds the legacy or current limit. Verify legacy behavior, byte accounting and normal withdrawal.
+
+[Isolated verification](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches) covers concurrent progress across abrupt worker process termination and the deep selection regression on a pinned worker. Physical recovery and Stage 0.8 remain open.

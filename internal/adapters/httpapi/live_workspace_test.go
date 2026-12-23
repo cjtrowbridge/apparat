@@ -5,12 +5,14 @@ package httpapi
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -29,6 +31,7 @@ func exerciseWorkspaceWatch(t *testing.T, c *WorkerClient, db *persistence.DB, d
 	check(os.Mkdir(filepath.Join(dir, "sub"), 0700))
 	const p = "live-test"
 	check(db.RegisterProject(ctx, domain.Project{ID: p, Name: "fixture", Location: dir}))
+	exerciseDeepWatch(t, c, dir, p)
 	// An approved administrator watches without an explicit checkout grant.
 	events := make(chan Notice, 8)
 	done := make(chan error, 1)
@@ -147,5 +150,56 @@ func TestWatchCompaction(t *testing.T) {
 	}
 	if len(history.rows) != 128 {
 		t.Fatal("history bound")
+	}
+}
+
+func exerciseDeepWatch(t *testing.T, c *WorkerClient, dir, project string) {
+	t.Helper()
+	var subs []Watch
+	for i := 0; i < 16; i++ {
+		path := strings.Repeat(strings.Repeat("a", 119)+"/", 4) + fmt.Sprint(i)
+		err := os.MkdirAll(filepath.Join(dir, path), 0700)
+		if err != nil {
+			t.Fatal(err)
+		}
+		subs = append(subs, Watch{Project: project, Directory: path, After: nonce()})
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)
+	defer cancel()
+	seen := map[string]bool{}
+	err := c.Watch(ctx, subs, func(n Notice) {
+		if n.Reset && n.Cursor != "" {
+			seen[n.Resource.Directory] = true
+		}
+		if len(seen) == len(subs) {
+			cancel()
+		}
+	})
+	if len(seen) != len(subs) {
+		t.Fatal("deep subscriptions delivered", len(seen), err)
+	}
+}
+
+func TestWatchByteBudget(t *testing.T) {
+	for _, large := range []bool{false, true} {
+		c := WorkerClient{watch64K: large}
+		limit := 8192
+		if large {
+			limit = 65536
+		}
+		s := Watch{Project: "example", Directory: "a&b", After: nonce()}
+		body, err := json.Marshal([]Watch{s})
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.After = ""
+		s.Directory += strings.Repeat("a", limit-len(body))
+		if !c.FitsWatches([]Watch{s}) {
+			t.Fatal("full selection refused", large)
+		}
+		s.Directory += "a"
+		if c.FitsWatches([]Watch{s}) {
+			t.Fatal("missing cursor reservation", large)
+		}
 	}
 }

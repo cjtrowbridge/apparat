@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -179,5 +180,47 @@ func TestPersonalSessionBoundaryModelAction(t *testing.T) {
 	reply = server.handlePersonal(t.Context(), nil, req)
 	if !reply.Failed || reply.Notice != domain.ErrSetupUnavailable.Error() || fixture.job.ID != "attempt" {
 		t.Fatal("unexpected detail or lost cancel target")
+	}
+}
+
+func TestPersonalHistoryLimit(t *testing.T) {
+	e := Endpoint{Installation: "fixture"}
+	_, _ = rand.Read(e.Secret[:])
+	h := greeting{}
+	_, _ = rand.Read(h.Nonce[:])
+	session := &domain.ChatSession{}
+	for range 128 {
+		session.Turns = append(session.Turns, domain.ChatTurn{Input: "fixture", Reply: strings.Repeat("文", 10600)})
+	}
+	message := personalResult{Planning: domain.PlanningView{Session: session}}
+	body, err := json.Marshal(message)
+	if err != nil || len(body) >= personalLimit {
+		t.Fatal("history fixture no longer fits")
+	}
+	session.Turns[0].Reply += strings.Repeat("x", personalLimit-len(body))
+	var wire bytes.Buffer
+	err = e.writePersonal(&wire, h, "output", message)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := personalResult{ID: "previous"}
+	err = e.readPersonal(bytes.NewReader(wire.Bytes()[:wire.Len()-1]), h, "output", &out)
+	if !errors.Is(err, ErrFrame) || out.ID != "previous" || out.Planning.Session != nil {
+		t.Fatal("incomplete history replaced the previous result")
+	}
+	out = personalResult{}
+	err = e.readPersonal(&wire, h, "output", &out)
+	if err != nil || wire.Len() != 0 || out.Planning.Session == nil || len(out.Planning.Session.Turns) != len(session.Turns) {
+		t.Fatal("history did not recover at the frame limit", err)
+	}
+	for i, turn := range out.Planning.Session.Turns {
+		if turn.Reply != session.Turns[i].Reply {
+			t.Fatal("history changed across a segment boundary", i)
+		}
+	}
+	session.Turns[0].Reply += "x"
+	err = e.writePersonal(&wire, h, "output", message)
+	if !errors.Is(err, ErrFrame) || wire.Len() != 0 {
+		t.Fatal("oversized history published a partial response")
 	}
 }

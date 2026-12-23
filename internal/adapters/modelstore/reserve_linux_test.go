@@ -22,6 +22,24 @@ import (
 func TestModelStagingPressure(t *testing.T) {
 	ctx := t.Context()
 	root := t.TempDir()
+	small := os.Getenv("APPARAT_TEST_STAGING_TMPFS")
+	if small != "" {
+		var fs unix.Statfs_t
+		err := unix.Statfs(small, &fs)
+		if err != nil || fs.Type != unix.TMPFS_MAGIC || fs.Blocks*uint64(fs.Bsize) != 3<<20 {
+			t.Fatal("expected private 3 MiB tmpfs")
+		}
+		root, err = os.MkdirTemp(small, "staging-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			err := os.RemoveAll(root)
+			if err != nil {
+				t.Error(err)
+			}
+		})
+	}
 	tag := "fixture-pressure:latest"
 	config := []byte("{}")
 	weights := bytes.Repeat([]byte("r"), Block+32768)
@@ -88,6 +106,31 @@ func TestModelStagingPressure(t *testing.T) {
 	store = New(root)
 	store.Scan(ctx)
 	reads = 0
+	if small != "" {
+		// The complete first block must survive a real ENOSPC on resume.
+		var fs unix.Statfs_t
+		err = unix.Statfs(root, &fs)
+		if err != nil || fs.Bavail < 2 {
+			t.Fatal("missing test capacity", err)
+		}
+		padding := filepath.Join(root, "padding")
+		err = os.WriteFile(padding, make([]byte, (fs.Bavail-1)*uint64(fs.Bsize)), 0600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = store.Receive(ctx, tag, get, ignore)
+		info, statErr := os.Stat(part)
+		if err != ErrSpace || reads != 0 || statErr != nil || info.Size() != Block || store.Offers()[tag] != 0 {
+			t.Fatal("capacity failure changed an interrupted transfer", err)
+		}
+		t.Log("kernel refused reservation, first block preserved")
+		err = os.Remove(padding)
+		if err != nil {
+			t.Fatal(err)
+		}
+		store = New(root)
+		store.Scan(ctx)
+	}
 	err = store.Receive(ctx, tag, func(ctx context.Context, l Layer, offset int64) ([]byte, error) {
 		if offset != Block || l != model {
 			t.Fatal("repeated a completed range")

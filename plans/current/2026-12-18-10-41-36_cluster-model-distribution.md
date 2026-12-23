@@ -145,3 +145,15 @@ On [0.2.36](../../journal/2026-12-22.md#0236-delivery-and-compatibility) both fi
 Audit UI-CL-DG-001 through 020 against the released model matrix and the routed fixture. Extend the existing guide test at the request boundary with synthetic invalid inputs, inconsistent typed answers and unavailable model or digest. Verify a failed decision selection cannot dispatch to ordinary text generation. Separate contract checks from live cell navigation and provider availability.
 
 [Decision Generation audit](../../docs/verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [test results](../../journal/2026-12-22.md#v21--decision-generation-coverage) record per-case evidence. Live inventory, provider behavior and cross-device observations remain separate.
+
+### Phase 12 and Stage 0.5 · Worker process interruption
+
+Exercise V09 with a disposable worker subprocess, a stalled loopback registry and two routed console watches. Require recovery from the original database after abrupt process death, explicit retry and cancellation, and a further restart without replay. Record physical acceptance separately.
+
+[Subprocess observations](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches) passed with two independent console caches and an actual process kill. The provider was synthetic and the hardware restart check remains open.
+
+### V09 · Staging under kernel capacity pressure
+
+Use only a disposable 3 MiB private Linux tmpfs to check the real allocator before resuming the last range. Require an unchanged partial length, no network read, no offer and one remaining range after releasing test storage. Do not fill a host volume.
+
+[Kernel capacity checks](../../journal/2026-12-22.md#v03-and-v09--attached-history-and-staging-boundaries) passed twice on an isolated tmpfs. Native provider volumes and live hardware checks remain separate.
