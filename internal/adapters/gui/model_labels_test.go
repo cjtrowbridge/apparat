@@ -319,3 +319,39 @@ func TestDisabledPoolModelLabel(t *testing.T) {
 		t.Fatal(list)
 	}
 }
+
+func TestModelPendingWithdrawal(t *testing.T) {
+	const tag = "laya:latest"
+	const pool = "decision-generation"
+	g := inventoryGame(t, 390, 800)
+	defer g.Close()
+	g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+	d := g.serviceProjection.Devices[0]
+	d.Cluster = "original"
+	setup := domain.ModelSetup{ID: "first", Phase: "Downloading", Completed: 32, Total: 100}
+	d.Inference = &domain.InferenceStatus{Installer: true, Setups: map[string]domain.ModelSetup{tag: setup}}
+	key := modelActionKey{d.Cluster, d.Fingerprint, tag}
+	other := d
+	other.Cluster = "replacement"
+	denied := d
+	denied.Admin = false
+	for _, devices := range [][]domain.ClusterDevice{nil, {other}, {denied}} {
+		done := make(chan error, 1)
+		g.cluster.orders = map[modelActionKey]*modelAction{key: {previous: setup, done: done}}
+		g.serviceProjection.Devices = devices
+		for _, device := range devices {
+			label, opt := g.matrixChoice(device, tag, pool)
+			if label != "Downloading 32%" || (opt.Run != nil) != device.Admin {
+				t.Fatal("wrong state before poll", label, opt.Label)
+			}
+		}
+		g.pollModelActions()
+		done <- domain.ErrSetupBusy
+		g.serviceProjection.Devices = []domain.ClusterDevice{d}
+		g.pollModelActions()
+		label, opt := g.matrixChoice(d, tag, pool)
+		if len(g.cluster.orders) != 0 || label != "Downloading 32%" || opt.Label != "Cancel setup" {
+			t.Fatal("old reply survived readmission", label, opt.Label)
+		}
+	}
+}

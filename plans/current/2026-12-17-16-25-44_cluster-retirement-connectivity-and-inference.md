@@ -700,3 +700,5 @@ Repeat the failed compatibility case in each scope with the same model, article 
 The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) verified both Linux clipboard paths, the Pixel installation and the worker reachability control. Keep Stage 0.8 open for a live in-flight job and the remaining hardware rows.
 
 [0.2.56 installed model](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) passed mesh onboarding and the global compatibility choice. The project compatibility choice failed despite a correct read. Keep the optional replay limitation visible.
+
+[0.2.57 qualification](../../journal/2026-12-22.md#0257-delivery-and-registration-recovery) passed 91 targeted checks. Both process observers saw interruption, resumed progress and cancellation. Physical Stage 0.8 remains open with one reachable bridge and the Pixel awaiting biometric approval.

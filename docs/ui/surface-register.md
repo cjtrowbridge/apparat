@@ -509,3 +509,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Expose the changed label to focus navigation. Keep paths, project contents and private names out of diagnostics. |
 | 27 | TestRegistrationRemoval checks selection, voice focus, stale commands, Back, tabs, edit mode, refresh and one confirmed call. TestWithdrawnProjectCatalog covers withdrawal. |
 | 28 | V20, project owner. [Baseline and rendered regression](../../journal/2026-12-22.md#v20--registration-removal-review). The Pixel observing withdrawal on a remote owner remains separate. |
+
+## CL-12.decision · Decision Generation transfer controls
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-12.decision r1. Identify a cell by cluster, worker fingerprint and canonical tag. Bind cancellation to the setup ID. |
+| 2 | Decision Generation, Models by Host, Copy, Download and Cancel setup. Preserve the check mark in the page title. |
+| 3 | Cluster → Decision Generation → Models by Host → destination cell. Prefill TPS and Eval TPS follow the same host order. |
+| 4 | Enter by section or catalog. Return from cost review to the matrix. Copy and cancellation stay inline. |
+| 5 | Prepare the chosen model on one authorized destination and observe the worker receipt on independent displays. |
+| 6 | Compare narrow Android and wide Linux clients. Check a display without personal access separately. |
+| 7 | Require administrator authority, a fresh compatible worker and a current operation. Other authorized readers can follow progress. |
+| 8 | Compare projected inventory, setup ID, phase and byte counts with the destination. Historical observations have no active controls. |
+| 9 | ModelOperation carries install-model or cancel-model. Check the destination, selected source, version and setup ID at invocation. |
+| 10 | Poll local requests and follow the worker watch. Discard pending local state on role loss, worker removal or replacement. |
+| 11 | Keep installation, prefill and evaluation separate. Unknown totals show the phase alone. Check reported percentages against transferred bytes. |
+| 12 | Prefer a verified peer. Inspect the cost before confirming internet transfer. Reject a changed source or attempt. |
+| 13 | A busy destination suppresses another install. A second click during cancellation cannot issue a second request. |
+| 14 | Confirm cancellation only from the destination. A timeout requires a fresh check before retry. |
+| 15 | Check Downloading, Cancelling…, Interrupted and Cancelled. Lose contact just after requesting cancellation. Expect the last seen phase and percentage. |
+| 16 | Check no workers, missing model, unavailable source and installed model without qualifying throughput samples. |
+| 17 | Restore the route, inspect the attempt, then retry an interrupted setup. An old cancel must never reach the replacement. |
+| 18 | Withdraw administration during a pending operation. Reauthorize and deliver the old reply. Check the new cell and command directory. |
+| 19 | No editable draft. Cancelling the registry review must leave the destination unchanged. |
+| 20 | Scroll the horizontal window through every host. Preserve the selected fingerprint when reports reorder. |
+| 21 | Check Tab and Shift+Tab around column controls, cell actions and registry review. |
+| 22 | Exercise directional focus at both ends of the table. Back cancels review without installation. |
+| 23 | Swipe sideways or tap the column arrows. A scroll must never start a transfer. |
+| 24 | Resolve the current operation address including ModelRevision. Check a stale cancellation after a retry and distinct hosts with matching names. |
+| 25 | Compare 390 and 1500 pixel layouts. Verify large text, inset clearance and the last row on hardware. |
+| 26 | Show status in text independently of color. Keep private names and credentials out of diagnostics. |
+| 27 | TestClusterModelMatrix, TestModelActionInline, TestModelProgressRecovery, TestModelPendingWithdrawal and TestMeshModelRetry cover controls and worker observations. |
+| 28 | V09 and V21. See the [decision audit](../verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [pending cancellation](../../journal/2026-12-22.md#v21--pending-cancellation). Physical simultaneous observation remains open. |

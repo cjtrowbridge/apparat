@@ -252,7 +252,7 @@ func TestModelActionInline(t *testing.T) {
 			t.Fatal("stale activation")
 		}
 		peer.Inference.OfferVersions[tag] = "version"
-		key := modelActionKey{d.Fingerprint, tag}
+		key := modelActionKey{d.Cluster, d.Fingerprint, tag}
 		run := func(action domain.ClusterOption, want string) {
 			t.Helper()
 			g.activateModel(d, tag, pool, action)
@@ -383,6 +383,17 @@ func TestModelProgressRecovery(t *testing.T) {
 		if len(g.cluster.orders) != 0 {
 			t.Fatal("stale cancel reached new attempt", width)
 		}
+		key := modelActionKey{d.Cluster, d.Fingerprint, tag}
+		op := &modelAction{previous: d.Inference.Setups[tag], done: make(chan error, 1)}
+		g.cluster.orders = map[modelActionKey]*modelAction{key: op}
+		show("second", "Downloading", 1, "Last seen · Downloading 32%", "")
+		show("second", "Downloading", 0, "Cancelling…", "")
+		g.serviceProjection.Devices[0].Admin = false
+		g.pollModelActions()
+		if len(g.cluster.orders) != 0 || cancelID() != "" {
+			t.Fatal("withdrawn pending action", width)
+		}
+		g.serviceProjection.Devices[0] = d
 		show("second", "Cancelled", 0, "Cancelled", "Download")
 		g.Close()
 	}

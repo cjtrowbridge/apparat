@@ -141,6 +141,9 @@ func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDe
 
 func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, domain.ClusterOption) {
 	label, action, ref := modelCell(d, tag, kind)
+	if action == "" {
+		return label, domain.ClusterOption{}
+	}
 	notice, pending := g.modelActionState(d, tag, action)
 	if pending {
 		return notice, domain.ClusterOption{}
@@ -152,11 +155,11 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 			}
 		}
 	}
-	if notice != "" && action != "" {
+	if notice != "" {
 		label = notice
 	}
 	src, ok := g.runtimeInfo.Queries.(setupSource)
-	if action == "" || !ok {
+	if !ok {
 		return label, domain.ClusterOption{}
 	}
 	q := domain.InferenceCommand{Operation: "install-model", Pool: kind, Model: ref}

@@ -12,7 +12,7 @@ import (
 )
 
 type modelActionKey struct {
-	worker, tag string
+	cluster, worker, tag string
 }
 
 type modelAction struct {
@@ -23,7 +23,7 @@ type modelAction struct {
 }
 
 func (g *Game) activateModel(d domain.ClusterDevice, tag, kind string, opt domain.ClusterOption) {
-	key := modelActionKey{d.Fingerprint, tag}
+	key := modelActionKey{d.Cluster, d.Fingerprint, tag}
 	if g.cluster.orders == nil {
 		g.cluster.orders = map[modelActionKey]*modelAction{}
 	}
@@ -76,21 +76,31 @@ func (g *Game) pollModelActions() {
 			op.notice = "No update · refresh before retry"
 			g.layoutDirty = true
 		}
-		for _, d := range g.serviceProjection.Devices {
-			if d.Fingerprint != key.worker || d.Inference == nil {
-				continue
-			}
-			now := d.Inference.Setups[key.tag]
-			if now.ID != op.previous.ID || now.Phase != op.previous.Phase {
-				delete(g.cluster.orders, key)
-				g.layoutDirty = true
-			}
+		if !g.modelActionCurrent(key, op.previous) {
+			delete(g.cluster.orders, key)
+			g.layoutDirty = true
 		}
 	}
 }
 
+// Keep the local request through a temporary outage, but drop it when
+// its owner disappears, authority changes or a new attempt takes over.
+func (g *Game) modelActionCurrent(key modelActionKey, previous domain.ModelSetup) bool {
+	for _, d := range g.serviceProjection.Devices {
+		if d.Fingerprint != key.worker || d.Cluster != key.cluster || !d.Admin {
+			continue
+		}
+		if d.Inference == nil {
+			return true
+		}
+		now := d.Inference.Setups[key.tag]
+		return now.ID == previous.ID && now.Phase == previous.Phase
+	}
+	return false
+}
+
 func (g *Game) modelActionState(d domain.ClusterDevice, tag, action string) (string, bool) {
-	op := g.cluster.orders[modelActionKey{d.Fingerprint, tag}]
+	op := g.cluster.orders[modelActionKey{d.Cluster, d.Fingerprint, tag}]
 	if op == nil {
 		return "", false
 	}

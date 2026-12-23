@@ -192,5 +192,5 @@ class InventoryTest(unittest.TestCase):
                 self.assertFalse(named-tests, 'Missing test declarations: '+str(sorted(named-tests)))
         required = {'BO-01.connect','CL-05.alert','PR-16.runs','PR-11.directory','PR-15.isolated',
                     'PR-10.approve','AG-02.terminal','PR-16.delete','CL-02.route',
-                    'AG-02.sessions','CL-02.devices','PR-19.paste'}
+                    'AG-02.sessions','CL-02.devices','PR-19.paste','PR-05.registration','CL-12.decision'}
         self.assertFalse(required-records, 'Missing detailed records: '+str(sorted(required-records)))

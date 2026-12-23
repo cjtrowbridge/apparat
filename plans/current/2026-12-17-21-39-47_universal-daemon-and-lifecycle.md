@@ -333,3 +333,7 @@ Map each reviewed catalog declaration and direct construction site to the child 
 The [catalog audit](../../journal/2026-12-22.md#m0--catalog-to-surface-audit) exposed three missing requirement families. The inventory now checks all captured registration and construction sites against the amended register. Dynamic and physical checks remain open.
 
 [Mixed-version terminal checks](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) covered an actively used global shell and clipboard in both 0.2.19 and 0.2.56 client and service combinations. A previous service cannot enforce a newer display's checkout precondition.
+
+### V14 · External data after checkpoint
+
+[Stopped desktop restore](../../journal/2026-12-22.md#v14--external-files-across-offline-restore) preserved both registrations and excluded both revisions of disposable external project and provider files. Continue to require independent evidence for distributed revocation and a safe live rollback.

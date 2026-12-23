@@ -159,3 +159,9 @@ Use only a disposable 3 MiB private Linux tmpfs to check the real allocator befo
 [Kernel capacity checks](../../journal/2026-12-22.md#v03-and-v09--attached-history-and-staging-boundaries) passed twice on an isolated tmpfs. Native provider volumes and live hardware checks remain separate.
 
 The [0.2.56 race selection](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) covered restart and cancellation in both worker pool and independent subprocess fixtures with two observers. D remains open for the authorized physical observation after Stage 0. Preserve the P40 comparison.
+
+### Phase 12, V21 and Stage 0.5 · Pending cancellation during withdrawal
+
+Use the two rendered Decision Generation layouts to interrupt a pending cancellation with disconnection, permission withdrawal and worker removal. Require last observed progress during disconnection and discard local pending state on withdrawal. Check readmission and command availability against the latest operation. Keep physical observer checks separate.
+
+[Pending cancellation checks](../../journal/2026-12-22.md#v21--pending-cancellation) reproduced an incorrect Starting copy… indicator during disconnection. Both rendered sizes now show historical progress. Role and membership changes discard the pending order. [CL-12.decision](../../docs/ui/surface-register.md#cl-12decision--decision-generation-transfer-controls) records the control and observation requirements.

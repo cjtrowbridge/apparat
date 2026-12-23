@@ -271,7 +271,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `model_labels.go`: formats global model versions for the picker and action directory. Hosts remain available in cluster inventory.
 
-- `model_labels_test.go`: Verifies narrow and wide global model controls, voice paths, and same-name versions.
+- `model_labels_test.go`: Verifies narrow and wide global model controls, voice paths, and same-name versions. TestModelPendingWithdrawal checks late replies after a role, worker or cluster change.
 
 - `read_status.go`: Renders the Apparat gear during a project or session read and explains empty results, incomplete host coverage, access failures and retry behavior. Schedules read-only Projects retries with a one-minute maximum delay while the list is active.
 - `read_status_test.go`: Checks read outcomes and gear visibility at phone and desktop widths. TestProjectCatalogRecovery covers retry timing, edit protection and successful recovery.
@@ -326,7 +326,7 @@ TestSlideLockSurvivesReleaseUntilDraggedHome holds the pointer on the overlappin
 The narrow Cluster and Projects lists and Cluster detail panes include trailing space for the floating microphone. Scroll the last row clear before selecting its rightmost control. TestMatrixClearance draws both top and bottom placements. Keep fixed action toolbars and chat anchoring independent of list clearance.
 
 TestRecommendedMatrix exercises recommended tags, Copy and Download confirmation, progress and attempt-specific cancellation at the grid boundary.
-- `model_actions.go`: Sends direct peer and cancellation requests asynchronously. The cell retains progress or a safe failure until the next worker event. Test stale actions and repeated clicks in the matrix fixture.
+- `model_actions.go`: Sends direct peer and cancellation requests asynchronously. The current cluster, worker and tag own the pending state. Offline reports and permission changes take precedence. Test stale actions and repeated clicks in the matrix fixture.
 
 chat_speech.go binds the Android message player to the selected bubble, retains its ID across rebuilds, and clears it on platform completion, removal or PTT. chat_speech_test.go checks the shared controls with a fake host at phone and desktop widths. Run TestChatSpeech with the GUI tests. Missing hosts omit playback.
 - `chat_speech.go`: Message speech actions and completion.

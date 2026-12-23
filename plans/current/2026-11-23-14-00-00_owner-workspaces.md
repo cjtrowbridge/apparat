@@ -163,3 +163,5 @@ Use the signed Linux personal display with two disposable local registrations, o
 0.2.56 retained confirmation after switching projects. Require a fresh review after navigation, editing or catalog replacement. Bind the rendered confirmation to the current local registration and reject deferred or repeated clicks. Provide a review-only command that focuses the button without initiating removal. Exercise both widths, action withdrawal and persistence using disposable registrations.
 
 The [baseline and rendered checks](../../journal/2026-12-22.md#v20--registration-removal-review) reproduced and corrected stale local confirmation. Repeat against the published package and inspect both files and registration records.
+
+[0.2.57 packaged confirmation](../../journal/2026-12-22.md#0257-delivery-and-registration-recovery) passed on missing and available local registrations. The selected row alone disappeared after confirmation. The marker survived and SQLite reopened cleanly. Verify remote withdrawal while the Pixel has the workspace open.
