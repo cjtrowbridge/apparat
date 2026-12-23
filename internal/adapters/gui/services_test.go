@@ -99,3 +99,71 @@ func TestTimestampHintsDoNotRequestWidgetRebuilds(t *testing.T) {
 	default:
 	}
 }
+
+type directorySource struct {
+	*projectionSource
+	reader, next string
+	fail         bool
+}
+
+func (s *directorySource) DirectoryOwner() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.reader
+}
+
+func (s *directorySource) WorkerDirectory(context.Context) ([]domain.ClusterDevice, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.reader = s.next
+	if s.fail {
+		return nil, domain.ErrUnavailable
+	}
+	return []domain.ClusterDevice{{Fingerprint: "worker"}}, nil
+}
+
+func (*directorySource) GUIPeers(context.Context) ([]domain.PoolDevice, error) {
+	return []domain.PoolDevice{{ID: "peer"}}, nil
+}
+
+func (*directorySource) LocalClusterDevice() domain.PoolDevice {
+	return domain.PoolDevice{ID: "local"}
+}
+
+func (*directorySource) ScreenName() string {
+	return "fixture"
+}
+
+func TestDirectoryReadBoundary(t *testing.T) {
+	source := &directorySource{projectionSource: &projectionSource{changed: make(chan struct{}, 1)}, reader: "one", next: "one"}
+	updates := WatchServices(t.Context(), source)
+	refresh := func(next string, failed bool) ServiceProjection {
+		source.mu.Lock()
+		source.next, source.fail = next, failed
+		source.mu.Unlock()
+		source.changed <- struct{}{}
+		return receiveProjection(t, updates)
+	}
+	first := receiveProjection(t, updates)
+	if len(first.Devices) != 1 || first.directoryNotice() != "" {
+		t.Fatal("missing initial registration")
+	}
+	stale := refresh("one", true)
+	if !stale.DeviceError || len(stale.Devices) != 1 || stale.directoryNotice() == "" {
+		t.Fatal("same reader lost the previous directory or failure notice")
+	}
+	for _, reader := range []string{"two", ""} {
+		p := refresh(reader, false)
+		if p.directoryLocked != (reader == "") || p.directoryNotice() == "" || len(p.Devices)+len(p.Peers) != 0 || p.LocalDevice.ID != "" || p.ScreenName != "" {
+			t.Fatal("directory crossed identity boundary")
+		}
+	}
+	failed := refresh("two", true)
+	if failed.directoryLocked || !failed.DeviceError || len(failed.Devices) != 0 {
+		t.Fatal("directory reused after unlock")
+	}
+	recovered := refresh("two", false)
+	if len(recovered.Devices) != 1 || recovered.directoryNotice() != "" || recovered.identity != "two" {
+		t.Fatal("fresh directory did not recover")
+	}
+}

@@ -194,6 +194,10 @@ func (*attachedProjection) LocalStatus(context.Context) (domain.DesktopStatus, e
 }
 
 func TestAttachedDisplayCatalog(t *testing.T) {
+	view := receiveProjection(t, WatchServices(t.Context(), &attachedProjection{}))
+	if !strings.Contains(view.directoryNotice(), "personal display") {
+		t.Fatal("display-only client reported an empty directory")
+	}
 	g := NewGameWithRuntimeInfo(RuntimeInfo{Queries: &attachedProjection{}})
 	defer g.Close()
 	g.initDesktopUpdates(t.Context())

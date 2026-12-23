@@ -307,3 +307,9 @@ Compare the desktop inventory with every GUI function accepting registerAction, 
 ### V14 · Storage failure during offline recovery
 
 [Separate filesystems](../../journal/2026-12-22.md#v14--separate-checkpoint-and-recovery-filesystems) passed checkpoint preflight refusal, real restore ENOSPC, clean retry and nested mount rejection in isolation. External provider and checkout data still need independent preservation and verification. Keep distributed revocation and legacy conversion rollback open.
+
+### M4–M5 · Packaged history across local pages
+
+[Two packaged displays](../../journal/2026-12-22.md#m4-v14-and-v15--packaged-history-over-two-pages) reached the oldest synthetic session beyond the first 32 headers. Verify the initial selection separately. Local paging and clean offline recovery leave live worker history, interrupted handoff and connected load open.
+
+The [calibrated first click](../../journal/2026-12-22.md#m4--first-history-selection-correction) passed on 0.2.19 and 0.2.53. Both newest and oldest synthetic transcripts matched across the two displays.

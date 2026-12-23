@@ -76,12 +76,13 @@ func (game *Game) receiveServices() {
 }
 func (game *Game) liveServicesSection() hud.Section {
 	section := hud.Section{ActionID: "cluster-status", Title: "Cluster Status"}
-	if len(game.serviceProjection.Devices) == 0 {
+	section.Description = game.serviceProjection.directoryNotice()
+	if len(game.serviceProjection.Devices) == 0 && section.Description == "" {
 		section.Description = "No saved inference workers."
 	}
 	now := time.Now()
 	if len(game.serviceProjection.Devices) > 0 {
-		section.Description = statusGuidance(game.serviceProjection.Devices, now)
+		section.Description = strings.TrimSpace(section.Description + " " + statusGuidance(game.serviceProjection.Devices, now))
 	}
 	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, now), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, now)}
 	return section
@@ -100,8 +101,8 @@ func (game *Game) presentedTab(tab hud.Tab) hud.Tab {
 		for _, s := range tab.Sections {
 			if s.Title == "Cluster Devices" && s.IsSelectorHeading() {
 				switch {
-				case game.serviceProjection.DeviceError:
-					s.Description = "Could not load saved devices."
+				case game.serviceProjection.directoryNotice() != "":
+					s.Description = game.serviceProjection.directoryNotice()
 				case len(game.serviceProjection.Devices) == 0 && len(game.serviceProjection.Peers) == 0 && game.serviceProjection.LocalDevice.ID == "":
 					s.Description = "Use Add New Device to find a worker."
 				default:

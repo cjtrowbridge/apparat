@@ -680,3 +680,9 @@ Extend TestMeshPolicyRecovery to both independent readers after withdrawal and a
 Show the count of reported relays on the authenticated sign-in and elapsed sign-in milliseconds for its successful path. Keep the last inventory contact age distinct. Omit names, addresses and private topology. Hide metrics after denial or pause. Negotiate private attached-client fields independently of worker-status-v1. Verify direct, one and two relays, unavailable reports, mixed clients and rendered layouts.
 
 The [two-console readmission regression](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles) and [direct, routed and rendered checks](../../journal/2026-12-22.md#stage-07--worker-sign-in-observations) passed in fixtures. Repeat on hardware with the same job and worker during handoff. No change to the Stage 0.8 dependency.
+
+### Stage 0.7 · Empty, locked and unavailable directories
+
+[0.2.53 qualification](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reproduced the locked directory message on the authorized phone. Distinguish an empty authorized directory from missing identity, read failure and retained observations. Reject a directory read spanning an identity change. Verify the header and Cluster Devices guidance at both widths and repeat the locked Pixel check. These read-only states introduce no new action.
+
+The [directory state tests](../../journal/2026-12-22.md#stage-07--directory-states-after-0253) cover an identity change during the query and a display with no personal access. Physical signed-out rendering and authenticated recovery are separate checks.

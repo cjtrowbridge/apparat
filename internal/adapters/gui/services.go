@@ -18,17 +18,19 @@ type desktopSource interface {
 }
 
 type ServiceProjection struct {
-	Desktop         string
-	identity        string
-	LocalInventory  domain.WorkerInventory
-	Devices         []domain.ClusterDevice
-	Peers           []domain.PoolDevice
-	LocalDevice     domain.PoolDevice
-	ScreenName      string
-	ProjectHostname string
-	DeviceError     bool
-	Services        []domain.Service
-	State           string
+	Desktop              string
+	identity             string
+	LocalInventory       domain.WorkerInventory
+	Devices              []domain.ClusterDevice
+	Peers                []domain.PoolDevice
+	LocalDevice          domain.PoolDevice
+	ScreenName           string
+	ProjectHostname      string
+	DeviceError          bool
+	directoryLocked      bool
+	directoryUnavailable bool
+	Services             []domain.Service
+	State                string
 }
 
 func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServiceProjection {
@@ -51,6 +53,11 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 				}
 			}
 			list, err := queries.List(queryCtx)
+			owner, scoped := queries.(interface{ DirectoryOwner() string })
+			var reader string
+			if scoped {
+				reader = owner.DirectoryOwner()
+			}
 			var devices []domain.ClusterDevice
 			var deviceErr error
 			q, ok := queries.(interface {
@@ -84,7 +91,7 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 				list[index].ObservedAt = 0
 			}
 
-			projection := ServiceProjection{Desktop: desktop, Devices: devices, Peers: peers, DeviceError: deviceErr != nil || peerErr != nil, Services: list, State: state}
+			projection := ServiceProjection{directoryUnavailable: attached && !ok, Desktop: desktop, Devices: devices, Peers: peers, DeviceError: deviceErr != nil || peerErr != nil, Services: list, State: state}
 			inv, hasInventory := queries.(interface{ LocalInventory() domain.WorkerInventory })
 			if hasInventory {
 				projection.LocalInventory = inv.LocalInventory()
@@ -96,11 +103,21 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 			local, hasLocal := queries.(interface{ LocalClusterDevice() domain.PoolDevice })
 			if hasLocal {
 				projection.LocalDevice = local.LocalClusterDevice()
-				owner, available := queries.(interface{ DirectoryOwner() string })
-				if available {
-					projection.identity = owner.DirectoryOwner()
-				}
-				if projection.identity != "" && projection.identity == previous.identity && projection.LocalDevice.ID != "" && projection.LocalDevice.ID == previous.LocalDevice.ID {
+			}
+			profile, hasProfile := queries.(interface{ ScreenName() string })
+			if hasProfile {
+				projection.ScreenName = profile.ScreenName()
+			}
+			if scoped {
+				projection.identity = owner.DirectoryOwner()
+				projection.directoryLocked = projection.identity == ""
+				if projection.directoryLocked || reader != projection.identity {
+					projection.Devices = nil
+					projection.Peers = nil
+					projection.LocalDevice = domain.PoolDevice{}
+					projection.ScreenName = ""
+					projection.DeviceError = !projection.directoryLocked
+				} else if projection.identity == previous.identity && projection.LocalDevice.ID != "" && projection.LocalDevice.ID == previous.LocalDevice.ID {
 					if deviceErr != nil {
 						projection.Devices = previous.Devices
 					}
@@ -108,10 +125,6 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 						projection.Peers = previous.Peers
 					}
 				}
-			}
-			profile, hasProfile := queries.(interface{ ScreenName() string })
-			if hasProfile {
-				projection.ScreenName = profile.ScreenName()
 			}
 			if !reflect.DeepEqual(projection, previous) {
 				select {
@@ -161,4 +174,20 @@ func desktopSummary(s domain.DesktopStatus) string {
 		person = "Personal identity unlocked"
 	}
 	return "Connected to apparatd " + s.Version + " · " + state + " · " + person
+}
+
+func (p ServiceProjection) directoryNotice() string {
+	if p.directoryUnavailable {
+		return "Open a personal display to see saved devices."
+	}
+	if p.directoryLocked {
+		return "Unlock your personal identity to see saved devices."
+	}
+	if p.DeviceError {
+		if len(p.Devices) > 0 || len(p.Peers) > 0 {
+			return "Device refresh incomplete. Some details may be out of date. Try Refresh."
+		}
+		return "Could not load saved devices. Try Refresh."
+	}
+	return ""
 }

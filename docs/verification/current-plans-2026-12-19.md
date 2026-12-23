@@ -10,7 +10,7 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 | ID | Plan | Status | Next result |
 | --- | --- | --- | --- |
-| 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | Offline recovery, [alias exclusion](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) and locked Pixel eviction passed. [Linux startup without HOME](../../journal/2026-12-22.md#0244-delivery-and-linux-storage-recovery) passed in private mounts. [Managed upgrade and recovery](../../journal/2026-12-22.md#v01-v12-v13-and-v16--managed-guest-service) passed in a Linux guest. Check M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
+| 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | Offline recovery, [alias exclusion](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) and locked Pixel eviction passed. [Linux startup without HOME](../../journal/2026-12-22.md#0244-delivery-and-linux-storage-recovery) passed in private mounts. [Managed upgrade and recovery](../../journal/2026-12-22.md#v01-v12-v13-and-v16--managed-guest-service) passed in a Linux guest. [Two-page local history](../../journal/2026-12-22.md#m4-v14-and-v15--packaged-history-over-two-pages) passed on both displays. Check M4–M5 live history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.1–0.8. Direct-device fixtures passed. Check live endpoint discovery, overlapping physical networks, connected mobile idle costs, remaining model operations and physical alternate delivery. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Packaged Linux diagnostic access, rotation, restart and withdrawal passed. [Packaged Linux review](../../journal/2026-12-22.md#0238-delivery-and-personal-display) verified consent and rotation. [Two guest networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) verified scoped bootstrap and publication. Check physical roaming and other platform listeners. |
 | 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | [Native defaults](../../journal/2026-12-22.md#phase-12--native-model-defaults-on-the-three-surviving-workers) matched for all 19 installed entries. Two readers recovered after signed queue compaction, demotion and readmission. Missing admin receipts now fail catch-up. [Interrupted enrollment](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) recovered on private Linux displays. The [retention audit](../database.md#what-current-queue-cleanup-retains) records which families have no general limit. Verify physical administration and remaining recovery decisions. |
@@ -76,9 +76,11 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Verify reported direct, one and two relay sign-ins and [render both measurements](../../journal/2026-12-22.md#stage-07--worker-sign-in-observations) at both widths in isolation.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
-### Stage 0 audit through 0.2.52
+<a id="stage-0-audit-through-0252"></a>
 
-The [release checks](../../journal/2026-12-22.md#0252-release-stamp) included 172 race tests and 50 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
+### Stage 0 audit through 0.2.53
+
+The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached both route columns with injected gestures while locked. The release passed [174 race checks](../../journal/2026-12-22.md#0253-release-stamp) and 51 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |

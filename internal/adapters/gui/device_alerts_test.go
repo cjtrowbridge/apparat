@@ -90,3 +90,39 @@ func TestClusterDeviceAlerts(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestClusterDirectoryGuidance(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		for _, tc := range []struct {
+			view            ServiceProjection
+			status, heading string
+		}{
+			{ServiceProjection{directoryUnavailable: true}, "personal display", "personal display"},
+			{ServiceProjection{directoryLocked: true}, "Unlock your personal identity", "Unlock your personal identity"},
+			{ServiceProjection{DeviceError: true}, "Could not load", "Could not load"},
+			{ServiceProjection{DeviceError: true, Devices: g.serviceProjection.Devices}, "refresh incomplete", "refresh incomplete"},
+			{ServiceProjection{identity: "authorized"}, "No saved inference workers", "Use Add New Device"},
+		} {
+			g.serviceProjection = tc.view
+			tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+			found := false
+			for i, s := range tab.Sections {
+				if s.ActionID == "cluster-status" {
+					g.selectSection(hud.TabCluster, i)
+					if !strings.Contains(s.Description, tc.status) {
+						t.Fatal(width, "incorrect directory status", s.Description)
+					}
+				}
+				if s.Title == "Cluster Devices" && s.IsSelectorHeading() {
+					found = strings.Contains(s.Description, tc.heading)
+				}
+			}
+			if !found {
+				t.Fatal(width, "missing directory guidance", tc.heading)
+			}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+		}
+	}
+}
