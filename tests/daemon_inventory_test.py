@@ -32,6 +32,7 @@ def inventory():
     section('Game setup destinations', [f'{i} {name}' for i, name in enumerate(games)])
     sources = [p for p in sorted(gui.glob('*.go')) if not p.name.endswith('_test.go')]
     actions = []
+    direct = []
     interfaces = []
     routes = set()
     for source in sources:
@@ -44,11 +45,24 @@ def inventory():
             interfaces.append('inline.' + operations.strip())
         if 'Queries.(speech.Selection)' in body:
             interfaces.append('speech.Selection')
-        for line in body.splitlines():
-            if line.strip().startswith('add(') and source.name in ('action_catalog.go', 'network_interfaces.go'):
-                actions.append(line.strip().split(', func(')[0].removeprefix('add('))
+        # Inspect gofmt top-level functions, not a fixed list of filenames.
+        # Non-catalog helpers (for example the preferences row builder) also use add.
+        for fn in re.findall(r'^func .*?(?=^(?:func|type|var|const) |\Z)', body, re.M | re.S):
+            signature = fn.splitlines()[0]
+            name = re.match(r'func (?:\([^)]*\) )?(\w+)', signature)[1]
+            site = f'{source.name} / {name}'
+            if name == 'actionCatalog' or 'add registerAction' in signature:
+                for line in re.findall(r'^\s*add\((.+)$', fn, re.M):
+                    args, closure, _ = line.partition(', func(')
+                    if not closure:
+                        args = args.removesuffix(')')
+                    actions.append(f'{site} / {args}')
+            count = fn.count('catalogAction{')
+            if count:
+                direct.append(f'{site} / {count}')
         routes.update(re.findall(r'\bPage: "([^"]+)"', body))
     section('Action provider registrations', actions)
+    section('Direct catalog construction sites and counts', direct)
     section('Literal page references', sorted(routes))
     section('Client interfaces', sorted(interfaces))
     fields = re.search(r'type RuntimeInfo struct {\n(.*?)\n}', (gui / 'shell.go').read_text(), re.S)
@@ -61,6 +75,13 @@ class InventoryTest(unittest.TestCase):
 
     def test_desktop_surface(self):
         self.assertEqual(FIXTURE.read_text(), inventory())
+
+    def test_action_registration_sources(self):
+        actions = inventory().split('## Action provider registrations')[1].split('## Literal page references')[0]
+        for required in ('actionCatalog / "tab"', 'taskOutputActions / "task-output-review"',
+                         'terminalActions / "chat-terminal"', 'terminalClipboardActions / '):
+            self.assertIn(required, actions)
+        self.assertNotIn('preferences.go / ', actions)
 
     def test_named_requirements(self):
         text = (ROOT / 'docs/ui/page-hierarchy.md').read_text()

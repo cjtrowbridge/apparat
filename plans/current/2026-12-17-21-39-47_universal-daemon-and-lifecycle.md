@@ -297,3 +297,13 @@ Exercise a current owner backup with an open lease, signed result, compacted his
 Check a synthetic planning session at the 4 MiB encoded personal response limit. Drop the last segment, confirm no partial history replaces the prior response, read a complete retry, and confirm a message one byte larger publishes no frames. Keep live display timing separate.
 
 [Transport checks](../../journal/2026-12-22.md#v03-and-v09--attached-history-and-staging-boundaries) passed at the encoded limit and on incomplete and oversized replies. Live history and other mutation checks remain open.
+
+### M0 · GUI action declarations
+
+Compare the desktop inventory with every GUI function accepting registerAction, including the task output control and terminal approval. List direct catalog construction sites separately. Exclude unrelated helpers named add. Treat declarations as coverage of source only. Exercise InventoryTest and the rendered catalog independently.
+
+[The inventory comparison](../../journal/2026-12-22.md#m0--desktop-action-registration-coverage) retained all previous registrations. [Desktop compatibility](../../journal/2026-12-22.md#0252-delivery-and-task-controls) covers the released 0.2.19 and 0.2.52 pair in an isolated display. The wider hardware and operation inventory remains open.
+
+### V14 · Storage failure during offline recovery
+
+[Separate filesystems](../../journal/2026-12-22.md#v14--separate-checkpoint-and-recovery-filesystems) passed checkpoint preflight refusal, real restore ENOSPC, clean retry and nested mount rejection in isolation. External provider and checkout data still need independent preservation and verification. Keep distributed revocation and legacy conversion rollback open.

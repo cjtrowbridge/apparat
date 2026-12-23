@@ -267,7 +267,7 @@ func TestMeshModelRetry(t *testing.T) {
 		t.Fatal("retry cancellation was lost")
 	}
 	for _, delayed := range []domain.InferenceStatus{retry, first} {
-		n.rememberStatus(ctx, user, worker, delayed)
+		n.beginWorkerReads().rememberStatus(ctx, user, worker, delayed)
 		mustInference(t, n.database.SaveTransferReplica(ctx, user, worker, tag, delayed.Setups[tag]))
 	}
 	cached, ok := n.peerInference.Load(user + "/" + worker)
@@ -277,8 +277,8 @@ func TestMeshModelRetry(t *testing.T) {
 	// A fresh client has no in-memory status to fence delayed responses.
 	key := user + "/" + worker
 	n.peerInference.Delete(key)
-	n.rememberStatus(ctx, user, worker, domain.InferenceStatus{})
-	n.rememberStatus(ctx, user, worker, retry)
+	n.beginWorkerReads().rememberStatus(ctx, user, worker, domain.InferenceStatus{})
+	n.beginWorkerReads().rememberStatus(ctx, user, worker, retry)
 	late, _ := n.peerInference.Load(key)
 	if late.(domain.InferenceStatus).Setups[tag] != final {
 		t.Error("cold client displayed a cancelled retry as active")
@@ -288,7 +288,7 @@ func TestMeshModelRetry(t *testing.T) {
 	stale := conflicting.Setups[tag]
 	stale.Revision = final.Revision
 	conflicting.Setups[tag] = stale
-	n.rememberStatus(ctx, user, worker, conflicting)
+	n.beginWorkerReads().rememberStatus(ctx, user, worker, conflicting)
 	late, _ = n.peerInference.Load(key)
 	if late.(domain.InferenceStatus).Setups[tag] != final {
 		t.Error("equal revision changed a terminal result")
@@ -296,13 +296,13 @@ func TestMeshModelRetry(t *testing.T) {
 	// Unsupported status data cannot replace a known result, even at a higher revision.
 	stale.Revision++
 	conflicting.Setups[tag] = stale
-	n.observeWorkerStatus(ctx, user, worker, domain.InferenceReply{Protocol: 3, Status: conflicting})
+	n.beginWorkerReads().observeWorkerStatus(ctx, user, worker, domain.InferenceReply{Protocol: 3, Status: conflicting})
 	rows, err := n.WorkerDirectory(ctx)
 	mustInference(t, err)
 	if len(rows) != 1 || !rows[0].Incompatible || rows[0].Inference != nil || n.database.TransferReplica(ctx, user, worker, tag) != final {
 		t.Fatal("incompatible status affected progress or appeared usable")
 	}
-	n.observeWorkerStatus(ctx, user, worker, domain.InferenceReply{Protocol: 2, Status: retry})
+	n.beginWorkerReads().observeWorkerStatus(ctx, user, worker, domain.InferenceReply{Protocol: 2, Status: retry})
 	rows, err = n.WorkerDirectory(ctx)
 	mustInference(t, err)
 	if len(rows) != 1 || rows[0].Incompatible || rows[0].Inference == nil || rows[0].Inference.Setups[tag] != final {

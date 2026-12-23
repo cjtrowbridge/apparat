@@ -107,7 +107,7 @@ type directoryFixture struct {
 }
 
 func (*directoryFixture) WorkerDirectory(context.Context) ([]domain.ClusterDevice, error) {
-	return []domain.ClusterDevice{{AccessDenied: true}, {Incompatible: true, Path: "Apparat mesh"}}, nil
+	return []domain.ClusterDevice{{AccessDenied: true, LoginMicros: 1, LoginRelays: 1}, {Incompatible: true, Path: "Apparat mesh", LoginMicros: 12500, LoginRelays: 2}}, nil
 }
 
 func (*directoryFixture) GUIPeers(context.Context) ([]domain.PoolDevice, error) {
@@ -132,11 +132,29 @@ func (*directoryFixture) ProjectHostname() string {
 
 func TestDirectoryStatusNegotiation(t *testing.T) {
 	server := Server{service: &directoryFixture{}}
+	negotiated := server.handlePersonal(t.Context(), nil, personalRequest{Action: "directory", Variant: directoryStatus, Name: directoryLogin})
+	wire, err := json.Marshal(negotiated.Directory)
+	if err != nil || negotiated.Failed {
+		t.Fatal("login sample unavailable")
+	}
+	var received directoryView
+	err = json.Unmarshal(wire, &received)
+	rows := received.devices()
+	if err != nil || len(rows) != 2 || rows[0].LoginMicros != 0 || rows[0].LoginRelays != 0 || rows[1].LoginMicros != 12500 || rows[1].LoginRelays != 2 {
+		t.Fatal("incorrect login sample")
+	}
+	public, err := json.Marshal(rows)
+	if err != nil || bytes.Contains(public, []byte("Login")) {
+		t.Fatal("local login sample entered public worker JSON")
+	}
 	for _, variant := range []string{"", "other", directoryStatus} {
 		reply := server.handlePersonal(t.Context(), nil, personalRequest{Action: "directory", Variant: variant})
 		data, err := json.Marshal(reply.Directory)
 		if err != nil || reply.Failed {
 			t.Fatal("directory unavailable", err)
+		}
+		if bytes.Contains(data, []byte("Login")) {
+			t.Fatal("old display received login metrics")
 		}
 		want := variant == directoryStatus
 		if bytes.Contains(data, []byte("AccessDenied")) != want || bytes.Contains(data, []byte("Incompatible")) != want {

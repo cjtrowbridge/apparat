@@ -47,9 +47,10 @@ func (n *Runtime) watchModelWorkers(ctx context.Context) {
 					c, e := n.openSavedWorker(watch, row)
 					if e == nil {
 						_ = c.WatchInference(watch, func() {
+							reads := n.beginWorkerReads()
 							v, err := c.Inference(watch, domain.InferenceCommand{Operation: "status"})
 							if err == nil && c.Access.User == n.Personal.Fingerprint() {
-								n.observeWorkerStatus(watch, c.Access.User, row.Fingerprint, v)
+								reads.observeWorkerStatus(watch, c.Access.User, row.Fingerprint, v)
 								n.mu.Lock()
 								if n.serviceManager != nil {
 									n.serviceManager.notify()

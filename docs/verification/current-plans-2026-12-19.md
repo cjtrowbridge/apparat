@@ -72,11 +72,13 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Restore a two-worker result after expansion. Reject a damaged receipt before admission and preserve the first result on a conflict.
 - [x] Render withdrawal with a pre-existing catalog reply at 390 and 1280 pixels. Require immediate command withdrawal and one registration recheck.
 - [x] Reserve the incomplete component on a disposable Linux volume. Simulate allocation failure before fetch, reject concurrent staging and resume after cancellation and interrupted local import.
+- [x] After readmission, reject delayed inventory, progress, role and denial responses on [two fixture consoles](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles).
+- [x] Verify reported direct, one and two relay sign-ins and [render both measurements](../../journal/2026-12-22.md#stage-07--worker-sign-in-observations) at both widths in isolation.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
 
-### Stage 0 audit through 0.2.51
+### Stage 0 audit through 0.2.52
 
-The [release checks](../../journal/2026-12-22.md#0251-release-stamp) included 169 race tests and 49 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
+The [release checks](../../journal/2026-12-22.md#0252-release-stamp) included 172 race tests and 50 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |

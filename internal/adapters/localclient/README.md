@@ -26,3 +26,5 @@ Only a personal lease can list device requests or decide a specific request ID. 
 The personal directory request accepts Variant worker-status-v1. Only that variant receives optional AccessDenied and Incompatible flags. An older server ignores the variant. Absent flags give no positive access or version guarantee. TestDirectoryStatusNegotiation checks both shapes and route preservation through JSON.
 
 The api-address and api-token exchanges use the same account check, private capability and authenticated single-request frame as desktop status. They require a running service and an explicit loopback grant. A token reply is secret. Never log the reply or retry issuance automatically. TestLocalDiagnosticService in internal/app exercises the channel through a disposable Linux service.
+
+For sign-in observations the display also sets Name to login-metrics-v1 on a worker-status-v1 directory read. directory_linux.go maps the optional LoginMicros and LoginRelays fields. Older displays receive neither. Missing values are allowed on newer displays. TestDirectoryStatusNegotiation exercises both shapes and the public JSON exclusion.

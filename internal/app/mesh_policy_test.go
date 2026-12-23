@@ -165,8 +165,8 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		if row(n).AccessDenied || c.Access.Admin != wantAdmin || row(n).Admin != wantAdmin {
 			t.Error("cached role disagrees with worker", wantAdmin)
 		}
-		n.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
-		n.rememberStatus(ctx, user, pin, progress)
+		n.beginWorkerReads().rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
+		n.beginWorkerReads().rememberStatus(ctx, user, pin, progress)
 		if row(n).Inference == nil || row(n).Inventory == nil {
 			t.Fatal("missing authorized observations")
 		}
@@ -174,7 +174,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	for _, n := range consoles {
 		refresh(n, true)
 		for _, failure := range []error{context.DeadlineExceeded, errors.Join(httpapi.ErrDenied, domain.ErrWorkerSessionExpired)} {
-			_ = n.syncFailure(ctx, pin, persistence.Access{User: user, Cluster: access.Cluster, Device: identity.Fingerprint(n.Keys.Public())}, failure)
+			_ = n.beginWorkerReads().syncFailure(ctx, pin, persistence.Access{User: user, Cluster: access.Cluster, Device: identity.Fingerprint(n.Keys.Public())}, failure)
 			kept := row(n)
 			if !kept.Admin || kept.Inventory == nil || kept.Inference == nil {
 				t.Fatal("transient failure cleared authorized state")
@@ -186,6 +186,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		refresh(n, false)
 	}
 	checkDivergentQueues(t, consoles, target, pool, role, change, refresh)
+	pendingReads := pendingWorkerReads(consoles)
 	closed := idleModelStreams(t, reader)
 	role("blocked")
 	closed()
@@ -194,9 +195,9 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		if !errors.Is(err, httpapi.ErrDenied) {
 			t.Fatal("expected explicit denial", err)
 		}
-		n.inferenceOffline(user + "/" + pin)
-		n.rememberStatus(ctx, user, pin, progress)
-		n.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
+		n.beginWorkerReads().inferenceOffline(user + "/" + pin)
+		n.beginWorkerReads().rememberStatus(ctx, user, pin, progress)
+		n.beginWorkerReads().rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 1})
 		w := row(n)
 		if !w.AccessDenied || w.ReplicaRevision != 0 || w.Inventory != nil || w.Inference != nil || n.database.TransferReplica(ctx, user, pin, tag).Revision != 0 {
 			t.Error("denied console retained worker data", w.ReplicaRevision, w.Inventory != nil, w.Inference != nil)
@@ -205,6 +206,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	role("approved")
 	for _, n := range consoles {
 		refresh(n, false)
+		checkReadmission(t, pendingReads[n], user, pin, tag, row)
 	}
 }
 

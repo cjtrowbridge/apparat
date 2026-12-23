@@ -8,9 +8,11 @@ import (
 	"maps"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -167,4 +169,104 @@ func checkStaleReaderBackup(t *testing.T, source *persistence.DB, client *httpap
 		t.Fatal("restored administrator snapshot replayed after downgrade")
 	}
 	mustInference(t, db.Integrity(ctx))
+}
+
+func pendingWorkerReads(consoles []*Runtime) map[*Runtime]workerReads {
+	delayed := make(map[*Runtime]workerReads)
+	for _, n := range consoles {
+		delayed[n] = n.beginWorkerReads()
+	}
+	return delayed
+}
+
+func checkReadmission(t *testing.T, delayed workerReads, user, pin, tag string, row func(*Runtime) domain.ClusterDevice) {
+	t.Helper()
+	ctx := t.Context()
+	n := delayed.Runtime
+	key := user + "/" + pin
+	old := domain.ModelSetup{ID: commandID(), Phase: "Downloading", Revision: 99}
+	delayed.rememberStatus(ctx, user, pin, domain.InferenceStatus{Setups: map[string]domain.ModelSetup{tag: old}})
+	delayed.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 90})
+	delayed.inferenceOffline(key)
+	got := row(n)
+	if got.Inventory == nil || got.Inventory.Observed != 1 || got.Inference == nil || got.Inference.OfflineSince != 0 || got.Inference.Setups[tag].Revision != 7 {
+		t.Error("pre-withdrawal reply changed the readmitted console")
+	}
+	if n.database.TransferReplica(ctx, user, pin, tag).Revision != 7 {
+		t.Error("pre-withdrawal reply replaced durable progress")
+	}
+	n.peerInventory.Delete(key)
+	got = row(n)
+	if got.Inventory == nil || got.Inventory.Observed != 1 {
+		t.Error("pre-withdrawal reply replaced durable inventory")
+	}
+}
+
+func TestWorkerReadIsolation(t *testing.T) {
+	n := &Runtime{}
+	ctx := t.Context()
+	a := persistence.Access{User: "reader", Device: "device", Cluster: "cluster", Admission: "approved"}
+	const key = "reader/worker"
+	before := n.beginWorkerReads()
+	client := &httpapi.WorkerClient{Access: a, Worker: "worker"}
+	before.recordPath(client, "Apparat mesh", time.Millisecond, 1)
+	_ = before.syncFailure(ctx, "worker", a, httpapi.ErrDenied)
+	if before.admitWorker(key) || before.refreshWorkerRole("worker", a) {
+		t.Fatal("late login cleared a newer denial")
+	}
+	during := n.beginWorkerReads()
+	recovery := n.beginWorkerReads()
+	for page := range 2 {
+		if !recovery.admitWorker(key) {
+			t.Fatal("fresh sync lost access on page", page)
+		}
+	}
+	for _, older := range []workerReads{before, during} {
+		older.recordPath(client, "Apparat mesh", time.Millisecond, 2)
+		older.inferenceOffline(key)
+		_ = older.syncFailure(ctx, "worker", a, httpapi.ErrDenied)
+		if older.admitWorker(key) {
+			t.Fatal("outdated sync still current")
+		}
+	}
+	client.Access.Admission = "pending"
+	recovery.recordPath(client, "LAN", time.Millisecond, 0)
+	_, leaked := n.workerPaths.Load(key)
+	if leaked {
+		t.Fatal("old or unapproved path visible after readmission")
+	}
+	_, stale := n.peerInference.Load(key)
+	if stale || n.workerAccess[key].denied {
+		t.Fatal("late failure replaced fresh state")
+	}
+	for _, other := range []string{"reader/other", "other/worker"} {
+		before.inferenceOffline(other)
+		_, ok := n.peerInference.Load(other)
+		if !ok {
+			t.Fatal("a different scope lost its in-flight observation")
+		}
+	}
+	recovery.inferenceOffline(key)
+	_, ok := n.peerInference.Load(key)
+	if !ok {
+		t.Fatal("fresh observations refused")
+	}
+}
+
+func checkStaleRoster(t *testing.T, n *Runtime, owner inferenceFixture, views map[string]domain.InferenceRoster) {
+	t.Helper()
+	ctx := t.Context()
+	rows, err := n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	delayed := n.beginWorkerReads()
+	_ = delayed.syncFailure(ctx, owner.peer.ID, owner.c.Access, httpapi.ErrDenied)
+	_, err = n.syncOne(ctx, n.database, rows[0], owner.c.Access.User)
+	mustInference(t, err)
+	clients := map[string]*httpapi.WorkerClient{owner.peer.ID: owner.c}
+	delayed.convergeMemberships(ctx, views, clients, rows)
+	rows, err = n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(clients) != 1 || len(rows) != 1 || rows[0].AccessDenied {
+		t.Fatal("delayed roster promoted a candidate across readmission")
+	}
 }

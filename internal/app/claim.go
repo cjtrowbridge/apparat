@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -151,7 +152,7 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 	for i, w := range rows {
 		// Preserve the registration for a fresh login, even if local
 		// cleanup failed or an older sync reply arrived after denial.
-		if node.deniedWorkers[user+"/"+w.Fingerprint] {
+		if node.workerAccess[user+"/"+w.Fingerprint].denied {
 			rows[i] = domain.ClusterDevice{
 				AccessDenied: true,
 				Fingerprint:  w.Fingerprint, Host: w.Host, Address: w.Address, Alternate: w.Alternate,
@@ -161,7 +162,10 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 		}
 		path, known := node.workerPaths.Load(user + "/" + w.Fingerprint)
 		if known {
-			rows[i].Path = path.(string)
+			sample := path.(workerPath)
+			rows[i].Path = sample.name
+			rows[i].LoginMicros = sample.micros
+			rows[i].LoginRelays = sample.relays
 		}
 		status, present := node.peerInference.Load(user + "/" + w.Fingerprint)
 		if present {
@@ -254,7 +258,10 @@ func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevi
 	if err != nil {
 		return nil, errors.Join(contactErr, err)
 	}
+	reads := n.beginWorkerReads()
+	started := time.Now()
 	client, err = httpapi.OpenWorker(ctx, address, worker.Fingerprint, n.Personal, n.Keys, &n.observations)
+	elapsed := time.Since(started)
 	if err != nil {
 		return nil, err
 	}
@@ -270,7 +277,7 @@ func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevi
 	if err != nil {
 		return nil, err
 	}
-	n.workerPaths.Store(client.Access.User+"/"+worker.Fingerprint, "LAN")
+	reads.recordPathLocked(client, "LAN", elapsed, 0)
 	if n.serviceManager != nil {
 		n.serviceManager.notify()
 	}

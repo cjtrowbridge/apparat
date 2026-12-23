@@ -33,7 +33,8 @@ type Runtime struct {
 	windowEvents        windowEvents
 	inference           *inferencePool
 	inventory           *inventory.Monitor
-	deniedWorkers       map[string]bool
+	workerAccess        map[string]workerAccessState
+	accessRevision      uint64
 	peerInventory       sync.Map
 	peerInference       sync.Map
 	workspaceConnection ownerConnection

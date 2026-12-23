@@ -19,10 +19,13 @@ type directoryService interface {
 }
 
 const directoryStatus = "worker-status-v1"
+const directoryLogin = "login-metrics-v1"
 
 type workerView struct {
-	AccessDenied                                      bool `json:",omitempty"`
-	Incompatible                                      bool `json:",omitempty"`
+	LoginMicros                                       int64 `json:",omitempty"`
+	LoginRelays                                       int   `json:",omitempty"`
+	AccessDenied                                      bool  `json:",omitempty"`
+	Incompatible                                      bool  `json:",omitempty"`
 	Device                                            domain.ClusterDevice
 	Alternate, Path                                   string
 	RosterUsage                                       map[string]domain.DeviceUsage
@@ -47,7 +50,7 @@ type directoryView struct {
 	Peers      []domain.PoolDevice
 }
 
-func loadDirectory(ctx context.Context, n directoryService, withStatus bool) (*directoryView, error) {
+func loadDirectory(ctx context.Context, n directoryService, withStatus, withLogin bool) (*directoryView, error) {
 	workers, err := n.WorkerDirectory(ctx)
 	if err != nil {
 		return nil, err
@@ -62,6 +65,9 @@ func loadDirectory(ctx context.Context, n directoryService, withStatus bool) (*d
 		if withStatus {
 			view := &v.Workers[len(v.Workers)-1]
 			view.AccessDenied, view.Incompatible = w.AccessDenied, w.Incompatible
+			if withLogin && !w.AccessDenied && !w.Paused {
+				view.LoginMicros, view.LoginRelays = w.LoginMicros, w.LoginRelays
+			}
 		}
 	}
 	return v, nil
@@ -75,7 +81,7 @@ func (p *Personal) DirectoryOwner() string {
 }
 
 func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice, error) {
-	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus})
+	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus, Name: directoryLogin})
 	if err != nil || r.Directory == nil {
 		return nil, ErrUnavailable
 	}
@@ -87,6 +93,7 @@ func (v *directoryView) devices() []domain.ClusterDevice {
 	var rows []domain.ClusterDevice
 	for _, row := range v.Workers {
 		w := row.Device
+		w.LoginMicros, w.LoginRelays = row.LoginMicros, row.LoginRelays
 		w.AccessDenied, w.Incompatible = row.AccessDenied, row.Incompatible
 		w.Alternate, w.Path = row.Alternate, row.Path
 		w.RosterUsage, w.Usage = row.RosterUsage, row.Usage

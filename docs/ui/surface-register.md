@@ -306,3 +306,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Text distinguishes confirmation without color. Keep private checkout names and outputs out of evidence. |
 | 27 | TestTaskOutputControls checks visibility, focus, double activation, stale identity, Back and a synthetic request. TestWorkspaceFileAndArtifactProtection checks retention. |
 | 28 | V10 and V20, project owner. Physical input, accessibility and interrupted removal remain open. |
+
+## CL-02.route · Last successful worker sign-in
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.route r1, Devices table. |
+| 2 | Via (relays) and Sign-in ms. Check spoken units on hardware. |
+| 3 | Cluster → Cluster Status → Devices, after Last contact. |
+| 4 | Back returns to the Cluster selector on narrow screens. |
+| 5 | Distinguish a direct login from a relayed login and inspect its duration. |
+| 6 | Shared table on wide and narrow displays. |
+| 7 | WorkerDirectory supplies the local observation for this user and worker. |
+| 8 | Only approved sign-in records a sample. A past path grants no access. |
+| 9 | Reading these columns sends no request. |
+| 10 | The next successful login replaces the sample. No persistent change. |
+| 11 | Count and milliseconds only. Relay names and addresses remain private. |
+| 12 | No fields to edit. Zero means direct only with a direct route and known duration. |
+| 13 | No child page or modal. Use the existing table viewport. |
+| 14 | Reject observations across denial and readmission. |
+| 15 | A dash means unavailable. A missing relay report can coexist with a known duration. |
+| 16 | Paused and denied workers show neither measurement. |
+| 17 | During retries check Last contact. The sample describes an earlier success. |
+| 18 | A new process starts without a sample. Older attached clients omit both columns. |
+| 19 | No drafts or submission. |
+| 20 | Check the same device row after refresh and horizontal travel. |
+| 21 | Focus the Columns arrows with Tab and Shift+Tab and activate with Enter. |
+| 22 | D-pad moves focus. Confirm moves the viewport. |
+| 23 | Check horizontal drag and vertical detail travel independently. |
+| 24 | Read-only values add no command. Use Cluster Status. |
+| 25 | Scrolled 390×844 and 1280×800 fixtures displayed 2 and 12.50 with both headings. |
+| 26 | Text conveys missing readings without color. Verify screen reader and scaling on device. |
+| 27 | TestMeshReconnect, TestOverlayFallback, TestDirectoryStatusNegotiation, TestClusterConnectionStates and TestDeviceColumnsNavigation. |
+| 28 | Cluster Stage 0.7 and V07. Physical handoff and input checks remain open. |

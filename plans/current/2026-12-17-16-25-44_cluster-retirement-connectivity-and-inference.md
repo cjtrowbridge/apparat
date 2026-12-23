@@ -606,7 +606,7 @@ The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#st
 
 Exercise the same seven synthetic recovery questions with a valid disposable project address and project session facts. Keep global results distinct. Verify article selection before offering the unchanged two choices. Only the handbook tool may run. No real project, chat data or action is required. Record installed-model misses separately from deterministic verification.
 
-The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0251) separates the 0.2.50 regression selection from physical acceptance.
+The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0252) separates the 0.2.52 regression selection from physical acceptance.
 
 The [two-scope replay](../../journal/2026-12-22.md#stage-07d--two-scope-installed-model-replay) passed 15 of 17 cases. Missing route failed in both scopes. Keep 0.7d open.
 
@@ -668,3 +668,15 @@ Check the 16-reader limit with deep directories and reconnect cursors in Phase 1
 [Isolated verification](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches) covers concurrent progress across abrupt worker process termination and the deep selection regression on a pinned worker. Physical recovery and Stage 0.8 remain open.
 
 [0.2.51 delivery](../../journal/2026-12-22.md#0251-delivery-and-watch-limits) and the [release stamp](../../journal/2026-12-22.md#0251-release-stamp) verified the negotiated watch limit and independent console recovery. The authorized second bridge was offline and the phone was at the biometric prompt. Keep all physical acceptance gates open.
+
+[0.2.52 delivery](../../journal/2026-12-22.md#0252-delivery-and-task-controls) and [post-release checks](../../journal/2026-12-22.md#0252-release-stamp) include 172 race tests and 50 GUI checks. Only Steam Machine was reachable as a physical bridge. Keep the Stage 0.8 gate open.
+
+### Stage 0.4–0.5 · Delayed observations after readmission
+
+Extend TestMeshPolicyRecovery to both independent readers after withdrawal and a new approved sync. Deliver old inventory, progress and transport errors after the new read, including an older authorization with a higher transfer revision. Keep observations isolated by user and worker. Require fresh memory and durable projections, preserve unrelated worker traffic and avoid treating transient contact loss as withdrawal.
+
+### Stage 0.7 · CL-02 route and sign-in latency
+
+Show the count of reported relays on the authenticated sign-in and elapsed sign-in milliseconds for its successful path. Keep the last inventory contact age distinct. Omit names, addresses and private topology. Hide metrics after denial or pause. Negotiate private attached-client fields independently of worker-status-v1. Verify direct, one and two relays, unavailable reports, mixed clients and rendered layouts.
+
+The [two-console readmission regression](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles) and [direct, routed and rendered checks](../../journal/2026-12-22.md#stage-07--worker-sign-in-observations) passed in fixtures. Repeat on hardware with the same job and worker during handoff. No change to the Stage 0.8 dependency.

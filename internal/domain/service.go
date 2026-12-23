@@ -72,6 +72,8 @@ type RosterInventory struct {
 }
 
 type ClusterDevice struct {
+	LoginMicros          int64                       `json:"-"`
+	LoginRelays          int                         `json:"-"`
 	AccessDenied         bool                        `json:"-"`
 	Incompatible         bool                        `json:"-"`
 	Alternate            string                      `json:"-"`

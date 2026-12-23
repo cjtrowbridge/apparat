@@ -159,7 +159,10 @@ func TestCaptureInventoryDevice(t *testing.T) {
 	if strings.Contains(path, "hardware") {
 		rate := 12.5
 		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
-		v := g.serviceProjection.Devices[0].Inventory
+		d := &g.serviceProjection.Devices[0]
+		d.LoginMicros, d.LoginRelays, d.Path = 12500, 2, "Apparat mesh"
+		v := d.Inventory
+		v.LastContact = time.Now().Unix()
 		v.Usage = &domain.DeviceUsage{Prompts: 87}
 		v.Resources.PhysicalCores = 6
 		v.Resources.CPUFP32PerSecond = 56e9
@@ -174,6 +177,14 @@ func TestCaptureInventoryDevice(t *testing.T) {
 				break
 			}
 		}
+	}
+	if strings.Contains(path, "sign-in") {
+		pane := g.cluster.tables.panes["Devices"]
+		if pane == nil {
+			t.Fatal("missing device viewport")
+		}
+		g.detailScroll.pane.ScrollTop = 0.45
+		shiftTable(pane, 5*155)
 	}
 	if strings.Contains(path, "models") || strings.Contains(path, "tables") {
 		g.verticalScrolls[len(g.verticalScrolls)-1].ScrollTop = 0.72
@@ -218,13 +229,13 @@ func TestClusterStatusCards(t *testing.T) {
 			found = true
 			g.selectSection(hud.TabCluster, i)
 			renderNavigation(g)
-			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 14 || s.DetailSections[2].Title != "Worker performance" {
+			if len(s.DetailSections) != 3 || s.DetailSections[0].Title != "Cluster hardware" || len(s.DetailSections[1].Columns) != 16 || s.DetailSections[2].Title != "Worker performance" {
 				t.Fatal("missing cluster hardware or report tables")
 			}
 			sawTotals := false
 			for _, row := range s.DetailSections[1].Cells {
 				if row[0] == d.DisplayName() {
-					sawTotals = row[1] == "Retrying" && row[2] == "Unavailable" && row[12] == "12345" && row[13] == "32"
+					sawTotals = row[1] == "Retrying" && row[2] == "Unavailable" && row[14] == "12345" && row[15] == "32"
 				}
 			}
 			if !sawTotals {

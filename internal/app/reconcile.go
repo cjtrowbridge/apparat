@@ -85,18 +85,21 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 		return time.Second, n.finishRejoin(ctx, w)
 	}
 	a := persistence.Access{Cluster: w.Cluster, User: user, Device: identity.Fingerprint(n.Keys.Public())}
+	reads := n.beginWorkerReads()
 	c, err := n.openSavedWorker(ctx, w)
 	if err == nil && c.Access.Cluster == a.Cluster && c.Access.User == a.User && c.Access.Device == a.Device {
 		if c.Access.Admission != "approved" {
 			err = httpapi.ErrDenied
 		} else {
-			n.workspaceConnection.refreshRole(w.Fingerprint, c.Access)
+			if !reads.refreshWorkerRole(w.Fingerprint, c.Access) {
+				return 0, domain.ErrWorkerSessionExpired
+			}
 			if c.ParticipationSupported || slices.ContainsFunc(w.Roster, func(d domain.PoolDevice) bool {
 				return d.Worker && d.PoolControls
 			}) {
 				err = syncParticipation(ctx, db, c)
 				if err != nil {
-					return 0, n.syncFailure(ctx, w.Fingerprint, a, err)
+					return 0, reads.syncFailure(ctx, w.Fingerprint, a, err)
 				}
 				if n.pausedPeer(ctx, w.Cluster, w.Fingerprint) {
 					return time.Minute, nil
@@ -109,9 +112,9 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 				if err != nil {
 					break
 				}
-				n.mu.Lock()
-				delete(n.deniedWorkers, user+"/"+w.Fingerprint)
-				n.mu.Unlock()
+				if !reads.admitWorker(user + "/" + w.Fingerprint) {
+					return 0, domain.ErrWorkerSessionExpired
+				}
 				if seconds > 0 {
 					return time.Duration(seconds) * time.Second, nil
 				}
@@ -134,23 +137,25 @@ func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.Clus
 	if err == nil {
 		err = errors.New("worker identity mismatch")
 	}
-	return 0, n.syncFailure(ctx, w.Fingerprint, a, err)
+	return 0, reads.syncFailure(ctx, w.Fingerprint, a, err)
 }
 
 // Silence delayed observations until a fresh authorized sync succeeds.
 // Ordinary contact loss and session expiry preserve last-known state.
-func (n *Runtime) syncFailure(ctx context.Context, worker string, a persistence.Access, err error) error {
+func (n workerReads) syncFailure(ctx context.Context, worker string, a persistence.Access, err error) error {
 	if !errors.Is(err, httpapi.ErrDenied) || errors.Is(err, domain.ErrWorkerSessionExpired) {
 		return err
 	}
 	a.Admission = ""
-	n.workspaceConnection.refreshRole(worker, a)
 	key := a.User + "/" + worker
 	n.mu.Lock()
-	if n.deniedWorkers == nil {
-		n.deniedWorkers = make(map[string]bool)
+	if !n.currentAccess(key) {
+		n.mu.Unlock()
+		return err
 	}
-	n.deniedWorkers[key] = true
+	n.workspaceConnection.refreshRole(worker, a)
+	n.setWorkerDenied(key, true)
+	n.workerPaths.Delete(key)
 	n.peerInventory.Delete(key)
 	n.peerInference.Delete(key)
 	if n.database != nil {
@@ -161,4 +166,67 @@ func (n *Runtime) syncFailure(ctx context.Context, worker string, a persistence.
 	n.mu.Unlock()
 	n.notifyInventory()
 	return err
+}
+
+// A read can outlive an entire block and readmission cycle.
+// Capture once before issuing network requests, including fan-out to
+// workers not known when the inventory cycle started. Only a change to
+// the specific user and worker invalidates an outstanding observation.
+type workerReads struct {
+	*Runtime
+	revision uint64
+}
+
+type workerAccessState struct {
+	changed uint64
+	denied  bool
+}
+
+func (n *Runtime) beginWorkerReads() workerReads {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return workerReads{n, n.accessRevision}
+}
+
+// The following three helpers require the runtime lock.
+func (n workerReads) currentAccess(key string) bool {
+	return n.workerAccess[key].changed <= n.revision
+}
+
+func (n workerReads) canObserve(key string) bool {
+	return n.currentAccess(key) && !n.workerAccess[key].denied
+}
+
+func (n *Runtime) setWorkerDenied(key string, denied bool) {
+	if n.workerAccess[key].denied == denied {
+		return
+	}
+	if n.workerAccess == nil {
+		n.workerAccess = make(map[string]workerAccessState)
+	}
+	n.accessRevision++
+	n.workerAccess[key] = workerAccessState{changed: n.accessRevision, denied: denied}
+}
+
+func (n workerReads) refreshWorkerRole(worker string, a persistence.Access) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !n.currentAccess(a.User + "/" + worker) {
+		return false
+	}
+	n.workspaceConnection.refreshRole(worker, a)
+	return true
+}
+
+// Only a successful sync begun after the denial may reopen observations.
+// The same sync can continue receiving further pages after admission.
+func (n *workerReads) admitWorker(key string) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !n.currentAccess(key) {
+		return false
+	}
+	n.setWorkerDenied(key, false)
+	n.revision = max(n.revision, n.workerAccess[key].changed)
+	return true
 }

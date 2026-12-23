@@ -335,3 +335,61 @@ func TestDiscoverySelectorRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestDeviceColumnsNavigation(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		for i, s := range g.presentedTab(g.shell.Snapshot().ActiveTab()).Sections {
+			if s.ActionID == "cluster-status" {
+				g.selectSection(hud.TabCluster, i)
+				break
+			}
+		}
+		renderNavigation(g)
+		pane := g.cluster.tables.panes["Devices"]
+		targets := g.bodyTargets()
+		found := false
+		for i, target := range targets {
+			if focusLabel(target.w) == "←" {
+				g.focusBody(targets, i)
+				g.moveFocus(image.Pt(1, 0))
+				found = g.nav.target.w != nil && focusLabel(g.nav.target.w) == "→"
+				break
+			}
+		}
+		if !found || pane == nil {
+			t.Fatal(width, "no route to Devices column arrows")
+		}
+		visible := [2]bool{}
+		for step := range 5 {
+			g.routeNavigation(image.Point{}, false, step%2 == 0, step%2 != 0, 0)
+			event.ExecuteDeferred()
+			renderNavigation(g)
+			for i := range visible {
+				x := pane.ContentRect().Min.X + (5+i)*155
+				visible[i] = visible[i] || (x >= pane.ViewRect().Min.X && x+155 <= pane.ViewRect().Max.X)
+			}
+		}
+		if !visible[0] || !visible[1] {
+			t.Fatal(width, "arrows did not reach sign-in", pane.ScrollLeft)
+		}
+		before := pane.ScrollLeft
+		g.detailScroll.pane.ScrollTop = 0.45
+		renderNavigation(g)
+		pt := pane.ViewRect().Intersect(g.detailScroll.pane.ViewRect()).Min.Add(image.Pt(20, 20))
+		if !g.beginBodyTouch(1, pt.X, pt.Y) || !g.moveTableDrag(pt.X+90, pt.Y) || pane.ScrollLeft >= before {
+			t.Fatal(width, "horizontal gesture did not move the table")
+		}
+		g.finishBodyScroll()
+		before = pane.ScrollLeft
+		if !g.beginBodyTouch(2, pt.X, pt.Y) || g.moveTableDrag(pt.X+1, pt.Y+20) || pane.ScrollLeft != before {
+			t.Fatal(width, "vertical gesture changed the table")
+		}
+		g.finishBodyScroll()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		if g.cluster.tables.panes["Devices"].ScrollLeft != before {
+			t.Fatal(width, "refresh lost the device columns")
+		}
+	}
+}

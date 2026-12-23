@@ -137,6 +137,20 @@ func checkDistance(t *testing.T, n *Runtime, cluster, target, peer string, hops 
 	n.mesh.mu.Lock()
 	v := n.mesh.observed[scope+"/"+peer]
 	n.mesh.mu.Unlock()
+	rows, err := n.WorkerDirectory(t.Context())
+	mustInference(t, err)
+	if len(rows) != 1 {
+		t.Fatal("missing routed registration")
+	}
+	if hops > 1 {
+		_, err = n.openSavedWorker(t.Context(), rows[0])
+		mustInference(t, err)
+		rows, err = n.WorkerDirectory(t.Context())
+		mustInference(t, err)
+	}
+	if len(rows) != 1 || rows[0].LoginMicros <= 0 || rows[0].LoginRelays != hops || rows[0].Path != "Apparat mesh" {
+		t.Fatal("incorrect sign-in route sample", hops)
+	}
 	if v.hops != hops || v.received.IsZero() || !time.Now().Before(v.until) {
 		t.Fatalf("expected %d active relays, observed %d", hops, v.hops)
 	}

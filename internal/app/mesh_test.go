@@ -326,7 +326,7 @@ func routedRoleClient(t *testing.T, member workspaceActor, reader *httpapi.Worke
 	target := inferenceFixture{c: reader, peer: domain.InferencePeer{Address: address, ID: reader.Worker}}
 	origin, _ := routeFixtureClients(t, member.person, member.device, provider.port, &target)
 	path, ok := origin.workerPaths.Load(reader.Access.User + "/" + reader.Worker)
-	if !ok || path != "Apparat mesh" || target.c.Access.Device != reader.Access.Device {
+	if !ok || path.(workerPath).name != "Apparat mesh" || target.c.Access.Device != reader.Access.Device {
 		t.Fatal("role checks did not reach the worker through the expected relay")
 	}
 	return target.c

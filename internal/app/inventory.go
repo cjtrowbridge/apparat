@@ -41,6 +41,10 @@ func (n *Runtime) refreshInventoryPeers(ctx context.Context) {
 }
 
 func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
+	n.beginWorkerReads().readInventoryPeers(ctx)
+}
+
+func (n workerReads) readInventoryPeers(ctx context.Context) {
 	workers, err := n.KnownWorkers(ctx)
 	if err == nil {
 		var group errgroup.Group
@@ -69,7 +73,9 @@ func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
 							v = *w.Inventory
 							v.Retrying = false
 						}
-						n.rememberInventory(call, client.Access.User, w.Fingerprint, v)
+						if client.Access.User != user || !n.rememberInventory(call, user, w.Fingerprint, v) {
+							return nil
+						}
 						n.notifyInventory()
 						n.requestTitleModel(call, client, v)
 						n.refreshCapacity(call, client, w, v)
@@ -110,19 +116,19 @@ func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
 						}
 						prior.Retrying = true
 						n.mu.Lock()
-						if !n.deniedWorkers[key] {
+						if n.canObserve(key) {
 							n.peerInventory.Store(key, prior)
 						}
 						n.mu.Unlock()
 					} else {
-						n.peerInventory.Delete(key)
-						if errors.As(err, &changed) {
-							n.mu.Lock()
-							if n.database != nil {
+						n.mu.Lock()
+						if n.canObserve(key) {
+							n.peerInventory.Delete(key)
+							if errors.As(err, &changed) && n.database != nil {
 								_ = n.database.RememberInventory(ctx, user, w.Fingerprint, nil)
 							}
-							n.mu.Unlock()
 						}
+						n.mu.Unlock()
 					}
 					if errors.Is(err, httpapi.ErrDenied) && !errors.Is(err, domain.ErrWorkerSessionExpired) {
 						_ = n.syncFailure(ctx, w.Fingerprint, persistence.Access{User: user, Cluster: w.Cluster, Device: device}, err)
@@ -146,6 +152,7 @@ func (n *Runtime) refreshInventoryCycle(ctx context.Context) {
 func (n *Runtime) inventoryPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
 	var v domain.WorkerInventory
 	var client *httpapi.WorkerClient
+	reads := n.beginWorkerReads()
 	if r.Worker == "local" {
 		v = n.LocalInventory()
 	} else {
@@ -162,7 +169,9 @@ func (n *Runtime) inventoryPage(ctx context.Context, r domain.ClusterRoute) (dom
 			n.invalidateWorkerClient(client)
 			return domain.ClusterPage{}, err
 		}
-		n.rememberInventory(ctx, client.Access.User, r.Worker, v)
+		if !reads.rememberInventory(ctx, client.Access.User, r.Worker, v) {
+			return domain.ClusterPage{}, domain.ErrWorkerSessionExpired
+		}
 	}
 	port := v.Port
 	if port == 0 {
@@ -182,12 +191,12 @@ func (n *Runtime) inventoryPage(ctx context.Context, r domain.ClusterRoute) (dom
 			if openErr != nil {
 				return openErr
 			}
-			if active.Access.User != client.Access.User || !active.Access.Admin {
+			if active.Access.User != client.Access.User || !active.Access.Admin || !reads.currentWorkerClient(active) {
 				return errors.New("worker administrator access required")
 			}
 			result, err = active.TryOllama(ctx, value)
 			if result.Observed > 0 {
-				n.rememberInventory(ctx, client.Access.User, r.Worker, result)
+				reads.rememberInventory(ctx, client.Access.User, r.Worker, result)
 			}
 		}
 		n.mu.Lock()
@@ -209,7 +218,7 @@ func (n *Runtime) notifyInventory() {
 	}
 }
 
-func (n *Runtime) refreshCapacity(ctx context.Context, c *httpapi.WorkerClient, w domain.ClusterDevice, v domain.WorkerInventory) {
+func (n workerReads) refreshCapacity(ctx context.Context, c *httpapi.WorkerClient, w domain.ClusterDevice, v domain.WorkerInventory) {
 	reports, err := c.MemberHardware(ctx, n.LocalInventory().Capacity())
 	if err != nil && !errors.Is(err, httpapi.ErrDenied) {
 		reports = w.Hardware
@@ -223,7 +232,7 @@ func (n *Runtime) refreshCapacity(ctx context.Context, c *httpapi.WorkerClient, 
 	}
 	reports[w.Fingerprint] = capacity
 	n.mu.Lock()
-	if n.database != nil && !n.deniedWorkers[c.Access.User+"/"+w.Fingerprint] {
+	if n.database != nil && n.canObserve(c.Access.User+"/"+w.Fingerprint) {
 		err = n.database.SaveHardware(ctx, w.Fingerprint, c.Access, reports)
 	}
 	n.mu.Unlock()
@@ -232,16 +241,17 @@ func (n *Runtime) refreshCapacity(ctx context.Context, c *httpapi.WorkerClient, 
 	}
 }
 
-func (n *Runtime) rememberInventory(ctx context.Context, user, worker string, v domain.WorkerInventory) {
+func (n workerReads) rememberInventory(ctx context.Context, user, worker string, v domain.WorkerInventory) bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	key := user + "/" + worker
-	if ctx.Err() != nil || n.deniedWorkers[key] {
-		return
+	if ctx.Err() != nil || !n.canObserve(key) {
+		return false
 	}
 	v.LastContact = time.Now().Unix()
 	n.peerInventory.Store(key, v)
 	if n.database != nil {
 		_ = n.database.RememberInventory(ctx, user, worker, &v)
 	}
+	return true
 }

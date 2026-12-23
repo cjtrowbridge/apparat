@@ -26,6 +26,7 @@ func TestClusterConnectionStates(t *testing.T) {
 			}
 		}
 		d := &g.serviceProjection.Devices[0]
+		via, latency := "—", "—"
 		check := func(connection, inference, route, tip string) {
 			t.Helper()
 			g.rebuildUI(g.shell.Snapshot())
@@ -36,6 +37,9 @@ func TestClusterConnectionStates(t *testing.T) {
 			}
 			for _, row := range s.DetailSections[1].Cells {
 				if row[0] == d.DisplayName() {
+					if row[5] != via || row[6] != latency {
+						t.Fatal("incorrect sign-in evidence", width, row[5:7])
+					}
 					if row[1] != connection || row[2] != inference || row[3] != route || (row[4] == "—") != (d.Inventory == nil || d.Inventory.LastContact == 0) {
 						t.Fatal(width, "incorrect connection report", row[1:5])
 					}
@@ -48,6 +52,8 @@ func TestClusterConnectionStates(t *testing.T) {
 		check("Unknown", "Unknown", "—", "first worker report")
 		v.LastContact = time.Now().Unix()
 		d.Path = "saved address"
+		d.LoginMicros = 12500
+		via, latency = "0", "12.50"
 		check("Connected", "Text available", "Direct", "")
 		d.Path = "LAN"
 		check("Connected", "Text available", "Direct (LAN)", "")
@@ -56,6 +62,10 @@ func TestClusterConnectionStates(t *testing.T) {
 		check("Connected", "Catching up", "Direct (alternate)", "membership")
 		d.Joining = false
 		d.Path = "Apparat mesh"
+		via = "—"
+		check("Connected", "Text available", "Apparat mesh", "")
+		d.LoginRelays = 2
+		via = "2"
 		d.Incompatible = true
 		check("Connected", "Incompatible", "Apparat mesh", "Update")
 		d.Incompatible = false
@@ -65,6 +75,7 @@ func TestClusterConnectionStates(t *testing.T) {
 		v.Retrying = true
 		check("Retrying", "Unavailable", "Apparat mesh", "network permissions")
 		d.Paused = true
+		via, latency = "—", "—"
 		check("Paused", "Paused", "—", "")
 		d.AccessDenied, d.Inventory, d.Admin = true, nil, false
 		check("Access denied", "Unavailable", "—", "administrator")

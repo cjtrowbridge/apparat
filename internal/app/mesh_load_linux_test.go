@@ -55,12 +55,17 @@ func TestMeshRosterCompatibility(t *testing.T) {
 	})
 	ctx := t.Context()
 	views := map[string]domain.InferenceRoster{owner.peer.ID: {Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer, f.peer}}}
+	f.version.Store(2)
+	checkStaleRoster(t, n, owner, views)
+	if f.updates.Load() != 0 {
+		t.Fatal("delayed roster changed the new candidate")
+	}
 	for _, version := range []int32{3, 2} {
 		f.version.Store(version)
 		clients := map[string]*httpapi.WorkerClient{owner.peer.ID: owner.c}
 		rows, err := n.WorkerDirectory(ctx)
 		mustInference(t, err)
-		n.convergeMemberships(ctx, views, clients, rows)
+		n.beginWorkerReads().convergeMemberships(ctx, views, clients, rows)
 		rows, err = n.WorkerDirectory(ctx)
 		mustInference(t, err)
 		if version == 3 && (clients[f.peer.ID] != nil || f.updates.Load() != 0 || len(rows) != 1) {

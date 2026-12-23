@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
@@ -55,6 +56,7 @@ func endpointAddresses(ctx context.Context, input string) ([]string, error) {
 }
 
 func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (*httpapi.WorkerClient, error) {
+	reads := n.beginWorkerReads()
 	paths := []string{w.Address}
 	if w.Alternate != "" && w.Alternate != w.Address {
 		paths = append(paths, w.Alternate)
@@ -69,7 +71,9 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 	var last error
 	for _, path := range paths {
 		call, cancel := context.WithTimeout(ctx, 4*time.Second)
+		started := time.Now()
 		client, err := n.openEndpoint(call, w, path)
+		elapsed := time.Since(started)
 		cancel()
 		if err == nil {
 			label := "saved address"
@@ -79,7 +83,7 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 			if path == stable && path != w.Address && path != w.Alternate && w.Host != "" && n.database != nil {
 				_ = n.database.MoveWorkerAddress(ctx, w, client.Access, path)
 			}
-			n.workerPaths.Store(client.Access.User+"/"+w.Fingerprint, label)
+			reads.recordPath(client, label, elapsed, 0)
 			return client, nil
 		}
 		if ctx.Err() != nil || !domain.ContactInterrupted(err) {
@@ -88,19 +92,32 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 		last = err
 	}
 	if n.database != nil && ctx.Err() == nil {
-		recovered, recoveryErr := n.recoverWorkerName(ctx, w)
+		recovered, recoveryErr := reads.recoverWorkerName(ctx, w)
 		if recovered != nil || recoveryErr != nil {
 			return recovered, recoveryErr
 		}
+		// The final login connection can use a different relay than the
+		// challenge. Copy only its reported count after worker approval.
+		var relays atomic.Int32
 		dial := func(call context.Context, _, _ string) (net.Conn, error) {
-			return n.meshDial(call, w.Cluster, w.Fingerprint)
+			conn, err := n.meshDial(call, w.Cluster, w.Fingerprint)
+			if err == nil {
+				report, ok := conn.(*reportedStream)
+				if ok && !report.stale {
+					relays.Store(int32(report.hops))
+				} else {
+					relays.Store(0)
+				}
+			}
+			return conn, err
 		}
+		started := time.Now()
 		client, err := httpapi.OpenRoutedWorker(ctx, w.Address, w.Fingerprint, n.Personal, n.Keys, dial, &n.observations)
 		if err == nil {
 			if client.Access.Cluster != w.Cluster || client.Access.User != n.Personal.Fingerprint() {
 				return nil, httpapi.ErrDenied
 			}
-			n.workerPaths.Store(client.Access.User+"/"+w.Fingerprint, "Apparat mesh")
+			reads.recordPath(client, "Apparat mesh", time.Since(started), int(relays.Load()))
 			return client, nil
 		}
 		if !errors.Is(err, domain.ErrUnavailable) {
@@ -215,7 +232,7 @@ func (n *Runtime) NetworkInterfaces(ctx context.Context, worker string, selectio
 
 // A saved label supplies candidates only. Probe without personal credentials
 // before using the normal pinned login. Do not offer pin replacement for DNS.
-func (n *Runtime) recoverWorkerName(ctx context.Context, w domain.ClusterDevice) (*httpapi.WorkerClient, error) {
+func (n workerReads) recoverWorkerName(ctx context.Context, w domain.ClusterDevice) (*httpapi.WorkerClient, error) {
 	n.mu.Lock()
 	db := n.database
 	n.mu.Unlock()
@@ -247,7 +264,9 @@ func (n *Runtime) recoverWorkerName(ctx context.Context, w domain.ClusterDevice)
 		if err != nil || pin != w.Fingerprint {
 			continue
 		}
+		started := time.Now()
 		c, err := n.openEndpoint(call, w, addr)
+		elapsed := time.Since(started)
 		if err != nil {
 			if errors.Is(err, httpapi.ErrDenied) {
 				return nil, err
@@ -261,7 +280,7 @@ func (n *Runtime) recoverWorkerName(ctx context.Context, w domain.ClusterDevice)
 		if err != nil {
 			continue
 		}
-		n.workerPaths.Store(c.Access.User+"/"+w.Fingerprint, "saved address")
+		n.recordPath(c, "saved address", elapsed, 0)
 		return c, nil
 	}
 	return nil, nil
@@ -291,4 +310,24 @@ func workerNameCandidates(ips []netip.Addr) []string {
 		}
 	}
 	return out
+}
+
+// One in-memory sample for the last approved sign-in, never a live route grant.
+type workerPath struct {
+	name   string
+	micros int64
+	relays int
+}
+
+func (n workerReads) recordPath(c *httpapi.WorkerClient, name string, elapsed time.Duration, relays int) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.recordPathLocked(c, name, elapsed, relays)
+}
+
+func (n workerReads) recordPathLocked(c *httpapi.WorkerClient, name string, elapsed time.Duration, relays int) {
+	key := c.Access.User + "/" + c.Worker
+	if c.Access.Admission == "approved" && n.currentAccess(key) {
+		n.workerPaths.Store(key, workerPath{name, max(1, elapsed.Microseconds()), relays})
+	}
 }

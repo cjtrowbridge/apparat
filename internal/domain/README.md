@@ -68,3 +68,5 @@ model_setup.go owns recommendation order, exact admission and progress states. C
 - `device_request.go`: describes public request details for Cluster review. Request IDs expire and cannot be reused.
 
 ClusterDevice.AccessDenied and Incompatible are local directory observations. InferenceStatus.Incompatible is a local marker for unsupported status replies. None is part of public JSON or an authorization input. Verify with TestDirectoryStatusNegotiation and TestMeshModelRetry.
+
+In service.go, ClusterDevice.LoginMicros and LoginRelays describe the last successful worker sign-in on this runtime. A missing duration means no sample. A zero count on a mesh route means unknown. Both fields stay out of public JSON. TestDirectoryStatusNegotiation verifies that boundary.

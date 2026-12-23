@@ -53,7 +53,7 @@ func initialSetup(q domain.InferenceCommand) domain.ModelSetup {
 	return setup
 }
 
-func (n *Runtime) observeWorkerStatus(ctx context.Context, user, worker string, reply domain.InferenceReply) {
+func (n workerReads) observeWorkerStatus(ctx context.Context, user, worker string, reply domain.InferenceReply) {
 	if reply.Protocol != 2 {
 		n.rememberStatus(ctx, user, worker, domain.InferenceStatus{Incompatible: true})
 		return
@@ -61,13 +61,13 @@ func (n *Runtime) observeWorkerStatus(ctx context.Context, user, worker string, 
 	n.rememberStatus(ctx, user, worker, reply.Status)
 }
 
-func (n *Runtime) rememberStatus(ctx context.Context, user, worker string, status domain.InferenceStatus) {
+func (n workerReads) rememberStatus(ctx context.Context, user, worker string, status domain.InferenceStatus) {
 	if ctx.Err() != nil || user == "" || n.Personal == nil || n.Personal.Fingerprint() != user {
 		return
 	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if n.database == nil || n.deniedWorkers[user+"/"+worker] {
+	if n.database == nil || !n.canObserve(user+"/"+worker) {
 		return
 	}
 	key := user + "/" + worker

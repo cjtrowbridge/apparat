@@ -153,3 +153,5 @@ Use an in-memory Git fixture for lost acknowledgements of index and branch publi
 The workspace screen offers Delete output on remote runs even though the worker protocol excludes it. Check the rendered remote and local views at both widths. Keep deletion local, bind confirmation to the selected project and run and make the catalog review-only. Verify stale actions and Back without deleting user data.
 
 [Rendered task controls](../../journal/2026-12-22.md#v20--local-output-deletion) passed at 390 and 1280 pixels. The local control binds confirmation to project and run. The remote API and its permissions are unchanged. Physical input and interrupted deletion checks remain open.
+
+[0.2.52 qualification](../../journal/2026-12-22.md#0252-delivery-and-task-controls) includes local output review, Git acknowledgement loss and task interruption. Hardware control acceptance remains separate.

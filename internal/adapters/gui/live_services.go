@@ -146,7 +146,7 @@ func (g *Game) workerAction(action string, callback func(string)) func() {
 }
 
 func deviceUsageCard(p ServiceProjection) hud.Section {
-	card := hud.Section{ContentKind: "cluster-devices", Title: "Devices", Description: "Connection, inference availability, installed hardware and lifetime totals."}
+	card := hud.Section{ContentKind: "cluster-devices", Title: "Devices", Description: "Connection, inference availability, installed hardware and lifetime totals. Via and sign-in time describe the last successful login."}
 	members := hardwareMembers(p)
 	now := time.Now()
 	status := map[string]domain.ClusterDevice{}
@@ -222,7 +222,16 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 			connection = "This device"
 			available = inferenceAvailability(&p.LocalInventory, now)
 		}
-		row := []string{name, connection, available, route, age}
+		via, latency := "—", "—"
+		if route != "—" && d.LoginMicros > 0 {
+			latency = fmt.Sprintf("%.2f", float64(d.LoginMicros)/1000)
+			if d.Path == "Apparat mesh" && d.LoginRelays > 0 {
+				via = fmt.Sprint(d.LoginRelays)
+			} else if d.Path != "Apparat mesh" {
+				via = "0"
+			}
+		}
+		row := []string{name, connection, available, route, age, via, latency}
 		if h == (domain.HardwareCapacity{}) {
 			row = append(row, "—", "—", "—", "—", "—", "—", "—")
 		} else {
@@ -236,7 +245,7 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 		}
 		card.Cells = append(card.Cells, row)
 	}
-	card.Columns = []string{"Device", "Connection", "Inference", "Route", "Last contact", "CPU cores", "CPU threads", "GPUs", "GPUs unrated", "RAM GiB", "VRAM GiB", "Disk GiB", "Tokens generated", "Prompts served"}
+	card.Columns = []string{"Device", "Connection", "Inference", "Route", "Last contact", "Via (relays)", "Sign-in ms", "CPU cores", "CPU threads", "GPUs", "GPUs unrated", "RAM GiB", "VRAM GiB", "Disk GiB", "Tokens generated", "Prompts served"}
 	slices.SortStableFunc(card.Cells, func(a, b []string) int {
 		return strings.Compare(a[0], b[0])
 	})

@@ -122,6 +122,11 @@ func TestOverlayFallback(t *testing.T) {
 	if client.Worker != b.peer.ID {
 		t.Fatal("wrong worker")
 	}
+	rows, err = n.KnownWorkers(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].Path != "alternate" || rows[0].LoginMicros <= 0 || rows[0].LoginRelays != 0 {
+		t.Fatal("missing direct alternate sign-in sample")
+	}
 	w.Address = a.peer.Address
 	_, err = n.openSavedWorker(ctx, w)
 	if err == nil {

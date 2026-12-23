@@ -70,14 +70,17 @@ func (p *inferencePool) mergeMembership(ctx context.Context, r domain.InferenceR
 
 // Relay independently verified peers across overlapping GUI directories. An offline peer
 // remains in each worker's durable membership until an authenticated lifecycle transition.
-func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]domain.InferenceRoster, clients map[string]*httpapi.WorkerClient, workers []domain.ClusterDevice) {
+func (n workerReads) convergeMemberships(ctx context.Context, views map[string]domain.InferenceRoster, clients map[string]*httpapi.WorkerClient, workers []domain.ClusterDevice) {
 	known := map[string]domain.InferencePeer{}
 	local := map[string]domain.ClusterDevice{}
 	for _, w := range workers {
 		local[w.Fingerprint] = w
 	}
 	candidates := map[string]*httpapi.WorkerClient{}
-	for _, r := range views {
+	for id, r := range views {
+		if !n.currentWorkerClient(clients[id]) {
+			continue
+		}
 		for _, p := range r.Peers {
 			if clients[p.ID] != nil && clients[p.ID].Access.Cluster == r.Cluster {
 				known[p.ID] = p
@@ -108,7 +111,13 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 			if statusErr != nil || reply.Protocol != 2 || reply.Roster.Cluster != c.Access.Cluster || !slices.Contains(reply.Roster.IDs(), id) || !domain.ValidDeviceName(reply.Status.Host) {
 				continue
 			}
+			n.mu.Lock()
+			if n.database == nil || !n.canObserve(c.Access.User+"/"+id) {
+				n.mu.Unlock()
+				continue
+			}
 			err := n.database.SaveWorkerAccess(ctx, reply.Status.Host, peer.Address, id, c.Access)
+			n.mu.Unlock()
 			if err == nil {
 				clients[id] = c
 				samples[id] = report
@@ -142,13 +151,13 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 			}
 		}
 		n.mu.Lock()
-		if n.database != nil && !n.deniedWorkers[c.Access.User+"/"+id] {
+		if n.database != nil && n.canObserve(c.Access.User+"/"+id) {
 			_ = n.database.SaveRosterInventory(ctx, id, c.Access, members)
 		}
 		n.mu.Unlock()
 	}
 	for id, c := range clients {
-		if !c.Access.Admin {
+		if !c.Access.Admin || !n.currentWorkerClient(c) {
 			continue
 		}
 		combined := views[id]
@@ -158,7 +167,7 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 		combined.Peers = slices.Clone(combined.Peers)
 		for other, peer := range known {
 			v := clients[other]
-			if v != nil && v.Access.Cluster == c.Access.Cluster && !slices.Contains(combined.IDs(), other) {
+			if n.currentWorkerClient(v) && v.Access.Cluster == c.Access.Cluster && !slices.Contains(combined.IDs(), other) {
 				combined.Peers = append(combined.Peers, peer)
 			}
 		}
@@ -166,4 +175,13 @@ func (n *Runtime) convergeMemberships(ctx context.Context, views map[string]doma
 			_, _ = c.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: combined})
 		}
 	}
+}
+
+func (n workerReads) currentWorkerClient(c *httpapi.WorkerClient) bool {
+	if c == nil {
+		return false
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return n.canObserve(c.Access.User + "/" + c.Worker)
 }
