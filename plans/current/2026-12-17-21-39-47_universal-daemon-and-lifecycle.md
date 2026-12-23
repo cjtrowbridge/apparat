@@ -244,3 +244,9 @@ Exercise the Linux network page with synthetic profile snapshots and delayed own
 - [x] Exercise the [network form](../../journal/2026-12-22.md#v19--network-form-recovery) on both Xvfb layouts and [Linux system unlock](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) on a temporary graphical session. Actual login, logout and reboot qualification remains separate.
 
 [0.2.42](../../journal/2026-12-22.md#v01-and-v11--signed-linux-recovery-on-0242) covered a read-only unavailable home, live OS unlock retry and fallback after losing a personal credential in disposable sessions. [Interrupted device replies](../../journal/2026-12-22.md#phase-10--interrupted-enrollment-replies-after-0242) cover the receiver before persistence. Login-manager, other account and hardware tests remain separate.
+
+### M0 and M3 · V01 missing Linux home
+
+ROADMAP Phases 1 and 8 require a shared installation root for Linux. The signed desktop service created a separate temporary database when HOME was missing. Reject an empty directory argument or an implicit relative or unavailable default before installation access. Preserve explicit runtime selection and absolute XDG paths. Verify both roles in private mounts, concurrent readers and a competing owner through an alias. Keep physical logout and reboot separate.
+
+The [unavailable directory rehearsal](../../journal/2026-12-22.md#v01--unavailable-home) preserved the original managed worker fingerprint. Repeat the missing-home checks with the fixed Linux packages.

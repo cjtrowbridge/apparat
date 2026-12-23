@@ -4,6 +4,7 @@ package config
 
 import (
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -62,5 +63,34 @@ func TestWorkerRoleSeparation(t *testing.T) {
 	cfg := Config{BinaryName: "apparat", Mode: ModeHeadless}
 	if cfg.WorkerEligible() {
 		t.Fatal("display cannot self-enroll")
+	}
+}
+
+func TestLinuxUnavailableHome(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("Linux installation paths")
+	}
+	for _, env := range []map[string]string{{}, {"HOME": "relative"}, {"XDG_DATA_HOME": "relative", "HOME": "/home/user"}} {
+		for _, args := range [][]string{nil, {"--desktop-service"}, {"--runtime-dir="}} {
+			_, err := Load(Options{Env: env, Args: args, DefaultMode: ModeHeadless, BinaryName: "apparatd"})
+			if err == nil {
+				t.Fatal("accepted missing or relative default", args)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		env  map[string]string
+		args []string
+		want string
+	}{
+		{map[string]string{"HOME": "/home/user"}, nil, "/home/user/.local/share/apparat/node"},
+		{map[string]string{"XDG_DATA_HOME": "/data"}, nil, "/data/apparat/node"},
+		{map[string]string{"APPARAT_RUNTIME_DIR": "/worker"}, []string{"--managed-worker"}, "/worker"},
+		{map[string]string{}, []string{"--desktop-service", "--runtime-dir", "/node"}, "/node"},
+	} {
+		cfg, err := Load(Options{Env: tc.env, Args: tc.args, DefaultMode: ModeHeadless, BinaryName: "apparatd"})
+		if err != nil || cfg.RootDir != tc.want {
+			t.Fatal("unexpected installation root", cfg.RootDir, err)
+		}
 	}
 }

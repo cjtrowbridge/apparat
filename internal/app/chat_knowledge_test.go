@@ -275,6 +275,18 @@ func verifyReplayDecision(t *testing.T, call domain.ToolCall) {
 // Require a real handbook read before accepting a bounded answer. Never execute
 // operational calls or include generated messages in the test report.
 func TestKnowledgeRecoveryModel(t *testing.T) {
+	replayRecovery(t, domain.GlobalChat, domain.ChatAddress{})
+}
+
+func TestKnowledgeProjectRecoveryModel(t *testing.T) {
+	address := domain.ChatAddress{Project: "01ARZ3NDEKTSV4RRFFQ69G5FAV"}
+	if !domain.ValidID(address.Project) {
+		t.Fatal("invalid fixture project")
+	}
+	replayRecovery(t, domain.ProjectChat, address)
+}
+
+func replayRecovery(t *testing.T, scope domain.ChatScope, address domain.ChatAddress) {
 	model := os.Getenv("APPARAT_KNOWLEDGE_TEST_MODEL")
 	if model == "" {
 		t.Skip("optional installed model")
@@ -297,11 +309,11 @@ func TestKnowledgeRecoveryModel(t *testing.T) {
 			t.Logf("Apparat %s, model %s", domain.ReleaseVersion(), model)
 			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 			defer cancel()
-			session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: domain.GlobalChat}, Turns: []domain.ChatTurn{{Model: domain.ModelRef{Provider: "ollama", Name: model}, Input: "Read the relevant Apparat handbook article using the knowledge tool first. " + scenario.question + " After reading, reply with one uppercase choice as a JSON string. Do not take any action."}}}
+			session := domain.ChatSession{ChatHeader: domain.ChatHeader{Scope: scope}, Turns: []domain.ChatTurn{{Model: domain.ModelRef{Provider: "ollama", Name: model}, Input: "Read the relevant Apparat handbook article using the knowledge tool first. " + scenario.question + " After reading, reply with one uppercase choice as a JSON string. Do not take any action."}}}
 			target := "knowledge/apparat/" + scenario.article
 			found := false
 			for range 6 {
-				packet, e := chatPacket(domain.ChatAddress{}, "cluster", "fixture", session, "", false)
+				packet, e := chatPacket(address, "cluster", "fixture", session, "", false)
 				mustInference(t, e)
 				if found {
 					packet.Tools = nil
@@ -325,7 +337,7 @@ func TestKnowledgeRecoveryModel(t *testing.T) {
 						t.Fatal("unexpected operation refused")
 					}
 				}
-				results, e := new(Runtime).chatToolBatch(ctx, "", &session, out.Calls)
+				results, e := new(Runtime).chatToolBatch(ctx, address.Project, &session, out.Calls)
 				mustInference(t, e)
 				for _, r := range results {
 					if r.IsError {

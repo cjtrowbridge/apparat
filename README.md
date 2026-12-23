@@ -988,6 +988,8 @@ size rather than stretching a saved desktop rectangle. Desktop sessions retain
 normal resizing and saved placement. The embedded STMPCK gallery centers its
 settings gear immediately after discovery. PTT outside an editable field accepts voice navigation commands.
 
+On Linux, automatic node selection requires an absolute `XDG_DATA_HOME` when set, or an absolute `HOME` otherwise. If startup reports “no usable Linux data path”, restore the account environment or select the existing installation with `APPARAT_RUNTIME_DIR` or `--runtime-dir`. An empty directory argument is invalid. Apparat will not search temporary storage for a previous installation.
+
 The following 0.1.x instructions describe Phase 8, which runs one embedded node behind either GUI or headless presentation. Both default to `~/.local/share/apparat/node` on Linux (respecting `XDG_DATA_HOME`); `APPARAT_RUNTIME_DIR` or `--runtime-dir` selects an independent root. An OS lock rejects competing ownership before writable SQLite, probes or REST start. PID metadata is diagnostic; never delete the lock file to defeat an active owner.
 
 Stop older Apparat processes before first startup. Exactly one populated legacy `apparat` or `apparatd` root is renamed atomically to `node`; two populated roots, an existing destination, or a failed rename stop with recovery instructions. Nothing is merged. Choose a root explicitly to inspect a conflict, back up both roots, and make a deliberate offline selection. An interrupted atomic rename leaves the selected root at either its old or new location; inspect both before retrying. Older binaries do not honor the new lock and must remain stopped.

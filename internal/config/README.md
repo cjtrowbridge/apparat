@@ -14,3 +14,5 @@ Configuration code should stay deterministic and testable without opening databa
 The experimental Linux `apparatd --desktop-service` mode selects a non-worker role. It rejects GUI, demo, maintenance and smoke combinations. It never implies provider setup. Existing worker invocations are unchanged.
 
 OutboundOnly excludes terminal chat from worker eligibility and inbound discovery. An address alone cannot enable the local diagnostic service. TestTerminalClientOnly in cmd/apparatd checks Linux process sockets while creating and listing a conversation.
+
+Linux resolves an implicit installation from the supplied environment. A missing home with no XDG data directory, a relative default or an empty directory flag fails before opening storage. TestLinuxUnavailableHome checks these cases and the explicit paths used by managed services. Run it with `python3 scripts/build_gate.py -- go test ./internal/config`.

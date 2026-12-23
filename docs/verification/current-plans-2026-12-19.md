@@ -10,10 +10,10 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 | ID | Plan | Status | Next result |
 | --- | --- | --- | --- |
-| 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | Offline package recovery and locked Pixel eviction passed. Check M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
+| 1 | [Universal daemon and lifecycle](../../plans/current/2026-12-17-21-39-47_universal-daemon-and-lifecycle.md) | Active | Offline recovery, [alias exclusion](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) and locked Pixel eviction passed. Verify Linux startup with no home. Check M4–M5 attached history and relay continuity. Reconcile M0 ownership and M1 recovery decisions. |
 | 2 | [Cluster retirement, connectivity and inference](../../plans/current/2026-12-17-16-25-44_cluster-retirement-connectivity-and-inference.md) | Active | Stage 0.1–0.8. Direct-device fixtures passed. Check live endpoint discovery, overlapping physical networks, connected mobile idle costs, remaining model operations, installed agent reliability and physical alternate delivery. |
 | 3 | [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) | Active | Packaged Linux diagnostic access, rotation, restart and withdrawal passed. [Packaged Linux review](../../journal/2026-12-22.md#0238-delivery-and-personal-display) verified consent and rotation. Check physical roaming and other platform listeners. |
-| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Two readers recovered after signed queue compaction, demotion and readmission. Missing admin receipts now fail catch-up. Review retention for other record classes and outstanding identity operations. |
+| 4 | [Personal identities, policy and first pool queue](../../plans/current/2026-11-22-15-00-00_personal-cluster.md) | Active | Two readers recovered after signed queue compaction, demotion and readmission. Missing admin receipts now fail catch-up. [Interrupted enrollment](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) recovered on private Linux displays. Review retention for other record classes and outstanding identity operations. |
 | 5 | [Owner-hosted workspaces](../../plans/current/2026-11-23-14-00-00_owner-workspaces.md) | Active | Direct and attached clients preserved a losing draft under concurrent load and correlated paired captures in fixtures. Verify physical load, Android export and registration removal. |
 | 6 | [Cluster model distribution](../../plans/current/2026-12-18-10-41-36_cluster-model-distribution.md) | Active | Verify Android and a second GUI converge during a real worker restart. |
 | 7 | [Serial Ollama GPU hosts](../../plans/future/2026-11-30-10-10-00_serial-ollama-hosts.md) | Future | Qualify one R720 at a time. The V100 host answered on CPU during the relay test. |
@@ -73,6 +73,21 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 - [x] Render withdrawal with a pre-existing catalog reply at 390 and 1280 pixels. Require immediate command withdrawal and one registration recheck.
 - [x] Reserve the incomplete component on a disposable Linux volume. Simulate allocation failure before fetch, reject concurrent staging and resume after cancellation and interrupted local import.
 - [ ] Complete the remaining service matrix and documentation checks in the cluster plan. Pixel save, project chat and isolated shell passed on the disposable checkout. Single-bridge interrupted result recovery passed. Verify a live alternate route for an in-flight queue request.
+
+### Stage 0 audit through 0.2.43
+
+The [release checks](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) included 141 race tests and 48 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
+
+| Stage | Isolated coverage | Remaining acceptance |
+| --- | --- | --- |
+| 0.1 | [Connection paths](../cluster-overlay.md#which-connection-a-request-uses), TestMeshReconnect and TestMeshRefreshCost | Compare authenticated direct and routed reads during a real endpoint change. Keep the earlier direct timing variation visible. |
+| 0.2 | TestMeshWorkerNameRecovery, TestMeshWorkerPortRecovery and TestDiscoveryIngress | Discover a moved physical peer without manual address replacement and check conflicting networks. |
+| 0.3 | TestMeshReportRanking, TestMeshReportValidation and TestMeshReplayCapacity | Follow both physical routes through loss and LAN return. Check the selected path and expiry independently of queue membership. |
+| 0.4 | TestMeshStreamLimits, TestTransitWithdrawal and TestMeshPolicyRecovery | Observe permission withdrawal and connected idle costs on the actual client and bridges. |
+| 0.5 | TestAttachedMeshSaveRecovery, TestAttachedTerminalReconnect and TestMeshWatchWorkerRestart | Compare live model progress, cancellation and shell recovery on both consoles. See the [service matrix](#stage-0-service-coverage-on-0217). |
+| 0.6 | TestInferenceReceiptPartition, TestMeshPoolBacklog and TestMeshDeviceJobs | Reconcile a physical in-flight job through the surviving bridge with the original claim and provider count. |
+| 0.7 | TestKnowledge, TestKnowledgeProjectScope and rendered controls | Record installed-model results in each scope, connected mobile cost and remaining hardware interaction checks. |
+| 0.8 | [Earlier Files failover](#two-bridge-recovery-on-0219) was observed on hardware. Current probes reached one bridge. | Require the complete live topology and service checks before resuming later stages. |
 
 ### Stage 0.8 evidence on 0.2.42
 

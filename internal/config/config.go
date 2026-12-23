@@ -105,6 +105,11 @@ func Load(options Options) (Config, error) {
 			implicit = false
 		}
 	})
+	if runtime.GOOS == "linux" {
+		if root == "" || (implicit && !filepath.IsAbs(base)) {
+			return Config{}, errors.New("no usable Linux data path: set an absolute HOME or XDG_DATA_HOME, or specify a runtime directory")
+		}
+	}
 	root = filepath.Clean(root)
 	if *desktop && (runtime.GOOS != "linux" || binaryName != "apparatd" || mode != ModeHeadless || smoke || doctor || inspect || backup != "" || restore != "" || demo || flags.NArg() != 0) {
 		return Config{}, errors.New("desktop-service requires a standalone Linux apparatd invocation")
@@ -194,6 +199,13 @@ func defaultRootDir(env map[string]string) string {
 		if value != "" {
 			return filepath.Join(value, "apparat")
 		}
+	}
+	if runtime.GOOS == "linux" {
+		home := env["HOME"]
+		if home == "" {
+			return ""
+		}
+		return filepath.Join(home, ".local", "share", "apparat")
 	}
 	if runtime.GOOS == "windows" {
 		{

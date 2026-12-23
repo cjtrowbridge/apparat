@@ -601,3 +601,9 @@ The [five reference rows](../../docs/verification/current-plans-2026-12-19.md#st
 ### Stage 0.1–0.8 · 0.2.42 checkpoint
 
 [Published results and device controls](../../journal/2026-12-22.md#0242-delivery-and-physical-controls) cover the 137 race and 47 rendered cases. [Repeated refresh and heap measurements](../../journal/2026-12-22.md#stage-01-and-04--resource-comparison) retained direct timing as an investigation item. [Packaged withdrawal and OS credential checks](../../journal/2026-12-22.md#v01-and-v11--signed-linux-recovery-on-0242) passed in isolation. The physical phone exercised foreground search and shutdown with no direct worker path. The second desktop was offline and the personal session locked. Remaining physical gate rows and later-stage dependencies are unchanged.
+
+### Stage 0.7d · Project handbook replay
+
+Exercise the same seven synthetic recovery questions with a valid disposable project address and project session facts. Keep global results distinct. Verify article selection before offering the unchanged two choices. Only the handbook tool may run. No real project, chat data or action is required. Record installed-model misses separately from deterministic verification.
+
+The [stage audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0243) separates the 0.2.43 regression selection from physical acceptance.

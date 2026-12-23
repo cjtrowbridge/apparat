@@ -162,3 +162,5 @@ Reproduce a directory conflict after a receiver has stored a new encrypted ident
 The [0.2.42 interruption and receiver tests](../../journal/2026-12-22.md#phase-10--local-enrollment-save-interruption) verified the prior failure, scoped retry and rollback. Keep the packaged retry, physical enrollment and wider identity outcomes separate.
 
 The [timed packaged check](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) verified expiry and subsequent identity and relay refusals on private Linux loopback.
+
+The [packaged retry](../../journal/2026-12-22.md#0243-delivery-and-enrollment-retry) passed with both 0.2.42 and 0.2.43 approving consoles and a 0.2.43 receiver. No physical device identity was changed.
