@@ -702,3 +702,13 @@ The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-han
 [0.2.56 installed model](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) passed mesh onboarding and the global compatibility choice. The project compatibility choice failed despite a correct read. Keep the optional replay limitation visible.
 
 [0.2.57 qualification](../../journal/2026-12-22.md#0257-delivery-and-registration-recovery) passed 91 targeted checks. Both process observers saw interruption, resumed progress and cancellation. Physical Stage 0.8 remains open with one reachable bridge and the Pixel awaiting biometric approval.
+
+### Stage 0.5 and 0.8 · Second bridge on build 240
+
+[0.2.58 delivery and second bridge](../../journal/2026-12-22.md#0258-delivery-and-second-bridge) verified both relay listeners from the Pixel in separate TCP probes and direct failure to all three workers. cj-chromebase went offline before numeric worker reachability was established. Require a sustained second route and an unlocked phone for the in-flight receipt, return to LAN, endpoint movement and cancellation checks. Do not advance the gate on the TCP probes.
+
+### December 24 · Stage 0.3–0.8 on build 240
+
+[Physical Chat Pool handoff](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) passed after renewing expired route hints with unchanged scope. Observed the new reply through cj-chromebase and Stop through Steam Machine, each during the opposite outage. Three replicas agreed. Independent provider count, changed worker endpoint and the remaining service and topology checks are open. [Return to LAN](../../journal/2026-12-24.md#partial-availability-and-return-to-lan) verified direct login to trashcan0 while both R720s were unreachable. Keep Stage 0.8 open.
+
+[Partial Projects timings](../../journal/2026-12-24.md#partial-projects-timing-on-the-pixel) compared three settled LAN and three routed refreshes with the same two unreachable workers. Keep the full healthy topology comparison separate.

@@ -322,9 +322,20 @@ func (g *Game) chatTerminalWorkspace(a modelAddress, t *chatTerminalPane) widget
 			_, _, width = g.planningWidths()
 		}
 		e.output.update(t.screen, width)
+		if a.project != "" && g.projectTerminalWidth(a, t) < 152 {
+			row = controlRow(head)
+		}
 		g.projectButton(row, "Paste", e.paste)
-		live.AddChild(head, t.surface)
-		g.terminalScroll = rememberedScroll{}
+		if a.project != "" && (g.collapsed() || g.height < 780) {
+			tools := g.planningScroll(head)
+			tools.GetWidget().LayoutData = widget.GridLayoutData{MaxHeight: g.terminalBarHeight(5)}
+			tools.ScrollTop = 1
+			g.terminalScroll.restore(a.project+"/"+a.session+"/"+t.selected+"/live", tools, g)
+			live.AddChild(tools, t.surface)
+		} else {
+			live.AddChild(head, t.surface)
+			g.terminalScroll = rememberedScroll{}
+		}
 		return live
 	}
 	page := "screen"

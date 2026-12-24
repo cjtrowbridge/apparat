@@ -14,12 +14,13 @@ import (
 )
 
 type workspaceLayout struct {
-	chatBubbles *widget.Container
-	viewport    *widget.ScrollContainer
-	top         float64
-	mode, path  string
-	chatThread  string
-	folders     map[string]float64
+	terminalHeader rememberedScroll
+	chatBubbles    *widget.Container
+	viewport       *widget.ScrollContainer
+	top            float64
+	mode, path     string
+	chatThread     string
+	folders        map[string]float64
 }
 
 func (l *workspaceLayout) begin() {
@@ -72,13 +73,16 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 	// Keep one scroll owner for project navigation and messages when a fixed
 	// header would squeeze the transcript. Only the active composer stays pinned
 	// at keyboard height, with a separate space for the microphone.
-	compact := t != nil && t.view == "" && l.chatBubbles != nil && (g.collapsed() || g.height < 780)
+	compact := t != nil && l.chatBubbles != nil && (g.collapsed() || g.height < 780)
 	short := compact && g.height < 660
-	if compact {
-		if short {
-			g.chatOptions(header, a, t)
-			g.attachRunButton(header)
-		}
+	if short {
+		g.chatOptions(header, a, t)
+		g.attachRunButton(header)
+	}
+	if t != nil && l.chatBubbles != nil {
+		g.chatViewButtons(header, t)
+	}
+	if compact && t.view == "" {
 		thread := g.projects.workspace.thread
 		scroll.ScrollTop = l.top
 		if l.chatThread != thread {
@@ -93,7 +97,14 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		pane := g.planningScroll(l.chatBubbles)
 		pane.ScrollTop = l.top
 		l.viewport = pane
-		box.AddChild(header, g.chatWorkspace(pane, a, t))
+		var navigation widget.PreferredSizeLocateableWidget = header
+		if compact {
+			scroll.GetWidget().LayoutData = widget.GridLayoutData{MaxHeight: g.terminalBarHeight(6)}
+			scroll.ScrollTop = 1
+			l.terminalHeader.restore(a.session, scroll, g)
+			navigation = scroll
+		}
+		box.AddChild(navigation, g.chatWorkspace(pane, a, t))
 	} else {
 		box.AddChild(g.chatTranscript(scroll))
 	}
@@ -222,4 +233,43 @@ func (g *Game) projectChatTitle(title string) string {
 		return !fits(short(i + 1))
 	})
 	return short(n)
+}
+
+// Each toolbar needs a full tap target while the keyboard is open.
+// Leave the remaining height to the live shell and the pinned composer.
+func (g *Game) terminalBarHeight(divisor int) int {
+	return max(56, min(g.height/divisor, (g.height-335)/2))
+}
+
+func (g *Game) projectTerminalWidth(a modelAddress, pane *chatTerminalPane) int {
+	width := g.chatSplitAvailable(a)
+	if pane.view == "split" {
+		width -= g.chatSplitWidth(width, pane) + planningDividerWidth + 2*windowMargin
+	}
+	return max(44, width-scrollbarGutter)
+}
+
+func (g *Game) terminalHeading(a modelAddress, pane *chatTerminalPane) *widget.Text {
+	host := pane.host
+	if a.project != "" {
+		host = "Project checkout"
+		for _, project := range g.projects.rows {
+			if project.ID == a.project {
+				host = project.Name
+				if project.RemoteHost != "" {
+					host = project.RemoteHost + "://" + host
+				}
+				break
+			}
+		}
+	} else if host == "" {
+		host = "This device · local clone directory"
+	}
+	if pane.environment != "" {
+		host += " · " + pane.environment
+	}
+	if a.project != "" {
+		host = wrapSelectorLabel(host, *g.theme.ButtonTheme.TextFace, g.projectTerminalWidth(a, pane))
+	}
+	return g.chatTerminalLabel(host)
 }

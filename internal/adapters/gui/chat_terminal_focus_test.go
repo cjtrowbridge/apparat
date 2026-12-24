@@ -5,11 +5,14 @@
 package gui
 
 import (
+	"os"
+	"strconv"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 func TestChatTerminalFocus(t *testing.T) {
@@ -237,4 +240,63 @@ func TestChatTerminalHandoff(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestProjectTerminalViewport(t *testing.T) {
+	g := renderedChatFixture(t, 390, "worker-0123456789012345678901234567890123456789012/01M7QZQGAVAVCRGVB7ET1A5QGV")
+	a, pane := g.currentChatTerminal()
+	g.projects.rows[0].RemoteHost = "fixture-host"
+	pane.selected, pane.state, pane.screen = "trial", "Running", "fixture output"
+	pane.environment = "Isolated shell · read-only checkout · offline"
+	draft := g.composerDraft(a)
+	*draft = "keep draft"
+	for _, view := range []string{"terminal", "split"} {
+		pane.view = view
+		for _, size := range [][2]int{{390, 796}, {390, 462}, {360, 520}, {390, 844}, {1280, 900}} {
+			g.Layout(size[0], size[1])
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			path := os.Getenv("APPARAT_PROJECT_TERMINAL_PNG")
+			if path != "" && os.Getenv("APPARAT_PROJECT_TERMINAL_VIEW") == view && os.Getenv("APPARAT_PROJECT_TERMINAL_HEIGHT") == strconv.Itoa(size[1]) {
+				capture := &inventoryCapture{g: g, path: path}
+				err := ebiten.RunGame(capture)
+				if err != nil || capture.err != nil {
+					t.Fatal(err, capture.err)
+				}
+				return
+			}
+			rect := pane.surface.GetWidget().Rect
+			limit := min(130, size[1]/5)
+			if rect.Dy() < limit || rect.Dx() < 44 || rect.Min.Y < 0 || rect.Max.Y > g.planning.pttSlot.Rect.Min.Y {
+				t.Errorf("%s %v terminal %v PTT %v", view, size, rect, g.planning.pttSlot.Rect)
+			}
+			if size[0] < 500 {
+				for _, label := range []string{"Terminal sessions", "Terminal controls", "Paste", "Split chat and terminal"} {
+					checkProjectBarFocus(t, g, label)
+				}
+			}
+			if *draft != "keep draft" {
+				t.Fatal("resize lost composer draft")
+			}
+		}
+	}
+}
+
+func checkProjectBarFocus(t *testing.T, g *Game, label string) {
+	t.Helper()
+	targets := g.bodyTargets()
+	for i, item := range targets {
+		if focusLabel(item.w) != label || item.pane == nil {
+			continue
+		}
+		g.focusBody(targets, i)
+		renderNavigation(g)
+		r := item.w.GetWidget().Rect
+		v := item.pane.ViewRect()
+		if !r.In(v.Inset(-1)) || r.Dy() < 44 {
+			t.Errorf("%s focus %v outside %v", label, r, v)
+		}
+		return
+	}
+	t.Fatalf("missing scroll target %s", label)
 }

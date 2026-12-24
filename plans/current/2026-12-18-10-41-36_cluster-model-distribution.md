@@ -165,3 +165,5 @@ The [0.2.56 race selection](../../journal/2026-12-22.md#0256-delivery-and-termin
 Use the two rendered Decision Generation layouts to interrupt a pending cancellation with disconnection, permission withdrawal and worker removal. Require last observed progress during disconnection and discard local pending state on withdrawal. Check readmission and command availability against the latest operation. Keep physical observer checks separate.
 
 [Pending cancellation checks](../../journal/2026-12-22.md#v21--pending-cancellation) reproduced an incorrect Starting copy… indicator during disconnection. Both rendered sizes now show historical progress. Role and membership changes discard the pending order. [CL-12.decision](../../docs/ui/surface-register.md#cl-12decision--decision-generation-transfer-controls) records the control and observation requirements.
+
+[Release checks on 0.2.58](../../journal/2026-12-22.md#0258-delivery-and-second-bridge) verified the pending action regression and two fixture observers. The phone reached the second bridge briefly. The physical transfer and restart comparison remains outstanding.

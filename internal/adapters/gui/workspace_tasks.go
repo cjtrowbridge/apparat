@@ -181,7 +181,6 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			g.chatBubble(bubbles, "Saved to project · awaiting queue integration", false, false)
 		}
 		if t != nil {
-			g.chatViewButtons(c, t)
 			w.layout.chatBubbles = bubbles
 		} else {
 			c.AddChild(bubbles)

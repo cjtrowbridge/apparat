@@ -337,3 +337,13 @@ The [catalog audit](../../journal/2026-12-22.md#m0--catalog-to-surface-audit) ex
 ### V14 · External data after checkpoint
 
 [Stopped desktop restore](../../journal/2026-12-22.md#v14--external-files-across-offline-restore) preserved both registrations and excluded both revisions of disposable external project and provider files. Continue to require independent evidence for distributed revocation and a safe live rollback.
+
+### M0 and V02 · Desktop idle footprint
+
+Compare the existing 0.2.19 bridge release and current 0.2.58 package on Steam Machine with one private X11 display and equivalent disposable homes. Record proportional resident memory and CPU while attached and after disconnect. Repeat in reverse order. Keep native compositor, connected worker and battery measurements separate.
+
+[Three runs per pair](../../journal/2026-12-22.md#m0-and-v02--desktop-idle-footprint) isolated the cost of the software renderer from the private service. Memory stayed below the earlier pair in these samples. Native compositor and physical connected costs remain open.
+
+### December 24 · M4, V07 and V08
+
+[Physical alternate-path delivery](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) and [partial LAN recovery](../../journal/2026-12-24.md#partial-availability-and-return-to-lan) passed with both personal desktop sessions locked during each outage. The reattached display showed both committed replies. Keep reboot, provider accounting and endpoint movement separate.

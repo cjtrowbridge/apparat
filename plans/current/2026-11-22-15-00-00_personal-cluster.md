@@ -188,3 +188,7 @@ Reconcile the original scope above with the current Cluster approval flow. The [
 | 5. Replication | Stale snapshots rejected on withdrawal, [two-reader recovery](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles) and restart | Real devices converging across an interrupted operation |
 | 6. Queue | [Active leases through compaction](../../journal/2026-12-22.md#stage-06--retention-with-an-active-lease), signed results and reader withdrawal | Physical cancellation and recovery. The transition window leaves other record families intact. |
 | 7. GUI and hardware | [Verified Pixel installation and Linux terminals](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) | Two physical bridge paths during active work, both chat scopes and outstanding input checks |
+
+### December 24 · Physical Chat Pool recovery
+
+[One recorded attempt per test job](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) agreed across three replicas on both relay handoffs. Confirmed cancellation on all three before the second bridge returned. The records do not independently count provider calls. No roster, policy or retention change.

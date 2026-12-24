@@ -273,17 +273,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		c.AddChild(g.chatTerminalLabel(message))
 		return
 	}
-	host := a.project
-	if host == "" {
-		host = t.host
-	}
-	if host == "" {
-		host = "This device · local clone directory"
-	}
-	if t.environment != "" {
-		host += " · " + t.environment
-	}
-	c.AddChild(g.chatTerminalLabel(host))
+	c.AddChild(g.terminalHeading(a, t))
 	toolbar := controlRow(c)
 	toolbar.AddChild(g.planningIcon("1f519", "Terminal sessions", func() {
 		t.chooser, t.readingHistory, t.hosts = true, false, false
@@ -296,6 +286,9 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		}
 	}))
 	if !t.chooser && !t.controls && !t.hosts && !t.readingHistory {
+		if a.project != "" && g.projectTerminalWidth(a, t) < 152 {
+			toolbar = controlRow(c)
+		}
 		toolbar.AddChild(g.planningIcon("2699", "Terminal controls", func() {
 			t.controls = true
 			g.layoutDirty = true

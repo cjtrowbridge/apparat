@@ -165,3 +165,7 @@ Use the signed Linux personal display with two disposable local registrations, o
 The [baseline and rendered checks](../../journal/2026-12-22.md#v20--registration-removal-review) reproduced and corrected stale local confirmation. Repeat against the published package and inspect both files and registration records.
 
 [0.2.57 packaged confirmation](../../journal/2026-12-22.md#0257-delivery-and-registration-recovery) passed on missing and available local registrations. The selected row alone disappeared after confirmation. The marker survived and SQLite reopened cleanly. Verify remote withdrawal while the Pixel has the workspace open.
+
+### December 24 · Phase 11C on the Pixel
+
+[Owner withdrawal and export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) passed on 0.2.58. The Pixel returned from Files automatically and dropped the removed worker registration. Both sides of the paired Android export had 1024 consecutive records with four shared correlation IDs. Physical multi-client load and remaining workspace operations stay open.
