@@ -11,6 +11,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -18,10 +19,11 @@ import (
 )
 
 type captureSession struct {
-	mu      sync.Mutex
-	cancel  context.CancelFunc
-	done    chan struct{}
-	message string
+	mu       sync.Mutex
+	cancel   context.CancelFunc
+	done     chan struct{}
+	message  string
+	revision uint64
 }
 
 func (n *Runtime) captureDir() string {
@@ -69,14 +71,23 @@ func (n *Runtime) stopCapture() {
 		<-done
 	}
 }
-func (n *Runtime) startCapture() error {
+func (n *Runtime) changeRecording(revision uint64, stop bool) error {
 	r := &n.recording
 	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.cancel != nil {
-		return errors.New("recording already active")
+	if r.revision != revision || stop != (r.cancel != nil) {
+		r.mu.Unlock()
+		return errors.New("recording changed · refresh")
 	}
+	if stop {
+		cancel, done := r.cancel, r.done
+		r.mu.Unlock()
+		cancel()
+		<-done
+		return nil
+	}
+	defer r.mu.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+	r.revision++
 	r.cancel = cancel
 	r.done = make(chan struct{})
 	r.message = "Recording for up to 15 minutes or 4 MiB"
@@ -174,7 +185,7 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 		}
 		exporter, ok := n.documents.(interface{ ExportCapture(string) error })
 		if ok {
-			p.Options = append(p.Options, domain.ClusterOption{Label: "Export capture", Run: func(context.Context, string) error {
+			p.Options = append(p.Options, domain.ClusterOption{Label: "Export capture", Route: domain.ClusterRoute{Page: "capture-export", Target: r.Target}, Run: func(context.Context, string) error {
 				return exporter.ExportCapture(filepath.Join(dir, r.Target))
 			}})
 		}
@@ -188,6 +199,7 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 	}
 	n.recording.mu.Lock()
 	running := n.recording.cancel != nil
+	revision := n.recording.revision
 	p.Detail = n.recording.message
 	n.recording.mu.Unlock()
 	health := n.queueHealth(ctx)
@@ -199,7 +211,7 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 			p.Detail += fmt.Sprintf("\nEligible work waiting with no active lease. Oldest wait %s.", (time.Duration(health.ObservedMS-health.OldestEligibleMS) * time.Millisecond).Round(time.Second))
 		}
 	}
-	p.Options = append(p.Options, domain.ClusterOption{Label: "Save recent telemetry", Run: func(ctx context.Context, _ string) error {
+	p.Options = append(p.Options, domain.ClusterOption{Label: "Save recent telemetry", Route: domain.ClusterRoute{Page: "capture-save"}, Run: func(ctx context.Context, _ string) error {
 		_, err := telemetry.Save(ctx, dir, n.capture(ctx, 0))
 		return err
 	}})
@@ -208,9 +220,19 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 		if !worker.Admin {
 			continue
 		}
-		p.Options = append(p.Options, domain.ClusterOption{Label: "Save capture with " + worker.DisplayName(), Run: func(ctx context.Context, _ string) error {
+		p.Options = append(p.Options, domain.ClusterOption{Label: pairedCaptureLabel(worker, workers), Route: domain.ClusterRoute{Page: "capture-pair", Worker: worker.Fingerprint, Target: worker.Cluster}, Run: func(ctx context.Context, _ string) error {
+			current, err := n.KnownWorkers(ctx)
+			if err != nil {
+				return err
+			}
+			i := slices.IndexFunc(current, func(w domain.ClusterDevice) bool {
+				return w.Admin && w.Fingerprint == worker.Fingerprint && w.Cluster == worker.Cluster
+			})
+			if i < 0 {
+				return errors.New("worker access changed · refresh")
+			}
 			local := n.capture(ctx, 0)
-			client, err := n.openSavedWorker(ctx, worker)
+			client, err := n.openSavedWorker(ctx, current[i])
 			var peer domain.WorkspaceView
 			if err == nil {
 				peer, err = client.Workspace(ctx, domain.WorkspaceRequest{Action: "performance-capture", Path: "."})
@@ -226,16 +248,12 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 			return err
 		}})
 	}
-	label := "Record a diagnostic session"
+	label, operation := "Record a diagnostic session", "capture-start"
 	if running {
-		label = "Stop recording"
+		label, operation = "Stop recording", "capture-stop"
 	}
-	p.Options = append(p.Options, domain.ClusterOption{Label: label, Run: func(context.Context, string) error {
-		if running {
-			n.stopCapture()
-			return nil
-		}
-		return n.startCapture()
+	p.Options = append(p.Options, domain.ClusterOption{Label: label, Route: domain.ClusterRoute{Page: operation, Target: strconv.FormatUint(revision, 10)}, Run: func(context.Context, string) error {
+		return n.changeRecording(revision, running)
 	}})
 	entries, err := os.ReadDir(dir)
 	if os.IsNotExist(err) {
@@ -248,4 +266,24 @@ func (n *Runtime) performance(ctx context.Context, r domain.ClusterRoute) (domai
 	}
 	p.Detail += fmt.Sprintf("\nCapture directory: %s", dir)
 	return p, err
+}
+
+// Use just enough of the device ID to distinguish matching display names.
+func pairedCaptureLabel(worker domain.ClusterDevice, workers []domain.ClusterDevice) string {
+	label := "Save capture with " + worker.DisplayName()
+	id := worker.Fingerprint
+	length := 0
+	for _, other := range workers {
+		if !other.Admin || other.Fingerprint == id || !strings.EqualFold(other.DisplayName(), worker.DisplayName()) {
+			continue
+		}
+		length = max(length, min(8, len(id)))
+		for length < len(id) && strings.HasPrefix(other.Fingerprint, id[:length]) {
+			length++
+		}
+	}
+	if length == 0 {
+		return label
+	}
+	return label + " · " + id[:length]
 }

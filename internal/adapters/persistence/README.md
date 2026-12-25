@@ -78,7 +78,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `inference_intake.go`: Stores authenticated global turn receipts on the receiving worker and tracks delivery to the session home. Repeated identical sends reuse the receipt; conflicting bodies fail.
 - `inference_maintenance.go`: Persists update generations and recovery phases, and restores missed jobs and completion receipts before the worker resumes.
 
-- `model_speed_test.go`: verifies executor and model isolation and weighted prefill/eval telemetry from stored inference results.
+- `model_speed_test.go`: checks personal samples, executor-wide usage across users, model isolation and weighted prefill and evaluation rates from stored inference results.
 
 - `hardware.go`: Records device-bound capacity in the approved GUI directory and saves each authenticated worker’s capacity snapshot on its client. Directory membership governs aggregation.
 - `terminal_callbacks.go`: Migration 33 records immutable command callbacks for the signed-in user. Polling saves the first bounded completion in the request row before delivery. Retries compare the original row and remove only the acknowledged result. TestTerminalCallbackRestart verifies recovery.

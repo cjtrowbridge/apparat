@@ -6,6 +6,7 @@ package gui
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"image"
 	"os/exec"
@@ -345,4 +346,33 @@ func (g *Game) editName() {
 	if g.runtimeInfo.EditName != nil && g.serviceProjection.ScreenName != "" {
 		go g.runtimeInfo.EditName()
 	}
+}
+
+// A command belongs to its recording, file or registered worker. An older
+// attached page can distinguish duplicate buttons only by position.
+func performanceAddress(f *clusterFrame, i int) (string, string, string) {
+	o := f.page.Options[i]
+	key, _ := json.Marshal(o.Route)
+	path := "Cluster / Performance / "
+	if f.route.Target != "" {
+		path += f.route.Target + " / "
+	}
+	if o.Route.Page == "capture-legacy" {
+		path += "Option " + strconv.Itoa(i+1) + " / "
+	}
+	name := o.Label
+	if o.Route.Page == "capture-pair" {
+		name, _, _ = strings.Cut(name, " · ")
+		if name == o.Label {
+			path += "Worker " + o.Route.Worker[:min(len(o.Route.Worker), 8)] + " / "
+		}
+	}
+	return string(key), path + o.Label, name
+}
+
+func (g *Game) clusterOptionLabel(f *clusterFrame, label string) string {
+	if f.route.Page == "performance" {
+		return wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth())-36)
+	}
+	return label
 }

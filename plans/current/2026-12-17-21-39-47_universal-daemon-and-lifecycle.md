@@ -381,3 +381,8 @@ V11 transfer check on the authorized trashcan0 test host. Repeat the SSH stream 
 M0 and V21 inventory correction. The existing CL-03 links point from telemetry commands to read-only inference measurements. Trace the separate local Performance page, its recording, paired capture, pagination and export controls to the actual catalog declarations. Verify the named tests for worker measurements and local captures. Preserve command availability and behavior.
 
 [Hardware, worker rates and capture inventory](../../journal/2026-12-24.md#m0--worker-performance-and-diagnostic-capture) correct the operation ownership and require individual tables for CL-01–03 and the diagnostic page. The [freshness fixture](../../journal/2026-12-24.md#stage-07-and-v21--hardware-freshness) covered two sizes. Check actual devices separately.
+
+### December 24 · V04, V08 and V21
+
+- [x] Verify the [withdrawn voter snapshot](../../journal/2026-12-24.md#v04-and-stage-06--restoring-a-withdrawn-voter) before and after releasing the generation. Arbitrary owner rollback and newer policy remain open.
+- [x] Check [packaged hardware guidance](../../journal/2026-12-24.md#0265-delivery-and-packaged-cluster-status) against real saved reports and [sample isolation and diagnostic target changes](../../journal/2026-12-24.md#stage-05-and-v21--diagnostic-targets-and-personal-sample-scope) in fixtures. Retain physical and assistive input gates.

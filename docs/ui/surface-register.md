@@ -901,8 +901,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 21 | Use Tab, Shift+Tab, Enter and Escape through commands and saved rows. |
 | 22 | Test directional focus from Back to the first action, then confirm and return. |
 | 23 | Tap one save action, scroll the records, cancel export and recheck selection. |
-| 24 | Check the performance device link, performance-command for operations and cluster-page for record navigation. Recheck eligibility at dispatch. |
+| 24 | Check the Performance device link, performance-command for operations and cluster-page for records. Recheck worker access at dispatch. Confirm a voice choice cannot follow a changed worker, file or recording. Legacy attached commands expire with the page. |
 | 25 | Check long filenames, wrapped health guidance and narrow export flow at large type. |
 | 26 | Redact paths, account names, user content and credentials. Verify synthetic client and worker events share a correlation ID. |
-| 27 | TestDeviceDirectoryPoolNavigation, TestMeshWorkspaceCapture, TestBoundedCapture, TestCapturePageBoundaries and TestCaptureByteLimit. |
+| 27 | TestDeviceDirectoryPoolNavigation, TestPerformanceCommandTargets, TestAttachedCaptureWithdrawal, TestCaptureNames, TestMeshWorkspaceCapture, TestBoundedCapture, TestCapturePageBoundaries and TestCaptureByteLimit. |
 | 28 | V21, telemetry owner. Confirm physical recording and export behavior separately on each supported client. |

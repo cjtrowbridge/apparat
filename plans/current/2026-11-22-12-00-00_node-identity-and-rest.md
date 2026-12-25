@@ -191,3 +191,7 @@ The [fresh terminal failure](../../journal/2026-12-24.md#phase-10--fresh-termina
 [Linux CLI and discovery tests](../../journal/2026-12-24.md#phase-10-and-v11--linux-client-only-selection) covered encrypted generation, client-only setup, interrupted selection, unlock outcomes and fingerprint continuity. Retain independent desktop conversion and native platform checks.
 
 [Signed standalone startup](../../journal/2026-12-24.md#0264-delivery-and-locked-linux-startup) and [recovery copy](../../journal/2026-12-24.md#0264-terminal-recovery-copy) passed in a Linux network namespace. The operating system credential and hardware checks remain separate.
+
+### December 24 · Phase 10 · Overlapping IPv4 links
+
+- [x] Check saved candidate rejection and interface selection with the [Linux namespace test](../../journal/2026-12-24.md#stage-02-and-03--live-sockets-on-overlapping-virtual-links). The same address and service instance resolved to different ports. Expiry, either link down, restored ambiguity and both links down passed three times. Physical roaming and non-Linux platforms remain open.

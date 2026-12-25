@@ -119,9 +119,10 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 		f := g.clusterTop()
 		if f != nil {
 			g.poolActions(add, index, f)
-			for _, o := range f.page.Options {
-				if o.Run != nil && f.route.Page == "performance" {
-					add("performance-command", owner, o.Label, o.Label, "Cluster / Performance / "+o.Label, func() {
+			for i, o := range f.page.Options {
+				if o.Run != nil && f.route.Page == "performance" && g.cluster.pending == nil {
+					key, path, name := performanceAddress(f, i)
+					add("performance-command", owner, key, name, path, func() {
 						g.clusterSelect(o)
 					})
 				}

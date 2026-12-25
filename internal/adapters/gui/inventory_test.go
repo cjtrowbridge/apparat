@@ -1,7 +1,7 @@
 //go:build gui
 
-// Exercises the Cluster inventory selectors, port form and device detail on both layouts.
-// APPARAT_INVENTORY_PNG captures one selected layout through the real display renderer.
+// APPARAT_INVENTORY_PNG captures selected Cluster inventory layouts through the display renderer.
+// Exercise port setup, measurements, expiry and administrative controls on two layouts.
 package gui
 
 import (
@@ -158,7 +158,7 @@ func TestCaptureInventoryDevice(t *testing.T) {
 	g := inventoryGame(t, w, h)
 	if strings.Contains(path, "hardware") {
 		rate := 12.5
-		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
+		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Model: g.serviceProjection.Devices[0].Inventory.Models[0].Name, Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
 		d := &g.serviceProjection.Devices[0]
 		d.LoginMicros, d.LoginRelays, d.Path = 12500, 2, "Apparat mesh"
 		v := d.Inventory
@@ -190,27 +190,25 @@ func TestCaptureInventoryDevice(t *testing.T) {
 	if strings.Contains(path, "models") || strings.Contains(path, "tables") {
 		g.verticalScrolls[len(g.verticalScrolls)-1].ScrollTop = 0.72
 	}
+	if strings.Contains(path, "samples") {
+		g.verticalScrolls[len(g.verticalScrolls)-1].ScrollTop = 1
+		if strings.Contains(path, "last") {
+			pane := g.cluster.tables.panes["Worker performance"]
+			if pane == nil {
+				t.Fatal("missing worker sample viewport")
+			}
+			shiftTable(pane, 7*155)
+		}
+	}
+	if strings.Contains(path, "diagnostics") {
+		diagnosticFixture(g)
+	}
 	ebiten.SetWindowSize(w, h)
 	c := &inventoryCapture{g: g, path: path}
 	err := ebiten.RunGame(c)
 	if err != nil || c.err != nil {
 		t.Fatal(err, c.err)
 	}
-}
-
-func TestTextBenchmarkLifetimeAndModelRows(t *testing.T) {
-	g := inventoryGame(t, 390, 844)
-	d := &g.serviceProjection.Devices[0]
-	d.Usage = &domain.DeviceUsage{Prompts: 87}
-	rate := 1.6
-	d.Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{
-		{Tasks: 5}, {Model: d.Inventory.Models[0].Name, Tasks: 2, ModelSpeed: domain.ModelSpeed{Eval: &rate}},
-	}}
-	c := textBenchmarkCards(g.serviceProjection)[0]
-	if !strings.Contains(c.Description, "Tasks Completed: 87") || len(c.Cells) != 1 || c.Cells[0][2] != "1.6" {
-		t.Fatal("expected lifetime count and one model row", c)
-	}
-	g.Close()
 }
 
 func TestClusterStatusCards(t *testing.T) {

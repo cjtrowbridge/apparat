@@ -49,7 +49,7 @@ func TestClusterConnectionStates(t *testing.T) {
 			t.Fatal("missing device")
 		}
 		v := d.Inventory
-		check("Unknown", "Unknown", "—", "first worker report")
+		check("Unknown", "Unknown", "—", "current worker contact")
 		v.LastContact = time.Now().Unix()
 		d.Path = "saved address"
 		d.LoginMicros = 12500

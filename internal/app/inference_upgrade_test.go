@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -221,4 +222,100 @@ func checkLivePreview(t *testing.T, gui *Runtime, user, job string, generate, fi
 	close(finish)
 	err := <-done
 	mustInference(t, err)
+}
+
+// A snapshot taken during withdrawal is already fenced. Reconciliation has
+// to finish before voting, including after an interrupted return.
+func TestWithdrawnSnapshotRecovery(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	provider.release()
+	survivor := workerFixture(t, actor.person, actor.device, provider.port)
+	away := workerFixture(t, actor.person, actor.device, provider.port)
+	roster := domain.InferenceRoster{Cluster: survivor.c.Access.Cluster, Peers: []domain.InferencePeer{survivor.peer, away.peer}}
+	for _, n := range []inferenceFixture{survivor, away} {
+		mustInference(t, n.p.install(ctx, roster))
+	}
+	if !away.p.runtime.PrepareInferenceUpdate(ctx) {
+		t.Fatal("withdrawal failed")
+	}
+	backup := filepath.Join(t.TempDir(), "away.db")
+	away.stop()
+	mustInference(t, away.p.db.Backup(ctx, backup))
+	mustInference(t, away.p.db.Close())
+	away.p.keys.Lock()
+	id, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	model := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}
+	packet := domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: model, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}
+	job := domain.InferenceJob{Revision: roster.Revision(), Owner: survivor.c.Access.Device, User: actor.person.Fingerprint(), Pool: "Chat Pool", Packet: packet}
+	_, err = survivor.c.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: job})
+	mustInference(t, err)
+	if !survivor.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("survivor did not execute once")
+	}
+	result, err := survivor.p.db.InferenceRecord(ctx, id)
+	mustInference(t, err)
+	if result.State != "finished" || result.Output == nil || result.Output.Text != "OK" {
+		t.Fatal("missing result")
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = l.Close()
+	}()
+	survivor.stop()
+	restore := func() receiptStore {
+		store := away.store
+		store.Database = filepath.Join(t.TempDir(), "restored.db")
+		mustInference(t, persistence.RestoreBackup(ctx, backup, store.Database))
+		return store
+	}
+	store := restore()
+	p := store.reopen(t)
+	fenced := func(node *inferencePool) {
+		t.Helper()
+		if len(node.votingRoster().Peers) != 0 || node.dispatchNext(ctx) || provider.calls.Load() != 1 {
+			t.Fatal("unreconciled voter became active")
+		}
+	}
+	fenced(p)
+	p.recoverMaintenance(ctx)
+	fenced(p)
+	mustInference(t, p.db.Close())
+	p.keys.Lock()
+	p = store.reopen(t)
+	fenced(p)
+	active := survivor.p
+	server := httpapi.ServeWorkerListener(l, active.runtime.config.ArtifactsDir, active.db, active.keys, httpapi.WorkerSurface{Inference: active, Inventory: active.inventory})
+	defer func() {
+		_ = server.Close()
+	}()
+	moved := domain.InferenceRoster{Cluster: roster.Cluster, Peers: []domain.InferencePeer{{ID: survivor.peer.ID, Address: l.Addr().String()}, away.peer}}
+	mustInference(t, active.install(ctx, moved))
+	mustInference(t, p.install(ctx, moved))
+	p.recoverMaintenance(ctx)
+	check := func(node *inferencePool) {
+		t.Helper()
+		row, e := node.db.InferenceRecord(ctx, id)
+		mustInference(t, e)
+		if node.votingRoster().Revision() != job.Revision || row.State != "finished" || row.Claim != result.Claim || row.Output == nil || row.Output.Text != "OK" || node.dispatchNext(ctx) || provider.calls.Load() != 1 {
+			t.Fatal("receipt or roster changed on rejoin")
+		}
+		mustInference(t, node.db.Integrity(ctx))
+	}
+	check(active)
+	check(p)
+	mustInference(t, p.db.Close())
+	p.keys.Lock()
+	p = store.reopen(t)
+	check(p)
+	mustInference(t, p.db.Close())
+	p.keys.Lock()
+	stale := restore().reopen(t)
+	mustInference(t, stale.install(ctx, moved))
+	stale.recoverMaintenance(ctx)
+	fenced(stale)
+	check(active)
 }

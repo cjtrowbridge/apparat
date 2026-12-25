@@ -345,7 +345,7 @@ func (g *Game) clusterContent(c *widget.Container) {
 		})
 	} else {
 		for _, opt := range f.page.Options {
-			g.projectButton(c, opt.Label, func() {
+			g.projectButton(c, g.clusterOptionLabel(f, opt.Label), func() {
 				g.clusterSelect(opt)
 			})
 		}

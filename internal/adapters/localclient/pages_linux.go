@@ -124,6 +124,11 @@ func (p *Personal) ClusterPage(ctx context.Context, route domain.ClusterRoute) (
 	option := func(o optionView) domain.ClusterOption {
 		item := domain.ClusterOption{Label: o.Label, Input: o.Input, Confirm: o.Confirm, Route: o.Route}
 		if o.Handle != "" {
+			// Older daemons sent only a label. Give each such command a
+			// display-only address that expires with this page, never its lease handle.
+			if route.Page == "performance" && item.Route.Page == "" {
+				item.Route = domain.ClusterRoute{Page: "capture-legacy", Target: editID()}
+			}
 			item.Run = func(call context.Context, value string) error {
 				_, err := p.call(call, personalRequest{Action: "page-action", ID: o.Handle, Name: value})
 				return err

@@ -117,6 +117,8 @@ Migration 29 indexes cached transcripts with an unanswered turn. Background sync
 
 The local_runtime key cpu_fp32_per_second retains the first successful CPU benchmark for the node. Both application entrypoints reuse it when opening the same database.
 
+A snapshot taken after a planned inference withdrawal retains its generation and voting restriction. On restart, the worker must contact the remaining roster, reconcile missing results and receive release acknowledgements before voting. TestWithdrawnSnapshotRecovery verifies this with an interrupted restart and changed peer address. A copy of the same withdrawal cannot repeat recovery once peers have released that generation. A backup that predates withdrawal, newer grants or revocations needs independent reconciliation before activation.
+
 ### What current queue cleanup retains
 
 These rules describe the implemented SQLite stores. They do not authorize a general purge. Back up the owner and account for external artifact storage before attempting recovery.

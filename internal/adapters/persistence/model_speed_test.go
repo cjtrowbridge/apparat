@@ -23,9 +23,10 @@ func TestModelSpeed(t *testing.T) {
 	}
 	model := domain.ModelRef{Provider: "ollama", Name: "a", Digest: "digest"}
 	otherServedModel := domain.ModelRef{Provider: "ollama", Name: "a", Digest: "actual"}
+	user := ""
 	record := func(id, executor string, ref domain.ModelRef, metrics map[string]float64) {
 		t.Helper()
-		job := domain.InferenceJob{Packet: domain.ChatRequest{Job: id, Model: ref}}
+		job := domain.InferenceJob{User: user, Packet: domain.ChatRequest{Job: id, Model: ref}}
 		claim := domain.InferenceClaim{Job: id, Executor: executor, Digest: domain.InferenceDigest(job)}
 		err := db.AdmitInference(ctx, job)
 		if err == nil {
@@ -101,5 +102,25 @@ func TestModelSpeed(t *testing.T) {
 	v, err = db.ModelSpeed(ctx, "unused", model)
 	if err != nil || v.Prefill != nil || v.Eval != nil {
 		t.Fatal("expected missing measurements", v, err)
+	}
+
+	before, err := db.DeviceUsage(ctx, "worker")
+	if err != nil {
+		t.Fatal(err)
+	}
+	user = "one"
+	record("user-one", "worker", model, m)
+	record("elsewhere", "other", model, m)
+	user = "two"
+	record("user-two", "worker", model, map[string]float64{"eval_count": 240, "eval_duration": 1e9, "prompt_eval_count": 601, "prompt_eval_duration": 1e9})
+	for name, want := range map[string]float64{"one": 60, "two": 240} {
+		rows, e := db.RecentBenchmarks(ctx, name, "worker")
+		if e != nil || len(rows) != 1 || rows[0].Tasks != 1 || rows[0].Eval == nil || *rows[0].Eval != want {
+			t.Fatal("personal speed samples crossed identity or executor", e)
+		}
+	}
+	after, err := db.DeviceUsage(ctx, "worker")
+	if err != nil || after.Prompts != before.Prompts+2 || after.Tokens != before.Tokens+360 {
+		t.Fatal("executor totals omitted users or included another executor", err)
 	}
 }

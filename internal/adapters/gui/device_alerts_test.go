@@ -183,3 +183,88 @@ func TestClusterHardwareFreshness(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestPerformanceCommandTargets(t *testing.T) {
+	for _, size := range []image.Point{{390, 844}, {1280, 800}} {
+		g := inventoryGame(t, size.X, size.Y)
+		calls := make(chan string, 2)
+		option := func(label, operation, worker, file string) domain.ClusterOption {
+			return domain.ClusterOption{Label: label, Route: domain.ClusterRoute{Page: operation, Worker: worker, Target: file}, Run: func(context.Context, string) error {
+				calls <- worker + file
+				return nil
+			}}
+		}
+		a, b := option("Save capture with lab", "capture-pair", "first", ""), option("Save capture with lab", "capture-pair", "second", "")
+		g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "performance"}, page: domain.ClusterPage{Title: "Performance", Options: []domain.ClusterOption{a, b}}})
+		f := g.clusterTop()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		choices := g.queryActions("open "+a.Label, true)
+		if !choices.Exact || len(choices.Choices) != 2 || choices.Choices[0].Address == choices.Choices[1].Address || choices.Choices[0].Path == choices.Choices[1].Path {
+			t.Fatal("same-name capture commands collide")
+		}
+		old := choices.Choices[0].Address
+		f.page.Options[0].Label += " · first"
+		f.page.Options[1].Label += " · second"
+		named := g.queryActions("open "+a.Label, true)
+		if !named.Exact || len(named.Choices) != 2 || named.Choices[0].Address != old || named.Choices[0].Path == named.Choices[1].Path {
+			t.Fatal("worker suffix changed the address or suppressed clarification")
+		}
+		f.page.Options = []domain.ClusterOption{b}
+		g.invokeAction(old)
+		if g.cluster.pending != nil {
+			t.Fatal("replacement worker invoked")
+		}
+		f.route.Target = "first.ndjson"
+		f.page.Options = []domain.ClusterOption{option("Export capture", "capture-export", "", f.route.Target)}
+		export := g.queryActions("open export capture", true)
+		if !export.Exact || len(export.Choices) != 1 {
+			t.Fatal("missing export")
+		}
+		f.route.Target = "second.ndjson"
+		f.page.Options = []domain.ClusterOption{option("Export capture", "capture-export", "", f.route.Target)}
+		g.invokeAction(export.Choices[0].Address)
+		if g.cluster.pending != nil {
+			t.Fatal("replacement file exported")
+		}
+		g.invokeAction(g.queryActions("open export capture", true).Choices[0].Address)
+		select {
+		case got := <-calls:
+			if got != "second.ndjson" {
+				t.Fatal("incorrect export")
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("no export")
+		}
+		if len(g.queryActions("open export capture", true).Choices) > 0 {
+			t.Fatal("busy command still available")
+		}
+	}
+}
+
+func TestTextBenchmarkLifetimeAndModelRows(t *testing.T) {
+	g := inventoryGame(t, 390, 844)
+	d := &g.serviceProjection.Devices[0]
+	d.Usage = &domain.DeviceUsage{Prompts: 87}
+	rate := 1.6
+	d.Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{
+		{Tasks: 5}, {Model: d.Inventory.Models[0].Name, Tasks: 2, ModelSpeed: domain.ModelSpeed{Eval: &rate}},
+	}}
+	c := textBenchmarkCards(g.serviceProjection)[0]
+	if !strings.Contains(c.Description, "Tasks Completed: 87") || len(c.Cells) != 1 || c.Cells[0][2] != "1.6" {
+		t.Fatal("expected lifetime count and one model row", c)
+	}
+	g.Close()
+}
+
+func diagnosticFixture(g *Game) {
+	page := domain.ClusterPage{Title: "Performance", Detail: "Local hash queue · 0 queued · 0 eligible · 0 running · 0 expired leases"}
+	for _, id := range []string{"aaaaaaaa1", "aaaaaaaa2"} {
+		page.Options = append(page.Options, domain.ClusterOption{Label: "Save capture with shared-diagnostic-worker · " + id, Route: domain.ClusterRoute{Page: "capture-pair", Worker: id}, Run: func(context.Context, string) error {
+			return nil
+		}})
+	}
+	g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "performance"}, page: page})
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+}

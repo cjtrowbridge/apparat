@@ -188,8 +188,9 @@ func TestMeshWorkspaceCapture(t *testing.T) {
 		t.Fatal("unavailable peer reported paired success", err)
 	}
 	find("capture-*.ndjson")
-	mustInference(t, n.startCapture())
-	if n.startCapture() == nil {
+	start := action(page(n, ""), "Record a diagnostic session")
+	mustInference(t, start.Run(ctx, ""))
+	if start.Run(ctx, "") == nil {
 		t.Fatal("two recorders started")
 	}
 	n.stopCapture()

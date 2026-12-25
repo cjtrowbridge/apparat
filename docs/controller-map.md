@@ -191,3 +191,9 @@ In Cluster Status → Devices use the Columns arrows to reach Via (relays) and S
 Live chat terminals bind input to the displayed conversation, host, session and shell environment. Change one during a pending paste and verify that keyboard input, deferred Paste and the previous directory selection cannot reach the new shell. A refreshed control should accept a fresh paste once. Verify both chat scopes. Read-only history retains its separate Copy operation.
 
 The local project registration offers **Review project removal** through command discovery. Resolve it for the selected local project only. Voice and search focus the button without activating it. Use deliberate separate activations of **Remove from list** and **Confirm removal of project records**. On narrow screens Back returns to the list. Verify that Back, switching projects or tabs, editing and catalog replacement discard the review. A stale control must leave all registrations unchanged.
+
+### Diagnostic capture choices
+
+Open Cluster → Cluster Devices → this device → Performance. Use the same directional focus and activation as other Cluster child pages. Back returns to the device. For matching worker names, compare the device ID suffix on the wrapped buttons or choose the corresponding command path. Older Linux services may supply only a label. The command directory shows option position for those pages. Refresh invalidates those choices.
+
+Check at phone and desktop widths with TestPerformanceCommandTargets and the diagnostics capture in TestCaptureInventoryDevice. Verify that a changed worker or file cannot receive a previous selection and that a pending request hides the commands. TestAttachedCaptureWithdrawal checks worker denial and Stop after a new session starts. If the page changes, refresh and select again.

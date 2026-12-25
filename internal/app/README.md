@@ -60,7 +60,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 
 - `owner_workspace.go`: Routes remote project operations to their registered owner and keeps drafts on the editing device.
 
-- `performance.go`: Runs private workspace captures away from the UI and the SQLite write path.
+- `performance.go`: Runs private workspace captures away from the UI and the SQLite write path. Each paired command checks the active worker, cluster and administrator flag again before connecting. The worker enforces its own current permissions. Recording controls check the session revision under the recorder lock.
 
 - `runtime_identity.go`: Handles identity setup and locks for a running node.
 
@@ -123,7 +123,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `inference_intake.go`: Accepts global turns durably before writer availability or inference dispatch. Background reconciliation forwards each receipt to the session home and retries interrupted deliveries.
 - `inference_maintenance.go`: Coordinates updater withdrawal with the current peers. A returning worker reconciles durable job receipts before voting again. Missing acknowledgements keep the transition pending.
-- `inference_upgrade_test.go`: Exercises automatic singleton discovery, an existing GUI outbox entry, duplicate submissions, a subsequent worker join and execution during a planned update.
+- `inference_upgrade_test.go`: Exercises automatic singleton discovery, an existing GUI outbox entry, duplicate submissions, a subsequent worker join and execution during a planned update. TestWithdrawnSnapshotRecovery checks a fenced SQLite restore, interrupted catch-up and changed survivor endpoint. Reusing an already released generation must leave the stale copy unable to vote.
 
 - `inference_preview.go`: Keeps transient output and generation phase on the executing node until dispatch completes.
 
@@ -276,3 +276,5 @@ The project task owner measures admission once after ReserveEntry succeeds and c
 worker_paths.go keeps one sign-in sample per user and worker in memory. Capture the final dial's reported relay count and elapsed time only after approved login. TestOverlayFallback checks a direct alternate. TestMeshReconnect checks one and two relays. TestWorkerReadIsolation covers delayed and unapproved replies.
 
 TestTerminalInputHandoff in chat_terminal_wait_test.go binds a disposable global session after preparing local input and resize. workspace_terminal.go checks the private display's expected checkout before selecting a terminal owner. A stale request must fail without a worker call or shell. See the private terminal request in docs/api.md for older peers.
+
+- `performance_linux_test.go`: Exercises paired diagnostic capture withdrawal through a private attached display, stale recording controls and duplicate worker names. Run TestAttachedCaptureWithdrawal and TestCaptureNames under the Linux race suite. The checks use disposable telemetry and a test relay. A stale command must fail without writing a capture or changing a later session.

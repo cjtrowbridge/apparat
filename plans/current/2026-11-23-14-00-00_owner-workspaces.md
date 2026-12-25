@@ -183,3 +183,7 @@ The two-display trial reproduced a stale comparison after the owner changed agai
 Check demotion while reviewing a conflict through the existing two direct and one routed owner matrix. An unchanged file can still become read-only. Keep the private draft and its original revision, suppress save and review controls and show the role change. Require a fresh read after authority returns. Exercise both editor widths and keep production trust unchanged.
 
 [Demotion and readmission](../../journal/2026-12-24.md#permission-changes-during-draft-review) passed in all three isolated registrations and both editor sizes. Keep the live permission boundary separate from the physical registration withdrawal test.
+
+### December 24 · Phase 11C · Diagnostic target withdrawal
+
+- [x] Confirm that a stale paired capture cannot follow a withdrawn grant, while relay loss preserves a local capture. Recheck the selected file, matching worker labels and replaced recordings. [Attached Linux sessions and rendered fixtures](../../journal/2026-12-24.md#stage-05-and-v21--diagnostic-targets-and-personal-sample-scope) passed. Live load remains open.

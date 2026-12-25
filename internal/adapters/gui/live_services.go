@@ -272,7 +272,7 @@ func statusGuidance(devices []domain.ClusterDevice, now time.Time) string {
 		case d.Joining || d.ParticipationPending:
 			tip = "Wait for membership to synchronize before submitting work."
 		case strings.HasPrefix(presence, "Unknown"):
-			tip = "Waiting for the first worker report. Check network access if this persists."
+			tip = "Waiting for current worker contact. Check network access if this persists."
 		}
 		if tip != "" && !slices.Contains(tips, tip) {
 			tips = append(tips, tip)
