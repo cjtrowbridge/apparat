@@ -3249,3 +3249,234 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep Cancel and Confirm removal distinct in text. Use only synthetic identifiers in evidence. |
 | 27 | TestClusterReviewReplacement exercises the two buttons. TestClusterRoleWithdrawal exercises an affected settings stack. |
 | 28 | V21. [Inert replacement check](../../journal/2026-12-25.md#cancelled-cluster-controls) passed. Complete installed disposal, controller focus and receipt checks remain open. |
+
+## SH-03.biometric · Android device authentication
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-03.biometric r1. |
+| 2 | Unlock Apparat node key. The system supplies the authenticator labels and spoken names. |
+| 3 | MainActivity startup → NodeKeys → AndroidKeyProtection → Android system prompt above the display. |
+| 4 | Activity resume starts setup once per binding. Return the result to that request. No deep link. |
+| 5 | Authorize one operation on the saved device credential. Personal identity unlock can follow separately. |
+| 6 | Android 11 or later with an eligible authenticator. Pixel 4a build 266 reached the system prompt. |
+| 7 | Local OS user with a strong biometric or device credential. No cluster administrator role required. |
+| 8 | Android Keystore owns the key. The local identity record identifies the wrapped credential. Resolve on each load. |
+| 9 | store creates an alias. load reads a saved one. Each request owns a one-result queue and a cipher. No cluster command. |
+| 10 | Activity destruction closes the pending request and cancels authentication. StartupDisplay ignores superseded display completions. |
+| 11 | One native prompt. No sortable data. The OS owns credential entry and fallback layout. |
+| 12 | Use Android device unlock appears when available. Android controls which methods can proceed. |
+| 13 | A credential screen may replace biometric input. Return to the same caller on completion or cancellation. |
+| 14 | Invalid reference, cipher failure or cancelled authentication cannot supply a credential. A failed creation prompt requests alias cleanup. |
+| 15 | The foreground renderer has a two-second grace period while setup runs. It waits for completion after that interval. |
+| 16 | No available authenticator yields no system option. Missing key material cannot create a replacement during load. |
+| 17 | Works locally. Network changes do not authorize retries. Resume a new binding to request a fresh operation. |
+| 18 | Cancellation leaves protected startup locked. Required authentication is unavailable on older Android versions. |
+| 19 | No Apparat draft. Persist a wrapped reference only on successful setup. Never retain OS input. |
+| 20 | No paging. On a backgrounded display, completion alone cannot resume rendering. |
+| 21 | System owns input and focus. Check external keyboard recovery after dismissing the prompt. |
+| 22 | Check system Back cancellation and controller isolation while the prompt covers a chat. |
+| 23 | OS handles biometric input, touch and method changes. Verify no underlying action fires. |
+| 24 | No voice address or dictation for the credential. A command cannot approve authentication. |
+| 25 | Pixel portrait shows the node prompt. Verify rotation, large text and a wider display separately. |
+| 26 | Inspect only the public title and focus state. Exclude credentials, key references and biometric data from diagnostics. |
+| 27 | TestStartupUsesSavedProtection covers the Go caller. StartupDisplayTest exercises visibility and replacement independently of Android Keystore. |
+| 28 | Android lifecycle owner. [Pixel resume](../../journal/2026-12-25.md#0284-delivery) reached the prompt. Real cancellation during creation, replacement races and accessibility remain open. |
+
+## BO-01.unlock · Unlocking a personal display
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-01.unlock r1. |
+| 2 | Unlock node and Unlock personal identity are separate password titles. A system broker can provide its own title. |
+| 3 | Launch → BO-01.connect → local device and personal identity checks. Precedes the first personal window. |
+| 4 | The first admitted personal connection starts setup. Return to the requesting display. There is no remote unlock address. |
+| 5 | Restore access to the same saved identities for that session. Device-only relay readiness conveys no personal authority. |
+| 6 | Linux desktop service and managed worker. SH-03.biometric documents Android separately. |
+| 7 | Require a valid local requesting process, consent when needed and a live request. Additional clients cannot overlap enrollment. |
+| 8 | The daemon reads device protection and the personal unlock reference. The OS broker owns its saved secret. |
+| 9 | beginDesktopSession serializes entry. Notify the desktop supervisor when the first user is ready and request synchronization. |
+| 10 | Final release locks the user, clears device requests and reviewed pins and requests sync. Relay readiness is tracked separately. |
+| 11 | One credential per modal step. No host list or queue ordering. |
+| 12 | Saved protection selects OS or password. An already unlocked key does not need another password field. |
+| 13 | A missing personal identity can enter BO-03 enrollment. Network selection may follow successful startup. |
+| 14 | Key remains locked and Personal identity locked distinguish failed credentials. Cancel without generating replacement keys. |
+| 15 | Wait for the OS key or interactive setup. A busy session coordinator can refuse another request. |
+| 16 | A missing node is setup_required. A userless session requires explicit discovery setup and an unlocked device. |
+| 17 | Local unlock is independent of network availability. Reopen a refused connection through consent. |
+| 18 | A failed first connection locks the person and clears requests. An enrolled device can still provide approved relay service. |
+| 19 | No editable profile in the unlock step. Keep password entry ephemeral and private. |
+| 20 | No polling or pagination in the modal. The supervisor consumes the ready notification separately. |
+| 21 | Check initial password focus, Return and Escape in the native broker. Keep application shortcuts out. |
+| 22 | Verify controller cancellation leaves authorization closed. HUD navigation cannot confirm a background action. |
+| 23 | Check dismissal by pointer and touch before reconnect. Do not reuse an earlier confirmation. |
+| 24 | No catalog address for password entry or approving a display. Dictation must remain unavailable for secrets. |
+| 25 | Check the desktop dialog at handheld width and desktop scale without cropping the password entry. |
+| 26 | Verify password masking, accessible labels and focus restoration. Report only state transitions. |
+| 27 | TestDeferredDeviceUnlock, TestDesktopFirstUnlock, TestPersonalSessionBoundary and TestDesktopRelayLockedPerson separate the grants. |
+| 28 | Desktop identity owner. [Packaged sessions](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) covered refusal and release. Native accessibility and held-controller input remain open. |
+
+## BO-01.retry · Retry display attachment
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-01.retry r1. |
+| 2 | Cannot authenticate the local desktop service. Check apparatd desktop-status for this installation and retry. |
+| 3 | Launch → local attachment before HUD creation. The shell reports the error. |
+| 4 | Rerun apparat attach with the same absolute runtime directory after verifying its owner. Return to the invoking shell on failure. |
+| 5 | Recover a new connection without creating an embedded node or replaying prior commands. |
+| 6 | Linux command-line path. A graphical Retry button remains a parity gap. |
+| 7 | Use the local account and the intended installation. Personal access requires separate approval. |
+| 8 | The service publishes a private locator for its lifetime. Fetch the current one on each attempt. |
+| 9 | desktop-status checks the owner. attach reads display state. Add --personal only for a personal session. |
+| 10 | A stopped process invalidates its control socket. Rediscover after restart, including after a crash. |
+| 11 | One diagnostic line. No list, selection or sorting. |
+| 12 | The operator chooses when to retry. No automatic service restart from attach. |
+| 13 | A successful personal retry can reach BO-01.connect. A status check cannot grant personal access. |
+| 14 | Distinguish endpoint failure from Personal session unavailable. Verify local key access for the latter. |
+| 15 | The initial connection has a three-second budget. Personal authorization has its own deadline. |
+| 16 | An empty root remains empty. Do not manufacture a node because an owner is missing. |
+| 17 | A leftover locator can outlive the daemon. Confirm a fresh status response before retrying. |
+| 18 | Locked personal identity and a healthy daemon can coexist. Missing local authority prevents attach. |
+| 19 | No saved editing state in this diagnostic. A failed attach has no display writer. |
+| 20 | One attempt per invocation. No polling after exit or result pagination. |
+| 21 | Use the shell to repeat the command. No focus target exists in the failed display. |
+| 22 | Back and D-pad cannot retry after exit. A controller-accessible recovery route remains open. |
+| 23 | Terminal selection and pointer actions belong to the invoking shell. |
+| 24 | No action provider before attach. A voice action must not restart the service. |
+| 25 | Check wrapping in short terminals and visibility outside a terminal launcher. |
+| 26 | Supply readable failure text without locators, secrets or conversation state. Verify screen reader output separately. |
+| 27 | TestAttachIndependentOwner and TestDesktopCLI cover empty roots and owner changes. |
+| 28 | Desktop client owner. [Two packaged restarts](../../journal/2026-12-25.md#packaged-display-recovery) checked status. Graphical retry and restored personal drafts need separate evidence. |
+
+## BO-01.mismatch · Installation and protocol mismatch
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-01.mismatch r1. |
+| 2 | Cannot authenticate the local desktop service. The launcher currently groups mismatch and unavailable service. |
+| 3 | Launch → local client discovery → private service greeting before the window opens. |
+| 4 | An explicit attach or an existing default locator enters verification. A rejected client exits to its launcher. |
+| 5 | Prevent a display from opening the wrong installation or an incompatible owner. |
+| 6 | Linux Unix socket implementation. A distinct incompatible-version page remains open. |
+| 7 | Check local account, private directory, regular locator, installation binding and peer identity. |
+| 8 | Read client-v1.json from the requested root. The current server supplies the greeting version and lifetime. |
+| 9 | Discover and Attach check the endpoint before display requests. Do not create a fallback owner. |
+| 10 | A new owner publishes fresh connection material. Prior display authorization cannot transfer across restart. |
+| 11 | The current diagnostic is a single error. Expected and observed protocol fields are absent from the UI. |
+| 12 | No override to accept an unknown peer. Check the running service through desktop-status. |
+| 13 | No prompt on a mismatched installation. Use BO-01.repair for component issues only after inspection. |
+| 14 | Wrong root, accessible locator and failed greeting require a fresh valid connection. Preserve both installations. |
+| 15 | Discovery precedes session consent. Do not show personal rows while the peer is unknown. |
+| 16 | Treat an unreadable locator as unusable. Do not infer a fresh installation. |
+| 17 | Retry against the intended local owner. Mesh reachability cannot validate the local daemon. |
+| 18 | A locked person can have a working status endpoint. Incompatibility cannot authorize unlock. |
+| 19 | Read-only failure in the client. Never copy a locator between installations for recovery. |
+| 20 | No automatic replacement or scrolling. Each new invocation checks the current owner. |
+| 21 | No keyboard bypass. The process exits before opening a focusable HUD. |
+| 22 | A controller cannot approve the wrong version. Test future recovery navigation separately. |
+| 23 | No touch confirmation exists in this diagnostic. |
+| 24 | No action address at this stage. Dictation cannot supply local connection material. |
+| 25 | Check visibility when launched without a terminal and with enlarged system text. |
+| 26 | Exclude process secrets from diagnostics. The generic message cannot yet distinguish a wrong installation for assistive technology. |
+| 27 | TestDesktopServiceDiscovery, TestFrameLimits and TestAttachIndependentOwner cover peer checks and rejected attachment. |
+| 28 | Local transport owner. [Wrong root and permissions](../../journal/2026-12-25.md#packaged-display-recovery) passed. [Version checks](../../journal/2026-12-25.md#incompatible-display-versions) passed. Specific user guidance remains open. |
+
+## BO-01.repair · Inspect and restage Linux components
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-01.repair r1. |
+| 2 | repair.py describes repair of Linux installation metadata and signed components. No graphical title exists. |
+| 3 | Launch failure → external maintenance command. Separate from personal identity recovery. |
+| 4 | Use scripts/repair.py with an explicit node, component home, signed bundle and desktop or headless choice. Return to verification. |
+| 5 | Restage missing components while preserving the existing node and refusing a conflicting generation. |
+| 6 | Linux amd64 and arm64 tooling. This check exercised amd64 desktop staging. |
+| 7 | Require private operator paths and an existing installation. Offline selection needs additional checks. |
+| 8 | Read node metadata, the signed catalog, installed version floor and component files. Verify bytes before staging. |
+| 9 | --dry-run inspects. Staging writes a versioned component directory. Activation and service changes require separate options. |
+| 10 | No daemon subscription. Verify the resulting generation and inspect service readiness separately. |
+| 11 | JSON includes node, selection and component results. required_bytes measures storage. No sorting controls. |
+| 12 | Choose exactly one of --gui and --headless. Keep the releases home outside the runtime root. |
+| 13 | No modal. Offline activation requires its own checkpoint. Service management is outside this staging path. |
+| 14 | Reject an incomplete generation. Preserve it for investigation. Never reset identity to resolve a conflict. |
+| 15 | Progress reports inspection and package checks on stderr. The machine-readable result is separate. |
+| 16 | A fresh or missing node cannot be repaired as an installed one. A missing component directory can be staged. |
+| 17 | The signed bundle can be checked offline. Repeat on a verified generation without replacing it. |
+| 18 | An older or unverifiable package must fail the version and signature checks. No personal unlock is needed for component staging. |
+| 19 | Persist the verified generation. Staging alone does not select it or modify the node database. |
+| 20 | One report per invocation. No scrolling or pagination outside the terminal. |
+| 21 | Use command help and explicit arguments. There is no implicit Return-to-activate choice. |
+| 22 | No controller entry in the command line. Require separate evidence for a graphical repair route. |
+| 23 | No in-app gesture launches repair. Shell input owns any pointer selection. |
+| 24 | No voice action provider for offline maintenance. |
+| 25 | Verify readable terminal wrapping. A touch-sized recovery interface is outstanding. |
+| 26 | Do not print credential material or local paths in shared reports. Preserve redacted validation outcomes. |
+| 27 | TestDesktopCLI covers owner inspection. linux_manifest_test.py covers test_stage_repeat_and_tamper and test_failed_stage_preserves_previous_generation. |
+| 28 | Lifecycle owner. [Repair rehearsal](../../journal/2026-12-25.md#offline-repair-rehearsal) passed staging on amd64. Activation, arm64 and accessible repair remain separate. |
+
+## SH-03.documents · Android identity recovery documents
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-03.documents r1. |
+| 2 | Find Apparat private key and Save Apparat key backup identify setup steps. Android supplies the chooser title. The suggested export name is apparat-recovery.json. |
+| 3 | Identity setup → recovery file or Save recovery copy → system picker. |
+| 4 | Start an open or create request from NodeKeys. Return to the originating setup question once. |
+| 5 | Read one recovery document or write the protected backup to the selected destination. |
+| 6 | Android system document provider. Project documents and screen capture have independent request codes. |
+| 7 | Require a live Activity binding, pending setup answer and the matching outstanding request. The provider controls URI access. |
+| 8 | KeyDocuments retains the request number, answer owner and optional output in memory. Save only the next number across recreation. |
+| 9 | ACTION_OPEN_DOCUMENT reads an openable file. ACTION_CREATE_DOCUMENT requests JSON and writes the selected document. |
+| 10 | Consume the matching request before starting file access. A duplicate cannot open the same destination again. |
+| 11 | The OS supplies file locations, types and sorting. The import limit is 16 KiB. |
+| 12 | The picker controls confirmation. Cancellation supplies no file. A stale result cannot select an operation. |
+| 13 | A restored protected key can lead to Restore private key. Export follows Protect recovery copy. |
+| 14 | Reject oversized or unreadable data. Retry after a failed save. Never infer success from an empty result. |
+| 15 | Wait for the picker. Read and write on the document thread. A missing provider can return failure. |
+| 16 | A null URI ends the active request. Invalid key bytes fail setup validation. |
+| 17 | Remote storage availability belongs to the provider. Start a fresh operation after interruption. |
+| 18 | Closing setup clears the pending export. A different request cannot consume it. Exhausted numbers cannot wrap. |
+| 19 | Export bytes are cleared after use. A save can replace the selected document. No persistent URI grant is required here. |
+| 20 | One result per request. The provider owns directory refresh and scrolling. |
+| 21 | Verify OS keyboard selection and return to the original setup operation. |
+| 22 | Check Back cancellation with a controller. Underlying HUD actions must stay inactive. |
+| 23 | Check touch cancellation and rotation with a disposable destination. |
+| 24 | No action provider can approve a key export. No voice selection of private files. |
+| 25 | Verify portrait, landscape and system font scaling on the native chooser. |
+| 26 | Never log a URI, key, password or file bytes. Verify the provider announces the selected operation. |
+| 27 | TestSetupContinuity covers identity restoration. KeyDocumentsTest covers one-shot callback ownership and cancellation. |
+| 28 | Android identity owner. [Callback checks](../../journal/2026-12-25.md#android-recovery-results) used synthetic bytes. Device provider writes and interruption during active I/O remain open. |
+
+## SH-03.password · Android identity passwords
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-03.password r1. |
+| 2 | Unlock node and Unlock personal identity distinguish startup prompts. Protect node key and Protect recovery copy name creation steps. |
+| 3 | NodeKeys receives the setup question before the HUD owns input. |
+| 4 | Enter during startup or recovery. Continue or Cancel returns a single answer to that request. |
+| 5 | Accept a local password privately and leave the key locked on cancellation or incorrect unlock. |
+| 6 | Android native AlertDialog with single-line EditText and secure window for password questions. |
+| 7 | Require an active setup call. Reject a second pending question. No remote caller can authorize by UI label. |
+| 8 | The identity setup operation owns validation. The view owns the temporary input text. |
+| 9 | Continue quotes the submitted string for the setup caller. Cancel returns no answer value. |
+| 10 | Activity close dismisses the dialog and releases the waiting call. An old answer queue cannot satisfy another question. |
+| 11 | One masked input after the title and message. No sortable data. |
+| 12 | Continue submits the current field. Cancel dismisses it. No default password. |
+| 13 | A new password has a second confirmation. A restore step requests the existing password. |
+| 14 | Creation requires matching nonempty entries. Key remains locked reports a failed node unlock. |
+| 15 | Show on the UI thread. The setup thread waits for the result. |
+| 16 | A cancelled field must never act as a confirmed blank password. |
+| 17 | No cluster connection is required. Reopen the local setup flow after dismissal. |
+| 18 | Failed personal unlock can leave a locally unlocked device without personal access. |
+| 19 | Clear text on submission and dismissal. Disable suggestions and request exclusion from autofill on API 26 and later. |
+| 20 | No refresh or history. Do not repopulate an entry on recreation. |
+| 21 | Check initial field focus, Next, Tab, Shift+Tab and the positive button without exposing the value. |
+| 22 | Check D-pad traversal and Back cancellation. No underlying HUD navigation during entry. |
+| 23 | Check outside dismissal and rapid touch submission while the keyboard is open. |
+| 24 | No password action address. Verify PTT cannot dispatch to the background view. |
+| 25 | Check the keyboard leaves buttons reachable in portrait and landscape at large text sizes. |
+| 26 | Check secure window and masked speech output. Exclude all entered values from evidence. |
+| 27 | TestStartupUsesSavedProtection and TestSetupContinuity cover incorrect answers, continuity and cancellation. |
+| 28 | Android identity owner. [Setup replay](../../journal/2026-12-25.md#android-recovery-results) covers caller behavior. Device focus, assistive input and dismissal need disposable credentials. |

@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0283). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0284). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -903,3 +903,9 @@ For M0 / V19–21 and Phase 10, trace both gear routes and the voice command dir
 For Stage 0.5, 0.7 and M0 / V21 also test delayed Cluster page option clicks after returning from a review and reusing its stack slot. Use inert callbacks only for the CL-08 warning and cancellation. Do not resume later stages or retire any installed identity.
 
 [Cancelled Cluster controls](../../journal/2026-12-25.md#cancelled-cluster-controls) reproduced reuse of the prior review slot and passed three rendered race runs after binding the exact option. This covers local dismissal and replacement only.
+
+[0.2.84 delivery](../../journal/2026-12-25.md#0284-delivery) verified the settings text, navigation and locked resume on the Pixel. Personal unlock and authenticated route checks remain separate.
+
+For Stage 0.1–0.5 and Phase 10, follow the [dynamic port upgrade](../../journal/2026-12-25.md#dynamic-port-upgrade) with a delayed fixed-port login after the registration changes. Confirm that a rejected endpoint update cannot yield a usable client or a misleading saved path. Preserve explicit pause delivery, rejoin and transient roster lookups. Use the isolated three-network fixture before checking live hardware.
+
+[Superseded fixed port](../../journal/2026-12-25.md#superseded-fixed-port) reproduced a login escaping a rejected registration update. Three private network runs now rejected the stale result and recovered through the relay and LAN. The [unlock checks](../../journal/2026-12-25.md#node-and-display-unlock) distinguish display lifecycle from physical authentication. Keep live endpoint migration open.

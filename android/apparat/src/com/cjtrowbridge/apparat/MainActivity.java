@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) KeyDocuments.restore(savedInstanceState.getInt("nextKeyPicker"));
         Seq.setContext(getApplicationContext());
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -129,9 +130,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putInt("nextKeyPicker", KeyDocuments.checkpoint());
+        super.onSaveInstanceState(state);
+    }
+    @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
-        if ((request==NodeKeys.OPEN || request==NodeKeys.SAVE) && nodeKeys!=null) nodeKeys.documentResult(request,result==RESULT_OK && data!=null ? data.getData() : null);
+        if (binding == currentBinding && nodeKeys != null) nodeKeys.documentResult(request,result==RESULT_OK && data!=null ? data.getData() : null);
         if (request == ProjectDocuments.CAPTURE_REQUEST && documents != null) documents.captureResult(result == RESULT_OK ? data : null);
         if (request == ProjectDocuments.REQUEST && documents != null) documents.result(result == RESULT_OK ? data : null);
     }

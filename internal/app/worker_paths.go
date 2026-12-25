@@ -80,8 +80,10 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 			if path == w.Alternate {
 				label = "alternate"
 			}
-			if path == stable && path != w.Address && path != w.Alternate && w.Host != "" && n.database != nil {
-				_ = n.database.MoveWorkerAddress(ctx, w, client.Access, path)
+			// Administrators can deliver pause and rejoin controls without
+			// changing the registration. Roster-only peers have no saved host.
+			if path == stable && path != w.Address && path != w.Alternate && w.Host != "" && !w.Paused && !w.Joining {
+				return reads.saveRecoveredPath(ctx, w, client, path, label, elapsed)
 			}
 			reads.recordPath(client, label, elapsed, 0)
 			return client, nil
@@ -288,15 +290,7 @@ func (n workerReads) recoverWorkerName(ctx context.Context, w domain.ClusterDevi
 			}
 			continue
 		}
-		if c.Access.Admission != "approved" {
-			return nil, httpapi.ErrDenied
-		}
-		err = db.MoveWorkerAddress(call, w, c.Access, addr)
-		if err != nil {
-			continue
-		}
-		n.recordPath(c, "saved address", elapsed, 0)
-		return c, nil
+		return n.saveRecoveredPath(call, w, c, addr, "saved address", elapsed)
 	}
 	return nil, nil
 }
@@ -345,4 +339,26 @@ func (n workerReads) recordPathLocked(c *httpapi.WorkerClient, name string, elap
 	if c.Access.Admission == "approved" && n.currentAccess(key) {
 		n.workerPaths.Store(key, workerPath{name, max(1, elapsed.Microseconds()), relays})
 	}
+}
+
+// Publish a recovered path only after the same reader and registration
+// accept the address. A stale login must not escape to the caller.
+func (n workerReads) saveRecoveredPath(ctx context.Context, w domain.ClusterDevice, client *httpapi.WorkerClient, address, label string, elapsed time.Duration) (*httpapi.WorkerClient, error) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if client.Access.Admission != "approved" {
+		return nil, httpapi.ErrDenied
+	}
+	if n.database == nil || !n.currentAccess(client.Access.User+"/"+w.Fingerprint) {
+		return nil, domain.ErrUnavailable
+	}
+	err := n.database.MoveWorkerAddress(ctx, w, client.Access, address)
+	if err != nil {
+		return nil, err
+	}
+	n.recordPathLocked(client, label, elapsed, 0)
+	if n.serviceManager != nil {
+		n.serviceManager.notify()
+	}
+	return client, nil
 }

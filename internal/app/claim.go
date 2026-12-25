@@ -268,20 +268,7 @@ func (n *Runtime) openSavedWorker(ctx context.Context, worker domain.ClusterDevi
 	if client.Access.Cluster != worker.Cluster || client.Access.User != n.Personal.Fingerprint() {
 		return nil, errors.New("unexpected worker cluster or user")
 	}
-	n.mu.Lock()
-	defer n.mu.Unlock()
-	if n.database == nil {
-		return nil, domain.ErrUnavailable
-	}
-	err = n.database.MoveWorkerAddress(ctx, worker, client.Access, address)
-	if err != nil {
-		return nil, err
-	}
-	reads.recordPathLocked(client, "LAN", elapsed, 0)
-	if n.serviceManager != nil {
-		n.serviceManager.notify()
-	}
-	return client, nil
+	return reads.saveRecoveredPath(ctx, worker, client, address, "LAN", elapsed)
 }
 
 func (n *Runtime) ScreenName() string {

@@ -23,12 +23,10 @@ import java.io.OutputStream;
 import java.util.concurrent.ArrayBlockingQueue;
 
 final class NodeKeys implements KeyDialogs {
-    static final int OPEN = 4871;
-    static final int SAVE = 4872;
     private final Activity activity;
     private final AndroidKeyProtection protection;
     private ArrayBlockingQueue<String> pending;
-    private byte[] export;
+    private final KeyDocuments documents = new KeyDocuments();
     private boolean closed;
     private boolean started;
     private AlertDialog visible;
@@ -59,7 +57,7 @@ final class NodeKeys implements KeyDialogs {
     @Override public String ask(String request) {
         final ArrayBlockingQueue<String> answer = new ArrayBlockingQueue<>(1);
         synchronized (this) {
-            if (closed) return "null";
+            if (closed || pending != null) return "null";
             pending = answer;
         }
         activity.runOnUiThread(new Runnable() {
@@ -84,6 +82,7 @@ final class NodeKeys implements KeyDialogs {
         }
         finally {
             synchronized (this) {
+                documents.cancel(answer);
                 if (pending == answer) pending = null;
             }
         }
@@ -92,6 +91,7 @@ final class NodeKeys implements KeyDialogs {
     void close() {
         synchronized (this) {
             closed = true;
+            documents.cancel(pending);
             if (pending != null) pending.offer("null");
         }
         if (visible != null) visible.dismiss();
@@ -119,11 +119,15 @@ final class NodeKeys implements KeyDialogs {
             Intent intent = new Intent(save ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType(save ? "application/json" : "*/*");
+            byte[] export = null;
             if (save) {
                 export = Base64.decode(r.getString("Value"), Base64.DEFAULT);
                 intent.putExtra(Intent.EXTRA_TITLE,"apparat-recovery.json");
             }
-            activity.startActivityForResult(intent,save ? SAVE : OPEN);
+            synchronized (this) {
+                if (closed || pending != answer) return;
+                activity.startActivityForResult(intent, documents.begin(answer, export));
+            }
             return;
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(activity).setTitle(title).setMessage(message)
@@ -139,6 +143,11 @@ final class NodeKeys implements KeyDialogs {
             input.setInputType(InputType.TYPE_CLASS_TEXT | (op.equals("password") ? InputType.TYPE_TEXT_VARIATION_PASSWORD : 0) |
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             if (android.os.Build.VERSION.SDK_INT >= 26) input.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
+            builder.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                @Override public void onDismiss(DialogInterface dialog) {
+                    input.getText().clear();
+                }
+            });
             builder.setView(input).setPositiveButton("Continue",new DialogInterface.OnClickListener(){
                 @Override public void onClick(DialogInterface dialog,int which){
                     String response = JSONObject.quote(input.getText().toString());
@@ -173,12 +182,14 @@ final class NodeKeys implements KeyDialogs {
 
     void documentResult(int code, Uri uri) {
         final ArrayBlockingQueue<String> answer;
+        final byte[] output;
         synchronized (this) {
+            if (closed) return;
             answer = pending;
+            KeyDocuments.Result result = documents.take(code, answer);
+            if (result == null) return;
+            output = result.output;
         }
-        if (answer == null) return;
-        final byte[] output=export;
-        export=null;
         new Thread(new Runnable(){
             @Override public void run(){
                 try {
@@ -186,7 +197,10 @@ final class NodeKeys implements KeyDialogs {
                         answer.offer("null");
                         return;
                     }
-                    if (code == SAVE) {
+                    synchronized (NodeKeys.this) {
+                        if (closed || pending != answer) return;
+                    }
+                    if (output != null) {
                         try (OutputStream out=activity.getContentResolver().openOutputStream(uri,"wt")) {
                             out.write(output);
                         }
@@ -208,6 +222,9 @@ final class NodeKeys implements KeyDialogs {
                 }
                 catch (Exception ignored) {
                     answer.offer("null");
+                }
+                finally {
+                    if (output != null) java.util.Arrays.fill(output, (byte) 0);
                 }
             }
         },"Apparat-key-document").start();

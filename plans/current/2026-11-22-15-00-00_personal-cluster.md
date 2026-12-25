@@ -270,3 +270,7 @@ For Phase 10 and M0 / V21, compare CL-04 people, groups, individual roles, membe
 For M0 / V19–21 and Phase 10, trace both gear routes and the voice command directory on the Pixel. Correct ordinary word splitting observed on the 0.2.83 Cluster settings page. Preserve full public identifiers and the original confirmation target. Compare with rendered tests on narrow and wide layouts.
 
 [0.2.83 delivery](../../journal/2026-12-25.md#0283-delivery) and [Pixel gear and search checks](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) passed the local routes. The split-word regression reproduced at two widths. Three race runs passed after the correction. CL-13 and SE-04 now have individual page records. Keep authenticated hardware checks separate.
+
+[0.2.84 delivery](../../journal/2026-12-25.md#0284-delivery) verified the settings text, navigation and locked resume on the Pixel. Personal unlock and authenticated route checks remain separate.
+
+[Superseded fixed port](../../journal/2026-12-25.md#superseded-fixed-port) reproduced a login escaping a rejected registration update. Three private network runs now rejected the stale result and recovered through the relay and LAN. The [unlock checks](../../journal/2026-12-25.md#node-and-display-unlock) distinguish display lifecycle from physical authentication. Keep live endpoint migration open.

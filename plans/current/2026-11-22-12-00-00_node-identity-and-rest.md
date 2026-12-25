@@ -223,3 +223,9 @@ Use distinct temporary owner and administrator identities and three disposable w
 Test the limits of lost-device recovery with disposable identities. After worker handoff and device revocation, close registration and compare a different personal key with the same name and a restored owner on a fresh installation. Check the signed policy head and original owner. Do not substitute another owner or change the trust rules.
 
 [Closed registration after recovery](../../journal/2026-12-25.md#device-revocation-and-the-owner-key) distinguished a new key from another installation with the same owner key across three race runs. Personal key rotation and recovery from actual compromise remain open.
+
+[Superseded fixed port](../../journal/2026-12-25.md#superseded-fixed-port) reproduced a login escaping a rejected registration update. Three private network runs now rejected the stale result and recovered through the relay and LAN. The [unlock checks](../../journal/2026-12-25.md#node-and-display-unlock) distinguish display lifecycle from physical authentication. Keep live endpoint migration open.
+
+For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during Android identity setup. Bind recovery picker results to the original setup operation and Activity. Exercise cancellation, repeated delivery, interrupted setup and Activity recreation with disposable inputs. Do not use a production recovery file. Keep installed-device validation separate from callback fixtures.
+
+[Android recovery results](../../journal/2026-12-25.md#android-recovery-results) passed one-shot ownership and cancellation with synthetic data. Added SH-03.documents and SH-03.password records. Keep real file-provider writes separate from the normal upgrade check.

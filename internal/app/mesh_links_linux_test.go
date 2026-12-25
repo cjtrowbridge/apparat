@@ -1,7 +1,6 @@
 //go:build linux && !android
 
 // Measure authenticated recovery across disconnected virtual Ethernet segments.
-// The coordinator is a GUI relay. Its client and worker have private network stacks.
 package app
 
 import (
@@ -165,6 +164,7 @@ func TestMeshPrivateLinks(t *testing.T) {
 	client.exchange(t, "absent")
 	setup.Endpoint = linkCurrent
 	current := start()
+	checkStalePort(t, ctx, b, "192.0.2.6:40002")
 	client.exchange(t, "routed")
 	client.exchange(t, "watch")
 	killed := time.Now()

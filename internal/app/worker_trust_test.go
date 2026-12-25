@@ -77,11 +77,23 @@ func TestMeshWorkerNameRecovery(t *testing.T) {
 		t.Fatal("wrong-key candidate changed trust or bypassed discovery")
 	}
 	answers = append(answers, target.peer.Address)
+	// Withdrawal and reapproval leave the same durable endpoint. A login
+	// started by the old reader cannot update it even with a valid pin.
+	delayed := n.beginWorkerReads()
+	key := actor.person.Fingerprint() + "/" + w.Fingerprint
+	n.mu.Lock()
+	n.setWorkerDenied(key, true)
+	n.setWorkerDenied(key, false)
+	n.mu.Unlock()
+	late, err := delayed.recoverWorkerName(ctx, w)
+	if late != nil || !errors.Is(err, domain.ErrUnavailable) || rows().Address != w.Address || rows().Path != "" {
+		t.Fatal("old reader published a recovered endpoint after readmission")
+	}
 	c, err := n.openSavedWorker(ctx, w)
 	mustInference(t, err)
 	access, err := c.WhoAmI(ctx)
 	mustInference(t, err)
-	if access.Device != target.c.Access.Device || access.User != target.c.Access.User || rows().Address != target.peer.Address || count != 2 {
+	if access.Device != target.c.Access.Device || access.User != target.c.Access.User || rows().Address != target.peer.Address || count != 3 {
 		t.Fatal("name recovery lost caller or endpoint")
 	}
 	if len(wrong.p.runtime.observations.Snapshot("worker", "", 0).Events) != before {
@@ -89,7 +101,7 @@ func TestMeshWorkerNameRecovery(t *testing.T) {
 	}
 	_, err = n.openSavedWorker(ctx, rows())
 	mustInference(t, err)
-	if count != 2 {
+	if count != 3 {
 		t.Fatal("repeated hostname lookup on direct success")
 	}
 	err = n.database.MoveWorkerAddress(ctx, w, access, wrong.peer.Address)
@@ -341,5 +353,28 @@ func TestWorkerReplacementReview(t *testing.T) {
 				t.Fatal("wrong registration after review")
 			}
 		})
+	}
+}
+
+// The worker now answers on the fixed port. An older directory snapshot
+// still refers to a superseded dynamic endpoint on the same host.
+func checkStalePort(t *testing.T, ctx context.Context, n *Runtime, obsolete string) {
+	t.Helper()
+	rows, err := n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].Address == obsolete {
+		t.Fatal("missing newer registration")
+	}
+	stale := rows[0]
+	stale.Address = obsolete
+	key := n.Personal.Fingerprint() + "/" + stale.Fingerprint
+	n.workerPaths.Delete(key)
+	client, err := n.openSavedWorker(ctx, stale)
+	_, reported := n.workerPaths.Load(key)
+	if !errors.Is(err, domain.ErrUnavailable) || client != nil || reported {
+		t.Fatalf("superseded fixed-port login returned client=%t path=%t error=%v", client != nil, reported, err)
+	}
+	if !n.database.WorkerEndpointCurrent(ctx, rows[0], n.Personal.Fingerprint()) {
+		t.Fatal("superseded login changed the registration")
 	}
 }

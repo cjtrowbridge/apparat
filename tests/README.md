@@ -82,3 +82,10 @@ In daemon_inventory_test.py, test_detailed_surface_records checks the explicit 2
 The desktop inventory test also validates the child keys after each arrow in the catalog sections against docs/ui/surface-register.md. Review the handler and its scope before updating a mapping. Include bulleted, tabular and standalone family IDs when extending the page hierarchy. A static match does not exercise a runtime action.
 
 The daemon inventory test requires all eight CL-09 pool records, seven CL-10 queue records, six CL-12 model tables and five PR-10 terminal decision records. Its declaration check cannot establish that a physical device or worker accepted a policy change.
+
+- `KeyDocumentsTest.java`: Uses synthetic request owners and disposable bytes to check Android recovery picker routing, cancellation, duplicate and stale results, restored request numbering and exhaustion. Run in a separate OpenJDK 21 process. A failed assertion indicates that the wrong operation might receive a document. This test does not open a real picker.
+
+```bash
+python3 scripts/build_gate.py -- javac -d .tmp/key-documents-test android/apparat/src/com/cjtrowbridge/apparat/KeyDocuments.java tests/KeyDocumentsTest.java
+python3 scripts/build_gate.py -- java -cp .tmp/key-documents-test com.cjtrowbridge.apparat.KeyDocumentsTest
+```

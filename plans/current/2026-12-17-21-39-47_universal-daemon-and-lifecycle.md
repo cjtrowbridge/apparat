@@ -538,3 +538,13 @@ For M0 / V19–21 and Phase 10, trace both gear routes and the voice command dir
 For Stage 0.5, 0.7 and M0 / V21 also test delayed Cluster page option clicks after returning from a review and reusing its stack slot. Use inert callbacks only for the CL-08 warning and cancellation. Do not resume later stages or retire any installed identity.
 
 [Cancelled Cluster controls](../../journal/2026-12-25.md#cancelled-cluster-controls) reproduced reuse of the prior review slot and passed three rendered race runs after binding the exact option. This covers local dismissal and replacement only.
+
+[0.2.84 delivery](../../journal/2026-12-25.md#0284-delivery) verified the settings text, navigation and locked resume on the Pixel. Personal unlock and authenticated route checks remain separate.
+
+[Superseded fixed port](../../journal/2026-12-25.md#superseded-fixed-port) reproduced a login escaping a rejected registration update. Three private network runs now rejected the stale result and recovered through the relay and LAN. The [unlock checks](../../journal/2026-12-25.md#node-and-display-unlock) distinguish display lifecycle from physical authentication. Keep live endpoint migration open.
+
+M0, M2 and L05 · [Packaged display recovery](../../journal/2026-12-25.md#packaged-display-recovery) passed after orderly and abrupt exits. [Offline repair](../../journal/2026-12-25.md#offline-repair-rehearsal) checked refusal and restaging with unchanged node files. All five BO-01 children now have individual records. A dedicated mismatch message and graphical recovery controls remain open.
+
+For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during Android identity setup. Bind recovery picker results to the original setup operation and Activity. Exercise cancellation, repeated delivery, interrupted setup and Activity recreation with disposable inputs. Do not use a production recovery file. Keep installed-device validation separate from callback fixtures.
+
+[Android recovery results](../../journal/2026-12-25.md#android-recovery-results) passed one-shot ownership and cancellation with synthetic data. Added SH-03.documents and SH-03.password records. Keep real file-provider writes separate from the normal upgrade check.
