@@ -182,6 +182,9 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 		return errors.New("worker participation is paused or could not be verified. Check Cluster → Devices before retrying")
 	}
 	if resp.StatusCode == http.StatusPreconditionFailed {
+		if ok && q.Action == "run" {
+			return domain.ErrTaskChanged
+		}
 		return ErrWorkspaceConflict
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20+1))

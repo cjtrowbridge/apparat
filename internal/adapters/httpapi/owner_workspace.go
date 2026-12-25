@@ -45,6 +45,8 @@ func (a *workerAuth) ownerWorkspace(w http.ResponseWriter, r *http.Request, acce
 		respond(w, 403, map[string]string{"error": "workspace_grant_required", "scope": grant.Scope})
 	case errors.Is(err, ErrDenied):
 		respond(w, 403, map[string]string{"error": "access_denied"})
+	case errors.Is(err, domain.ErrTaskChanged):
+		respond(w, 412, map[string]string{"error": "task_changed"})
 	case errors.Is(err, ErrWorkspaceConflict):
 		respond(w, 412, map[string]string{"error": "base_changed"})
 	case err != nil:

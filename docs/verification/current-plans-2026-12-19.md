@@ -78,7 +78,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-0252"></a>
 
-### Stage 0 audit through 0.2.84
+### Stage 0 audit through 0.2.85
+
+[0.2.85 delivery](../../journal/2026-12-25.md#0285-delivery) preserved all three workers’ [queue records, grants and identities](../../journal/2026-12-25.md#physical-receipt-continuity). The [22 service checks](../../journal/2026-12-25.md#focused-service-replay) include isolated model restart and cancellation.
 
 [0.2.84 delivery](../../journal/2026-12-25.md#0284-delivery) verified both settings routes on Android. The [dynamic port upgrade](../../journal/2026-12-25.md#dynamic-port-upgrade) preserved the pin and selected network on isolated Linux.
 
@@ -94,7 +96,7 @@ The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-tab
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |
-| 0.1 | [Connection paths](../cluster-overlay.md#which-connection-a-request-uses), TestMeshReconnect, TestMeshRefreshCost and [three private network stacks](../../journal/2026-12-24.md#stage-01-and-03--three-private-network-stacks) with [kernel counters](../../journal/2026-12-24.md#stage-01-and-04--tcp-activity-on-private-links) | Compare authenticated direct and routed reads during a real endpoint change. [Narrower directory reads](../../journal/2026-12-24.md#stage-01--interactive-route-cost) reduced local median routed first contact from 19.46 to 16.01 ms. The [0.2.71 isolated checks](../../journal/2026-12-25.md#stage-01-and-04--pause-delivery-and-route-checks) include build load. Repeat on hardware. |
+| 0.1 | [Connection inventory](../cluster-overlay.md#connection-inventory-for-stage-01), [five LAN controls](../../journal/2026-12-25.md#five-private-lan-controls), [Connection paths](../cluster-overlay.md#which-connection-a-request-uses), TestMeshReconnect, TestMeshRefreshCost and [three private network stacks](../../journal/2026-12-24.md#stage-01-and-03--three-private-network-stacks) with [kernel counters](../../journal/2026-12-24.md#stage-01-and-04--tcp-activity-on-private-links) | Compare authenticated direct and routed reads during a real endpoint change. [Narrower directory reads](../../journal/2026-12-24.md#stage-01--interactive-route-cost) reduced local median routed first contact from 19.46 to 16.01 ms. The [0.2.71 isolated checks](../../journal/2026-12-25.md#stage-01-and-04--pause-delivery-and-route-checks) include build load. Repeat on hardware. |
 | 0.2 | [Superseded fixed port](../../journal/2026-12-25.md#superseded-fixed-port), TestMeshWorkerNameRecovery, TestMeshWorkerPortRecovery, TestDiscoveryIngress, [overlapping links](../../journal/2026-12-24.md#stage-02-and-03--live-sockets-on-overlapping-virtual-links) and [two guest networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) | Discover a moved physical peer without manual address replacement and check conflicting networks. |
 | 0.3 | TestMeshReportRanking, TestMeshReportValidation and TestMeshReplayCapacity | Both physical routes carried live traffic. [All three workers returned to LAN and mesh](../../journal/2026-12-24.md#three-worker-lan-return). Check the selected path and expiry independently of queue membership. |
 | 0.4 | [Policy review targets](../../journal/2026-12-25.md#policy-review-targets), [Current model reports](../../journal/2026-12-25.md#current-model-reports), [Two attached readers](../../journal/2026-12-25.md#two-attached-policy-readers), [Locked idle control](../../journal/2026-12-25.md#concurrent-idle-controls), [model access and source selection](../../journal/2026-12-25.md#cl-12-model-matrices), TestRouteWorkers, TestMeshPendingWithdrawal, TestMeshStreamLimits, TestTransitWithdrawal, TestMeshPolicyRecovery and [paired authority recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) | [Disconnected bridge controls](../../journal/2026-12-24.md#0261-delivery-and-bridge-baseline) passed. Observe permission withdrawal and connected idle costs on the actual client and bridges. |
@@ -127,7 +129,7 @@ On 0.2.19 a fresh trial chat completed one control turn on the original bridge. 
 
 ### Stage 0 service coverage on 0.2.17
 
-The original 0.2.17 matrix below includes follow-up through 0.2.84. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
+The original 0.2.17 matrix below includes follow-up through 0.2.85. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
 
 | Service | Demonstrated behavior | Remaining proof |
 | --- | --- | --- |

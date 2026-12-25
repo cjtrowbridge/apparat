@@ -229,3 +229,5 @@ Test the limits of lost-device recovery with disposable identities. After worker
 For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during Android identity setup. Bind recovery picker results to the original setup operation and Activity. Exercise cancellation, repeated delivery, interrupted setup and Activity recreation with disposable inputs. Do not use a production recovery file. Keep installed-device validation separate from callback fixtures.
 
 [Android recovery results](../../journal/2026-12-25.md#android-recovery-results) passed one-shot ownership and cancellation with synthetic data. Added SH-03.documents and SH-03.password records. Keep real file-provider writes separate from the normal upgrade check.
+
+[0.2.85 delivery](../../journal/2026-12-25.md#0285-delivery) qualified the installed Pixel and restored the native unlock prompt. No personal credentials or recovery documents were used. Both bridges remained available during the [worker replacement](../../journal/2026-12-25.md#physical-receipt-continuity).

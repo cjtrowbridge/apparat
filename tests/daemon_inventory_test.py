@@ -101,6 +101,7 @@ class InventoryTest(unittest.TestCase):
     def test_action_registration_sources(self):
         actions = inventory().split('## Action provider registrations')[1].split('## Literal page references')[0]
         for required in ('actionCatalog / "tab"', 'taskOutputActions / "task-output-review"',
+                         'taskOutputActions / "task-run-review"',
                          'terminalActions / "chat-terminal"', 'terminalClipboardActions / '):
             self.assertIn(required, actions)
         self.assertNotIn('preferences.go / ', actions)

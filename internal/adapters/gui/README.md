@@ -213,6 +213,8 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 
 - `workspace_tasks.go`: Presents project tasks, artifacts and local chat in the workspace detail pane. Only verified local run details offer deletion. The review action focuses the button without approving deletion. TestTaskOutputControls covers the two layouts and stale requests.
 
+The review in workspace_tasks.go allocates one run ID when a Task is selected. workspace.go submits that ID and the catalog revision on retry. A replacement review invalidates old requests. TestTaskRunRetry in file_document_test.go uses an inert recorder at 390 and 1280 pixels to check focus, stale controls, duplicate activation, lost replies and explicit new runs.
+
 - `workspace_live.go`: Releases directory watches when the Projects view loses focus or changes owner.
 
 - `project_pages.go`: Keeps one registry page per host and exposes continuations through the selector.

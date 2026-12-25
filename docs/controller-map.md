@@ -105,6 +105,8 @@ New Project exposes the selected host’s provider choices, install, enroll, and
 
 ### Owner workspaces
 
+Open Tasks and select an Apparat entry. “Review task run” must focus Run without dispatch. Verify the focused button with Tab, Shift+Tab, arrows and a D-pad. Back returns to Tasks. Reopening must invalidate the earlier button and command address. Test two quick activations and a lost reply against a disposable owner. Require one history entry. A VS Code definition cannot expose the command.
+
 For matching host names, compare the public fingerprints in the project list and command paths. Select a host-qualified project, then navigate the five spaced text-and-icon buttons in order: Chat, Files, Editor, Terminal and Tasks. Files opens one directory at a time. Back returns to its parent. Save returns to Files after owner acknowledgement. Terminal input belongs to the text field until Send is activated. Take control transfers input between the same user's devices. Task history and retained terminal output each have explicit continuation controls.
 
 The Projects Editor opens in view mode. Focus Edit to enable text input in the same pane. Within the document, arrow keys move the caret and Shift extends the selection. Tab leaves the document for its controls. Save and Cancel are available to writers.

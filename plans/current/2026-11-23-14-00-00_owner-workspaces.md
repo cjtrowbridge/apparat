@@ -209,3 +209,11 @@ For M0 / V20 and PR-01 through PR-03, check duplicate device labels across perso
 [New Project owner selection](../../journal/2026-12-25.md#new-project-owner-selection) passed on rendered fixtures. PR-01 now has separate list, refresh and entry records. Keep physical authorization changes, simultaneous owners and native input open.
 
 [0.2.82 Android delivery](../../journal/2026-12-25.md#0282-delivery) verified local chooser focus and return. The [packaged Linux chooser](../../journal/2026-12-25.md#packaged-new-project-on-linux) reached the worker credential list in isolation. The Android remote case remains open.
+
+### Phase 11C, Stage 0.1 and 0.5 · Project task review and retry
+
+Trace Tasks through the owner reservation and artifact receipt. Exercise an uncertain run response and reopening the same task after cancellation. Keep a stable ID during retry, reject dismissed Run controls and changed definitions before admission, and preserve existing receipt lookup. Keep task review distinct from submission in the action catalog. Verify the rendered route at narrow and wide widths and use a private owner for the changed-file and interrupted response checks. Record compatibility with older peers.
+
+[Task review and uncertain responses](../../journal/2026-12-25.md#task-review-and-uncertain-responses) covered owner admission and attached error propagation across a relay. Rendered retry, stale control and command tests passed three times. Keep legacy-owner and physical checks distinct.
+
+PR-16.attach · [Direct and routed owner submissions](../../journal/2026-12-25.md#project-chat-run-references) passed with a seeded reference. Keep selection, withdrawal and physical recovery open.

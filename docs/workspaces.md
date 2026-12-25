@@ -18,6 +18,16 @@ The selector loads up to 32 registrations per host, newest first. Older projects
 
 Tasks lists built-in Apparat actions and definitions from VS Code JSONC tasks.json and launch.json. Built-in actions can be run and their text artifacts checked against SHA-256. VS Code definitions show their executor requirements. Task choices page by 32 and run history by 30. Only a local project offers **Delete output** under **Output details**. It requires a second activation on **Confirm Delete output**. Back cancels the confirmation. A retained run with the same digest keeps its copy. After an interruption, reopen Run history before deciding whether to start another task.
 
+### Reviewing a project Task
+
+Open Projects → checkout → Tasks, select an Apparat entry and check the action and input path. Press Run to authorize one attempt. The command “Review task run” only focuses the button. A VS Code definition has no Run control.
+
+If a reply is lost, use Run again from that same review. The owner checks the original ID first and can return its verified output even if the input file or task definition has changed since completion. When the run is already pending, failed or expired, check Run history. Leaving the review and selecting the entry again prepares a different run. Check history first to avoid doing the work twice.
+
+When both ends support task revision checks, an edit anywhere in .apparat/tasks.json after selection requires a new review before the owner reserves the ID. That includes edits elsewhere in the file. The input file itself is read at execution. Older clients omit this check and older owners can ignore it. Reopen Tasks before approving a run against an older installation.
+
+### Terminals and subscriptions
+
 An isolated Linux terminal host needs Bubblewrap with user namespaces, prlimit and a working systemd user manager. Its shell sees the checkout read-only, private temporary storage and a separate network namespace. Only one device controls a session. Other devices belonging to that user can view it and explicitly take control. Android can operate a Linux terminal. Reopening a running terminal resumes its screen. After the process ends, the owner retains the last screen and up to 8 MiB of recent output per session. History reads backward in pages of up to 4 KiB of source data. Valid UTF-8 characters stay together across pages and storage chunks. History filters control characters except tabs and newlines. Use the screen view for full-screen programs. Retiring old session directories is an operator responsibility.
 
 With updated peers, workers recheck access every two seconds even during idle periods. An explicit denial clears the watched directory or terminal and discards a pending reply. After access returns, reopen the directory or session. A connection failure alone does not signal revocation. Older workers may only close the connection.

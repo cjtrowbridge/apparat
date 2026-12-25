@@ -2,7 +2,12 @@
 // Credentials and working tree contents remain outside the registration.
 package domain
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+var ErrTaskChanged = errors.New("task configuration changed. Reopen Tasks and review the task again")
 
 // CatalogStatus separates transient worker failures from user action notices.
 type CatalogStatus struct {

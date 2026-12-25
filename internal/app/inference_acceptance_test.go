@@ -282,11 +282,26 @@ func exerciseProjectQueue(t *testing.T, nodes []inferenceFixture, model domain.M
 	id, err := domain.NewID(time.Now(), nil)
 	mustInference(t, err)
 	q := domain.WorkspaceRequest{Path: ".", ProjectID: project, Action: "agent-post", ID: id, Thread: id, Argument: "Review project. Reply with OK", Model: model, TitleModel: model}
+	other, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	mustInference(t, a.p.db.RegisterProject(ctx, domain.Project{ID: other, Name: "Other project", Location: t.TempDir()}))
+	q.RelatedRun, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	const run = `{"Task":"snapshot","State":"completed"}`
+	mustInference(t, a.p.db.AddProjectEntry(ctx, other, q.RelatedRun, "run", run))
+	_, err = a.c.Workspace(ctx, q)
+	if err == nil {
+		t.Fatal("accepted a run from another checkout")
+	}
+	mustInference(t, a.p.db.AddProjectEntry(ctx, project, q.RelatedRun, "run", run))
 	for range 2 {
 		view, err := a.c.Workspace(ctx, q)
 		mustInference(t, err)
 		if view.Detail != "Review project." || len(view.Choices) != 2 {
 			t.Fatal("first submission or retry lost the title or duplicated the turn")
+		}
+		if view.Choices[0].Label != q.Argument+"\nAttached run: "+q.RelatedRun {
+			t.Fatal("submission or retry lost or repeated the attachment")
 		}
 	}
 	work, err := a.p.db.ChatWork(ctx)

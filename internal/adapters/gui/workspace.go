@@ -29,7 +29,7 @@ type workspacePanel struct {
 	contextOverride                              int
 	thinkingOverride                             domain.ThinkingLevel
 	contextUsage                                 domain.ContextUsage
-	historyCursor                                string
+	historyCursor, taskBase                      string
 	readingChat                                  string
 	readIssue                                    string
 	terminalWait                                 *domain.ChatTerminalWait
@@ -115,7 +115,9 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 		q.Path = path.Join(w.dir, w.argument)
 	case "agent-rename":
 		q.Base = w.threadTitle
-	case "agent-create", "save", "post", "post-with-run", "run":
+	case "run":
+		q.ID, q.Known = w.runID, w.taskBase
+	case "agent-create", "save", "post", "post-with-run":
 		q.ID, _ = domain.NewID(time.Now(), nil)
 	case "artifact", "delete-artifact":
 		q.ID = strings.TrimSpace(w.argument)
@@ -259,7 +261,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 	case "stage", "stage-deletion", "unstage", "commit", "switch", "resolve", "delete":
 		g.workspaceGo("changes", "changes")
 	case "threads", "tasks", "runs":
-		w.historyCursor = q.Known
+		w.historyCursor, w.taskBase = q.Known, v.Base
 		w.cursor = v.Cursor
 		w.choices = v.Choices
 	case "agent-create":

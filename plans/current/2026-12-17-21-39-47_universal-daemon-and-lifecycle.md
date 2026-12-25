@@ -548,3 +548,11 @@ M0, M2 and L05 · [Packaged display recovery](../../journal/2026-12-25.md#packag
 For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during Android identity setup. Bind recovery picker results to the original setup operation and Activity. Exercise cancellation, repeated delivery, interrupted setup and Activity recreation with disposable inputs. Do not use a production recovery file. Keep installed-device validation separate from callback fixtures.
 
 [Android recovery results](../../journal/2026-12-25.md#android-recovery-results) passed one-shot ownership and cancellation with synthetic data. Added SH-03.documents and SH-03.password records. Keep real file-provider writes separate from the normal upgrade check.
+
+[0.2.85 delivery](../../journal/2026-12-25.md#0285-delivery) qualified the installed Pixel and restored the native unlock prompt. No personal credentials or recovery documents were used. Both bridges remained available during the [worker replacement](../../journal/2026-12-25.md#physical-receipt-continuity).
+
+### Phase 11C, Stage 0.1 and 0.5 · Project task review and retry
+
+Trace Tasks through the owner reservation and artifact receipt. Exercise an uncertain run response and reopening the same task after cancellation. Keep a stable ID during retry, reject dismissed Run controls and changed definitions before admission, and preserve existing receipt lookup. Keep task review distinct from submission in the action catalog. Verify the rendered route at narrow and wide widths and use a private owner for the changed-file and interrupted response checks. Record compatibility with older peers.
+
+[Task review and uncertain responses](../../journal/2026-12-25.md#task-review-and-uncertain-responses) covered owner admission and attached error propagation across a relay. Rendered retry, stale control and command tests passed three times. Keep legacy-owner and physical checks distinct.

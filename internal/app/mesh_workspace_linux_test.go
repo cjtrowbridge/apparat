@@ -252,7 +252,8 @@ func TestMeshProjectTaskRecovery(t *testing.T) {
 	if len(before.Choices) != 0 {
 		t.Fatal("unapproved task reserved a run")
 	}
-	q.Approved = true
+	q.Approved, q.Known = true, catalog.Base
+	checkTaskRevision(t, n, q, root, spec)
 	q.Correlation, err = domain.NewID(time.Now(), nil)
 	mustInference(t, err)
 	_, err = n.Workspace(ctx, q)

@@ -140,6 +140,7 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 		}
 	}
 	if q.Action == "tasks" {
+		v.Base = projectgit.Digest(config.Text)
 		v.Report = strings.Join(lines, "\n")
 		if v.Report == "" && len(v.Choices) == 0 {
 			v.Report = "No configured entrypoints"
@@ -148,6 +149,11 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 	}
 	if !q.Approved {
 		return v, errors.New("confirm the local Task to run")
+	}
+	// Existing receipts above remain readable after a catalog change.
+	// Older clients have no catalog revision and send an empty Known.
+	if q.Known != "" && q.Known != projectgit.Digest(config.Text) {
+		return v, domain.ErrTaskChanged
 	}
 	if selected.ID == "" {
 		return v, errors.New("choose an enabled local task")

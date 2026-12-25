@@ -21,9 +21,10 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 	}
 	switch w.mode {
 	case "tasks", "runs", "attachments":
+		project, mode, revision := w.id, w.mode, w.taskBase
 		for _, item := range w.choices {
 			g.workspaceRow(c, item.Label, func() {
-				if g.projects.pending != nil {
+				if g.projects.pending != nil || w.id != project || mode != w.mode || revision != w.taskBase || !g.inWorkspace() {
 					return
 				}
 				switch w.mode {
@@ -32,8 +33,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 					w.attachmentLabel = item.Label
 					g.workspaceGo("conversation", "chat")
 				case "tasks":
-					w.selected = item
-					g.workspaceGo("task", "")
+					g.openTaskReview(item)
 				case "runs":
 					w.selected = item
 					w.runID = item.ID
@@ -62,10 +62,14 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		if w.selected.State == "definition" {
 			return
 		}
-		g.projectButton(c, "Run", func() {
-			w.argument = w.selected.ID
-			g.workspaceRequest("run")
+		project, run, task := w.id, w.runID, w.selected.ID
+		button := g.projectButton(c, "Run", func() {
+			if g.canRunTask(project, run, task) {
+				w.argument = task
+				g.workspaceRequest("run")
+			}
 		})
+		button.GetWidget().CustomData = "Run"
 	case "result":
 		c.AddChild(g.detailText(w.selected.Label))
 		if w.selected.Detail != "" {
@@ -283,9 +287,46 @@ func (g *Game) taskOutputDelete(c *widget.Container, w *workspacePanel) {
 	button.GetWidget().CustomData = label
 }
 
+func (g *Game) openTaskReview(item domain.WorkspaceChoice) {
+	w := &g.projects.workspace
+	run, err := domain.NewID(time.Now(), nil)
+	if err != nil {
+		w.report = "Could not prepare a task run. Reopen Tasks."
+		g.layoutDirty = true
+		return
+	}
+	w.selected, w.runID = item, run
+	g.workspaceGo("task", "")
+}
+
+func (g *Game) canRunTask(project, run, task string) bool {
+	w := &g.projects.workspace
+	return g.inWorkspace() && g.projects.pending == nil && g.projects.withdrawnProject != project &&
+		w.mode == "task" && w.id == project && w.selected.ID == task && task != "" &&
+		w.selected.State != "definition" && w.runID == run && domain.ValidID(run)
+}
+
 func (g *Game) taskOutputActions(add registerAction) {
 	w := &g.projects.workspace
 	project, run := w.id, w.runID
+	task := w.selected.ID
+	if g.canRunTask(project, run, task) {
+		add("task-run-review", project, run, "Review task run", "Projects / Tasks / "+w.selected.Label+" / Review task run", func() {
+			if !g.canRunTask(project, run, task) {
+				return
+			}
+			if g.layoutDirty {
+				g.rebuildUI(g.shell.Snapshot())
+			}
+			targets := g.bodyTargets()
+			for i, target := range targets {
+				if focusLabel(target.w) == "Run" {
+					g.focusBody(targets, i)
+					return
+				}
+			}
+		})
+	}
 	if !g.canDeleteOutput(project, run) {
 		return
 	}

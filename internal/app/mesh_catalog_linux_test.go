@@ -6,6 +6,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
@@ -112,4 +113,32 @@ func TestMeshCatalogOwners(t *testing.T) {
 			t.Fatal("save crossed owners")
 		}
 	}
+}
+
+// The owner must reject an edited definition before reserving the run ID.
+// Leave the original review intact for the subsequent lost-reply test.
+func checkTaskRevision(t *testing.T, n *Runtime, q domain.WorkspaceRequest, root, spec string) {
+	t.Helper()
+	ctx := t.Context()
+	config := filepath.Join(root, ".apparat", "tasks.json")
+	changed := strings.Replace(spec, "input.txt", "other.txt", 1)
+	mustInference(t, os.WriteFile(filepath.Join(root, "other.txt"), []byte("different"), 0600))
+	mustInference(t, os.WriteFile(config, []byte(changed), 0600))
+	if len(q.Known) != 64 {
+		t.Fatal("catalog missing revision")
+	}
+	for _, attached := range []bool{false, true} {
+		workspace, closeClient := workspaceConnection(t, n, attached, displayRoot(t))
+		t.Cleanup(closeClient)
+		_, err := workspace(ctx, q)
+		if !errors.Is(err, domain.ErrTaskChanged) {
+			t.Fatalf("task change not reported, attached=%v, err=%v", attached, err)
+		}
+		history, err := workspace(ctx, domain.WorkspaceRequest{ProjectID: q.ProjectID, Path: ".", Action: "runs"})
+		mustInference(t, err)
+		if len(history.Choices) != 0 {
+			t.Fatal("superseded task reserved a run")
+		}
+	}
+	mustInference(t, os.WriteFile(config, []byte(spec), 0600))
 }

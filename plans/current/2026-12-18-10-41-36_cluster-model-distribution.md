@@ -209,3 +209,5 @@ Phase 10 and 12, V09 and CL-12. [Two packaged transfer displays](../../journal/2
 [Reconnecting inventory and saved outcomes](../../journal/2026-12-25.md#reconnecting-inventory-and-saved-outcomes) passed three process restart runs under race detection. Keep packaged retest and independent physical observers separate.
 
 [0.2.81 packaged recovery](../../journal/2026-12-25.md#packaged-recovery-on-0281) showed Interrupted by the 11-second sample and preserved Cancelled through the 43-second sample of a separate restart. Both displays used one isolated Linux daemon. The physical model transfer check is open.
+
+[Focused service replay](../../journal/2026-12-25.md#focused-service-replay) measured simultaneous interrupted and resumed transfer views and cancellation. The production worker restarted without a model transfer. Keep the physical Android and second display observation open.

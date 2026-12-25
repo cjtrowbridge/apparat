@@ -16,6 +16,7 @@ import (
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
 )
 
 type documentFixture struct {
@@ -266,6 +267,77 @@ func TestDocumentReviewDemotion(t *testing.T) {
 			if w.editing || !w.readOnly || w.compared != "" || w.surface.body != "private draft" || w.base != "opening" || w.report == "" {
 				t.Fatal("role change lost or rebased the private buffer")
 			}
+		}
+	}
+}
+
+func TestTaskRunRetry(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		t.Cleanup(g.Close)
+		g.Layout(width, 844)
+		g.projects.store = layoutRegistry{}
+		selectTabThroughStrip(t, g, hud.TabProjects)
+		const project = "01M00000000000000000000001"
+		recorder := &outputRecorder{}
+		g.projects.rows = []domain.Project{{ID: project, Name: "fixture", Available: true}}
+		g.detailOpen[hud.TabProjects] = true
+		g.selectSection(hud.TabProjects, len(projectEntrySections))
+		g.runtimeInfo.Queries = recorder
+		w := &g.projects.workspace
+		hash := projectgit.Digest("fixture")
+		open := func() *widget.Button {
+			*w = workspacePanel{id: project, mode: "tasks", dir: "."}
+			item := domain.WorkspaceChoice{ID: "snapshot", Label: "Snapshot"}
+			g.applyWorkspace(&workspaceReply{request: domain.WorkspaceRequest{Action: "tasks", ProjectID: project}, view: domain.WorkspaceView{Base: hash, Choices: []domain.WorkspaceChoice{item}}})
+			g.openTaskReview(item)
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			g.voiceCommand("open review task run")
+			if focusLabel(g.nav.target.w) != "Run" || g.projects.pending != nil {
+				t.Fatal("review should only focus Run", width)
+			}
+			return g.nav.target.w.(*widget.Button)
+		}
+		old := open()
+		key := g.queryActions("review task run", false).Choices[0].Address
+		w.selected.State = "definition"
+		if g.queryActions("review task run", false).Exact {
+			t.Fatal("external definition offered a run")
+		}
+		button := open()
+		g.invokeAction(key)
+		if g.actions.prompt == "" || g.projects.pending != nil {
+			t.Fatal("dismissed task review remained available")
+		}
+		g.closeActionScreen()
+		old.Click()
+		event.ExecuteDeferred()
+		if g.projects.pending != nil {
+			t.Fatal("dismissed task ran")
+		}
+		run := func(b *widget.Button) domain.WorkspaceRequest {
+			b.Click()
+			b.Click()
+			event.ExecuteDeferred()
+			g.projects.workers.Wait()
+			if g.projects.pending == nil {
+				t.Fatal("missing task request", width)
+			}
+			result := <-g.projects.pending
+			g.projects.pending = nil
+			result.workspace.err = errors.New("reply lost")
+			g.applyWorkspace(result.workspace)
+			return result.workspace.request
+		}
+		first := run(button)
+		retry := run(button)
+		if len(recorder.requests) != 2 || !domain.ValidID(first.ID) || first.ID != retry.ID || first.Known != hash || retry.Known != hash || retry.Argument != "snapshot" || !retry.Approved {
+			t.Fatal("retry changed approved request", width)
+		}
+		again := run(open())
+		if again.ID == first.ID {
+			t.Fatal("new review reused a previous task run")
 		}
 	}
 }

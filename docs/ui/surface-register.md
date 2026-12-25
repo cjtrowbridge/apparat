@@ -127,7 +127,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 6 | Desktop and narrow workspace clients use the same owner requests. Linux fixtures exercise direct execution and routed reads. |
 | 7 | The registered owner checks read access to history and output. Remote invocation also requires tasks access. The remote API does not expose deletion. |
 | 8 | Query runs by owner and project. Use the run ID for artifact reads. Verify the stored digest before rendering. |
-| 9 | Explicit Run creates an ID. Built-in execution reserves it once. Reopening output uses the existing ID. Request deletion separately on the local owner. |
+| 9 | Opening a task review prepares an ID. Explicit Run submits it. Built-in execution reserves it once. Reopening output uses the existing ID. Request deletion separately on the local owner. |
 | 10 | Requery history after a lost acknowledgment. Treat a missing route as a failed read. Only the owner can report the retained state. |
 | 11 | Show task, state, failure reason when present and start time when available. Page newest IDs first, thirty per page. |
 | 12 | Next task page and Older runs require a cursor. External definitions have no Run button. Completed runs offer Open output. |
@@ -3480,3 +3480,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Check secure window and masked speech output. Exclude all entered values from evidence. |
 | 27 | TestStartupUsesSavedProtection and TestSetupContinuity cover incorrect answers, continuity and cancellation. |
 | 28 | Android identity owner. [Setup replay](../../journal/2026-12-25.md#android-recovery-results) covers caller behavior. Device focus, assistive input and dismissal need disposable credentials. |
+
+## PR-16.definitions · Project task definitions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.definitions r1. |
+| 2 | Tasks. Row prefixes are Apparat, VS Code task and Launch. Additional controls include Next task page and Run history. |
+| 3 | Projects → registered checkout → Tasks, beside Terminal. |
+| 4 | Open the workspace tab or its project command. Back from the selected review returns to Tasks. |
+| 5 | Distinguish a permitted built-in action from an external definition before attempting execution. |
+| 6 | Shared GUI with local and remote checkout owners. External executors remain unavailable here. |
+| 7 | The worker checks the enrolled caller and read permission. Listing a definition does not grant execution. |
+| 8 | workspaceCatalog reads .apparat/tasks.json and the VS Code tasks and launch JSONC files at the owner. |
+| 9 | The tasks request reads one page. A selection opens the review. It cannot reserve a run. |
+| 10 | Requery after a catalog change. The Apparat digest covers the built-in configuration only. |
+| 11 | Show runnable Apparat entries first, VS Code tasks next and launch configurations last. Keep file order inside groups. |
+| 12 | A cursor offers Next task page. Run history remains separate from available definitions. |
+| 13 | A built-in entry leads to PR-16.confirm. External detail explains the missing executor. |
+| 14 | Reject a bad offset. Use Refresh to inspect current definitions after a failed read. |
+| 15 | Ignore selection while the project request is pending. Verify slow checkout presentation. |
+| 16 | Report unreadable or malformed definitions without hiding readable entries from the other sources. |
+| 17 | Reopen from the original owner after disconnection. Do not substitute a local checkout. |
+| 18 | Denied access clears choices. External definitions have no authorized Run action. |
+| 19 | No inline file edits or persistent task draft. Edit configuration at its owner first. |
+| 20 | At most 32 choices per page. The continuation is an offset. Refresh can change membership. |
+| 21 | Check Tab, Shift+Tab and Enter between rows, paging and history. No text editor here. |
+| 22 | Navigate with arrows or D-pad and return from the selected definition using Back. |
+| 23 | Pan the list without opening a row. A tap must select only one entry. |
+| 24 | TestCatalogFollowsRegistrations covers project navigation. The row label alone must not dispatch. |
+| 25 | Check long labels, unsupported requirements and paging at phone and desktop widths. |
+| 26 | Keep source labels readable with assistive input. Do not log configuration contents. |
+| 27 | TestMeshTaskHistory checks grouped choices, unsupported requirements and the second page. TestTaskRunRetry excludes external commands. |
+| 28 | V20 workspace owner. Verify physical scrolling, long localized labels and current page restoration on refresh. |
+
+## PR-16.confirm · Review a project task
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.confirm r1. |
+| 2 | Selected task label and action detail followed by Run. The action directory calls it Review task run. |
+| 3 | Projects → checkout → Tasks → selected entry. |
+| 4 | Select a built-in entry. The contextual command focuses Run. Back returns to the catalog. |
+| 5 | Authorize one run of the reviewed definition. Preserve its ID when a response is lost. |
+| 6 | Local and routed clients. Older peers may omit revision support. |
+| 7 | Require the same project, review ID and task, no pending operation and no withdrawal. The worker requires read and tasks grants. |
+| 8 | Keep the selected task ID and Base from the owner catalog. The owner rereads the definition before reserving a new run. |
+| 9 | task-run-review addresses the project and proposed run. Explicit Run sends Approved, ID, Argument and Known. |
+| 10 | A pending request blocks duplicate activation. Reopening creates a separate review and invalidates the old control. |
+| 11 | Display the built-in label, task ID, action and source leading to a local text artifact. |
+| 12 | A VS Code definition has no Run. An active built-in review permits the focused button. |
+| 13 | Completion opens PR-16.result. An interrupted request leaves the review available. |
+| 14 | A changed configuration returns task_changed before reservation. Reopen Tasks to review the new definition. |
+| 15 | An admitted run stores its start and definition before executing. Default timeout is 15 seconds. |
+| 16 | A missing or disabled action cannot start a fresh run. Existing completed receipts remain independently readable. |
+| 17 | Retry within this review or check Run history. A newly opened review can start distinct work. |
+| 18 | Require current owner authorization even for retrieval. A denied request must not yield prior output. |
+| 19 | The run ID belongs to this review. The source file contents are read at execution. The configuration digest does not freeze input bytes. |
+| 20 | No paging on this child. Back and reopen for updated definitions. |
+| 21 | Focus Run with keyboard traversal. Enter must dispatch only once while pending. |
+| 22 | Check D-pad activation and Back. Reopening must invalidate the previous review address. |
+| 23 | Repeated clicks during one request coalesce. A dismissed button cannot invoke a replacement entry. |
+| 24 | Review task run is navigation. Verify the desired review before explicit submission. |
+| 25 | TestTaskRunRetry renders at 390 and 1280 pixels. Large text and the OS safe area remain separate checks. |
+| 26 | Keep the source legible. The owner returns a bounded change notice without revealing file contents. |
+| 27 | TestTaskRunRetry and TestMeshProjectTaskRecovery cover view lifetime, acknowledgment loss and owner state. |
+| 28 | V20 workspace owner. [Rendered and owner checks](../../journal/2026-12-25.md#task-review-and-uncertain-responses) passed. Verify real controller and mixed versions separately. |
+
+## PR-16.result · One task result
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.result r1. |
+| 2 | The selected task label and recorded state identify the result. Open output is the read control. |
+| 3 | Projects → checkout → Tasks → Run history → selected run. |
+| 4 | Enter after successful execution or from history. Back requests Run history. |
+| 5 | Inspect one run and determine whether the owner has output to verify. |
+| 6 | Shared owner and attached clients. Execution and history can populate different detail text. |
+| 7 | The caller needs owner read access. A prior task grant cannot authorize an output read. |
+| 8 | Use project ID and run ID. The owner retains a typed run entry. A display label cannot locate an artifact. |
+| 9 | Selecting a completed run prepares an artifact request. Selecting a row must not execute it. |
+| 10 | A result is a snapshot. Revisit history after a pending run, interrupted write or expiry. |
+| 11 | Show the selected label, any path or reason and the returned report. |
+| 12 | Open output appears for completed or unspecified state. The owner still validates it. |
+| 13 | Open output leads to PR-16.output. Returning from Output details restores the result. |
+| 14 | Reject an invalid run ID or a row for another project. Verify failure and expiry text. |
+| 15 | After Run, wait for the owner response before marking the view complete. |
+| 16 | A missing detail can accompany a successful immediate response. A failed reservation must not produce a successful row. |
+| 17 | Read history to resolve an uncertain completion. Reuse the same reviewed ID while that review remains open. |
+| 18 | Owner denial, failed runs and missing routes must never expose a substitute output. |
+| 19 | No result editor. A repeated task with a new ID creates a separate history entry. |
+| 20 | One run per view. Return to the paged history to choose another. |
+| 21 | Focus Open output for a completed run. Verify a failed run has no operable output button. |
+| 22 | D-pad and Back return to history without submitting another job. |
+| 23 | Selecting a row waits for the current project operation to finish. Test rapid touches across history refresh. |
+| 24 | No automatic run from a result label. The review command belongs only to the task review. |
+| 25 | Verify long task IDs, reasons and report wrapping at both widths. |
+| 26 | Convey status through text. Omit artifact bytes from diagnostic captures. |
+| 27 | TestOwnerTaskProcessRecovery and TestMeshTaskHistory cover interrupted recording and durable states. |
+| 28 | V20 workspace owner. Verify the rendered read path for a remote expired result on hardware. |
+
+## PR-16.output · Verified task output
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.output r1. |
+| 2 | Open output leads to the verified path and text. Output details shows metadata. |
+| 3 | Projects → checkout → Tasks → result → output → Output details. |
+| 4 | Read by selected run. Back from either output view restores the result. |
+| 5 | Return the exact stored artifact after verifying its integrity at the owner. |
+| 6 | Local and routed output reads use the workspace handler. Only the local view can request deletion. |
+| 7 | Require read access to the registered owner project and a completed run. |
+| 8 | The run entry provides digest, size, MIME type, checkout revision and optional expiry. |
+| 9 | artifact is the read action. The owner may expire a due artifact during this lookup. |
+| 10 | No subscription. An intervening deletion or expired retention can invalidate a history row. |
+| 11 | Show verified text separately from MIME type, byte count, SHA-256 and checkout revision. |
+| 12 | Output details opens metadata. Local deletion is handled by PR-16.delete. |
+| 13 | A separate deletion review can require a second activation. Remote clients lack that control. |
+| 14 | Reject absent, corrupt or invalid digest metadata and mismatched bytes. |
+| 15 | Read bounded data before showing the result. Never render unverified content from a failed owner request. |
+| 16 | Empty valid text still has a digest. A missing artifact must produce a failure. |
+| 17 | A lost route cannot be replaced by reading the input path again. Reopen from the owner. |
+| 18 | Revocation must block a new read. Do not infer access from knowledge of a hash. |
+| 19 | Output is immutable. The source file can change after publication without changing this result. |
+| 20 | One bounded artifact at a time. Verify vertical scrolling on long content. |
+| 21 | Use keyboard focus to move to Output details. The output text does not capture editing keys. |
+| 22 | Back returns to the selected result. Test navigation to the separate local deletion review. |
+| 23 | Scroll without activating details or a destructive control. |
+| 24 | The local Review output deletion destination can focus the deletion control. It cannot confirm deletion. |
+| 25 | Check long digest visibility and the final lines of output in narrow and wide panes. |
+| 26 | Keep text out of traces. Report byte count and verification state without copying project data. |
+| 27 | TestWorkspaceFileAndArtifactProtection, TestMeshProjectTaskRecovery and TestTaskOutputControls cover integrity and deletion visibility. |
+| 28 | V20 workspace owner. Hardware text scaling, scrolling and accessibility remain open. |
+
+## PR-16.attach · Attach a task run to project chat
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-16.attach r1. |
+| 2 | Attach a run opens the run list. The selected label appears below Message. Older runs loads another page. |
+| 3 | Projects → checkout → Chat → conversation → attachments. |
+| 4 | Enter from a composer that shows the button. Select a run or use Back to return to the conversation. |
+| 5 | Send a reference to an existing project run along with an explicit message. |
+| 6 | Project chat only. At reduced height look in the scrolling header instead of the pinned composer. |
+| 7 | The owner checks project access and validates the run in the selected project when accepting the message. |
+| 8 | The picker reads runs. Retain the selected ID and label with the conversation while composing. |
+| 9 | Selection sets RelatedRun on the eventual post. No task start or deletion occurs. |
+| 10 | Return to the conversation on selection. A thread change clears the prior attachment. |
+| 11 | Use history labels and ordering. The composer shows the selected run beside the draft. |
+| 12 | Send still requires nonempty text, a ready model and no blocking work. |
+| 13 | The picker is a child view. Its selection does not open the output deletion review. |
+| 14 | Reject a run that does not belong to the project. Verify the correct thread before sending. |
+| 15 | While runs load, do not accept a second row selection. |
+| 16 | Distinguish an empty history from a project without a readable owner. |
+| 17 | After reconnect inspect the original message ID and history. Never start the task to recover a reference. |
+| 18 | A stale reference cannot bypass permission checks. Validate loss of access during selection separately. |
+| 19 | Preserve the draft while choosing. A successful message clears the chosen run. Agent chat includes the run ID. |
+| 20 | Use Older runs with the history cursor. Selection restores the original conversation. |
+| 21 | Tab between composer controls and picker rows. Keep text input ownership inside Message. |
+| 22 | Check Back without selecting, D-pad navigation and restoration of the composer. |
+| 23 | Verify scrolling, selection and keyboard dismissal cannot also press Send. |
+| 24 | A focused message takes dictation. Naming a task cannot attach it to a different conversation. |
+| 25 | Test keyboard-open height, narrow portrait, split terminal and wide conversation layouts. |
+| 26 | Avoid reading out task data accidentally. Do not include message contents in diagnostic reports. |
+| 27 | TestMeshTaskHistory verifies the list. TestProjectChatViewport checks layout. TestInferenceAgreement and TestMeshAgreement submit a seeded run reference, reject a foreign reference and retry the same turn. |
+| 28 | V20 chat and workspace owners. Connect the rendered picker to the owner and withdraw permission during selection before acceptance. |
