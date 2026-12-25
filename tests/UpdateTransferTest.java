@@ -72,7 +72,29 @@ public final class UpdateTransferTest {
         }
     }
 
+    static void handoff() {
+        UpdateTransfer.Handoff gate = new UpdateTransfer.Handoff();
+        if (gate.begin(1) != 0) throw new AssertionError("background transfer");
+        gate.resume(1);
+        long first = gate.begin(1);
+        if (!gate.current(first) || gate.begin(1) != 0) throw new AssertionError("duplicate transfer");
+        if (!gate.pause(1) || gate.current(first)) throw new AssertionError("pause");
+        gate.resume(1);
+        if (gate.current(first) || gate.begin(1) != 0) throw new AssertionError("old writer still draining");
+        if (gate.finish(first) != UpdateTransfer.Handoff.Result.CANCELLED) throw new AssertionError("late installer");
+        long second = gate.begin(1);
+        gate.resume(2);
+        if (gate.pause(1) || gate.current(second) || gate.begin(2) != 0) throw new AssertionError("recreation");
+        if (gate.finish(second) != UpdateTransfer.Handoff.Result.CANCELLED) throw new AssertionError("old owner");
+        if (gate.begin(1) != 0) throw new AssertionError("stale transfer");
+        long third = gate.begin(2);
+        if (gate.finish(second) != UpdateTransfer.Handoff.Result.STALE || !gate.current(third)) throw new AssertionError("stale callback");
+        if (gate.finish(third) != UpdateTransfer.Handoff.Result.CURRENT) throw new AssertionError("current request");
+        if (gate.finish(third) != UpdateTransfer.Handoff.Result.STALE) throw new AssertionError("repeated installer");
+    }
+
     public static void main(String[] args) throws Exception {
+        handoff();
         Clock slow = new Clock();
         Sink sink = new Sink();
         UpdateTransfer.copy(new Stream(slow, 256 * 1024, 40000), sink, slow);

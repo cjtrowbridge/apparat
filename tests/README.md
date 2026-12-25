@@ -27,7 +27,7 @@ Tests here should avoid network access and should not require GUI libraries. Go 
 
 - `android_release_test.py`: Verifies signer, package, version and missing-key publication boundaries.
 
-- `UpdateTransferTest.java`: Tests the production Android copy loop with deterministic slow streams, timeout, cancellation and size failures. Requires OpenJDK 21; run separately from Python tests:
+- `UpdateTransferTest.java`: Tests the production Android copy loop with deterministic slow streams, timeout, cancellation size failures and exclusive installer handoff across pause, replacement, delayed completion and retry. Requires OpenJDK 21; run separately from Python tests:
 
 ```bash
 python3 scripts/build_gate.py -- javac -d .tmp/update-transfer-test android/apparat/src/com/cjtrowbridge/apparat/UpdateTransfer.java tests/UpdateTransferTest.java

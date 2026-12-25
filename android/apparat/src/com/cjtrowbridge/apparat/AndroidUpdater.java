@@ -31,7 +31,7 @@ final class AndroidUpdater implements Updater {
         }
     }
     public void checkForUpdate() {
-        activity.checkForUpdate(true);
+        activity.checkForUpdate();
     }
     // TLS protects transport; installed signing identity and monotonic version
     // protect handoff. A public hash is equality evidence, not authenticity.

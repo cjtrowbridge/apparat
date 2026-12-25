@@ -11,9 +11,9 @@ Android safe-area color comes from the GUI renderer through `BackgroundARGB` in 
 
 Updater rejection codes distinguish invalid package, mismatched signer and non-increasing version. The signer is checked before version messaging; none of these paths opens the installer or clears app data.
 
-- `UpdateTransfer.java`: Copies APK bytes with a 15-minute monotonic duration bound, 128 MiB limit and lifecycle cancellation; transport allows 60-second idle reads. Typed timeout/size/cancellation failures retain byte count and elapsed-time evidence without content or URLs. Partial APKs are removed on failure.
+- `UpdateTransfer.java`: Copies APK bytes with a 15-minute monotonic duration bound, 128 MiB limit and lifecycle cancellation; transport allows 60-second idle reads. Typed timeout/size/cancellation failures retain byte count and elapsed-time evidence without content or URLs. Partial APKs are removed on failure. A process-wide Handoff tracks the resumed Activity and the current request. Pause and replacement cancel eligibility without freeing the shared file until the transfer thread finishes. Only a matching foreground completion can launch source settings or the installer. No installation follows automatically on resume.
 
-Regression verification: compile this helper with `tests/UpdateTransferTest.java` through the build gate and run `com.cjtrowbridge.apparat.UpdateTransferTest`. Controlled streams exercise slow progress beyond the old two-minute cap, idle timeout, duration, size and cancellation. Actual mobile network acceptance remains a separate device check.
+Regression verification: compile this helper with `tests/UpdateTransferTest.java` through the build gate and run `com.cjtrowbridge.apparat.UpdateTransferTest`. Controlled streams exercise slow progress beyond the old two-minute cap, idle timeout, duration, size and cancellation. Actual mobile network acceptance remains a separate device check. The handoff test covers background starts, overlapping attempts, a paused writer, replacement, a delayed callback and one successful consumption. Verify permission denial and interruption separately on hardware.
 - `ProjectDocuments.java`: owns the system folder picker, persisted grants, metadata reads and public clone export.
 - `ApkHash.java`: Hashes update packages.
 

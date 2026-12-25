@@ -6,7 +6,6 @@ package com.cjtrowbridge.apparat;
 
 import android.app.Activity;
 import android.content.Intent;
-import java.util.concurrent.atomic.AtomicBoolean;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -55,7 +54,7 @@ public class MainActivity extends Activity {
         }
     };
     private File downloadedUpdate;
-    private final AtomicBoolean checking = new AtomicBoolean();
+    private static final UpdateTransfer.Handoff updates = new UpdateTransfer.Handoff();
     private volatile boolean destroyed;
     private volatile HttpURLConnection activeConnection;
     private Thread updateThread;
@@ -162,12 +161,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (binding != 0 && binding == currentBinding) updates.resume(binding);
         if (nodeKeys != null) nodeKeys.start(display);
         display.foreground(true);
     }
 
     @Override
     protected void onPause() {
+        if (updates.pause(binding) && updateThread != null) updateThread.interrupt();
         super.onPause();
         if (voice != null) voice.playMessage("");
         display.foreground(false);
@@ -176,6 +177,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (view != null) view.removeCallbacks(display);
+        updates.pause(binding);
         display.close();
         if (nodeKeys!=null) nodeKeys.close();
         if (binding != 0 && binding == currentBinding) {
@@ -199,86 +201,66 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    void checkForUpdate(final boolean userInitiated) {
-        if (destroyed || !checking.compareAndSet(false, true)) {
+    void checkForUpdate() {
+        final long request = updates.begin(binding);
+        if (request == 0) {
+            if (updates.idle()) reportUpdateStatus("update_cancelled");
             return;
         }
-        Log.i(TAG, "Starting update check userInitiated=" + userInitiated);
-        if (userInitiated) {
-            reportUpdateStatus("connecting");
-        }
+        reportUpdateStatus("connecting");
         updateThread = new Thread(new Runnable() {
-            @Override
             public void run() {
+                String outcome = "unable_download";
                 try {
-                    File apk;
-                    try {
-                        apk = downloadLatestApk();
-                    } catch (UpdateHttpException error) {
-                        reportUpdateFailure("unable_http", userInitiated);
-                        return;
-                    } catch (UpdateTransfer.Failure error) {
-                        Log.w(TAG, "event=download_failed reason=" + error.code + " bytes=" + error.bytes + " elapsed_ms=" + error.elapsed);
-                        reportUpdateFailure(error.code, userInitiated);
-                        return;
-                    } catch (java.net.SocketTimeoutException error) {
-                        reportUpdateFailure("unable_timeout", userInitiated);
-                        return;
-                    } catch (java.io.IOException error) {
-                        Log.w(TAG, "event=download_failed error=" + error.getClass().getSimpleName());
-                        reportUpdateFailure("unable_network", userInitiated);
-                        return;
-                    } catch (Exception error) {
-                        reportUpdateFailure("unable_download", userInitiated);
-                        return;
-                    }
-                    downloadedUpdate = apk;
-                    reportUpdateStatus("hashing");
-                    String installedHash;
-                    String downloadedHash;
-                    try {
-                        installedHash = ApkHash.sha256(new File(getApplicationInfo().sourceDir));
-                        downloadedHash = ApkHash.sha256(apk);
-                    } catch (Exception error) {
-                        reportUpdateFailure("unable_verification", userInitiated);
-                        apk.delete();
-                        return;
-                    }
-                    if (installedHash.equals(downloadedHash)) {
-                        if (userInitiated) {
-                            reportUpdateStatus("up_to_date");
-                            showToast("This download matches the installed APK.");
-                        } else {
-                            Log.i(TAG, "Startup update check found current APK " + ApkHash.shortHash(installedHash));
-                        }
-                        return;
-                    }
-                    reportUpdateStatus("verifying");
-                    String rejection = AndroidUpdater.updateRejection(MainActivity.this, apk);
-                    if (rejection != null) {
-                        reportUpdateFailure(rejection, userInitiated);
-                        apk.delete();
-                        return;
-                    }
+                    outcome = fetchUpdate(request);
+                } catch (Exception error) {
+                    Log.w(TAG, "event=download_failed error=" + error.getClass().getSimpleName());
+                } finally {
+                    final String result = outcome;
                     runOnUiThread(new Runnable() {
-                        @Override
                         public void run() {
-                            if (!destroyed) {
-                                requestPermissionOrInstall();
-                            }
+                            finishUpdate(request, result);
                         }
                     });
-                } catch (Exception error) {
-                    reportUpdateFailure("unable_download", userInitiated);
-                } finally {
-                    checking.set(false);
                 }
             }
         }, "apparat-update");
         updateThread.start();
     }
 
-    private File downloadLatestApk() throws Exception {
+    private String fetchUpdate(long request) throws Exception {
+        File apk;
+        try {
+            apk = downloadLatestApk(request);
+        } catch (UpdateHttpException error) {
+            return "unable_http";
+        } catch (UpdateTransfer.Failure error) {
+            Log.w(TAG, "event=download_failed reason=" + error.code + " bytes=" + error.bytes + " elapsed_ms=" + error.elapsed);
+            return error.code;
+        } catch (java.net.SocketTimeoutException error) {
+            return "unable_timeout";
+        } catch (java.io.IOException error) {
+            Log.w(TAG, "event=download_failed error=" + error.getClass().getSimpleName());
+            return "unable_network";
+        }
+        if (!updates.current(request)) return "update_cancelled";
+        reportUpdateStatus("hashing");
+        try {
+            String installedHash = ApkHash.sha256(new File(getApplicationInfo().sourceDir));
+            if (installedHash.equals(ApkHash.sha256(apk))) return "up_to_date";
+            if (!updates.current(request)) return "update_cancelled";
+            reportUpdateStatus("verifying");
+            String rejection = AndroidUpdater.updateRejection(this, apk);
+            if (rejection == null) downloadedUpdate = apk;
+            else apk.delete();
+            return rejection;
+        } catch (Exception error) {
+            apk.delete();
+            return "unable_verification";
+        }
+    }
+
+    private File downloadLatestApk(long request) throws Exception {
         File partial = new File(getCacheDir(), "latest.apk.part");
         File apk = new File(getCacheDir(), "latest.apk");
         HttpURLConnection connection = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
@@ -299,13 +281,13 @@ public class MainActivity extends Activity {
                  FileOutputStream out = new FileOutputStream(partial)) {
                 UpdateTransfer.copy(in, out, new UpdateTransfer.State() {
                     public void progress(long received) {
-                        Apparatmobile.reportUpdateProgress(received, length);
+                        if (updates.current(request)) Apparatmobile.reportUpdateProgress(received, length);
                     }
                     public long now() {
                         return android.os.SystemClock.elapsedRealtime();
                     }
                     public boolean cancelled() {
-                        return destroyed || Thread.currentThread().isInterrupted();
+                        return !updates.current(request) || Thread.currentThread().isInterrupted();
                     }
                 });
                 out.getFD().sync();
@@ -321,6 +303,29 @@ public class MainActivity extends Activity {
             if (!complete) {
                 partial.delete();
             }
+        }
+    }
+
+    private void finishUpdate(long request, String outcome) {
+        UpdateTransfer.Handoff.Result result = updates.finish(request);
+        if (result == UpdateTransfer.Handoff.Result.STALE) return;
+        if (result == UpdateTransfer.Handoff.Result.CANCELLED || binding != currentBinding || destroyed || isFinishing()) {
+            reportUpdateStatus("update_cancelled");
+            return;
+        }
+        if ("up_to_date".equals(outcome)) {
+            reportUpdateStatus(outcome);
+            showToast("This download matches the installed APK.");
+            return;
+        }
+        if (outcome != null) {
+            reportUpdateFailure(outcome);
+            return;
+        }
+        try {
+            requestPermissionOrInstall();
+        } catch (RuntimeException error) {
+            reportUpdateStatus("unable_install");
         }
     }
 
@@ -367,12 +372,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void reportUpdateFailure(String code, boolean userInitiated) {
-        Log.w(TAG, "Update check failed: " + code);
-        if (userInitiated) {
-            reportUpdateStatus(code);
-            showToast("Unable to check for updates. Check status in Settings for details.");
-        }
+    private void reportUpdateFailure(String code) {
+        reportUpdateStatus(code);
+        showToast("Unable to check for updates. Check status in Settings for details.");
     }
 
     private void reportUpdateStatus(String message) {
@@ -386,15 +388,10 @@ public class MainActivity extends Activity {
 
     private void showToast(final String message) {
         runOnUiThread(new Runnable() {
-            @Override
             public void run() {
-                Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                if (!destroyed && binding == currentBinding && !isFinishing() && hasWindowFocus())
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
             }
         });
     }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
 }

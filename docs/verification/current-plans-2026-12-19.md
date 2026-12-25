@@ -78,7 +78,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-0252"></a>
 
-### Stage 0 audit through 0.2.89
+### Stage 0 audit through 0.2.90
+
+[0.2.90 delivery](../../journal/2026-12-25.md#0290-delivery-and-android-callbacks) verified the Pixel and trashcan0 binaries. The [Android handoff test](../../journal/2026-12-25.md#one-foreground-apk-request) covers pause and stale installer callbacks. Physical source permission and system installation remain separate from host installation.
 
 [0.2.87 delivery](../../journal/2026-12-25.md#0287-delivery) retained the three workers’ records. The [packaged Linux picker](../../journal/2026-12-25.md#packaged-picker-after-clearance-adjustment) displayed the timestamp clear of the microphone and retained the draft at keyboard height.
 
@@ -133,7 +135,7 @@ On 0.2.19 a fresh trial chat completed one control turn on the original bridge. 
 
 ### Stage 0 service coverage on 0.2.17
 
-The original 0.2.17 matrix below includes follow-up through 0.2.89. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
+The original 0.2.17 matrix below includes follow-up through 0.2.90. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
 
 | Service | Demonstrated behavior | Remaining proof |
 | --- | --- | --- |

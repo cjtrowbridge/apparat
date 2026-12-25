@@ -4998,3 +4998,102 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Show interface and address only to the operator. Keep network identifiers and keys out of logs. |
 | 27 | TestNetworkSelectionRecovery at both widths. Check real listeners separately. |
 | 28 | Node identity and REST, Stage 0.4. Confirm installed platform support and effective socket scope before acceptance. |
+
+## SH-03.keyboard · Native editor and keyboard
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-03.keyboard r1. |
+| 2 | Caller title, Cancel, Done and floating PTT. |
+| 3 | Android dialog over the requesting field. |
+| 4 | Open an editable field. Dismissal returns to its page. |
+| 5 | Apply one confirmed edit to the same authorized field. |
+| 6 | Android DocumentEditor and PromptGameView. |
+| 7 | Require a live Activity, eligible field and current control rights. |
+| 8 | Caller supplies draft and single-line flag. |
+| 9 | Done returns the edited value. It does not send a shell command. |
+| 10 | Cancel voice on dismissal. Recheck focus before showing the keyboard. |
+| 11 | Single-line text reserves space beside PTT. Multiline starts at the top. |
+| 12 | Place the cursor at the end. Show Cancel and Done. |
+| 13 | Request the system IME after showing the dialog. |
+| 14 | Discard the result on control withdrawal. |
+| 15 | Show the keyboard only while the field owns focus. |
+| 16 | Distinguish empty confirmed text from cancellation. |
+| 17 | Recheck the shell target on reconnect. |
+| 18 | Dismiss the editor on Activity destruction. Keep denied fields read-only. |
+| 19 | Keep local edits until Done. Voice cancellation restores the selection. |
+| 20 | Use native text scrolling. Never refresh from another draft. |
+| 21 | Focus input first. Verify IME Done and Tab in both directions. |
+| 22 | Keep D-pad focus in the native dialog. Check Back with IME visible and hidden. |
+| 23 | Tap the field to place the cursor. Check drag cancellation. |
+| 24 | Use dictation only for a focused field. |
+| 25 | Verify keyboard resize and clearance around PTT on phone and wide displays. |
+| 26 | Use native focus. Keep spoken and written text out of logs. |
+| 27 | TestNativeTerminalWithdrawal and the 0.2.89 native field withdrawal check. |
+| 28 | Daemon M0 and V17. Verify IME interaction separately on Android. |
+
+## SH-03.permission · Microphone access
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-03.permission r1. |
+| 2 | Android microphone permission and the editor hint “Allow microphone access, then hold PTT again.” |
+| 3 | System sheet over HUD PTT or the native editor. |
+| 4 | Press PTT without permission. Return to the originating surface. |
+| 5 | Get explicit device permission before capture. |
+| 6 | Android ActionVoice and VoiceInput. |
+| 7 | Require RECORD_AUDIO and an active recording request. |
+| 8 | Android owns permission state. Check each new press. |
+| 9 | Request code 42 for HUD or 219 for the editor. No automatic recording. |
+| 10 | Recheck on the next press after a permission change. |
+| 11 | System-owned choices and a local editor hint. |
+| 12 | Android provides the choices. Apparat waits for another press. |
+| 13 | Open the native microphone access prompt only if needed. |
+| 14 | Denial or dismissal must not submit speech or text. |
+| 15 | Leave capture inactive during permission review. |
+| 16 | No audio and no transcript while denied. |
+| 17 | The system decision requires no cluster connection. |
+| 18 | Keep protected fields unavailable. Never retry capture on an old screen. |
+| 19 | Preserve the current draft. Android remembers its grant. |
+| 20 | No polling. Check again on deliberate input. |
+| 21 | OS focus owns the prompt. Return to the current caller. |
+| 22 | Back dismisses according to system policy. No command dispatch. |
+| 23 | Release the original hold. A later hold starts a new operation. |
+| 24 | Respect the current input role at the new press. |
+| 25 | Check system prompt and editor hint with IME open. |
+| 26 | Keep recordings and transcripts out of permission diagnostics. |
+| 27 | TestActionBrowserAndExclusiveDictation covers input roles. Inspect VoiceInput.begin and ActionVoice.microphone. Replay deny, dismiss and re-press on a disposable installation. |
+| 28 | Daemon M0 and V17. The private Linux speech trial provides no system permission evidence. |
+
+## SH-03.installer · Update permission and installer
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-03.installer r1. |
+| 2 | Permission needed, Opening installer… and Installer opened. |
+| 3 | Android Settings update action, then system settings or installer. |
+| 4 | Explicit Download update. Return to Apparat and request again after granting permission. |
+| 5 | Hand one eligible APK to the system on behalf of the current foreground request. |
+| 6 | Android MainActivity, AndroidUpdater, UpdateTransfer and UpdateEligibility. |
+| 7 | Require a foreground Activity, explicit request and eligible package. Android decides installation. |
+| 8 | One process-wide transfer owns the partial file until completion. Verify installed and offered metadata. |
+| 9 | Download over HTTPS and request a temporary read grant to the update provider. |
+| 10 | Pause cancels handoff. Replacing an Activity must not let an earlier completion open a prompt. |
+| 11 | Show progress, hash check, verification and platform handoff. |
+| 12 | Allow one transfer. A new attempt waits until the previous writer exits. |
+| 13 | System source permission and Android installer are distinct prompts. |
+| 14 | Require the expected package, one matching signer and a strictly newer version. Recheck before handoff. |
+| 15 | Report bytes and total when known. Enforce idle, duration and size limits. |
+| 16 | Discard a partial download on failure. Equal hashes indicate current installation. |
+| 17 | Retry deliberately after a network failure or cancellation. |
+| 18 | Report denied source permission, invalid metadata and missing installer without claiming success. |
+| 19 | Only the system can apply the package. The delivery status does not prove replacement. |
+| 20 | Refresh installed metadata on return. Never replay an old completion. |
+| 21 | System settings owns keyboard navigation during handoff. |
+| 22 | Keep controller input in the active platform prompt. Back returns without approving installation. |
+| 23 | Require deliberate user input. Background completion cannot open the installer. |
+| 24 | No voice approval of a system installation. |
+| 25 | Verify Settings progress and return on narrow and wide Android displays. |
+| 26 | Show safe reason codes. Do not log APK contents, private paths or credentials. |
+| 27 | TestAndroidDownloadProgress, UpdateTransferTest and UpdateEligibilityTest. Check published and installed versions separately. |
+| 28 | Daemon V17. ADB qualification does not cover system installer refusal or real foreground replacement. |

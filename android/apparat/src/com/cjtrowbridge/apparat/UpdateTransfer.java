@@ -10,6 +10,52 @@ import java.io.IOException;
 import java.net.SocketTimeoutException;
 
 final class UpdateTransfer {
+    // One process shares latest.apk and its partial file. A paused request
+    // keeps its writer slot until the worker has closed both files.
+    static final class Handoff {
+        private long foreground;
+        private long next;
+        private long active;
+        private boolean cancelled;
+
+        synchronized void resume(long owner) {
+            if (owner != foreground && active != 0) cancelled = true;
+            foreground = owner;
+        }
+
+        synchronized boolean pause(long owner) {
+            if (foreground != owner || owner == 0) return false;
+            foreground = 0;
+            cancelled = true;
+            return active != 0;
+        }
+
+        synchronized long begin(long owner) {
+            if (foreground != owner || owner == 0 || active != 0) return 0;
+            cancelled = false;
+            active = ++next;
+            return active;
+        }
+
+        synchronized boolean idle() {
+            return active == 0;
+        }
+
+        synchronized boolean current(long request) {
+            return request != 0 && active == request && !cancelled;
+        }
+
+        enum Result {
+            STALE, CANCELLED, CURRENT
+        }
+
+        synchronized Result finish(long request) {
+            if (request == 0 || active != request) return Result.STALE;
+            active = 0;
+            return cancelled ? Result.CANCELLED : Result.CURRENT;
+        }
+    }
+
     static final int READ_TIMEOUT_MS = 60000;
     static final long MAX_DURATION_MS = 15L * 60 * 1000;
     static final long MAX_BYTES = 128L * 1024 * 1024;

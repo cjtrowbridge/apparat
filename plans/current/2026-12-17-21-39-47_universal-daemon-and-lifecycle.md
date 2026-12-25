@@ -574,3 +574,7 @@ M0 V20 · [Workspace navigation and draft cases](../../journal/2026-12-25.md#cha
 Phase 11C, V20 · [Native withdrawal and pane measurements](../../journal/2026-12-25.md#native-field-withdrawal-and-chat-bounds) reproduced the late input and clipping regressions and tested the fixes on a private display. [Packaged shells](../../journal/2026-12-25.md#packaged-project-shells-on-0288) verified the previous draft fix. Real Android terminal withdrawal is still open.
 
 M0 V20 · The [global planning records](../../docs/ui/surface-register.md#ag-01prompt--open-a-planning-draft) now distinguish staging, posting, the selected model and terminal permissions, turn cancellation, live preview and message playback. This brings the individual record count to 145 of 309. Qualification remains separate.
+
+M0 / M8 and V17 · [0.2.90 Android callback review](../../journal/2026-12-25.md#0290-delivery-and-android-callbacks). Bind the APK handoff to one explicit foreground request through the last UI callback. Prevent concurrent writers across Activity replacement. Test pause, retry, replacement, stale responses and single delivery using synthetic metadata. Keep system installation approval and real denial as separate physical observations.
+
+[One foreground APK request](../../journal/2026-12-25.md#one-foreground-apk-request) passed the offline transfer and handoff checks. SH-03 now has all six records. Physical permission and in-app installer cases remain open.
