@@ -151,6 +151,8 @@ At GUI startup, Apparat loads the saved identity using its configured protection
 
 First-time personal setup asks whether this is your first Apparat device or you are joining an existing cluster. Joining opens local pairing discovery or restores an encrypted backup. New devices request access from an unlocked Linux desktop. Check the alert on **Cluster** within five minutes. Update both apps before pairing. System unlock is optional on devices with a supported credential provider.
 
+If the ordering device is lost, use **Cluster settings → Synchronization → Recover lost authority** from another authorized device with the same personal owner identity. Select the worker if prompted. Confirm the intended worker before submitting. Back cancels the review. Check [ordering recovery and separate device revocation](docs/node-identity.md) before proceeding.
+
 If the Linux `apparatd request-device identity` command stops after saving your encrypted identity, preserve the installation. Follow [interrupted save recovery](docs/node-identity.md#recovering-an-interrupted-identity-save) to retry the worker directory with the original sender and a fresh Cluster approval.
 
 ### Cluster

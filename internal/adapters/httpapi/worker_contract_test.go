@@ -307,6 +307,12 @@ func TestWorkerSchemaFields(t *testing.T) {
 	} {
 		check(name, value, doc.Components.Schemas[name].Properties)
 	}
+	var edit schema
+	err = json.Unmarshal(doc.Components.Schemas["PolicyProposal"].Properties["Edit"], &edit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("PolicyProposal.Edit", identity.PolicyEdit{}, edit.Properties)
 	for _, path := range []string{"/v1/inference", "/v1/inference/peer"} {
 		op := doc.Paths[path].Post
 		check(path+" request", domain.InferenceCommand{}, op.RequestBody.Content["application/json"].Schema.Properties)

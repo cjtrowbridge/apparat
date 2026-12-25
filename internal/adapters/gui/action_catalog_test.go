@@ -338,3 +338,53 @@ func TestMobileDiscovery(t *testing.T) {
 		t.Fatal("manual endpoint depended on discovery")
 	}
 }
+
+func TestClusterRecoveryConfirmation(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		worker := g.serviceProjection.Devices[0]
+		called := make(chan bool, 4)
+		action := domain.ClusterOption{Label: "Recover lost authority", Confirm: "Transfer policy ordering to fixture?", Run: func(context.Context, string) error {
+			called <- true
+			return nil
+		}}
+		g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "sync", Worker: worker.Fingerprint}, page: domain.ClusterPage{Title: "Synchronization", Options: []domain.ClusterOption{action}}})
+		confirm := func() *widget.Button {
+			t.Helper()
+			g.clusterSelect(action)
+			c := widget.NewContainer()
+			g.clusterContent(c)
+			c.Validate()
+			b := findButtonByLabel(c, action.Label)
+			if b == nil {
+				t.Fatal("missing recovery confirmation")
+			}
+			return b
+		}
+		stale := confirm()
+		g.clusterBack()
+		current := confirm()
+		stale.Click()
+		event.ExecuteDeferred()
+		if g.cluster.pending != nil || len(called) != 0 {
+			t.Fatal("cancelled review confirmed a new recovery", width)
+		}
+		current.Click()
+		current.Click()
+		event.ExecuteDeferred()
+		if g.cluster.pending == nil {
+			t.Fatal("active confirmation failed")
+		}
+		<-g.cluster.pending
+		g.cluster.pending = nil
+		if len(called) != 1 {
+			t.Fatal("expected one confirmed recovery")
+		}
+		g.dismissWithdrawnPages(ServiceProjection{})
+		current.Click()
+		event.ExecuteDeferred()
+		if g.clusterTop() != nil || g.cluster.pending != nil {
+			t.Fatal("withdrawn recovery remained actionable")
+		}
+	}
+}

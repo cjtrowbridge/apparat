@@ -720,3 +720,9 @@ The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-han
 ### Stage 0.1–0.8 · December 24 verification
 
 [0.2.60 release checks](../../journal/2026-12-24.md#0260-release-checks) cover isolated direct and mesh costs, endpoint changes, permission withdrawal, eight terminal observers, transfer restart, queue receipts, contract tests and both handbook scopes. [Role changes during review](../../journal/2026-12-24.md#permission-changes-during-draft-review) extend Stage 0.5 to an unchanged cached file on existing sessions. Require the remaining hardware observations before closing 0.8.
+
+[0.2.61 and bridge idle controls](../../journal/2026-12-24.md#0261-delivery-and-bridge-baseline) establish disconnected costs only. [Routed recovery and receipt checks](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) extend the Stage 0.5 administration and Stage 0.7 API rows with a disposable restored owner. No live policy changed.
+
+[Full optional 0.2.61 replay](../../journal/2026-12-24.md#stage-07d-full-installed-replay-on-0261) recorded 13 passes and four failures. The deterministic handbook tools and access checks passed. The model missed a mesh lookup, typed questions and two recovery choices. Retain these limitations independently of the physical gate.
+
+[Repeated optional cases](../../journal/2026-12-24.md#repeated-optional-cases-on-0261) passed five of six. The compatibility miss changed scope. The [24-run cost comparison](../../journal/2026-12-24.md#stage-01-and-m0-observations-on-0261) left routed first contact above the investigation threshold. Trace it independently of the direct authenticated read and the local display budget.

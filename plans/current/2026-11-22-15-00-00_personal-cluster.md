@@ -194,3 +194,13 @@ Reconcile the original scope above with the current Cluster approval flow. The [
 [One recorded attempt per test job](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) agreed across three replicas on both relay handoffs. Confirmed cancellation on all three before the second bridge returned. The records do not independently count provider calls. No roster, policy or retention change.
 
 [Reopened physical history](../../journal/2026-12-24.md#recovery-of-attached-history-after-worker-return) confirmed the cancelled turn and both completed replies after both R720s restarted. All three workers agreed on 156 finished jobs and one queued.
+
+### Phase 10 and Stage 0.5 · Recovery from another installation
+
+Extend the single-database lost ordering device check through the synchronization page, pinned worker and routed reader. Use a temporary personal owner with separate device keys. Test exact retry after an unobserved result, competing stale confirmation, recovery through a second authorized device, rejection of the original ordering action, explicit device revocation and durable signed receipt catch-up. Never change production ownership to qualify this case.
+
+### Phase 10 · Synchronization confirmation lifetime
+
+Verify Back, reopening the same action, loss of authority and double activation during the rendered recovery confirmation. An obsolete control must not confirm a later review. Cover both layout widths using an isolated command counter and retain current server authority checks.
+
+[Routed recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) passed through two isolated installations sharing the restored personal identity. Verified receipt catch-up, explicit revocation and cancellation of a stale review. Keep actual user-key compromise and physical acceptance separate. See [the synchronization record](../../docs/ui/surface-register.md#cl-04settings--ordering-authority).

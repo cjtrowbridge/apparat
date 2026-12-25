@@ -53,7 +53,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | CL-01 | hardware capacity totals | Inventory and peer observations. Count physical hosts once. |
 | CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
-| CL-04 | settings people groups person group access | ClusterPage with current administrator access. Recheck effective roles. |
+| CL-04 | settings people groups person group access | [ClusterPage with current administrator access](#cl-04settings--ordering-authority). Recheck effective roles. |
 | CL-05 | add discovery manual pairing send receive trust replacement alert | ClaimWorker and PairDialog cover setup. [Inline device requests](#cl-05alert--cluster-device-requests) use the approving owner’s inbox. Discovery supplies no authority. |
 | CL-06 | hardware providers models resources usage | Selected fingerprint and inventory. Check loaded versus configured model. |
 | CL-07 | registration alternate update network pause rejoin | ClusterPage and NetworkInterfaces. Confirm the specific worker and check propagation. |
@@ -575,3 +575,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Explain retry in text. Record only synthetic content and aggregate receipt counts. |
 | 27 | TestDocumentReviewDemotion, TestClusterWorkspaceRoleMatrix, TestDocumentReviewRetry, TestLocalWorkspaceOffline, TestMeshWorkspaceSaveRecovery and TestWorkspaceResizePreservesPresentation exercise the editor and owner. |
 | 28 | V20, Projects and workspace maintainers. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [packaged second review](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed separately. Hardware input comparisons and repeated conflict on the updated phone remain open. |
+
+## CL-04.settings · Ordering authority
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-04.settings r1. Bind the administrator view to the selected worker and current personal owner. |
+| 2 | Cluster settings, Synchronization, Enable worker ordering, Recover lost authority and Change interval. |
+| 3 | Cluster → gear → authorized worker → Synchronization. One eligible worker opens directly. |
+| 4 | Back cancels the review and returns to Synchronization. A second visit has a separate confirmation. |
+| 5 | Transfer ordering to the worker exactly once when the original ordering device is lost. |
+| 6 | A paired installation needs the same personal owner identity and its own authorized device. |
+| 7 | The worker checks the authenticated actor, owner, prior authority, target, epoch and policy head. |
+| 8 | Read the current governance view over the pinned worker session. The durable result is a signed policy receipt. |
+| 9 | An original ordering device can initiate handoff. The paired owner sees recovery. Once the worker orders policy, check the interval control instead. |
+| 10 | The confirmed recovery uses [the proposal endpoint](../api.md#pinned-worker-api). Verify worker ordering, the advanced epoch and receipt cursor after synchronization. |
+| 11 | Show policy revision, check interval and ordering device. Verify the intended destination on the review screen. |
+| 12 | No editable fields are required to confirm recovery. Do not infer confirmation from opening the page. |
+| 13 | The command retains its initial ID, policy revision and epoch during retry. |
+| 14 | Reject a competing confirmation after another device has completed recovery. |
+| 15 | While Contacting worker… is visible, repeat activation must not submit a second command. |
+| 16 | An empty administrator list must not offer recovery for an unregistered worker. |
+| 17 | If contact fails after submission, compare current authority and receipts before deciding whether to retry. |
+| 18 | Withdrawal closes the affected stack. Discard late page responses and activations. Revocation is a separate action. |
+| 19 | Check the parent scroll and focus bookmark on Back. Never retain a cancelled confirmation as a new decision. |
+| 20 | Scroll long fingerprints without losing the target selection. This command has no result pagination. |
+| 21 | Exercise forward and reverse Tab and keyboard activation separately on the parent and child pages. |
+| 22 | Verify directional focus, single activation and controller Back with an open review. |
+| 23 | Tap a worker, open the review, leave and reenter. An old event must not activate the new button. |
+| 24 | Recheck stale action addresses after role loss. A navigation match cannot authorize recovery. |
+| 25 | Verify 390 and 1280 pixel layouts, large text, long hostnames and back navigation. |
+| 26 | Distinguish device loss from personal key compromise in the guide. Keep credentials and private device identifiers out of evidence. |
+| 27 | TestMeshOrderingRecovery, TestClusterRecoveryConfirmation, TestClusterRoleWithdrawal and TestClusterSettingsNavigation cover the runtime and rendered interaction separately. |
+| 28 | V21, Cluster and policy maintainers. [Isolated ordering recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) passed. Hardware input and live administration remain open. |

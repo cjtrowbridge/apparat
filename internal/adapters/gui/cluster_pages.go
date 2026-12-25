@@ -337,8 +337,11 @@ func (g *Game) clusterContent(c *widget.Container) {
 		if f.form.Input != "" {
 			f.input = g.projectField(c, f.form.Input, &f.draft)
 		}
-		g.projectButton(c, f.form.Label, func() {
-			g.clusterRun(*f.form, f.draft)
+		form := f.form
+		g.projectButton(c, form.Label, func() {
+			if g.clusterTop() == f && f.form == form && g.shell.Snapshot().ActiveTab().ID() == hud.TabCluster {
+				g.clusterRun(*form, f.draft)
+			}
 		})
 	} else {
 		for _, opt := range f.page.Options {

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -269,4 +270,110 @@ func checkStaleRoster(t *testing.T, n *Runtime, owner inferenceFixture, views ma
 	if len(clients) != 1 || len(rows) != 1 || rows[0].AccessDenied {
 		t.Fatal("delayed roster promoted a candidate across readmission")
 	}
+}
+
+// Recover policy ordering over a relay without using the lost device to sign.
+// Only the fixture owner has a second installation. No live policy is changed.
+func TestMeshOrderingRecovery(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	password := []byte("synthetic recovery fixture")
+	owner := workspaceActor{person: identity.NewPersonal(root), device: fixtureDevice(t)}
+	mustInference(t, owner.person.Create("Owner", password))
+	bundle, err := os.ReadFile(filepath.Join(root, "user.json"))
+	mustInference(t, err)
+	recovered := identity.NewPersonal(t.TempDir())
+	mustInference(t, recovered.Import(bundle, password))
+	if recovered.Fingerprint() != owner.person.Fingerprint() {
+		t.Fatal("restored a different policy owner")
+	}
+	second := fixtureDevice(t)
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	target := workerFixture(t, owner.person, owner.device, provider.port)
+	pin := target.peer.ID
+	original := target.c
+	paired, err := httpapi.OpenWorker(ctx, target.peer.Address, pin, recovered, second)
+	mustInference(t, err)
+	target.c = paired
+	origin, relay := routeFixtureClients(t, recovered, second, provider.port, &target)
+	option := func(n *Runtime, c *httpapi.WorkerClient, label string) domain.ClusterOption {
+		t.Helper()
+		v, e := c.Governance(ctx)
+		mustInference(t, e)
+		b := clusterPageBuilder{runtime: n, client: c, view: v, worker: domain.ClusterDevice{Fingerprint: pin, Host: "fixture"}, route: domain.ClusterRoute{Page: "sync", Worker: pin}}
+		mustInference(t, b.settingsPage())
+		if len(b.Options) != 1 || b.Options[0].Label != label || b.Options[0].Run == nil {
+			t.Fatalf("wrong Synchronization choice, expected %s", label)
+		}
+		return b.Options[0]
+	}
+	lost := option(&Runtime{Personal: owner.person, Keys: owner.device}, original, "Enable worker ordering")
+	recoverAction := option(origin, target.c, "Recover lost authority")
+	competing := option(origin, target.c, "Recover lost authority")
+	if recoverAction.Confirm == "" || lost.Confirm == "" {
+		t.Fatal("unconfirmed authority change")
+	}
+	owner.device.Lock()
+	owner.person.Lock()
+	mustInference(t, recoverAction.Run(ctx, ""))
+	relay.Keys.Lock()
+	_, err = target.c.Governance(ctx)
+	if err == nil {
+		t.Fatal("reader still reached owner after losing relay")
+	}
+	mustInference(t, relay.Keys.Unlock(""))
+	mustInference(t, recoverAction.Run(ctx, ""))
+	err = competing.Run(ctx, "")
+	if err == nil {
+		t.Fatal("second recovery committed")
+	}
+	mustInference(t, owner.device.Unlock(""))
+	mustInference(t, owner.person.Unlock(password))
+	err = lost.Run(ctx, "")
+	if err == nil {
+		t.Fatal("superseded authority still ordered policy")
+	}
+	v, err := target.c.Governance(ctx)
+	mustInference(t, err)
+	if v.Authority != pin || v.Epoch != 1 || v.Head.Revision != 1 {
+		t.Fatal("recovery did not commit exactly once")
+	}
+	option(origin, target.c, "Change interval")
+	path := filepath.Join(t.TempDir(), "paired.db")
+	syncReader := func() {
+		t.Helper()
+		db, e := persistence.Open(ctx, path)
+		mustInference(t, e)
+		defer func() {
+			_ = db.Close()
+		}()
+		mustInference(t, db.Migrate(ctx))
+		for range 2 {
+			_, e = target.c.Sync(ctx, db)
+			mustInference(t, e)
+		}
+		cursor, e := db.ReplicaPolicyCursor(ctx, pin, target.c.Access)
+		mustInference(t, e)
+		if cursor != v.Head {
+			t.Fatal("paired device did not verify recovery chain", cursor.Revision, v.Head.Revision)
+		}
+	}
+	syncReader()
+	revoke := identity.PolicyEdit{ID: commandID(), Kind: "revoke_device", Target: original.Access.Device, Epoch: &v.Epoch, Base: v.Head.Revision, Cluster: v.Cluster}
+	_, err = target.c.ChangePolicy(ctx, recovered, second, revoke, v.Head.Hash)
+	mustInference(t, err)
+	_, err = original.Governance(ctx)
+	if err == nil {
+		t.Fatal("lost device retained administrator access")
+	}
+	_, err = httpapi.OpenWorker(ctx, target.peer.Address, pin, owner.person, owner.device)
+	if err == nil {
+		t.Fatal("fresh login restored a revoked device")
+	}
+	v, err = target.c.Governance(ctx)
+	mustInference(t, err)
+	if v.Head.Revision != 2 || v.Epoch != 1 {
+		t.Fatal("revocation lost recovery continuity")
+	}
+	syncReader()
 }

@@ -353,3 +353,5 @@ Compare the existing 0.2.19 bridge release and current 0.2.58 package on Steam M
 ### V03, V10 and V20 · Editor recovery
 
 [Physical concurrent edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [0.2.60 service and display](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) cover the corresponding [PR-12 conflict](../../docs/ui/surface-register.md#pr-12conflict--repeated-changes-during-draft-review) observations. Keep changed permissions during edit and hardware input comparisons open.
+
+[0.2.61 desktop smoke and local status](../../journal/2026-12-24.md#stage-01-and-m0-observations-on-0261) met the local thresholds. Routed first contact was 22.3 percent above the historical median. Treat it separately from local IPC and retain the hardware checks.

@@ -194,7 +194,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 
 - `lan.go`: connects Cluster's Add New Device detail to interface-scoped discovery. Linux users select an adapter and Android uses the active Wi-Fi network. Candidates and pending trust questions expire when their announcement is withdrawn or replaced. Manual endpoints are independent. TestDiscoverySessionReplacement and TestMobileDiscovery check stale actions and identity changes on the same interface.
 
-- `cluster_pages.go`: Renders the gear and cluster detail navigation.
+- `cluster_pages.go`: Renders the gear and cluster detail navigation. TestClusterRecoveryConfirmation verifies that a deferred submission still belongs to the open form after navigation or permission changes.
 - `cluster_pages_test.go`: Verifies settings navigation and Back on wide and narrow layouts. TestClusterRoleWithdrawal renders a demotion while a policy, remote network or download confirmation is open. It checks stale command rejection, detached replies and reentry at 390 and 1280 pixels. TestDiscoveryDeviceBack checks the selected host, search, list and single browser shutdown.
 - `device_directory.go`: projects synchronized GUI peers above workers, resolves device pool menus against the worker that owns the policy and lists assigned devices on routing pages. On service updates it dismisses stale worker pages and forms after a role, identity or membership change. The owner still decides requests already sent.
 
