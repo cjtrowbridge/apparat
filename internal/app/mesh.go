@@ -249,6 +249,10 @@ func pumpMesh(ctx context.Context, raw net.Conn, inner io.ReadWriter, next net.C
 }
 
 func (n *Runtime) meshDial(ctx context.Context, cluster, target string) (net.Conn, error) {
+	return n.meshWorkerDial(ctx, cluster, target, false)
+}
+
+func (n *Runtime) meshWorkerDial(ctx context.Context, cluster, target string, participation bool) (net.Conn, error) {
 	var nonce [16]byte
 	_, err := rand.Read(nonce[:])
 	if err != nil {
@@ -257,7 +261,7 @@ func (n *Runtime) meshDial(ctx context.Context, cluster, target string) (net.Con
 	call, cancel := context.WithTimeout(ctx, 7*time.Second)
 	defer cancel()
 	q := meshRequest{Version: 1, Cluster: cluster, Target: target, Expires: time.Now().Unix() + 9, Nonce: hex.EncodeToString(nonce[:])}
-	return n.meshConnect(call, q, n.meshDirectory(call, cluster), false)
+	return n.meshConnect(call, q, n.routeDirectory(call, cluster, participation), false)
 }
 
 func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address, scope string) (net.Conn, error) {

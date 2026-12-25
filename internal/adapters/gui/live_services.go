@@ -206,6 +206,9 @@ func deviceUsageCard(p ServiceProjection, members map[string]hardwareReport, nam
 				route, age = "—", "—"
 			} else if d.Paused {
 				connection = "Paused"
+				if d.ParticipationPending && !d.Joining {
+					connection = "Pause pending"
+				}
 				route = "—"
 			}
 		}
@@ -251,6 +254,8 @@ func statusGuidance(devices []domain.ClusterDevice, now time.Time) string {
 		switch {
 		case d.AccessDenied:
 			tip = "Access denied. Ask a cluster administrator to review membership."
+		case d.Paused && d.ParticipationPending && !d.Joining:
+			tip = "Pause requested. Wait for confirmation before assuming service has stopped."
 		case d.Paused:
 			continue
 		case strings.HasPrefix(presence, "Retrying"):
@@ -296,6 +301,8 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 		available = "Incompatible"
 	case d.Joining:
 		available = "Catching up"
+	case d.Paused && d.ParticipationPending:
+		available = "Awaiting confirmation"
 	case d.Paused:
 		available = "Paused"
 	case d.ParticipationPending:

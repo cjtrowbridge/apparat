@@ -25,6 +25,12 @@ type meshDirectory struct {
 }
 
 func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirectory {
+	return n.routeDirectory(ctx, cluster, false)
+}
+
+// A pending pause or rejoin can be the last registration. Keep paired GUI
+// next hops for this originating control only, never as transit destinations.
+func (n *Runtime) routeDirectory(ctx context.Context, cluster string, participation bool) meshDirectory {
 	d := meshDirectory{workers: map[string]string{}, gui: map[string]string{}}
 	if n.inference != nil {
 		r, err := n.database.InferenceRoster(ctx)
@@ -53,7 +59,7 @@ func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirecto
 			return d
 		}
 		directory, err := n.database.TransitDirectory(ctx, user, identity.Fingerprint(n.Keys.Public()), cluster)
-		if err != nil || len(directory.Workers) == 0 {
+		if err != nil || len(directory.Workers) == 0 && !participation {
 			return d
 		}
 		return meshDirectory{user: user, binding: directory.Binding, workers: directory.Workers, gui: directory.Peers}
@@ -82,7 +88,7 @@ func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirecto
 			}
 		}
 	}
-	if len(d.workers) > 0 {
+	if len(d.workers) > 0 || participation {
 		peers, _ := n.database.GUIPeers(ctx, d.user)
 		for _, p := range peers {
 			d.gui[p.ID] = p.Host

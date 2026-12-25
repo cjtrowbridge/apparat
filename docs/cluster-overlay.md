@@ -13,6 +13,7 @@ A phone on separate Wi-Fi can use its VPN to reach a Linux peer with both VPN an
 | Can ping a GUI but no route | Confirm the saved identity, matching name resolution from the phone, running app, interface profile and explicit transit permission. Check port 44572 for a conflict. A pre-mesh release cannot relay. |
 | One worker missing | Check the intermediate peer's active directory and the LAN worker's listener on 44571. An old dynamic address can recover directly on that IP after pinned authentication. For a changed IP check system name resolution, then mesh reachability and local discovery. |
 | Changed key or denied login | Stop. Compare the installation fingerprint independently and have the owner verify admission, revocation and service permissions. |
+| Pause pending | The console stops ordinary sync immediately. It can retry the signed pause via a paired relay even for the last worker. Wait for the target and active peers to acknowledge it. This does not enable inbound transit to the paused worker. |
 | Paused, stale or retrying | Verify the worker's intended participation and refresh its inventory. Loss of contact leaves membership and history intact. |
 | Queue pending | Locate the session home or project owner, required validators and eligible executors. Check the job receipt before taking further action. |
 

@@ -28,8 +28,9 @@ func (n *Runtime) RequestSync() {
 
 func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 	type schedule struct {
-		next, last time.Time
-		failures   int
+		next, last      time.Time
+		failures        int
+		paused, joining bool
 	}
 	peers := map[string]schedule{}
 	timer := time.NewTimer(0)
@@ -49,13 +50,15 @@ func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 			workers, err := n.WorkerDirectory(ctx)
 			if err == nil {
 				for _, worker := range workers {
-					if worker.Paused && !worker.Joining {
+					if worker.Paused && !worker.Joining && (!worker.Admin || !worker.ParticipationPending) {
 						continue
 					}
 					key := user + "/" + worker.Fingerprint
 					s := peers[key]
 					now := time.Now()
-					if !now.Before(s.next) || activity && now.Sub(s.last) >= 5*time.Second {
+					transition := s.paused != worker.Paused || s.joining != worker.Joining
+					if transition || !now.Before(s.next) || activity && !worker.Paused && now.Sub(s.last) >= 5*time.Second {
+						s.paused, s.joining = worker.Paused, worker.Joining
 						request, cancel := context.WithTimeout(ctx, 25*time.Second)
 						delay, err := n.syncOne(request, db, worker, user)
 						cancel()
@@ -83,6 +86,9 @@ func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.ClusterDevice, user string) (time.Duration, error) {
 	if w.Joining {
 		return time.Second, n.finishRejoin(ctx, w)
+	}
+	if w.Paused {
+		return time.Minute, n.confirmPause(ctx, db, w, user)
 	}
 	a := persistence.Access{Cluster: w.Cluster, User: user, Device: identity.Fingerprint(n.Keys.Public())}
 	reads := n.beginWorkerReads()

@@ -91,6 +91,9 @@ func TestClusterConnectionStates(t *testing.T) {
 		check("Retrying", "Unavailable", "Apparat mesh", "network permissions")
 		d.Paused = true
 		via, latency = "—", "—"
+		d.ParticipationPending = true
+		check("Pause pending", "Awaiting confirmation", "—", "Pause requested")
+		d.ParticipationPending = false
 		check("Paused", "Paused", "—", "")
 		d.AccessDenied, d.Inventory, d.Admin = true, nil, false
 		check("Access denied", "Unavailable", "—", "administrator")

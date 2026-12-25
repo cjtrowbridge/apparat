@@ -220,3 +220,25 @@ func (db *DB) RosterAt(ctx context.Context, revision string) (domain.InferenceRo
 	}
 	return r, err
 }
+
+// PendingPause selects only the current unacknowledged pause addressed to
+// the worker itself. Never send the rest of the directory to a paused pin.
+func (db *DB) PendingPause(ctx context.Context, cluster, target string) (identity.Proposal, error) {
+	var p identity.Proposal
+	var raw []byte
+	err := db.sql.QueryRowContext(ctx, `SELECT body FROM device_participation d
+ WHERE cluster=? AND target=? AND json_extract(body,'$.Edit.Value')='paused'
+ AND NOT EXISTS(SELECT 1 FROM participation_ack a WHERE a.cluster=d.cluster AND a.target=d.target
+ AND a.worker=d.target AND a.command=d.id)`, cluster, target).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return p, nil
+	}
+	if err != nil {
+		return p, err
+	}
+	err = json.Unmarshal(raw, &p)
+	if err != nil || !p.Valid() || p.Edit.Target != target || p.Edit.Cluster != cluster || p.Edit.Value != "paused" {
+		return identity.Proposal{}, errors.New("invalid stored pause request")
+	}
+	return p, nil
+}

@@ -247,3 +247,56 @@ func refreshJoinRoutes(service string, directory []domain.ClusterDevice, cluster
 	raw, err := json.Marshal(updated)
 	return string(raw), true, err
 }
+
+// Only the pending control may reach the paused worker. Ordinary synchronization
+// stops until the administrator explicitly starts a rejoin.
+func (n *Runtime) confirmPause(ctx context.Context, db *persistence.DB, w domain.ClusterDevice, user string) error {
+	if !w.Admin || !w.ParticipationPending || w.AccessDenied || user != n.PlanningUser() {
+		return nil
+	}
+	reads := n.beginWorkerReads()
+	device := n.ChatTerminalDevice()
+	p, err := db.PendingPause(ctx, w.Cluster, w.Fingerprint)
+	if err != nil || p.Edit.ID == "" {
+		return err
+	}
+	c, err := n.openWorkerPaths(ctx, w)
+	if err != nil {
+		return err
+	}
+	if !c.Access.Admin || c.Access.Admission != "approved" || c.Access.Cluster != w.Cluster || c.Access.Device != device || c.Access.User != user {
+		return httpapi.ErrDenied
+	}
+	n.mu.Lock()
+	current := n.database == db && reads.controlCurrent(user, device, w.Fingerprint)
+	n.mu.Unlock()
+	if !current {
+		return domain.ErrWorkerReviewChanged
+	}
+	latest, err := db.PendingPause(ctx, w.Cluster, w.Fingerprint)
+	if err != nil || latest.Edit.ID != p.Edit.ID {
+		return err
+	}
+	confirmed, err := c.Participation(ctx, &p)
+	if err != nil {
+		return err
+	}
+	for _, result := range confirmed {
+		if result.Edit.Target != w.Fingerprint || result.Edit.Cluster != w.Cluster {
+			continue
+		}
+		if !result.Valid() {
+			return errors.New("invalid participation receipt")
+		}
+		if result.Edit.ID != p.Edit.ID {
+			err = db.SaveParticipation(ctx, result, false)
+			if err != nil {
+				return err
+			}
+		}
+		err = db.AcknowledgeParticipation(ctx, w.Fingerprint, result)
+		n.notifyInventory()
+		return err
+	}
+	return errors.New("worker pause acknowledgement missing")
+}

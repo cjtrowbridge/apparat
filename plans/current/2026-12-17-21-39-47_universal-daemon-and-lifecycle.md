@@ -418,3 +418,7 @@ Phase 10, Stage 0.5 and 0.7, V21 · CL-07 pause and rejoin. A navigation address
 Stage 0.5, M0 and V21 · CL-07 registration and update. Exercise policy ordering, stale confirmation, registration reversal and drain requests through the authenticated GUI relay on isolated legacy and managed worker databases. Do not run an updater or edit live admission.
 
 [Worker controls and delayed choices](../../journal/2026-12-24.md#worker-controls-and-delayed-choices) cover participation, alternate address, registration and update requests on disposable workers. Preserve live authorization and release checks separately.
+
+Phase 10, Stage 0.4–0.7 and V21 · [0.2.70 packaged reproduction](../../journal/2026-12-24.md#0270-delivery-and-device-controls). The console skips a paused worker before delivering the explicit signed pause. For CL-07, deliver only the pending participation control to the pinned destination with bounded retry, keep reporting pending until acknowledged, and preserve routine traffic suspension. Check a single worker over a relay, active work denial and resume, and repeat the private packaged test. Do not change deployed participation.
+
+[Pending pause delivery](../../journal/2026-12-24.md#pending-pause-delivery) passed the single-registration relay test. Check both stores and the attached display after packaging. No deployed worker was paused.

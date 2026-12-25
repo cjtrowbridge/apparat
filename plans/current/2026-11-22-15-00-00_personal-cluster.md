@@ -210,3 +210,7 @@ Verify Back, reopening the same action, loss of authority and double activation 
 Phase 10 and Stage 0.5 · CL-07. In a disposable routed console, delay local participation and alternate-address writes past an access withdrawal or another edit. Verify current authority, unchanged request context and persisted outcome, including the ability to pause while offline.
 
 [Worker controls and delayed choices](../../journal/2026-12-24.md#worker-controls-and-delayed-choices) cover participation, alternate address, registration and update requests on disposable workers. Preserve live authorization and release checks separately.
+
+Phase 10, Stage 0.4–0.7 and V21 · [0.2.70 packaged reproduction](../../journal/2026-12-24.md#0270-delivery-and-device-controls). The console skips a paused worker before delivering the explicit signed pause. For CL-07, deliver only the pending participation control to the pinned destination with bounded retry, keep reporting pending until acknowledged, and preserve routine traffic suspension. Check a single worker over a relay, active work denial and resume, and repeat the private packaged test. Do not change deployed participation.
+
+[Pending pause delivery](../../journal/2026-12-24.md#pending-pause-delivery) passed the single-registration relay test. Check both stores and the attached display after packaging. No deployed worker was paused.

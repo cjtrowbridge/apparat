@@ -6,6 +6,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -221,4 +222,79 @@ func TestRoutedMachineControls(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestPauseOnlyWorker(t *testing.T) {
+	ctx := t.Context()
+	owner := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	w := workerFixture(t, owner.person, owner.device, provider.port)
+	n, relay := routeFixtureClients(t, owner.person, owner.device, provider.port, &w)
+	_, err := w.c.Sync(ctx, n.database)
+	mustInference(t, err)
+	n.syncHint = make(chan struct{}, 1)
+	choose := func(state string) {
+		t.Helper()
+		page, e := n.participationPage(ctx, domain.ClusterRoute{Worker: w.peer.ID, Target: state})
+		mustInference(t, e)
+		mustInference(t, page.Options[0].Run(ctx, ""))
+	}
+	read := func() domain.ClusterDevice {
+		t.Helper()
+		rows, e := n.WorkerDirectory(ctx)
+		mustInference(t, e)
+		return rows[0]
+	}
+	relay.Keys.Lock()
+	choose("paused")
+	stale := read()
+	if !stale.ParticipationPending {
+		t.Fatal("offline single worker incorrectly acknowledged")
+	}
+	ordinary := n.meshDirectory(ctx, stale.Cluster)
+	control := n.routeDirectory(ctx, stale.Cluster, true)
+	if len(ordinary.workers)+len(ordinary.gui) != 0 || len(control.gui) != 1 ||
+		n.permitMesh(ctx, meshRequest{Target: stale.Fingerprint}, n.ChatTerminalDevice(), control) {
+		t.Fatal("pause control route changed ordinary transit eligibility")
+	}
+	mustInference(t, relay.Keys.Unlock(""))
+	lifetime, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		n.reconcile(lifetime, n.database)
+	}()
+	defer func() {
+		cancel()
+		<-done
+	}()
+	wait := func(state string) {
+		t.Helper()
+		until := time.Now().Add(12 * time.Second)
+		for time.Now().Before(until) {
+			events, e := w.p.db.DeviceParticipation(ctx, w.c.Access.Cluster)
+			mustInference(t, e)
+			row := read()
+			if len(events) == 1 && events[0].Edit.Value == state && !row.ParticipationPending && row.Paused == (state == "paused") {
+				return
+			}
+			time.Sleep(40 * time.Millisecond)
+		}
+		t.Fatal("worker and console did not converge", state)
+	}
+	wait("paused")
+	relay.Keys.Lock()
+	_, err = n.syncOne(ctx, n.database, stale, owner.person.Fingerprint())
+	mustInference(t, err)
+	mustInference(t, relay.Keys.Unlock(""))
+	_, err = w.c.Inventory(ctx)
+	if err == nil {
+		t.Fatal("worker still served inventory after confirmed pause")
+	}
+	choose("joining")
+	wait("active")
+	_, err = w.c.Inventory(ctx)
+	mustInference(t, err)
+	choose("paused")
+	wait("paused")
 }

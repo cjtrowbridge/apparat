@@ -100,7 +100,8 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 		// challenge. Copy only its reported count after worker approval.
 		var relays atomic.Int32
 		dial := func(call context.Context, _, _ string) (net.Conn, error) {
-			conn, err := n.meshDial(call, w.Cluster, w.Fingerprint)
+			control := w.Paused && w.Admin && (w.Joining || w.ParticipationPending)
+			conn, err := n.meshWorkerDial(call, w.Cluster, w.Fingerprint, control)
 			if err == nil {
 				report, ok := conn.(*reportedStream)
 				if ok && !report.stale {

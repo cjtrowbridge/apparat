@@ -113,7 +113,7 @@ In a planning or project conversation, activate the model name above the editor 
 
 When two devices share a name, use the fingerprint under the device name to select one with the D-pad. Saying the shared name in an open command presents separate paths. Verify selection survives a directory reorder and that a removed device cannot open through an earlier choice.
 
-Pause device, Resume device and Cancel resume open the selected worker through the command directory or voice. Move to the participation icon above System resources and use A, Enter or a tap to change it. A stale action must never perform the opposite operation. TestParticipationNavigation exercises both layouts.
+Pause device, Resume device and Cancel resume open the selected worker through the command directory or voice. Move to the participation icon above System resources and use A, Enter or a tap to change it. A stale action must never perform the opposite operation. Before confirmation, check for Pause pending in Status and waiting for confirmation in Devices. TestParticipationNavigation exercises both layouts.
 
 Cluster Status occupies the former Local Services selector. Select it with normal Cluster navigation to inspect hardware, devices and recent worker performance. Select Text Generation under Inference Types for per-host hardware and benchmark tables. Live refresh preserves the current list and detail scroll positions. Pool task filters, keyboard and D-pad activation open the same inference input and output details as touch. Global and project conversation refreshes preserve the compose draft.
 

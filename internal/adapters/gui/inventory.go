@@ -379,12 +379,14 @@ func (g *Game) deviceParticipationControl(parent *widget.Container, opt particip
 		switch {
 		case w.Joining:
 			icon, status = "23f8", "Not serving requests. Waiting for replica catch-up."
+		case w.Paused && w.ParticipationPending:
+			icon, status = "23f8", "Pause requested. Waiting for confirmation."
 		case w.Paused:
 			icon, status = "23f8", "Not serving requests."
 		case w.Inference != nil && w.Inference.OfflineSince > 0:
 			status = "Enabled. Waiting for the worker to reconnect."
 		}
-		if w.ParticipationPending && !w.Joining {
+		if w.ParticipationPending && !w.Joining && !w.Paused {
 			status += " Synchronizing with active workers."
 		}
 		row := controlRow(parent)

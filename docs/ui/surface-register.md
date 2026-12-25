@@ -1653,7 +1653,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 14 | Reject an old action after withdrawal, another edit or a new join. |
 | 15 | Wait for a response while a local request is outstanding. |
 | 16 | No control without a matching worker. |
-| 17 | A current offline choice can persist locally. Check propagation after return. |
+| 17 | Pause the sole worker offline. Expect Pause pending until it acknowledges. Check inventory refusal after delivery and successful inventory after resume. |
 | 18 | Demotion removes the action. Losing connectivity alone does not revoke access. |
 | 19 | No text input. Persist one signed change locally. |
 | 20 | Read back the latest target state before accepting another action. |
