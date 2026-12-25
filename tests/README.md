@@ -13,7 +13,7 @@ Tests here should avoid network access and should not require GUI libraries. Go 
 
 ## Source inventory
 
-- `build_pipeline_test.py`: Checks build pipeline test behavior with isolated unittest fixtures.
+- `build_pipeline_test.py`: Checks build pipeline test behavior with isolated unittest fixtures. The Linux receiver test feeds interrupted and complete streams to the installer shell body in a private home with a minimal PATH and inert service commands. It checks digest rejection, cleanup, termination of its own receiver and retry without SSH or live services. The hard-kill case leaves a private partial until fixture cleanup.
 - `code_size_test.py`: Checks code size test behavior with isolated unittest fixtures.
 - `directory_docs_test.py`: Checks directory docs test behavior with isolated unittest fixtures.
 - `gitingest_artifact_test.py`: Checks gitingest artifact test behavior with isolated unittest fixtures.
@@ -73,7 +73,7 @@ python3 scripts/build_gate.py -- javac -d .tmp/update-policy android/apparat/src
 python3 scripts/build_gate.py -- java -cp .tmp/update-policy com.cjtrowbridge.apparat.UpdateEligibilityTest
 ```
 
-FirstStartTest in discovery_test.py uses temporary policy databases and a simulated profile inventory to check individual incoming edits, retained transit, delayed setup and stale revisions. Run the complete discovery suite on Linux with loopback socket access.
+FirstStartTest in discovery_test.py uses temporary policy databases and a simulated profile inventory to check individual incoming edits, retained transit, delayed setup and stale revisions. Run the complete discovery suite on Linux with loopback socket access. The client-only case simulates unavailable profile enumeration and checks that a second setup cannot broaden the saved choice.
 
 BootstrapTest checks the complete anonymous JSON error, absence of diagnostic data, loopback withdrawal and a simulated child startup delayed across a grant change. The startup races intercept bind or activation. They do not authorize external listeners.
 

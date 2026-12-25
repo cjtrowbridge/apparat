@@ -232,6 +232,8 @@ On 0.1.x the GUI process can own the only path to remote workers. Closing it can
 Prepare a worker or a non-compute node under its own OS account.
 Check the OS user and privileges, existing installation, boot policy, key protection and available interfaces before setup. Retain the same device identity on adoption. For 0.1.x use knowledge/apparat/nodes/how-to-add-a-node. For each supported release, verify service readiness and the intended cluster role separately. A signature check cannot establish membership.
 
+For standalone Linux terminal setup stop the service first. Under the service account, verify the runtime root before running apparatd identity-setup. Keep credentials in the terminal. Verify the reported key state as well as the exit code, especially on earlier builds that could return success while locked. If the key was saved but network selection failed, keep it. With owner approval run apparatd network-setup none on the same root for a first client-only selection. Existing selections win. Verify incoming and transit choices with apparatd api-list before starting. See knowledge/apparat/installation/first-run/linux for managed installations.
+
 ## knowledge/apparat/installation/inference-server
 Enable compute only on an explicitly selected host.
 Confirm model ownership, GPU inventory, memory limits and available storage. Review existing provider containers, model volumes, drivers and network bindings before changing anything. Preserve shared provider state. Check knowledge/apparat/inference/how-to-install-and-optimize-docker-ollama and knowledge/apparat/inference/test-worker-readiness. Record refused or untested configurations separately from measured capability.

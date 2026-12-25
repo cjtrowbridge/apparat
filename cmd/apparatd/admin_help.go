@@ -22,7 +22,7 @@ func administrativeHelp(args []string, out io.Writer) bool {
 		operation = "Ask the running Linux owner to drain and exit. Close clients and finish active work before retrying a deferred upgrade. Verify service exit before switching packages."
 	case "identity-setup":
 		synopsis = "[--generate-if-missing] [--runtime-dir ABSOLUTE_PATH]"
-		operation = "Stop the node and run in the service account terminal. Review the hostname, key and first network selection. The generation flag creates an unprotected worker key only when missing. Recover existing keys before retrying."
+		operation = "Stop the node and run in the service account terminal. Review the hostname, key and first network selection. The generation flag creates an unprotected worker key only when missing. Incomplete key setup or failed unlock exits nonzero. If only network selection failed, run network-setup on the same root."
 	case "initialize-worker":
 		synopsis = "--runtime-dir NEW_ABSOLUTE_PATH < worker.json"
 		operation = "On Linux, initialize an unattended worker from version 1 JSON in a new private root. Check the hostname, owner and explicit interface list before retrying."

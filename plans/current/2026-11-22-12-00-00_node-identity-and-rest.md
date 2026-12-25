@@ -183,3 +183,9 @@ Use the [release race selection](../../journal/2026-12-22.md#phase-10--identity-
 ### Phase 10 · Ordering recovery after device loss
 
 [Two isolated installations](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) used a restored synthetic owner and different device keys. Both the existing authorization and fresh login failed for the explicitly revoked device. Check the [API description](../../docs/api.md#pinned-worker-api) and nested proposal fields with TestWorkerSchemaFields. The [Android listener census](../../journal/2026-12-24.md#0261-delivery-and-bridge-baseline) was unavailable through the system shell and remains open.
+
+### Phase 10 · Linux terminal completion and client-only setup
+
+The [fresh terminal failure](../../journal/2026-12-24.md#phase-10--fresh-terminal-setup-failure) affects first-run identity and explicit network selection in V11 and Stage 0.4. Require successful unlock before reporting completion, prepare private database storage for an initialized node and preserve earlier grant choices. Verify cancellation, wrong and valid passwords, client-only selection and existing-identity recovery through the Linux entry point. Keep unattended installation behavior unchanged.
+
+[Linux CLI and discovery tests](../../journal/2026-12-24.md#phase-10-and-v11--linux-client-only-selection) covered encrypted generation, client-only setup, interrupted selection, unlock outcomes and fingerprint continuity. Retain independent desktop conversion and native platform checks.

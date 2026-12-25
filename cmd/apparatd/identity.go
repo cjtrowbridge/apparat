@@ -97,8 +97,13 @@ func setupIdentity(args []string) int {
 	}
 	fresh := session.State() == "missing"
 	session.Setup(dialog)
-	fmt.Println("Node identity:", session.State())
-	if fresh && session.State() == "unlocked" {
+	state := session.State()
+	fmt.Println("Node identity:", state)
+	if state != "unlocked" {
+		fmt.Fprintln(os.Stderr, "Identity setup incomplete. Retry with the original key or unlock method.")
+		return 1
+	}
+	if fresh {
 		return setupNetworks(cfg, nil)
 	}
 	return 0
@@ -211,14 +216,25 @@ func workspaceAccess(args []string) int {
 
 // First-install selection runs before the worker starts accepting connections.
 func setupNetworks(cfg config.Config, names []string) int {
-	ctx := context.Background()
-	db, err := persistence.Open(ctx, cfg.DatabasePath)
-	if err != nil {
+	// Offline identity setup can precede the first daemon start. Only an
+	// initialized identity may bootstrap storage in a previously unused root.
+	dir := filepath.Dir(cfg.DatabasePath)
+	_, statErr := os.Stat(dir)
+	if os.IsNotExist(statErr) && identity.Classify(cfg.IdentityDir) == identity.StatusReady {
+		statErr = os.Mkdir(dir, 0700)
+	}
+	if statErr != nil {
+		fmt.Fprintln(os.Stderr, "Check the node identity and runtime data directory before network setup.")
 		return 1
 	}
-	err = db.Migrate(ctx)
-	_ = db.Close()
+	ctx := context.Background()
+	db, err := persistence.Open(ctx, cfg.DatabasePath)
+	if err == nil {
+		err = db.Migrate(ctx)
+		_ = db.Close()
+	}
 	if err != nil {
+		fmt.Fprintln(os.Stderr, "Cannot initialize network settings. Check the runtime database and retry network-setup.")
 		return 1
 	}
 	cmd := discovery.Command(ctx, append([]string{"setup-networks", cfg.DatabasePath}, names...)...)

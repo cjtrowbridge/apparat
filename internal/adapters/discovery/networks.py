@@ -4,7 +4,7 @@ Embedded with linux.py, sharing its rule discovery and persisted network policy.
 def setup_networks(db, requested):
     if db.execute("SELECT 1 FROM local_runtime WHERE key IN (?, 'bootstrap_enabled')", (KEY,)).fetchone():
         return
-    choices = profiles()
+    choices = {} if requested == ["none"] else profiles()
     if not requested:
         with open("/dev/tty", "w") as out, open("/dev/tty") as inp:
             print("Select network interfaces for Apparat to use", file=out)

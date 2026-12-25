@@ -730,3 +730,5 @@ The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-han
 [0.2.62 delivery and first-contact profile](../../journal/2026-12-24.md#0262-delivery-and-first-contact-profile) directs the Phase 10 Stage 0.1 and 0.4 investigation. Limit interactive route reads to active pins and device-specific peer addresses. Verify withdrawal, retirement and identity isolation and repeat first-contact measurements before accepting the change. Keep both connection checks and the Stage 0.8 dependency.
 
 [Interactive route cost](../../journal/2026-12-24.md#stage-01--interactive-route-cost) fell by 17.7 percent for routed first contact. Retain the narrower directory and repeat under real endpoint movement. [Rendered checks](../../journal/2026-12-24.md#m0-and-v21--device-table) cover the connection and capability distinction at two widths. The physical gate remains open.
+
+[0.2.63 delivery](../../journal/2026-12-24.md#0263-delivery) qualified the route change. Continue Stage 0.4 with the [Linux terminal setup correction](../../journal/2026-12-24.md#phase-10--fresh-terminal-setup-failure). Use an isolated root and explicitly choose no ingress.

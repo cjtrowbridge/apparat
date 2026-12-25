@@ -361,3 +361,17 @@ Compare the existing 0.2.19 bridge release and current 0.2.58 package on Steam M
 Under the existing Phase 10 M5 regression scope and M0 inventory, finish the connection, inference and usage records for CL-02. Exercise their independence from the retained route at both reference widths. Compare a current contact with a stale report, unavailable service, paired capabilities, partial synchronization and independently observed lifetime counters. Leave later Cluster Status expansion behind the Stage 0 gate.
 
 [Device table evidence](../../journal/2026-12-24.md#m0-and-v21--device-table) covers all five CL-02 records and rendered travel to both final columns. Keep physical input and provider accounting separate. [Matched local route samples](../../journal/2026-12-24.md#stage-01--interactive-route-cost) returned both medians inside the investigation budget.
+
+### V11 · Linux standalone setup
+
+[Terminal completion and recovery](../../journal/2026-12-24.md#phase-10-and-v11--linux-client-only-selection) verified offline selection with no profile tools. The managed installer and native credentials have separate entry points. Keep remote transfer interruption and physical first-run qualification open.
+
+V11 and V13, existing Linux worker installer. Run the actual remote shell body locally with a disposable home, a synthetic worker and isolated service commands. Interrupt the byte stream at several offsets, compare the prior selection and service events, then retry the complete payload and a duplicate. Separate the receiver behavior from SSH transport and live activation.
+
+[Five invalid streams and two successful selections](../../journal/2026-12-24.md#v11-and-v13--worker-installer-stream-interruption) passed with the actual shell receiver and a private service fixture. Keep the live transport and process-loss cases distinct.
+
+Extend the receiver rehearsal to loss of the isolated shell during a partial write. Confirm the existing worker stays selected, the abandoned partial remains private and inert, and retry uses independent staging. Restrict the fault to the child created by the test.
+
+V11 transfer check on the authorized trashcan0 test host. Repeat the SSH stream loss against a uniquely named private temporary home with a synthetic payload, inert service commands and no live node paths. Interrupt only the test SSH client. Verify the existing fixture selection, retry, remove the disposable home and confirm the installed worker process stayed unchanged.
+
+[SSH interruption on trashcan0 and local receiver loss](../../journal/2026-12-24.md#v11--ssh-loss-and-receiver-process-loss) preserved the earlier selection. Hard receiver loss left a private partial. Both complete retries used new staging. Keep real service activation and migration rollback as separate observations.

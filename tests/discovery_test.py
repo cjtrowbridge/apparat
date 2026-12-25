@@ -224,6 +224,17 @@ class FirstStartTest(unittest.TestCase):
                     self.assertEqual(view()["Selected"],[self.overlay])
                     self.assertEqual(view()["Transit"],[])
 
+    def test_client_only_without_resolver(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("create table local_runtime(key text primary key,value text,rev integer)")
+        with patch.object(discovery, "profiles", side_effect=OSError):
+            discovery.setup_networks(db, ["none"])
+            discovery.setup_networks(db, ["eth0"])
+            self.assertFalse(discovery.enabled(db))
+            self.assertEqual(discovery.saved(db), [])
+            self.assertFalse(discovery.transit(db))
+
     def test_network_selection_and_upgrade(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)

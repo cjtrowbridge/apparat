@@ -52,6 +52,87 @@ class BuildPipelineTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 install_worker.qualified_worker("Linux armv7l", report)
 
+    @unittest.skipUnless(install_worker.platform.system() == "Linux", "Linux worker receiver")
+    def test_worker_receiver_interrupted_transfer(self):
+        import hashlib
+        import shutil
+        import subprocess
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory(prefix="worker receiver ") as directory:
+            home = Path(directory)
+            tools = home / "tools"
+            tools.mkdir()
+            for name in ("uname", "mkdir", "flock", "mktemp", "cat", "sha256sum",
+                         "chmod", "cmp", "mv", "id", "rm"):
+                (tools / name).symlink_to(shutil.which(name))
+            for name in ("systemctl", "loginctl"):
+                tool = tools / name
+                tool.write_text('#!/bin/sh\necho "' + name + ' $*" >> "$HOME/events"\n')
+                tool.chmod(0o700)
+            # Both real service managers are unreachable through this PATH.
+            env = {"HOME": directory, "PATH": str(tools)}
+            installed = home / ".local/bin/apparatd"
+            installed.parent.mkdir(parents=True)
+            installed.write_bytes(b"previous")
+            events = home / "events"
+            candidate = b'#!/bin/sh\necho "candidate $1" >> "$HOME/events"\n'
+            digest = hashlib.sha256(candidate).hexdigest()
+            platform = subprocess.check_output(["uname", "-sm"], text=True).strip()
+
+            argv = ["/bin/sh", "-c", install_worker.INSTALL, "install-worker",
+                    digest, "fixture", platform, "none"]
+
+            def staging():
+                return {p for p in installed.parent.glob(".apparat-install.*") if p.is_dir()}
+
+            def receive(payload):
+                events.write_text("")
+                before = staging()
+                result = subprocess.run(argv, cwd=home, env=env, input=payload,
+                                        capture_output=True, timeout=10)
+                self.assertEqual(staging(), before)
+                return result.returncode, events.read_text().splitlines()
+
+            for partial in (b"", candidate[:len(candidate)//2], candidate[:-1], candidate[:-1]+b"x", candidate+b"x"):
+                with self.subTest(length=len(partial)):
+                    code, calls = receive(partial)
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual(calls, ["systemctl --user show-environment"])
+                    self.assertEqual(installed.read_bytes(), b"previous")
+            events.write_text("")
+            chunk = candidate[:12]
+            with subprocess.Popen(argv, cwd=home, env=env, stdin=subprocess.PIPE,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as shell:
+                try:
+                    shell.stdin.write(chunk)
+                    shell.stdin.flush()
+                    deadline = time.monotonic() + 5
+                    while time.monotonic() < deadline:
+                        files = list(installed.parent.glob(".apparat-install.*/apparatd"))
+                        if files and files[0].stat().st_size == len(chunk):
+                            break
+                        time.sleep(.01)
+                    else:
+                        self.fail("receiver never staged the first chunk")
+                finally:
+                    shell.kill()
+                    shell.wait(timeout=5)
+            self.assertEqual(installed.read_bytes(), b"previous")
+            self.assertEqual(events.read_text().splitlines(), ["systemctl --user show-environment"])
+            abandoned, = staging()
+            partial = abandoned / "apparatd"
+            self.assertEqual(partial.stat().st_mode & 0o777, 0o600)
+            for action in ("restart", "start"):
+                code, calls = receive(candidate)
+                self.assertEqual(code, 0)
+                self.assertEqual(installed.read_bytes(), candidate)
+                self.assertEqual(partial.read_bytes(), chunk)
+                self.assertEqual(installed.stat().st_mode & 0o777, 0o700)
+                self.assertIn("candidate network-setup", calls)
+                self.assertIn("systemctl --user " + action + " apparatd.service", calls)
+                self.assertEqual(calls[-1], "systemctl --user is-active --quiet apparatd.service")
+
     def test_windows_artifact_uses_exe_suffix(self):
         path = build.artifact_path("windows", "amd64", "apparat")
         self.assertEqual(path.as_posix().split("/")[-5:], ["releases", "windows", "amd64", "apparat", "latest.exe"])

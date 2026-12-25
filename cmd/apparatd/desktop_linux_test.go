@@ -3,6 +3,8 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"os"
@@ -13,6 +15,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -131,5 +134,132 @@ func TestFreshWorker(t *testing.T) {
 	err = db.ReserveOwner(t.Context(), pin, identity.Fingerprint([]byte("other")))
 	if err == nil {
 		t.Fatal("owner reservation lost")
+	}
+}
+
+// Run the real terminal dispatcher with a private PTY. Wait for getpass before
+// writing fixture input. Never echo captured prompts in test failures.
+func TestTerminalIdentitySetup(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "node")
+	keys := identity.NewSession(filepath.Join(root, "identity"))
+	err := keys.SetHostname("cli-fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tools := t.TempDir()
+	err = os.WriteFile(filepath.Join(tools, "ip"), []byte("#!/bin/sh\necho '[]'\n"), 0700)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const password = "disposable-test-input"
+	type reply struct{ prompt, value string }
+	runSetup := func(want int, answers ...reply) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, "script", "-qec", `exec "$TEST_APPARATD" '-test.run=^TestDesktopCLI$' -- identity-setup --runtime-dir "$APPARAT_RUNTIME_DIR"`, "/dev/null")
+		cmd.Env = append(os.Environ(), "PATH="+tools, "SHELL=/bin/sh", "GORACE=atexit_sleep_ms=0", "TEST_APPARATD="+os.Args[0], "APPARAT_RUNTIME_DIR="+root)
+		cmd.WaitDelay = time.Second
+		input, e := cmd.StdinPipe()
+		if e != nil {
+			t.Fatal(e)
+		}
+		output, e := cmd.StdoutPipe()
+		if e != nil {
+			t.Fatal(e)
+		}
+		e = cmd.Start()
+		if e != nil {
+			t.Fatal(e)
+		}
+		reader := bufio.NewReader(output)
+		var transcript bytes.Buffer
+		for {
+			b, readErr := reader.ReadByte()
+			if readErr != nil {
+				break
+			}
+			transcript.WriteByte(b)
+			if len(answers) > 0 && bytes.HasSuffix(transcript.Bytes(), []byte(answers[0].prompt)) {
+				_, e = input.Write([]byte(answers[0].value + "\n"))
+				if e != nil {
+					break
+				}
+				answers = answers[1:]
+			}
+		}
+		_ = input.Close()
+		waitErr := cmd.Wait()
+		if e != nil || len(answers) > 0 || cmd.ProcessState.ExitCode() != want || ctx.Err() != nil {
+			t.Fatal("terminal setup", waitErr, "unanswered prompts", len(answers), "wanted", want)
+		}
+		if bytes.Contains(transcript.Bytes(), []byte(password)) {
+			t.Fatal("terminal echoed the private input")
+		}
+	}
+	const choose = "Enter to cancel:"
+	const ask = "Password: "
+	runSetup(1, reply{choose, ""})
+	if keys.State() != "missing" {
+		t.Fatal("cancellation selected a key")
+	}
+	runSetup(0, reply{choose, "2"}, reply{choose, "1"}, reply{ask, password}, reply{ask, password}, reply{choose, "2"}, reply{"none for client only", "none"})
+	before, e := identity.DeviceFingerprint(filepath.Join(root, "identity"))
+	if e != nil || keys.State() != "password" {
+		t.Fatal("missing encrypted key")
+	}
+	info, e := os.Stat(filepath.Join(root, "data"))
+	if e != nil || info.Mode().Perm() != 0700 {
+		t.Fatal("missing private storage")
+	}
+	runSetup(1, reply{ask, "wrong-" + password})
+	runSetup(1, reply{ask, ""})
+	runSetup(0, reply{ask, password})
+	after, e := identity.DeviceFingerprint(filepath.Join(root, "identity"))
+	if e != nil || before != after {
+		t.Fatal("unlock changed the node")
+	}
+	db, e := persistence.Open(t.Context(), filepath.Join(root, "data", "apparat.db"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer func() {
+		_ = db.Close()
+	}()
+	grants, e := db.TransitGrants(t.Context())
+	if e != nil || len(grants) > 0 {
+		t.Fatal("client only setup enabled transit")
+	}
+}
+
+// A pre-existing encrypted identity can finish a failed network selection
+// without opening a listener or replacing the original device key.
+func TestNetworkSetupAfterIdentity(t *testing.T) {
+	root := t.TempDir()
+	cfg, err := config.Load(config.Options{Args: []string{"--runtime-dir", root}, DefaultMode: config.ModeHeadless})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if setupNetworks(cfg, []string{"none"}) == 0 {
+		t.Fatal("network setup accepted an empty root")
+	}
+	_, err = os.Stat(filepath.Dir(cfg.DatabasePath))
+	if !os.IsNotExist(err) {
+		t.Fatal("created storage without an identity")
+	}
+	key := identity.NewSession(cfg.IdentityDir)
+	err = key.Install(nil, "", "password", "synthetic fixture", "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin := identity.Fingerprint(key.Public())
+	key.Lock()
+	t.Setenv("PATH", t.TempDir())
+	if setupNetworks(cfg, []string{"none"}) != 0 || setupNetworks(cfg, []string{"unused"}) != 0 {
+		t.Fatal("client-only retry needed network discovery or changed settings")
+	}
+	after, err := identity.DeviceFingerprint(cfg.IdentityDir)
+	if err != nil || pin != after || key.State() != "password" {
+		t.Fatal("network setup changed identity")
 	}
 }

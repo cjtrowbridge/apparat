@@ -6,6 +6,14 @@ The GUI inspects the active signing identity on startup. If keys are missing, th
 
 Apparat verifies a new pair before switching a private `identity/active.json` pointer to its generation. The previously active files remain available for recovery. A surviving valid manifest constrains which key can be restored. The current implementation protects the private key with the existing Argon2id/XChaCha20-Poly1305 format. System enrollment uses a randomly generated secret protected by the selected OS facility. Save a password-protected portable recovery copy when offered, especially with device-bound protection. Moving the active directory alone may not transfer access to its system credential.
 
+## Linux terminal setup
+
+Stop the node and use the service account in a terminal. Set `APPARAT_RUNTIME_DIR` to the same absolute installation root for every command. Run `apparatd identity-setup`. Confirm the device name if asked. Restore the original key on a returning installation. On a new root, confirm generation and enter the same password twice at the hidden prompts. Keep the recovery copy private. The separate unattended generation flag writes an owner-only unencrypted key.
+
+Cancelling key selection or failing to unlock leaves setup incomplete and returns a nonzero status. Retry with the original key. Unlock here lasts for the offline command only. A fresh interactive installation then asks for interfaces. Choosing an interface grants both incoming connections and authenticated transit on that selection. Enter `none` for client-only operation.
+
+If the key was saved and network selection failed, keep the key. Check that the account can write the runtime directory. Run `apparatd network-setup none` on that same root to finish client-only setup even without profile discovery tools. A valid identity permits creation of a missing private data directory. Existing network selections take precedence. With network utilities available, inspect `apparatd api-list` and verify both incoming and transit lists before starting the service. To change an existing selection follow [network grant instructions](cluster-overlay.md).
+
 The following sections describe the wider Phase 10 design, including additional protection management, authenticated HTTP and enrollment.
 
 ## One signing identity per node root
