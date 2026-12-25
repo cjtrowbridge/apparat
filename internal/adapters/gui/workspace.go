@@ -35,7 +35,7 @@ type workspacePanel struct {
 	terminalWait                                 *domain.ChatTerminalWait
 	lastChatRequest                              domain.WorkspaceRequest
 	agentThread, chatDraft                       bool
-	threadTitle                                  string
+	threadTitle, terminalDraft                   string
 	cursor                                       string
 	virtualDirs                                  map[string]bool
 	outputDetails                                string
@@ -57,6 +57,17 @@ type workspacePanel struct {
 	surface                                      *documentSurface
 }
 
+func (w *workspacePanel) baseRequest(action string, level domain.ThinkingLevel) domain.WorkspaceRequest {
+	if strings.HasPrefix(action, "terminal-") {
+		return w.terminalRequest(action)
+	}
+	file := w.path
+	if file == "" {
+		file = w.dir
+	}
+	return domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, ContextOverride: w.contextOverride, ThinkingOverride: level, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
+}
+
 func (g *Game) workspaceRequest(action string) {
 	g.workspaceRequestWithThinking(action, g.projects.workspace.thinkingOverride)
 }
@@ -71,11 +82,7 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 	if g.projects.pending != nil {
 		return
 	}
-	file := w.path
-	if file == "" {
-		file = w.dir
-	}
-	q := domain.WorkspaceRequest{Approved: action == "run", ProjectID: w.id, Action: action, ContextOverride: w.contextOverride, ThinkingOverride: level, Path: file, Base: w.base, Thread: w.thread, Text: strings.Join(w.lines, "\n"), Argument: w.argument}
+	q := w.baseRequest(action, level)
 	if action == "post" || action == "post-with-run" {
 		pane := g.planning.terminals[modelAddress{w.id, w.thread}]
 		if pane != nil {
@@ -143,9 +150,6 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 		}
 		w.lastChatRequest = q
 	}
-	if strings.HasPrefix(action, "terminal-") {
-		q.ID = w.runID
-	}
 	switch q.Action {
 	case "threads", "agent-chat", "chat":
 		w.readingChat = q.Action
@@ -201,6 +205,10 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		}
 		if errors.Is(r.err, httpapi.ErrDenied) {
 			g.clearDeniedWorkspaceRows()
+			switch r.request.Action {
+			case "terminal-list", "terminal-history", "terminal-screen":
+				g.withdrawWorkspaceTerminal()
+			}
 		}
 		w.report = r.err.Error()
 		if review || r.request.Action == "save" {
@@ -231,17 +239,8 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.mode = "file"
 	}
 	switch q.Action {
-	case "terminal-list":
-		w.choices = v.Choices
-		w.cursor = v.Cursor
-	case "terminal-history":
-		w.cursor = v.Cursor
-	case "terminal-start", "terminal-stop", "terminal-take", "terminal-input", "terminal-screen", "terminal-resize":
-		w.mode = "terminal-session"
-		w.selected.State = v.Detail
-		if q.Action == "terminal-input" && (q.Argument == w.message || q.Argument == w.message+"\r") {
-			w.message = ""
-		}
+	case "terminal-list", "terminal-history", "terminal-start", "terminal-stop", "terminal-take", "terminal-input", "terminal-screen", "terminal-resize":
+		w.applyTerminal(q, v)
 	case "changes":
 		w.changes = v.Changes
 	case "review":

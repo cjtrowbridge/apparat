@@ -58,7 +58,6 @@ type planningUI struct {
 	send, saveTitle            *widget.Button
 	titleField                 widget.Focuser
 	focusTitle                 bool
-	voiceSession               *planningSession
 }
 
 func (g *Game) newPlanning() {
@@ -85,7 +84,6 @@ func (g *Game) detachPlanning() {
 	if g.globalField != nil && g.voice.canvas != nil && g.voice.field == g.globalField {
 		g.cancelPTT()
 	}
-	p.voiceSession = nil
 	if p.current != nil {
 		p.current.draft = g.globalDraft
 		if p.pane != nil {
@@ -155,7 +153,6 @@ func (g *Game) enterPlanningVoice() {
 		g.newPlanning()
 	}
 	g.openGlobalPrompt()
-	g.planning.voiceSession = g.planning.current
 }
 
 func (g *Game) submitPlanning() {

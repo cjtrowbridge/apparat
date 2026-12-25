@@ -86,11 +86,7 @@ func (g *Game) applyLiveDirectory() {
 		f.discardWorkspaceReply = f.pending != nil
 		g.stopFolderCheck()
 		if l.session != "" {
-			w.mode = "terminal"
-			w.runID, w.message, w.argument, w.cursor = "", "", "", ""
-			w.selected = domain.WorkspaceChoice{}
-			w.choices = nil
-			g.terminalOutput = nil
+			g.withdrawWorkspaceTerminal()
 			w.report = "Terminal access was withdrawn."
 		} else {
 			// Recheck registrations once after any older read drains. A

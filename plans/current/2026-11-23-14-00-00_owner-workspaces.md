@@ -221,3 +221,13 @@ PR-16.attach · [Direct and routed owner submissions](../../journal/2026-12-25.m
 [PR-16 attachment selection and withdrawal](../../journal/2026-12-25.md#pr-16-attachment-selection-and-withdrawal) covers the rendered picker, composer and separate routed owner rejection. Verify the complete hardware flow with a disposable project.
 
 Phase 11C · [Packaged review, output and draft](../../journal/2026-12-25.md#packaged-task-and-composer) on 0.2.86 also exposed an overlap at keyboard height. Check wrapping and the right edge of run controls against the microphone throughout scrolling. Verify an isolated package after the correction.
+
+[0.2.87 delivery](../../journal/2026-12-25.md#0287-delivery) and [packaged picker](../../journal/2026-12-25.md#packaged-picker-after-clearance-adjustment) verified PR-16.attach on an isolated Linux service at keyboard height. Live Android attachment and route-change evidence remain separate.
+
+### PR-06 and PR-15 · Separate project drafts
+
+Phase 11A and 11C, Stage 0.4–0.7. Verify that project chat drafts cannot become shell input or be lost when opening a terminal. Check that shell requests omit unrelated editor contents, previous keystrokes and conversation data. Exercise sends, refresh, denial and withdrawal with inert receivers at both widths. Keep live chat terminal paste behavior unchanged.
+
+[Separate shell and chat drafts](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts) reproduced the input leak and verified the correction with an inert recorder. Live transition between controllers is still required.
+
+[Chat return through the workspace tabs](../../journal/2026-12-25.md#chat-return-from-terminal) preserves draft text and selected runs on the same checkout. Keep cross-checkout and Android lifecycle checks separate.

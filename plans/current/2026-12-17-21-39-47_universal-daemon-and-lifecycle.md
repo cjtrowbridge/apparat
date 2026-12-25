@@ -560,3 +560,13 @@ Trace Tasks through the owner reservation and artifact receipt. Exercise an unce
 Phase 11C and V20 · [PR-16.attach](../../journal/2026-12-25.md#pr-16-attachment-selection-and-withdrawal) distinguishes workspace denial from a lost reply across the Linux service boundary. The same release pair is needed for the fixed denial notice. Keep the physical picker check open.
 
 [Packaged attached history](../../journal/2026-12-25.md#packaged-history-across-widths) on 0.2.86 covered personal lease release, newest and oldest synthetic transcripts and a width change. No live worker participated.
+
+[0.2.87 delivery](../../journal/2026-12-25.md#0287-delivery) and [packaged picker](../../journal/2026-12-25.md#packaged-picker-after-clearance-adjustment) verified PR-16.attach on an isolated Linux service at keyboard height. Live Android attachment and route-change evidence remain separate.
+
+### V19 and V20 · AG-03 stage and submit
+
+Stage 0.7 and Phase 11C. The [voice interaction register](../../docs/ui/surface-register.md) requires that staging cannot submit. Check released agent-mode dictation with a ready synthetic model and a pending turn. Preserve the editable draft, ordinary command routing and the existing explicit Send and Steer controls. Compare the packaged drag gesture and native handoff separately. Do not change exact caret insertion or speech recognition.
+
+Stage 0.7, M0 V19–20 · [Packaged lock and command gestures](../../journal/2026-12-25.md#packaged-drag-and-voice-input) used a private Linux monitor. [Explicit Send and Steer](../../journal/2026-12-25.md#ag-03-staging-with-a-ready-model) and [Separate shell and chat drafts](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts) used synthetic stores at both widths. Android native editor handoff and live multi-console terminal behavior remain open.
+
+M0 V20 · [Workspace navigation and draft cases](../../journal/2026-12-25.md#chat-return-from-terminal). The surface register now has 138 individual records out of 309. Record coverage does not certify rendered parity.

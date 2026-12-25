@@ -113,6 +113,10 @@ var workspaceDestinations = []struct{ label, mode, action, icon string }{
 func (g *Game) openWorkspaceTab(mode, action string) {
 	w := &g.projects.workspace
 	if mode == "chat" {
+		if w.thread != "" && (w.message != "" || w.attachment != "") {
+			g.workspaceGo("conversation", "chat")
+			return
+		}
 		g.newProjectChat()
 		return
 	}

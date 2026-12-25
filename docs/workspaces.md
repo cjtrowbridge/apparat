@@ -2,7 +2,7 @@
 
 For 0.2.1 preserve the [Projects page contract](ui/page-hierarchy.md#2--projects) and [owner and recovery checks](verification/daemon-migration.md).
 
-A project keeps its stable registration ID when its display name changes. The selector and heading show `hostname://repository`. Android can use the system device name for a local project title before an Apparat hostname has been saved. Local work stays usable offline. For a registered worker checkout, Files, Editor, Tasks and Terminal use the confirmed owner's scoped TLS API. Open Chat in the selected worker project to start a conversation there. The terminal icon inside Chat opens the project shell. Choose Split to see both panes. On a small screen, scroll the terminal controls to reach End terminal.
+A project keeps its stable registration ID when its display name changes. The selector and heading show `hostname://repository`. Android can use the system device name for a local project title before an Apparat hostname has been saved. Local work stays usable offline. For a registered worker checkout, Files, Editor, Tasks and Terminal use the confirmed owner's scoped TLS API. Open Chat in the selected worker project to start a conversation there. You can visit Files, Editor, Terminal or Tasks and return through Chat to unsent text or an attached run. A saved conversation reloads its history. A new draft stays local until submission. Use New conversation to replace the current draft. The terminal icon inside Chat opens the project shell. Choose Split to see both panes. On a small screen, scroll the terminal controls to reach End terminal.
 
 ## Access
 

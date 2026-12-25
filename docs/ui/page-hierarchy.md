@@ -41,7 +41,7 @@ The selected host owns its working tree. Include owner identity for duplicate na
 | PR-12 | Editor → open / edit / save / conflict / diff / discard | Preserve dirty buffer, selection and IME. Use expected revisions. Show changed-on-disk conflict, allow comparison and cancel, warn before losing edits and handle deleted or read-only files. |
 | PR-13 | Git → changes → review / stage per file / commit / discard | Display branch, staged and unstaged state, diff and exact scope. Reject stale revisions, validate commit message and confirm discard. Refresh after transaction, preserve errors. |
 | PR-14 | History / branches → detail / switch / rebase / conflict resolution | Preserve selected commit, changed paths and transaction status. Guard dirty trees, explain blocked steps and resume or abort only the identified operation. |
-| PR-15 | Terminal → isolated session / input / resize / history / attach / takeover / stop | Preserve session ID, cursor and retained output. Respect input without appended Enter. Require control before writing. Confirm takeover and termination, show lost process and prevent replayed input. No pull refresh. |
+| PR-15 | Terminal → isolated session / input / resize / history / attach / takeover / stop | Preserve session ID, cursor and retained output. Keep chat, editor and shell drafts separate. Send text without Enter preserves the typed bytes. Require control before writing. Confirm takeover and termination, show lost process and prevent replayed input. No pull refresh. |
 | PR-16 | Tasks → definitions / run confirmation / runs / result / output / attach / delete | Show actual owner, inputs, schedule when supported, status and run identity. Confirm execution and deletion separately. Recover from owner loss. Pull on indexes only. Preserve retained output and enforce attachment permissions. |
 
 ### Shared conversation and terminal controls
@@ -111,7 +111,7 @@ Use [Decision Generation](../decision-generation.md) as the API authority. Apply
 
 **AG-02** On wide desktop keep the session directory, conversation and terminal together. Selecting a session changes both associated panes. Activate each divider, resize by arrows or drag and exit with Back or activation. Preserve layout preferences. Narrow views use the history page. Test Page Up/Down and right stick outside the editor.
 
-**AG-03** Drag left from resting PTT to open the planning agent with listening locked. Show text in Prompt. Slide right to finish and stage the utterance. Distinguish this from upward lock and downward finish. Check cancellation, no accidental dispatch and Android native keyboard return.
+**AG-03** Drag left from resting PTT to open the planning agent with listening locked. Show text in Prompt. Slide right to finish and stage the utterance. Keep the result editable until an explicit Send or Steer. Distinguish this from upward lock and downward finish. Check cancellation, no accidental dispatch and Android native keyboard return.
 
 ## 7 · Settings
 

@@ -270,7 +270,7 @@ Record the accepted work ID and owner, inspect eligibility and permission, and f
 
 ## knowledge/apparat/ui
 Find an available destination and preserve user input.
-Use the visible command directory and resolve a destination again when activating it. Refresh changing host lists at the top. Conversation history keeps its own scrolling behavior. Project detail tabs preserve drafts when switching views. Cluster tables scroll horizontally within the table. A focused text field captures dictation exclusively. Hold PTT to record, drag to lock, then finish or cancel. Report unavailable actions and failed reads without guessing. Check knowledge/apparat/networking/troubleshooting for missing hosts.
+Use the visible command directory and resolve a destination again when activating it. Refresh changing host lists at the top. Conversation history keeps its own scrolling behavior. Project detail tabs preserve drafts when switching views. Cluster tables scroll horizontally within the table. A focused text field captures dictation exclusively. Hold PTT and drag to lock. Move up to lock locally and down to finish. Move left from the resting button to dictate into Global Planning and right to finish recording. Review the draft before using Send or Steer. Report unavailable actions and failed reads without guessing. Check knowledge/apparat/networking/troubleshooting for missing hosts.
 
 ## knowledge/apparat/architecture/local-clients/personal
 Review a development Linux desktop attachment without exposing an identity.

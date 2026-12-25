@@ -3645,3 +3645,993 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Avoid reading out task data accidentally. Do not include message contents in diagnostic reports. |
 | 27 | TestMeshTaskHistory verifies the list. TestProjectChatViewport checks layout. TestInferenceAgreement and TestMeshAgreement submit a seeded run reference, reject a foreign reference and retry the same turn. |
 | 28 | V20 chat and workspace owners. TestRunAttachmentComposer and TestRunAttachmentSelection use rendered fixtures. TestMeshAttachmentWithdrawal uses an isolated owner. A full physical picker and grant change remain open. |
+
+## PR-08.composer · Project message editor
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-08.composer r1. |
+| 2 | Message and one contextual button. Inspect the accessible name when the button changes. |
+| 3 | Projects → checkout → Chat → conversation. |
+| 4 | Open an agent thread or start a new one. Back returns toward the conversation index. |
+| 5 | Keep the editor tied to one checkout and conversation while new replies arrive. |
+| 6 | Agent threads use model controls. Local non-agent posts can show Post locally. |
+| 7 | Require an unlocked writer and an accessible checkout before dispatch. |
+| 8 | The display holds workspacePanel.message. The checkout owner supplies conversation rows. |
+| 9 | Editing the draft issues no inference. Dispatch uses Send, Stop or Steer as described separately. |
+| 10 | Background agent reads check the project and thread. Discard earlier reads on denial. |
+| 11 | The transcript and controls sit above the multiline draft. Keep the field adjacent to its button. |
+| 12 | Show Send without a pending turn. A pending turn offers Stop on an empty draft or Steer with guidance. |
+| 13 | Open model, context, shell or attachment choices separately from the editor. |
+| 14 | Whitespace cannot start a new agent turn. Check context limits before sending or steering. |
+| 15 | Keep typing possible while a conversation refresh runs. |
+| 16 | A new draft can have no turns. Preserve the first input before a title exists. |
+| 17 | Return to the same conversation to check an uncertain send. Preserve the draft through transient loss. |
+| 18 | On owner denial remove protected rows and run labels. Verify identity and registration before retrying. |
+| 19 | Retain the draft through layout rebuilds. Switching threads can clear the buffer. Check unsent changes first. |
+| 20 | Read prior replies without forcing the scroll to the bottom on each update. |
+| 21 | Tab through the message and its action. Editing arrows belong to the multiline field. |
+| 22 | Verify controller entry, text focus and Back through the keyboard before leaving chat. |
+| 23 | Check dragging and selection inside the field cannot activate the adjacent button. |
+| 24 | A focused field owns dictation. Outside editing, check the available composer action by session. |
+| 25 | Test 390 × 462, 390 × 844 and 1280 × 900. Keep the microphone independent. |
+| 26 | Use synthetic drafts. Verify label changes are announced and avoid recording message text. |
+| 27 | TestProjectChatViewport, TestDirectionalChatEditingSurvivesRefresh and TestRunAttachmentComposer. |
+| 28 | V20 · Projects UI. The [0.2.86 draft](../../journal/2026-12-25.md#packaged-task-and-composer) survived a resize. Verify assistive navigation and physical editing. |
+
+## PR-08.attachments · Project chat attachment controls
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-08.attachments r1. |
+| 2 | Attach a run, then the selected run label under Message. |
+| 3 | Projects → checkout → Chat → conversation → Attach a run. |
+| 4 | Use the button or its exact directory entry. Back from the picker returns to chat. |
+| 5 | Keep the draft and select a reference for the next explicit post. |
+| 6 | In the short layout the scrolling header holds the entry. At regular height use the composer. |
+| 7 | Resolve the selected project and conversation again. Suppress activation during an outstanding request. |
+| 8 | The owner lists retained runs. The display holds the chosen ID and label until post or deselection by navigation. |
+| 9 | The picker requests runs. The message passes RelatedRun through post or agent-post. |
+| 10 | On denied foreground or background reads remove the selected label and discard pending conversation reads. |
+| 11 | Use the history order and show the selected task state. Measure wrapped time labels independently. |
+| 12 | Disable entry while busy or withdrawn. Reject stale controls from another conversation or page. |
+| 13 | See [the picker](#pr-16attach--attach-a-task-run-to-project-chat) for individual row behavior. |
+| 14 | Validate the ID in the requested checkout at submission. A row in another checkout is insufficient. |
+| 15 | While the owner responds, prevent another selection or post. |
+| 16 | Keep an empty history distinct from lost access. A draft does not require an attachment. |
+| 17 | A timeout leaves the choice available. Inspect the original thread and turn before retrying. |
+| 18 | An updated attached service returns workspace_denied. Older services may report unavailable. |
+| 19 | Back without a selection keeps the previous choice. Successful submission clears the choice and label. |
+| 20 | Older runs requests the displayed cursor. Ignore delayed taps from a replaced list. |
+| 21 | Check Tab navigation from the draft to the picker and back to the draft. |
+| 22 | Use directional focus to choose a row. Back must leave Send untouched. |
+| 23 | Scroll the header at keyboard height. Keep the picker rows clear of the microphone. |
+| 24 | Attach a run opens the picker. A focused message takes dictation. |
+| 25 | Exercise the split view and chat-only layout at both phone heights and desktop width. |
+| 26 | Treat names, dates and run IDs as checkout data. Announce the selection independently of color. |
+| 27 | TestRunAttachmentSelection, TestRunAttachmentComposer, TestMeshAttachmentWithdrawal and TestMeshAgreement. |
+| 28 | V20 · Workspace and chat owners. [Separate renderer and owner checks](../../journal/2026-12-25.md#pr-16-attachment-selection-and-withdrawal) passed. Check physical end-to-end submission. |
+
+## PR-08.send · Send a project turn
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-08.send r1. |
+| 2 | Send beside Message. |
+| 3 | Projects → checkout → Chat → agent conversation → Message. |
+| 4 | Enter from a new conversation or an existing one without a pending turn. |
+| 5 | Commit one user turn to the selected owner's Project Pool. |
+| 6 | Applies to agent conversations with a current project selection. Verify separately in global chat. |
+| 7 | Check access, session model readiness and draft content. Reject context overflow. |
+| 8 | The checkout owner holds the durable turn. The display uses the current project and session IDs. |
+| 9 | Workspace agent-post sends an ID. The first draft uses the thread ID. A matching uncertain retry reuses the previous request ID. |
+| 10 | The owner reconciles execution. A pending row and an assistant reply are separate observations. |
+| 11 | Check the pending row, transcript and current button after each refresh. |
+| 12 | Require nonblank text and no blocking work. A pending turn changes the operation. |
+| 13 | Use the composer in place. Keep model, attachment and terminal controls separate. |
+| 14 | Check that the model, message, turn and optional run reference still match before retry. |
+| 15 | Prevent repeat activation during the outstanding operation. |
+| 16 | No prior messages are required for a first turn. |
+| 17 | Recover the original ID through the same owner. A missing reply alone cannot establish rejection. |
+| 18 | Recheck the owner's registration and permissions after rejection. Do not send through a different project. |
+| 19 | A successful post clears the draft and run. Verify a new deliberate turn receives a fresh ID. |
+| 20 | Preserve reading position while checking the newest owner state. |
+| 21 | Check focus order between Message and the action. Editing arrows continue to belong to Message. |
+| 22 | Use directional navigation and explicit activation. Back and selection changes must not submit. |
+| 23 | Verify that a scroll, selection or microphone gesture cannot activate the button. |
+| 24 | The chat-composer provider exposes Send when enabled. Focused editing remains dictation. |
+| 25 | Check at 390 × 462, 390 × 844 and 1280 × 900 with the terminal visible and hidden. |
+| 26 | Use synthetic turns. Verify the changing accessible label and never log prompt text. |
+| 27 | TestRunAttachmentComposer, TestMeshAgreement and TestInferenceAgreement. |
+| 28 | V20 · Chat and workspace owners. Direct and relayed owner retries passed with synthetic data. Verify a physical submission during bridge change. |
+
+## PR-08.stop · Stop the pending project turn
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-08.stop r1. |
+| 2 | Stop beside the empty draft. |
+| 3 | Projects → checkout → Chat → agent conversation → Message. |
+| 4 | Enter while the final row identifies a pending turn and the draft is blank. |
+| 5 | Request cancellation of the selected turn and reconcile its final state. |
+| 6 | Applies to agent conversations with a current project selection. Verify separately in global chat. |
+| 7 | Require an active agent thread and a pending ID. Use the same owner that accepted the turn. |
+| 8 | The checkout owner holds the durable turn. The display uses the current project and session IDs. |
+| 9 | ControlChat targets the project, session and pending turn with empty guidance. |
+| 10 | Request a new project chat read after success. Confirm the displayed terminal state independently. |
+| 11 | Check the pending row, transcript and current button after each refresh. |
+| 12 | Clear guidance to offer Stop. Disable the control while a control call is outstanding. |
+| 13 | Use the composer in place. Keep model, attachment and terminal controls separate. |
+| 14 | Recheck the turn after session changes. Distinguish a completed reply from an acknowledged cancellation. |
+| 15 | Prevent repeat activation during the outstanding operation. |
+| 16 | With no pending turn a blank draft has no cancellation target. |
+| 17 | Read the original turn after a timeout. Never treat a disconnected preview as a cancellation receipt. |
+| 18 | Recheck the owner's registration and permissions after rejection. Do not send through a different project. |
+| 19 | Whitespace selects Stop. Verify text entered during the request survives completion. |
+| 20 | Preserve reading position while checking the newest owner state. |
+| 21 | Check focus order between Message and the action. Editing arrows continue to belong to Message. |
+| 22 | Use directional navigation and explicit activation. Back and selection changes must not submit. |
+| 23 | Verify that a scroll, selection or microphone gesture cannot activate the button. |
+| 24 | The chat-composer Stop address uses the session and pending turn. Verify it disappears on completion. |
+| 25 | Check at 390 × 462, 390 × 844 and 1280 × 900 with the terminal visible and hidden. |
+| 26 | Use synthetic turns. Verify the changing accessible label and never log prompt text. |
+| 27 | TestChatComposerPendingControlsAndContext and TestMeshAgreement. Check actual owner cancellation separately from control dispatch. |
+| 28 | V20 · Chat and workspace owners. Repeat queued and executing Stop on a physical routed project conversation. |
+
+## PR-08.steer · Steer a pending project turn
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-08.steer r1. |
+| 2 | Steer beside a nonblank draft. |
+| 3 | Projects → checkout → Chat → agent conversation → Message. |
+| 4 | Enter guidance in Message during a pending turn. Return to the same conversation. |
+| 5 | Submit guidance for the outstanding turn without accidentally creating a second user request. |
+| 6 | Applies to agent conversations with a current project selection. Verify separately in global chat. |
+| 7 | Require a matching pending turn, current scope and available chat controls. |
+| 8 | The checkout owner holds the durable turn. The display uses the current project and session IDs. |
+| 9 | ControlChat carries the turn address, guidance ID, text, thinking level and context size. |
+| 10 | A successful response refreshes the selected project conversation. Check the subsequent owner state. |
+| 11 | Check the pending row, transcript and current button after each refresh. |
+| 12 | Nonblank input replaces Stop with Steer. Recheck context capacity. |
+| 13 | Use the composer in place. Keep model, attachment and terminal controls separate. |
+| 14 | Changing text, address, context size or thinking requires a new guidance ID. |
+| 15 | Prevent repeat activation during the outstanding operation. |
+| 16 | An empty draft offers Stop for the pending turn. A finished turn cannot receive pending guidance. |
+| 17 | A lost response permits retry with the same control ID for the unchanged request. Check the owner's turn first. |
+| 18 | Recheck the owner's registration and permissions after rejection. Do not send through a different project. |
+| 19 | Clear only the acknowledged text when still in that conversation. Keep subsequent edits. |
+| 20 | Preserve reading position while checking the newest owner state. |
+| 21 | Check focus order between Message and the action. Editing arrows continue to belong to Message. |
+| 22 | Use directional navigation and explicit activation. Back and selection changes must not submit. |
+| 23 | Verify that a scroll, selection or microphone gesture cannot activate the button. |
+| 24 | The chat-composer Steer action names the selected pending turn. Keep spoken guidance in the focused field. |
+| 25 | Check at 390 × 462, 390 × 844 and 1280 × 900 with the terminal visible and hidden. |
+| 26 | Use synthetic turns. Verify the changing accessible label and never log prompt text. |
+| 27 | TestChatComposerPendingControlsAndContext. Check owner application independently. |
+| 28 | V20 · Chat and workspace owners. Verify a lost physical acknowledgement with and without a changed draft. |
+
+## PR-08.preview · Project inference preview
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-08.preview r1. |
+| 2 | Pending status, preview text and Finishing model step. |
+| 3 | Projects → checkout → Chat → agent conversation → pending turn. |
+| 4 | Opening the pending conversation selects the live job. Leaving it stops the read. |
+| 5 | Show partial output without replacing the durable project reply. |
+| 6 | The reader needs WatchChatPreview and a nonempty pending job on an agent thread. |
+| 7 | Verify the current planning user, visible job, cluster and executor before reading. |
+| 8 | A replica answers job-state. The pinned executor owns the stream. The checkout owner holds the committed turn. |
+| 9 | WatchChatPreview takes a user and job ID. It never submits work. |
+| 10 | Cancel on user or job change and when opening the action screen. Verify stale frames cannot enter a new thread. |
+| 11 | Render the current stage and accumulated text. Check that a finished step can precede another step. |
+| 12 | Preview is read-only. The composer independently controls Stop or Steer. |
+| 13 | An action overlay suspends the preview. Closing it can reopen the active job. |
+| 14 | Check the owner transcript even after the executor reports Done. |
+| 15 | Ordinary paint updates are spaced by 125 ms. A stage change or completion can refresh sooner. |
+| 16 | No executor or no frames does not prove the job failed. |
+| 17 | An interrupted reader waits two seconds before retrying while the same job stays active. |
+| 18 | A denied read provides no fresh preview. Verify clearing on permission withdrawal independently. |
+| 19 | Streaming must not change the draft. Do not persist partial text as a completed turn. |
+| 20 | Test following the bottom and reading an earlier response during updates. |
+| 21 | Keep focus in Message during preview redraws. |
+| 22 | D-pad navigation and Back must not activate a control in the replacement session. |
+| 23 | Dragging the transcript must retain its position while new text arrives. |
+| 24 | Preview has no dispatch command. Check command-overlay cancellation and dictation ownership. |
+| 25 | Check split terminal, chat-only, keyboard-open and wide layouts. |
+| 26 | Keep partial model output private. Use synthetic frames in captured evidence. |
+| 27 | TestPreviewAboveGear checks placement. TestProjectChatViewport checks the composer. Verify transport separately. |
+| 28 | V20 · Chat and runtime owners. Check a physical lost preview, final owner read and stale display clearing. |
+
+## AG-02.conversation · Active global planning conversation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-02.conversation r1. |
+| 2 | Global Planning Agent, selected session title, transcript and Message. |
+| 3 | Global Planning Agent → Session history → selected conversation. |
+| 4 | Choose a title or resume a saved session. Back at phone width returns to history. |
+| 5 | Open the correct transcript without creating a new turn or changing the writer. |
+| 6 | A personal attached display can read saved history without a reachable worker. |
+| 7 | Check the active personal identity and session ID. Duplicate descriptions cannot select the owner. |
+| 8 | SavedPlanningView supplies the local record. Compare it with subsequent worker observations. |
+| 9 | Selection loads an existing session. Sending is a separate operation. |
+| 10 | Invalidate previous previews and refresh only the selected session. |
+| 11 | Check request and answer ordering and the missing-worker notice. |
+| 12 | Chat, split and terminal choices change layout. Verify the selected session remains fixed. |
+| 13 | Open bubble actions or model choices and return to the same transcript. |
+| 14 | When history is unavailable, inspect the owner and retry without fabricating a reply. |
+| 15 | Keep the current selection through asynchronous cluster reads. |
+| 16 | Distinguish a new empty session from unavailable remote history. |
+| 17 | Display cached turns with the connection notice. Refresh against a verified worker before asserting delivery. |
+| 18 | After identity lock, check the previous transcript and draft are unavailable to the next user. |
+| 19 | Resizing should preserve the open conversation. Verify unsent draft behavior independently. |
+| 20 | Read both ends of a history longer than one page and compare the selected transcript after resizing. |
+| 21 | Tab through the conversation outside editing. Preserve caret movement in Message. |
+| 22 | Check directional focus across panes. Back from the narrow detail returns to history. |
+| 23 | Drag the divider without selecting another row or sending a message. |
+| 24 | Resolve history and resume targets again at invocation. Message owns focused dictation. |
+| 25 | Compare 1280 × 900 split and 390 × 844 chat-only layouts. |
+| 26 | Treat all conversation text as private. Check the title and worker-status announcement. |
+| 27 | TestDesktopPlanningSessionSelectionAndResize, TestPlanningContentDuringClusterRead and TestPlanningSessionNavigation. |
+| 28 | V20 · Planning owner. [Packaged history](../../journal/2026-12-25.md#packaged-history-across-widths) covered synthetic local rows. Live synchronization remains open. |
+
+## SH-02.ptt · Push to talk
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-02.ptt r1. |
+| 2 | PTT circle with a persistent label and an additional ring while locked. |
+| 3 | HUD → floating microphone. |
+| 4 | Start outside another captured gesture. Release returns control to the originating surface. |
+| 5 | Capture one local utterance and route the final result according to the original focus. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Require a loaded or loadable speech engine, microphone permission and no earlier active canvas session. |
+| 8 | The local speech engine owns capture. The shell records voice state and the original input source. |
+| 9 | Press begins one session. Release requests finalization. Cancellation discards an active capture. |
+| 10 | Poll the current session only. Stop updating after a terminal result. |
+| 11 | The resting circle sits near the rail or inside the reserved composer slot. |
+| 12 | Check ready, held and locked feedback. Keep the label visible while recording. |
+| 13 | Permission prompts can interrupt the first attempt. Retry only after the permission result. |
+| 14 | Granting permission does not itself start a new recording. Check the next press. |
+| 15 | Distinguish recording, finishing and a busy decoder. |
+| 16 | Silence must not issue a command. A provisional transcript is not a command. |
+| 17 | Recognition runs locally. An unavailable destination may still require a fresh directory read. |
+| 18 | A blocked microphone shows a permission hint. Check the locked user separately. |
+| 19 | Text focus at press owns the edit. Preserve selections during provisional updates. |
+| 20 | Capturing a pointer must prevent the underlying list from starting a scroll. |
+| 21 | Hold right Ctrl and release. Escape cancels. |
+| 22 | Hold L2 and verify idle feedback after release and cancellation on disconnect. |
+| 23 | The initiating mouse button or touch ID owns the drag through release. |
+| 24 | With no editor, dispatch only a final result to the current action catalog. |
+| 25 | Verify right and bottom rails, compact editors and the full command screen. |
+| 26 | Inspect the label and ring without relying on color. Do not store audio in test diagnostics. |
+| 27 | TestTriggerPTTMatchesPointerFeedbackAndRelease, TestCommandPTTStartsWithoutTextFocus and TestOverlayAndPTTCaptureSuppressUnderlyingActivation. |
+| 28 | V19 · Shell and speech. [Linux pointer and private audio](../../journal/2026-12-25.md#packaged-drag-and-voice-input) passed. Verify hardware trigger, permission and touch separately. |
+
+## SH-02.contextual · Command routing at press
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-02.contextual r1. |
+| 2 | PTT and the original input field or current destination. |
+| 3 | HUD → PTT → command or focused editor. |
+| 4 | Start with and without focus. Return to the same field or open a verified destination. |
+| 5 | Use one input role for one utterance. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Commands require no editing target. A native editor retains its own capture. |
+| 8 | The client binds the field at capture and resolves available addresses at invocation. |
+| 9 | A single exact destination can open. Multiple matches and suggestions require a choice. |
+| 10 | Refresh the action list after permissions or selection change. Reject stale addresses. |
+| 11 | Check destination name, parent and operation when two items share a title. |
+| 12 | Hide unavailable commands. Restrict dictation to the original editing target. |
+| 13 | Use clarification for multiple matches. Help opens the command browser. |
+| 14 | Compare identical synthetic command words with and without text focus. |
+| 15 | If Projects is still loading, show the directory notice instead of guessing a target. |
+| 16 | A missing result preserves the current destination. |
+| 17 | Local navigation may work offline. Do not infer remote success from it. |
+| 18 | Reject actions whose owner, device or selection is unavailable. |
+| 19 | Insert spoken navigation words literally in an editor. A change of editing target cancels the earlier edit. |
+| 20 | Retain reading position when the utterance does not navigate. |
+| 21 | Right Ctrl uses the captured field. Check Tab changes while a result is pending. |
+| 22 | L2 follows the same role. Test disconnect before finalization. |
+| 23 | Hold and release outside the circle without activating the view beneath it. |
+| 24 | Compare the directory and spoken result for exact, ambiguous, suggested and absent destinations. |
+| 25 | Check phone keyboard height and desktop with another pane focused. |
+| 26 | Do not include transcripts or private candidate names in logs. |
+| 27 | TestActionBrowserAndExclusiveDictation, TestVoiceChoiceKeepsProjectContext and TestDiscoveredHostNavigationExpires. |
+| 28 | V19 · Shell and speech. [The same synthetic phrase](../../journal/2026-12-25.md#packaged-drag-and-voice-input) edited a draft or navigated depending on focus. Native input remains separate. |
+
+## SH-02.lock · PTT lock and release
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-02.lock r1. |
+| 2 | PTT, Lock and Agent targets. A second outline marks locked capture. |
+| 3 | HUD → PTT → Lock. |
+| 4 | Slide up to latch. Slide back down to finish. A double tap is another lock entry. |
+| 5 | Continue listening across pointer release and end the same session once. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Require an active recording from the matching input source. |
+| 8 | The client retains the lock kind and original pointer center for this capture only. |
+| 9 | Slide lock keeps capture active. Returning through its origin calls endPTT. |
+| 10 | Clear lock state on completion, cancellation or capture failure. |
+| 11 | Lock is above the starting point. Agent is to its left. |
+| 12 | The second tap must follow the brief first tap within 350 ms. Check a late second press. |
+| 13 | For Agent mode see AG-03. A lock alone does not select a destination. |
+| 14 | An unrelated trigger release cannot complete a pointer slide lock. |
+| 15 | During recognition keep the PTT label and distinguish the double ring. |
+| 16 | Check a silent lock and release creates no work. |
+| 17 | The gesture needs no network connection. |
+| 18 | A failed capture must not display a successful recording lock. |
+| 19 | Under edit focus retain the original field even while the pointer moves. |
+| 20 | Moving away must not scroll the underlying conversation. |
+| 21 | Use Escape to cancel the active capture. |
+| 22 | Double-tap L2. Verify controller removal cancels active listening. |
+| 23 | Release on the upper target, pick up the locked circle, then drag down to the origin. |
+| 24 | Outside editing only the final recognized command may navigate. |
+| 25 | Test 390 × 844 and 1280 × 900, then a reduced viewport and rail changes. |
+| 26 | Check both label and ring contrast against the active pane. |
+| 27 | TestPTTLockTransitions, TestSlideLockSurvivesReleaseUntilDraggedHome and TestControllerLossCancelsPTTWithoutSubmission. |
+| 28 | V19 · Shell and speech. [Packaged slide locking](../../journal/2026-12-25.md#packaged-drag-and-voice-input) passed with X pointer events. Check physical touch and gamepad timing. |
+
+## SH-02.dictation · Focused text dictation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-02.dictation r1. |
+| 2 | PTT with insertion in the focused text editor. |
+| 3 | HUD → editable field → PTT. |
+| 4 | Start with the caret or selection inside the field. Finish in the same editor. |
+| 5 | Replace the provisional range exactly once and preserve the surrounding text. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Capture a valid editing target before the first preview arrives. |
+| 8 | The active field owns the selection and baseline text. Only an accepted edit updates the draft. |
+| 9 | Revisions replace the original range. The final result commits one edit. |
+| 10 | Cancel when focus or text ownership changes. Discard stale partial results. |
+| 11 | Keep the caret, selection and surrounding lines visible. |
+| 12 | A focused command search field also accepts dictation exclusively. |
+| 13 | Check the Android system editor separately from canvas focus. |
+| 14 | Verify a selected Unicode range, an empty result and a revised final result. |
+| 15 | Display provisional words without firing the final change callback repeatedly. |
+| 16 | An empty final result can retain the last visible partial after stopping. |
+| 17 | Dictation can operate locally without a worker. |
+| 18 | Discard a cancelled active recording. Check preservation after recording has already stopped. |
+| 19 | Insert at the exact caret. Check adjacent whitespace and Undo as one edit. |
+| 20 | Keep the caret visible through wrapping and a layout rebuild. |
+| 21 | Verify arrow and selection keys remain with the editor. Manual typing can interrupt capture. |
+| 22 | Check focus restoration after trigger release, disconnect and Back. |
+| 23 | Tapping another caret location must not apply the previous provisional text there. |
+| 24 | A command-shaped phrase belongs to the field and cannot activate a catalog result. |
+| 25 | Cover single-line search and multiline chat with the keyboard open. |
+| 26 | Keep captured content out of logs. Verify selection and focus cues without color alone. |
+| 27 | TestGlobalLockAndInlineRevisions, TestSingleLineDictationReplacesPartialAtCaret and TestStopPreservesVisiblePrompt. |
+| 28 | V19 · Shell and speech. [Packaged focused input](../../journal/2026-12-25.md#packaged-drag-and-voice-input) used exact insertion without an automatic space. Verify Android composition separately. |
+
+## SH-02.clarification · Clarifying a command
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-02.clarification r1. |
+| 2 | Multiple destinations match, Did you mean, or a no-match notice. |
+| 3 | HUD → ambiguous or unavailable command → clarification. |
+| 4 | Enter from voice or the command browser. Cancel returns to the prior context. |
+| 5 | Require a deliberate choice before opening an ambiguous or suggested destination. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Only currently visible and permitted addresses are eligible. |
+| 8 | The action screen retains the choices. Resolve the selected address against the current provider. |
+| 9 | Selection invokes one existing handler. Dismissal invokes none. |
+| 10 | Reject a stale choice after discovery, policy or registration changes. |
+| 11 | Display numbered choices with enough path context to distinguish duplicate names. |
+| 12 | No automatic opening for a near match. Keep Cancel available. |
+| 13 | Use the centered choice dialog. Dismissing it must consume the outside tap. |
+| 14 | Accept a listed number or a unique matching name or path. Prompt again on unresolved input. |
+| 15 | While the project catalog loads, show the check-in-progress notice. |
+| 16 | An empty set permits another command or cancellation. |
+| 17 | Retry after refreshing the relevant catalog. Preserve the current tab on failure. |
+| 18 | A withdrawn target cannot be opened by its old address. |
+| 19 | Restore the browser query when returning from its child notice. |
+| 20 | Keep the active row visible as choices scroll. |
+| 21 | Use Tab and directional focus within the choice surface. Verify Escape. |
+| 22 | Check D-pad movement, confirm and Back before activating another command. |
+| 23 | Tap outside the panel and check the covered control is untouched. |
+| 24 | Say a choice number or cancel. Stop optional spoken choices on dismissal. |
+| 25 | Check centered two-thirds bounds and overflow at narrow and wide sizes. |
+| 26 | Keep private names out of diagnostics. Verify spoken choices follow the setting. |
+| 27 | TestVoiceChoiceKeepsProjectContext, TestActionBrowserAndExclusiveDictation and TestDiscoveredHostNavigationExpires. |
+| 28 | V19 · Shell and speech. Require physical spoken choice, outside-tap and screen reader comparison. |
+
+## SH-02.browser · Available commands
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-02.browser r1. |
+| 2 | Voice Commands → Browse available commands, with Back to Settings. |
+| 3 | Settings → Voice Commands → full-screen browser. |
+| 4 | Open from the card or ask What can I say outside editing. Back returns to Settings. |
+| 5 | Find an available destination by name or path and invoke its existing handler. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Require an active display. Resolve feature eligibility from the same state as the control. |
+| 8 | The current client action catalog supplies operation, kind, owner and target. |
+| 9 | Typing changes the filter. Explicit activation resolves the address again. |
+| 10 | Refresh after registration or selection changes. Discard unavailable addresses. |
+| 11 | Show the search field and matching paths. Distinguish duplicate names. |
+| 12 | Check navigation, disabled features and operations requiring separate confirmation. |
+| 13 | An unavailable result can open a notice. Back should restore the previous query. |
+| 14 | Check exact, ambiguous, near and absent queries against the same visible catalog. |
+| 15 | A catalog still loading must not trigger a guessed command. |
+| 16 | Check an empty search and a query with no result. |
+| 17 | An offline worker cannot establish current execution eligibility. |
+| 18 | Verify a removed project cannot be opened through an older result. |
+| 19 | Keep the search editable. Preserve the query across a child notice. |
+| 20 | Test scrolling past one screen and changing the filter while scrolled. |
+| 21 | Back is the first focus target. Use Tab and Shift+Tab to traverse search and rows. |
+| 22 | Use the D-pad outside editing. Back exits the input before leaving the page. |
+| 23 | Tap a result, scroll a list and dismiss the keyboard without a second activation. |
+| 24 | In the search field, spoken input edits the filter. Outside editing, Help opens the directory. |
+| 25 | Use full-screen bounds on phone and desktop. Verify focus at large font settings. |
+| 26 | Read distinct paths with the accessibility service. Do not log search text or private results. |
+| 27 | TestActionBrowserAndExclusiveDictation, TestCatalogFollowsRegistrations and TestGameAndTabSpokenNames. |
+| 28 | V19 · Shell and speech. [Pixel search and return](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) passed. Verify dynamic authorized targets separately. |
+
+## AG-03.drag · Drag to Global Planning
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-03.drag r1. |
+| 2 | PTT with Agent on the left and Lock above. |
+| 3 | HUD → PTT → Global Planning Agent. |
+| 4 | Press the resting control and move left into Agent. Enter Prompt. |
+| 5 | Route a held utterance into the intended planning conversation. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | An active pointer capture must belong to this control. Verify the originating view before navigation. |
+| 8 | The GUI owns the pointer, capture and selected planning session. |
+| 9 | enterPlanningVoice opens a new draft from other destinations or continues the current conversation. |
+| 10 | Clear an action overlay and focus the planning editor. Rebind the recording to that editor. |
+| 11 | Keep the original target positions across the tab change. |
+| 12 | Only a leftward drag into the target starts Agent mode. Compare an upward drag. |
+| 13 | A native dialog can hand the active recording to the HUD. |
+| 14 | Check diagonal and incomplete drags. Do not open a second session on the same drag. |
+| 15 | Display the active capture and editor after the transition. |
+| 16 | The destination may contain an empty draft or an existing session. |
+| 17 | A missing worker does not block local draft entry. |
+| 18 | Microphone failure must not produce a dispatched prompt. Check denied permission separately. |
+| 19 | Preserve the existing conversation draft when already inside its chat. |
+| 20 | Leave the original page scroll unchanged by the captured drag. |
+| 21 | Keyboard users can select the planning tab and focus the prompt. |
+| 22 | Controller users navigate to the same editor before using L2. |
+| 23 | Track only the original touch or mouse button. Release does not itself end the slide lock. |
+| 24 | The planning prompt takes dictation even for words that name a destination. |
+| 25 | Verify the gesture after a rail change and at phone keyboard height. |
+| 26 | Describe the Agent target and active ring. Keep drafts private. |
+| 27 | TestDragIntoGlobalDraft, TestGlobalLockAndInlineRevisions and TestPlanningVoiceStagesOnly. |
+| 28 | V20 · Global Planning and speech. [Linux pointer entry](../../journal/2026-12-25.md#packaged-drag-and-voice-input) passed. Android native handoff remains separate. |
+
+## AG-03.lock · Agent listening lock
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-03.lock r1. |
+| 2 | PTT stays at the Agent position with an active double ring. |
+| 3 | Global Planning Agent → Prompt → locked PTT. |
+| 4 | Release after dragging left. Grasp the active circle and slide back right to finish. |
+| 5 | Keep one recording active while the user is hands-free. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Require a successful left lock and the same capture context. |
+| 8 | pttLock stores the origin, source, global flag and slide state. |
+| 9 | Releasing after entry retains the session. Returning through the origin finishes it once. |
+| 10 | Verify cancellation resets capture and a new press does not reuse the previous audio. |
+| 11 | The circle is offset left from its original rest position during capture. |
+| 12 | A regular upper lock uses a downward return. Test the two directions independently. |
+| 13 | No additional confirmation window is expected on an authorized local microphone. |
+| 14 | Check press without motion and release without crossing back. |
+| 15 | Observe the locked ring throughout partial recognition. |
+| 16 | A silent session can end with an empty prompt. |
+| 17 | The visual lock must not depend on a worker connection. |
+| 18 | Check permission revocation, capture failure and application focus loss. |
+| 19 | Keep Prompt focused for continuing transcription. Manual entry should not take stale results. |
+| 20 | Verify no scrolling or divider drag occurs while locked. |
+| 21 | Escape cancels capture. Verify typing can resume afterward. |
+| 22 | L2 release from another input source must not end the pointer lock. |
+| 23 | Drag back right on the original target, including after the pane layout changes. |
+| 24 | Only recognized text goes to the editor. The locked control has no automatic Send action. |
+| 25 | Check original and current button positions on narrow split and wide three-pane layouts. |
+| 26 | Verify the visual ring and label remain clear of the edit and submit targets. |
+| 27 | TestGlobalLockAndInlineRevisions, TestSlideLockSurvivesReleaseUntilDraggedHome and TestPTTLockTransitions. |
+| 28 | V20 · Global Planning and speech. [Linux dual layout](../../journal/2026-12-25.md#packaged-drag-and-voice-input) showed the lock. Touch arbitration over the narrow composer needs hardware proof. |
+
+## AG-03.listen · Planning speech preview
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-03.listen r1. |
+| 2 | Prompt receives provisional words while PTT is active. |
+| 3 | Global Planning Agent → Prompt → dictation. |
+| 4 | Start from Agent mode or focus the editor for ordinary dictation. |
+| 5 | Show provisional speech in the intended draft without duplicate insertion. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Require an active recording and unchanged editor ownership. |
+| 8 | The local speech Session provides the latest partial result. The editor owns its baseline and selection. |
+| 9 | Replace the provisional range during recognition. Do not enqueue a turn from a partial. |
+| 10 | Stop consuming old results when switching editors or changing the selection manually. |
+| 11 | Show recognized text inline while retaining the original surrounding text. |
+| 12 | The recording is distinct from model progress and answer previews. |
+| 13 | When a native recording enters the HUD, verify the prompt acquires its editing target. |
+| 14 | Check revised, repeated, empty and multiline recognition results. |
+| 15 | A decoder may continue finishing after the pointer returns home. |
+| 16 | No recognized words must not submit an existing draft. |
+| 17 | Local editing is available without the inference pool. |
+| 18 | If capture is unavailable, verify the hint and absence of any recording side effect. |
+| 19 | Preserve unselected text. Verify undo after finalization and the original range after cancellation. |
+| 20 | Keep the active insertion position visible as line wrapping changes. |
+| 21 | Test the caret, selection and keyboard ownership before and after press. |
+| 22 | Release L2 while editing to finish focused dictation. Test cancellation on device loss. |
+| 23 | Changing the caret must not insert a late revision into the new range. |
+| 24 | Command-shaped phrases stay inside the focused editor. |
+| 25 | Check narrow text wrapping, Android keyboard visibility and large type. |
+| 26 | Do not retain intermediate speech or draft text in logs. |
+| 27 | TestGlobalLockAndInlineRevisions, TestStopPreservesVisiblePrompt and TestStopThenFocusLossKeepsPrompt. |
+| 28 | V20 · Global Planning and speech. [Local synthetic input](../../journal/2026-12-25.md#packaged-drag-and-voice-input) verified final text. Verify partial display timing and physical microphone separately. |
+
+## AG-03.stage · Finish into a draft
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-03.stage r1. |
+| 2 | Prompt and the current Send or Steer control. |
+| 3 | Global Planning Agent → Prompt → finish. |
+| 4 | Slide right from Agent lock. Remain in the selected conversation. |
+| 5 | Produce one editable result with zero automatic posts and zero steering calls. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Retain the same focused field until the final result. Test with and without a pending turn. |
+| 8 | The editor owns the final draft. No owner receipt is expected at this point. |
+| 9 | completeInline commits the final edit. It cannot call submitPlanning. |
+| 10 | Finalization clears the canvas capture and lock. Additional polls must be inert. |
+| 11 | Keep the recognized text in Prompt above the model and context controls. |
+| 12 | Show Send or Steer only according to the current conversation state. |
+| 13 | No submission dialog is needed to finish dictation. |
+| 14 | Review the draft, session and pending state before any subsequent action. |
+| 15 | Keep the last visible words while recognition finishes. |
+| 16 | An empty final can retain an accepted partial. Silence must not send preexisting text. |
+| 17 | A ready model and an unavailable model must both leave the result editable. |
+| 18 | Restoring access cannot turn an unsubmitted draft into queued work. |
+| 19 | Preserve prior text at the exact caret and check one-step Undo. |
+| 20 | Keep the staged text in view across narrow and wide layout changes. |
+| 21 | Allow manual correction. Shift+Enter inserts a newline. |
+| 22 | After releasing a trigger, check focus before using a directional action. |
+| 23 | Returning the circle over a composer button must not click through. |
+| 24 | Spoken names in this field are text, even when matching a known command. |
+| 25 | Compare phone and desktop editors with a ready model and with a queued turn. |
+| 26 | Check the enabled label without exposing the staged text in diagnostics. |
+| 27 | TestPlanningVoiceStagesOnly, TestStopPreservesVisiblePrompt and TestGlobalLockAndInlineRevisions. |
+| 28 | V20 · Global Planning and speech. [Ready model regression](../../journal/2026-12-25.md#ag-03-staging-with-a-ready-model) uses synthetic outcomes. Verify mobile handoff separately. |
+
+## AG-03.submit · Explicit planning submission
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-03.submit r1. |
+| 2 | Send for a new turn or Steer for nonblank guidance on a pending turn. |
+| 3 | Global Planning Agent → edited draft → composer action. |
+| 4 | Review the draft and activate the current action. Stay in that session. |
+| 5 | Issue one intended operation on the current session after deliberate input. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Require an eligible session, available control and sufficient context. A new turn needs a ready model. |
+| 8 | The signed-in device records global-post. Pending guidance targets the exact current turn. |
+| 9 | Send generates a turn ID. Steer uses ControlChat with a separate guidance ID. |
+| 10 | Reconcile the committed session and pending row. Do not infer completion from cleared text. |
+| 11 | Compare prompt, button, context usage, pending row and committed transcript. |
+| 12 | A blank draft on a pending turn offers Stop. Verify the label immediately before activation. |
+| 13 | Model and context choices must return without submitting the draft. |
+| 14 | Do not send when the context limit is exceeded. Verify a change in pending state. |
+| 15 | Disable duplicate action during pending control delivery. |
+| 16 | An empty prompt cannot start a turn. |
+| 17 | Reconcile a saved request using its original ID after a lost acknowledgement. |
+| 18 | On locked planning storage verify the notice and preserve the draft. |
+| 19 | After a successful post clear that draft. Guidance acknowledgement must preserve newer edits. |
+| 20 | Follow pending progress without forcing a reader away from an earlier answer. |
+| 21 | Enter submits and Shift+Enter adds a line break. Verify both after dictation. |
+| 22 | Check intentional activation with focus on the correct current action. |
+| 23 | A release from PTT never substitutes for a button press. |
+| 24 | Outside editing, resolve the chat-composer action again. Text entered through PTT remains editable. |
+| 25 | Check button position next to the editor at both widths, including the small keyboard layout. |
+| 26 | Keep all submitted content out of logs and check the action label through accessibility. |
+| 27 | TestPlanningVoiceStagesOnly and TestChatComposerPendingControlsAndContext. |
+| 28 | V20 · Global Planning and speech. [Recorded post and steering calls](../../journal/2026-12-25.md#ag-03-staging-with-a-ready-model) passed on a test store. Check live provider receipts separately. |
+
+## AG-03.cancel · Cancel planning dictation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-03.cancel r1. |
+| 2 | Escape or cancellation of the active capture. |
+| 3 | Global Planning Agent → active recording → cancel. |
+| 4 | Cancel before finishing. Remain in the current view unless navigation itself interrupted the recording. |
+| 5 | Prevent any late submission, navigation or change to another editor. |
+| 6 | Check the Linux canvas and Android HUD separately. Native prompts own their active input. |
+| 7 | Cancellation acts on the current recording and original editing range. |
+| 8 | The client owns the speech handle, lock and provisional edit. |
+| 9 | CancelVoiceCapture and the local capture cancel operation discard outstanding recognition. |
+| 10 | Clear the active handle and lock. Recheck focus before the next utterance. |
+| 11 | Restore the idle PTT state and the prior selection for an active cancelled edit. |
+| 12 | Keep cancellation distinct from Stop on a pending inference turn. |
+| 13 | Verify Android native dialog cancellation independently of the canvas. |
+| 14 | Check cancellation before partial text, after a partial and after an explicit finish. |
+| 15 | Verify an interrupt while the decoder finishes cannot deliver twice. |
+| 16 | Cancelling silence must not change the draft. |
+| 17 | No worker is required to cancel local speech. |
+| 18 | Check device loss, focus change and denied permission without activating the old command. |
+| 19 | A stopped visible prompt may be retained. Cancelling before stop restores the original selection. |
+| 20 | Ensure a cancelled gesture does not activate a row under the pointer. |
+| 21 | Escape during recording should cancel recognition. Verify the resulting navigation focus. |
+| 22 | Controller removal should cancel a held L2 recording. |
+| 23 | Test cancelled touch, mouse focus loss and a new pointer after cancellation. |
+| 24 | A discarded command cannot open a named destination or make a selection. |
+| 25 | Check narrow and wide views with the keyboard visible and dismissed. |
+| 26 | Use local synthetic speech only in automated captures. Check visible idle state and ring. |
+| 27 | TestControllerLossCancelsPTTWithoutSubmission, TestStopThenFocusLossKeepsPrompt and TestGlobalLockAndInlineRevisions. |
+| 28 | V20 · Global Planning and speech. [Escape during a packaged command](../../journal/2026-12-25.md#packaged-drag-and-voice-input) stayed on Projects. Verify physical agent cancellation. |
+
+## PR-15.input · Edit a workspace shell command
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.input r1. |
+| 2 | Terminal input, Send line and Send text without Enter. |
+| 3 | Projects → checkout → Terminal → session. |
+| 4 | Open a running session. Back returns to its list. |
+| 5 | Send only the proposed bytes to the displayed session. |
+| 6 | A Linux host runs the shell. Verify both the Linux and Android clients with that same host. |
+| 7 | Require view and control, with the current device holding the shell. |
+| 8 | A local draft belongs to one shell. The owner supplies its screen and state. |
+| 9 | terminal-input addresses the session. Send line adds CR. The other send adds nothing. |
+| 10 | The acknowledgment clears matching input. A passive screen update must leave the draft alone. |
+| 11 | Place multiline input after the transcript and before the key controls. |
+| 12 | Enter, Tab, Escape, Interrupt and direction keys send their own sequences. |
+| 13 | Check Android editor acceptance and cancellation separately from the HUD buttons. |
+| 14 | Check the 4096 byte limit including any appended CR. Reject oversized input without truncation. |
+| 15 | While a request is outstanding a second activation must send nothing. |
+| 16 | An empty Send line sends one carriage return. It must never fall back to chat text. |
+| 17 | After lost acknowledgment use Refresh screen to inspect the effect before deciding whether to resend. |
+| 18 | Control denial allows a fresh read. Losing view removes the terminal draft and output. |
+| 19 | Never include unsaved editor text, revision or thread in shell requests. Verify the chat draft independently. |
+| 20 | This is an editor. Scroll its text without arming a pull refresh. |
+| 21 | Check typed newline, terminal Enter and local Tab traversal separately. |
+| 22 | Move from editor to Send line and use A. Back must not send shell Escape. |
+| 23 | Paste into the field, check the caret and activate Send separately. |
+| 24 | Dictate into the focused field. Send line is a task, never an automatic navigation match. |
+| 25 | Check all three visible input rows and the send controls above a narrow keyboard. |
+| 26 | Redact commands and screen text. Check that both send options have distinct spoken labels. |
+| 27 | TestWorkspaceTerminalIsolation, TestWorkspaceTerminalTarget and TestVisibleWorkspaceWithdrawal. |
+| 28 | V20 · Workspace and terminal maintainers. [Draft and shell checks](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Verify native paste and keyboard dismissal during a live handoff. |
+
+## PR-15.resize · Set the shell dimensions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.resize r1. |
+| 2 | 40x20, 80x24 and 120x40. |
+| 3 | Projects → checkout → Terminal → running session. |
+| 4 | Select a size in the live controls. Keep the same session open. |
+| 5 | Set columns and rows on the selected process. |
+| 6 | A Linux host runs the shell. Verify both the Linux and Android clients with that same host. |
+| 7 | Require current terminal control on this device. |
+| 8 | The owner applies the pseudo-terminal dimensions and returns its screen. |
+| 9 | terminal-resize carries the size literal and selected session ID. |
+| 10 | Compare the next redraw with an independent size query in a disposable shell. |
+| 11 | Widths precede heights in the labels. A shell reporting rows first should give 20 then 40 for 40x20. |
+| 12 | Offer three actions while live. No automatic size selection on rotation. |
+| 13 | A size button acts directly. No extra editor or menu is required. |
+| 14 | Test unsupported and out-of-range dimensions at the host. |
+| 15 | Suppress duplicate activation during resize and observe the resulting redraw. |
+| 16 | A blank screen is possible after resize. Check state before drawing conclusions. |
+| 17 | On connection loss reattach and read actual dimensions before any new resize. |
+| 18 | Test a previous controller after takeover. An ended shell has no size buttons. |
+| 19 | Keep the current command draft and avoid carrying any earlier input into the resize. |
+| 20 | Keep the transcript scrollable independently of the size controls. |
+| 21 | Tab through the presets. Enter on the focused size must send no CR. |
+| 22 | Check D-pad focus through all three sizes and A on the middle one. |
+| 23 | Tap once and verify one resize. Test a scroll gesture across the row. |
+| 24 | Resolve the exact task against the current session. A size phrase in the editor is text. |
+| 25 | Compare a wide terminal in a narrow viewport with a 40-column screen on desktop. |
+| 26 | Expose the units to assistive technology. Report failures without copying terminal text. |
+| 27 | TestWorkspaceTerminalIsolation checks all three requests. TestIsolatedSession exercises a host resize. |
+| 28 | V20 · Workspace and terminal maintainers. [Draft and shell checks](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Check real device rotation, output reflow and remote confirmation for each preset. |
+
+## PR-15.history · Read a retained shell page
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.history r1. |
+| 2 | Retained output and Older output. |
+| 3 | Projects → checkout → Terminal → session → Retained output. |
+| 4 | Open history from a running or ended session. Back requests the current screen. |
+| 5 | Read earlier text without writing to the process. |
+| 6 | A Linux host runs the shell. Verify both the Linux and Android clients with that same host. |
+| 7 | The owner requires terminal-view even for an ended shell. |
+| 8 | The owner supplies one page of retained bytes and a continuation cursor. |
+| 9 | terminal-history uses the run ID and optional page cursor. Never send terminal input. |
+| 10 | Suspend the current-screen watch while reading. On return fetch terminal-screen. |
+| 11 | Preserve literal rows, Unicode and tabs. Check boundaries at 4 KiB pages and the 8 MiB retention limit. |
+| 12 | Offer Older output only with a cursor. No control takeover or live key buttons here. |
+| 13 | Older output changes the page within history. |
+| 14 | Reject a delayed Older output activation after a cursor or session change. |
+| 15 | Repeated activation while paging must not skip a page. |
+| 16 | An empty page without a cursor has no continuation control. |
+| 17 | If the cursor has expired, reopen from the current screen without replaying input. |
+| 18 | On denied history read release the displayed output, clipboard target and shell draft. |
+| 19 | A normal round trip preserves the unsent shell draft separately from chat. |
+| 20 | Preserve selection and reading position during layout changes. No pull refresh. |
+| 21 | Check Copy selection and traversal to Older output without typing into the shell. |
+| 22 | Check reading scroll and D-pad focus. Back restores the live or ended screen. |
+| 23 | Long press selects text. Scrolling must not copy, paste or change tabs. |
+| 24 | Older output is a cursor-bound task. Recheck its address after the page changes. |
+| 25 | Verify wrapped lines in portrait and full rows on desktop. |
+| 26 | Check text access to off-screen lines and keep retained bytes out of diagnostics. |
+| 27 | TestWorkspaceTerminalIsolation, TestTerminalHistoryBoundaries, TestTerminalHistoryLimits and TestProjectTerminalClipboardViews. |
+| 28 | V20 · Workspace and terminal maintainers. [Draft and shell checks](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Verify hardware selection across paging and owner reconnection. |
+
+## PR-15.attach · Reopen a workspace shell
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.attach r1. |
+| 2 | Terminal, session ID followed by Running or Ended, More sessions and Refresh screen. |
+| 3 | Projects → checkout → Terminal → session. |
+| 4 | Choose a session row. Back returns to the list without ending the shell. |
+| 5 | Recover the selected screen on the owning node without starting another shell. |
+| 6 | A Linux host runs the shell. Verify both the Linux and Android clients with that same host. |
+| 7 | The owner checks the caller, project, terminal-view and access to the session. |
+| 8 | Compare the owner list snapshot with a fresh screen for the selected ID. |
+| 9 | terminal-list pages the directory. terminal-screen reads a specific run. |
+| 10 | A foreground worker session has a bounded screen watch. Changing session or losing focus cancels it. |
+| 11 | Display the session identifier and state together. Keep the session list distinct from history pages. |
+| 12 | More sessions requires a list cursor. Refresh screen reuses the selected session. |
+| 13 | Select the row to enter current output. Retained output opens a separate view. |
+| 14 | Reject callbacks after the checkout, mode or list cursor changes. |
+| 15 | Coalesce bursts into one pending screen. Check a delayed read during withdrawal. |
+| 16 | Distinguish no sessions from isolation unavailable and from a blank running shell. |
+| 17 | After service restart check the retained ended screen. Do not start a replacement implicitly. |
+| 18 | On withdrawn view return to the list and remove old output before processing a delayed reply. |
+| 19 | Reopening the same session preserves a draft. Selecting a different one resets terminal input. |
+| 20 | List pages use More sessions. Do not treat output as a directory refresh gesture. |
+| 21 | Tab to a session and press Enter to open it without sending a key. |
+| 22 | Check focus on return and Back from live output. A selects only the focused row. |
+| 23 | Scroll a long session list and select the intended row by its full ID. |
+| 24 | Recheck the selected session before invoking Refresh screen from the directory. |
+| 25 | Check that long IDs and states remain distinguishable at both widths. |
+| 26 | Use synthetic IDs in evidence. Provide a readable end state independent of color. |
+| 27 | TestMeshTerminalFanout, TestMeshTerminalResume and TestVisibleWorkspaceWithdrawal. |
+| 28 | V20 · Workspace and terminal maintainers. [Draft and shell checks](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Check the same selected shell after a physical route change. |
+
+## PR-15.takeover · Transfer terminal control
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.takeover r1. |
+| 2 | Take control and Confirm Take control. |
+| 3 | Projects → checkout → Terminal → live session. |
+| 4 | Activate Take control and inspect the confirmation on the same page. |
+| 5 | Move input authority to this device while keeping the same process. |
+| 6 | A Linux host runs the shell. Verify both the Linux and Android clients with that same host. |
+| 7 | Require terminal-view and terminal-control for the requesting actor. |
+| 8 | The terminal owner retains one controlling device. Verify it with an authorized write from each device. |
+| 9 | Only the confirmation sends terminal-take for the displayed session. |
+| 10 | Re-read the screen after takeover. Test the former controller immediately. |
+| 11 | Show the confirmation where the initial task was offered. |
+| 12 | A live session exposes the task. The first activation arms a session-specific token. |
+| 13 | There is no separate confirmation window. Back leaves the current page. |
+| 14 | Repeated clicks on the original button cannot confirm. Switch targets and test the old confirmation. |
+| 15 | Ignore confirmation while another workspace operation is pending. |
+| 16 | A missing run ID gives no control task. |
+| 17 | After a lost reply establish which device controls the shell before sending input. |
+| 18 | Control denial must leave permitted viewing possible. Revoking view closes the session page. |
+| 19 | Do not send either device’s staged input as part of takeover. |
+| 20 | A list or history page cannot claim control. |
+| 21 | Move focus to the confirmation and activate it separately. |
+| 22 | Check controller A twice with a redraw between activations and B before confirmation. |
+| 23 | Compare rapid double tap on the old control with a deliberate second press. |
+| 24 | Resolve the confirmation task against the current project, run, state and token. |
+| 25 | Verify that the confirmation fits next to other session actions at large font sizes. |
+| 26 | Check that the selected shell and consequence are identifiable before confirmation. |
+| 27 | TestIsolatedSession checks viewer refusal then transfer. TestWorkspaceTerminalTarget exercises the shared confirmation guard for End session. |
+| 28 | V20 · Workspace and terminal maintainers. [Draft and shell checks](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Observe takeover and loss of control on separate physical devices. |
+
+## PR-15.stop · End a workspace shell
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-15.stop r1. |
+| 2 | End session and Confirm End session. |
+| 3 | Projects → checkout → Terminal → live session. |
+| 4 | Choose End session. Back before confirming must leave the process running. |
+| 5 | End the selected process and preserve its readable output. |
+| 6 | A Linux host runs the shell. Verify both the Linux and Android clients with that same host. |
+| 7 | Require control permission and ownership of the current input lease. |
+| 8 | The host process state is authoritative. A request acknowledgment can precede exit. |
+| 9 | Only Confirm End session sends terminal-stop with the selected run ID. |
+| 10 | Wait for Ended or refresh the current screen. Verify the process is gone. |
+| 11 | Keep the ended output available alongside Retained output and Refresh screen. |
+| 12 | Remove draft entry, key, resize and destructive controls on Ended. |
+| 13 | Confirmation replaces the initial task on the same page. |
+| 14 | Reject the previous confirmation after selecting a different session or changing state. |
+| 15 | Test a second press while waiting for the terminal owner. |
+| 16 | An ended screen with no retained text must still identify its state. |
+| 17 | A disconnection is not evidence of termination. Reopen the same ID and check. |
+| 18 | Verify denial from a viewer. Clear protected output if view is lost. |
+| 19 | Do not send the input draft during shutdown or reuse it in another shell. |
+| 20 | Check that history remains pageable after the process ends. |
+| 21 | Separate keyboard activation of End session from the Interrupt task. |
+| 22 | Check D-pad navigation around Take control. Back must not terminate the shell. |
+| 23 | The original button cannot confirm by receiving a second deferred tap. |
+| 24 | Both stages are tasks. Navigation cannot end a session. |
+| 25 | Verify visible confirmation and ended state in a short portrait viewport and on desktop. |
+| 26 | Announce the process state in text. Do not include output in the confirmation. |
+| 27 | TestWorkspaceTerminalTarget checks stale and matching confirmations. TestIsolatedSession waits for Ended. |
+| 28 | V20 · Workspace and terminal maintainers. [Draft and shell checks](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Check termination during route loss with both devices observing. |
+
+## PR-06.chat · Chat in the selected checkout
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-06.chat r1. |
+| 2 | Chat 💬. Verify the visible label precedes the icon and the accessible name omits the code point. |
+| 3 | Projects → selected checkout → Chat. |
+| 4 | Enter via Chat or its project action. Back from the composer opens session history. |
+| 5 | Resume unsent text or an attached run on the same checkout. Allow a deliberate fresh start. |
+| 6 | Check the Android and Linux Projects HUD with local and worker registrations. |
+| 7 | Check project and chat access again before reading a saved conversation or posting. |
+| 8 | The draft is local. The owner supplies saved turns by checkout and thread ID. |
+| 9 | A new draft allocates an ID without posting. Returning to saved work reads chat or agent-chat. |
+| 10 | Refresh a saved conversation on return. Reject a late reply for a different project. |
+| 11 | Back precedes Chat, Files, Editor, Terminal and Tasks. Check the selected background and eight-pixel grid spacing. |
+| 12 | Check Message, model controls and the applicable send action. |
+| 13 | Verify the history index and explicit New conversation separately. |
+| 14 | Select two identically titled sessions and verify their IDs before any edit. |
+| 15 | Check that pending workspace work prevents a second tab request and that the result names the selected checkout. |
+| 16 | A fresh composer has neither previous text nor a selected run. |
+| 17 | Keep unsent text across a failed history read. Check the original receipt before retrying a post. |
+| 18 | After withdrawal remove protected titles, transcript and attachment choices. |
+| 19 | Compare text-only, attachment-only and combined cases after visiting Terminal. |
+| 20 | Keep older-session paging separate from conversation following and draft focus. |
+| 21 | Tab into Message and ensure typing stays in the composer. Test Shift+Enter before submission. |
+| 22 | Use D-pad movement to cross row breaks, A to open Chat and Back to leave its child page. |
+| 23 | Tap both label and icon. A drag through the gutter must not activate a neighbor. |
+| 24 | Compare Chat for the selected project with its workspace catalog target chat. Disambiguate duplicate names by path. |
+| 25 | Test the 44-pixel minimum at 390 and 1280 pixels and the wrapped toolbar above the keyboard. |
+| 26 | Read the host and checkout before activation. Test the selected state and focus without relying on color. |
+| 27 | TestWorkspaceChatReturn, TestProjectChatViewport and TestOwnerTitleAndCatalogNavigation. |
+| 28 | V20 · Workspace maintainers. [Return checks](../../journal/2026-12-25.md#chat-return-from-terminal). Repeat on Android with an active IME. |
+
+## PR-06.files · Files in the selected checkout
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-06.files r1. |
+| 2 | Files 📁. Verify the visible label precedes the icon and the accessible name omits the code point. |
+| 3 | Projects → selected checkout → Files. |
+| 4 | Open the current directory. Back from a nested folder moves up one level. |
+| 5 | Navigate the selected owner’s tree without crossing the root. |
+| 6 | Check the Android and Linux Projects HUD with local and worker registrations. |
+| 7 | Require discovery and read access. Evaluate mutation permission separately. |
+| 8 | Use the directory snapshot for the current project and relative path. |
+| 9 | list reads a page. next-directory continues the listing using its cursor. |
+| 10 | Keep one foreground worker watch. Invalidate only the displayed directory and cancel it on exit. |
+| 11 | Back precedes Chat, Files, Editor, Terminal and Tasks. Check the selected background and eight-pixel grid spacing. |
+| 12 | Check folder rows, file rows and Folder options. Local Changes has its own route. |
+| 13 | Opening a file leads to Editor. A subfolder replaces the current listing. |
+| 14 | Reject stale directory responses after a new selection. Check path boundaries at the owner. |
+| 15 | Check that pending workspace work prevents a second tab request and that the result names the selected checkout. |
+| 16 | Differentiate an empty folder from an unreadable one and a partial page. |
+| 17 | Retry from the same owner and path. Never label another folder’s rows as current. |
+| 18 | Remove entries and protected editor state on loss of read access. |
+| 19 | Verify unsaved document and conversation state independently of a directory refresh. |
+| 20 | Check pull at the top, directory paging and return to the selected row. |
+| 21 | Activate a folder with Enter and return to its parent without activating a file. |
+| 22 | Use D-pad movement to cross row breaks, A to open Files and Back to leave its child page. |
+| 23 | Tap both label and icon. A drag through the gutter must not activate a neighbor. |
+| 24 | Compare Files for the selected project with its workspace catalog target files. Disambiguate duplicate names by path. |
+| 25 | Test the 44-pixel minimum at 390 and 1280 pixels and the wrapped toolbar above the keyboard. |
+| 26 | Read the host and checkout before activation. Test the selected state and focus without relying on color. |
+| 27 | TestFailedFolderReplacesPreviousListing, TestVisibleWorkspaceWithdrawal and TestDirectoryItemsIncludeDirectChangesAndMissingSubtrees. |
+| 28 | V20 · Workspace maintainers. Check physical selection and scrolling while a second console changes the directory. |
+
+## PR-06.editor · Editor in the selected checkout
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-06.editor r1. |
+| 2 | Editor ✏️. Verify the visible label precedes the icon and the accessible name omits the code point. |
+| 3 | Projects → selected checkout → Editor. |
+| 4 | Select a file in Files or return to the active file through Editor. |
+| 5 | View the selected revision and preserve the in-progress edit. |
+| 6 | Check the Android and Linux Projects HUD with local and worker registrations. |
+| 7 | Reading and editing are separate grants. A read-only member can still select text. |
+| 8 | The owner supplies the file and base revision. The editor retains its own document surface. |
+| 9 | Returning through Editor with a path and base reopens the file view. Saving requires explicit activation. |
+| 10 | Compare the current revision on save and after a concurrent owner update. |
+| 11 | Back precedes Chat, Files, Editor, Terminal and Tasks. Check the selected background and eight-pixel grid spacing. |
+| 12 | Expose Edit only when permitted. Check selection in both read and edit modes. |
+| 13 | Exercise Save, compare and conflict recovery on the document page. |
+| 14 | Validate file identity and expected revision before replacing any bytes. |
+| 15 | Check that pending workspace work prevents a second tab request and that the result names the selected checkout. |
+| 16 | Without a selected file prompt the user to open one in Files. |
+| 17 | Keep a recoverable draft after transient failure. Check the saved revision before retrying. |
+| 18 | Losing write access prevents saving. Apply read withdrawal separately. |
+| 19 | Return after visiting Terminal with the same text. Shell requests must exclude the file. |
+| 20 | Scroll the document without triggering directory refresh. |
+| 21 | Verify caret, selection, undo and IME cancellation when switching tabs. |
+| 22 | Use D-pad movement to cross row breaks, A to open Editor and Back to leave its child page. |
+| 23 | Tap both label and icon. A drag through the gutter must not activate a neighbor. |
+| 24 | Compare Editor for the selected project with its workspace catalog target editor. Disambiguate duplicate names by path. |
+| 25 | Test the 44-pixel minimum at 390 and 1280 pixels and the wrapped toolbar above the keyboard. |
+| 26 | Read the host and checkout before activation. Test the selected state and focus without relying on color. |
+| 27 | TestDocumentViewEditSave, TestDocumentReviewDemotion and TestWorkspaceTerminalIsolation. |
+| 28 | V20 · Workspace maintainers. Check the active glyph, focus and Android editor handoff on the selected device. |
+
+## PR-06.terminal · Terminal in the selected checkout
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-06.terminal r1. |
+| 2 | Terminal 💻. Verify the visible label precedes the icon and the accessible name omits the code point. |
+| 3 | Projects → selected checkout → Terminal. |
+| 4 | Open the workspace session list. Back from a session returns to the list. |
+| 5 | Select or start a shell independently of the chat terminal. |
+| 6 | Check the Android and Linux Projects HUD with local and worker registrations. |
+| 7 | Require view for the list and control for starting or changing a shell. |
+| 8 | The Linux owner enumerates sessions for the user and device. |
+| 9 | terminal-list fetches the list. Selecting an existing run requests terminal-screen. |
+| 10 | Switching away releases the live session watch. Reopen using the current run ID. |
+| 11 | Back precedes Chat, Files, Editor, Terminal and Tasks. Check the selected background and eight-pixel grid spacing. |
+| 12 | Check More sessions and Start isolated terminal when available. |
+| 13 | Follow the selected session to input, control changes or retained output. |
+| 14 | Resolve the list cursor and run at activation. A stale row cannot select a different shell. |
+| 15 | Check that pending workspace work prevents a second tab request and that the result names the selected checkout. |
+| 16 | Distinguish missing isolation support from no previous sessions. |
+| 17 | Check current state on reconnect before offering input. |
+| 18 | Reset the session and protected output after revoked view permission. |
+| 19 | Keep the terminal draft separate from the conversation. Switching sessions clears terminal input. |
+| 20 | Scroll and page through sessions without sending shell keys. |
+| 21 | Move through the list with Tab. Enter on a session should attach without submitting shell input. |
+| 22 | Use D-pad movement to cross row breaks, A to open Terminal and Back to leave its child page. |
+| 23 | Tap both label and icon. A drag through the gutter must not activate a neighbor. |
+| 24 | Compare Terminal for the selected project with its workspace catalog target terminal. Disambiguate duplicate names by path. |
+| 25 | Test the 44-pixel minimum at 390 and 1280 pixels and the wrapped toolbar above the keyboard. |
+| 26 | Read the host and checkout before activation. Test the selected state and focus without relying on color. |
+| 27 | TestWorkspaceTerminalIsolation, TestWorkspaceChatReturn and TestWorkspaceTerminalTarget. |
+| 28 | V20 · Workspace maintainers. [Separate drafts](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts). Check physical controller handoff. |
+
+## PR-06.tasks · Tasks in the selected checkout
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-06.tasks r1. |
+| 2 | Tasks ☑️. Verify the visible label precedes the icon and the accessible name omits the code point. |
+| 3 | Projects → selected checkout → Tasks. |
+| 4 | Enter the current checkout’s task list. Back from a definition returns to the list. |
+| 5 | Identify available tasks and existing runs without starting work. |
+| 6 | Check the Android and Linux Projects HUD with local and worker registrations. |
+| 7 | Check listing, invocation and artifact permissions independently. |
+| 8 | The owner supplies task definitions, revision and per-run metadata. |
+| 9 | tasks reads definitions. Only reviewed Run can invoke a definition. |
+| 10 | Check for changes to the definition revision before approving a run. |
+| 11 | Back precedes Chat, Files, Editor, Terminal and Tasks. Check the selected background and eight-pixel grid spacing. |
+| 12 | Expose task names and the corresponding run-history controls. |
+| 13 | Follow a task into review or past runs, then inspect a selected result. |
+| 14 | Recheck the definition and project target at confirmation. |
+| 15 | Check that pending workspace work prevents a second tab request and that the result names the selected checkout. |
+| 16 | Distinguish no definitions from a failed lookup or a truncated page. |
+| 17 | On a lost response check the original run ID before retrying. |
+| 18 | Clear previously readable details when the owner denies access. |
+| 19 | Keep pending task arguments separate from chat and shell input. |
+| 20 | Exercise list refresh and older runs separately from output scrolling. |
+| 21 | Use Enter on the row to inspect the definition. Test confirmation focus separately. |
+| 22 | Use D-pad movement to cross row breaks, A to open Tasks and Back to leave its child page. |
+| 23 | Tap both label and icon. A drag through the gutter must not activate a neighbor. |
+| 24 | Compare Tasks for the selected project with its workspace catalog target tasks. Disambiguate duplicate names by path. |
+| 25 | Test the 44-pixel minimum at 390 and 1280 pixels and the wrapped toolbar above the keyboard. |
+| 26 | Read the host and checkout before activation. Test the selected state and focus without relying on color. |
+| 27 | TestTaskRunRetry, TestTaskOutputControls and TestRunAttachmentSelection. |
+| 28 | V20 · Workspace maintainers. Check long task names and result navigation on the live narrow client. |

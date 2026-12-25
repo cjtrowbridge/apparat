@@ -138,7 +138,7 @@ func TestWorkspaceTerminalTarget(t *testing.T) {
 	for _, width := range []int{390, 1280} {
 		g := renderedChatFixture(t, width, "p")
 		w := &g.projects.workspace
-		*w = workspacePanel{id: "p", mode: "terminal-session", runID: "first", message: "draft"}
+		*w = workspacePanel{id: "p", mode: "terminal-session", runID: "first", terminalDraft: "draft"}
 		recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
 		g.runtimeInfo.Queries = recorder
 		button := func(name string) *widget.Button {
@@ -179,6 +179,121 @@ func TestWorkspaceTerminalTarget(t *testing.T) {
 		click(button("Confirm End session"))
 		if len(recorder.requests) != 1 || recorder.requests[0].ID != "other" || recorder.requests[0].Action != "terminal-stop" {
 			t.Fatal("wrong session control")
+		}
+	}
+}
+
+func TestWorkspaceTerminalIsolation(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		w := &g.projects.workspace
+		*w = workspacePanel{id: "p", mode: "terminal-session", runID: "first", message: "unsent chat", thread: "history", path: "edited", base: "revision", lines: []string{"unsaved edit"}}
+		recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+		g.runtimeInfo.Queries = recorder
+		task := func(label string) domain.WorkspaceRequest {
+			t.Helper()
+			for _, action := range g.workspaceTerminalTasks() {
+				if action.Name != label {
+					continue
+				}
+				action.open()
+				g.projects.workers.Wait()
+				g.pollProjects()
+				return recorder.requests[len(recorder.requests)-1]
+			}
+			t.Fatal("missing terminal action", label)
+			return domain.WorkspaceRequest{}
+		}
+		q := task("Send line")
+		if q.Argument != "\r" || q.Text != "" || q.Thread != "" || q.Base != "" || q.Path != "." || w.message != "unsent chat" {
+			t.Errorf("width %d: terminal received chat=%v file=%v thread=%v, chat lost=%v", width, q.Argument != "\r", q.Text != "", q.Thread != "", w.message == "")
+		}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		for _, target := range g.bodyTargets() {
+			field, ok := target.w.GetWidget().CustomData.(*documentSurface)
+			if ok && field.draft == &w.terminalDraft {
+				if field.body != "" {
+					t.Fatal("terminal editor inherited text")
+				}
+				field.insert("shell")
+				break
+			}
+		}
+		if task("Refresh screen").Argument != "" || w.terminalDraft != "shell" {
+			t.Error("passive refresh disturbed input")
+		}
+		if task("Send text without Enter").Argument != "shell" || w.terminalDraft != "" || w.message != "unsent chat" {
+			t.Error("explicit input crossed drafts")
+		}
+		w.terminalDraft = "next"
+		for _, size := range []string{"40x20", "80x24", "120x40"} {
+			q = task(size)
+			if q.ID != "first" || q.Action != "terminal-resize" || q.Argument != size || w.terminalDraft != "next" {
+				t.Fatal("resize changed the session or input")
+			}
+		}
+		task("Retained output")
+		w.cursor = "page"
+		q = task("Older output")
+		if q.Action != "terminal-history" || q.Argument != "page" || w.cursor != "" || w.terminalDraft != "next" {
+			t.Fatal("history lost cursor or draft")
+		}
+		g.workspaceBack()
+		g.projects.workers.Wait()
+		g.pollProjects()
+		if w.mode != "terminal-session" || w.terminalDraft != "next" {
+			t.Fatal("back from output lost draft")
+		}
+		for _, action := range []string{"terminal-input", "terminal-history"} {
+			g.applyWorkspace(&workspaceReply{request: domain.WorkspaceRequest{Action: action, ProjectID: w.id, ID: w.runID}, err: domain.ErrWorkerDenied})
+			if action == "terminal-input" && (w.terminalDraft != "next" || w.runID != "first") {
+				t.Fatal("control denial removed view")
+			}
+		}
+		if w.mode != "terminal" || w.runID != "" || w.terminalDraft != "" || w.message != "unsent chat" || len(g.workspaceTerminalTasks()) != 0 {
+			t.Fatal("terminal withdrawal crossed draft boundary")
+		}
+	}
+}
+
+func TestWorkspaceChatReturn(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, saved := range []bool{false, true} {
+			for _, draft := range [][2]string{{"unsent", ""}, {"", "run"}, {"unsent", "run"}} {
+				g := renderedChatFixture(t, width, "p")
+				w := &g.projects.workspace
+				*w = workspacePanel{id: "p", dir: "."}
+				recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+				g.runtimeInfo.Queries = recorder
+				g.newProjectChat()
+				id := w.thread
+				w.chatDraft = !saved
+				w.message = draft[0]
+				w.attachment = draft[1]
+				g.openWorkspaceTab("terminal", "terminal-list")
+				g.projects.workers.Wait()
+				g.pollProjects()
+				g.openWorkspaceTab("chat", "threads")
+				if g.projects.pending != nil {
+					g.projects.workers.Wait()
+					g.pollProjects()
+				}
+				if w.mode != "conversation" || w.thread != id || w.message != draft[0] || w.attachment != draft[1] || w.chatDraft == saved {
+					t.Errorf("Chat lost draft on return width=%d saved=%v", width, saved)
+				}
+				if saved {
+					if len(recorder.requests) != 2 || recorder.requests[1].Action != "agent-chat" || recorder.requests[1].Thread != id {
+						t.Error("missing history read for original conversation")
+					}
+				} else if len(recorder.requests) != 1 {
+					t.Error("unposted draft triggered a remote request")
+				}
+				g.newProjectChat()
+				if w.thread == id || w.message != "" || w.attachment != "" {
+					t.Error("new conversation inherited another draft")
+				}
+			}
 		}
 	}
 }

@@ -34,7 +34,7 @@ func (g *Game) terminalScreen(c *widget.Container, w *workspacePanel) {
 					return
 				}
 				if w.runID != choice.ID {
-					w.message = ""
+					w.terminalDraft = ""
 				}
 				w.runID = choice.ID
 				g.workspaceGo("terminal-session", "terminal-screen")
@@ -54,14 +54,14 @@ func (g *Game) terminalScreen(c *widget.Container, w *workspacePanel) {
 				if !current() {
 					return
 				}
-				w.message = ""
+				w.terminalDraft = ""
 				w.runID, _ = domain.NewID(time.Now(), nil)
 				g.workspaceRequest("terminal-start")
 			})
 		}
 	} else {
 		if w.mode == "terminal-session" && w.selected.State != "Ended" {
-			g.multilineProjectField(c, "Terminal input", &w.message)
+			g.multilineProjectField(c, "Terminal input", &w.terminalDraft)
 		}
 		for _, task := range g.workspaceTerminalTasks() {
 			g.projectButton(c, task.Name, task.open)
@@ -106,7 +106,7 @@ func (g *Game) workspaceTerminalTasks() []catalogAction {
 			g.workspaceRequest("terminal-input")
 		}
 		task("line", "Send line", func() {
-			send(w.message + "\r")
+			send(w.terminalDraft + "\r")
 		})
 		for _, key := range []struct{ label, input string }{{"Enter", "\r"}, {"Tab", "\t"}, {"Escape", "\x1b"}, {"Interrupt", "\x03"}, {"Up", "\x1b[A"}, {"Down", "\x1b[B"}, {"Left", "\x1b[D"}, {"Right", "\x1b[C"}} {
 			task(strings.ToLower(key.label), key.label, func() {
@@ -114,7 +114,7 @@ func (g *Game) workspaceTerminalTasks() []catalogAction {
 			})
 		}
 		task("text", "Send text without Enter", func() {
-			send(w.message)
+			send(w.terminalDraft)
 		})
 		for _, size := range []string{"40x20", "80x24", "120x40"} {
 			task("resize-"+size, size, func() {
@@ -145,4 +145,44 @@ func (g *Game) workspaceTerminalTasks() []catalogAction {
 		g.workspaceRequest("terminal-screen")
 	})
 	return actions
+}
+
+// Consume one terminal argument. Never include the editor buffer or chat context.
+func (w *workspacePanel) terminalRequest(action string) domain.WorkspaceRequest {
+	q := domain.WorkspaceRequest{Action: action, ProjectID: w.id, Path: "."}
+	if action != "terminal-list" {
+		q.ID = w.runID
+	}
+	switch action {
+	case "terminal-list", "terminal-history", "terminal-input", "terminal-resize":
+		q.Argument = w.argument
+	}
+	w.argument = ""
+	return q
+}
+
+func (w *workspacePanel) applyTerminal(q domain.WorkspaceRequest, v domain.WorkspaceView) {
+	switch q.Action {
+	case "terminal-list":
+		w.choices = v.Choices
+		w.cursor = v.Cursor
+	case "terminal-history":
+		w.cursor = v.Cursor
+	case "terminal-start", "terminal-stop", "terminal-take", "terminal-input", "terminal-screen", "terminal-resize":
+		w.mode = "terminal-session"
+		w.selected.State = v.Detail
+		if q.Action == "terminal-input" && (q.Argument == w.terminalDraft || q.Argument == w.terminalDraft+"\r") {
+			w.terminalDraft = ""
+		}
+	}
+}
+
+func (g *Game) withdrawWorkspaceTerminal() {
+	w := &g.projects.workspace
+	w.confirmation = ""
+	w.mode = "terminal"
+	w.runID, w.terminalDraft, w.argument, w.cursor = "", "", "", ""
+	w.selected = domain.WorkspaceChoice{}
+	w.choices = nil
+	g.terminalOutput = nil
 }

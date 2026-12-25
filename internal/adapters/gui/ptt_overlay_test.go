@@ -5,9 +5,12 @@
 package gui
 
 import (
+	"context"
 	"testing"
 	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/speech"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -299,5 +302,72 @@ func TestGlobalKeyboardEditsSameVoiceDraft(t *testing.T) {
 	g.openGlobalPrompt()
 	if g.globalDraft != "spoken and typed" || g.globalField.GetText() != g.globalDraft {
 		t.Fatal("voice and keyboard edits did not survive tab navigation")
+	}
+}
+
+type stagedSpeech struct{ speech.Result }
+
+func (s stagedSpeech) Poll() speech.Result {
+	return s.Result
+}
+func (stagedSpeech) Release() {
+}
+func (stagedSpeech) Cancel() {
+}
+
+type stagingStore struct {
+	*planningTestStore
+	controls chan domain.ChatAddress
+}
+
+func (s *stagingStore) ControlChat(_ context.Context, a domain.ChatAddress, _, _ string, _ domain.ThinkingLevel, _ int) error {
+	s.controls <- a
+	return nil
+}
+
+func TestPlanningVoiceStagesOnly(t *testing.T) {
+	for _, pending := range []bool{false, true} {
+		for _, width := range []int{390, 1280} {
+			g := horizontalGame()
+			t.Cleanup(g.Close)
+			g.Layout(width, 844)
+			g.enterPlanningVoice()
+			renderNavigation(g)
+			s := g.planning.current
+			store := &stagingStore{attachPlanningTestStore(g), make(chan domain.ChatAddress, 2)}
+			g.runtimeInfo.Queries = store
+			model := domain.ModelRef{Provider: "ollama", Name: "test", Digest: "fixture"}
+			g.planning.picker.settings.Session = model
+			if pending {
+				s.Turns = []domain.ChatTurn{{ID: "pending", Input: "first", Model: model}}
+			}
+			const draft = "open Projects"
+			g.voice.targetField(g.globalField)
+			g.voice.tap = pttLock{source: "floating-ptt", locked: true, slideLocked: true, global: true}
+			g.voice.canvas = stagedSpeech{speech.Result{State: "final", Text: draft}}
+			g.endPTT()
+			g.pollSpeech()
+			g.pollSpeech()
+			g.projects.workers.Wait()
+			if store.saved.Turn != "" || len(store.controls) != 0 || g.globalDraft != draft || g.voice.canvas != nil || g.voice.tap.locked {
+				t.Errorf("finish pending=%v width=%d post=%v controls=%d staged=%v", pending, width, store.saved.Turn != "", len(store.controls), g.globalDraft == draft)
+				continue
+			}
+			g.updatePlanningControls()
+			button := g.planning.composerButton
+			if button == nil || button.GetWidget().Disabled || pending && button.Text().Label != "Steer" || !pending && button.Text().Label != "Send" {
+				t.Fatal("wrong staged action")
+			}
+			button.Click()
+			event.ExecuteDeferred()
+			g.projects.workers.Wait()
+			if pending {
+				if len(store.controls) != 1 || (<-store.controls).Turn != "pending" || store.saved.Turn != "" {
+					t.Fatal("explicit steer missed the pending turn")
+				}
+			} else if store.saved.Input != draft || store.saved.Turn == "" || len(s.Turns) != 1 {
+				t.Fatal("explicit send did not post the staged draft")
+			}
+		}
 	}
 }

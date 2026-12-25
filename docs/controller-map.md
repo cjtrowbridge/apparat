@@ -111,7 +111,7 @@ For matching host names, compare the public fingerprints in the project list and
 
 The Projects Editor opens in view mode. Focus Edit to enable text input in the same pane. Within the document, arrow keys move the caret and Shift extends the selection. Tab leaves the document for its controls. Save and Cancel are available to writers.
 
-On the HUD, drag the PTT circle up to lock recording. Drag the locked circle down to finish. Drag left from the resting circle to open Apparat Global Planning Agent and lock listening there. Text appears directly in Prompt. Slide the locked circle right to finish the utterance and stage it in the planning session. Tap Prompt on Android to type with the on-screen keyboard. Keyboard and controller users can open the brain tab, focus Prompt and hold right Ctrl or L2. Back opens history. The adjacent plus starts a session, and the pencil edits its title. Outside the editor, Page Up/Down and the vertical right stick scroll the transcript.
+On the HUD, drag the PTT circle up to lock recording. Drag the locked circle down to finish. Drag left from the resting circle to open Apparat Global Planning Agent and lock listening there. Text appears directly in Prompt. Slide the locked circle right to finish the utterance and stage it in the planning session. Review the editable draft and activate Send or Steer separately. An empty draft on a pending turn shows Stop. Tap Prompt on Android to type with the on-screen keyboard. Keyboard and controller users can open the brain tab, focus Prompt and hold right Ctrl or L2. Back opens history. The adjacent plus starts a session, and the pencil edits its title. Outside the editor, Page Up/Down and the vertical right stick scroll the transcript.
 
 In a planning or project conversation, activate the model name above the editor to open the model picker. Navigate its text buttons with Tab, Shift+Tab or the D-pad. Choose a model, then Save for this chat or the administrator-only scope default action. Cancel, Back or Escape restores the chat. Selection and the saved scope default have separate labels.
 
@@ -123,7 +123,7 @@ Cluster Status occupies the former Local Services selector. Select it with norma
 
 Read the worker connection, inference availability, route and age separately. **Connected** means the worker reported within 120 seconds. **Connected** with **Incompatible** requires checking both versions before inference. **Retrying** or **Stale** can retain a previous route. **Access denied** hides route and age. **Paused** hides the route. A dash alone cannot identify a path. On a narrow display use the column arrows or swipe horizontally to compare the same host. On a wide display keep the host name in view. Follow [route recovery](cluster-overlay.md#reading-cluster-status) before resubmitting any task.
 
-Project Chat opens the message composer directly. Back from the conversation opens its session list. New conversation opens another empty composer. A saved repository session exposes the pencil for title edits.
+Project Chat opens the message composer directly and returns to a draft with unsent text or an attachment in the same checkout. Back from the conversation opens its session list. New conversation opens another empty composer. A saved repository session exposes the pencil for title edits.
 
 With the global or project message editor focused, Enter or keypad Enter invokes Send. Shift+Enter inserts a newline. A pending turn keeps the next draft editable.
 
