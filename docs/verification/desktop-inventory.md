@@ -124,6 +124,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `thinking_settings.go / thinkingSettingsActions / "screen", owner, "thinking-default", "Choose thinking level", "Settings / Default thinking level / Choose level"` → SE-05.thinking
 - `thinking_settings.go / thinkingSettingsActions / "thinking-default", owner, string(level), level.Label(), "Settings / Default thinking level / "+level.Label()` → SE-05.thinking
 - `workspace_drafts.go / registerProjectDrafts / "chat-draft", project, key.id, key.title(), path+" / Chat / "+key.title()` → PR-07.index PR-17.draft
+- `workspace_review.go / workspaceReviewActions / "workspace-"+mode, project, row.id, row.label, "Projects / Changes / "+mode+" / "+row.label` → PR-14.history PR-14.branches PR-14.detail
 - `workspace_review.go / workspaceReviewActions / "workspace-review", project, key, control.review, path` → PR-11.delete PR-11.confirm PR-12.discard PR-14.switch PR-14.conflict
 - `workspace_tasks.go / taskOutputActions / "project-run-attachment", project, thread, "Attach a run", "Projects / Chat / Attach a run"` → PR-16.attach
 - `workspace_tasks.go / taskOutputActions / "task-run-review", project, run, "Review task run", "Projects / Tasks / "+w.selected.Label+" / Review task run"` → PR-16.confirm

@@ -282,7 +282,8 @@ func TestWorkspaceGitActions(t *testing.T) {
 	q.Argument = strings.TrimSpace(act("branches").Report)
 	act("switch")
 	q.Argument = gitFixtureCommand(t, repo, "rev-parse", "HEAD")
-	if !strings.Contains(act("commit-detail").Report, "base") {
+	detail := act("commit-detail").Report
+	if !strings.Contains(detail, "base") || !strings.Contains(detail, `Added "note"`) {
 		t.Fatal("commit details missing")
 	}
 	blob := gitFixtureCommand(t, repo, "rev-parse", "HEAD:note")
@@ -309,6 +310,10 @@ func TestWorkspaceGitActions(t *testing.T) {
 	act("commit")
 	if gitFixtureCommand(t, repo, "ls-tree", "HEAD", "note") != "" {
 		t.Fatal("deletion lost")
+	}
+	q.Argument = gitFixtureCommand(t, repo, "rev-parse", "HEAD")
+	if !strings.Contains(act("commit-detail").Report, `Deleted "note"`) {
+		t.Fatal("missing deleted path")
 	}
 }
 

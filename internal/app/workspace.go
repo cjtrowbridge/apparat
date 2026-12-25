@@ -225,7 +225,7 @@ func (n *Runtime) Workspace(ctx context.Context, q domain.WorkspaceRequest) (v d
 		if strings.HasPrefix(location, "content://") {
 			return n.workspaceFile(ctx, location, q)
 		}
-		v.Report, err = projectgit.GitAction(location, q)
+		v.Report, err = projectgit.GitActionContext(ctx, location, q)
 		if len(v.Report) > domain.WorkspaceTextLimit {
 			v.Report = v.Report[:domain.WorkspaceTextLimit] + "\nDisplay limit reached"
 		}

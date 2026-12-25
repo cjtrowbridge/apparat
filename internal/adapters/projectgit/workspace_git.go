@@ -60,7 +60,7 @@ func GitOnFilesystems(ctx context.Context, meta, work billy.Filesystem, q domain
 	case "review":
 		return workspaceReview(repo, work, q.Path, read)
 	case "history", "commit-detail":
-		return gitHistory(repo, q)
+		return gitHistory(ctx, repo, q)
 	case "branches":
 		refs, err := repo.Branches()
 		if err != nil {
@@ -184,7 +184,7 @@ func GitOnFilesystems(ctx context.Context, meta, work billy.Filesystem, q domain
 	}
 	return "", errors.New("unknown Git operation")
 }
-func gitHistory(repo *git.Repository, q domain.WorkspaceRequest) (string, error) {
+func gitHistory(ctx context.Context, repo *git.Repository, q domain.WorkspaceRequest) (string, error) {
 	if q.Action == "commit-detail" {
 		if len(q.Argument) != 40 || !plumbing.IsHash(q.Argument) {
 			return "", errors.New("enter a full commit ID from history")
@@ -193,7 +193,14 @@ func gitHistory(repo *git.Repository, q domain.WorkspaceRequest) (string, error)
 		if err != nil {
 			return "", err
 		}
-		return fmt.Sprintf("%s\n%s\n%s", c.Hash, c.Author.Name, c.Message), nil
+		paths, err := commitPaths(ctx, c)
+		if err != nil {
+			if ctx.Err() != nil {
+				return "", ctx.Err()
+			}
+			paths = "Changed paths unavailable. Check that the commit and its parent trees are present.\n"
+		}
+		return fmt.Sprintf("%s\n%s\n%s\n%s", c.Hash, c.Author.Name, paths, c.Message), nil
 	}
 	history, err := repo.Log(&git.LogOptions{})
 	if errors.Is(err, plumbing.ErrReferenceNotFound) {
@@ -238,4 +245,56 @@ func gitDiff(repo *git.Repository, path, current string) (string, error) {
 		return "", err
 	}
 	return difflib.GetUnifiedDiffString(difflib.UnifiedDiff{A: difflib.SplitLines(original), B: difflib.SplitLines(current), FromFile: path, ToFile: path, Context: 3})
+}
+
+// Compare committed trees only, including the empty tree before the first
+// commit. For a merge, show the changes introduced relative to parent one.
+func commitPaths(ctx context.Context, c *object.Commit) (string, error) {
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	tree, err := c.Tree()
+	if err != nil {
+		return "", err
+	}
+	var base *object.Tree
+	heading := "Changed paths"
+	if c.NumParents() > 0 {
+		parent, e := c.Parent(0)
+		if e != nil {
+			return "", e
+		}
+		base, err = parent.Tree()
+		if err != nil {
+			return "", err
+		}
+		if c.NumParents() > 1 {
+			heading += " (relative to first parent)"
+		}
+	}
+	changes, err := object.DiffTreeContext(ctx, base, tree)
+	if err != nil {
+		return "", err
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "%s (%d)\n", heading, len(changes))
+	for i, change := range changes {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		status, name := "Modified", change.To.Name
+		switch {
+		case change.From.Name == "":
+			status = "Added"
+		case change.To.Name == "":
+			status, name = "Deleted", change.From.Name
+		}
+		line := fmt.Sprintf("%s %q\n", status, name)
+		if i >= 256 || out.Len()+len(line) > domain.WorkspaceTextLimit/2 {
+			fmt.Fprintf(&out, "%d more paths omitted\n", len(changes)-i)
+			break
+		}
+		out.WriteString(line)
+	}
+	return out.String(), nil
 }

@@ -307,3 +307,54 @@ func TestDocumentCancelConfirmation(t *testing.T) {
 		}
 	}
 }
+
+func TestWorkspaceGitSelection(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		w := &g.projects.workspace
+		recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+		g.runtimeInfo.Queries = recorder
+		first := strings.Repeat("a", 40)
+		second := strings.Repeat("a", 39) + "b"
+		history := first + " Same\n" + second + " Same\nNo commits yet"
+		*w = workspacePanel{id: "p", mode: "history", report: history}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		rows := w.gitRows()
+		if len(rows) != 3 || rows[2].id != "" {
+			t.Fatal("incorrect history notice")
+		}
+		if rows[0].label == rows[1].label || !strings.Contains(rows[0].label, first) {
+			t.Fatal("colliding history rows have indistinguishable labels")
+		}
+		match := g.queryActions("Same · aaaaaaaa", false)
+		if match.Exact || len(match.Choices) != 2 {
+			t.Fatal("duplicate titles and prefixes lost distinct choices")
+		}
+		addr := match.Choices[0].Address
+		w.report = "No commits yet"
+		g.invokeAction(addr)
+		g.openGitRow(rows[0])
+		if g.actions.prompt == "" || g.projects.pending != nil {
+			t.Fatal("missing commit still selectable")
+		}
+		g.closeActionScreen()
+		w.report = history
+		g.invokeAction(addr)
+		g.projects.workers.Wait()
+		if len(recorder.requests) != 1 || recorder.requests[0].Argument != addr.Target || recorder.requests[0].Action != "commit-detail" || len(addr.Target) != 40 {
+			t.Fatal("detail did not request full selected ID")
+		}
+		g.pollProjects()
+		w.mode = "branches"
+		w.report = "sample\nother"
+		branch := g.queryActions("sample", false)
+		if !branch.Exact || len(branch.Choices) != 1 {
+			t.Fatal("missing branch choice")
+		}
+		g.invokeAction(branch.Choices[0].Address)
+		if w.mode != "branch" || w.argument != "sample" || w.confirmation != "" || len(recorder.requests) != 1 {
+			t.Fatal("branch navigation did not stop at review")
+		}
+	}
+}

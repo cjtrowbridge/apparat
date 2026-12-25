@@ -5,6 +5,8 @@
 package gui
 
 import (
+	"encoding/hex"
+	"slices"
 	"strings"
 
 	"github.com/ebitenui/ebitenui/widget"
@@ -75,6 +77,13 @@ func (g *Game) workspaceReviewActions(add registerAction) {
 	if !g.currentWorkspacePage(project, mode) {
 		return
 	}
+	for _, row := range w.gitRows() {
+		if row.id != "" {
+			add("workspace-"+mode, project, row.id, row.label, "Projects / Changes / "+mode+" / "+row.label, func() {
+				g.openGitRow(row)
+			})
+		}
+	}
 	controls := w.reviewControls()
 	name := w.path
 	if mode == "branch" {
@@ -103,4 +112,68 @@ func (g *Game) workspaceReviewActions(add registerAction) {
 			}
 		})
 	}
+}
+
+// Reports can include a notice instead of rows. Never use display text as
+// a revision expression, or a short commit prefix as a lookup key.
+type gitRow struct {
+	project, mode, id, label string
+}
+
+func (w *workspacePanel) gitRows() []gitRow {
+	if w.mode != "history" && w.mode != "branches" || strings.HasPrefix(w.id, "worker-") {
+		return nil
+	}
+	var rows []gitRow
+	prefixes := map[string]int{}
+	for line := range strings.SplitSeq(strings.Trim(w.report, "\n"), "\n") {
+		if line == "" {
+			continue
+		}
+		row := gitRow{project: w.id, mode: w.mode, label: line}
+		if w.mode == "branches" {
+			if !strings.ContainsAny(line, " \t\r") {
+				row.id = line
+			}
+		} else {
+			id, title, found := strings.Cut(line, " ")
+			if found && len(id) == 40 {
+				_, err := hex.DecodeString(id)
+				if err == nil {
+					row.id = id
+					row.label = title
+					prefixes[id[:8]]++
+				}
+			}
+		}
+		rows = append(rows, row)
+	}
+	if w.mode == "history" {
+		for i, row := range rows {
+			if row.id == "" {
+				continue
+			}
+			short := row.id[:8]
+			if prefixes[short] > 1 {
+				short = row.id
+			}
+			rows[i].label += " · " + short
+		}
+	}
+	return rows
+}
+
+func (g *Game) openGitRow(row gitRow) {
+	w := &g.projects.workspace
+	if row.id == "" || !g.currentWorkspacePage(row.project, row.mode) || !slices.Contains(w.gitRows(), row) {
+		return
+	}
+	if row.mode == "branches" {
+		g.workspaceGo("branch", "")
+		w.argument = row.id
+		return
+	}
+	g.workspaceGo("commit-detail", "")
+	w.argument = row.id
+	g.workspaceRequest("commit-detail")
 }

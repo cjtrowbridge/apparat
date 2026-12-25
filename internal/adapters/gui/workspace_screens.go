@@ -285,26 +285,13 @@ func (g *Game) changesScreen(c *widget.Container, w *workspacePanel) {
 	case "conflict":
 		g.workspaceReviewButtons(c)
 	case "history", "branches":
-		for line := range strings.SplitSeq(strings.TrimSpace(w.report), "\n") {
-			if line == "" {
+		for _, row := range w.gitRows() {
+			if row.id == "" {
+				c.AddChild(g.detailText(row.label))
 				continue
 			}
-			if w.mode == "branches" {
-				g.projectButton(c, line, func() {
-					g.workspaceGo("branch", "")
-					w.argument = line
-				})
-				continue
-			}
-			id, title, ok := strings.Cut(line, " ")
-			if !ok || len(id) != 40 {
-				c.AddChild(g.detailText(line))
-				continue
-			}
-			g.projectButton(c, title+" · "+id[:8], func() {
-				g.workspaceGo("commit-detail", "")
-				w.argument = id
-				g.workspaceRequest("commit-detail")
+			g.workspaceRow(c, row.label, func() {
+				g.openGitRow(row)
 			})
 		}
 		return

@@ -6120,3 +6120,399 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Do not record file data or merge messages in diagnostics. |
 | 27 | TestWorkspaceGitActions constructs three index stages. TestWorkspaceConfirmationTarget checks explicit acceptance. |
 | 28 | V20 Git owner. Confirmed resolution and a subsequent commit require independent checks. |
+
+## PR-13.changes · Changed file list
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-13.changes r1. |
+| 2 | Changes and Clean working tree |
+| 3 | Projects / Files / Changes |
+| 4 | Use Changes on the local Files page or its project command. Back returns to Files. |
+| 5 | Distinguish working copy changes from staged changes before choosing a file. |
+| 6 | The Files page offers this route for a local checkout. |
+| 7 | Require project availability. Recheck access on every Git request. |
+| 8 | Workspace changes reads repository status for the selected project. |
+| 9 | Opening this page sends a read. It cannot modify the Git index. |
+| 10 | Requery after stage, unstage, resolve, switch, delete or commit. |
+| 11 | Sort paths by name. Show Staged, Unstaged, Staged + unstaged or Conflict. |
+| 12 | Offer file review and separate History, Branches and Save history controls. |
+| 13 | Selecting a row opens review with its path and status flags. |
+| 14 | Ignore unsafe paths. Display read errors independently from status. |
+| 15 | Clear the previous change list before loading. |
+| 16 | Display Clean working tree only for a completed empty result without a report. |
+| 17 | Refresh before acting after an interruption. An unavailable checkout does not imply a clean tree. |
+| 18 | Remove commands when the project is unavailable or withdrawn. |
+| 19 | Review leaves private editor drafts and working files intact. |
+| 20 | Check list position when a mutation removes the selected row. |
+| 21 | Navigate between rows and history links with Tab and the arrow keys. |
+| 22 | Verify D-pad traversal through the full list and Back to Files. |
+| 23 | Dragging a long change list must not select a path. |
+| 24 | Changes for the selected project uses the project ID. Distinguish equal project names. |
+| 25 | Check wrapped paths and status at 390 and 1280 pixels. |
+| 26 | Use text for stage state. Avoid recording filenames. |
+| 27 | TestDirectoryStatusScope and TestWorkspaceGitActions cover related owner queries and mutations. |
+| 28 | V20 workspace owner. Verify staged and unstaged changes together on the rendered clients. |
+
+## PR-13.review · Review a changed file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-13.review r1. |
+| 2 | The chosen path, its diff and eligible actions |
+| 3 | Projects / Files / Changes / selected path |
+| 4 | Choose a changed path. Back returns to Changes. |
+| 5 | Bind review to the observed contents before offering an index change. |
+| 6 | Local checkout through the project Git adapter. |
+| 7 | Require a current path inside the checkout. |
+| 8 | The owner returns a digest or a deletion marker after verifying absence. |
+| 9 | Review reads the selected path and computes the diff. |
+| 10 | Reset the previous base when entering a different review. |
+| 11 | Show the relative path, action choices and diff text. |
+| 12 | Stage an unstaged change. Offer Unstage and Commit for staged paths. Offer Review conflict for unmerged files. |
+| 13 | Commit and conflict review have separate pages. |
+| 14 | Treat other read failures independently from a removed file. |
+| 15 | Do not show index operations until the review returns a base. |
+| 16 | Show the deletion case even though no current bytes remain. |
+| 17 | A stale comparison requires opening the file again before staging. |
+| 18 | Suppress operations after loss of workspace access. |
+| 19 | A review cannot save the editor buffer or write an index entry. |
+| 20 | Check scrolling through the complete diff and returning to the action group. |
+| 21 | Verify Tab order on staged and partially staged changes. |
+| 22 | D-pad Back returns to the change list without altering Git state. |
+| 23 | Check selecting a file after scrolling versus starting a drag. |
+| 24 | Resolve the project before navigating to Changes. Check individual file command coverage separately. |
+| 25 | Verify readable line wrapping, long paths and touch targets in compact mode. |
+| 26 | Keep diff bodies and file data out of traces. |
+| 27 | TestWorkspaceGitActions exercises index state. TestWorkspaceGitPublicationRecovery checks a related interrupted publication. |
+| 28 | V20 Git owner. Verify rendered review of deletion, mixed stage state and conflict separately. |
+
+## PR-13.stage · Stage or unstage one file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-13.stage r1. |
+| 2 | Stage file and Unstage file |
+| 3 | Projects / Changes / review |
+| 4 | Activate the matching control for the selected path. Success returns to Changes. |
+| 5 | Change the index entry for just one reviewed file. |
+| 6 | Local project Git adapter. |
+| 7 | Require a current checkout and reviewed path. Preserve conflicts until explicit resolution. |
+| 8 | Use the opening digest or a deletion marker. Read the current index under its lock. |
+| 9 | Stage, stage-deletion and unstage have separate owner actions. |
+| 10 | Requery Changes on success. Inspect both index and working tree after an error. |
+| 11 | Show both actions when a staged file also contains later edits. |
+| 12 | Require the expected stage state. A deletion must remain absent. |
+| 13 | Use the conflict page for unresolved index stages. |
+| 14 | Reject changed file content, nonregular files, an unavailable index lock and a reappeared deletion. |
+| 15 | Permit one pending mutation. |
+| 16 | Unstaging a newly added path can remove its index entry while preserving the working file. |
+| 17 | Check the index after a lost response before retrying. |
+| 18 | Do not permit a delayed click to act on another project or page. |
+| 19 | Unstage restores the entry from HEAD when present. Preserve other entries and file contents. |
+| 20 | Verify updated flags after refreshing the change list. |
+| 21 | Tab and Shift+Tab must distinguish Stage file from Unstage file. |
+| 22 | Verify D-pad activation sends the selected action once. |
+| 23 | Check delayed taps after switching the review target. |
+| 24 | Check command coverage independently. Selecting Changes cannot stage a file. |
+| 25 | Verify both actions remain visible when paths wrap. |
+| 26 | Do not expose staged content in logs. |
+| 27 | TestWorkspaceGitActions verifies unstage and staged deletion. TestWorkspaceGitPublicationRecovery covers the index publication boundary. |
+| 28 | Git owner. Test lock contention and staged plus unstaged changes on a disposable checkout. |
+
+## PR-13.commit · Commit the selected staged file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-13.commit r1. |
+| 2 | Commit…, Commit message and Commit file |
+| 3 | Projects / Changes / file review / commit |
+| 4 | Open from the staged file. Back returns to review. |
+| 5 | Create a local commit for exactly the reviewed staged file. |
+| 6 | Local Git checkout. No publication to a remote on this route. |
+| 7 | Require the selected file to be staged, all conflicts resolved and no other staged path. |
+| 8 | Verify the current digest and indexed blob or confirm the staged deletion. Read the current HEAD. |
+| 9 | Commit takes the selected path, review base and message. Preserve valid merge parents. |
+| 10 | Refresh Changes and the project catalog after the commit. Check History for the resulting ID. |
+| 11 | Show the path and destination branch above the message. |
+| 12 | Use a multiline field and an explicit Commit file button. |
+| 13 | Return to review before changing the intended stage. |
+| 14 | Reject blank messages, an occupied index lock, other staged paths and working bytes that differ from the staged version. |
+| 15 | Wait for owner completion. Do not accept a second commit from a repeated action. |
+| 16 | An unstaged or empty selection cannot create a commit. |
+| 17 | Inspect History before retry after a lost response. Report leftover merge metadata separately from commit creation. |
+| 18 | Do not commit after project withdrawal. |
+| 19 | Preserve other working changes and private editor drafts. |
+| 20 | Check the new commit at the top of history and the remaining status rows. |
+| 21 | Enter inside the message editor inserts text. Tab out to activate the button. |
+| 22 | Use D-pad to leave the editor and return to review. |
+| 23 | Check keyboard dismissal and deliberate activation on touch. |
+| 24 | Message dictation is input. A navigation command cannot commit. |
+| 25 | Check long branch names, multiline messages and keyboard-height layout. |
+| 26 | Keep author data, message and diff out of diagnostics. |
+| 27 | TestWorkspaceGitActions commits a staged deletion. TestWorkspaceGitPublicationRecovery exercises interruption. |
+| 28 | Git owner. Run only in temporary checkouts. Rendered message validation remains a separate check. |
+
+## PR-14.history · Commit history
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-14.history r1. |
+| 2 | History and commit titles with an eight-character ID prefix |
+| 3 | Projects / Changes / History |
+| 4 | Choose History or return from commit detail. Back returns to Changes. |
+| 5 | Find a commit in the selected repository and preserve its full identity. |
+| 6 | Local repository log from the project Git adapter. |
+| 7 | Require access to the checkout and the current project context. |
+| 8 | The owner reads up to 30 entries from the repository log. |
+| 9 | History queries never alter refs, index or worktree. |
+| 10 | Refresh after a commit or branch switch. |
+| 11 | Show the first message line and a short ID in log order. Expand matching prefixes to full IDs. |
+| 12 | Make valid commit rows selectable. Display notices separately. |
+| 13 | Selection opens detail using the full object ID. |
+| 14 | Do not interpret a status line as an arbitrary revision expression. |
+| 15 | Display pending status while reading. |
+| 16 | An unborn repository reports No commits yet. |
+| 17 | Check history after a lost commit response before repeating work. |
+| 18 | Clear unavailable project actions after grant loss. |
+| 19 | Preserve pending document and chat edits. |
+| 20 | Check scrolling to the thirtieth entry. Record the limit for longer histories. |
+| 21 | Verify keyboard focus reaches duplicate titles individually. |
+| 22 | Verify D-pad Back to Changes with no selected commit. |
+| 23 | Check a scroll gesture cannot request a different commit. |
+| 24 | Check navigation through Changes. Record direct history command coverage separately. |
+| 25 | Keep the short ID readable alongside long subjects. |
+| 26 | Do not record private commit subjects or author names in test traces. |
+| 27 | TestWorkspaceGitActions checks retrieval of a known commit. Verify truncation and duplicate subjects separately. |
+| 28 | Git owner. The current view has a bounded window. Longer history access requires separate acceptance. |
+
+## PR-14.detail · Inspect a selected commit
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-14.detail r1. |
+| 2 | Full commit ID, author and message |
+| 3 | Projects / Changes / History / commit detail |
+| 4 | Select a titled history row. Back returns to the log. |
+| 5 | Display the exact commit selected even when several subjects match. |
+| 6 | Local Git object lookup. |
+| 7 | Require the same authorized checkout at selection. |
+| 8 | Resolve all 40 characters from the row. The short ID is for presentation. |
+| 9 | Send commit-detail with the full hash as the argument. |
+| 10 | Discard the previous detail when changing the selection. |
+| 11 | Show full ID, author, changed paths and message. Compare merges to the first parent and initial commits to an empty tree. |
+| 12 | This is a read-only report. |
+| 13 | Back to History is the return route. |
+| 14 | Reject malformed IDs and missing objects. |
+| 15 | Check the pending indication before the owner returns. |
+| 16 | Do not fabricate details for notice rows or empty history. |
+| 17 | Retry on the same repository after interruption. |
+| 18 | Avoid carrying private details across a project change or lock. |
+| 19 | Cannot mutate the commit or working files. |
+| 20 | Show up to 256 paths within the 32 KiB list budget, count omissions and check scrolling back to the log. |
+| 21 | Keyboard activation selects the focused row. |
+| 22 | D-pad and Back must retain repository scope. |
+| 23 | Select matching subjects by their distinct prefixes. |
+| 24 | Use the current history row command and full ID. A stale row cannot select a different object. |
+| 25 | Verify long hash wrapping and multiline text on the phone. |
+| 26 | Keep commit messages and author names private. |
+| 27 | TestWorkspaceGitActions checks an existing commit by full ID. |
+| 28 | V20 Git owner. TestWorkspaceCommitPaths and TestWorkspaceGitSelection cover path limits and colliding prefixes. Verify the shipped detail page separately. |
+
+## PR-14.branches · Local branches
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-14.branches r1. |
+| 2 | Branches and local branch names |
+| 3 | Projects / Changes / Branches |
+| 4 | Open Branches. Back returns to Changes. |
+| 5 | Choose the exact local branch for review before switching. |
+| 6 | Local Git repository with no fetch on entry. |
+| 7 | Require access to the selected checkout. |
+| 8 | The adapter iterates local branch references and displays their short names. |
+| 9 | Branches is a read. Only the separate switch action can change the current branch. |
+| 10 | Reread after a branch operation. |
+| 11 | One branch per selectable row in repository iteration order. |
+| 12 | Selecting a name opens branch detail without switching. |
+| 13 | Branch detail offers Switch branch and Back. |
+| 14 | Reject an oversized listing with an explicit display limit error. |
+| 15 | Keep navigation responsive while the owner reads refs. |
+| 16 | Check empty repositories and distinguish no branches from a failed read. |
+| 17 | Reopen after interrupted listing. Revalidate the selected ref on switch. |
+| 18 | Do not apply an old branch selection to a different checkout. |
+| 19 | Opening a branch does not alter the worktree or private drafts. |
+| 20 | Check list scrolling with deeply nested branch names. |
+| 21 | Traverse and activate one branch by keyboard. |
+| 22 | Use D-pad and Back to leave detail without switching. |
+| 23 | Scroll the list before selecting a name with a common prefix. |
+| 24 | Review branch switch is available in detail. Navigation alone cannot change the branch. |
+| 25 | Verify full names remain distinguishable on phones and wide displays. |
+| 26 | Keep private branch names out of traces. |
+| 27 | TestWorkspaceGitActions reads the branch list. TestWorkspaceConfirmationTarget checks switch review. |
+| 28 | Projects owner. Measure list limit behavior and duplicate suffixes independently. |
+
+## PR-11.older · Read more directory entries
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.older r1. |
+| 2 | More files and Next directory page |
+| 3 | Projects / Files / active directory |
+| 4 | Scroll below the visible rows. Back follows the directory hierarchy. |
+| 5 | Reveal the rest of the current batch, then ask the owner for another page. |
+| 6 | Local and owner-backed listings with an available page cursor. |
+| 7 | Require the original project and directory, active access and an idle request channel. |
+| 8 | The client exposes 24 rows at a time. The owner supplies a separate continuation. |
+| 9 | More files advances the local row limit. Next directory page reads list with the owner cursor. |
+| 10 | Restart from the first page on a new directory or fresh listing. |
+| 11 | Path first, then eligible entries and the applicable continuation control. |
+| 12 | Offer More files for remaining buffered rows. Offer Next directory page when the batch is exhausted and a cursor exists. |
+| 13 | Selection stays in the listing. A directory entry opens its child page. |
+| 14 | Check a cursor invalidated by a concurrent filesystem change. |
+| 15 | Prevent overlapping page fetches. |
+| 16 | Hide the continuation after the last batch. An empty list and a failed read need distinct status. |
+| 17 | Restart listing after an expired cursor or stale route. |
+| 18 | Discard withdrawn owner data. Do not carry the old directory cursor across projects. |
+| 19 | Paging cannot save or discard the current document draft. |
+| 20 | Check 23, 24 and 25 visible entries and a directory spanning several owner pages. |
+| 21 | Verify keyboard traversal from the final visible row to the continuation. |
+| 22 | Use D-pad to reach appended rows and Back to the parent. |
+| 23 | Check scrolling can reach the final page without selecting another file. |
+| 24 | Files navigation opens the checkout. Check paging command availability separately. |
+| 25 | Check the last row remains reachable beside the floating microphone. |
+| 26 | Keep opaque cursors and directory contents out of diagnostics. |
+| 27 | TestDirectoryPaging covers the owner cursor. TestDirectoryItemsIncludeDirectChangesAndMissingSubtrees covers projected rows. |
+| 28 | Workspace owner. Boundary sizes and physical paging remain separate from the owner test. |
+
+## PR-11.file · Select a file row
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.file r1. |
+| 2 | File glyph and filename with optional change marker |
+| 3 | Projects / Files / directory / file row |
+| 4 | Choose an ordinary entry or a tracked missing file. |
+| 5 | Read the selected existing file in view mode or open the change review for a missing one. |
+| 6 | Shared directory display and owner read operation. |
+| 7 | Require read access on the selected checkout with no pending project operation. |
+| 8 | Resolve the relative path beneath the active directory and clear its old opening base. |
+| 9 | Request read for existing files and review for missing tracked paths. |
+| 10 | Update directory markers separately from the owner listing. |
+| 11 | Use the filename and change marker. Keep files visually distinct from folders. |
+| 12 | Select with a single activation on a full-width row. |
+| 13 | An ordinary row opens the viewer. File options on a local checkout is a separate child. |
+| 14 | Treat deletion after listing as an owner read error. Never apply an earlier document base to a replacement. |
+| 15 | Display progress while opening the file. |
+| 16 | Allow an empty document. A missing tracked leaf belongs in review. |
+| 17 | Reopen the listing after disconnect before choosing a replacement. |
+| 18 | Read-only membership permits viewing eligible files. Clear previously visible data on denial. |
+| 19 | Viewing must not implicitly enable edits. |
+| 20 | Return to the containing directory and verify markers after owner invalidation. |
+| 21 | Select using keyboard focus and Enter outside a text field. |
+| 22 | Check D-pad opens exactly the focused file and Back returns to Files. |
+| 23 | Dragging the listing suppresses activation. |
+| 24 | Use the checkout Files address. Check individual row command discovery independently. |
+| 25 | Wrap long filenames beside the icon with a touch height of at least 44 layout units. |
+| 26 | Use textual change markers in addition to color. Do not log paths. |
+| 27 | TestMemberOpensRemoteFileReadOnly and TestDirectoryItemsIncludeDirectChangesAndMissingSubtrees exercise both entry types. |
+| 28 | V20. [Packaged file review](../../journal/2026-12-25.md#packaged-workspace-confirmations-on-0297) used synthetic local content. |
+
+## PR-11.folder · Navigate folders and local options
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.folder r1. |
+| 2 | Folder glyph and name ending with /, ../ and Folder options |
+| 3 | Projects / Files / active directory |
+| 4 | Select a child folder or the parent row. Back ascends one level. |
+| 5 | Keep browsing inside the chosen checkout. |
+| 6 | Local and worker directories. Folder options belongs to local projects. |
+| 7 | Resolve the active checkout and its read grant on every page request. |
+| 8 | The directory path is relative to the project. Virtual directories can represent missing tracked subtrees. |
+| 9 | List the selected directory or derive its missing tracked entries from repository status. |
+| 10 | Stop obsolete folder status requests when navigating. Rebind the visible watcher. |
+| 11 | Display the current path and an optional parent row before directory items. |
+| 12 | At the root omit the parent row. Local options include New file, New folder and Repository details. |
+| 13 | Folder options opens a child page. Back returns to the listing. |
+| 14 | Reject unsafe project-relative paths and unsupported filesystem entries. |
+| 15 | Display the active status check separately from directory data. |
+| 16 | Show an empty directory without leaking the previous folder's rows. |
+| 17 | Refresh the intended folder after route recovery. |
+| 18 | Project withdrawal must cancel live reads and invalidate the listing. |
+| 19 | Opening a folder cannot stage files or start a task. |
+| 20 | Reset the visible row count on entry. Request later pages within that same directory. |
+| 21 | Keyboard focus can reach the parent row or Back before the first entry. |
+| 22 | Use D-pad to descend and return to the root. |
+| 23 | Use distinct folder and file glyphs and allow list scrolling without activation. |
+| 24 | Resolve Files by project. Verify folder-specific command support independently. |
+| 25 | Preserve wrapped nested paths on a narrow display. |
+| 26 | Keep private paths out of diagnostic events. |
+| 27 | TestDirectoryItemsIncludeDirectChangesAndMissingSubtrees and TestFailedFolderReplacesPreviousListing cover virtual directories and failure. |
+| 28 | V20. Check physical navigation through nested directories after a route change. |
+
+## PR-11.move · Rename or move a local file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.move r1. |
+| 2 | Rename or move, Destination path and Apply |
+| 3 | Projects / Files / File options / Rename or move |
+| 4 | Open from the local file viewer. Back exits the destination form. |
+| 5 | Move the selected file without replacing an existing destination. |
+| 6 | Filesystem checkouts on Linux and Android use no-replace rename. Other filesystem targets can report safe move unavailable. |
+| 7 | Require authorization to modify the current checkout and its original revision. |
+| 8 | Use the original project-relative path, opening digest and proposed destination. |
+| 9 | Apply sends move with the entered destination. Refresh the original parent on success. |
+| 10 | Requery the directory before treating the new location as current. |
+| 11 | One destination field and Apply. |
+| 12 | Require explicit user input. Keep the source selection distinct from the destination. |
+| 13 | Back must not submit the destination. |
+| 14 | Validate the path against the project root and reject a stale source or collision. |
+| 15 | Avoid a second mutation while the first move is pending. |
+| 16 | An empty destination cannot be treated as a valid filename. |
+| 17 | Inspect both paths before retrying an interrupted move. |
+| 18 | Show permission failures and unsupported moves without reporting success. |
+| 19 | Preserve unrelated working files. Check draft identity at the original path separately. |
+| 20 | Update directory state only after the owner reply. |
+| 21 | Move between destination and Apply with Tab and Shift+Tab. Arrows belong to the editor. |
+| 22 | Use controller activation on Apply and verify Back cancellation. |
+| 23 | Allow keyboard dismissal without submitting. |
+| 24 | Dictate only into the focused destination field. No navigation command may apply the move. |
+| 25 | Verify a long destination and a collision error at both layout widths. |
+| 26 | Avoid logging either path. Use disposable directories to verify collisions. |
+| 27 | TestWorkspaceFileAndArtifactProtection covers file boundaries. TestLocalWorkspaceOffline exercises the local workspace. |
+| 28 | Git and workspace owners. Verify no-replace behavior, unsupported platforms and delayed form input separately. |
+
+## PR-11.create · Create a local file or folder
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.create r1. |
+| 2 | New file or New folder, Name and Apply |
+| 3 | Projects / Files / Folder options / creation form |
+| 4 | Choose the desired type from the current directory. Back leaves the form. |
+| 5 | Create a new entry while preserving any existing entry at the selected path. |
+| 6 | Local project storage. Check native provider behavior separately. |
+| 7 | Require an available writable checkout and a valid current directory. |
+| 8 | The workspace joins the proposed name to the directory and the owner validates the resulting path. |
+| 9 | Apply sends create or mkdir. Filesystem files use exclusive creation. |
+| 10 | New files open in the viewer. Folder creation requests the parent listing. |
+| 11 | A single Name field precedes Apply. |
+| 12 | Use the selected entry type. Never infer permission to overwrite. |
+| 13 | Back cancels the page without creating anything. |
+| 14 | Test blank input, a collision, separators, traversal attempts and links. |
+| 15 | Prevent duplicate submission while pending. |
+| 16 | An empty newly created document is valid. |
+| 17 | Check the listing before retry after a lost response. |
+| 18 | Show read-only and unsupported storage errors and keep existing files intact. |
+| 19 | Create the entry before entering an edit. A new file begins empty. |
+| 20 | Check visibility on a later page of a large directory. |
+| 21 | Check keyboard focus on Name, Tab to Apply and reverse traversal. |
+| 22 | Check D-pad between actions and Back from each form. |
+| 23 | Verify tapping the field does not activate Apply. |
+| 24 | Keep dictation in Name. Verify creation commands independently of Files navigation. |
+| 25 | Check keyboard-height layout and wrapping of failure text. |
+| 26 | Do not record private names. Test on temporary storage. |
+| 27 | TestLocalWorkspaceOffline and TestWorkspaceFileAndArtifactProtection cover owner-side handling. |
+| 28 | V20 owner. Verify the explicit form, collisions and recovery on the supported platform providers. |

@@ -612,3 +612,11 @@ M0 V20 PR-11–14, A05 and Stage 0.5. Exercise delayed confirmation after the se
 V19–20 action parity for those confirmations. Reuse the active page controls for review by command, focus only and never dispatch a file or branch operation from a navigation result. Check removal from the catalog on a changed target.
 
 [Packaged planning recovery](../../journal/2026-12-25.md#packaged-planning-drafts-on-0296) and [confirmation checks](../../journal/2026-12-25.md#workspace-confirmation-before-redraw) cover desktop draft return and five focused review actions. PR-12 and the relevant file and Git confirmations bring individual coverage to 183 of 309 records.
+
+[V20 packaged workspace confirmations](../../journal/2026-12-25.md#packaged-workspace-confirmations-on-0297) verified review and cancellation, staging, a local commit and branch selection. The inventory reaches 190 of 309 records. PR-14 detail omitted changed paths. Preserve the selected commit, surface a bounded per-path summary against the first parent and handle the initial commit, unavailable history and cancellation. Use only the owner's repository objects and keep file bytes out of the report. This is M0 V20 and Stage 0.5 workspace parity under the existing History operation.
+
+Check PR-14 history and branch row parity through V19 action discovery. Resolve full commit IDs and branch names against the current local page before opening detail. Leave checkout changes behind the existing explicit review and confirmation.
+
+[Git history recovery](../../journal/2026-12-25.md#git-history-and-selected-commit-recovery) passed runtime and in-memory checks for PR-14 detail. Check the packaged display separately. A successful path summary does not qualify other Git operations.
+
+PR-11 directory and file controls now have individual records. Total 195 of 309. Check platform-specific storage and physical controls separately.
