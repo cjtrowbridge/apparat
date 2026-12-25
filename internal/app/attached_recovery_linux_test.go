@@ -385,3 +385,10 @@ func TestAttachedPoolReviewLifetime(t *testing.T) {
 		return client
 	})
 }
+
+func TestAttachedPolicyRecovery(t *testing.T) {
+	checkMeshPolicyRecovery(t, func(n *Runtime) policyDirectory {
+		display, _ := attachFixture(t, n, displayRoot(t))
+		return display
+	})
+}

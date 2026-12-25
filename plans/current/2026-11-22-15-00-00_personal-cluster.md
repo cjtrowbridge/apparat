@@ -240,3 +240,15 @@ Phase 10 Stage 0.5–0.7 and CL-09 · Packaged 0.2.74 returned from worker order
 [Packaged ordering and hash queue](../../journal/2026-12-25.md#packaged-ordering-and-hash-queue) verified narrow details and exposed two return and list defects in the isolated 0.2.74 display. Require a packaged repeat.
 
 [0.2.75 policy return](../../journal/2026-12-25.md#0275-delivery-and-policy-return) verified immediate revision refresh and complete task labels on the packaged Linux fixture.
+
+### Stages 0.4–0.6 and Phase 13 · Multi-page recovery
+
+Follow shared client reads in global_chunks.go and the two paths through maintenanceRecord in inference_maintenance.go. Check whether an interrupted read can join pages with different declared lengths or a different job. Require stable identifiers, revision where present, offsets and total through final decode. Exercise short, missing and changed pages in memory and rerun multi-worker restart, long transcript and upgrade tests. Preserve compatible framing, grant decisions, outstanding work and full valid history. Record the bounds of the checks in the local inventories, API reference and verification review.
+
+### Stage 0.4–0.5 · Attached policy and progress
+
+Run the two-console withdrawal and readmission scenario through separate Linux display sessions. Each read must cross the private service boundary. Compare authorization, offline preservation, blocked state and late inventory and progress against the same pinned worker and the existing direct assertions. Keep all keys, stores, observations and services disposable. This extends Phase 10, Phase 12 and V09 without changing live policy.
+
+[Multi-page recovery](../../journal/2026-12-25.md#multi-page-recovery) passed after enforcing stable totals and ledger job IDs. The full-record memory requirement remains.
+
+[Two attached readers](../../journal/2026-12-25.md#two-attached-policy-readers) verified the Linux directory projection across access loss and readmission. Transfer progress was synthetic.

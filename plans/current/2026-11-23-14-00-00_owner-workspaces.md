@@ -193,3 +193,5 @@ Phase 11C and Stage 0.4–0.7 · M0 / V20 PR-19. Check the live chat terminal co
 Phase 11A and 11C · PR-15 and PR-19. Check the separate Projects terminal for the same stale callback problem. Bind its draft sends, special keys, resize, paging and two-step control changes to the displayed project and run. Keep confirmation distinct from the first press, and exercise both screen widths with inert storage.
 
 [Terminal handoffs](../../journal/2026-12-25.md#pr-19-terminal-handoffs) passed with inert recorders in both chat scopes and the Projects terminal. Physical handoffs remain open.
+
+[0.2.77 delivery](../../journal/2026-12-25.md#0277-delivery) and [packaged global shell](../../journal/2026-12-25.md#packaged-linux-terminal-on-0277) passed. Both bridges reached all workers. The Pixel reached both relay ports while locked.

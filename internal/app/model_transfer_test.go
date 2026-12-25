@@ -346,3 +346,50 @@ func TestMeshModelRetry(t *testing.T) {
 		t.Fatal("paused worker accepted a new install")
 	}
 }
+
+func idleModelStreams(t *testing.T, client *httpapi.WorkerClient) func() {
+	t.Helper()
+	ctx, cancel := context.WithCancel(t.Context())
+	t.Cleanup(cancel)
+	type event struct {
+		name  string
+		ended bool
+	}
+	events := make(chan event, 8)
+	for name, watch := range map[string]func(context.Context, func()) error{"settings": client.WatchModels, "inference": client.WatchInference} {
+		go func() {
+			send := func(ended bool) {
+				select {
+				case events <- event{name, ended}:
+				case <-ctx.Done():
+				}
+			}
+			_ = watch(ctx, func() {
+				send(false)
+			})
+			send(true)
+		}()
+	}
+	wait := func(ended bool) {
+		t.Helper()
+		timeout := time.NewTimer(4 * time.Second)
+		defer timeout.Stop()
+		pending := map[string]bool{"settings": true, "inference": true}
+		for len(pending) > 0 {
+			select {
+			case e := <-events:
+				if !pending[e.name] || e.ended != ended {
+					t.Fatal("unexpected idle stream event", e)
+				}
+				delete(pending, e.name)
+			case <-timeout.C:
+				t.Fatal("idle stream timeout", pending, "waiting for closure", ended)
+			}
+		}
+	}
+	wait(false)
+	return func() {
+		t.Helper()
+		wait(true)
+	}
+}

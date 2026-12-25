@@ -192,10 +192,10 @@ Check route evidence while preserving end-to-end authorization.
 Use knowledge/apparat/nodes/mesh and knowledge/apparat/networking/troubleshooting. Prefer healthy direct paths, then permitted peers. A relay cannot pick a different project owner. Avoid manual gateways, ad hoc listeners or OS forwarding as substitutes for the approved mesh.
 
 ## knowledge/apparat/networking/troubleshooting
-Interpret Cluster Status, including incompatible inference, access denial and stale routes.
+Diagnose incompatible inference, denied access and stale routes in Cluster Status.
+If a worker shows Connected and Incompatible inference together, check the worker and console versions first. Update incompatible releases through the approved deployment process. Refresh Cluster Status and verify a fresh supported inference report before sending a job. Connected only confirms an inventory response.
 An unknown host may lack fresh evidence. Retrying indicates a pending recovery attempt. Check network handoff, service readiness, current addresses, expected fingerprint, membership, sync and a live owner query. When only one relay exists its loss can isolate the remote network. Preserve results and reconcile by work ID after reconnection.
 Cluster Status shows Direct or Direct (alternate) for worker connections and Apparat mesh for relay connections. Via counts reported relays. Direct connections use zero. Sign-in ms measures the successful login path. A dash means unavailable. During retries these columns describe earlier success. Access denied requires a membership review. Older attached clients may lack these labels.
-Connected confirms that inventory responded. Incompatible inference means the worker cannot be treated as ready for inference. When both labels appear, check the worker and console versions first. Require a fresh, supported inference status report before declaring readiness.
 
 ## knowledge/apparat/lifecycle
 Distinguish inspection, inactive staging and successful activation.

@@ -233,9 +233,14 @@ func (p *inferencePool) mayVote(caller string) bool {
 }
 
 func maintenanceRecord(ctx context.Context, c *httpapi.InferenceClient, q domain.InferenceCommand) (*domain.InferenceRecord, error) {
+	return readLedgerRecord(ctx, c.Call, q)
+}
+
+func readLedgerRecord(ctx context.Context, read func(context.Context, domain.InferenceCommand) (domain.InferenceReply, error), q domain.InferenceCommand) (*domain.InferenceRecord, error) {
 	var raw []byte
+	var total int
 	for {
-		v, e := c.Call(ctx, q)
+		v, e := read(ctx, q)
 		if e != nil {
 			return nil, e
 		}
@@ -246,8 +251,16 @@ func maintenanceRecord(ctx context.Context, c *httpapi.InferenceClient, q domain
 		if chunk == nil || chunk.Offset != len(raw) || len(chunk.Bytes) == 0 || len(chunk.Bytes) > domain.GlobalChunkBytes || chunk.Total < len(raw)+len(chunk.Bytes) {
 			return nil, errors.New("incomplete worker ledger")
 		}
+		if len(raw) == 0 {
+			if !domain.ValidID(v.State) {
+				return nil, errors.New("invalid ledger job")
+			}
+			total, q.Global.Turn = chunk.Total, v.State
+		} else if chunk.Total != total || v.State != q.Global.Turn {
+			return nil, errors.New("ledger record changed during read")
+		}
 		raw = append(raw, chunk.Bytes...)
-		if len(raw) == chunk.Total {
+		if len(raw) == total {
 			var r domain.InferenceRecord
 			e = json.Unmarshal(raw, &r)
 			if e != nil || r.Job.Packet.Job != v.State {
@@ -256,7 +269,6 @@ func maintenanceRecord(ctx context.Context, c *httpapi.InferenceClient, q domain
 			return &r, nil
 		}
 		q.Chunk.Offset = len(raw)
-		q.Global.Turn = v.State
 	}
 }
 

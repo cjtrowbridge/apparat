@@ -468,3 +468,23 @@ Phase 11C and Stage 0.4–0.7 · M0 / V20 PR-19. Check the live chat terminal co
 [Entry point recovery](../../journal/2026-12-25.md#0276-delivery-and-entry-point-recovery) passed in both directions using disposable Linux identities. [Concurrent idle samples](../../journal/2026-12-25.md#concurrent-idle-controls) cover the locked Pixel and two idle bridges.
 
 [Bounded download tests](../../journal/2026-12-25.md#m11-artifact-read-back) exercise transient errors, rejection and integrity checks.
+
+### Stages 0.4–0.6 and Phase 13 · Multi-page recovery
+
+Follow shared client reads in global_chunks.go and the two paths through maintenanceRecord in inference_maintenance.go. Check whether an interrupted read can join pages with different declared lengths or a different job. Require stable identifiers, revision where present, offsets and total through final decode. Exercise short, missing and changed pages in memory and rerun multi-worker restart, long transcript and upgrade tests. Preserve compatible framing, grant decisions, outstanding work and full valid history. Record the bounds of the checks in the local inventories, API reference and verification review.
+
+[0.2.77 delivery](../../journal/2026-12-25.md#0277-delivery) and [packaged global shell](../../journal/2026-12-25.md#packaged-linux-terminal-on-0277) passed. Both bridges reached all workers. The Pixel reached both relay ports while locked.
+
+### Stage 0.4–0.5 · Attached policy and progress
+
+Run the two-console withdrawal and readmission scenario through separate Linux display sessions. Each read must cross the private service boundary. Compare authorization, offline preservation, blocked state and late inventory and progress against the same pinned worker and the existing direct assertions. Keep all keys, stores, observations and services disposable. This extends Phase 10, Phase 12 and V09 without changing live policy.
+
+[Multi-page recovery](../../journal/2026-12-25.md#multi-page-recovery) passed after enforcing stable totals and ledger job IDs. The full-record memory requirement remains.
+
+[Two attached readers](../../journal/2026-12-25.md#two-attached-policy-readers) verified the Linux directory projection across access loss and readmission. Transfer progress was synthetic.
+
+### Stage 0.5 and V09 · Simultaneous display observations
+
+Extend the isolated Linux process-loss check through two independent private display sockets. Require both clients to return matching operation ID, progress, revision, phase and source from their directories after each observed checkpoint. Recheck the cancelled result after the second restart through fresh authenticated reads. Retain the existing SQLite and runtime assertions. This uses the synthetic registry with no production administration.
+
+[Concurrent transfer observations](../../journal/2026-12-25.md#concurrent-display-transfer-reads) matched at four checkpoints and after a second worker restart in two isolated Linux runs. Android and physical display checks remain open.

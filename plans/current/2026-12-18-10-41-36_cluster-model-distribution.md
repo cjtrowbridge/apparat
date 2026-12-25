@@ -177,3 +177,15 @@ Phase 12 model distribution, Stage 0.4, 0.5 and 0.7, M0 / V09 and V21 · CL-12. 
 [CL-12 model matrices](../../journal/2026-12-25.md#cl-12-model-matrices) covers cached access loss and matching names. [V09 observer tests](../../journal/2026-12-25.md#v09-transfer-observers) passed in isolation. Physical paired recovery remains open.
 
 [December 25 worker checks](../../journal/2026-12-25.md#worker-listener-and-model-inventory) confirmed the three listener scopes and 19 configured native contexts. No model was loaded. Provider scope and live capacity remain separate checks.
+
+### Stage 0.4–0.5 · Attached policy and progress
+
+Run the two-console withdrawal and readmission scenario through separate Linux display sessions. Each read must cross the private service boundary. Compare authorization, offline preservation, blocked state and late inventory and progress against the same pinned worker and the existing direct assertions. Keep all keys, stores, observations and services disposable. This extends Phase 10, Phase 12 and V09 without changing live policy.
+
+[Two attached readers](../../journal/2026-12-25.md#two-attached-policy-readers) verified the Linux directory projection across access loss and readmission. Transfer progress was synthetic.
+
+### Stage 0.5 and V09 · Simultaneous display observations
+
+Extend the isolated Linux process-loss check through two independent private display sockets. Require both clients to return matching operation ID, progress, revision, phase and source from their directories after each observed checkpoint. Recheck the cancelled result after the second restart through fresh authenticated reads. Retain the existing SQLite and runtime assertions. This uses the synthetic registry with no production administration.
+
+[Concurrent transfer observations](../../journal/2026-12-25.md#concurrent-display-transfer-reads) matched at four checkpoints and after a second worker restart in two isolated Linux runs. Android and physical display checks remain open.

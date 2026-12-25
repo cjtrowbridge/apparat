@@ -16,7 +16,17 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
+type policyDirectory interface {
+	WorkerDirectory(context.Context) ([]domain.ClusterDevice, error)
+}
+
 func TestMeshPolicyRecovery(t *testing.T) {
+	checkMeshPolicyRecovery(t, func(n *Runtime) policyDirectory {
+		return n
+	})
+}
+func checkMeshPolicyRecovery(t *testing.T, connect func(*Runtime) policyDirectory) {
+	t.Helper()
 	ctx := t.Context()
 	owner, member := fixtureActor(t, "Owner"), fixtureActor(t, "Second")
 	provider := newPriorityProvider(t, "fixture", "chosen")
@@ -144,9 +154,10 @@ func TestMeshPolicyRecovery(t *testing.T) {
 	second, _ := routeFixtureClients(t, member.person, fixtureDevice(t), provider.port, &other)
 	consoles := []*Runtime{origin, second}
 	user := reader.Access.User
+	displays := map[*Runtime]policyDirectory{origin: connect(origin), second: connect(second)}
 	row := func(n *Runtime) domain.ClusterDevice {
 		t.Helper()
-		rows, e := n.WorkerDirectory(ctx)
+		rows, e := displays[n].WorkerDirectory(ctx)
 		mustInference(t, e)
 		if len(rows) != 1 || rows[0].Fingerprint != pin {
 			t.Fatal("lost pinned worker")
@@ -208,53 +219,6 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		checkReadmission(t, pendingReads[n], user, pin, tag, row)
 	}
 	checkPauseWithdrawal(t, consoles, user, pin, role, refresh, row)
-}
-
-func idleModelStreams(t *testing.T, client *httpapi.WorkerClient) func() {
-	t.Helper()
-	ctx, cancel := context.WithCancel(t.Context())
-	t.Cleanup(cancel)
-	type event struct {
-		name  string
-		ended bool
-	}
-	events := make(chan event, 8)
-	for name, watch := range map[string]func(context.Context, func()) error{"settings": client.WatchModels, "inference": client.WatchInference} {
-		go func() {
-			send := func(ended bool) {
-				select {
-				case events <- event{name, ended}:
-				case <-ctx.Done():
-				}
-			}
-			_ = watch(ctx, func() {
-				send(false)
-			})
-			send(true)
-		}()
-	}
-	wait := func(ended bool) {
-		t.Helper()
-		timeout := time.NewTimer(4 * time.Second)
-		defer timeout.Stop()
-		pending := map[string]bool{"settings": true, "inference": true}
-		for len(pending) > 0 {
-			select {
-			case e := <-events:
-				if !pending[e.name] || e.ended != ended {
-					t.Fatal("unexpected idle stream event", e)
-				}
-				delete(pending, e.name)
-			case <-timeout.C:
-				t.Fatal("idle stream timeout", pending, "waiting for closure", ended)
-			}
-		}
-	}
-	wait(false)
-	return func() {
-		t.Helper()
-		wait(true)
-	}
 }
 
 func TestMeshIdlePause(t *testing.T) {

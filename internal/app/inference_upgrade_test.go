@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -13,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -318,4 +320,76 @@ func TestWithdrawnSnapshotRecovery(t *testing.T) {
 	stale.recoverMaintenance(ctx)
 	fenced(stale)
 	check(active)
+}
+
+// A page from a different snapshot cannot complete a partial read.
+func TestRecoveryPageIdentity(t *testing.T) {
+	ctx := t.Context()
+	const id = "01M7QZQGAVAVCRGVB7ET1A5QGV"
+	started, err := domain.ChatTime(id)
+	mustInference(t, err)
+	history, err := json.Marshal(domain.ChatSession{ChatHeader: domain.ChatHeader{ID: id, Scope: domain.GlobalChat, Version: 1, Started: started, Description: "sample"}, Turns: []domain.ChatTurn{{Input: strings.Repeat("x", domain.GlobalChunkBytes)}}})
+	mustInference(t, err)
+	record, err := json.Marshal(domain.InferenceRecord{Job: domain.InferenceJob{Packet: domain.ChatRequest{Job: id, System: strings.Repeat("x", domain.GlobalChunkBytes)}}})
+	mustInference(t, err)
+	for _, op := range []string{"global-chunk", "maintenance-ledger", "rejoin-ledger"} {
+		for _, fault := range []string{"", "length", "offset", "identity", "missing", "short", "revision"} {
+			global := op == "global-chunk"
+			if !global && fault == "revision" {
+				continue
+			}
+			t.Run(op+"/"+fault, func(t *testing.T) {
+				data := record
+				if global {
+					data = history
+				}
+				calls := 0
+				fetch := func(_ context.Context, q domain.InferenceCommand) (domain.InferenceReply, error) {
+					calls++
+					offset := q.Chunk.Offset
+					if calls > 2 || q.Operation != op || offset != (calls-1)*domain.GlobalChunkBytes {
+						t.Fatal("unexpected chunk request")
+					}
+					part := &domain.GlobalChunk{Total: len(data), Offset: offset, Bytes: data[offset:min(offset+domain.GlobalChunkBytes, len(data))]}
+					reply := domain.InferenceReply{State: id, Chunk: part}
+					if global {
+						part.User = "owner"
+						part.Revision = 3
+					}
+					if calls == 1 && fault == "length" {
+						part.Total++
+					}
+					if calls == 1 && !global && fault == "identity" {
+						reply.State = "01M7QZQGAVAVCRGVB7ET1A5QGW"
+					}
+					if calls == 2 {
+						switch fault {
+						case "short":
+							part.Bytes = nil
+						case "revision":
+							part.Revision++
+						case "offset":
+							part.Offset--
+						case "identity":
+							if global {
+								part.User = "different"
+							}
+						case "missing":
+							reply.Chunk = nil
+						}
+					}
+					return reply, nil
+				}
+				var readErr error
+				if global {
+					_, readErr = httpapi.ReadGlobal(ctx, id, "owner", fetch)
+				} else {
+					_, readErr = readLedgerRecord(ctx, fetch, domain.InferenceCommand{Operation: op})
+				}
+				if (fault == "") != (readErr == nil) {
+					t.Fatal("incorrect recovery result")
+				}
+			})
+		}
+	}
 }

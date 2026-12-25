@@ -48,7 +48,7 @@ Worker clients probe TLS without client credentials and require an approved devi
 
 - `inference.go`: transports user-scoped inference submissions and worker claim transitions. User operations use the existing bound login. Peer operations require a verified device certificate and membership in the agreed roster.
 
-- `global_chunks.go`: Verifies offsets, session identity and revision while reading large global transcripts in bounded chunks.
+- `global_chunks.go`: Checks consecutive offsets, stable user, revision and total bytes, then validates the global session ID and scope. TestRecoveryPageIdentity in internal/app covers changed and missing pages.
 
 - `preview.go`: Streams private per-job text deltas with live authorization and reconnect snapshots.
 - `participation_test.go`: Replays a signed same-revision directory from an older GUI and checks automatic recovery of pool eligibility. TestPinnedWorkerClaim also runs checkQueueCatchup with a temporary compacted journal, a reader restart between pages, signature checks and a legacy request.

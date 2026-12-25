@@ -293,7 +293,8 @@ func TestWorkerSchemaFields(t *testing.T) {
 		}
 	}
 	for name, value := range map[string]any{
-		"DeviceJob": persistence.DeviceJob{}, "JobStatus": persistence.JobStatus{},
+		"GlobalChunk": domain.GlobalChunk{},
+		"DeviceJob":   persistence.DeviceJob{}, "JobStatus": persistence.JobStatus{},
 		"DeviceResult": persistence.DeviceResult{}, "DeviceLease": persistence.DeviceLease{},
 		"JobPoll": JobPoll{}, "WorkerAccess": persistence.Access{},
 		"DeviceProof": identity.SignedBinding{}, "WorkerLogin": identity.Login{},

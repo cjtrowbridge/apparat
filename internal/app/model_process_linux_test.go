@@ -1,3 +1,5 @@
+//go:build linux && !android
+
 // Exercise worker death during a registry pull without a shutdown callback.
 // Only the disposable test executable is killed. The two observers stay up.
 package app
@@ -6,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"golang.org/x/sync/errgroup"
 	"net"
 	"os"
 	"os/exec"
@@ -102,7 +105,10 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 	watch, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	consoles := []*Runtime{first, second}
+	var displays []policyDirectory
 	for _, console := range consoles {
+		display, _ := attachFixture(t, console, displayRoot(t))
+		displays = append(displays, display)
 		console.discoveryWorkers.Go(func() {
 			console.watchModelWorkers(watch)
 		})
@@ -116,6 +122,28 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 		mustInference(t, err)
 		_, err = c.Inference(watch, cmd)
 		mustInference(t, err)
+	}
+	checkDisplays := func(expected domain.ModelSetup) {
+		t.Helper()
+		ctx, stop := context.WithTimeout(watch, 5*time.Second)
+		defer stop()
+		var reads errgroup.Group
+		results := make([]domain.ModelSetup, len(displays))
+		for i, display := range displays {
+			reads.Go(func() error {
+				rows, err := display.WorkerDirectory(ctx)
+				if err == nil && len(rows) == 1 && rows[0].Fingerprint == worker && !rows[0].AccessDenied && rows[0].Inference != nil {
+					results[i] = rows[0].Inference.Setups[tag]
+				}
+				return err
+			})
+		}
+		mustInference(t, reads.Wait())
+		for i, got := range results {
+			if got != expected {
+				t.Fatal("attached transfer checkpoint", i, expected.Phase, expected.Revision, got.Phase, got.Revision)
+			}
+		}
 	}
 	observe := func(phase string, after int64) domain.ModelSetup {
 		t.Helper()
@@ -141,7 +169,8 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 				time.Sleep(25 * time.Millisecond)
 			}
 		}
-		t.Log("both consoles observed", phase, time.Since(start))
+		checkDisplays(result)
+		t.Log("both consoles and displays observed", phase, time.Since(start))
 		return result
 	}
 	send(q)
@@ -173,5 +202,15 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 	if reply.Status.Setups[tag] != final {
 		t.Fatal("restarted worker replayed a cancelled transfer")
 	}
+	for _, console := range consoles {
+		c, err := console.openWorkerPaths(watch, domain.ClusterDevice{Fingerprint: worker, Cluster: a.c.Access.Cluster, Address: "127.0.0.1:1"})
+		mustInference(t, err)
+		current, err := c.Inference(watch, domain.InferenceCommand{Operation: "status"})
+		mustInference(t, err)
+		if current.Status.Setups[tag] != final {
+			t.Fatal("routed cancellation lost on restart")
+		}
+	}
+	checkDisplays(final)
 	kill()
 }

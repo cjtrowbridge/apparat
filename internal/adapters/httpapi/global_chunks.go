@@ -15,6 +15,7 @@ type chunkReader func(context.Context, domain.InferenceCommand) (domain.Inferenc
 func ReadGlobal(ctx context.Context, id, user string, read chunkReader) (domain.InferenceReply, error) {
 	q := domain.InferenceCommand{Operation: "global-chunk", Global: domain.GlobalRequest{Session: id}, Chunk: domain.GlobalChunk{User: user}}
 	var raw bytes.Buffer
+	var total int
 	for ctx.Err() == nil {
 		v, e := read(ctx, q)
 		if e != nil {
@@ -24,8 +25,13 @@ func ReadGlobal(ctx context.Context, id, user string, read chunkReader) (domain.
 		if part == nil || part.Revision < 1 || (q.Chunk.Revision != 0 && part.Revision != q.Chunk.Revision) || part.Offset != raw.Len() || len(part.Bytes) == 0 || len(part.Bytes) > domain.GlobalChunkBytes || part.Total < raw.Len()+len(part.Bytes) || part.User == "" || (user != "" && user != part.User) {
 			return domain.InferenceReply{}, errors.New("invalid global transcript chunk")
 		}
+		if raw.Len() == 0 {
+			total, user = part.Total, part.User
+		} else if part.Total != total {
+			return domain.InferenceReply{}, errors.New("global transcript size changed during read")
+		}
 		raw.Write(part.Bytes)
-		if raw.Len() == part.Total {
+		if raw.Len() == total {
 			a := domain.GlobalArtifact{User: part.User, Version: part.Revision}
 			e = json.Unmarshal(raw.Bytes(), &a.Session)
 			if e != nil || a.Session.ID != id || a.Session.Scope != domain.GlobalChat || a.Session.Validate() != nil {
