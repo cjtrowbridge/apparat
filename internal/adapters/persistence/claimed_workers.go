@@ -177,12 +177,39 @@ func (db *DB) filterRetiredPeers(ctx context.Context, devices []domain.ClusterDe
 	return devices, retired.Err()
 }
 
+// Use the same conditions before login and atomically with the pin write.
+// A newer address, alternate, administration change or pause supersedes review.
+const currentWorkerReview = `worker=:old AND owner=:user AND cluster=:cluster AND host=:host AND address=:saved
+ AND coalesce((SELECT value FROM local_runtime WHERE key='alternate/'||:user||'/'||:cluster||'/'||:old),'')=:alternate
+ AND EXISTS(SELECT 1 FROM worker_replicas WHERE worker=:old AND user=:user AND device=:device AND json_extract(body,'$.View.Admin')=1)
+ AND NOT EXISTS(SELECT 1 FROM device_participation WHERE cluster=:cluster AND target IN (:old,:replacement)
+   AND (paused=1 OR json_extract(body,'$.Edit.Value') IN ('retired','joining')))
+ AND NOT EXISTS(SELECT 1 FROM claimed_workers other WHERE other.worker<>:old AND other.address=:address
+   AND NOT EXISTS(SELECT 1 FROM device_participation p WHERE p.cluster=other.cluster AND p.target=other.worker AND json_extract(p.body,'$.Edit.Value')='retired'))`
+
+func workerReviewArgs(w domain.ClusterDevice, user, device, pin, address string) []any {
+	return []any{
+		sql.Named("old", w.Fingerprint), sql.Named("user", user), sql.Named("device", device),
+		sql.Named("cluster", w.Cluster), sql.Named("host", w.Host), sql.Named("saved", w.Address),
+		sql.Named("alternate", w.Alternate), sql.Named("replacement", pin), sql.Named("address", address),
+	}
+}
+
+func (db *DB) WorkerReviewCurrent(ctx context.Context, w domain.ClusterDevice, user, device, pin, address string) bool {
+	var found bool
+	args := workerReviewArgs(w, user, device, pin, address)
+	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM claimed_workers WHERE "+currentWorkerReview+")", args...).Scan(&found)
+	return err == nil && found
+}
+
 // ReplaceWorkerPin changes one selected registration. Historical receipts remain keyed to the old signer.
-func (db *DB) ReplaceWorkerPin(ctx context.Context, old, newPin, address string, a Access) error {
-	if !a.Admin || a.Admission != "approved" {
+func (db *DB) ReplaceWorkerPin(ctx context.Context, w domain.ClusterDevice, newPin, address string, a Access) error {
+	if !a.Admin || a.Admission != "approved" || a.Cluster != w.Cluster {
 		return errors.New("administrator required")
 	}
-	result, err := db.sql.ExecContext(ctx, "UPDATE claimed_workers SET worker=?,address=?,hardware=NULL,roster_hardware=NULL,usage=NULL,inventory=NULL,heard=0 WHERE worker=? AND owner=? AND cluster=?", newPin, address, old, a.User, a.Cluster)
+	args := workerReviewArgs(w, a.User, a.Device, newPin, address)
+	result, err := db.sql.ExecContext(ctx, `UPDATE claimed_workers SET worker=:replacement,address=:address,
+ hardware=NULL,roster_hardware=NULL,usage=NULL,inventory=NULL,heard=0 WHERE `+currentWorkerReview, args...)
 	if err != nil {
 		return err
 	}

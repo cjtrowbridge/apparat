@@ -22,6 +22,7 @@ type claimQuestion struct {
 }
 
 type inlineClaim struct {
+	revision  uint64
 	cancel    context.CancelFunc
 	questions chan *claimQuestion
 	result    chan string
@@ -51,6 +52,9 @@ func (g *Game) startClaim(network, host string) {
 	run := g.runtimeInfo.ClaimHost
 	ctx, cancel := context.WithCancel(g.projects.ctx)
 	c := &inlineClaim{cancel: cancel, questions: make(chan *claimQuestion), result: make(chan string, 1), status: "Checking worker identity…"}
+	// A repeated probe can present exactly the same fingerprint and choices.
+	g.lan.sequence++
+	c.revision = g.lan.sequence
 	g.lan.claim = c
 
 	g.projects.workers.Go(func() {
@@ -147,14 +151,15 @@ func (g *Game) registerClaimStart(add registerAction, owner, path, name, label s
 func (g *Game) claimActions(add registerAction, owner, path string) {
 	c := g.lan.claim
 	if c == nil && g.runtimeInfo.ClaimHost != nil && strings.TrimSpace(g.lan.endpoint) != "" && g.lan.selected == "" {
-		add("claim-dialog", owner, "manual-endpoint", "Check worker identity", path+" / Check worker identity", g.directClaim)
+		id := fmt.Sprintf("manual-endpoint/%x", sha256.Sum256([]byte(strings.TrimSpace(g.lan.endpoint))))
+		add("claim-dialog", owner, id, "Check worker identity", path+" / Check worker identity", g.directClaim)
 	}
 	if c == nil || c.current == nil {
 		return
 	}
 	q := c.current
 	for _, choice := range q.Options {
-		add("claim-decision", owner, fmt.Sprintf("%s/%x/%s", g.candidateID(g.lan.selected), sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice, func() {
+		add("claim-decision", owner, fmt.Sprintf("claim/%d/%x/%s", c.revision, sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice, func() {
 			g.answerClaim(q, choice)
 		})
 	}

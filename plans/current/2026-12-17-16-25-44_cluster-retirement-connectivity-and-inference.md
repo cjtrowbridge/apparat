@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Next implementation checkpoint — 0.5–0.8.** Follow the [execution checklist](../../docs/verification/current-plans-2026-12-19.md#execution-checklist) and the recovery evidence below. The owner marker passed on the phone. Project chat and shell recovery passed in isolation. Physical workspace writes passed on 0.2.17 and the Files watch recovered through both bridges on 0.2.19. Check queue result delivery through an alternate route separately. Preserve earlier 0.1–0.4 evidence and open requirements.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0267). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -753,3 +753,15 @@ For Stage 0.1, 0.3 and 0.8 isolate three Linux network namespaces. Measure a pin
 
 - [x] Compare [authenticated direct and relay reads](../../journal/2026-12-24.md#stage-01-and-03--three-private-network-stacks) in separate Linux network namespaces across a changed worker port, loss during a subscription, restart and direct LAN return. The client had a seeded bridge address. Keep the physical gate open.
 - [x] Check [record wrapping and cursor preservation](../../journal/2026-12-24.md#v21--capture-records-at-phone-width) at two widths. The [packaged capture and reattachment](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) exercised an isolated desktop, without a production worker.
+
+For Stage 0.5 and 0.6 exercise the [terminal handoff](2026-11-25-13-35-07_chat-terminals.md) after both personal display replacement and relay loss with real shells in disposable fixtures. Compare approval, replay and conflicting decisions without executing any command on installed workers.
+
+### Stage 0.1 and 0.4 · Connection costs on separate Linux stacks
+
+Compare kernel TCP active opens and incoming and outgoing segments around authenticated sign-in, the same pair of inventory and inference reads, and an idle watch on routed and direct paths. Use only counters inside the private client network namespace. Include time to detect worker interruption and keep the client-only measurement distinct from on-device resource use.
+
+Stage 0.2 and 0.7 include the [worker identity review](2026-11-22-12-00-00_node-identity-and-rest.md). Test manual address changes and repeated probes for the same fingerprint alongside the discovered candidate lifetime checks.
+
+[Measured TCP opens, segments, quiet watches and interruption](../../journal/2026-12-24.md#stage-01-and-04--tcp-activity-on-private-links) in the isolated client. The physical client and bridge measurements remain separate.
+
+[Stage 0.2 and V21](../../journal/2026-12-24.md#stage-02-and-v21--lifetime-of-worker-trust) now reject an outdated claim action and a delayed replacement after access changes. [V10 and V20](../../journal/2026-12-24.md#v10-and-v20--terminal-approval-and-receipt-handoff) exercised real commands and replay on temporary workers. These cases do not replace Stage 0.8 hardware checks.

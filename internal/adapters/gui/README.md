@@ -308,7 +308,8 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 Chat terminal scroll panes restore their position and active drag on HUD refresh. The viewport belongs to the displayed host, session and page, including the history cursor. Opening a different page starts it at the top. The interactive PTY uses its own live screen.
 
-- `lan_claim.go`: Presents the discovered worker’s fingerprint, decisions and connection result inline. Back cancels pending reviews. The worker connection uses the verified pin. Rendered claim tests exercise decisions and cancellation.
+- `lan_claim.go`: Presents the discovered worker’s fingerprint, decisions and connection result inline. Back cancels pending reviews. Manual command targets depend on the trimmed endpoint. Each decision also carries the probe sequence so that two identical questions stay distinct. The worker connection uses the verified pin. Rendered claim tests exercise decisions and cancellation.
+- `lan_claim_test.go`: TestClaimAddressLifetime checks that editing a manual endpoint or reopening identical trust text expires old command choices at both widths. It uses a synthetic host and performs no enrollment.
 
 - `chat_context_picker.go`: Shows supported context limits and saves chat overrides or scoped defaults.
 - `chat_context_picker_test.go`: Exercises scope selection, inheritance and bounded rendered context dialogs at phone and desktop widths.

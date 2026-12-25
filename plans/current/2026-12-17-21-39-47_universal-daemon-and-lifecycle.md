@@ -390,3 +390,9 @@ M0 and V21 inventory correction. The existing CL-03 links point from telemetry c
 ### V06, V07 and V21 · Independent network stacks and private session ownership
 
 The [three-process topology](../../journal/2026-12-24.md#stage-01-and-03--three-private-network-stacks) retained identity and repaired the saved endpoint when the client gained a direct path. A [packaged recording](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) outlived display lock. [CL-14 records](../../journal/2026-12-24.md#v21--capture-records-at-phone-width) include all five actions and views under the overview. Remaining M0 records and physical migration evidence are open.
+
+### M0 and V21 · Discovery, enrollment and trust
+
+Resolve the eight remaining CL-05 children against the action directory, inline questions, private client boundary and authorizing runtime. Use the existing 28 fields and link the corresponding UI and worker checks. Keep controller, assistive input and platform acceptance distinct from declarations.
+
+[CL-05 review](../../journal/2026-12-24.md#stage-02-and-v21--lifetime-of-worker-trust) includes all nine children. The seven static checks passed. See [packaged paging](../../journal/2026-12-24.md#0267-delivery-and-packaged-record-paging) for the CL-14 narrow recovery. Neither closes the remaining M0 inventory or physical requirements.

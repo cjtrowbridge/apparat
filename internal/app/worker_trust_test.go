@@ -278,3 +278,68 @@ func TestMeshBridgeMove(t *testing.T) {
 		}
 	}
 }
+
+func TestWorkerReplacementReview(t *testing.T) {
+	for _, scenario := range []string{"reject", "moved", "denied", "readmitted", "accept"} {
+		t.Run(scenario, func(t *testing.T) {
+			ctx := t.Context()
+			actor := fixtureActor(t, "Owner")
+			port := newPriorityProvider(t, "fixture", "chosen").port
+			old := workerFixture(t, actor.person, actor.device, port)
+			replacement := workerFixture(t, actor.person, actor.device, port)
+			n, _ := routeFixtureClients(t, actor.person, actor.device, port, &old)
+			_, err := old.c.Sync(ctx, n.database)
+			mustInference(t, err)
+			rows, err := n.KnownWorkers(ctx)
+			mustInference(t, err)
+			if len(rows) != 1 || !rows[0].Admin {
+				t.Fatal("missing approved worker")
+			}
+			original := rows[0]
+			expected := original.Address
+			asked := false
+			review := func(body string) string {
+				asked = true
+				if !strings.Contains(body, old.peer.ID) || !strings.Contains(body, replacement.peer.ID) {
+					t.Fatal("missing worker fingerprints")
+				}
+				switch scenario {
+				case "reject":
+					return `"Keep disconnected"`
+				case "moved":
+					expected = old.peer.Address
+					mustInference(t, n.database.MoveWorkerAddress(ctx, original, old.c.Access, expected))
+				case "denied", "readmitted":
+					before := n.beginWorkerReads()
+					_ = before.syncFailure(ctx, old.peer.ID, old.c.Access, httpapi.ErrDenied)
+					if scenario == "readmitted" {
+						_, e := old.c.Sync(ctx, n.database)
+						mustInference(t, e)
+						reads := n.beginWorkerReads()
+						if !reads.admitWorker(old.c.Access.User + "/" + old.peer.ID) {
+							t.Fatal("readmission failed")
+						}
+					}
+				}
+				return `"I verified the fingerprint"`
+			}
+			err = n.reviewReplacement(ctx, review, old.peer.ID, replacement.peer.ID, replacement.peer.Address)
+			if !asked {
+				t.Fatal("review not shown")
+			}
+			accepted := scenario == "accept"
+			if (err == nil) != accepted {
+				t.Errorf("unexpected acceptance %t", err == nil)
+			}
+			rows, err = n.WorkerDirectory(ctx)
+			mustInference(t, err)
+			pin := old.peer.ID
+			if accepted {
+				pin, expected = replacement.peer.ID, replacement.peer.Address
+			}
+			if len(rows) != 1 || rows[0].Address != expected || rows[0].Fingerprint != pin {
+				t.Fatal("wrong registration after review")
+			}
+		})
+	}
+}

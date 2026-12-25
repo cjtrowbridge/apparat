@@ -299,17 +299,40 @@ func TestApprovedWorkerReplacementPersists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := Access{Cluster: "cluster", User: "owner", Admission: "approved"}
+	a := Access{Cluster: "cluster", User: "owner", Device: "reader", Admission: "approved"}
 	err = db.SaveWorkerAccess(ctx, "host", "10.0.0.5:9000", "old", a)
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = db.ReplaceWorkerPin(ctx, "old", "new", "10.0.0.5:9000", a)
+	rows, err := db.WorkerSummaries(ctx, a.User, a.Device)
+	if err != nil || len(rows) != 1 {
+		t.Fatal("missing registration")
+	}
+	_, err = db.sql.ExecContext(ctx, `INSERT INTO worker_replicas VALUES('old','owner','reader',1,'{"View":{"Admin":true}}')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.ReplaceWorkerPin(ctx, rows[0], "new", "10.0.0.5:9000", a)
 	if err == nil {
 		t.Fatal("accepted a non-admin replacement")
 	}
 	a.Admin = true
-	err = db.ReplaceWorkerPin(ctx, "old", "new", "10.0.0.5:9000", a)
+	if !db.WorkerReviewCurrent(ctx, rows[0], a.User, a.Device, "new", "10.0.0.5:9000") {
+		t.Fatal("initial review refused")
+	}
+	err = db.SaveAlternate(ctx, a.User, rows[0], "10.0.0.5:9001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = db.ReplaceWorkerPin(ctx, rows[0], "new", "10.0.0.5:9000", a)
+	if err == nil {
+		t.Fatal("replaced pin after alternate changed")
+	}
+	rows, err = db.WorkerSummaries(ctx, a.User, a.Device)
+	if err != nil || len(rows) != 1 {
+		t.Fatal("missing edited registration")
+	}
+	err = db.ReplaceWorkerPin(ctx, rows[0], "new", "10.0.0.5:9000", a)
 	if err != nil {
 		t.Fatal(err)
 	}

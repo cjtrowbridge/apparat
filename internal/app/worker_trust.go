@@ -23,6 +23,11 @@ func approveTrust(dialog identity.Dialog, title, message string) bool {
 }
 
 func (n *Runtime) reviewReplacement(ctx context.Context, dialog identity.Dialog, old, pin, address string) error {
+	if n.Personal == nil || n.Keys == nil {
+		return domain.ErrUnavailable
+	}
+	reads := n.beginWorkerReads()
+	user, device := n.Personal.Fingerprint(), n.ChatTerminalDevice()
 	rows, err := n.KnownWorkers(ctx)
 	if err != nil {
 		return err
@@ -58,19 +63,28 @@ func (n *Runtime) reviewReplacement(ctx context.Context, dialog identity.Dialog,
 		if !approveTrust(dialog, w.DisplayName(), message) {
 			return errors.New("worker kept disconnected")
 		}
+		current := func() bool {
+			return n.database != nil && user == n.Personal.Fingerprint() && device == n.ChatTerminalDevice() && reads.canObserve(user+"/"+old)
+		}
+		n.mu.Lock()
+		valid := current() && n.database.WorkerReviewCurrent(ctx, w, user, device, pin, address)
+		n.mu.Unlock()
+		if !valid {
+			return errors.New("worker registration or access changed. Check the worker again")
+		}
 		client, err := httpapi.OpenWorker(ctx, address, pin, n.Personal, n.Keys)
 		if err != nil {
 			return err
 		}
-		if client.Access.User != n.Personal.Fingerprint() || client.Access.Cluster != w.Cluster {
+		if client.Access.User != user || client.Access.Device != device || client.Access.Cluster != w.Cluster {
 			return errors.New("replacement did not confirm the same cluster and user")
 		}
 		n.mu.Lock()
 		defer n.mu.Unlock()
-		if n.database == nil {
+		if !current() {
 			return domain.ErrUnavailable
 		}
-		err = n.database.ReplaceWorkerPin(ctx, old, pin, address, client.Access)
+		err = n.database.ReplaceWorkerPin(ctx, w, pin, address, client.Access)
 		if err == nil {
 			n.RequestSync()
 		}

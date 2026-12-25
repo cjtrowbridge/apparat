@@ -100,8 +100,8 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `chat_terminal_layout.go / terminalActions / "chat-terminal-session", owner, item.ID, item.Label, "Chat / Terminal sessions / "+item.Label` → PR-10.terminal AG-02.terminal
 - `device_alerts.go / deviceAlertActions / "device-request", string(hud.TabCluster), r.ID, title, "Cluster / "+title+" / "+r.Device[:min(8, len(r.Device))]` → CL-05.alert
 - `lan_claim.go / registerClaimStart / "claim-dialog", owner, g.candidateID(name), "Claim "+label, path+" / "+label+" / Claim host"` → CL-05.trust
-- `lan_claim.go / claimActions / "claim-dialog", owner, "manual-endpoint", "Check worker identity", path+" / Check worker identity", g.directClaim` → CL-05.manual
-- `lan_claim.go / claimActions / "claim-decision", owner, fmt.Sprintf("%s/%x/%s", g.candidateID(g.lan.selected), sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice` → CL-05.trust CL-05.replacement
+- `lan_claim.go / claimActions / "claim-dialog", owner, id, "Check worker identity", path+" / Check worker identity", g.directClaim` → CL-05.manual
+- `lan_claim.go / claimActions / "claim-decision", owner, fmt.Sprintf("claim/%d/%x/%s", c.revision, sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice` → CL-05.trust CL-05.replacement
 - `model_labels.go / modelActions / "chat-model", owner, "choose", "Choose chat model", "Project chat / Choose model", g.openModels` → PR-18.picker
 - `model_labels.go / modelActions / "chat-model", owner, "cancel", "Cancel model selection", "Chat / Model / Cancel", g.closeModels` → PR-18.cancel AG-01.model
 - `model_labels.go / modelActions / "chat-model", owner, "save", "Save for this chat", "Chat / Model / Save"` → PR-18.save AG-01.model

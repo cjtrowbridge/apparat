@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -166,11 +167,13 @@ func TestMeshPrivateLinks(t *testing.T) {
 	current := start()
 	client.exchange(t, "routed")
 	client.exchange(t, "watch")
+	killed := time.Now()
 	mustInference(t, current.cmd.Process.Kill())
 	if current.cmd.Wait() == nil {
 		t.Fatal("worker did not terminate")
 	}
 	client.exchange(t, "lost")
+	fmt.Println("worker loss observed", time.Since(killed))
 	client.exchange(t, "absent")
 	current = start()
 	client.exchange(t, "routed")
@@ -180,6 +183,7 @@ func TestMeshPrivateLinks(t *testing.T) {
 	client.exchange(t, "direct")
 	mustInference(t, listener.Close())
 	client.exchange(t, "direct")
+	client.exchange(t, "watch")
 	client.exchange(t, "stop")
 	current.exchange(t, "stop")
 }
@@ -230,6 +234,19 @@ func serveLink(t *testing.T, ctx context.Context, role string) {
 			}
 		case "watch":
 			lost = watchLink(t, ctx, &n)
+			// Exclude delayed TCP acknowledgements after the first signal.
+			time.Sleep(300 * time.Millisecond)
+			before := linkTraffic(t)
+			select {
+			case <-lost:
+				t.Fatal("quiet subscription closed")
+			case <-time.After(5 * time.Second):
+			}
+			delta := linkTraffic(t).since(before)
+			fmt.Println("idle 5s direct", lan, delta)
+			if delta.opens != 0 || delta.in+delta.out > 4 {
+				t.Fatal("unexpected idle TCP activity")
+			}
 		case "lost":
 			select {
 			case <-lost:
@@ -276,6 +293,7 @@ func readLink(t *testing.T, ctx context.Context, n *Runtime, setup linkSetup, mo
 		return rows[0]
 	}
 	before := saved()
+	base := linkTraffic(t)
 	started := time.Now()
 	client, err := n.openSavedWorker(ctx, before)
 	if mode == "absent" {
@@ -288,6 +306,7 @@ func readLink(t *testing.T, ctx context.Context, n *Runtime, setup linkSetup, mo
 	access, err := client.WhoAmI(ctx)
 	mustInference(t, err)
 	elapsed := time.Since(started)
+	logged := linkTraffic(t)
 	if client.Worker != setup.Target || access.Device != identity.Fingerprint(n.Keys.Public()) || access.User != setup.Access.User {
 		t.Fatal("incorrect worker or caller")
 	}
@@ -306,7 +325,11 @@ func readLink(t *testing.T, ctx context.Context, n *Runtime, setup linkSetup, mo
 	} else if after.LoginRelays != 0 || after.Path != "saved address" || mode == "direct" && after.Address != linkCurrent {
 		t.Fatal("incorrect direct recovery")
 	}
-	fmt.Println(mode, elapsed)
+	refresh := linkTraffic(t).since(logged)
+	fmt.Println(mode, elapsed, "login", logged.since(base), "refresh", refresh)
+	if refresh.opens != 2 {
+		t.Fatal("unexpected TCP opens for inventory and status")
+	}
 }
 
 func watchLink(t *testing.T, ctx context.Context, n *Runtime) <-chan error {
@@ -333,4 +356,45 @@ func watchLink(t *testing.T, ctx context.Context, n *Runtime) <-chan error {
 		t.Fatal("no routed event")
 	}
 	return done
+}
+
+// The client namespace contains only this test. Count active TCP opens,
+// including refused ports, and segments in both directions without payloads.
+type linkCounts struct{ opens, in, out int64 }
+
+func (c linkCounts) since(b linkCounts) linkCounts {
+	return linkCounts{c.opens - b.opens, c.in - b.in, c.out - b.out}
+}
+func linkTraffic(t *testing.T) linkCounts {
+	t.Helper()
+	data, err := os.ReadFile("/proc/net/snmp")
+	mustInference(t, err)
+	var header []string
+	for line := range strings.Lines(string(data)) {
+		if !strings.HasPrefix(line, "Tcp:") {
+			continue
+		}
+		fields := strings.Fields(line)
+		if header == nil {
+			header = fields
+			continue
+		}
+		if len(fields) != len(header) {
+			t.Fatal("TCP field count changed")
+		}
+		value := func(name string) int64 {
+			for i, key := range header {
+				if key == name {
+					v, err := strconv.ParseInt(fields[i], 10, 64)
+					mustInference(t, err)
+					return v
+				}
+			}
+			t.Fatal("missing TCP counter", name)
+			return 0
+		}
+		return linkCounts{value("ActiveOpens"), value("InSegs"), value("OutSegs")}
+	}
+	t.Fatal("TCP counters unavailable")
+	return linkCounts{}
 }

@@ -54,7 +54,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
 | CL-04 | settings people groups person group access | [ClusterPage with current administrator access](#cl-04settings--ordering-authority). Recheck effective roles. |
-| CL-05 | add discovery manual pairing send receive trust replacement alert | ClaimWorker and PairDialog cover setup. [Inline device requests](#cl-05alert--cluster-device-requests) use the approving owner’s inbox. Discovery supplies no authority. |
+| CL-05 | add discovery manual pairing send receive trust replacement alert | [Discovery](#cl-05discovery--nearby-worker-candidates), [worker trust](#cl-05trust--first-worker-fingerprint) and [pairing](#cl-05pairing--personal-device-pairing-entry) have separate authorization paths. [Inline device requests](#cl-05alert--cluster-device-requests) use the approving owner’s inbox. Discovery supplies no authority. |
 | CL-06 | hardware providers models resources usage | Selected fingerprint and inventory. Check loaded versus configured model. |
 | CL-07 | registration alternate update network pause rejoin | ClusterPage and NetworkInterfaces. Confirm the specific worker and check propagation. |
 | CL-08 | remove confirmation cancel retired | Worker membership owner. Test tombstone, preserved history and scratch setup warning on a disposable identity. |
@@ -1071,3 +1071,267 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Avoid exporting real captures to external providers during qualification. Compare byte counts and schema using local test documents. |
 | 27 | TestPerformanceCommandTargets and TestMeshWorkspaceCapture. |
 | 28 | V21. [Android local export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) passed earlier. Mobile owner checks denial, interruption and accessible return on the candidate. |
+
+## CL-05.add · Opening discovery
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.add r1 |
+| 2 | ➕ Add New Device |
+| 3 | Cluster list → detail |
+| 4 | Select the row or use the normal section command. Back returns to Cluster. |
+| 5 | Reach discovery without giving a device access. |
+| 6 | Cluster tab and discovery controls available on this build. |
+| 7 | A local display can browse without enabling its own server. |
+| 8 | The shell selects add-new-device. The discovery adapter owns announcements. |
+| 9 | Opening the row does not claim a host or enable a listener. |
+| 10 | Stop browsing when the detail closes. Check a new session on return. |
+| 11 | Show the manual field when supported, network controls and nearby hosts. |
+| 12 | Select a network or use the manual field. Never select a candidate automatically. |
+| 13 | A host opens its details. Use Back to discovery to return. |
+| 14 | An unavailable interface requires a new selection. |
+| 15 | Check Select a network to browse or the mobile search indication. |
+| 16 | A valid empty result must remain distinct from discovery unavailable. |
+| 17 | Reopen after an interface change and discard old candidate addresses. |
+| 18 | Keep identity checks at the operation that needs the identity. |
+| 19 | The endpoint is transient. A new browser session may clear it. |
+| 20 | Scroll to the last host. Verify the selected row remains reachable during changes. |
+| 21 | Move focus from the selector to the first available control. |
+| 22 | Confirm opens details. Back leaves without making a trust decision. |
+| 23 | A drag through the list must not open a host. |
+| 24 | Check exact and ambiguous section searches. The endpoint editor owns dictation. |
+| 25 | Verify split and full-width layouts including the keyboard. |
+| 26 | Keep the plus glyph clear of the label. Do not publish the nearby list. |
+| 27 | TestDiscoveredHostNavigationExpires and TestMobileDiscovery cover child navigation. |
+| 28 | Cluster UI owner. Verify hardware return paths, assistive labels and first focus. |
+
+## CL-05.discovery · Nearby worker candidates
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.discovery r1 |
+| 2 | Local network discovery and ➕ hostname |
+| 3 | Add New Device → network → candidate |
+| 4 | Choose Browse on an interface or use Android Wi-Fi. Return from host detail to search. |
+| 5 | Find a candidate without treating its name as evidence of identity. |
+| 6 | Linux uses the discovery process. Mobile updates can carry native revisions. |
+| 7 | Receiving an announcement grants neither login nor relay rights. |
+| 8 | The LAN view combines interface, label and announcement revision. |
+| 9 | Opening a host selects it locally. Only a separate action starts a claim. |
+| 10 | Invalidate a selected candidate on departure, replacement or network change. A finishing claim may still return its receipt. |
+| 11 | Keep up to 128 valid names in report order. Deduplicate case variants and filter known peers. |
+| 12 | Show eligible interface choices and a separate row per visible host. |
+| 13 | A candidate offers claim or receipt of an identity when those operations are available. |
+| 14 | Reject invalid labels and require a new selection after expiry. |
+| 15 | Show Searching on the chosen interface. |
+| 16 | Distinguish no nearby hosts from no new hosts. |
+| 17 | Check goodbye and reappearance with the same name. The previous action must fail. |
+| 18 | A browsing error cannot become proof of a worker outage or denial. |
+| 19 | Keep manual entry separate from a temporary host selection. |
+| 20 | Update changed rows only. Check the scroll position at capacity. |
+| 21 | Traverse network controls and each visible host without typing into the address field. |
+| 22 | Confirm selects the host. Back returns to the list and then exits search. |
+| 23 | A flick across candidates must leave host review closed. |
+| 24 | The discovered-host target includes the current candidate revision. |
+| 25 | Check long labels at phone width and the adjacent list on desktop. |
+| 26 | Read the host label without relying on the plus icon. Redact hostnames. |
+| 27 | TestMobileDiscovery, TestDiscoverySessionReplacement and TestDiscoveredHostNavigationExpires. |
+| 28 | Discovery owner. Physical roaming, maximum scale and overlapping networks remain open. |
+
+## CL-05.manual · Manual worker endpoint
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.manual r1 |
+| 2 | Worker host and port · Check worker identity |
+| 3 | Cluster → Add New Device → manual entry |
+| 4 | Type a host and port and activate the check. Back leaves the probe. |
+| 5 | Resolve the intended address and verify its worker identity before login. |
+| 6 | Requires ClaimHost. Render checks used a synthetic worker at two Linux widths. |
+| 7 | The runtime requires an unlocked personal identity and device credentials. |
+| 8 | The editor owns the unsubmitted value. Manual resolution uses endpointAddresses. |
+| 9 | One check starts one asynchronous claim. No concurrent check during review. |
+| 10 | Editing the trimmed value changes the catalog target. Ignore stale actions. |
+| 11 | One endpoint field followed by the check button. No sorting. |
+| 12 | Empty input cannot start a check. Only a nonblank value offers the catalog action. |
+| 13 | First contact opens inline trust. An unexpected signer requires replacement review. |
+| 14 | Malformed input must leave a way back to edit. Compare a valid current fingerprint. |
+| 15 | Checking worker identity… precedes the response. |
+| 16 | An empty field permits browsing. No result implies no new authority. |
+| 17 | Retry explicitly after correcting the target. A lost reply cannot authorize a second identity. |
+| 18 | Unavailable claim support hides this form. Surface authentication failure. |
+| 19 | Keep the typed value during inline review. Test cancellation with the keyboard open. |
+| 20 | Search updates cannot replace a manual selection. |
+| 21 | Verify field to button and reverse traversal. Arrow keys stay in the editor. |
+| 22 | Confirm the button deliberately. Back cancels the active check. |
+| 23 | Verify scroll and keyboard dismissal do not start a probe. |
+| 24 | The claim-dialog target derives from the trimmed endpoint. Dictation edits the field. |
+| 25 | Check 390 and 1280 pixel widths with a long address and visible action. |
+| 26 | Use the field label. Do not log addresses or catalog target values. |
+| 27 | TestClaimAddressLifetime and TestMobileDiscovery. |
+| 28 | Cluster UI and identity owners. Rendered action lifetime covered. Physical text entry and controller checks remain. |
+
+## CL-05.trust · First worker fingerprint
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.trust r1 |
+| 2 | Claim this host for your cluster · Verify worker fingerprint |
+| 3 | Add New Device → host or manual check → trust |
+| 4 | Start a claim, then return using Back to discovery. |
+| 5 | Check a previously unknown worker against its independently verified key. |
+| 6 | Requires the claim handler and a current candidate or manual endpoint. |
+| 7 | The worker controls owner reservation, registration and admission. |
+| 8 | ProbeWorker reads the presented fingerprint. WorkerPin resolves the saved association. |
+| 9 | Explicit acceptance permits pinned login. SaveWorkerAccess stores the resulting registration. |
+| 10 | Recheck the active question. On success request synchronization. |
+| 11 | Display the target, fingerprint and explicit choices. Preserve all key characters. |
+| 12 | Keep disconnected and I verified the fingerprint. No implicit acceptance. |
+| 13 | Inline review belongs to this probe. Changed identities follow replacement review. |
+| 14 | Absent, cancelled or unrecognized answers do not approve. |
+| 15 | Checking worker identity… changes to Finishing claim… after a decision. |
+| 16 | A missing fingerprint must not present a successful registration. |
+| 17 | Reprobe after a connection failure and check the key again. |
+| 18 | Distinguish pending admission, approved user and administrator access. |
+| 19 | No editable secret. Leaving the host cancels the review. |
+| 20 | Preserve reading position on long messages. There is no result paging. |
+| 21 | Focus and activate the intended choice. Back must not select either answer. |
+| 22 | Verify directional focus and cancellation before confirming. |
+| 23 | A drag over the fingerprint must never answer the question. |
+| 24 | A claim-decision address includes the probe sequence, question digest and choice. |
+| 25 | Test full key wrapping at narrow and wide widths. |
+| 26 | Use explicit text for the consequence and exclude fingerprints from diagnostics. |
+| 27 | TestInlineClaimReview, TestClaimAddressLifetime and TestWorkerFingerprintRequiresExplicitConsent. |
+| 28 | Identity owner. Verify actual device entry, screen reader and D-pad separately. |
+
+## CL-05.replacement · Worker identity change
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.replacement r1 |
+| 2 | Verify worker fingerprint · saved and presented keys |
+| 3 | Claim or Check my access → changed worker key |
+| 4 | Review the mismatch from the selected worker. Return without replacing the key on refusal. |
+| 5 | Replace only the reviewed registration after independent verification. |
+| 6 | The inline claim and the access check use the same runtime review. |
+| 7 | Require administrator status. A non-owner administrator needs independent confirmation from another pinned worker. |
+| 8 | The personal directory, access generation, old device replica and current worker govern acceptance. |
+| 9 | ReplaceWorkerPin changes the local key and address and clears old measurements. Historical receipts retain their signer. |
+| 10 | Compare the original access generation before login and commit. Recheck registration and device authority in the update. |
+| 11 | Display both fingerprints and the endpoint with instructions for checking the worker console. |
+| 12 | Keep disconnected is available even when approval is unavailable. |
+| 13 | Review the key using the worker console or trusted SSH. The Cluster join alert does not approve this change. |
+| 14 | Require an approved administrator login for the same user, device and cluster. |
+| 15 | Wait for a separate verified connection when required. |
+| 16 | No independent confirmation means no replacement for a non-owner administrator. |
+| 17 | An edited address, alternate or withdrawn permission requires a fresh review. Readmission cannot restore a previous answer. |
+| 18 | A missing device replica, conflicting target or inactive worker must prevent the update. |
+| 19 | The comparison is read-only until acceptance. No stored answer. |
+| 20 | Retain the question while reading both keys. Ignore a prior review after reopening. |
+| 21 | Check explicit activation of either choice and Escape without acceptance. |
+| 22 | Back leaves the saved signer intact. Verify physical directional focus. |
+| 23 | Scroll through both keys before a separate activation. |
+| 24 | Do not reuse a claim-decision address after the probe changes. |
+| 25 | Verify both keys and the final choice remain reachable at narrow and wide widths. |
+| 26 | Label saved and presented values independently. Keep their values private. |
+| 27 | TestWorkerReplacementReview, TestApprovedWorkerReplacementPersists and TestClaimAddressLifetime. |
+| 28 | Worker trust and persistence owners. Check independent administrator and physical input paths separately. |
+
+## CL-05.pairing · Personal device pairing entry
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.pairing r1 |
+| 2 | Pair another personal device or Receive my identity from this device |
+| 3 | Cluster → Add New Device → selected interface or nearby host |
+| 4 | Setup can open discovery. Return to the sender’s Cluster list to review requests. |
+| 5 | Connect two installations to one personal identity while keeping independent node keys. |
+| 6 | Linux offers sending. The receiver needs a supported discovery and pairing adapter. |
+| 7 | Each device controls its own node key and hostname. PairDialog serializes identity operations. |
+| 8 | The sender advertises on its approved network. The receiving runtime inspects the peer. |
+| 9 | Choose a role first. Only an approved request can transfer encrypted identity material. |
+| 10 | Discovery has its own lifetime. Each request expires five minutes after creation. |
+| 11 | Show the sender key on the offering device and identify the selected sender on the receiving device. |
+| 12 | Separate the send and receive actions. Do not enter a worker claim to pair identities. |
+| 13 | Receiver key comparison precedes a request. Sender decisions appear in the Cluster list. |
+| 14 | Cancel on either device if the displayed keys do not match. |
+| 15 | Allow time for the advertisement and for the request to reach the sender. |
+| 16 | An empty search requires checking the network and advertisement. |
+| 17 | After expiry start a new request and verify it again. |
+| 18 | Keep missing grants, locked identities and blocked devices distinct. |
+| 19 | No code exchange. The receiving device handles its recovery password. |
+| 20 | Do not replace a selected candidate with an unrelated discovery update. |
+| 21 | Check movement between network choices, candidate and the relevant role. |
+| 22 | Back from candidate detail returns to search. Verify cancellation of native prompts separately. |
+| 23 | Opening a candidate must not submit a request. |
+| 24 | Offer and receive use separate catalog kinds. Neither can approve an inbox entry. |
+| 25 | Check safe insets and key wrapping on both devices. |
+| 26 | Keep host details, personal data and device keys out of logs. |
+| 27 | TestPersonalClusterDialogsFollowAvailability and TestDeviceRequestExchange. |
+| 28 | Cluster and identity owners. Physical simultaneous discovery and controller checks remain open. |
+
+## CL-05.send · Offering an identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.send r1 |
+| 2 | Pair another personal device |
+| 3 | Add New Device → Browse interface → offer |
+| 4 | Start the offer on Linux, then return to Cluster for the incoming alert. |
+| 5 | Advertise the sender for up to five minutes on the chosen network. |
+| 6 | Requires an eligible Linux display, fingerprint adapter and active interface. |
+| 7 | The desktop service checks the unlocked identity, one enabled rule for the interface and existing transit permission. |
+| 8 | The discovery process reads approved network rules. The sender retains control of the personal identity. |
+| 9 | PairDialog with an empty host advertises. Only Approve on a matching request permits delivery. |
+| 10 | The offer timeout and the individual request deadline are separate. |
+| 11 | Show the sender key and five-minute guidance near the offer. |
+| 12 | Choose a specific interface. Starting the offer grants no further network access. |
+| 13 | The pending request appears inline on Cluster. No code or approval popup. |
+| 14 | Resolve multiple network matches or missing transit permission in Settings before retrying. |
+| 15 | The receiver must discover the sender while it advertises. |
+| 16 | No pending alert can mean the receiver has yet to submit a request. |
+| 17 | If advertising fails, verify the chosen interface and retry deliberately. |
+| 18 | Reject a locked sender or missing permission even when the command was previously available. |
+| 19 | No editable content or persisted offer. |
+| 20 | Keep the comparison key readable while nearby devices change. |
+| 21 | Reach the offer after choosing an interface and activate it once. |
+| 22 | Verify directional traversal and Back to the alert list. |
+| 23 | Scroll the full key without starting a second offer. |
+| 24 | The personal-pair-offer action targets the current interface. |
+| 25 | Test a long key at phone width and adjacent discovery results on desktop. |
+| 26 | Use text for the deadline. Keep keys and real network names private. |
+| 27 | TestPersonalClusterDialogsFollowAvailability, TestDeviceRequestInbox and TestClusterDeviceAlerts cover separate controls. |
+| 28 | Desktop service and Cluster UI owners. Check actual advertisement and sender input independently. |
+
+## CL-05.receive · Receiving an identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-05.receive r1 |
+| 2 | Receive my identity from this device |
+| 3 | Add New Device → candidate → Verify identity sender |
+| 4 | Select a nearby host and compare the sender key. Cancel returns without sending the request. |
+| 5 | Import the approved encrypted personal identity and worker directory while retaining the receiver’s device key. |
+| 6 | Requires a current candidate and PairPersonal support. |
+| 7 | The sender must approve this receiver. The recovery password is entered only on the receiving installation. |
+| 8 | Inspect the sender on the resolved transit endpoint and verify its key again on the request connection. |
+| 9 | Request my identity submits the receiver-bound request. AcceptPair and RememberPairedDevice handle the approved result. |
+| 10 | Remember the GUI peer and request synchronization after successful local enrollment. |
+| 11 | Show sender and receiver keys with distinct instructions. |
+| 12 | Cancel or Request my identity. Approval remains on the other device. |
+| 13 | Unlock paired identity is a receiver-side password prompt after approval. |
+| 14 | Decline unexpected keys. Verify login and directory state before retrying an interrupted import. |
+| 15 | The pending exchange waits for a decision or expiry. |
+| 16 | A missing response or directory cannot establish current worker access. |
+| 17 | Retry expired or lost requests through a fresh exchange. Check saved workers separately. |
+| 18 | A blocked key cannot obtain a transfer by retrying the same request. |
+| 19 | No personal password in the discovery form. Never persist the entered password as a draft. |
+| 20 | Verify the selected peer remains the one inspected when the request starts. |
+| 21 | Check native cancellation and password field focus. |
+| 22 | Verify Back on discovery and native Cancel without sending. |
+| 23 | Separate selection, request and confirmation taps. Test with the keyboard open. |
+| 24 | The personal-pair-receive target uses the candidate revision. Password entry remains private. |
+| 25 | Check both keys above the prompt controls and safe insets on Android. |
+| 26 | Label each key by role. Never capture the password or transferred archive. |
+| 27 | TestDeviceRequestExchange and TestDiscoverySessionReplacement cover transport and candidate lifetime. |
+| 28 | Identity owner. Test physical interruption during import and native assistive input separately. |

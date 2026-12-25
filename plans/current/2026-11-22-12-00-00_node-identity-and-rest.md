@@ -195,3 +195,11 @@ The [fresh terminal failure](../../journal/2026-12-24.md#phase-10--fresh-termina
 ### December 24 · Phase 10 · Overlapping IPv4 links
 
 - [x] Check saved candidate rejection and interface selection with the [Linux namespace test](../../journal/2026-12-24.md#stage-02-and-03--live-sockets-on-overlapping-virtual-links). The same address and service instance resolved to different ports. Expiry, either link down, restored ambiguity and both links down passed three times. Physical roaming and non-Linux platforms remain open.
+
+### Phase 10 and V21 · Lifetime of worker identity checks
+
+Bind the manual worker probe to the endpoint being reviewed and each trust choice to its live question. Reject stale actions after editing the endpoint or leaving and reopening the same worker. Verify both widths with injected trust dialogs and keep pairing and worker authorization separate. No live grant changes.
+
+For CL-05.replacement exercise the full runtime through a temporary old and new worker. Change the registration or withdraw access while the question is visible. A stale answer must leave the current registration in place. A fresh administrative review of the same cluster can accept the new pin. Recheck immediately before login and at local commit.
+
+[Worker trust review](../../journal/2026-12-24.md#stage-02-and-v21--lifetime-of-worker-trust) reproduced stale endpoint and fingerprint choices at two widths and invalidated three delayed runtime approvals in disposable installations. Keep the independent administrator path, other platform listeners and physical roaming open.
