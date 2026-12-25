@@ -174,6 +174,13 @@ func (n *Runtime) poolOverview(ctx context.Context, r domain.ClusterRoute) (doma
 	return page, nil
 }
 
+func (b *clusterPageBuilder) poolOrderingReview() error {
+	b.Title = b.route.Pool
+	b.Detail += "\nThe cluster owner must enable worker ordering before editing pool settings. Open Synchronization to review which device orders policy changes."
+	b.link("Synchronization", "sync", "", "")
+	return nil
+}
+
 func (b *clusterPageBuilder) poolAddUser() {
 	b.Title = "Add authorized user"
 	b.Detail = b.route.Pool + " · " + b.worker.DisplayName()

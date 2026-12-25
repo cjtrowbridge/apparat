@@ -249,15 +249,20 @@ func poolTaskPage(t domain.PoolTaskRow) string {
 	return "task"
 }
 
-func (g *Game) poolSpeedTable(c *widget.Container, p *domain.PoolOverview) {
+func (g *Game) poolModelDescription(p *domain.PoolOverview) string {
 	name := func(m domain.ModelRef) string {
 		if !m.Valid() {
 			return "unavailable"
 		}
 		return m.Name
 	}
-	description := "Global chat default · " + name(p.GlobalModel) + "\nDefault for projects without an override · " + name(p.ProjectModel)
-	c.AddChild(g.detailText(wrapSelectorLabel(description, *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth()))))
+	face, width := *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth())
+	return wrapSelectorLabel("Global chat default · "+name(p.GlobalModel), face, width) + "\n" +
+		wrapSelectorLabel("Default for projects without an override · "+name(p.ProjectModel), face, width)
+}
+
+func (g *Game) poolSpeedTable(c *widget.Container, p *domain.PoolOverview) {
+	c.AddChild(g.detailText(g.poolModelDescription(p)))
 	format := func(v *float64) string {
 		if v == nil {
 			return "—"

@@ -133,6 +133,9 @@ func (b *clusterPageBuilder) settingsPage() error {
 	}
 	b.Detail = fmt.Sprintf("Policy revision %d on %s", v.Head.Revision, b.worker.DisplayName())
 	if r.Page != "settings" && r.Page != "sync" && v.Authority != v.Worker {
+		if r.Page == "pool-policy" && slices.Contains(v.Pools, r.Pool) {
+			return b.poolOrderingReview()
+		}
 		return errors.New("enable worker ordering in Synchronization first")
 	}
 	switch r.Page {

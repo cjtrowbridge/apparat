@@ -1729,7 +1729,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Resolve the named pool before the pool-tab action. Disambiguate identical labels. |
 | 25 | Compare visible titles, priority and rows at both widths. |
 | 26 | Verify the selected view has a text label beside the icon group. |
-| 27 | TestNextFreeWorkerTakesGlobalChat, TestGlobalChatSkipsUnreachableReplica, TestPoolTabsAndDirectoryReturn |
+| 27 | TestNextFreeWorkerTakesGlobalChat, TestGlobalChatSkipsUnreachableReplica, TestPoolTabsAndDirectoryReturn, TestPoolOrderingNavigation |
 | 28 | Queue owner and HUD maintainer. Physical role changes and platform comparisons remain open. |
 
 ## CL-09.project · Project Pool
@@ -1944,7 +1944,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 8 | Governance epoch and policy head from the selected worker. |
 | 9 | Open pool-policy through Authorized users. Use the existing policy editor for each change. |
 | 10 | Read back the signed policy and refresh the selected pool once. |
-| 11 | Check worker, revision, active task limit, enabled service and Access. |
+| 11 | Check worker, revision, active task limit, enabled service and Access. If ordering belongs elsewhere, show only the prerequisite and Synchronization link. |
 | 12 | Keep public, group and personal grants separate for each service. |
 | 13 | Review removals before confirming. Cancel must preserve the policy head. |
 | 14 | Reject stale revisions. Exercise invalid quota and missing pool recovery. |
@@ -1960,5 +1960,5 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Re-resolve the current pool and worker for voice activation. Protect focused input. |
 | 25 | Check wrapping and focus at narrow and wide widths. |
 | 26 | Verify accessible labels include the operation and owner. |
-| 27 | TestMeshPolicyRecovery, TestPoolSelectionSaveAndCancel, TestMeshPoolGrants |
+| 27 | TestMeshPolicyRecovery, TestPoolSelectionSaveAndCancel, TestMeshPoolGrants, TestPoolOrderingNavigation, TestAttachedPoolReviewLifetime |
 | 28 | Policy owner and HUD maintainer. Isolated tests cover the named paths. Live permission changes remain open. |

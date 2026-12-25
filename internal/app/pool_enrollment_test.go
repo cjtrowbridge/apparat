@@ -214,6 +214,22 @@ func checkPoolReviewLifetime(t *testing.T, attach func(*testing.T, *Runtime) wor
 	mustInference(t, err)
 	display := attach(t, n)
 	pool := "Project Pool"
+	policy, err := display.ClusterPage(ctx, domain.ClusterRoute{Worker: w.peer.ID, Page: "pool-policy", Pool: pool})
+	mustInference(t, err)
+	if policy.Title != pool || len(policy.Options) != 1 || policy.Options[0].Run != nil ||
+		policy.Options[0].Route != (domain.ClusterRoute{Worker: w.peer.ID, Page: "sync"}) {
+		t.Fatal("expected navigation to the ordering review only")
+	}
+	review, err := display.ClusterPage(ctx, policy.Options[0].Route)
+	mustInference(t, err)
+	if len(review.Options) != 1 || review.Options[0].Confirm == "" {
+		t.Fatal("missing transfer confirmation")
+	}
+	v, err := w.c.Governance(ctx)
+	mustInference(t, err)
+	if v.Authority != identity.Fingerprint(owner.device.Public()) {
+		t.Fatal("opening policy changed authority")
+	}
 	open := func() domain.ClusterOption {
 		t.Helper()
 		page, e := display.ClusterPage(ctx, domain.ClusterRoute{Page: "pool", Pool: pool})

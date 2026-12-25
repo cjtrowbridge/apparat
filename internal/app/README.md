@@ -287,3 +287,5 @@ TestWorkerControlReview and TestAttachedWorkerControlReview compare local and Li
 TestPauseOnlyWorker exercises reconcile and confirmPause over one paired relay. The console retries the signed pause with backoff while the administrator is available. After acknowledgement even a stale scheduler entry skips the dial. The control route never makes the paused pin eligible for inbound transit.
 
 TestMeshPolicyRecovery checks that an explicit denial during Pause or Resume removes cached roles, inventory and inference observations. TestPoolReviewLifetime and TestAttachedPoolReviewLifetime verify the same eligibility action through the runtime and the personal display. Recheck the reader, device and saved worker before and after sign-in. After a lost reply, reopen the pool and reconcile its signed policy before another change.
+
+When an administrator opens an existing pool whose worker does not order policy changes, poolOrderingReview returns a navigation-only page. Direct and attached pool review tests verify that visiting Synchronization preserves authority and still requires confirmation to transfer it.

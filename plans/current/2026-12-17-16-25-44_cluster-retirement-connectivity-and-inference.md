@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0271). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0272). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -801,3 +801,7 @@ For the same Stage 0 permission boundary, block two disposable administrators’
 Phase 10, Stage 0.4–0.7, M0 and V21 · CL-09. Trace pool views and reviewed eligibility changes across pause, denial and policy revision. Reject delayed changes for stale readers and paused pins. Use disposable stores for direct and attached tests and retain the separate hardware gate.
 
 [Participation and pool permissions](../../journal/2026-12-25.md#stage-04-to-07--participation-and-pool-permissions) covers the two-reader denial, attached refresh and delayed pool actions. The [0.2.71 delivery](../../journal/2026-12-25.md#0271-delivery) verified worker and Pixel packages. The next packaged timing check and physical acceptance remain separate.
+
+Phase 10, Stage 0.5 and 0.7, M0 and V21 · [Packaged pool and control timing](../../journal/2026-12-25.md#packaged-pool-and-control-timing) verified 0.2.72. For CL-09, keep both model descriptions separate during wrapping and explain the ordering prerequisite on an authorized policy read. Point to the existing Synchronization review without changing authority. Verify attached and direct reads, command expiry, narrow and wide layouts.
+
+[Ordering prerequisite on both clients](../../journal/2026-12-25.md#ordering-prerequisite-on-both-clients) passed with disposable stores. Verify the packaged navigation and model captions separately. No production policy change.

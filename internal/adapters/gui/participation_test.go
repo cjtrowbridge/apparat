@@ -6,6 +6,7 @@ package gui
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -121,6 +122,53 @@ func TestPoolCommandDirection(t *testing.T) {
 		p.Devices[0].PoolToggle.Run = nil
 		if lookup().Kind != "" {
 			t.Fatal("pool toggle survived authority withdrawal")
+		}
+	}
+}
+
+func TestPoolOrderingNavigation(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		source := participationRecorder{&projectionSource{}, make(chan domain.ClusterRoute, 1)}
+		g.runtimeInfo.Queries = source
+		target := domain.ClusterRoute{Worker: "fixture", Page: "sync"}
+		page := domain.ClusterPage{Title: "Project Pool", Detail: "Review policy ordering.", Options: []domain.ClusterOption{{Label: "Synchronization", Route: target}}}
+		g.clusterPush(clusterFrame{route: domain.ClusterRoute{Worker: "fixture", Page: "pool-policy", Pool: page.Title}, page: page})
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		var address hud.ActionAddress
+		for _, a := range g.actionCatalog() {
+			if a.Address.Kind == "cluster-page" && a.Name == "Synchronization" && a.Address.Owner == target.Worker {
+				address = a.Address
+			}
+		}
+		if address.Target == "" {
+			t.Fatal("missing ordering review")
+		}
+		g.invokeAction(address)
+		if g.clusterTop() == nil || g.clusterTop().route != target || len(source.changes) > 0 {
+			t.Fatal("review did not navigate safely")
+		}
+		deadline := time.Now().Add(time.Second)
+		for g.cluster.pending != nil && time.Now().Before(deadline) {
+			g.pollCluster()
+			time.Sleep(time.Millisecond)
+		}
+		g.clusterBack()
+		if g.clusterTop() == nil || g.clusterTop().route.Page != "pool-policy" {
+			t.Fatal("Back lost the pool policy page")
+		}
+		g.clusterBack()
+		g.invokeAction(address)
+		if g.actions.mode == "" {
+			t.Fatal("stale ordering review survived Back")
+		}
+		for _, name := range []string{"", strings.Repeat("longmodel", 9)} {
+			m := domain.ModelRef{Provider: "ollama", Name: name}
+			desc := g.poolModelDescription(&domain.PoolOverview{GlobalModel: m, ProjectModel: m})
+			if !strings.Contains(desc, "\nDefault for") {
+				t.Fatal("model defaults merged")
+			}
 		}
 	}
 }

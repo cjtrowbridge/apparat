@@ -372,3 +372,5 @@ ServiceProjection.deviceNames builds one set of display labels per Cluster rende
 TestClusterConnectionStates checks that live_services.go reports Pause pending while inventory.go shows the unconfirmed choice. A locally saved pause alone cannot establish remote service state.
 
 TestPoolCommandDirection checks the pool enrollment command at 390 and 1280 pixels. The address includes the original eligibility state so a command for a previous direction expires when the row changes.
+
+TestPoolOrderingNavigation checks the existing cluster-page action for Synchronization, including Back and stale selection. In pool_tabs.go each Chat Pool model caption wraps independently so the two defaults remain distinguishable on a narrow display.
