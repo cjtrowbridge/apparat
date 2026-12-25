@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0274). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0275). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -821,3 +821,9 @@ Phase 10 Stage 0.5–0.7 and CL-09 · Packaged 0.2.74 returned from worker order
 [Packaged ordering and hash queue](../../journal/2026-12-25.md#packaged-ordering-and-hash-queue) verified narrow details and exposed two return and list defects in the isolated 0.2.74 display. Require a packaged repeat.
 
 [CL-12 model matrices](../../journal/2026-12-25.md#cl-12-model-matrices) covers cached access loss and matching names. [V09 observer tests](../../journal/2026-12-25.md#v09-transfer-observers) passed in isolation. Physical paired recovery remains open.
+
+Phase 11C, Stage 0.4–0.7, M0 / V10 and V20 · PR-10. Compare a remembered command against the requesting controller and terminal in global and project chat. Check a pending decision after switching shell or device and entering the denial editor. Preserve the host’s independent rule check. Keep physical clipboard and approval across route changes pending.
+
+[0.2.75 policy return](../../journal/2026-12-25.md#0275-delivery-and-policy-return) verified immediate revision refresh and complete task labels on the packaged Linux fixture.
+
+[Terminal approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) covers shell and controller changes and a second job on both replacement displays. Physical two-bridge chat controls remain pending.

@@ -213,3 +213,5 @@ Use distinct temporary owner and administrator identities and three disposable w
 [Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.
 
 [0.2.69 packaged comparison](../../journal/2026-12-24.md#0269-delivery-and-attached-comparison) verified refusal, retry and replacement with isolated Linux workers. The Pixel required biometric unlock after qualification.
+
+[December 25 worker checks](../../journal/2026-12-25.md#worker-listener-and-model-inventory) confirmed the three listener scopes and 19 configured native contexts. No model was loaded. Provider scope and live capacity remain separate checks.

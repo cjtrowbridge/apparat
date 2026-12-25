@@ -300,3 +300,74 @@ func checkProjectBarFocus(t *testing.T, g *Game, label string) {
 	}
 	t.Fatalf("missing scroll target %s", label)
 }
+
+func TestTerminalRuleScope(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, project := range []string{"", "p"} {
+			g := renderedChatFixture(t, width, project)
+			store := &terminalApprovalRecorder{exactApprovalStore: &exactApprovalStore{attachPlanningTestStore(g)}}
+			g.runtimeInfo.Queries = store
+			a, pane := g.currentChatTerminal()
+			pane.selected, pane.permission = a.session, "always-ask"
+			w := &domain.ChatTerminalWait{Job: "one", CallID: "check", Command: "pwd", Controller: "test-device", Terminal: a.session, TimeoutSeconds: 10}
+			if project == "" {
+				g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "test", Steps: []domain.ChatStep{{Job: w.Job, Wait: w}}}}
+			} else {
+				g.projects.workspace.terminalWait = w
+			}
+			pane.exactCommands = map[string]bool{domain.TerminalCommandKey(a.session, w.Command): true}
+			render := func() {
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+			}
+			for _, change := range []string{"shell", "controller", "whitespace"} {
+				w.Controller, w.Terminal, w.Command = "test-device", a.session, "pwd"
+				switch change {
+				case "shell":
+					w.Terminal = "01M7QZQGAVAVCRGVB7ET1A5QGW"
+				case "controller":
+					w.Controller = "another-device"
+				case "whitespace":
+					w.Command += " "
+				}
+				render()
+				if pane.approveButton == nil || pane.allowButton == nil || pane.denialButton == nil {
+					t.Errorf("wrong rule hid approval after %s change at %d, project %q", change, width, project)
+				}
+				if g.serviceChatTerminalWait(a, pane, w) || pane.decisionPending != nil {
+					t.Errorf("unexpected automatic decision after %s change", change)
+					if pane.decisionPending != nil {
+						<-pane.decisionPending
+						pane.decisionPending = nil
+					}
+					pane.decision = terminalDecisionState{}
+				}
+			}
+			saved := pane.approveButton
+			pane.denialButton.Click()
+			event.ExecuteDeferred()
+			if pane.denialField == nil {
+				t.Fatal("missing denial editor")
+			}
+			saved.Click()
+			event.ExecuteDeferred()
+			if pane.decisionPending != nil {
+				<-pane.decisionPending
+				t.Error("old approval dispatched from the denial editor")
+				pane.decisionPending = nil
+				pane.decision = terminalDecisionState{}
+			}
+			w.Job = "two"
+			w.Command = "pwd"
+			render()
+			if pane.approveButton != nil || !g.serviceChatTerminalWait(a, pane, w) || pane.decisionPending == nil {
+				t.Fatal("matching rule did not reach host review")
+			}
+			reply := <-pane.decisionPending
+			pane.decisionPending = nil
+			if reply.err != nil || store.saved.Decision == nil || store.saved.Decision.Kind != "automatic" || store.address.Turn != w.Job {
+				t.Fatal("incorrect repeat")
+			}
+		}
+	}
+}

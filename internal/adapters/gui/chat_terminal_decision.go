@@ -206,3 +206,17 @@ func (g *Game) submitChatDecision(store sharedDecisionStore, a modelAddress, t *
 		ch <- workspaceReply{request: domain.WorkspaceRequest{Action: "shared-decision", ID: address.Turn}, err: err}
 	})
 }
+
+// A remembered approval belongs to the controlling device and shell.
+// An unbound legacy request uses the current selection.
+func (g *Game) controlsTerminalWait(w *domain.ChatTerminalWait) bool {
+	device, ok := g.runtimeInfo.Queries.(interface{ ChatTerminalDevice() string })
+	return w.Controller == "" || ok && device.ChatTerminalDevice() == w.Controller
+}
+
+func (g *Game) allowsExact(t *chatTerminalPane, w *domain.ChatTerminalWait) bool {
+	if t.permission != "always-ask" || w.Open || w.Observe || t.selected == "" || !g.controlsTerminalWait(w) {
+		return false
+	}
+	return (w.Terminal == "" || w.Terminal == t.selected) && t.exactCommands[domain.TerminalCommandKey(t.selected, w.Command)]
+}

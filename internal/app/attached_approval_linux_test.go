@@ -21,7 +21,7 @@ import (
 func TestAttachedTerminalReconnect(t *testing.T) {
 	for _, scope := range []string{"project", "global"} {
 		t.Run(scope, func(t *testing.T) {
-			for _, scenario := range []string{"reply", "approve", "withdraw", "callback"} {
+			for _, scenario := range []string{"reply", "approve", "withdraw", "callback", "remember"} {
 				t.Run(scenario, func(t *testing.T) {
 					checkAttachedDecision(t, scope == "global", scenario)
 				})
@@ -32,7 +32,6 @@ func TestAttachedTerminalReconnect(t *testing.T) {
 
 func checkAttachedDecision(t *testing.T, global bool, scenario string) {
 	execute := scenario != "reply"
-	t.Helper()
 	ctx := t.Context()
 	n, primary, owner, id, checkout, dir := meshWorkspace(t)
 	root := displayRoot(t)
@@ -145,6 +144,9 @@ func checkAttachedDecision(t *testing.T, global bool, scenario string) {
 		t.Fatal("old display lease accepted")
 	}
 	if execute {
+		if scenario == "remember" {
+			approve.Kind = "always"
+		}
 		for range 2 {
 			mustInference(t, second.DecideChatTerminal(ctx, clientAddress, call.ID, approve))
 		}
@@ -156,7 +158,33 @@ func checkAttachedDecision(t *testing.T, global bool, scenario string) {
 		if withdraw {
 			owner.c = withdrawApproval(t, n, owner)
 		}
-		checkApprovedCommand(t, owner, address, checkout, n.ChatTerminalDevice(), global, withdraw)
+		checkApprovedCommand(t, owner, address, checkout, n.ChatTerminalDevice(), global, withdraw, approve.Kind)
+		if scenario == "remember" {
+			next, e := server.DriveChat(ctx, address, "cluster", queuedProvider{})
+			mustInference(t, e)
+			next = finishToolReview(t, server, address, next, "The command exited successfully.")
+			nextJob := next.Turns[0].PendingJob()
+			if nextJob == "" || nextJob == job {
+				t.Fatal("missing second job")
+			}
+			call.ID = "repeat"
+			_, e = server.DeliverChatOutput(ctx, address, nextJob, domain.ChatOutput{Finish: "tool_calls", Calls: []domain.ToolCall{call}})
+			mustInference(t, e)
+			_, e = server.DriveChat(ctx, address, "cluster", queuedProvider{})
+			mustInference(t, e)
+			pending, e := server.Chat(ctx, address.Project, session)
+			mustInference(t, e)
+			wait := pending.TerminalWait()
+			if wait == nil || wait.CallID != call.ID || wait.Job != nextJob || wait.Controller != n.ChatTerminalDevice() || wait.Terminal != session {
+				t.Fatalf("bad repeat target, wait present %t", wait != nil)
+			}
+			clientAddress.Turn = nextJob
+			approve.Kind = "automatic"
+			for range 2 {
+				mustInference(t, second.DecideChatTerminal(ctx, clientAddress, call.ID, approve))
+			}
+			checkApprovedCommand(t, owner, address, checkout, n.ChatTerminalDevice(), global, false, approve.Kind)
+		}
 		return
 	}
 	mustInference(t, second.DecideChatTerminal(ctx, clientAddress, call.ID, deny))
@@ -208,7 +236,7 @@ func prepareApprovalShell(t *testing.T, owner inferenceFixture, project, session
 	return domain.ChatBindings{}
 }
 
-func checkApprovedCommand(t *testing.T, owner inferenceFixture, a domain.ChatAddress, checkout, approver string, global, withdraw bool) {
+func checkApprovedCommand(t *testing.T, owner inferenceFixture, a domain.ChatAddress, checkout, approver string, global, withdraw bool, kind string) {
 	t.Helper()
 	n := owner.p.runtime
 	ctx := t.Context()
@@ -230,13 +258,24 @@ func checkApprovedCommand(t *testing.T, owner inferenceFixture, a domain.ChatAdd
 		mustInference(t, err)
 		time.Sleep(20 * time.Millisecond)
 	}
-	step := s.Turns[0].Steps[0]
-	if len(step.Results) != 1 || step.Results[0].IsError != withdraw || step.Results[0].CallID != pending.CallID || step.Decision == nil || step.Decision.Kind != "approve" || s.TerminalWait() != nil {
+	steps := s.Turns[0].Steps
+	step := steps[len(steps)-1]
+	if len(step.Results) != 1 || step.Results[0].IsError != withdraw || step.Results[0].CallID != pending.CallID || step.Decision == nil || step.Decision.Kind != kind || s.TerminalWait() != nil {
 		t.Fatal("unexpected terminal result or decision after handoff")
 	}
-	checkShellMarker(t, owner, a, checkout, global, withdraw)
+	count := 1
+	if kind == "automatic" {
+		count = 2
+		if len(steps) != 2 || steps[0].Decision == nil || steps[0].Decision.Kind != "always" || len(steps[0].Results) != 1 || steps[0].Job == step.Job {
+			t.Fatal("first receipt replaced")
+		}
+	}
+	if withdraw {
+		count = 0
+	}
+	checkShellMarker(t, owner, a, checkout, global, count)
 }
-func checkShellMarker(t *testing.T, owner inferenceFixture, a domain.ChatAddress, checkout string, global, withdraw bool) {
+func checkShellMarker(t *testing.T, owner inferenceFixture, a domain.ChatAddress, checkout string, global bool, expected int) {
 	t.Helper()
 	ctx := t.Context()
 	n := owner.p.runtime
@@ -244,25 +283,21 @@ func checkShellMarker(t *testing.T, owner inferenceFixture, a domain.ChatAddress
 		q := domain.WorkspaceRequest{Action: "chat-terminal-screen", ProjectID: a.Project, Path: ".", Thread: a.Session, ID: a.Session}
 		screen, e := n.ownerTerminal(ctx, owner.c.Access, q)
 		mustInference(t, e)
-		expected := 1
-		if withdraw {
-			expected = 0
-		}
 		if strings.Count(screen.Report, "checked-marker") != expected {
 			t.Fatal("unexpected marker count in the isolated shell")
 		}
 		return
 	}
 	data, err := os.ReadFile(filepath.Join(checkout, "receipt.txt"))
-	if withdraw {
+	if expected == 0 {
 		if !os.IsNotExist(err) {
 			t.Fatal("withdrawn command touched checkout")
 		}
 		return
 	}
 	mustInference(t, err)
-	if string(data) != "checked\n" {
-		t.Fatal("expected exactly one marker")
+	if string(data) != strings.Repeat("checked\n", expected) {
+		t.Fatal("unexpected marker count in the host checkout")
 	}
 }
 
@@ -325,6 +360,6 @@ func checkCallbackRecovery(t *testing.T, n *Runtime, owner inferenceFixture, a d
 		if len(step.Results) != 1 || step.Results[0].CallID != "check" || step.Results[0].IsError || step.Decision == nil || step.Decision.Kind != "approve" || s.TerminalWait() != nil {
 			t.Fatal("lost command completion after reconnect", replay)
 		}
-		checkShellMarker(t, owner, a, checkout, global, false)
+		checkShellMarker(t, owner, a, checkout, global, 1)
 	}
 }

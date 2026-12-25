@@ -154,16 +154,11 @@ func (g *Game) applyChatTerminalCallback(a modelAddress, t *chatTerminalPane, w 
 	return true
 }
 
-func (t *chatTerminalPane) allowsExact(w *domain.ChatTerminalWait) bool {
-	return t.permission == "always-ask" && !w.Open && !w.Observe && t.exactCommands[domain.TerminalCommandKey(t.selected, w.Command)]
-}
-
 func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *domain.ChatTerminalWait) bool {
 	if w == nil || w.Approver != "" || a.project == "" && g.planning.current.queuedDecision == w.Job || t.handled == w.Job || w.Observe && !time.Now().Before(w.Deadline) {
 		return false
 	}
-	device, ok := g.runtimeInfo.Queries.(interface{ ChatTerminalDevice() string })
-	if w.Controller != "" && ok && device.ChatTerminalDevice() != w.Controller {
+	if !g.controlsTerminalWait(w) {
 		return false
 	}
 	if w.Observe {
@@ -177,7 +172,7 @@ func (g *Game) serviceChatTerminalWait(a modelAddress, t *chatTerminalPane, w *d
 	if t.tracking == w.Job || w.Dispatched || t.decision.job == w.Job {
 		return false
 	}
-	if t.allowsExact(w) {
+	if g.allowsExact(t, w) {
 		store, ok := g.runtimeInfo.Queries.(sharedDecisionStore)
 		if !ok {
 			return false
@@ -243,7 +238,7 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	if remote {
 		ask = g.planning.current.Bindings.Permission == "always-ask" || g.planning.current.Bindings.Permission == ""
 	}
-	if w == nil || w.Approver != "" || a.project == "" && g.planning.current.queuedDecision == w.Job || w.Observe || t.allowsExact(w) || t.handled == w.Job || t.decision.job == w.Job || !ask {
+	if w == nil || w.Approver != "" || a.project == "" && g.planning.current.queuedDecision == w.Job || w.Observe || g.allowsExact(t, w) || t.handled == w.Job || t.decision.job == w.Job || !ask {
 		return
 	}
 	if t.denialJob != w.Job {
@@ -276,10 +271,11 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 	c = layer(border, panelColor, 8)
 	selected, boundHost, environment := t.selected, t.host, t.environment
 	shown := *w
+	editingReply := t.denialJob == w.Job
 	currentApproval := func() bool {
 		current, pane := g.currentChatTerminal()
 		live := g.currentTerminalWait(a)
-		if current != a || pane != t || live == nil || *live != shown || live.Dispatched || t.selected != selected || t.host != boundHost || t.environment != environment || t.tracking == shown.Job || t.handled == shown.Job || t.decision.job == shown.Job || t.decisionPending != nil || t.allowsExact(live) {
+		if editingReply != (t.denialJob == shown.Job) || current != a || pane != t || live == nil || *live != shown || live.Dispatched || t.selected != selected || t.host != boundHost || t.environment != environment || t.tracking == shown.Job || t.handled == shown.Job || t.decision.job == shown.Job || t.decisionPending != nil || g.allowsExact(t, live) {
 			return false
 		}
 		if a.project == "" {
@@ -307,7 +303,7 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		g.layoutDirty = true
 		g.submitChatDecision(store, a, t, w)
 	}
-	if t.denialJob == w.Job && !w.Dispatched && t.tracking != w.Job {
+	if editingReply && !w.Dispatched && t.tracking != w.Job {
 		editor := g.multilineInput(c, "Message to agent", &t.denialDraft)
 		t.denialField = editor.TextInput
 		send := func() {

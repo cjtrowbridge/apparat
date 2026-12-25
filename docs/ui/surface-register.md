@@ -2358,3 +2358,135 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Read status without color. Keep real device names out of evidence. |
 | 27 | TestMatrixIdentity checks the rendered empty state and catalog with matching worker names. |
 | 28 | V09 and V21. See the [model checks](../../journal/2026-12-25.md#cl-12-model-matrices). Only the current unsupported state is in scope. |
+
+## PR-10.reject · Deny a pending command
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-10.reject r1. Resolve the project, thread, job and tool call. |
+| 2 | Deny, Deny with message…, Message to agent, Deny and send and Cancel. |
+| 3 | Projects → checkout → Chat → selected thread → tool request. |
+| 4 | Keep the pending tool in its original turn when returning from permissions or a different thread. |
+| 5 | Deny completes the waiting tool with an error. A denial message gives the agent context without running a command. |
+| 6 | Compare the corresponding global session using its own writer and terminal host. |
+| 7 | The session owner records the first answer. The terminal host checks its own grants before execution. |
+| 8 | Compare the terminal wait with the latest controller, host, environment and terminal selection. |
+| 9 | Use DecideChatTerminal with the original tool call ID. Observe command completion separately from acceptance. |
+| 10 | Replace the relay and attached display. Reject the old display lease and recover the exact wait. |
+| 11 | Reject empty replies and messages over 4,096 bytes including the denial prefix. |
+| 12 | Cancel a draft and confirm the request still awaits a decision. While editing, reject an approval delivered by the previous button. |
+| 13 | A competing decision cannot replace an accepted one. Verify one receipt and no duplicate dispatch. |
+| 14 | Read-Only suppresses automatic command execution. A matching label cannot establish permission. |
+| 15 | Compare pending, delivered and completed states. Keep the decision visible on the matching tool step. |
+| 16 | Hide unavailable controls when the request is absent, answered or observing output. |
+| 17 | After contact loss reopen the saved job before retrying. Keep any completed receipt. |
+| 18 | Revoke access before execution and verify that the checkout remains unchanged. |
+| 19 | The chat draft must survive a permission change. Keep any denial text separate from the composer. |
+| 20 | Scroll long commands inside the review and keep the current call visible. |
+| 21 | Check Tab and Shift+Tab through available buttons. Enter in a message field follows validation. |
+| 22 | Exercise the D-pad and confirm exactly once. Back must not submit the decision. |
+| 23 | Try a touch after a new tool request replaces the old one. The previous callback must do nothing. |
+| 24 | Review choices focus the visible control. Check the command directory after a shell or role change. |
+| 25 | Compare 390 and 1280 pixel views. Hardware keyboard, scaling and inset checks require separate observations. |
+| 26 | Read text independently of color. Exclude command and reply bodies from logs. |
+| 27 | TestDenyWithMessage, TestTerminalRuleScope and TestAttachedTerminalReconnect. |
+| 28 | V10 and V20. [Approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) records fixture results. Physical paired checks remain open. |
+
+## PR-10.terminal · Review a shell opening
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-10.terminal r1. Resolve the project, thread, job and tool call. |
+| 2 | Open a new terminal?, Approve once, Deny and Deny with message… |
+| 3 | Projects → checkout → Chat → selected thread → tool request. |
+| 4 | Keep the pending tool in its original turn when returning from permissions or a different thread. |
+| 5 | Review the terminal host and shell type before accepting a request for a fresh terminal. |
+| 6 | Compare the corresponding global session using its own writer and terminal host. |
+| 7 | The session owner records the first answer. The terminal host checks its own grants before execution. |
+| 8 | Compare the terminal wait with the latest controller, host, environment and terminal selection. |
+| 9 | Use DecideChatTerminal with the original tool call ID. Observe command completion separately from acceptance. |
+| 10 | Replace the relay and attached display. Reject the old display lease and recover the exact wait. |
+| 11 | Opening has no remembered exact-command option. An approval cannot grant access to another checkout. |
+| 12 | Verify a fresh project shell starts in the isolated environment. Verify the host-account grant separately in global chat. |
+| 13 | A competing decision cannot replace an accepted one. Verify one receipt and no duplicate dispatch. |
+| 14 | Read-Only suppresses automatic command execution. A matching label cannot establish permission. |
+| 15 | Compare pending, delivered and completed states. Keep the decision visible on the matching tool step. |
+| 16 | Hide unavailable controls when the request is absent, answered or observing output. |
+| 17 | After contact loss reopen the saved job before retrying. Keep any completed receipt. |
+| 18 | Revoke access before execution and verify that the checkout remains unchanged. |
+| 19 | The chat draft must survive a permission change. Keep any denial text separate from the composer. |
+| 20 | Scroll long commands inside the review and keep the current call visible. |
+| 21 | Check Tab and Shift+Tab through available buttons. Enter in a message field follows validation. |
+| 22 | Exercise the D-pad and confirm exactly once. Back must not submit the decision. |
+| 23 | Try a touch after a new tool request replaces the old one. The previous callback must do nothing. |
+| 24 | Review choices focus the visible control. Check the command directory after a shell or role change. |
+| 25 | Compare 390 and 1280 pixel views. Hardware keyboard, scaling and inset checks require separate observations. |
+| 26 | Read text independently of color. Exclude command and reply bodies from logs. |
+| 27 | TestChatTerminalIsolation, TestGlobalHostTerminalStartAndRecovery and TestTerminalPermissionRefresh. |
+| 28 | V10 and V20. [Approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) records fixture results. Physical paired checks remain open. |
+
+## PR-10.remember · Remember a command
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-10.remember r1. Resolve the project, thread, job and tool call. |
+| 2 | Always allow this exact command and Review exact command approval. |
+| 3 | Projects → checkout → Chat → selected thread → tool request. |
+| 4 | Keep the pending tool in its original turn when returning from permissions or a different thread. |
+| 5 | Save a rule on the executing host only after the user accepts a specific command. |
+| 6 | Compare the corresponding global session using its own writer and terminal host. |
+| 7 | The session owner records the first answer. The terminal host checks its own grants before execution. |
+| 8 | Compare the terminal wait with the latest controller, host, environment and terminal selection. |
+| 9 | Use DecideChatTerminal with the original tool call ID. Observe command completion separately from acceptance. |
+| 10 | Replace the relay and attached display. Reject the old display lease and recover the exact wait. |
+| 11 | Require Always Ask and a command. Exclude observations and shell opening. |
+| 12 | Check the exact text and selected terminal. Change the host, mode and pending request between focus and activation. |
+| 13 | A competing decision cannot replace an accepted one. Verify one receipt and no duplicate dispatch. |
+| 14 | Read-Only suppresses automatic command execution. A matching label cannot establish permission. |
+| 15 | Compare pending, delivered and completed states. Keep the decision visible on the matching tool step. |
+| 16 | Hide unavailable controls when the request is absent, answered or observing output. |
+| 17 | After contact loss reopen the saved job before retrying. Keep any completed receipt. |
+| 18 | Revoke access before execution and verify that the checkout remains unchanged. |
+| 19 | The chat draft must survive a permission change. Keep any denial text separate from the composer. |
+| 20 | Scroll long commands inside the review and keep the current call visible. |
+| 21 | Check Tab and Shift+Tab through available buttons. Enter in a message field follows validation. |
+| 22 | Exercise the D-pad and confirm exactly once. Back must not submit the decision. |
+| 23 | Try a touch after a new tool request replaces the old one. The previous callback must do nothing. |
+| 24 | Review choices focus the visible control. Check the command directory after a shell or role change. |
+| 25 | Compare 390 and 1280 pixel views. Hardware keyboard, scaling and inset checks require separate observations. |
+| 26 | Read text independently of color. Exclude command and reply bodies from logs. |
+| 27 | TestExactCommandApproval, TestTerminalPermissionRefresh and TestAttachedTerminalReconnect. |
+| 28 | V10 and V20. [Approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) records fixture results. Physical paired checks remain open. |
+
+## PR-10.repeat · Repeat an exact command
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-10.repeat r1. Resolve the project, thread, job and tool call. |
+| 2 | Automatically approved by your saved rule. A changed target keeps the ordinary approval controls. |
+| 3 | Projects → checkout → Chat → selected thread → tool request. |
+| 4 | Keep the pending tool in its original turn when returning from permissions or a different thread. |
+| 5 | Run the same command for a distinct job after checking the controller, shell and current host permission. |
+| 6 | Compare the corresponding global session using its own writer and terminal host. |
+| 7 | The session owner records the first answer. The terminal host checks its own grants before execution. |
+| 8 | Compare the terminal wait with the latest controller, host, environment and terminal selection. |
+| 9 | Use DecideChatTerminal with the original tool call ID. Observe command completion separately from acceptance. |
+| 10 | Replace the relay and attached display. Reject the old display lease and recover the exact wait. |
+| 11 | The rule key includes the terminal and unmodified command. Keep device, chat and user scopes independent. |
+| 12 | Compare one repeated decision on an existing job with a new job using the same command. Require exactly one execution of each accepted job. |
+| 13 | A competing decision cannot replace an accepted one. Verify one receipt and no duplicate dispatch. |
+| 14 | Read-Only suppresses automatic command execution. A matching label cannot establish permission. |
+| 15 | Compare pending, delivered and completed states. Keep the decision visible on the matching tool step. |
+| 16 | Hide unavailable controls when the request is absent, answered or observing output. |
+| 17 | After contact loss reopen the saved job before retrying. Keep any completed receipt. |
+| 18 | Revoke access before execution and verify that the checkout remains unchanged. |
+| 19 | The chat draft must survive a permission change. Keep any denial text separate from the composer. |
+| 20 | Scroll long commands inside the review and keep the current call visible. |
+| 21 | Check Tab and Shift+Tab through available buttons. Enter in a message field follows validation. |
+| 22 | Exercise the D-pad and confirm exactly once. Back must not submit the decision. |
+| 23 | Try a touch after a new tool request replaces the old one. The previous callback must do nothing. |
+| 24 | Review choices focus the visible control. Check the command directory after a shell or role change. |
+| 25 | Compare 390 and 1280 pixel views. Hardware keyboard, scaling and inset checks require separate observations. |
+| 26 | Read text independently of color. Exclude command and reply bodies from logs. |
+| 27 | TestTerminalRuleScope, TestAttachedTerminalReconnect and TestLocalHostShellGrantsAndRecovery. |
+| 28 | V10 and V20. [Approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) records fixture results. Physical paired checks remain open. |

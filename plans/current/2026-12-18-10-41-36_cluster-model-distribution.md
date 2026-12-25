@@ -175,3 +175,5 @@ Use the two rendered Decision Generation layouts to interrupt a pending cancella
 Phase 12 model distribution, Stage 0.4, 0.5 and 0.7, M0 / V09 and V21 · CL-12. Compare same-name worker columns, sources and commands under matching fingerprint prefixes. Test cached setup, rates, source selection and delayed replies after access loss. Keep read-only progress through a transient disconnect. Check the four unsupported matrices without enabling new drivers. Compare isolated restart observations separately from the pending physical pair.
 
 [CL-12 model matrices](../../journal/2026-12-25.md#cl-12-model-matrices) covers cached access loss and matching names. [V09 observer tests](../../journal/2026-12-25.md#v09-transfer-observers) passed in isolation. Physical paired recovery remains open.
+
+[December 25 worker checks](../../journal/2026-12-25.md#worker-listener-and-model-inventory) confirmed the three listener scopes and 19 configured native contexts. No model was loaded. Provider scope and live capacity remain separate checks.
