@@ -55,6 +55,21 @@ func TestClusterConnectionStates(t *testing.T) {
 		d.LoginMicros = 12500
 		via, latency = "0", "12.50"
 		check("Connected", "Text available", "Direct", "")
+		v.Observed -= 180
+		check("Connected", "Unknown", "Direct", "")
+		v.Observed = time.Now().Unix()
+		v.Problem = "offline"
+		check("Connected", "Unavailable", "Direct", "")
+		v.Problem = ""
+		v.Models = append(v.Models, domain.InventoryModel{Decision: true})
+		check("Connected", "Text and decisions available", "Direct", "")
+		v.Models[0].Text = false
+		check("Connected", "Decisions available", "Direct", "")
+		v.Models[0].Text = true
+		v.Models = v.Models[:1]
+		d.ParticipationPending = true
+		check("Connected", "Synchronizing", "Direct", "membership")
+		d.ParticipationPending = false
 		d.Path = "LAN"
 		check("Connected", "Text available", "Direct (LAN)", "")
 		d.Path = "alternate"

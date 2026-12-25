@@ -193,4 +193,6 @@ class InventoryTest(unittest.TestCase):
         required = {'BO-01.connect','CL-05.alert','PR-16.runs','PR-11.directory','PR-15.isolated',
                     'PR-10.approve','AG-02.terminal','PR-16.delete','CL-02.route',
                     'AG-02.sessions','CL-02.devices','PR-19.paste','PR-05.registration','CL-12.decision'}
+        required.update(key for key in children if key.startswith('CL-02.'))
+        required.update({'CL-04.settings','PR-12.conflict'})
         self.assertFalse(required-records, 'Missing detailed records: '+str(sorted(required-records)))

@@ -352,6 +352,19 @@ func TestMeshOrderingRecovery(t *testing.T) {
 			_, e = target.c.Sync(ctx, db)
 			mustInference(t, e)
 		}
+		if v.Head.Revision == 1 {
+			mustInference(t, db.SaveWorkerAccess(ctx, "target", target.peer.Address, pin, target.c.Access))
+			local := &Runtime{Keys: second, Personal: recovered, database: db}
+			d := local.meshDirectory(ctx, v.Cluster)
+			if len(d.gui) == 0 || d.workers[pin] != target.peer.Address {
+				t.Fatal("missing signed roster or target")
+			}
+			local.workerAccess = map[string]workerAccessState{recovered.Fingerprint() + "/" + pin: {denied: true}}
+			d = local.meshDirectory(ctx, v.Cluster)
+			if len(d.gui) != 0 || d.workers[pin] != target.peer.Address {
+				t.Fatal("denied reader retained peers or lost the login pin")
+			}
+		}
 		cursor, e := db.ReplicaPolicyCursor(ctx, pin, target.c.Access)
 		mustInference(t, e)
 		if cursor != v.Head {

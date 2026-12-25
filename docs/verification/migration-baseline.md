@@ -126,7 +126,7 @@ Keep this table alongside [the full procedures](daemon-migration.md). V03–V10 
 | V18 | Future platform contract documented | Hardware qualification deferred. No iOS support claim |
 | V19 | Desktop tabs, personal prompts, saved empty grants, phone navigation | Full form and PTT matrix with the candidate on hardware |
 | V20 | [Project shell clipboard](../../journal/2026-12-22.md#v20--project-clipboard-and-failed-live-screens), [global clipboard](../../journal/2026-12-22.md#v20--linux-terminal-clipboard-baseline-on-0255), [local task output controls](../../journal/2026-12-22.md#v20--local-output-deletion), catalog, queue, preview and workspace tests | Two real project owners, mixed availability and every child surface on both clients |
-| V21 | Physical baseline tables and rendered final-row regression | Candidate tables with live inventory, downloads and authenticated results across all host classes |
+| V21 | Physical baseline tables, rendered final-row regression and [connection, capability and usage checks](../../journal/2026-12-24.md#m0-and-v21--device-table) | Candidate tables with live inventory, downloads and authenticated results across all host classes |
 | V22 | [18 Pixel gallery titles and Linux voice-dispatch fixtures](../../journal/2026-12-22.md#v22--pixel-gallery-and-voice-fixtures-on-0239) | Physical voice and gameplay, restoration, input and preview checks |
 | V23 | Handbook cross-links and read dispatcher in both scopes | Installed-model behavior under real permissions and unavailable resources |
 

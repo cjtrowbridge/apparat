@@ -115,6 +115,43 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 	if rows.Err() != nil {
 		return nil, rows.Err()
 	}
+	return db.filterRetiredPeers(ctx, devices)
+}
+
+// RouteWorkers reads only the active pins and device-specific rosters.
+// Keep the local pin for login even when the signed replica is absent.
+func (db *DB) RouteWorkers(ctx context.Context, user, device, cluster string) ([]domain.ClusterDevice, error) {
+	rows, err := db.sql.QueryContext(ctx, `SELECT w.worker,w.address,coalesce(json_extract(r.body,'$.View.Devices'),'[]')
+ FROM claimed_workers w LEFT JOIN worker_replicas r ON r.worker=w.worker AND r.user=w.owner AND r.device=?
+ WHERE w.owner=? AND w.cluster=? AND NOT EXISTS(SELECT 1 FROM device_participation t
+ WHERE t.cluster=w.cluster AND t.target=w.worker AND (t.paused=1 OR json_extract(t.body,'$.Edit.Value')='retired'))
+ ORDER BY w.host COLLATE NOCASE,w.worker`, device, user, cluster)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	var devices []domain.ClusterDevice
+	for rows.Next() {
+		d := domain.ClusterDevice{Cluster: cluster}
+		var roster []byte
+		err = rows.Scan(&d.Fingerprint, &d.Address, &roster)
+		if err == nil {
+			err = json.Unmarshal(roster, &d.Roster)
+		}
+		if err != nil {
+			return nil, err
+		}
+		devices = append(devices, d)
+	}
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+	return db.filterRetiredPeers(ctx, devices)
+}
+
+func (db *DB) filterRetiredPeers(ctx context.Context, devices []domain.ClusterDevice) ([]domain.ClusterDevice, error) {
 	retired, err := db.sql.QueryContext(ctx, "SELECT cluster,target FROM device_participation WHERE json_extract(body,'$.Edit.Value')='retired'")
 	if err != nil {
 		return nil, err

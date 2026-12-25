@@ -78,16 +78,16 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-0252"></a>
 
-### Stage 0 audit through 0.2.61
+### Stage 0 audit through 0.2.62
 
 The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached both route columns with injected gestures while locked. The [0.2.54 follow-up](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) verified both unlock notices and 53 GUI checks. Version 0.2.53 passed [174 race checks](../../journal/2026-12-22.md#0253-release-stamp) and 51 GUI tests. The examples below identify the isolated checks to repeat. Each row remains open while the listed evidence is missing.
 
 | Stage | Isolated coverage | Remaining acceptance |
 | --- | --- | --- |
-| 0.1 | [Connection paths](../cluster-overlay.md#which-connection-a-request-uses), TestMeshReconnect and TestMeshRefreshCost | Compare authenticated direct and routed reads during a real endpoint change. Investigate [routed first contact](../../journal/2026-12-24.md#stage-01-and-m0-observations-on-0261) at 22.3 percent above baseline and repeat on hardware. |
+| 0.1 | [Connection paths](../cluster-overlay.md#which-connection-a-request-uses), TestMeshReconnect and TestMeshRefreshCost | Compare authenticated direct and routed reads during a real endpoint change. [Narrower directory reads](../../journal/2026-12-24.md#stage-01--interactive-route-cost) reduced local median routed first contact from 19.46 to 16.01 ms. Repeat on hardware. |
 | 0.2 | TestMeshWorkerNameRecovery, TestMeshWorkerPortRecovery, TestDiscoveryIngress and [two guest networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) | Discover a moved physical peer without manual address replacement and check conflicting networks. |
 | 0.3 | TestMeshReportRanking, TestMeshReportValidation and TestMeshReplayCapacity | Both physical routes carried live traffic. [All three workers returned to LAN and mesh](../../journal/2026-12-24.md#three-worker-lan-return). Check the selected path and expiry independently of queue membership. |
-| 0.4 | TestMeshPendingWithdrawal, TestMeshStreamLimits, TestTransitWithdrawal, TestMeshPolicyRecovery and [paired authority recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) | [Disconnected bridge controls](../../journal/2026-12-24.md#0261-delivery-and-bridge-baseline) passed. Observe permission withdrawal and connected idle costs on the actual client and bridges. |
+| 0.4 | TestRouteWorkers, TestMeshPendingWithdrawal, TestMeshStreamLimits, TestTransitWithdrawal, TestMeshPolicyRecovery and [paired authority recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) | [Disconnected bridge controls](../../journal/2026-12-24.md#0261-delivery-and-bridge-baseline) passed. Observe permission withdrawal and connected idle costs on the actual client and bridges. |
 | 0.5 | [Worker process interruption and deep directory checks](../../journal/2026-12-22.md#stage-05-and-06--process-loss-and-deep-directory-watches), TestAttachedMeshSaveRecovery, TestAttachedTerminalReconnect and TestMeshWatchWorkerRestart, plus [terminal input handoff](../../journal/2026-12-22.md#v20--terminal-input-handoff) | Compare live model progress, cancellation and shell recovery on both consoles. See the [service matrix](#stage-0-service-coverage-on-0217). |
 | 0.6 | TestInferenceReceiptPartition, TestMeshPoolBacklog and TestMeshDeviceJobs | [Physical job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) matched on three workers. Verify provider count independently. |
 | 0.7 | TestKnowledge, TestKnowledgeProjectScope and rendered controls | [All 17 bounded cases passed](../../journal/2026-12-22.md#stage-07d--complete-handbook-replay-on-0246). The [0.2.55 follow-up](../../journal/2026-12-22.md#0255--release-tests-and-handbook-follow-up) missed a compatibility choice. The [candidate replay](../../journal/2026-12-22.md#stage-07d--compatibility-choice-repeated) still missed one global answer. The [0.2.61 replay](../../journal/2026-12-24.md#stage-07d-full-installed-replay-on-0261) passed 13 of 17. [Five of six repeats](../../journal/2026-12-24.md#repeated-optional-cases-on-0261) passed with a different compatibility miss. Verify connected mobile cost and remaining hardware interaction checks. |
@@ -117,7 +117,7 @@ On 0.2.19 a fresh trial chat completed one control turn on the original bridge. 
 
 ### Stage 0 service coverage on 0.2.17
 
-The original 0.2.17 matrix below includes follow-up through 0.2.61. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
+The original 0.2.17 matrix below includes follow-up through 0.2.62. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
 
 | Service | Demonstrated behavior | Remaining proof |
 | --- | --- | --- |

@@ -360,18 +360,18 @@ func TestDeviceColumnsNavigation(t *testing.T) {
 		if !found || pane == nil {
 			t.Fatal(width, "no route to Devices column arrows")
 		}
-		visible := [2]bool{}
-		for step := range 5 {
+		visible := [4]bool{}
+		for step := range 16 {
 			g.routeNavigation(image.Point{}, false, step%2 == 0, step%2 != 0, 0)
 			event.ExecuteDeferred()
 			renderNavigation(g)
-			for i := range visible {
-				x := pane.ContentRect().Min.X + (5+i)*155
+			for i, column := range []int{5, 6, 14, 15} {
+				x := pane.ContentRect().Min.X + column*155
 				visible[i] = visible[i] || (x >= pane.ViewRect().Min.X && x+155 <= pane.ViewRect().Max.X)
 			}
 		}
-		if !visible[0] || !visible[1] {
-			t.Fatal(width, "arrows did not reach sign-in", pane.ScrollLeft)
+		if visible != [4]bool{true, true, true, true} {
+			t.Fatal(width, "arrows missed sign-in or usage", visible, pane.ScrollLeft)
 		}
 		before := pane.ScrollLeft
 		g.detailScroll.pane.ScrollTop = 0.45

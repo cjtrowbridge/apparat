@@ -355,3 +355,9 @@ Compare the existing 0.2.19 bridge release and current 0.2.58 package on Steam M
 [Physical concurrent edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [0.2.60 service and display](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) cover the corresponding [PR-12 conflict](../../docs/ui/surface-register.md#pr-12conflict--repeated-changes-during-draft-review) observations. Keep changed permissions during edit and hardware input comparisons open.
 
 [0.2.61 desktop smoke and local status](../../journal/2026-12-24.md#stage-01-and-m0-observations-on-0261) met the local thresholds. Routed first contact was 22.3 percent above the historical median. Treat it separately from local IPC and retain the hardware checks.
+
+### M0 and V21 · Device observations
+
+Under the existing Phase 10 M5 regression scope and M0 inventory, finish the connection, inference and usage records for CL-02. Exercise their independence from the retained route at both reference widths. Compare a current contact with a stale report, unavailable service, paired capabilities, partial synchronization and independently observed lifetime counters. Leave later Cluster Status expansion behind the Stage 0 gate.
+
+[Device table evidence](../../journal/2026-12-24.md#m0-and-v21--device-table) covers all five CL-02 records and rendered travel to both final columns. Keep physical input and provider accounting separate. [Matched local route samples](../../journal/2026-12-24.md#stage-01--interactive-route-cost) returned both medians inside the investigation budget.

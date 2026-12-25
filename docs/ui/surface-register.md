@@ -608,3 +608,102 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Distinguish device loss from personal key compromise in the guide. Keep credentials and private device identifiers out of evidence. |
 | 27 | TestMeshOrderingRecovery, TestClusterRecoveryConfirmation, TestClusterRoleWithdrawal and TestClusterSettingsNavigation cover the runtime and rendered interaction separately. |
 | 28 | V21, Cluster and policy maintainers. [Isolated ordering recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) passed. Hardware input and live administration remain open. |
+
+## CL-02.connection · Worker contact
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.connection r1. Match the reader and device pin across updates. |
+| 2 | Connection and Last contact. Check both headings when read aloud. |
+| 3 | Cluster → Cluster Status → Devices. |
+| 4 | Follow CL-02.devices field 4 and return to the same worker. |
+| 5 | Determine whether this console recently heard from this worker. |
+| 6 | Native console and personal display with a directory result. |
+| 7 | Apply CL-02.devices field 7 before restoring observations. |
+| 8 | WorkerInventory.LastContact uses seconds. A nonnegative age through 120 seconds counts as Connected unless retrying or overridden by policy. |
+| 9 | The table is read-only. Refresh cluster requests synchronization. |
+| 10 | Apply CL-02.devices field 10. Recalculate elapsed time on refresh. |
+| 11 | Device order by name. Connection follows Device. Last contact follows Route and shows elapsed time. |
+| 12 | Move with Columns arrows or a horizontal drag. No row toggle. |
+| 13 | No detail dialog for either value. |
+| 14 | A future timestamp is stale even if the displayed duration clamps to zero. |
+| 15 | Expect Unknown before the first authenticated response. |
+| 16 | This device identifies the local installation. A missing timestamp displays a dash. |
+| 17 | Keep a prior path during Retrying. Verify a new owner read after reconnection. |
+| 18 | Access denied hides age and route. Paused hides route. An incompatible inference report can coexist with Connected. |
+| 19 | No draft or saved choice. |
+| 20 | Follow CL-02.devices field 20. Recheck identity after returning from the age column. |
+| 21 | Tab to the arrows, activate with Enter and reverse with Shift+Tab. |
+| 22 | Move between arrows with the D-pad. Confirm scrolls. Follow CL-02.devices for Back. |
+| 23 | Pan from Connection to Last contact without switching tabs. |
+| 24 | Cluster Status opens the table. No cell operation to dispatch. |
+| 25 | Check both columns at 390 and 1280 pixels and repeat at large type. |
+| 26 | Read the state as text. Omit addresses and worker labels from evidence. |
+| 27 | TestClusterConnectionStates, TestWorkerPresence, TestMeshReconnect and TestDeviceColumnsNavigation. |
+| 28 | V21, Cluster owner. [Live LAN return](../../journal/2026-12-24.md#three-worker-lan-return) covers the phone. Screen reader and mixed display parity remain open. |
+
+## CL-02.availability · Inference readiness
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.availability r1. Key each capability report to its own worker. |
+| 2 | Inference, a text column without a separate icon. |
+| 3 | Cluster → Cluster Status → Devices, between Connection and Route. |
+| 4 | Use CL-02.devices field 4. Return to the same table position. |
+| 5 | Identify a reachable worker whose inference service cannot serve the requested workload. |
+| 6 | Shared console table. Check older local displays separately for status negotiation. |
+| 7 | Require an authorized directory. A service label confers no right to execute. |
+| 8 | Compare LastContact with Observed. Inventory freshness allows ages from −30 through 120 seconds for a positive timestamp. |
+| 9 | Reading the cell neither starts a provider nor submits a task. |
+| 10 | Recompute after service status or inventory updates through CL-02.devices field 10. |
+| 11 | Check Text available, Decisions available and Text and decisions available on the same named row. |
+| 12 | No workload picker in this column. Use the table controls. |
+| 13 | No modal or child page. Model setup has a separate destination. |
+| 14 | A provider problem makes inference unavailable even when contact succeeds. Clear the problem and require a fresh capability report. |
+| 15 | Unknown while waiting for inventory. |
+| 16 | A roster entry without its own worker report shows No direct report. Test local inventory separately. |
+| 17 | A stale observation can show Unknown alongside Connected. Retrying or a reported inference outage prevents a ready result. |
+| 18 | Exercise Access denied with Unavailable, Paused, Catching up, Synchronizing and Incompatible. Verify readmission with fresh observations. |
+| 19 | No unsaved choice. |
+| 20 | Preserve row and viewport through capability changes. No separate pagination. |
+| 21 | Follow CL-02.connection field 21 and reveal the entire heading. |
+| 22 | Confirm the right arrow, reverse and use Back as in CL-02.devices. |
+| 23 | Drag to Inference then vertically past the card. Verify touch ownership. |
+| 24 | Use Cluster Status. No inference action belongs to this value. |
+| 25 | Check the longest combined label at both widths, large type and narrow safe insets. |
+| 26 | Preserve text without color and keep model names out of diagnostics. |
+| 27 | TestWorkerPresence, TestClusterConnectionStates, TestInterruptedWorkerPresentation and TestDirectoryStatusNegotiation. |
+| 28 | V21, Cluster and inference owners. Verify hardware clipping, accessibility and older display fallback separately. |
+
+## CL-02.usage · Lifetime provider totals
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.usage r1. Compare the same executor across paths. |
+| 2 | Tokens generated and Prompts served. Check accessible names with the device context. |
+| 3 | Cluster → Cluster Status → Devices, final two columns after Disk GiB. |
+| 4 | Enter through CL-02.devices and return left to recover the device name. |
+| 5 | Distinguish lifetime output tokens and completed prompts from queue length and recent model throughput. |
+| 6 | Shared device table with a saved, observed or roster count. |
+| 7 | Use only reports visible to the current reader. No job body is required. |
+| 8 | Compare saved and observed usage by prompt count. Keep both counters from the same report. Direct data takes precedence over indirect data. |
+| 9 | Reading or scrolling cannot reset counters or invoke a provider. |
+| 10 | Requery through CL-02.devices field 10. Compare a controlled completion with the executor receipt. |
+| 11 | Two unsigned decimal counts per device. Preserve device order and skip duplicate paths. |
+| 12 | Columns arrows move through the hardware columns. Neither total is editable. |
+| 13 | No drill-down or private prompt view. |
+| 14 | Reject a lower observed prompt count when a newer saved pair exists. Verify the inverse too. |
+| 15 | Wait for a report before treating a count as known. |
+| 16 | Two dashes distinguish absent information from an explicit zero pair. |
+| 17 | Retrying retains earlier counts. A refresh alone cannot establish new execution. |
+| 18 | Drop the denied source. Check remaining independent reports and withdraw the prior reader’s values on lock. |
+| 19 | No edits or pending draft. |
+| 20 | Rebuild at the right edge. Check horizontal offset, vertical anchor and row identity. |
+| 21 | Tab to Columns and repeat Enter until both final cells are reachable. |
+| 22 | Alternate controller confirmation and keyboard activation. Verify reverse travel and Back. |
+| 23 | Drag from the right edge toward the start. A vertical gesture must leave horizontal position unchanged. |
+| 24 | Use Cluster Status. Totals have no separate spoken operation. |
+| 25 | Verify full final cell bounds at 390 and 1280 pixels. Repeat with scaled fonts and large counters. |
+| 26 | Keep units in headings. Exclude prompt text, account names and device addresses from diagnostics. |
+| 27 | TestClusterStatusCards and TestDeviceColumnsNavigation. |
+| 28 | V21, Cluster and executor owners. [Attached Linux travel](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) passed. Android final-column travel and independent provider accounting remain open. |

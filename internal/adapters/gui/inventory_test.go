@@ -241,6 +241,21 @@ func TestClusterStatusCards(t *testing.T) {
 			if !sawTotals {
 				t.Fatal("expected separate inference totals for retrying device", s.DetailSections[1].Cells)
 			}
+			checkUsage := func(tokens, prompts string) {
+				t.Helper()
+				for _, row := range deviceUsageCard(g.serviceProjection).Cells {
+					if row[0] == d.DisplayName() && row[14] == tokens && row[15] == prompts {
+						return
+					}
+				}
+				t.Fatal("wrong device counters", size, tokens, prompts)
+			}
+			d.Usage = &domain.DeviceUsage{Tokens: 13000, Prompts: 33}
+			checkUsage("13000", "33")
+			d.Usage = &domain.DeviceUsage{}
+			checkUsage("12345", "32")
+			d.Inventory.Usage = nil
+			checkUsage("0", "0")
 			g.detailScroll.pane.ScrollTop = .63
 			g.rebuildUI(g.shell.Snapshot())
 			if g.detailScroll.pane.ScrollTop != .63 {

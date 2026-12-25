@@ -58,19 +58,24 @@ func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirecto
 		}
 		return meshDirectory{user: user, binding: directory.Binding, workers: directory.Workers, gui: directory.Peers}
 	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.database == nil || n.Personal == nil {
+		return d
+	}
 	d.user = n.Personal.Fingerprint()
 	if d.user == "" {
 		return d
 	}
-	workers, err := n.KnownWorkers(ctx)
+	workers, err := n.database.RouteWorkers(ctx, d.user, n.DeviceFingerprint(), cluster)
 	if err != nil {
 		return d
 	}
 	for _, w := range workers {
-		if w.Cluster != cluster {
+		d.workers[w.Fingerprint] = w.Address
+		if n.workerAccess[d.user+"/"+w.Fingerprint].denied {
 			continue
 		}
-		d.workers[w.Fingerprint] = w.Address
 		for _, p := range w.Roster {
 			if !p.Worker {
 				d.gui[p.ID] = p.Host
@@ -78,7 +83,7 @@ func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirecto
 		}
 	}
 	if len(d.workers) > 0 {
-		peers, _ := n.GUIPeers(ctx)
+		peers, _ := n.database.GUIPeers(ctx, d.user)
 		for _, p := range peers {
 			d.gui[p.ID] = p.Host
 		}

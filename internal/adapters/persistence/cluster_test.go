@@ -73,3 +73,44 @@ func TestProfileAndChangeRollbackTogether(t *testing.T) {
 		t.Fatalf("unexpected device after rollback: %v", err)
 	}
 }
+
+func TestRouteWorkers(t *testing.T) {
+	db := serviceDB(t)
+	ctx := t.Context()
+	exec := func(stmt string) {
+		_, err := db.sql.ExecContext(ctx, stmt)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec(`INSERT INTO claimed_workers(worker,cluster,owner,host,address) VALUES
+ ('target','c','owner','one','endpoint'),('paused','c','owner','two','unused'),
+ ('gone','c','owner','three','unused'),('elsewhere','other','owner','four','unused'),
+ ('foreign','c','other','five','unused')`)
+	exec(`INSERT INTO device_participation VALUES('c','paused',1,'p',1,'{}'),
+ ('c','gone',1,'g',1,'{"Edit":{"Value":"retired"}}'),
+ ('c','old',1,'o',1,'{"Edit":{"Value":"retired"}}'),
+ ('other','peer',1,'r',1,'{"Edit":{"Value":"retired"}}')`)
+	exec(`INSERT INTO worker_replicas VALUES
+ ('target','owner','local',1,'{"View":{"Devices":[{"ID":"old"},{"ID":"peer","Host":"bridge"}]}}'),
+ ('target','owner','remote',1,'{"View":{"Devices":[{"ID":"remote"}]}}')`)
+	check := func() {
+		t.Helper()
+		rows, err := db.RouteWorkers(ctx, "owner", "local", "c")
+		if err != nil || len(rows) != 1 || rows[0].Fingerprint != "target" || rows[0].Address != "endpoint" || len(rows[0].Roster) != 1 || rows[0].Roster[0].ID != "peer" || rows[0].Roster[0].Host != "bridge" {
+			t.Fatal("unexpected route directory", err)
+		}
+	}
+	check()
+	exec(`UPDATE claimed_workers SET inventory='invalid' WHERE worker='target'`)
+	check()
+	rows, err := db.RouteWorkers(ctx, "owner", "unknown", "c")
+	if err != nil || len(rows) != 1 || len(rows[0].Roster) != 0 {
+		t.Fatal("unpaired device inherited a roster", err)
+	}
+	exec(`UPDATE worker_replicas SET body='invalid' WHERE device='local'`)
+	rows, err = db.RouteWorkers(ctx, "owner", "local", "c")
+	if err == nil || len(rows) != 0 {
+		t.Fatal("corrupt route data accepted")
+	}
+}
