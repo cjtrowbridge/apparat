@@ -209,7 +209,35 @@ func checkBubbleReturn(t *testing.T, g *Game, id string) {
 	if row == nil || row.info.id != id || !g.planning.bubbles.pinned {
 		t.Fatal("Back lost selected message")
 	}
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	next := g.planning.bubbles.current
+	if next == nil || row == next || next.info.id != id || !g.planning.bubbles.pinned {
+		t.Fatal("redraw lost selected message")
+	}
 	if g.nav.active && (g.nav.target.w == nil || focusLabel(g.nav.target.w) != "Message information") {
 		t.Fatal("Back lost information focus")
+	}
+}
+
+func TestMessageInformationWidth(t *testing.T) {
+	g := horizontalGame()
+	defer g.Close()
+	g.Layout(1280, 900)
+	selectTabThroughStrip(t, g, hud.TabGlobalSession)
+	for _, share := range []float64{0, .51, .4} {
+		g.planning.endChatShare = share
+		_, width, _ := g.planningWidths()
+		for _, info := range []bubbleDetail{
+			{user: true}, {},
+			{steps: []domain.ChatMeasurement{{Step: 1, Finish: "indeterminate", Metrics: map[string]float64{"prompt_eval_cached_count": 16400, "eval_duration": 9876543210}}}},
+		} {
+			c := planningColumn()
+			g.bubbleTable(c, info)
+			w, _ := c.PreferredSize()
+			if w > width-scrollbarGutter {
+				t.Fatal("information wider than planning column", w, width)
+			}
+		}
 	}
 }

@@ -586,3 +586,9 @@ M0, PR-09 and PR-17. Verify the existing display-owned message actions in projec
 PR-17 requires Back from Message information to restore the selected bubble. The current global check asserts only the draft and session. Verify both scopes with the original identity, scroll and controller selection, including duplicate turn IDs across different threads. Separate information state across the tabs and clear stale return targets.
 
 [Message information return](../../journal/2026-12-25.md#message-information-return) adds the PR-09 bubble and playback requirements and PR-17 copy, information and playback records. This brings the detailed inventory to 162 of 309. Both scope checks used injected display callbacks. Keep the hardware, active generation and cross-device acceptance checks distinct.
+
+[Packaged 0.2.93](../../journal/2026-12-25.md#0293-delivery-and-packaged-message-controls) exposed two PR-17 gaps. Keep a selected message across further rebuilds of that conversation only and wrap details within the actual panel. Repeat the paired history check on the delivered binaries.
+
+PR-17 send and draft under the existing V20 and Stage 0.5 workspace recovery checks. Verify the owner acknowledgement clears only submitted composer state. Cover a changed draft before the reply, retained retry after interruption and revocation of protected run details for both supported project posting routes.
+
+[Delayed project acknowledgement](../../journal/2026-12-25.md#delayed-project-acknowledgement) and [second redraw](../../journal/2026-12-25.md#second-redraw-after-message-details) cover PR-17 draft, send, newline and information checks. The individual inventory now covers 165 of 309 surfaces. Keep physical acceptance separate.

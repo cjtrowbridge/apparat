@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0292). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0293). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -952,3 +952,5 @@ Stage 0.5–0.6 · Route a real global or project session request from a synthet
 Stage 0.5–0.6 next check under ROADMAP cluster connectivity and queue recovery. Exercise the documented Stop behavior in both scopes with an offline member, two GUI paths, a changed worker address and a late reply. Use disposable identities. Distinguish the saved user decision from delivery to every replica.
 
 [Stop with an offline replica](../../journal/2026-12-25.md#stop-with-an-offline-replica) passed twice in both scopes. This covers the isolated session control and changed listener cases. It does not establish discovery of a physical move.
+
+[Provider journal coverage](../../journal/2026-12-25.md#v100-request-count-evidence) did not close the independent physical count. The [second redraw](../../journal/2026-12-25.md#second-redraw-after-message-details) and [delayed post](../../journal/2026-12-25.md#delayed-project-acknowledgement) checks use synthetic inputs and preserve the separate Stage 0.8 gate.

@@ -127,7 +127,7 @@ In a narrow split chat, move focus through the independently scrolling terminal 
 
 With the global or project message editor focused, Enter or keypad Enter invokes Send. Shift+Enter inserts a newline. A pending turn keeps the next draft editable.
 
-Activate a conversation bubble to reveal Copy, Message information and, on Android, Play. Play changes to Stop until completion, interruption or cancellation. Use Stop to silence the message. The same row appears on hover. Navigate its buttons with Tab or D-pad. Back from Message information reopens the same message controls when the message is still present. With keyboard or controller navigation active, focus returns to Message information. A removed message or another thread cannot inherit the selection.
+Activate a conversation bubble to reveal Copy, Message information and, on Android, Play. Play changes to Stop until completion, interruption or cancellation. Use Stop to silence the message. The same row appears on hover. Navigate its buttons with Tab or D-pad. Back from Message information reopens the same message controls when the message is still present. With keyboard or controller navigation active, focus returns to Message information. A redraw keeps the selected row available. A removed message or another thread cannot inherit the selection. In the three-pane layout the measurement table wraps inside the center column.
 
 The gear beside Cluster Status opens the same Cluster settings page as the Cluster tab gear. Back returns to the selected status view. OpenAI and Cerebras are disabled placeholders.
 

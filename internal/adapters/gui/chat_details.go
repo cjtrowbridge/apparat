@@ -42,10 +42,14 @@ type bubbleInspector struct {
 	returning bool
 }
 
-func (i *bubbleInspector) resume() bubbleSelection {
+func (i *bubbleInspector) resume(previous bubbleSelection) bubbleSelection {
 	var selection bubbleSelection
 	if i.returning {
-		selection.restoreID, selection.top = i.id, i.top
+		selection.restoreID, selection.pinnedID, selection.top = i.id, i.id, i.top
+	} else if previous.pinned && previous.current != nil && previous.current.info.id == previous.pinnedID {
+		// A refresh can immediately follow Back. Keep only the stable ID,
+		// leaving focus and scrolling to the normal redraw path.
+		selection.pinnedID = previous.pinnedID
 	}
 	*i = bubbleInspector{}
 	return selection
@@ -53,6 +57,7 @@ func (i *bubbleInspector) resume() bubbleSelection {
 
 type bubbleSelection struct {
 	restoreID string
+	pinnedID  string
 	top       float64
 	focus     *widget.Button
 	current   *bubbleTools
@@ -60,6 +65,9 @@ type bubbleSelection struct {
 }
 
 func (s *bubbleSelection) show(next *bubbleTools, pin bool) {
+	if next == nil || next.info.id != s.pinnedID {
+		s.pinnedID = ""
+	}
 	if s.current != nil && s.current != next {
 		s.current.row.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
 	}
@@ -157,7 +165,7 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 	if selection.restoreID == detail.id {
 		selection.focus = information
 		selection.show(tools, true)
-	} else if tools.play != nil && g.planning.speech.id == detail.id {
+	} else if selection.pinnedID == detail.id || tools.play != nil && g.planning.speech.id == detail.id {
 		g.planning.bubbles.show(tools, true)
 	}
 	b.GetWidget().CursorEnterEvent.AddHandler(func(any) {
@@ -199,27 +207,40 @@ func (g *Game) bubbleActions(add registerAction) {
 }
 
 func (g *Game) bubbleTable(c *widget.Container, info bubbleDetail) {
-	c.AddChild(g.detailText("Message information"))
+	width := int(g.detailTextMaxWidth())
+	if g.desktopPlanning() {
+		_, pane, _ := g.planningWidths()
+		width = min(width, pane-scrollbarGutter-16)
+	}
+	wrap := func(value string, limit int) *widget.Text {
+		return g.detailText(wrapSelectorLabel(value, *g.theme.ButtonTheme.TextFace, limit))
+	}
+	line := func(value string) *widget.Text {
+		return wrap(value, width)
+	}
+	c.AddChild(line("Message information"))
 	if info.user && len(info.steps) == 0 {
-		c.AddChild(g.detailText("No inference measurements have been recorded for this prompt."))
+		c.AddChild(line("No inference measurements have been recorded for this prompt."))
 		return
 	}
 	if len(info.steps) == 0 {
-		c.AddChild(g.detailText("No inference measurements were recorded for this reply."))
+		c.AddChild(line("No inference measurements were recorded for this reply."))
 		return
 	}
 	for _, s := range info.steps {
-		c.AddChild(g.detailText(fmt.Sprintf("Model call %d · %s", s.Step, s.Finish)))
+		c.AddChild(line(fmt.Sprintf("Model call %d · %s", s.Step, s.Finish)))
 		m := s.Metrics
 		if len(m) == 0 {
-			c.AddChild(g.detailText("No provider measurements recorded."))
+			c.AddChild(line("No provider measurements recorded."))
 			continue
 		}
 		grid := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Spacing(12, 4))))
 		c.AddChild(grid)
 		row := func(k, v string) {
-			txt := widget.NewText(widget.TextOpts.Text(k, g.formLabelFace, mutedTextColor), widget.TextOpts.MaxWidth(float64(max(86, min(320, g.detailPanePreferredWidth()/2-24)))))
-			grid.AddChild(txt, g.detailText(v))
+			cell := min(320, (width-12)/2)
+			key := wrapSelectorLabel(k, *g.formLabelFace, cell)
+			txt := widget.NewText(widget.TextOpts.Text(key, g.formLabelFace, mutedTextColor))
+			grid.AddChild(txt, wrap(v, cell))
 		}
 		for _, k := range []string{"prompt_eval", "eval"} {
 			count, ok := m[k+"_count"]

@@ -5427,3 +5427,102 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep the selected message and synthesized samples inside the display process and host playback path. |
 | 27 | TestChatSpeech, TestProjectBubbleControls and TestChatComposerPendingControlsAndContext cover the two independent state changes. |
 | 28 | Display owner. See [bubble return](../../journal/2026-12-25.md#message-information-return). Device listening remains a separate check. |
+
+## PR-17.draft · Unsent project message
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.draft r1. |
+| 2 | Message labels the editable multiline draft beside the active submit control. |
+| 3 | Projects → conversation → Message. |
+| 4 | Focus the composer, edit, inspect a message or switch to Terminal and return to Chat within the same checkout. |
+| 5 | Keep unsent input local and distinguish later edits from a submitted turn. |
+| 6 | The project display owns the draft. Verify remote, local agent and local document conversations separately. |
+| 7 | Require the current workspace, conversation and editor. Block stale input from a previous selection. |
+| 8 | workspacePanel.message and the optional run selection belong to the current checkout and thread. |
+| 9 | Typing edits the client draft. A send captures the argument and optional run for a distinct operation. |
+| 10 | An acknowledgement consumes only matching fields. A timeout retains the last request for retry. |
+| 11 | The draft and attached run label remain separate from the transcript and shell. |
+| 12 | Allow editing while a response is pending. Check the current button label before activation. |
+| 13 | Attach a run opens the project task history. Message information has a separate return path. |
+| 14 | On denial remove inaccessible run details. Keep the unsent text where the conversation remains open. |
+| 15 | The new composer starts blank. A pending receipt must not erase newer input. |
+| 16 | Check text alone, attachment alone and both together. |
+| 17 | After a timeout keep the draft and retry identity. Recheck the latest owner state before changing the request. |
+| 18 | Discard protected selection after withdrawal. Never put a draft from one owner into a replacement workspace. |
+| 19 | The current composer is transient. Switching threads resets its contents. Cross-thread draft recovery remains to be qualified. |
+| 20 | Restore the active caret and selection across compatible redraws. Do not refresh the transcript from a keystroke. |
+| 21 | Focused editing owns arrows and selection shortcuts. Shift+Enter inserts a line. |
+| 22 | Back opens the index. Check that Terminal and Chat keep separate drafts when switching panes. |
+| 23 | Preserve the composer at keyboard height. Test touch selection and IME cancellation. |
+| 24 | A focused editor receives dictation exclusively. |
+| 25 | Check narrow keyboard and wide conversation layouts with the microphone slot reserved. |
+| 26 | Use synthetic drafts only. Keep input, dictation and copied text out of logs. |
+| 27 | TestProjectDraftDuringPost, TestWorkspaceChatReturn, TestRunAttachmentComposer and TestDirectionalChatEditingSurvivesRefresh. |
+| 28 | Project display owner. [Delayed acknowledgement](../../journal/2026-12-25.md#delayed-project-acknowledgement) uses fixture replies. Physical interruption remains open. |
+
+## PR-17.send · Submit a project message
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.send r1. |
+| 2 | Send for an agent conversation. Post locally or Post to project for a local-format thread. |
+| 3 | Projects → conversation → composer action. |
+| 4 | Activate the button or submit from the editor. Observe the same conversation for acknowledgement. |
+| 5 | Deliver a single turn to the selected owner and retain edits made after submission. |
+| 6 | Agent requests require a ready model and supported scope. Local posting follows the checkout capability. |
+| 7 | Resolve project, thread, current turn and owner permissions at activation. |
+| 8 | The display sends a workspace request to the session owner. The owner stores a transcript and queues applicable agent work. |
+| 9 | agent-post or post carries the turn and optional related run. The agent action uses chat-composer / send when eligible. |
+| 10 | Refresh from the owner receipt. Pending turns use explicit Stop or Steer rules. |
+| 11 | Place the submit control beside Message. Keep the run label outside the message text. |
+| 12 | Require nonblank content for Send and check busy, model and context state. Disable duplicate submission while saving. |
+| 13 | Keep model selection and run attachment on their own pages. |
+| 14 | On rejection surface the owner error. Retain the exact request for an unchanged retry following a lost reply. |
+| 15 | Show submission separately from queued, dispatching and finished states. |
+| 16 | An empty next draft is distinct from an absent worker result. |
+| 17 | Compare request identity before resubmitting. No route means no confirmed completion. |
+| 18 | Withdraw protected run details on denial. Do not redirect a pending post to a different node. |
+| 19 | An acknowledgement consumes the matching original text and run. Keep changed fields for the next request. |
+| 20 | Use workspace updates and turn observations. Preserve the reading position above the bottom. |
+| 21 | Enter and keypad Enter activate the current submit handler. Shift+Enter edits. |
+| 22 | Tab and D-pad navigate to the button. Back must not submit. |
+| 23 | A tap on the button invokes its handler. Confirm the first tap did not merely close the keyboard. |
+| 24 | Use the active operation label and turn. Dictation cannot send a message while editing. |
+| 25 | Verify composer alignment at narrow and wide sizes and with the keyboard open. |
+| 26 | Keep submitted text and provider bodies out of diagnostic events. |
+| 27 | TestProjectDraftDuringPost, TestChatComposerPendingControlsAndContext, TestRunAttachmentComposer and TestMeshChatHandoff. |
+| 28 | Project and queue owners. [Delayed acknowledgement](../../journal/2026-12-25.md#delayed-project-acknowledgement) and [routed Stop](../../journal/2026-12-25.md#stop-with-an-offline-replica) are isolated checks. |
+
+## PR-17.newline · Insert a line in a conversation draft
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.newline r1. |
+| 2 | Shift+Enter in the Message field. There is no separate newline button. |
+| 3 | Conversation → Message → text insertion at the caret. |
+| 4 | Focus the shared multiline editor and hold Shift while pressing Enter. |
+| 5 | Insert one line break without posting, steering or stopping a turn. |
+| 6 | Applies to both conversation scopes with hardware keyboard events. Check Android IME behavior separately. |
+| 7 | The enabled composer owns input. A terminal, dialog or another text field must keep its own keystrokes. |
+| 8 | The local document surface updates the active draft and selection. |
+| 9 | documentSurface.enter with Shift inserts a newline. No worker request or durable turn is created. |
+| 10 | A draft update can change the context estimate. It cannot acknowledge or finish a job. |
+| 11 | Keep logical lines distinct from visual wrapping. |
+| 12 | Unmodified Enter and keypad Enter use the current submit action when enabled. |
+| 13 | Native text composition remains inside the focused editor. |
+| 14 | Do not submit a blank line as a prompt. Preserve the line break inside nonblank text on submission. |
+| 15 | Immediate editor update with no loading state. |
+| 16 | A leading or trailing blank line does not create another turn. |
+| 17 | Offline editing does not require provider contact. Retry is a separate explicit action. |
+| 18 | Avoid dispatching shortcuts into hidden or withdrawn editors. |
+| 19 | Respect caret position, text selection, undo and clipboard behavior. |
+| 20 | Editor and transcript scroll separately. Refresh must not move a typed line to another conversation. |
+| 21 | Shift+Enter inserts a newline. Verify the keypad variant with a physical keyboard. |
+| 22 | D-pad editing keeps input ownership. Confirm or Back must not generate a hidden newline. |
+| 23 | Touch keyboard composition must preserve its text and focus through inset changes. |
+| 24 | Focused speech input is dictation. Do not interpret typed lines as navigation commands. |
+| 25 | Verify the multiline field at full height and with keyboard insets. |
+| 26 | Record counts and state only, never draft contents. |
+| 27 | TestPlanningSessionNavigation uses the shared handler and checks that the next Enter delivers exactly one multiline input. TestProjectDraftDuringPost checks retained newlines. |
+| 28 | GUI owner. [Delayed acknowledgement](../../journal/2026-12-25.md#delayed-project-acknowledgement) covers the project draft. Physical keypad and IME checks remain separate. |

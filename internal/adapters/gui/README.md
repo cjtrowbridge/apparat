@@ -211,7 +211,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 
 - `workspace_terminal.go`: Routes terminal lifecycle, controller handoff and bounded input via workspace operations.
 
-- `workspace_tasks.go`: Presents project tasks, artifacts and local chat in the workspace detail pane. Only verified local run details offer deletion. The review action focuses the button without approving deletion. TestTaskOutputControls covers the two layouts and stale requests.
+- `workspace_tasks.go`: Presents project tasks, artifacts and local chat in the workspace detail pane. acknowledgePost consumes only the submitted text and matching attachment after a successful agent-post or post. TestProjectDraftDuringPost in chat_context_picker_test.go simulates a timeout and a later reply with and without new edits. Only verified local run details offer deletion. The review action focuses the button without approving deletion. TestTaskOutputControls covers the two layouts and stale requests.
 
 The review in workspace_tasks.go allocates one run ID when a Task is selected. workspace.go submits that ID and the catalog revision on retry. A replacement review invalidates old requests. TestTaskRunRetry in file_document_test.go uses an inert recorder at 390 and 1280 pixels to check focus, stale controls, duplicate activation, lost replies and explicit new runs.
 
@@ -245,7 +245,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `cluster_hardware.go`: Builds the leading Cluster Status hardware scorecard and responsive metric grid. Totals include last known capacity. Mark saved, stale or retrying contributions while keeping devices with no measurements in a separate count. Devices and hardware share the same per-device reports.
 
-- `chat_details.go`: implements selected and hovered bubble actions, exact-source clipboard copy and per-step metric tables for global and project conversations. Each chat scope holds its own measurements and scroll position while Message information is open. On Back the next transcript resolves the original message ID and restores the row, including directional focus on its information button. Missing provider counters are omitted. Prefill throughput excludes cached prompt tokens when Ollama supplies that count.
+- `chat_details.go`: implements selected and hovered bubble actions, exact-source clipboard copy and per-step metric tables for global and project conversations. Each chat scope holds its own measurements and scroll position while Message information is open. On Back the next transcript resolves the original message ID and restores the row, including directional focus on its information button. Further redraws preserve the returned message ID until the row disappears, the user changes or dismisses the selection, or the user toggles progress. TestMessageInformationWidth constrains both empty explanations and metric cells to the desktop planning column, including the minimum divider setting. Missing provider counters are omitted. Prefill throughput excludes cached prompt tokens when Ollama supplies that count.
 
 - `chat_preview.go`: Follows only the open global or project chat and updates preview text above its progress gear.
 

@@ -182,3 +182,36 @@ func TestRunAttachmentComposer(t *testing.T) {
 		}
 	}
 }
+
+// A slow owner can acknowledge a previous post while the user edits the next draft.
+func TestProjectDraftDuringPost(t *testing.T) {
+	for _, action := range []string{"post", "agent-post"} {
+		t.Run(action, func(t *testing.T) {
+			g := horizontalGame()
+			defer g.Close()
+			w := &g.projects.workspace
+			q := domain.WorkspaceRequest{ProjectID: "p", Thread: "saved", ID: "turn", Action: action, Argument: "first", RelatedRun: "before"}
+			for _, changed := range []bool{false, true} {
+				*w = workspacePanel{id: q.ProjectID, mode: "conversation", thread: q.Thread, message: q.Argument, argument: q.Argument, attachment: q.RelatedRun, attachmentLabel: "previous", lastChatRequest: q}
+				if changed {
+					w.message = "next\nline"
+					w.attachment, w.attachmentLabel = "after", "new"
+				}
+				g.applyWorkspace(&workspaceReply{request: q, err: context.DeadlineExceeded})
+				if w.message == "" || w.lastChatRequest.ID != q.ID || w.attachment == "" {
+					t.Fatal("lost pending draft or retry identity")
+				}
+				g.applyWorkspace(&workspaceReply{request: q})
+				if changed && (w.message != "next\nline" || w.attachment != "after" || w.attachmentLabel != "new") {
+					t.Fatal("acknowledgement cleared later edits")
+				}
+				if !changed && (w.message != "" || w.attachment != "" || w.attachmentLabel != "") {
+					t.Fatal("submitted text or attachment stayed selected")
+				}
+				if w.lastChatRequest.ID != "" || w.argument != "" {
+					t.Fatal("completed request retained staged text")
+				}
+			}
+		})
+	}
+}

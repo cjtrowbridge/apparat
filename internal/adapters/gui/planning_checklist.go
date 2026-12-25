@@ -64,6 +64,7 @@ func (g *Game) progressToggle(s *planningSession, turn string) (string, func()) 
 		label = "Hide progress"
 	}
 	return label, func() {
+		g.planning.bubbles.pinnedID = ""
 		if s.expandedProgress == turn {
 			s.expandedProgress = ""
 		} else {

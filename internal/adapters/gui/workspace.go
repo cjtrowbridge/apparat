@@ -279,14 +279,12 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.choices = v.Choices
 		w.threadTitle = v.Detail
 		if q.Action == "agent-post" {
-			w.chatDraft = false
-			w.message = ""
-			w.attachment, w.attachmentLabel = "", ""
+			w.acknowledgePost(q)
 		}
 	case "chat":
 		w.choices = v.Choices
 	case "post":
-		w.chatDraft = false
+		w.acknowledgePost(q)
 		w.thread = q.Thread
 		w.threadTitle = domain.LocalThreadChoice(q.Thread).Label
 		w.choices = v.Choices
@@ -303,9 +301,6 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 				break
 			}
 		}
-		w.argument = ""
-		w.message = ""
-		w.attachment, w.attachmentLabel = "", ""
 	case "artifact":
 		w.outputDetails = v.Detail
 		w.mode = "output"

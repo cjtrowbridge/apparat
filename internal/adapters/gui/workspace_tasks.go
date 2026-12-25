@@ -146,7 +146,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		}
 		message, busy := g.projectChatStatus()
 		g.chatReadStatus(bubbles, message, busy)
-		g.planning.bubbles = w.info.resume()
+		g.planning.bubbles = w.info.resume(g.planning.bubbles)
 		_, t := g.currentChatTerminal()
 		var statusBox *widget.Container
 		for i, message := range w.choices {
@@ -364,4 +364,19 @@ func (g *Game) taskOutputActions(add registerAction) {
 			}
 		}
 	})
+}
+
+// The composer stays editable while the owner records a post. Only consume
+// fields that still match the submitted request.
+func (w *workspacePanel) acknowledgePost(q domain.WorkspaceRequest) {
+	w.chatDraft = false
+	if w.argument == q.Argument {
+		w.argument = ""
+	}
+	if w.message == q.Argument {
+		w.message = ""
+	}
+	if w.attachment == q.RelatedRun {
+		w.attachment, w.attachmentLabel = "", ""
+	}
 }

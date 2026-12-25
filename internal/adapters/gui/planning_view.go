@@ -172,7 +172,7 @@ func (g *Game) planningChatBody() *widget.Container {
 	if !busy || s.Pending() == "" {
 		g.chatReadStatus(conversation, message, busy)
 	}
-	p.bubbles = p.info.resume()
+	p.bubbles = p.info.resume(p.bubbles)
 	a, t := g.currentChatTerminal()
 	for _, turn := range s.Turns {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}
