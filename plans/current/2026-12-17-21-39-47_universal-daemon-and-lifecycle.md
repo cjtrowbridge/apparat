@@ -578,3 +578,5 @@ M0 V20 · The [global planning records](../../docs/ui/surface-register.md#ag-01p
 M0 / M8 and V17 · [0.2.90 Android callback review](../../journal/2026-12-25.md#0290-delivery-and-android-callbacks). Bind the APK handoff to one explicit foreground request through the last UI callback. Prevent concurrent writers across Activity replacement. Test pause, retry, replacement, stale responses and single delivery using synthetic metadata. Keep system installation approval and real denial as separate physical observations.
 
 [One foreground APK request](../../journal/2026-12-25.md#one-foreground-apk-request) passed the offline transfer and handoff checks. SH-03 now has all six records. Physical permission and in-app installer cases remain open.
+
+[0.2.91 delivery and update surfaces](../../journal/2026-12-25.md#0291-delivery-and-update-surfaces) separates the five SE-01 records from actual platform installation. Ten race tests passed. The inventory now has 157 of 309 individual records.

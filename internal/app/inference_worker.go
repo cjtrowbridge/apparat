@@ -177,12 +177,12 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 				continue
 			}
 			owner := domain.InferenceRoster{Cluster: voters.Cluster, Peers: []domain.InferencePeer{peer}}
-			reply, answered := p.fanout(ctx, owner, q)[peer.ID]
+			replies := p.fanout(ctx, owner, q)
+			p.votesReceived(c.Job, owner, replies)
+			reply, answered := replies[peer.ID]
 			if !answered {
-				p.waitingVotes.Store(c.Job, []string{peer.ID})
 				return false
 			}
-			p.waitingVotes.Delete(c.Job)
 			answer := reply.Answer
 			if answer.State == "owned" && answer.Holder.Executor == p.self && answer.Holder.Digest == c.Digest && answer.Holder.Job == c.Job && answer.Holder.Revision == c.Revision {
 				c = answer.Holder
@@ -198,7 +198,9 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 				return false
 			}
 			seal := domain.InferenceCommand{Operation: "own", Claim: c}
-			if !allReplies(owner, p.fanout(ctx, owner, seal), c, "owned") {
+			replies = p.fanout(ctx, owner, seal)
+			p.votesReceived(c.Job, owner, replies)
+			if !allReplies(owner, replies, c, "owned") {
 				keep = true
 				return false
 			}
@@ -278,6 +280,7 @@ func (p *inferencePool) execute(ctx context.Context, roster domain.InferenceRost
 	}
 	q.Operation = "own"
 	replies = p.fanout(ctx, voters, q)
+	p.votesReceived(c.Job, voters, replies)
 	if !allReplies(voters, replies, c, "owned") {
 		// A lost local write may leave only remote ownership receipts.
 		// Retry the same attempt until the local ledger settles it.

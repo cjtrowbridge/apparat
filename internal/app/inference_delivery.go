@@ -110,8 +110,10 @@ func (p *inferencePool) recoverProposal(ctx context.Context, voters domain.Infer
 func (p *inferencePool) votesReceived(job string, voters domain.InferenceRoster, replies map[string]domain.InferenceReply) bool {
 	var missing []string
 	for _, peer := range voters.Peers {
-		_, ok := replies[peer.ID]
-		if !ok && peer.ID != p.self {
+		// A reachable peer without the job has replied but cannot vote yet.
+		// Keep transport completeness separate from the user's wait list.
+		reply, ok := replies[peer.ID]
+		if peer.ID != p.self && (!ok || reply.Answer.State == "missing") {
 			missing = append(missing, peer.ID)
 		}
 	}

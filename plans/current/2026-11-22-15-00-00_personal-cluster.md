@@ -280,3 +280,11 @@ For M0 / V19–21 and Phase 10, trace both gear routes and the voice command dir
 Phase 13 · [Queued jobs during route expiry](../../journal/2026-12-25.md#route-expiry-with-queued-jobs) retained the same owner and membership on two isolated workers through preference loss and an authenticated replacement report.
 
 Phase 13 · [Natural expiry with eight queued jobs](../../journal/2026-12-25.md#natural-expiry-with-eight-queued-jobs) retained membership and owners across two actual observation lifetimes. This used two synthetic workers and the fixture provider.
+
+### Phase 10 and 13 · Multi-cycle queue retention
+
+Stage 0.4–0.6. Expand the synthetic signed queue fixture past the eight-call reconciliation limit. Require both direct and attached display readers to resume from a partial page sequence, catch up after one-transition retention, reject stale authority and converge after reauthorization. Keep physical role and harmless workload tests separate.
+
+[Two reconciliation cycles](../../journal/2026-12-25.md#two-reconciliation-cycles) passed both the 65-task default and the opt-in 577-task check on direct and attached projections. This closes the multi-cycle synthetic queue exercise. The production permissions and end-user task checks remain open.
+
+[Missing admission](../../journal/2026-12-25.md#missing-admission-during-an-active-route) covers Stage 0.6 progress for an absent client voter packet and an absent owner packet. Both checks withheld dispatch until admission. The client case also recovered Stop through the alternate and checked the same cancelled attempt on three workers. Physical acceptance remains separate.

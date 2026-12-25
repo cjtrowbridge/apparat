@@ -5097,3 +5097,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Show safe reason codes. Do not log APK contents, private paths or credentials. |
 | 27 | TestAndroidDownloadProgress, UpdateTransferTest and UpdateEligibilityTest. Check published and installed versions separately. |
 | 28 | Daemon V17. ADB qualification does not cover system installer refusal or real foreground replacement. |
+
+## SE-01.check · Find an update
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-01.check r1. |
+| 2 | Check for update or Retry update check. |
+| 3 | Settings → Updates. |
+| 4 | Open Settings from the strip. Reenter after the one-minute cache interval. |
+| 5 | Find an applicable release while leaving the installed file untouched on automatic entry. |
+| 6 | Android and standalone Linux. An attached Linux display delegates updates to its installer. Windows and macOS expose manual instructions. |
+| 7 | Require a registered updater and a supported installation. |
+| 8 | Android checks the published manifest. Linux reads signed release metadata and compares the executable digest. |
+| 9 | Automatic entry reads only. The standalone Linux button also permits replacement when an update is found. |
+| 10 | Coalesce pending reads. Reenter after the cooldown or explicitly retry. |
+| 11 | Action above the comparison or retry detail. |
+| 12 | No APK transfer on an Android check. Enable Download update for a newer release. |
+| 13 | No separate dialog for version discovery. |
+| 14 | Reject wrong package or unreadable metadata. Explain private Git access. |
+| 15 | Checking status while reading the published release. |
+| 16 | No installed Android metadata means the comparison cannot begin. |
+| 17 | Retry after connectivity returns. Keep the existing app. |
+| 18 | An attached display shows managed installation text. |
+| 19 | Check results live in the current GUI session. |
+| 20 | Keep this status in the Settings scroll area. No pagination. |
+| 21 | Use Tab and Shift+Tab to reach or leave the enabled control. Enter activates the current label. |
+| 22 | D-pad follows card order. Confirm once. An external prompt owns Back until it returns. |
+| 23 | Use the labeled touch target. A vertical scroll cannot initiate an update. |
+| 24 | Settings navigation can reveal Updates. Require explicit input for installation. |
+| 25 | Check narrow phone and wide desktop layouts. Keep version details and failure recovery visible. |
+| 26 | Show safe reason text and progress. Omit private paths and credentials. |
+| 27 | TestReleaseDiscovery, TestLinuxUpdateSingleActivation, TestAttachedDisplayCatalog and TestUpdateStatusCodesHaveSafeActionableText. |
+| 28 | Daemon M0, M8 and V17. Verify private and public metadata access separately. |
+
+## SE-01.version · Compare versions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-01.version r1. |
+| 2 | Installed and Published. |
+| 3 | Settings → Updates. |
+| 4 | Read the status below the action after Settings opens. |
+| 5 | Compare the running release with eligible published content. |
+| 6 | Android and standalone Linux. An attached Linux display delegates updates to its installer. Windows and macOS expose manual instructions. |
+| 7 | Use the local package metadata or verified Linux executable. |
+| 8 | Android compares integer codes. Linux compares the digest and running version. |
+| 9 | Display a comparison. Never grant installation authority from a version string. |
+| 10 | Refresh on a completed lookup or explicit check. |
+| 11 | Installed version first. Published follows on the same detail line. |
+| 12 | Read-only text. The associated action reflects the result. |
+| 13 | No version picker. |
+| 14 | Ignore older Android codes. A replaced Linux executable may require relaunch. |
+| 15 | Show unknown until Linux metadata returns. |
+| 16 | Missing remote metadata cannot establish currency. |
+| 17 | Retain the installed release in the retry detail when available. |
+| 18 | Report verification failure without presenting the candidate as installed. |
+| 19 | Rediscover after process replacement. |
+| 20 | Keep this status in the Settings scroll area. No pagination. |
+| 21 | Use Tab and Shift+Tab to reach or leave the enabled control. Enter activates the current label. |
+| 22 | D-pad follows card order. Confirm once. An external prompt owns Back until it returns. |
+| 23 | Use the labeled touch target. A vertical scroll cannot initiate an update. |
+| 24 | Settings navigation can reveal Updates. Require explicit input for installation. |
+| 25 | Check narrow phone and wide desktop layouts. Keep version details and failure recovery visible. |
+| 26 | Show safe reason text and progress. Omit private paths and credentials. |
+| 27 | TestReleaseDiscovery, TestLinuxUpdateSingleActivation and TestQualifiedUpdatePinnedAndInstalledAtomically. |
+| 28 | Daemon M0, M8 and V17. Compare running and installed versions after a real restart. |
+
+## SE-01.confirmation · Authorize an update
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-01.confirmation r1. |
+| 2 | Download update. On Android, Permission needed or Installer opened. |
+| 3 | Settings → Updates. |
+| 4 | Activate the enabled control. Return from Android source settings and request again. |
+| 5 | Keep discovery separate from user consent to replace the installed software. |
+| 6 | Android and standalone Linux. An attached Linux display delegates updates to its installer. Windows and macOS expose manual instructions. |
+| 7 | Require explicit input. Android may require source permission and an installer decision. |
+| 8 | Android rechecks package, signer and version. Linux rechecks the pinned release. |
+| 9 | One Linux activation can install and restart. Android hands the candidate to the system. |
+| 10 | Suppress duplicate requests while the operation is active. |
+| 11 | Keep the action and explanation together. |
+| 12 | System installation choices belong to Android. |
+| 13 | See SH-03.installer for Android permission and confirmation. |
+| 14 | Refusal gives no evidence of replacement. Recheck the installed version. |
+| 15 | Wait for transfer and verification before handoff. |
+| 16 | No signed candidate means no installer. |
+| 17 | A lost reply requires a new comparison before claiming installation. |
+| 18 | A paused or replaced Android caller cannot approve a queued handoff. |
+| 19 | Return from source settings without automatic installation. |
+| 20 | Keep this status in the Settings scroll area. No pagination. |
+| 21 | Use Tab and Shift+Tab to reach or leave the enabled control. Enter activates the current label. |
+| 22 | D-pad follows card order. Confirm once. An external prompt owns Back until it returns. |
+| 23 | Use the labeled touch target. A vertical scroll cannot initiate an update. |
+| 24 | Settings navigation can reveal Updates. Require explicit input for installation. |
+| 25 | Check narrow phone and wide desktop layouts. Keep version details and failure recovery visible. |
+| 26 | Show safe reason text and progress. Omit private paths and credentials. |
+| 27 | TestLinuxUpdateSingleActivation, TestAndroidDownloadProgress and UpdateTransferTest. |
+| 28 | Daemon M0, M8 and V17. Hardware confirmation and denial remain separate. |
+
+## SE-01.install · Transfer and install
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-01.install r1. |
+| 2 | Downloading, Verifying update or Updating. |
+| 3 | Settings → Updates. |
+| 4 | Continue after a deliberate request. |
+| 5 | Keep a usable installed version through transfer and validation. |
+| 6 | Android and standalone Linux. An attached Linux display delegates updates to its installer. Windows and macOS expose manual instructions. |
+| 7 | Require the owning updater, write access and current package policy. |
+| 8 | Android owns the APK cache. Linux owns a temporary candidate beside the executable. |
+| 9 | Download, verify and hand off on Android or replace the standalone Linux executable. |
+| 10 | Update the status from the active transfer and consume a single completion. |
+| 11 | Report transferred bytes and total when known. |
+| 12 | Suppress repeated activation while busy. |
+| 13 | Android opens its system installer. Linux installs in place. |
+| 14 | Handle download, signature, size, disk and install failures distinctly where available. |
+| 15 | Show progress, then verify the candidate before handoff. |
+| 16 | Unknown length must still show bytes received. |
+| 17 | A stalled Android read times out. Retry after connectivity returns. |
+| 18 | Rejected metadata must leave the original installation usable. |
+| 19 | Clean partial files on failure. Recheck after interruption. |
+| 20 | Keep this status in the Settings scroll area. No pagination. |
+| 21 | Use Tab and Shift+Tab to reach or leave the enabled control. Enter activates the current label. |
+| 22 | D-pad follows card order. Confirm once. An external prompt owns Back until it returns. |
+| 23 | Use the labeled touch target. A vertical scroll cannot initiate an update. |
+| 24 | Settings navigation can reveal Updates. Require explicit input for installation. |
+| 25 | Check narrow phone and wide desktop layouts. Keep version details and failure recovery visible. |
+| 26 | Show safe reason text and progress. Omit private paths and credentials. |
+| 27 | TestAndroidDownloadProgress, TestQualifiedUpdatePinnedAndInstalledAtomically and UpdateTransferTest. |
+| 28 | Daemon M0, M8 and V17. Physical download interruption and low storage need device evidence. |
+
+## SE-01.restart · Restart the installed version
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-01.restart r1. |
+| 2 | Restart Apparat on standalone Linux. |
+| 3 | Settings → Updates. |
+| 4 | Use the action if the current executable is already on disk but the process still reports the old version. |
+| 5 | Reopen the same installation and confirm the running version. |
+| 6 | Android and standalone Linux. An attached Linux display delegates updates to its installer. Windows and macOS expose manual instructions. |
+| 7 | Require a completed install or an already verified executable. |
+| 8 | Compare the running version, release metadata and digest on disk. |
+| 9 | Return the restart signal to the host. Join update work on shutdown. |
+| 10 | Recheck after relaunch. Do not carry the old action into a new process. |
+| 11 | Explain when the published executable is already installed. |
+| 12 | Only one restart may be pending. |
+| 13 | Android returns from its own installer. Managed installations use their supervisor. |
+| 14 | Keep the existing runtime state if update verification fails. |
+| 15 | Show install and restart progress until handoff. |
+| 16 | Unknown published version cannot establish that relaunch is sufficient. |
+| 17 | If release comparison fails, present the retry action. |
+| 18 | Require the same runtime and identity boundaries after restart. |
+| 19 | Reopen saved settings with normal unlock and recovery. |
+| 20 | Keep this status in the Settings scroll area. No pagination. |
+| 21 | Use Tab and Shift+Tab to reach or leave the enabled control. Enter activates the current label. |
+| 22 | D-pad follows card order. Confirm once. An external prompt owns Back until it returns. |
+| 23 | Use the labeled touch target. A vertical scroll cannot initiate an update. |
+| 24 | Settings navigation can reveal Updates. Require explicit input for installation. |
+| 25 | Check narrow phone and wide desktop layouts. Keep version details and failure recovery visible. |
+| 26 | Show safe reason text and progress. Omit private paths and credentials. |
+| 27 | TestLinuxUpdateSingleActivation and TestAttachedDisplayCatalog. |
+| 28 | Daemon M0, M8 and V17. Verify actual restart separately from a queued relaunch signal. |
