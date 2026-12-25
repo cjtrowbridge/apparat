@@ -342,13 +342,7 @@ func (g *Game) clusterContent(c *widget.Container) {
 			}
 		})
 	} else {
-		for _, opt := range f.page.Options {
-			g.projectButton(c, g.clusterOptionLabel(f, opt.Label), func() {
-				if g.clusterTop() == f {
-					g.clusterSelect(opt)
-				}
-			})
-		}
+		g.clusterOptionButtons(c, f)
 		if f.route.Page != "" && f.route.Page != "remove-worker" {
 			g.projectButton(c, "Refresh", g.clusterLoad)
 		}

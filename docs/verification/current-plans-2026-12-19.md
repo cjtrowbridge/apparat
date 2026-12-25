@@ -78,7 +78,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-0252"></a>
 
-### Stage 0 audit through 0.2.82
+### Stage 0 audit through 0.2.83
+
+[0.2.83 delivery](../../journal/2026-12-25.md#0283-delivery) passed authenticated checks. The [physical gear and search review](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) verified two return paths and exposed split words in the policy view.
 
 [0.2.82 delivery](../../journal/2026-12-25.md#0282-delivery) verified the pinned Projects entry, local selection and same-process resume on Android. The [packaged worker chooser](../../journal/2026-12-25.md#packaged-new-project-on-linux) used isolated Linux credentials.
 
@@ -123,7 +125,7 @@ On 0.2.19 a fresh trial chat completed one control turn on the original bridge. 
 
 ### Stage 0 service coverage on 0.2.17
 
-The original 0.2.17 matrix below includes follow-up through 0.2.82. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
+The original 0.2.17 matrix below includes follow-up through 0.2.83. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
 
 | Service | Demonstrated behavior | Remaining proof |
 | --- | --- | --- |

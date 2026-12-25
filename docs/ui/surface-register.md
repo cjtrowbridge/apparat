@@ -2952,3 +2952,300 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Use explicit text for the grant direction. Exclude group and person identifiers from diagnostics. |
 | 27 | TestPolicyPeopleTargets, TestMeshPoolGrants, TestPolicyReviewWithdrawal and TestAttachedPoolReviewLifetime. |
 | 28 | V21. Service grant enforcement and review lifetime have fixture evidence. Physical multi-user grant review remains open. |
+
+## CL-13.statusgear · Cluster Status settings button
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-13.statusgear r1. |
+| 2 | ⚙ Cluster settings beside Cluster Status. Verify the accessible name independently on each platform. |
+| 3 | Cluster → Cluster Status → Cluster settings. |
+| 4 | Enter from the status detail and return to the same status view. |
+| 5 | Reach the shared administrator page without changing cluster policy. |
+| 6 | Compare Android narrow and Linux wide layouts with zero, one and two eligible worker registrations. |
+| 7 | The gear opens locally. Only eligible administrators can inspect a worker’s governance view. |
+| 8 | Resolve the current directory, then query ClusterPage for the selected worker. Compare the returned revision with CL-04.settings. |
+| 9 | Activate openClusterSettings. Reset the prior settings stack. Do not send a mutation. |
+| 10 | Recheck withdrawal while opening a worker. Drop stale replies and require fresh selection. |
+| 11 | The page starts with Back and Cluster settings. Keep Cloud APIs separate from worker choices. |
+| 12 | With one eligible worker open its settings directly. For multiple workers compare qualified names. |
+| 13 | Follow People and groups, Pools or Synchronization only on a worker with access. |
+| 14 | Cancel an existing review by reopening settings. Confirm no signed command ran. |
+| 15 | Check Contacting worker… during an outstanding read. Repeated taps must leave one request. |
+| 16 | With no available administrator show guidance and keep the two planned cloud providers disabled. |
+| 17 | Observe an interrupted worker read and retry. Back remains available between attempts. |
+| 18 | Check a denied registration, a paused worker and an inference-only incompatibility independently. |
+| 19 | No draft in the gear. Verify status scroll and current column on return. |
+| 20 | Scroll down the status cards, refresh, and verify the settings control on return to the top. |
+| 21 | Tab to the gear and activate with the keyboard. Verify reverse traversal after Back. |
+| 22 | Move from the status title into the gear, activate and return by controller. |
+| 23 | Tap inside the gear and verify the adjacent column controls stay idle. |
+| 24 | Resolve Cluster / Cluster settings. Compare the route with the other gear. Voice navigation cannot authorize policy changes. |
+| 25 | Check the title and gear on the same row on a narrow device and split pane. |
+| 26 | Use a distinguishable focus ring and readable name. Exclude private registration details from logs. |
+| 27 | TestClusterStatusCards, TestPolicyChooserTargets and TestClusterRoleWithdrawal. |
+| 28 | V21. [Pixel return](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) passed while locked. Assistive names and authenticated worker counts remain open. |
+
+## CL-13.clustergear · Cluster heading settings button
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-13.clustergear r1. |
+| 2 | ⚙ Cluster settings beside the Cluster heading. Verify the accessible name independently on each platform. |
+| 3 | Cluster → Cluster settings from the main selector. |
+| 4 | Enter from the list and restore the preceding list or detail state on Back. |
+| 5 | Reach the shared administrator page without changing cluster policy. |
+| 6 | Compare Android narrow and Linux wide layouts with zero, one and two eligible worker registrations. |
+| 7 | The gear opens locally. Only eligible administrators can inspect a worker’s governance view. |
+| 8 | Resolve the current directory, then query ClusterPage for the selected worker. Compare the returned revision with CL-04.settings. |
+| 9 | Activate openClusterSettings. Reset the prior settings stack. Do not send a mutation. |
+| 10 | Recheck withdrawal while opening a worker. Drop stale replies and require fresh selection. |
+| 11 | The page starts with Back and Cluster settings. Keep Cloud APIs separate from worker choices. |
+| 12 | With one eligible worker open its settings directly. For multiple workers compare qualified names. |
+| 13 | Follow People and groups, Pools or Synchronization only on a worker with access. |
+| 14 | Cancel an existing review by reopening settings. Confirm no signed command ran. |
+| 15 | Check Contacting worker… during an outstanding read. Repeated taps must leave one request. |
+| 16 | With no available administrator show guidance and keep the two planned cloud providers disabled. |
+| 17 | Observe an interrupted worker read and retry. Back remains available between attempts. |
+| 18 | Check a denied registration, a paused worker and an inference-only incompatibility independently. |
+| 19 | No draft in the gear. Verify the prior selector and detail visibility on return. |
+| 20 | Check long worker lists with duplicate names and the first and last controls. |
+| 21 | Tab to the gear and activate with the keyboard. Verify reverse traversal after Back. |
+| 22 | Move from the selector to the heading gear and return without changing the selected section. |
+| 23 | Tap inside the gear and verify the adjacent selector buttons stay idle. |
+| 24 | Resolve Cluster / Cluster settings. Compare the route with the other gear. Voice navigation cannot authorize policy changes. |
+| 25 | Check the heading and last visible selector row on a narrow device and split pane. |
+| 26 | Use a distinguishable focus ring and readable name. Exclude private registration details from logs. |
+| 27 | TestClusterSettingsNavigation, TestPolicyChooserTargets and TestClusterRoleWithdrawal. |
+| 28 | V21. [Pixel return](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) passed while locked. Assistive names and authenticated worker counts remain open. |
+
+## CL-13.openai · OpenAI placeholder
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-13.openai r1. |
+| 2 | OpenAI under Cloud APIs, with Cloud connections are planned. |
+| 3 | Cluster → Cluster settings → Cloud APIs, first disabled option. |
+| 4 | Reach the card from either gear. Back belongs to the settings page. |
+| 5 | Keep planned cloud connections visible without implying a configured account. |
+| 6 | Compare a local-only Android client with an attached Linux display. |
+| 7 | The control remains disabled regardless of worker administration. |
+| 8 | Static presentation only. No account, key, balance or provider state is queried by this control. |
+| 9 | No operation ID or provider mutation. Activation must remain inert. |
+| 10 | Reopening the page must preserve the disabled state through directory changes. |
+| 11 | Verify OpenAI is the first control after the Cloud APIs description. |
+| 12 | No default selection or enable switch. |
+| 13 | No child, confirmation or credential dialog exists. |
+| 14 | No input validation applies. A press must keep the current page. |
+| 15 | No provider progress or spinner should appear on a tap. |
+| 16 | Even without a worker, keep the planned status visible. |
+| 17 | No retry or connection attempt applies to this placeholder. |
+| 18 | Check denial or lock cannot enable OpenAI. |
+| 19 | No credential draft or preference is stored. |
+| 20 | Check the complete label remains visible while scrolling the settings page. |
+| 21 | Skip OpenAI during Tab and Shift+Tab traversal. |
+| 22 | Skip the disabled option during directional traversal. Back leaves settings. |
+| 23 | Tap OpenAI and inspect the unchanged view. A drag may only scroll. |
+| 24 | Check the command catalog has no executable OpenAI configuration address. |
+| 25 | Check the first button and explanatory text on a narrow and wide screen. |
+| 26 | Keep the explicit planned status visible independently of button tint. Never request API credentials. |
+| 27 | TestClusterSettingsNavigation and TestClusterStatusCards exercise entry from the two gears. |
+| 28 | V21. [Pixel taps](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) kept the page unchanged. Assistive input remains open. |
+
+## CL-13.cerebras · Cerebras placeholder
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-13.cerebras r1. |
+| 2 | Cerebras under Cloud APIs, with Cloud connections are planned. |
+| 3 | Cluster → Cluster settings → Cloud APIs, second disabled option. |
+| 4 | Reach the card from either gear. Back belongs to the settings page. |
+| 5 | Keep planned cloud connections visible without implying a configured account. |
+| 6 | Compare a local-only Android client with an attached Linux display. |
+| 7 | The control remains disabled regardless of worker administration. |
+| 8 | Static presentation only. No account, key, balance or provider state is queried by this control. |
+| 9 | No operation ID or provider mutation. Activation must remain inert. |
+| 10 | Reopening the page must preserve the disabled state through directory changes. |
+| 11 | Verify Cerebras is the second control after the Cloud APIs description. |
+| 12 | No default selection or enable switch. |
+| 13 | No child, confirmation or credential dialog exists. |
+| 14 | No input validation applies. A press must keep the current page. |
+| 15 | No provider progress or spinner should appear on a tap. |
+| 16 | Even without a worker, keep the planned status visible. |
+| 17 | No retry or connection attempt applies to this placeholder. |
+| 18 | Check denial or lock cannot enable Cerebras. |
+| 19 | No credential draft or preference is stored. |
+| 20 | Check the complete label remains visible while scrolling the settings page. |
+| 21 | Skip Cerebras during Tab and Shift+Tab traversal. |
+| 22 | Skip the disabled option during directional traversal. Back leaves settings. |
+| 23 | Tap Cerebras and inspect the unchanged view. A drag may only scroll. |
+| 24 | Check the command catalog has no executable Cerebras configuration address. |
+| 25 | Check the second button and explanatory text on a narrow and wide screen. |
+| 26 | Keep the explicit planned status visible independently of button tint. Never request API credentials. |
+| 27 | TestClusterSettingsNavigation and TestClusterStatusCards exercise entry from the two gears. |
+| 28 | V21. [Pixel taps](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) kept the page unchanged. Assistive input remains open. |
+
+## SE-04.directory · Command directory
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-04.directory r1. |
+| 2 | Voice Commands, Browse available commands and Command directory. |
+| 3 | Settings → Voice Commands → Command directory, full screen. |
+| 4 | Open the card button or say What can I say? or Help outside text editing. Back to Settings returns to the tab. |
+| 5 | Find a currently available operation by its readable path. |
+| 6 | Compare local Android and Linux direct, attached personal and restricted displays. |
+| 7 | Derive visibility from the same state as the source control. Discovery adds no permission. |
+| 8 | Build the current action catalog from the shell, preferences, entities and connected capabilities. |
+| 9 | Opening the directory is local navigation. Activation resolves the chosen address again and calls the existing handler. |
+| 10 | Check added and withdrawn destinations while results are visible. Retry project loading separately. |
+| 11 | Show the heading, Back to Settings, usage hint, search and available paths. |
+| 12 | Check the default unfiltered list. Preserve separate owners for duplicated project names. |
+| 13 | SE-04.search filters paths. SE-04.choice handles ambiguous voice input. SE-04.spoken is a sibling preference. |
+| 14 | Exercise a disappeared target. Do not substitute the new row at the same index. |
+| 15 | Loading project destinations… reports the project catalog read. |
+| 16 | No matching actions applies to the current query. Preserve unrelated available paths. |
+| 17 | Retry loading project destinations after a failed read. Do not repeat a project change. |
+| 18 | A restricted display must exclude unavailable administration and personal operations. |
+| 19 | Keep the current query when dismissing a clarification opened over the browser. |
+| 20 | Scroll the complete list. Verify the last result remains reachable and the top-level strip stays hidden. |
+| 21 | Check Back, search and results with Tab, Shift+Tab and Enter. |
+| 22 | Exercise D-pad movement, activation and Back on a long list. |
+| 23 | Tap a readable path. Verify a vertical drag does not invoke a destination. |
+| 24 | The settings action is Settings / Voice Commands / Command directory. Compare typed and spoken paths. |
+| 25 | Verify full screen at 360 and 1280 pixels with inset and large-text checks on hardware. |
+| 26 | Distinguish matching destinations by context. No query, private name or transcript belongs in logs. |
+| 27 | TestSettingsContentIncludesAllSections, TestActionBrowserAndExclusiveDictation and TestCatalogFollowsRegistrations. |
+| 28 | V19. Verify per-platform availability and screen-reader focus independently of rendered tests. |
+
+## SE-04.search · Search actions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-04.search r1. |
+| 2 | Search actions in the Command directory. |
+| 3 | SE-04.directory → inline search, above results. |
+| 4 | Focus the search field by pointer or traversal. Return from clarification to the same filter. |
+| 5 | Narrow action paths without accidentally invoking dictated words. |
+| 6 | Compare hardware keyboard, Android software input and PTT dictation. |
+| 7 | Search only the current client’s registered operations. Recheck permissions at activation. |
+| 8 | Use queryActions with the current query and browsing mode. |
+| 9 | Typing changes local state only. Selecting a row passes the stable operation address to invokeAction. |
+| 10 | Invalidate scroll state when the query changes. Reevaluate newly available and withdrawn entries. |
+| 11 | Render the search field and contextual result paths. Keep the instruction above it. |
+| 12 | Start empty. Clearing the text restores the available catalog. |
+| 13 | A clarification overlay has its own input ownership. Respect native keyboard dismissal first. |
+| 14 | Test exact, ambiguous, near and absent queries. Typing alone cannot open a match. |
+| 15 | Keep search usable while project destinations are loading. |
+| 16 | Show No matching actions for an empty result. Clear or revise the query to recover. |
+| 17 | Distinguish missing project entries from a failed catalog load. Preserve local actions. |
+| 18 | Remove restricted actions after loss of authority. An old result cannot reassign its target. |
+| 19 | Keep the draft while editing. Restore it after dismissing a nested choice. |
+| 20 | Start a changed search at the top and check that the last result can be reached. |
+| 21 | Keep arrow keys with the editor until focus leaves. Check traversal into and back from results. |
+| 22 | Move the D-pad between available results when editing has ended. |
+| 23 | Tap the field, edit, then scroll. A swipe must not activate the row under release. |
+| 24 | Capture editing ownership when PTT starts. Dictating open Projects must fill the field and leave the directory open. |
+| 25 | Verify a long path at both SE-04.directory widths and above the Android keyboard. |
+| 26 | Provide a readable placeholder and focus indication. Do not log private search terms. |
+| 27 | TestActionBrowserAndExclusiveDictation, TestActionQueryGrammar and TestSingleLineDictationReplacesPartialAtCaret. |
+| 28 | V19. Hardware keyboard, IME and device microphone remain separate comparisons. |
+
+## SE-04.choice · Destination clarification
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-04.choice r1. |
+| 2 | Multiple destinations match. Which would you like to open? or Did you mean one of these destinations? |
+| 3 | Overlay on the invoking page or SE-04.directory. |
+| 4 | Enter on ambiguity or a suggested match. Cancel restores the invoking destination. |
+| 5 | Route one explicit choice to its current owner. |
+| 6 | Compare narrow and wide presentation with and without speech feedback. |
+| 7 | Only currently available targets may run. Preserve all confirmation requirements. |
+| 8 | Capture candidate addresses, operation kinds and paths. Rebuild the catalog on activation. |
+| 9 | Choose by current address. A missing address opens an unavailable notice. |
+| 10 | Withdraw one duplicate before selecting by ordinal. Never substitute another target. |
+| 11 | Show the prompt, numbered kinds and paths, then Cancel. |
+| 12 | A single suggestion still requires selection. Only one exact navigation match can open automatically. |
+| 13 | Keep choices modal. An outside press dismisses without activating the underlying control. |
+| 14 | An ambiguous follow-up keeps the chooser open. An absent destination permits a retry. |
+| 15 | If project destinations are loading, explain the delay and allow cancellation. |
+| 16 | With no matching address keep the previous destination and show the no-match message. |
+| 17 | Recheck stale network destinations before invocation. Return to a valid page on failure. |
+| 18 | Revoke access after displaying choices. Check a stale entry and fresh command availability. |
+| 19 | Retain the underlying search draft and restore it on cancel. |
+| 20 | Keep Cancel reachable after long numbered paths. Preserve the underlying page. |
+| 21 | Tab through choices and Cancel. Verify reverse order and keyboard activation. |
+| 22 | Check directional focus, a single activation and Back. |
+| 23 | Tap inside empty space, then outside the overlay. Only the second tap should dismiss. |
+| 24 | Compare number, ordinal, unique name, path and cancel. Only final speech can dispatch. |
+| 25 | Center the chooser at two thirds of viewport width and height. Verify 360 and 1280 pixel displays. |
+| 26 | Speak contextual options only when enabled. Keep private choice labels out of diagnostics. |
+| 27 | TestActionBrowserAndExclusiveDictation, TestVoiceChoiceKeepsProjectContext and TestDiscoveredHostNavigationExpires. |
+| 28 | V19. Rendered comparisons use synthetic inputs. Live speech and assistive controls remain open. |
+
+## SE-04.spoken · Spoken action choices
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-04.spoken r1. |
+| 2 | Enable spoken action choices or Disable spoken action choices. |
+| 3 | Settings → Voice Commands below Browse available commands. |
+| 4 | Use the inline preference button. Remain on the Settings card. |
+| 5 | Read the clarification prompt and contextual options when enabled. |
+| 6 | Check a platform speech callback, Linux espeak-ng or espeak and an installation without either. |
+| 7 | Availability follows local speech support. Speech adds no action permission. |
+| 8 | Read the active display preference SpokenChoices and available local output. |
+| 9 | Save the changed preference. Starting another announcement stops the preceding one. |
+| 10 | Verify the label after saving and reopening Settings. Compare saved state after restart. |
+| 11 | Read numbers, kinds and paths in displayed order. |
+| 12 | Label the button with the action appropriate to the saved value. |
+| 13 | No extra dialog. Exercise the effect through SE-04.choice. |
+| 14 | Cancel must stop feedback. Failure to speak cannot select a destination. |
+| 15 | The Linux fallback has a 45 second limit. No remote synthesis is required. |
+| 16 | With no compatible output, omit the preference and retain visible choices. |
+| 17 | Check offline operation with an available local engine. |
+| 18 | A spoken option withdrawn during playback still requires fresh eligibility on activation. |
+| 19 | Persist only the setting. Keep announcements and user utterances out of persistent logs. |
+| 20 | No paging on this control. Reach it by scrolling the Settings card. |
+| 21 | Use forward and reverse Tab. Activate once, then check the updated label. |
+| 22 | Exercise D-pad selection and Back without toggling a second time. |
+| 23 | Tap once and compare the visible state. A drag may only scroll. |
+| 24 | The preference controls clarification feedback. Dictation and command capture retain independent input ownership. |
+| 25 | Check the complete enable and disable labels at narrow and wide widths. |
+| 26 | Use synthetic names for audible tests. Verify no speech is requested on a disabled preference. |
+| 27 | TestVoiceChoiceKeepsProjectContext checks contextual speech and cancellation through an inert callback. TestSettingsContentIncludesAllSections checks the parent. |
+| 28 | V19. Physical output, installed engine failure and saved preference recovery remain open. |
+
+## CL-08.cancel · Cancel worker removal
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-08.cancel r1. |
+| 2 | Cancel, first control on the Remove … from cluster? review. |
+| 3 | Cluster → Worker settings → Remove from cluster → Cancel. |
+| 4 | Reach the review by the worker link. Check return to the preceding worker page on cancellation. |
+| 5 | Discard a review without sending its signed action or transferring it to a new target. |
+| 6 | Use a disposable registration or an inert recorder on Linux. Verify touch independently on an isolated phone. |
+| 7 | Opening the review requires an authorized worker. Cancellation itself requires no new grant. |
+| 8 | Compare the selected worker fingerprint and cluster on entry and verify unchanged local membership on exit. |
+| 9 | Cancel calls clusterBack. It does not create a policy receipt. |
+| 10 | Reopen the same route and deliver the old confirmation. Reject it even when the stack slot was reused. |
+| 11 | Cancel precedes the title, affected pools, permanence warning and Confirm removal. |
+| 12 | Check initial focus on Cancel. No Refresh action belongs inside this decision. |
+| 13 | Cancel closes the child. Reopening creates a separate review with its own controls. |
+| 14 | Recheck the worker after a directory change. Reusing the same hostname cannot reinstate a dismissed decision. |
+| 15 | Compare cancellation before submission with an already pending request. Exiting cannot retract a committed receipt. |
+| 16 | An absent administrator prevents a new authorized review. Never show an unrelated worker instead. |
+| 17 | Cancel an offline review. Restoring connectivity must leave the worker enrolled. |
+| 18 | Withdraw access during review. Check the old button after the affected stack closes. |
+| 19 | No free text or retained consent. Drop every dismissed choice. |
+| 20 | Scroll the warning, then return to Cancel. Check the previous page bookmark after leaving. |
+| 21 | Inspect the first focus, Tab to the final action and reverse before activation. |
+| 22 | Check D-pad return and Back separately. Verify neither confirms removal. |
+| 23 | Tap Cancel, reopen, then deliver a delayed event to the original confirmation using an inert callback. |
+| 24 | Voice can navigate to review. There must be no direct removal command in the catalog. |
+| 25 | Compare narrow and wide layouts with a full worker fingerprint and long pool list. |
+| 26 | Keep Cancel and Confirm removal distinct in text. Use only synthetic identifiers in evidence. |
+| 27 | TestClusterReviewReplacement exercises the two buttons. TestClusterRoleWithdrawal exercises an affected settings stack. |
+| 28 | V21. [Inert replacement check](../../journal/2026-12-25.md#cancelled-cluster-controls) passed. Complete installed disposal, controller focus and receipt checks remain open. |

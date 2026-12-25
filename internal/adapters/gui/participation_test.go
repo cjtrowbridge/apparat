@@ -380,3 +380,15 @@ func TestPolicyChooserTargets(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestPolicyWords(t *testing.T) {
+	for _, width := range []int{360, 390, 1280} {
+		g := inventoryGame(t, width, 844)
+		f := clusterFrame{route: domain.ClusterRoute{Page: "settings"}, page: domain.ClusterPage{Title: "Cluster settings", Detail: "Choose an authenticated worker with administrator access to configure cluster policy."}}
+		if strings.Join(strings.Fields(g.clusterPageTitle(&f).Label), " ") != f.page.Title ||
+			strings.Join(strings.Fields(g.clusterPageDetail(&f).Label), " ") != f.page.Detail {
+			t.Error("split policy words", width)
+		}
+		g.Close()
+	}
+}

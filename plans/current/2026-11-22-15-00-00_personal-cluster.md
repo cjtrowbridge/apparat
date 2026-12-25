@@ -264,3 +264,9 @@ Test the limits of lost-device recovery with disposable identities. After worker
 For Phase 10 and M0 / V21, compare CL-04 people, groups, individual roles, membership, access and pool assignment. Check that personal identities with matching display names stay distinguishable in the chooser and review. Use a disposable routed worker to verify a paused worker or a withdrawn and restored grant cannot accept a delayed edit. Exercise the rendered command paths at two widths. Keep production policy unchanged.
 
 [Policy review targets](../../journal/2026-12-25.md#policy-review-targets) records a reproduced local withdrawal failure and separate rendered checks. [CL-04.people](../../docs/ui/surface-register.md#cl-04people--people-and-groups) through CL-04.access document the verification requirements and remaining physical permissions work.
+
+### Stage 0.7 · Policy typography and settings return
+
+For M0 / V19–21 and Phase 10, trace both gear routes and the voice command directory on the Pixel. Correct ordinary word splitting observed on the 0.2.83 Cluster settings page. Preserve full public identifiers and the original confirmation target. Compare with rendered tests on narrow and wide layouts.
+
+[0.2.83 delivery](../../journal/2026-12-25.md#0283-delivery) and [Pixel gear and search checks](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) passed the local routes. The split-word regression reproduced at two widths. Three race runs passed after the correction. CL-13 and SE-04 now have individual page records. Keep authenticated hardware checks separate.

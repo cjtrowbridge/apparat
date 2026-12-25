@@ -8,6 +8,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"image"
 	"image/color"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -305,22 +306,37 @@ func (game *Game) detailPanePreferredWidth() int {
 
 func (f *clusterFrame) policyText() bool {
 	switch f.route.Page {
-	case "settings", "user", "group", "people", "access", "pool-add-user", "pool-policy":
+	case "settings", "remove-worker", "user", "group", "people", "access", "pool-add-user", "pool-policy":
 		return true
 	}
 	return f.form != nil && f.form.Confirm != ""
 }
 
+// Leave ordinary line breaks to the widget. Only unbroken identifiers
+// longer than the pane need extra breaks before layout.
+var policyWord = regexp.MustCompile(`\S+`)
+
+func fitPolicyWords(text string, face ebitentext.Face, width int) string {
+	return policyWord.ReplaceAllStringFunc(text, func(word string) string {
+		return wrapSelectorLabel(word, face, width)
+	})
+}
+
 func (g *Game) clusterPageTitle(f *clusterFrame) *widget.Text {
 	title := f.page.Title
-	if f.policyText() || f.route.Page == "performance" && f.route.Target != "" {
+	if f.policyText() {
+		title = fitPolicyWords(title, *g.pageTitleFace, max(120, g.detailPanePreferredWidth()-72))
+	} else if f.route.Page == "performance" && f.route.Target != "" {
 		title = wrapSelectorPath(title, *g.pageTitleFace, int(g.detailTextMaxWidth()))
 	}
 	return widget.NewText(widget.TextOpts.Text(title, g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(max(1, g.detailPanePreferredWidth()-24))))
 }
 
 func (g *Game) clusterPageDetail(f *clusterFrame) *widget.Text {
-	records := f.policyText() || f.route.Page == "performance" && f.route.Target != ""
+	if f.policyText() {
+		return g.detailText(fitPolicyWords(f.page.Detail, *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth())))
+	}
+	records := f.route.Page == "performance" && f.route.Target != ""
 	if !records && f.route.Page != "sync" && f.route.Page != "task" && f.route.Page != "inference-task" {
 		return g.detailText(f.page.Detail)
 	}

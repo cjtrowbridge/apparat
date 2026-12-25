@@ -376,3 +376,16 @@ func (g *Game) clusterOptionLabel(f *clusterFrame, label string) string {
 	}
 	return label
 }
+
+// A stack slot can be reused after Back. Accept only a button belonging
+// to the exact option list that is still displayed.
+func (g *Game) clusterOptionButtons(c *widget.Container, f *clusterFrame) {
+	for i := range f.page.Options {
+		opt := &f.page.Options[i]
+		g.projectButton(c, g.clusterOptionLabel(f, opt.Label), func() {
+			if g.clusterTop() == f && g.shell.Snapshot().ActiveTab().ID() == hud.TabCluster && i < len(f.page.Options) && &f.page.Options[i] == opt {
+				g.clusterSelect(*opt)
+			}
+		})
+	}
+}

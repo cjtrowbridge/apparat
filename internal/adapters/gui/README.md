@@ -80,7 +80,7 @@ Android GUI APKs use the `cmd/apparatmobile` binding package plus the tracked `a
 - `dependencies.go`: Records the package dependency boundary.
 - `ebiten_shell.go`: Updates and draws the Ebitengine HUD shell.
 - `ebiten_shell_test.go`: Verifies updates and draws the Ebitengine HUD shell.
-- `layout_bounds.go`: Computes bounded tab and content geometry. For Performance records, wrap the filename and literal lines to the measured width before the widget scans them. Preserve the unwrapped source for pagination and export. TestCaptureRecordLayout checks a record over 64 KiB and the original cursor.
+- `layout_bounds.go`: Computes bounded tab and content geometry. For Performance records, wrap the filename and literal lines to the measured width before the widget scans them. Preserve the unwrapped source for pagination and export. TestCaptureRecordLayout checks a record over 64 KiB and the original cursor. Policy pages split long identifiers before layout and leave ordinary words to the widget. TestPolicyWords covers the heading and instructions, while TestPoolIdentifierBounds checks long public values.
 - `selector_list.go`: Keeps repository entry actions fixed above the scrollable checkout list in both selector layouts.
 - `master_detail.go`: Builds selector and content-panel widgets.
 - `research_contributions.go`: Builds and sorts local mock research contribution rows.
@@ -181,7 +181,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 - `arcade_focus.go`: maps the same cursor onto embedded gallery controls and settings.
 - `directional_focus_test.go`: exercises the rendered tabs, scroll reveal, edit ownership and gallery handoff.
 
-- `action_screen.go`: Fullscreen search, clarification, local spoken prompts and input focus. Performance commands use the worker and cluster, file name or recording revision. Older attached services get independent page-scoped choices. Keep the visible ID suffix on wrapped labels.
+- `action_screen.go`: Fullscreen search, clarification, local spoken prompts and input focus. Performance commands use the worker and cluster, file name or recording revision. Older attached services get independent page-scoped choices. Keep the visible ID suffix on wrapped labels. Builds the Cluster option buttons and rechecks the exact option before dispatch, including after the stack reuses a cancelled review slot.
 
 - `action_catalog.go`: Enumerates current navigation targets and revalidates the stable address before activation.
 
@@ -196,6 +196,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 
 - `cluster_pages.go`: Renders the gear and cluster detail navigation. TestClusterRecoveryConfirmation verifies that a deferred submission still belongs to the open form after navigation or permission changes.
 - `cluster_pages_test.go`: Verifies settings navigation and Back on wide and narrow layouts. TestClusterRoleWithdrawal renders a demotion while a policy, remote network or download confirmation is open. It checks stale command rejection, detached replies and reentry at 390 and 1280 pixels. TestDiscoveryDeviceBack checks the selected host, search, list and single browser shutdown. TestClusterConnectionStates checks inference freshness and both workload capabilities independently of successful transport.
+- `cluster_review_test.go`: TestClusterReviewReplacement renders inert worker removal reviews, cancels and reopens them and checks that only the current confirmation reaches its recorder. Run with the HUD tests. No worker or real policy command is involved.
 - `device_directory.go`: projects synchronized GUI peers above workers, resolves device pool menus against the worker that owns the policy and lists assigned devices on routing pages. On service updates it dismisses stale worker pages and forms after a role, identity or membership change. The owner still decides requests already sent.
 
 - `pool_tabs.go`: renders Devices, Tasks and Authorized users below the pool heading. It keeps filters and sort direction on the navigation frame. Task and device details use the existing detail stack and authorization paths. Discovery compares advertised hostnames with the saved worker and personal-device directory before offering navigation, pairing or claiming.

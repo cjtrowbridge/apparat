@@ -528,3 +528,13 @@ For Phase 10 and M0 / V21, compare CL-04 people, groups, individual roles, membe
 [Policy review targets](../../journal/2026-12-25.md#policy-review-targets) records a reproduced local withdrawal failure and separate rendered checks. [CL-04.people](../../docs/ui/surface-register.md#cl-04people--people-and-groups) through CL-04.access document the verification requirements and remaining physical permissions work.
 
 [0.2.82 Android delivery](../../journal/2026-12-25.md#0282-delivery) verified local chooser focus and return. The [packaged Linux chooser](../../journal/2026-12-25.md#packaged-new-project-on-linux) reached the worker credential list in isolation. The Android remote case remains open.
+
+### Stage 0.7 · Policy typography and settings return
+
+For M0 / V19–21 and Phase 10, trace both gear routes and the voice command directory on the Pixel. Correct ordinary word splitting observed on the 0.2.83 Cluster settings page. Preserve full public identifiers and the original confirmation target. Compare with rendered tests on narrow and wide layouts.
+
+[0.2.83 delivery](../../journal/2026-12-25.md#0283-delivery) and [Pixel gear and search checks](../../journal/2026-12-25.md#pixel-cluster-gears-and-command-directory) passed the local routes. The split-word regression reproduced at two widths. Three race runs passed after the correction. CL-13 and SE-04 now have individual page records. Keep authenticated hardware checks separate.
+
+For Stage 0.5, 0.7 and M0 / V21 also test delayed Cluster page option clicks after returning from a review and reusing its stack slot. Use inert callbacks only for the CL-08 warning and cancellation. Do not resume later stages or retire any installed identity.
+
+[Cancelled Cluster controls](../../journal/2026-12-25.md#cancelled-cluster-controls) reproduced reuse of the prior review slot and passed three rendered race runs after binding the exact option. This covers local dismissal and replacement only.
