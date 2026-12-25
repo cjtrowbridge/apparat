@@ -422,3 +422,5 @@ workspace_review.go also parses the current local history and branch lists for w
 model_labels.go and model_picker.go share the displayed selection for delayed Save actions. A scope default also binds the reviewed default. A retry after changing scope or the expected default gets a separate operation. chat_context_picker.go checks the model, default and latest window limit. chat_thinking.go checks the current model version and fresh levels. TestContextTarget and TestThinkingTarget simulate withdrawn options in both scopes.
 
 chat_terminal_approval.go ties a choice to its open permission review. chat_terminal_layout.go releases that review on dismissal. chat_terminal.go checks the chat, terminal, host, environment, prior permission and Global ownership again after a pending read. Reopen Chat permissions after a change.
+
+master_detail.go stretches the local Comrades preview composer within the detail card. TestComradesPreviewBounds in selector_panel_test.go checks every current entry at 390 and 1280 pixels for a usable field and a separate Send button. TestSettingsContentIncludesAllSections also checks the development checkout requirement in Diagnostics.

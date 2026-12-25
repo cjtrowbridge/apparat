@@ -622,3 +622,15 @@ Check PR-14 history and branch row parity through V19 action discovery. Resolve 
 PR-11 directory and file controls now have individual records. Total 195 of 309. Check platform-specific storage and physical controls separately.
 
 M0, V20 and Stage 0.5 · [Delayed chat settings](../../journal/2026-12-25.md#delayed-chat-settings) covers PR-09 and PR-18 at two widths. Keep physical permission changes and terminal handoff open.
+
+V02, V14 and V15 · [Offline snapshot and display recovery](../../journal/2026-12-25.md#paired-linux-upgrade-across-80-releases) retained synthetic session data and identities in both display directions. Test rendered history against the older service separately.
+
+M4–M5 and V20 · [Mixed rendered history](../../journal/2026-12-25.md#rendered-0299-client-with-0219-service) recovered separate drafts in Global and Project against the older daemon. Verify interactive hardware separately.
+
+M0, M6, V11–12 · BO-02 through BO-04 trace the current installer and identity boundaries and separate pending shared wizard screens. [Provider interruption](../../journal/2026-12-25.md#first-run-provider-interruption-on-0299) verified a matching retry after a metadata error and voluntary drain of a synthetic Linux worker.
+
+### M0 · V19 and V22 display and register checks
+
+Require a unique 28-field record for every declared child in the migration inventory. Keep unimplemented and untested paths visibly open. The packaged Comrades preview on Linux clipped the mock reply placeholder at 1280 pixels. Reproduce at compact and desktop widths, check each roster entry, and use the available card width without changing input routes or introducing message delivery. Check the development-only qualifier for the existing Diagnostics verification guidance. Preserve the Settings and Comrades destinations in the README and ROADMAP M0 baseline.
+
+[Inventory and packaged controls](../../journal/2026-12-25.md#m0-register-and-packaged-controls) cover all 309 declarations. The [preview sizing correction](../../journal/2026-12-25.md#reply-field-and-diagnostics) checks each conversation at two widths. The M0 measurement and hardware criteria remain open.

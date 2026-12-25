@@ -107,3 +107,5 @@ The global chat picker and voice directory identify choices by model. Same-name 
 
 Global chat shows a checklist under each pending turn and a Show progress control after each reply. Keyboard, D-pad, touch and the action directory share the completed-turn toggle.
 When the host provides offline message speech, the selected conversation row includes Play or Stop in the same focus sequence as Copy. Check TestChatSpeech and the controller map.
+
+The Verify row in content.go describes contributor checks requiring a development checkout. Viewing that row never runs a command. TestSettingsContentIncludesAllSections in the GUI package checks its rendered text.

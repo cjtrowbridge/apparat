@@ -215,3 +215,5 @@ Use the D-pad or Tab to reach Interrupt, the arrow buttons and the size choices 
 In Projects, use Review file deletion, Review draft removal, Review edit cancellation, Review branch switch and Review conflict resolution to focus the current control. Verify focus by keyboard and D-pad before acting. On a changed document, Cancel becomes Discard changes? after the first activation. For the other operations, wait for the Confirm label. Back or a changed selection invalidates the prior control. Verify two events on the first button never perform the operation. Test controls with a disposable checkout or an inert owner only.
 
 In Projects → Changes, open History or Branches. Use the shared directional route to choose a wrapped row. Matching eight-character commit prefixes expand to full IDs. The command directory offers those same rows while their list is open. Back from commit detail returns to History. Enter on a branch opens review and cannot perform the switch.
+
+In the Comrades preview the reply field fills the space beside Send. Enter and Send do not post a message. Leave the editor before moving between conversations with the D-pad.

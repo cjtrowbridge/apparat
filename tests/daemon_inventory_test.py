@@ -195,9 +195,7 @@ class InventoryTest(unittest.TestCase):
                 named = set(re.findall(r'\bTest[A-Z]\w*',fields[26][1]))
                 self.assertTrue(named)
                 self.assertFalse(named-tests, 'Missing test declarations: '+str(sorted(named-tests)))
-        required = {'BO-01.connect','CL-05.alert','PR-16.runs','PR-11.directory','PR-15.isolated',
-                    'AG-02.terminal','PR-16.delete','CL-02.route',
-                    'AG-02.sessions','CL-02.devices','PR-05.registration'}
-        required.update(key for key in children if key.startswith(('CL-01.','CL-02.','CL-03.','CL-05.','CL-06.','CL-07.','CL-09.','CL-10.','CL-12.','CL-14.','PR-10.','PR-19.')))
-        required.update({'CL-04.settings','PR-12.conflict'})
-        self.assertFalse(required-records, 'Missing detailed records: '+str(sorted(required-records)))
+        self.assertTrue(children, 'No declared surface records')
+        self.assertEqual(len(children), sum(len(names.split()) for _,names in rows),
+                         'Duplicate child declaration')
+        self.assertSetEqual(children, records)

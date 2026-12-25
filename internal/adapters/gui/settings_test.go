@@ -26,7 +26,7 @@ func TestSettingsContentIncludesAllSections(t *testing.T) {
 	content := buildSettingsContentForTest(t, game)
 	labels := collectTextLabels(content)
 
-	for _, want := range []string{"UPDATES", "VOICE COMMANDS", "APPEARANCE", "NAVIGATION AND WINDOW", "SPEECH RECOGNITION", "BINDINGS", "DIAGNOSTICS"} {
+	for _, want := range []string{"UPDATES", "VOICE COMMANDS", "APPEARANCE", "NAVIGATION AND WINDOW", "SPEECH RECOGNITION", "BINDINGS", "DIAGNOSTICS", "Verify: Development checkout required. Run make verify && make check-docs"} {
 		if !containsLabel(labels, want) {
 			t.Fatalf("settings labels missing %q in %#v", want, labels)
 		}

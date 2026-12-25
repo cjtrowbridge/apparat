@@ -257,6 +257,7 @@ func (game *Game) buildSectionContainer(section hud.Section) *widget.Container {
 
 func (game *Game) chatComposer() *widget.Container {
 	composer := widget.NewContainer(
+		widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})),
 		widget.ContainerOpts.Layout(widget.NewGridLayout(
 			widget.GridLayoutOpts.Columns(2),
 			widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{true}),

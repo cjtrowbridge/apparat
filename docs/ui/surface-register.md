@@ -6846,3 +6846,3435 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Explain token units and scope without exposing the underlying prompt. |
 | 27 | TestRenderedContextSelection and TestContextTarget. |
 | 28 | V20. Simulated capacity drop and default changes passed. Verify a real two-display default race. |
+
+## BO-02.welcome · Welcome
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.welcome r1. |
+| 2 | Welcome · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Welcome |
+| 4 | Launch first run. Return to the installer on Cancel. |
+| 5 | Explain persistent work, privacy, power and storage before setup. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | node_first_run.configuration checks a versioned request before installation. |
+| 9 | Configuration validation reads the profile without creating a root. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | Show detected roots and available routes by account. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | An unsafe or unrecognized profile cannot initialize a node. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Support local preflight with no network. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Welcome. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Never disclose keys while listing installations. |
+| 27 | TestTerminalIdentitySetup covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Compare first launch on a new host and one with multiple roots. |
+
+## BO-02.adoption · Adopt existing installation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.adoption r1. |
+| 2 | Adopt existing installation · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Adopt existing installation |
+| 4 | Choose an existing root from discovery. Back returns to the root list. |
+| 5 | Reuse verified keys and data without merging roots. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | node_lifecycle.inspect_root and the stopped installation inventory. |
+| 9 | Fresh initialization refuses an existing root. Adoption requires independent continuity checks. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | Compare path, role, version and fingerprint for each candidate. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | Reject a missing key alongside existing state. Never select by newest timestamp. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Require recovery if the chosen root changes before acceptance. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Adopt existing installation. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Redact user paths from diagnostics. |
+| 27 | TestSetupContinuity covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Exercise two valid roots, one damaged root and cancellation. |
+
+## BO-02.profile · Installation profile
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.profile r1. |
+| 2 | Installation profile · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Installation profile |
+| 4 | Choose a role after preflight. Return to the profile summary. |
+| 5 | Distinguish a worker from a desktop relay and disclose background work. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | Format 1 accepts relay or a worker request with explicit interfaces, owner and protection. |
+| 9 | initialize validates the request and staged generation. A dry run reports planned. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | Show intended role and required components. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | Relay requires a desktop generation. Unattended protection is specific to fresh worker setup. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Keep setup private when a dependency is missing. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Installation profile. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Never display the raw setup request in error details. |
+| 27 | TestFreshWorker covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Compare installer and GUI roles including a relay without compute. |
+
+## BO-02.storage · Storage locations
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.storage r1. |
+| 2 | Storage locations · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Storage locations |
+| 4 | Inspect release and data locations before staging. Return to preflight. |
+| 5 | Keep program files, data, recovery and model capacity separate. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | node_first_run.initialize validates destination relationships and parent directory. |
+| 9 | Review paths and generation without creating data during dry run. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | Show each actual volume and required and available bytes. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | Reject nested release and data directories or a missing parent. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Refresh free space before staging and after interruption. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Storage locations. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Keep private paths local to the owner. |
+| 27 | TestDefaultRootAvoidsSourceDirectoryName covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Check volume pressure separately on program, backup and model stores. |
+
+## BO-02.service · Local service
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.service r1. |
+| 2 | Local service · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Local service |
+| 4 | After staging, connect to the private owner. Return on startup failure. |
+| 5 | Prove the expected process owns the selected installation. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | node_first_run.desktop compares desktop-status PID with the process it started. |
+| 9 | Start the private service, attach the setup display and stop that temporary owner on exit. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | Separate temporary setup from ongoing supervision. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | Do not attach if the owner exits or the reported PID differs. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Local setup can proceed without an available worker. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Local service. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Never include the local connection capability in a report. |
+| 27 | TestDesktopServiceDiscovery covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Check supervisor restart and reconnect from the shared step. |
+
+## BO-02.cancel · Cancel setup
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.cancel r1. |
+| 2 | Cancel setup · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Cancel setup |
+| 4 | Leave before a write or close the interactive setup display. |
+| 5 | Exit without silently discarding an existing installation. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | The first-run receipt and stopped-root checks distinguish partial setup. |
+| 9 | The desktop wrapper terminates its temporary owner on exit. It does not erase the root. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | Explain prior durable work and outstanding steps. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | Do not present cancellation as a rollback of recorded choices. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Reopen the same setup after a lost client connection. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Cancel setup. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Do not show passwords in the interrupted-step summary. |
+| 27 | TestInterruptedIdentitySave covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Try exit before and after each durable choice. |
+
+## BO-02.resume · Resume setup
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-02.resume r1. |
+| 2 | Resume setup · proposed L03 label, verify before adoption. |
+| 3 | First run → installation → Resume setup |
+| 4 | Reopen an interrupted request and return to its last verified state. |
+| 5 | Avoid recreating keys or repeating completed setup. |
+| 6 | Linux installer baseline. Shared graphical step pending. |
+| 7 | Installation owner with private local paths. Check exclusive access before changing state. |
+| 8 | first-run.json binds request digest, generation, installation and role. |
+| 9 | Acquire the release lock, compare the catalog and verify any completed fingerprint. |
+| 10 | Recheck the installation and first-run receipt on re-entry. |
+| 11 | List recovered progress and the next unfinished operation. |
+| 12 | Offer a non-writing inspection first. Require explicit choice to continue. |
+| 13 | Return to the installation review after the step. No automatic elevation. |
+| 14 | Reject a different request or a changed installation while waiting for the lock. |
+| 15 | Identify the current installation step before awaiting an owner response. |
+| 16 | An absent receipt establishes no prior progress. |
+| 17 | Retries use matching inputs. Inspect mismatches before another attempt. |
+| 18 | Deny foreign ownership and leave unrelated data untouched. |
+| 19 | Resume only the matching request. Keep committed records through cancellation. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Resume setup. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Show continuity results without printing the receipt payload. |
+| 27 | TestStartupUsesSavedProtection covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Compare GUI and CLI continuation after a second client intervenes. |
+
+## BO-03.device · Apparat node keys
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.device r1. |
+| 2 | Apparat node keys · verify native caption by platform. |
+| 3 | First run → identity → Apparat node keys |
+| 4 | Private display consent → Apparat node keys. Return to setup on denial. |
+| 5 | Choose existing keys or initialize exactly one new device. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | Device manifest and key pointer under the installation root. |
+| 9 | Create a new node identity only after the explicit setup choice. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Separate recovery from Generate new keys. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | With previous state and a missing pointer enter recovery. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | An unreachable cluster does not imply the local key is missing. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Apparat node keys. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Show the public fingerprint separately from private key material. |
+| 27 | TestMissingPointerOnlyOffersRecovery covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Check a damaged root on each supported OS. |
+
+## BO-03.protection · Protect node key
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.protection r1. |
+| 2 | Protect node key · verify native caption by platform. |
+| 3 | First run → identity → Protect node key |
+| 4 | Create a new node identity → Protect node key. Return to key setup. |
+| 5 | Confirm the selected custody and subsequent unlock behavior. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | Device key store and the applicable OS credential backend. |
+| 9 | Confirm protection, then persist the protected key. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Show unlock requirements and repeat passphrase where required. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Reject different confirmation values and unavailable protection. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | Retain the selected protection on reboot or backend failure. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Protect node key. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Mask both entries and prohibit logging the input. |
+| 27 | TestStartupUsesSavedProtection covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Verify denial and backend loss on hardware. |
+
+## BO-03.recovery · Recover node identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.recovery r1. |
+| 2 | Recover node identity · verify native caption by platform. |
+| 3 | First run → identity → Recover node identity |
+| 4 | Open recovery from missing or unreadable key state. Cancel without replacing the key. |
+| 5 | Recover only the expected device identity. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | Saved manifest, key pointer and independently supplied backup. |
+| 9 | Check the recovered public identity before restoring the private store. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Distinguish missing key, invalid backup and unavailable credential store. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Reject a backup for another identity. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | Keep recovery available offline. Do not initialize a replacement on retry. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Recover node identity. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | No backup contents in screenshots or diagnostic bundles. |
+| 27 | TestIdentityRejectsMalformedPrivateFiles covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Repeat backup rejection on mobile and desktop. |
+
+## BO-03.hostname · Name this device
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.hostname r1. |
+| 2 | Name this device · verify native caption by platform. |
+| 3 | First run → identity → Name this device |
+| 4 | Follow local identity setup or device rename and return to the same installation. |
+| 5 | Choose a recognizable name while retaining the device ID. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | The installation hostname store owns the current label. |
+| 9 | Save a label only after validation. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Separate the display name from the immutable fingerprint. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Reject invalid names and show the last accepted label. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | Rename does not require a worker round trip. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Name this device. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Avoid using a real hostname in published fixtures. |
+| 27 | TestDeviceNameSetupPersists covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Verify keyboard dismissal and duplicate names after roaming. |
+
+## BO-03.interfaces · Select network interfaces for Apparat to use
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.interfaces r1. |
+| 2 | Select network interfaces for Apparat to use · verify native caption by platform. |
+| 3 | First run → identity → Select network interfaces for Apparat to use |
+| 4 | After identity setup open network selection. Revisit through Settings. |
+| 5 | Enable only explicitly reviewed listener and transit scope. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | InterfaceSelection and current profile IDs determine the choice. |
+| 9 | Save the checked profiles or save an empty selection for offline use. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | One row per profile with scope and current address. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Refuse changed profiles and retain narrower existing grants on cancellation. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | Re-enumerate after address or link changes. Never substitute wildcard access. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Select network interfaces for Apparat to use. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Redact interface addresses in external evidence. |
+| 27 | TestNetworkSetupAfterIdentity covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Compare the saved scope with active listeners after suspend. |
+
+## BO-03.personal · Your Apparat identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.personal r1. |
+| 2 | Your Apparat identity · verify native caption by platform. |
+| 3 | First run → identity → Your Apparat identity |
+| 4 | Proceed from the device flow to personal creation or unlock. Return with personal access locked on denial. |
+| 5 | Keep device availability independent from personal authority. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | Personal profile and protected personal key are separate from the device store. |
+| 9 | Create or unlock the intended profile and issue the display lease. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Separate screen name, protection and confirmation. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Deny a stale lease after the display closes. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | A local identity may unlock without a reachable worker. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Your Apparat identity. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | No private identity text in diagnostics. Use a generated profile for trials. |
+| 27 | TestDesktopFirstUnlock covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Verify OS-specific enrollment and independent lock actions. |
+
+## BO-03.enrollment · Join my existing cluster
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.enrollment r1. |
+| 2 | Join my existing cluster · verify native caption by platform. |
+| 3 | First run → identity → Join my existing cluster |
+| 4 | Request enrollment and review the pending alert on Cluster. Return to device setup on expiry. |
+| 5 | Allow joining or receiving an identity only with explicit authorization. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | Pending request and the current approving authority own admission. |
+| 9 | Approve, deny or block the specific requesting device. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Show the operation, device details and the five-minute validity period. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Expire a stale request and reject a late decision. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | Reconcile an interrupted acknowledgement before trying again. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Join my existing cluster. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Do not require the operator to relay a secret through chat. |
+| 27 | TestEnrollmentBoundary covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Verify simultaneous alert expiry and denial across physical displays. |
+
+## BO-03.fingerprint · Device fingerprint
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-03.fingerprint r1. |
+| 2 | Device fingerprint · verify native caption by platform. |
+| 3 | First run → identity → Device fingerprint |
+| 4 | Inspect the request details before deciding. Return to the current alert. |
+| 5 | Distinguish devices that share a label. |
+| 6 | Device or personal identity flow. Compare native and terminal paths. |
+| 7 | Check local key custody and the requested identity before proceeding. |
+| 8 | Use the public device identity of the current request. |
+| 9 | Review only. The separate approval action must re-resolve the device. |
+| 10 | Invalidate the view after identity or network scope changes. |
+| 11 | Present the requesting device and intended cluster side by side. |
+| 12 | Preserve any existing value until confirmation. |
+| 13 | Keep any native prompt within the originating identity step. |
+| 14 | Cancel on a mismatched device or a changed registration. |
+| 15 | Keep the prompt pending until the identity owner returns. |
+| 16 | Missing identity information must remain explicit. |
+| 17 | Refresh the request if either endpoint loses contact. |
+| 18 | On denial return without granting additional access. |
+| 19 | Persist only confirmed choices. Clear transient secrets after use. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Device fingerprint. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | Preserve native editor ownership. No voice submission of secrets. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Never include private material beside the public fingerprint. |
+| 27 | TestIndependentWorkerConfirmation covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Check narrow wrapping and a replaced device during review. |
+
+## BO-04.hardware · Hardware inventory
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.hardware r1. |
+| 2 | Hardware inventory · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Hardware inventory |
+| 4 | After identity review open capabilities. Return to the compute summary. |
+| 5 | Separate detected hardware from resources offered for work. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | Current node inventory, host observation age and worker authorization. |
+| 9 | Read inventory without admitting the node to a pool. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Show CPU, RAM and disk by actual host and volume. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | Do not turn a stale capacity report into a readiness claim. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Retain the last observation with its age when contact fails. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Hardware inventory. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Use host labels and totals without unrelated filesystem paths. |
+| 27 | TestInventoryDeviceView covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Compare a fresh report, offline host and a declined compute role. |
+
+## BO-04.gpu · GPU readiness
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.gpu r1. |
+| 2 | GPU readiness · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → GPU readiness |
+| 4 | From capabilities inspect accelerators and return to the same host. |
+| 5 | Distinguish enumerated GPU devices from actual model placement. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | Inventory adapter and the selected runtime probe. |
+| 9 | Inspect VRAM and compatibility. A separate authorized test must identify the executing device. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Report accelerator, memory, driver and fallback state. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | A CPU response does not establish GPU allocation. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Explain missing drivers and keep an unprobed device pending. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm GPU readiness. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Do not copy raw hardware identifiers into telemetry. |
+| 27 | TestKVMGPUInventory covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Verify actual allocation separately under the GPU host approval boundary. |
+
+## BO-04.docker · Docker provider
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.docker r1. |
+| 2 | Docker provider · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Docker provider |
+| 4 | Review managed provisioning before creating anything. Back returns to provider choice. |
+| 5 | Reuse only matching installation-owned containers and volumes. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | node_provider.prepare checks the local Docker socket and installation labels. |
+| 9 | Explicit docker-nvidia setup checks CDI and the pinned image before local container creation. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Review volume, image digest, device access, restart policy and loopback port. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | Refuse unexpected mounts, privileges, broad bindings and unowned data. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Retain the installation for inspection after readiness failure. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Docker provider. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Do not display daemon environment variables or raw inspection records. |
+| 27 | TestKVMGPUInventory checks inventory only. Use test_existing_cdi_checks_gpu_without_restart for the installer. covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Real provisioning and conflicting workload recovery require separate approval. |
+
+## BO-04.ollama · Ollama endpoint
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.ollama r1. |
+| 2 | Ollama endpoint · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Ollama endpoint |
+| 4 | Choose reuse from provider review. Back returns without adopting a service. |
+| 5 | Check metadata at the configured loopback endpoint. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | node_provider.inspect_api reads version and tags with bounded response sizes. |
+| 9 | Existing mode queries metadata. It does not start a container. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Present port, model count and untested inference and external access. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | Reject redirects, malformed metadata and ports outside 1 through 65535. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Retry the identical request after the provider becomes reachable. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Ollama endpoint. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Report metadata counts without model prompts or credentials. |
+| 27 | TestOllamaInventory and test_provider_first_run covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Repeat the synthetic 503 recovery with a real approved installation. |
+
+## BO-04.models · Installed models
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.models r1. |
+| 2 | Installed models · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Installed models |
+| 4 | Follow provider review to the model list. Return to compute setup. |
+| 5 | Explain what is installed and what still needs approval or storage. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | Provider tags and authorized model inventory by digest. |
+| 9 | Existing first-run preparation does not pull models. Setup actions require their own selection. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Include type, context, download size and target disk headroom. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | An installed name alone cannot establish a supported workload. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Retain interrupted progress and offer a fresh retry where supported. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Installed models. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Use synthetic names in published examples. |
+| 27 | TestMatrixSetupRetry covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Compare the first-run presentation with Models by Host under pressure. |
+
+## BO-04.pools · Pool eligibility
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.pools r1. |
+| 2 | Pool eligibility · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Pool eligibility |
+| 4 | Review pool participation after capability selection. Return to the access summary. |
+| 5 | Require independent authorization for scheduling and voting. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | Signed policy and the current admission state of the selected worker. |
+| 9 | Inspect participation. Do not enroll a worker on the basis of provider detection. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Show membership, eligible roles, limits and pending approvals by pool. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | Refuse a stale approval after an authority change. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Explain pending policy or missing owner contact before retry. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Pool eligibility. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Do not expose private queue entries as evidence of eligibility. |
+| 27 | TestInferencePoolEnrollment covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Check an offline voter, a disabled worker and a relay-only installation. |
+
+## BO-04.verify · Verify setup
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.verify r1. |
+| 2 | Verify setup · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Verify setup |
+| 4 | Open readiness from the setup summary. Return to a failed step. |
+| 5 | Separate local identity, provider metadata and reachable authenticated services. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | check_choices compares the stopped database with the approved request. |
+| 9 | Check schema, saved profiles, owner reservation and selected port. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | List observed, skipped and untested checks individually. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | Mismatch leaves setup incomplete. Local installation alone does not prove routing. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Allow local completion with network status explicitly unprobed. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Verify setup. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Keep reports free of grant payloads and key references. |
+| 27 | TestFreshWorker and test_config_and_dry_run covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Correlate the result with a fresh service process and client reconnect. |
+
+## BO-04.finish · Finish setup
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.finish r1. |
+| 2 | Finish setup · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Finish setup |
+| 4 | From verification reconnect to the same installation. Headless users receive follow-up steps. |
+| 5 | Confirm durable setup and service availability independently. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | The final first-run receipt records the verified fingerprint. |
+| 9 | Finish initialization before separate activation and supervision. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Show version, effective host role, readiness and pending work. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | Reject a changed fingerprint when resuming completed setup. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Retry status after a process restart with the same installation. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Finish setup. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Only show a redacted summary outside the local owner session. |
+| 27 | TestDesktopServiceDiscovery covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Close the setup client and check that authorized services survive. |
+
+## BO-04.skip · Defer compute
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | BO-04.skip r1. |
+| 2 | Defer compute · proposed L03 label, verify before adoption. |
+| 3 | First run → optional compute → Defer compute |
+| 4 | Skip optional provider work and return to verification. |
+| 5 | Allow setup to complete without a provider installation or download. |
+| 6 | Related Linux provider or Cluster control. Integrated wizard pending. |
+| 7 | Use an authorized setup profile. Probe only the intended machine. |
+| 8 | The validated worker request may omit provider. A relay has a separate profile. |
+| 9 | Omit provisioning and leave independent existing installations alone. |
+| 10 | Re-read current capability and policy before applying this choice. |
+| 11 | Distinguish skipped checks from failed or passed probes. |
+| 12 | Allow deferral. Never infer consent from detection. |
+| 13 | Return to capability review with a separate readiness result. |
+| 14 | A skipped step must not change device membership or start new work. |
+| 15 | Show the probe in progress separately from any installation. |
+| 16 | Keep unknown values distinct from zero and unavailable. |
+| 17 | Preserve deferred status across restart until explicitly configured. |
+| 18 | Check for permission loss before submitting a setup action. |
+| 19 | Keep selected intent distinct from successfully configured state. |
+| 20 | Revalidate on step return. Preserve an existing selection by identity. |
+| 21 | Apply UI-02 initial focus and reverse traversal to the graphical step. |
+| 22 | Use UI-01 and UI-02. Back must not confirm Defer compute. |
+| 23 | Check tap isolation while the step changes or another prompt opens. |
+| 24 | No wizard action assumed from a CLI operation. Verify any delivered address under UI-07. |
+| 25 | Compare the step at narrow and desktop widths under UI-08. |
+| 26 | Avoid recording a list of unrelated local providers. |
+| 27 | TestFreshWorker and test_config_and_dry_run covers the related boundary. V19 requires a separate rendered comparison. |
+| 28 | L03 · Verify re-entry from Settings without regenerating identity. |
+
+## PR-02.device · Choose a device
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-02.device r1. |
+| 2 | Choose a device |
+| 3 | Projects → New Project. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Select which machine owns the checkout. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Allow discovery before choosing a host. |
+| 8 | projectHosts combines local identity, personal devices and worker fingerprints. |
+| 9 | chooseProject updates the host and increments the access revision. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | This device and named peers precede Repository source. |
+| 12 | Show the selected owner even when filtering excludes its label. |
+| 13 | Reveal only choices for the current step. |
+| 14 | Reject a removed or relabelled owner. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | This device supplies a local choice without workers. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | After selection focus the source group. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-setup-host carries the host ID and visible device label. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestProjectSetupOwners and TestNewProjectFocusSequence. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-02.search · Search devices
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-02.search r1. |
+| 2 | Search devices |
+| 3 | Projects → New Project. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Limit the visible destination list without changing ownership. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Available before choosing a device. |
+| 8 | Local search string and current projectHosts. |
+| 9 | filterProjectHosts updates display state only. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Single-line query above matching hosts. |
+| 12 | Use an empty value to restore the host list. |
+| 13 | Native prompt when PromptValue is present, otherwise inline input. |
+| 14 | Normalize pasted line breaks. Cancel the native prompt without selection. |
+| 15 | Filter synchronously on the client. |
+| 16 | No matching devices. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | The query persists only with the wizard. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | Initial focus goes to Search devices. |
+| 22 | Keep arrows in the field during text entry. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | Focused input owns dictation. No separate search submission. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestNewProjectNativeSearchInitialFocus and TestNewProjectFocusSequence. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-02.public · Use no credentials
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-02.public r1. |
+| 2 | Use no credentials |
+| 3 | New Project → Bring in a repository → Clone from GitHub → Credentials. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Choose unauthenticated repository access. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | accountOptions reads the chosen host and current provider view. |
+| 9 | Selecting public clears the account and invalidates a prior preview. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Show the current credential choice above provider options. |
+| 12 | Use no credentials selects an empty account. |
+| 13 | Reveal only choices for the current step. |
+| 14 | Check the clone destination again after changing the account. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | Public access can remain selectable with no saved accounts. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-github-account public is scoped to the host. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestLockedKeyringCloneChooser and TestAccountLookupIsScopedToEachTransfer. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-02.private · Use GitHub as @account
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-02.private r1. |
+| 2 | Use GitHub as @account |
+| 3 | New Project → Clone from GitHub → Credentials. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Choose a saved account on the machine that will clone. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | GitProviders reports the accounts available on the selected device. |
+| 9 | A selected account changes the form and clears the preview. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Show provider, account and enrollment limitations separately. |
+| 12 | Refresh credential providers or select a listed account. |
+| 13 | PR-03.enrollment covers adding access. |
+| 14 | Recheck the worker access revision before accepting the account. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | No account must not imply a missing Git installation. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Show keyring or enrollment restrictions without revealing a credential. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-github-account binds host, provider and account. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestLockedKeyringCloneChooser and TestLockedWorkerCloneAccess. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-02.existing · Existing folder
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-02.existing r1. |
+| 2 | Existing folder |
+| 3 | New Project → Bring in a repository → Import method. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Register a working tree already on the selected device. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | The wizard owns importPath. The local checkout validates the selected root. |
+| 9 | Select import to reveal the folder field. Import repo submits separately. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Existing repo folder and local folder controls. |
+| 12 | Remote folder setup displays a preview. |
+| 13 | PR-04.folder opens the platform picker. |
+| 14 | Reject an invalid repository and preserve the source tree. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | An empty path is not a registered project. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-setup-mode import selects the local form. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestNewProjectFocusSequence and TestProjectRegistryLifecycle. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-03.enrollment · Add GitHub account
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-03.enrollment r1. |
+| 2 | ➕ Add GitHub account on the selected host. |
+| 3 | New Project → Clone from GitHub → Credentials. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Add a provider account to the intended host. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | GitProviders reports installation and enrollment capability. GitSession owns the operation. |
+| 9 | Open provider enrollment on the selected host. Installation is a distinct action. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Show provider availability, enrollment reason and host-specific administrator warning. |
+| 12 | Offer account addition only for an installed provider and eligible host. |
+| 13 | Enrollment help may replace the remote enrollment command. |
+| 14 | Reject an expired request. Verify the intended host before adding access. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | Expose installation help when no provider is installed. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | A locked keyring can prevent enrollment while existing accounts remain usable. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-github-account distinguishes enrollment, help and provider installation. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestStagedGitHubEnrollment and TestLockedKeyringCloneChooser. |
+| 28 | V20. Verify a real provider refusal and interrupted callback without publishing codes. |
+
+## PR-03.account · Credentials
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-03.account r1. |
+| 2 | Credentials |
+| 3 | Clone from GitHub → Credentials. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Identify the account that will supply access for this transfer. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | GitProviders reads saved account labels on the checkout host. |
+| 9 | Refresh credential providers or select an account. Clear the previous preview. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | List unauthenticated access, provider accounts and installation help. |
+| 12 | Show the selected account or Using public access without credentials. |
+| 13 | Reveal only choices for the current step. |
+| 14 | Check the selected provider is still present and belongs to this host. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | No saved accounts leaves the public path available. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Display enrollment limitations separately from saved access. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-github-account addresses the provider and account on the chosen host. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestAccountLookupIsScopedToEachTransfer and TestLockedKeyringCloneChooser. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-03.repository · GitHub owner/repo or URL
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-03.repository r1. |
+| 2 | GitHub owner/repo or URL |
+| 3 | Bring in a repository → Clone from GitHub. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Supply the repository source for preview. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | Local form text is parsed by projectgit.RepoName during local preview. |
+| 9 | Editing the source invalidates the matching clone preview. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | One repository entry above destination and credential options. |
+| 12 | Enter the repository directly. Verify any separate repository browser before claiming it. |
+| 13 | Preview clone reveals a proposed destination and account. |
+| 14 | Report malformed input before starting clone. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | An empty source is not an executable request. |
+| 17 | Refresh the host list after lost contact. Review the intended device again. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | Verify initial text focus when clone details appear. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | The focused repository field owns dictation. Activation reads the current source. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestRemoteCloneAcceptsRepositoryAtActivation and TestNewProjectFocusSequence. |
+| 28 | V20. No verified repository browsing or paging in this form. |
+
+## PR-03.checkout · Preview clone and Clone
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-03.checkout r1. |
+| 2 | Preview clone and Clone |
+| 3 | Clone from GitHub → review destination. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Publish one checkout on the selected machine. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | projectSetupRequest supplies local input. The worker owns its remote repository directory. |
+| 9 | After local preview submit SetupLocalProject. A worker clone uses the host operation. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Display destination, account, progress and final result. |
+| 12 | Show Clone only when the local inputs still match the preview. |
+| 13 | Reveal only choices for the current step. |
+| 14 | Cancel or reject destination collisions without replacing existing work. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | No preview means no local clone submission. |
+| 17 | Reconcile the destination after an interrupted clone before retrying. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-host-clone is qualified by host and repository. Verify local action coverage separately. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestOnlyOneCloneCanPublish and TestFailedClonePreservesDestination. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-04.folder · Choose folder…
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-04.folder r1. |
+| 2 | Choose folder… |
+| 3 | Local project creation, import or registration edit. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Choose a parent or an existing working tree. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | ProjectPicker.ChooseFolder or the local directory chooser supplies the path. |
+| 9 | Apply a nonempty picker result to the active field only. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Path field, optional default-location reset and Choose folder… |
+| 12 | Desktop fallback invokes Zenity with portal support. |
+| 13 | The platform folder dialog owns input until dismissed. |
+| 14 | Preserve the previous path on cancellation. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | An empty optional parent can use the default location. |
+| 17 | When the picker is unavailable permit manual entry where supported. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | Restore focus to the path control after native return. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | Native input owns navigation and dictation during folder selection. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestNewProjectFocusSequence covers the form and TestCreateLocalProject covers local creation. |
+| 28 | V20. Verify picker cancellation and late completion after host replacement. |
+
+## PR-04.tree · Android document tree
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-04.tree r1. |
+| 2 | Choose folder… then the Android provider selection UI. |
+| 3 | Local folder field → system picker. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Use only the document tree granted by Android. |
+| 6 | Android-specific URI presentation. Verify grant persistence independently. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | The document provider owns the tree. Apparat retains its content URI. |
+| 9 | A picker result supplies input for separate registration. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Display the provider and folder, preserving opaque document IDs. |
+| 12 | Let the OS restrict selectable folders. |
+| 13 | System UI controls the grant decision. |
+| 14 | Do not treat an opaque URI as a local filesystem path. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | A missing selection must preserve the original folder. |
+| 17 | Show inaccessible storage without redirecting to another root. |
+| 18 | After grant loss require reauthorization. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | Check return focus after the Android document picker closes. |
+| 22 | System Back cancels the picker before closing Apparat navigation. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | Native controls own input. No implicit voice approval. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestProjectRegistryLifecycle covers registration only. |
+| 28 | V20. Grant revocation, provider removal and Android process restart require physical checks. |
+
+## PR-04.register · Import repo
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-04.register r1. |
+| 2 | Import repo |
+| 3 | Local Import method → Existing folder. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Register a valid working tree once and retain its ID. |
+| 6 | HUD project wizard. Check the host capability before showing execution. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | The local project registry stores the validated path and account. |
+| 9 | SetupLocalProject handles import. Save registration updates an existing ID through StoreProject. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Existing repo folder or Registered repo folder with the submission control. |
+| 12 | Enable an executable import on the local host only. |
+| 13 | Reveal only choices for the current step. |
+| 14 | Reject an invalid location and preserve any existing registration. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | An omitted required folder cannot use an arbitrary default. |
+| 17 | Show an unavailable path without discarding the registration. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Keep the wizard temporary until an explicit operation succeeds. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | project-setup-mode import opens the form. Verify the submit route separately. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestProjectRegistryLifecycle and TestCreateLocalProject. |
+| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+
+## PR-04.default · Use as device default
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-04.default r1. |
+| 2 | Use as device default |
+| 3 | Local desktop project account controls. |
+| 4 | Start from New Project. Back returns to Projects. |
+| 5 | Set the preferred account for later local project operations. |
+| 6 | Desktop control in projectAccount. Android has separate account selection. |
+| 7 | Require an active host choice for dependent steps and no operation in progress. |
+| 8 | ProjectDefault supplies the current device preference. |
+| 9 | SetProjectDefault writes the chosen account on this installation. |
+| 10 | A host change clears the previous provider, source, location and preview. |
+| 11 | Account choices and a device default action. |
+| 12 | Use default repo location resets a folder only and is independent. |
+| 13 | Reveal only choices for the current step. |
+| 14 | Check the selected account before persisting the preference. |
+| 15 | Working… and Cancel replace controls during asynchronous project operations. |
+| 16 | An empty account means no credentials. |
+| 17 | Recheck saved access when the keyring becomes available. |
+| 18 | Suppress worker execution when authority is absent. Local access remains separate. |
+| 19 | Read back the saved default after restart. |
+| 20 | Retain the selected host during filtering and scroll to the next enabled step. |
+| 21 | UI-02. Verify progression and reverse traversal from the details. |
+| 22 | D-pad follows the focus chain. Back must not start a checkout. |
+| 23 | Consume one tap per choice and block duplicate submission while busy. |
+| 24 | Verify an explicit default action before claiming directory parity. |
+| 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
+| 26 | Keep private repository, path and account values out of diagnostics. |
+| 27 | TestAccountLookupIsScopedToEachTransfer covers account boundaries. |
+| 28 | V20. Verify device default retention independently of folder defaults. |
+
+## CL-11.hourly · Every Hour
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-11.hourly r1. |
+| 2 | Every Hour |
+| 3 | Cluster → Tasks. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Review the hourly maintenance example without scheduling a job. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Entry point hourly_maintenance. State is not scheduled. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Cluster section every-hour uses the visible task title. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestClusterSelectorHeadingsAreTextAndTasksOwnsTheContentPanel and TestMockSelectorGroupsUseHeadingsColorsAndContentKinds. |
+| 28 | V21. 0.2.99 wide Linux detail passed. Verify compact return and focus. |
+
+## CL-11.daily · Every Day
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-11.daily r1. |
+| 2 | Every Day |
+| 3 | Cluster → Tasks. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Review the daily briefing example without scheduling a job. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Entry point daily_brief. State is not scheduled. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Cluster section every-day uses the visible task title. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestClusterSelectorHeadingsAreTextAndTasksOwnsTheContentPanel and TestMockSelectorGroupsUseHeadingsColorsAndContentKinds. |
+| 28 | V21. 0.2.99 wide Linux detail passed. Verify compact return and focus. |
+
+## CL-11.weekly · Every Week
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-11.weekly r1. |
+| 2 | Every Week |
+| 3 | Cluster → Tasks. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Review the weekly review example without scheduling a job. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Entry point weekly_review. State is not scheduled. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Cluster section every-week uses the visible task title. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestClusterSelectorHeadingsAreTextAndTasksOwnsTheContentPanel and TestMockSelectorGroupsUseHeadingsColorsAndContentKinds. |
+| 28 | V21. 0.2.99 wide Linux detail passed. Verify compact return and focus. |
+
+## CL-11.monthly · Every Month
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-11.monthly r1. |
+| 2 | Every Month |
+| 3 | Cluster → Tasks. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Review the monthly archive example without scheduling a job. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Entry point monthly_archive. State is not scheduled. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Cluster section every-month uses the visible task title. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestClusterSelectorHeadingsAreTextAndTasksOwnsTheContentPanel and TestMockSelectorGroupsUseHeadingsColorsAndContentKinds. |
+| 28 | V21. 0.2.99 wide Linux detail passed. Verify compact return and focus. |
+
+## CL-11.webhooks · Webhooks
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-11.webhooks r1. |
+| 2 | Webhooks |
+| 3 | Cluster → Tasks. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Distinguish an example trigger from a configured listener. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Endpoint is not configured. State is disabled. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Cluster section webhooks only opens the example. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestClusterSelectorHeadingsAreTextAndTasksOwnsTheContentPanel and TestMockSelectorGroupsUseHeadingsColorsAndContentKinds. |
+| 28 | V21. 0.2.99 wide Linux detail passed. Verify compact return and focus. |
+
+## RE-01.yours · Your Research
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.yours r1. |
+| 2 | Your Research |
+| 3 | Research → selector heading. |
+| 4 | Opening Research reveals the heading. Select a child to open details. |
+| 5 | Group the two mock contribution totals. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Heading only, with no activation. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Curing Cancer and Finding Aliens with different compute units. |
+| 12 | No focusable heading command. |
+| 13 | Child rows own their respective detail views. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Skip selector headings when registering section commands. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestMockSelectorGroupsUseHeadingsColorsAndContentKinds and TestEachTabHasMockContent. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## RE-01.opportunities · Other Research Opportunities
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.opportunities r1. |
+| 2 | Other Research Opportunities |
+| 3 | Research → selector heading. |
+| 4 | Opening Research reveals the heading. Select a child to open details. |
+| 5 | Separate candidate opportunities from example contributions. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Heading only, with no activation. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Drug Research, Einstein@Home and NFS@Home. |
+| 12 | No focusable heading command. |
+| 13 | Child rows own their respective detail views. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Skip selector headings when registering section commands. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestMockSelectorGroupsUseHeadingsColorsAndContentKinds and TestEachTabHasMockContent. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## RE-01.cancer · Curing Cancer (2.4 pflops)
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.cancer r1. |
+| 2 | Curing Cancer (2.4 pflops) |
+| 3 | Research → Your Research. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Inspect the mock medical research contribution. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select and sort local Friend Contributions (Mock). |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Personal total 2.4 pflops. Friends use gflops and sort by contribution descending with names breaking ties. |
+| 12 | Friend and Contribution headers control sorting. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Sort the local view without changing fixture data. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Research section curing-cancer opens the example. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestResearchContributionSectionsKeepPersonalContributionSeparate and TestSortedFriendContributionsSupportsBothDirections. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## RE-01.aliens · Finding Aliens (6.2 gflops)
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.aliens r1. |
+| 2 | Finding Aliens (6.2 gflops) |
+| 3 | Research → Your Research. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Inspect the mock signal analysis contribution. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select and sort local Friend Contributions (Mock). |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Personal total 6.2 gflops. Friends use gflops and sort by contribution descending with names breaking ties. |
+| 12 | Friend and Contribution headers control sorting. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Sort the local view without changing fixture data. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Research section finding-aliens opens the example. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestResearchContributionSectionsKeepPersonalContributionSeparate and TestSortedFriendContributionsSupportsBothDirections. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## RE-01.drugs · Drug Research
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.drugs r1. |
+| 2 | Drug Research |
+| 3 | Research → Other Research Opportunities. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Inspect the Drug Research opportunity without joining it. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Status is not enrolled. Budget is not assigned. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Research section drug-research opens the detail. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestMockSelectorGroupsUseHeadingsColorsAndContentKinds and TestEachTabHasMockContent. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## RE-01.einstein · Einstein@Home
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.einstein r1. |
+| 2 | Einstein@Home |
+| 3 | Research → Other Research Opportunities. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Inspect the Einstein@Home opportunity without joining it. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Status is not enrolled. Evidence is mock review pending. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Research section einstein-home opens the detail. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestMockSelectorGroupsUseHeadingsColorsAndContentKinds and TestEachTabHasMockContent. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## RE-01.nfs · NFS@Home
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | RE-01.nfs r1. |
+| 2 | NFS@Home |
+| 3 | Research → Other Research Opportunities. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Inspect the NFS@Home opportunity without joining it. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Status is not enrolled. Evidence is mock review pending. |
+| 12 | Selectable preview. No execution control. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Research section nfs-home opens the detail. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestMockSelectorGroupsUseHeadingsColorsAndContentKinds and TestEachTabHasMockContent. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## CO-01.self · Self
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CO-01.self r1. |
+| 2 | Self |
+| 3 | Comrades → preview selector. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Select the Self example without opening personal profile settings. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Static Self and You rows followed by the reply input. |
+| 12 | Local text input. Send has an empty click handler. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | chat Self resolves within Comrades. Dictation belongs to the focused input. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestEachTabHasMockContent and TestMasterDetailTabsStartWithBlankContentPanels. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## CO-01.roster · NPCs and Comrades
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CO-01.roster r1. |
+| 2 | NPCs and Comrades |
+| 3 | Comrades → preview selector. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | Distinguish fictional guidance from mock trusted contacts. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Librarian under NPCs. Self, Zvyo, Iskra, Puck, Kilo, Glitchi, Pico, Neon, Sprout, Zephyr, Bina, Lumen, Eco, Mira, Veda and Aura under Comrades. |
+| 12 | Skip both headings. Select each of the seventeen rows. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | chat uses the section ID. Headings have no destination. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestEachTabHasMockContent and TestMasterDetailTabsStartWithBlankContentPanels. |
+| 28 | V22. Packaged Linux at 1280×900. Check narrow display return and controller focus. |
+
+## CO-01.detail · Conversation preview
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CO-01.detail r1. |
+| 2 | Selected name with Type a mock reply… and Send. |
+| 3 | Comrades → preview selector. |
+| 4 | Select the named row. Back returns to its group. |
+| 5 | View the selected example while keeping any input local. |
+| 6 | Static HUD preview in the packaged client. |
+| 7 | Local display only. No worker credential or compute grant. |
+| 8 | internal/hud/mockup_sections.go defines the visible fixture. |
+| 9 | Select a section locally without dispatching work. |
+| 10 | No subscription. Rebuild from the bundled definition. |
+| 11 | Selected character, You and a final example reply. Librarian uses a distinct script. |
+| 12 | Text entry does not submit on Enter. Send has no dispatch. |
+| 13 | Read the detail in place or on a narrow child page. |
+| 14 | Switching rows has no external effect. |
+| 15 | Local content is available on selection. |
+| 16 | No partial network result applies to a fixed preview. |
+| 17 | Available offline without a retry command. |
+| 18 | The fixture cannot grant access to a live resource. |
+| 19 | Test switching between contacts with unsent input. No durable transcript expected. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | Resolve the chat by section ID. Preserve text focus during PTT. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Expose the preview status in text and exclude it from live metrics. |
+| 27 | TestEachTabHasMockContent and TestMasterDetailTabsStartWithBlankContentPanels. |
+| 28 | V22. Linux showed all seventeen matching titles. 0.2.99 clipped the placeholder. TestComradesPreviewBounds checks field and button bounds on every row at two widths. |
+
+## PR-05.checkout · Checkout
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-05.checkout r1. |
+| 2 | Checkout |
+| 3 | Projects → selected registered checkout. |
+| 4 | Open the project section. Verify the summary separately from workspace controls. |
+| 5 | Identify the selected working tree and revision. |
+| 6 | Project section metadata. Visibility depends on the current detail renderer. |
+| 7 | The registration must be visible to the current user. |
+| 8 | projectTab projects the current project registry row. |
+| 9 | Read a label only. Do not dispatch a task. |
+| 10 | Refresh from the project owner on catalog reload. |
+| 11 | Branch, detached state or unavailable notice with revision where available. |
+| 12 | Informational row. Check the actual actionable destination separately. |
+| 13 | No child page implied by the row. |
+| 14 | Switching rows has no external effect. |
+| 15 | Wait for the project catalog. |
+| 16 | A branch without a revision shows No commits yet. |
+| 17 | Keep checkout availability distinct from a previously displayed value. |
+| 18 | Remove the projection on access withdrawal. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | The project action opens the selected ID. No independent label action assumed. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Keep paths and configured labels private. |
+| 27 | TestProjectSelectorShowsFullCheckoutLocation and TestProjectRegistryLifecycle. |
+| 28 | V20. Confirm the rendered detail on both owner types and check unavailable external actions. |
+
+## PR-05.manual · Manual Task
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-05.manual r1. |
+| 2 | Manual Task |
+| 3 | Projects → selected registered checkout. |
+| 4 | Open the project section. Verify the summary separately from workspace controls. |
+| 5 | Identify declared entry points separately from an authorized run. |
+| 6 | Project section metadata. Visibility depends on the current detail renderer. |
+| 7 | The registration must be visible to the current user. |
+| 8 | projectTab projects the current project registry row. |
+| 9 | Read a label only. Do not dispatch a task. |
+| 10 | Refresh from the project owner on catalog reload. |
+| 11 | One Manual Task label per Entrypoints item. |
+| 12 | Informational row. Check the actual actionable destination separately. |
+| 13 | No child page implied by the row. |
+| 14 | Switching rows has no external effect. |
+| 15 | Wait for the project catalog. |
+| 16 | No entry points means no manual rows. |
+| 17 | Keep checkout availability distinct from a previously displayed value. |
+| 18 | Remove the projection on access withdrawal. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | The project action opens the selected ID. No independent label action assumed. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Keep paths and configured labels private. |
+| 27 | TestProjectRegistryLifecycle and TestTaskOutputControls cover related registration and task controls. |
+| 28 | V20. Confirm the rendered detail on both owner types and check unavailable external actions. |
+
+## PR-05.vscode · VS Code task label
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-05.vscode r1. |
+| 2 | VS Code task label |
+| 3 | Projects → selected registered checkout. |
+| 4 | Open the project section. Verify the summary separately from workspace controls. |
+| 5 | Display discovered task labels without assuming a local editor is installed. |
+| 6 | Project section metadata. Visibility depends on the current detail renderer. |
+| 7 | The registration must be visible to the current user. |
+| 8 | projectTab projects the current project registry row. |
+| 9 | Read a label only. Do not dispatch a task. |
+| 10 | Refresh from the project owner on catalog reload. |
+| 11 | One row per discovered action label. |
+| 12 | Informational row. Check the actual actionable destination separately. |
+| 13 | No child page implied by the row. |
+| 14 | Switching rows has no external effect. |
+| 15 | Wait for the project catalog. |
+| 16 | Removing the task list clears its projected labels. |
+| 17 | Keep checkout availability distinct from a previously displayed value. |
+| 18 | Remove the projection on access withdrawal. |
+| 19 | Selection belongs to the display. No owner write. |
+| 20 | Scroll the selector to the chosen row. No remote paging. |
+| 21 | Use UI-01 to verify keyboard selection and visible focus. |
+| 22 | Skip headings during D-pad traversal. Back restores the selector. |
+| 23 | Differentiate scroll from row activation. |
+| 24 | The project action opens the selected ID. No independent label action assumed. |
+| 25 | Check long names in a narrow selector and the wide detail column. |
+| 26 | Keep paths and configured labels private. |
+| 27 | TestProjectRegistryLifecycle reads a synthetic tasks file and refreshes it. |
+| 28 | V20. Confirm the rendered detail on both owner types and check unavailable external actions. |
+
+## PR-13.discard · Discard a working tree change
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-13.discard r1. |
+| 2 | No working tree Discard caption verified. |
+| 3 | Projects → workspace Git review. |
+| 4 | Required by the page hierarchy. No confirmed entry in the current checkout controls. |
+| 5 | Distinguish reverting a working file from deleting an unsaved editor draft. |
+| 6 | Unimplemented in the reviewed HUD. Requirements only. |
+| 7 | Require authority for this checkout and operation. |
+| 8 | The checkout owner would supply the current tree and index state. |
+| 9 | No working-tree discard transaction established by PR-12 controls. |
+| 10 | Requery the checkout before and after any operation. |
+| 11 | Review would need the file, base revision and exact loss of changes. |
+| 12 | No enabled control in the reviewed path. |
+| 13 | A separate explicit review is required before mutation. |
+| 14 | Reject a changed tree and return to the current file or branch. |
+| 15 | Future operation must show owner progress. |
+| 16 | Hide when the required target does not exist. |
+| 17 | Resolve a lost acknowledgement before any retry. |
+| 18 | Withdrawal must suppress every write. |
+| 19 | Preserve unrelated work and pending editor drafts. |
+| 20 | Refresh the relevant Git list and preserve selection. |
+| 21 | UI-02 requires safe initial focus on confirmation. |
+| 22 | Back must exit review without mutation. |
+| 23 | Do not chain two taps into acceptance. |
+| 24 | No verified action address. Never redirect to a similarly named draft operation. |
+| 25 | Review at phone and desktop widths before enabling. |
+| 26 | Keep paths, diffs and private Git metadata out of diagnostics. |
+| 27 | TestWorkspaceConfirmationTarget covers adjacent confirmations only. |
+| 28 | V20. Scope decision and owner implementation remain open. No destructive action tested. |
+
+## PR-14.rebase · Rebase a Git branch
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-14.rebase r1. |
+| 2 | No Git branch Rebase caption verified. |
+| 3 | Projects → workspace Git review. |
+| 4 | Required by the page hierarchy. No confirmed entry in the current checkout controls. |
+| 5 | Distinguish a history rewrite from rebasing an editor draft. |
+| 6 | Unimplemented in the reviewed HUD. Requirements only. |
+| 7 | Require authority for this checkout and operation. |
+| 8 | The checkout owner would supply the current tree and index state. |
+| 9 | No branch rewrite, resume or abort transaction verified. |
+| 10 | Requery the checkout before and after any operation. |
+| 11 | Review would need branch, upstream, revision and transaction state. |
+| 12 | No enabled control in the reviewed path. |
+| 13 | A separate explicit review is required before mutation. |
+| 14 | Reject a changed tree and return to the current file or branch. |
+| 15 | Future operation must show owner progress. |
+| 16 | Hide when the required target does not exist. |
+| 17 | Resolve a lost acknowledgement before any retry. |
+| 18 | Withdrawal must suppress every write. |
+| 19 | Preserve unrelated work and pending editor drafts. |
+| 20 | Refresh the relevant Git list and preserve selection. |
+| 21 | UI-02 requires safe initial focus on confirmation. |
+| 22 | Back must exit review without mutation. |
+| 23 | Do not chain two taps into acceptance. |
+| 24 | No verified action address. Never redirect to a similarly named draft operation. |
+| 25 | Review at phone and desktop widths before enabling. |
+| 26 | Keep paths, diffs and private Git metadata out of diagnostics. |
+| 27 | TestWorkspaceGitActions covers the supported history operations only. |
+| 28 | V20. Scope decision and owner implementation remain open. No destructive action tested. |
+
+## CL-08.remove · Remove from cluster
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-08.remove r1. |
+| 2 | Remove from cluster |
+| 3 | Cluster → Worker settings. |
+| 4 | Select a saved worker and return to the current directory. |
+| 5 | Enter a review for one worker without changing participation. |
+| 6 | Permanent retirement path. Verify only with disposable identities. |
+| 7 | Current cluster administrator and non-self target. |
+| 8 | WorkerDirectory supplies the target cluster, fingerprint, display name and policy revision. |
+| 9 | Open remove-worker for the selected fingerprint and cluster. |
+| 10 | Refresh worker and policy projections. Remote peers reconcile on reconnect. |
+| 11 | Worker label and affected pool names. |
+| 12 | Expose removal only for an eligible worker. |
+| 13 | The removal page owns its own Cancel command. |
+| 14 | Reject a changed worker or authority. Require review again. |
+| 15 | Wait for the current directory before presenting the action. |
+| 16 | An absent target cannot be removed. |
+| 17 | Read the signed participation state before retrying after a lost reply. |
+| 18 | Recheck administrator access at execution. |
+| 19 | Never clear files, completed work or usage history on dismissal. |
+| 20 | Do not pull-to-refresh across removal review. |
+| 21 | Check safe Cancel focus and deliberate traversal to confirmation. |
+| 22 | Back cancels the review without a write. |
+| 23 | A navigation click must not confirm the operation. |
+| 24 | remove-worker resolves the device route again at activation. |
+| 25 | Check fingerprint and consequences wrap without hiding Cancel. |
+| 26 | Display the public fingerprint only in authorized review. |
+| 27 | TestPermanentWorkerRetirement covers isolated direct and routed cases. |
+| 28 | V21. No production action. Check rendered disposable review and outstanding obligations separately. |
+
+## CL-08.confirmation · Confirm removal
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-08.confirmation r1. |
+| 2 | Remove the named worker from cluster? Cancel and Confirm removal. |
+| 3 | Cluster → Worker settings. |
+| 4 | Select a saved worker and return to the current directory. |
+| 5 | Explain permanent exclusion and the new-identity requirement. |
+| 6 | Permanent retirement path. Verify only with disposable identities. |
+| 7 | Current cluster administrator and non-self target. |
+| 8 | WorkerDirectory supplies the target cluster, fingerprint, display name and policy revision. |
+| 9 | retireWorker proposes the signed retired participation change via an eligible peer. |
+| 10 | Refresh worker and policy projections. Remote peers reconcile on reconnect. |
+| 11 | Fingerprint, affected pools, routing and voting consequences, pending work and retained files. |
+| 12 | Expose removal only for an eligible worker. |
+| 13 | The removal page owns its own Cancel command. |
+| 14 | Reject a changed worker or authority. Require review again. |
+| 15 | Wait for the current directory before presenting the action. |
+| 16 | An absent target cannot be removed. |
+| 17 | Read the signed participation state before retrying after a lost reply. |
+| 18 | Recheck administrator access at execution. |
+| 19 | Never clear files, completed work or usage history on dismissal. |
+| 20 | Do not pull-to-refresh across removal review. |
+| 21 | Check safe Cancel focus and deliberate traversal to confirmation. |
+| 22 | Back cancels the review without a write. |
+| 23 | A navigation click must not confirm the operation. |
+| 24 | Directory navigation only opens review. Never infer destructive confirmation. |
+| 25 | Check fingerprint and consequences wrap without hiding Cancel. |
+| 26 | Display the public fingerprint only in authorized review. |
+| 27 | TestPermanentWorkerRetirement covers isolated direct and routed cases. |
+| 28 | V21. No production action. Check rendered disposable review and outstanding obligations separately. |
+
+## CL-08.retired · Retired identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-08.retired r1. |
+| 2 | Verify exclusion from active workers. No separate retired history page assumed. |
+| 3 | Cluster → Worker settings. |
+| 4 | Select a saved worker and return to the current directory. |
+| 5 | Keep retired identities out of routing and voting after reconnect. |
+| 6 | Permanent retirement path. Verify only with disposable identities. |
+| 7 | Current cluster administrator and non-self target. |
+| 8 | WorkerDirectory supplies the target cluster, fingerprint, display name and policy revision. |
+| 9 | Read accepted participation and retain historical receipts. |
+| 10 | Refresh worker and policy projections. Remote peers reconcile on reconnect. |
+| 11 | Compare surviving workers and unchanged historical results. |
+| 12 | No ordinary resume command for a retired identity. |
+| 13 | Separate new identity setup is required for reuse. |
+| 14 | Reject a changed worker or authority. Require review again. |
+| 15 | Wait for the current directory before presenting the action. |
+| 16 | An absent target cannot be removed. |
+| 17 | Read the signed participation state before retrying after a lost reply. |
+| 18 | Recheck administrator access at execution. |
+| 19 | Never clear files, completed work or usage history on dismissal. |
+| 20 | Do not pull-to-refresh across removal review. |
+| 21 | Check focus returns to a surviving device or safe ancestor. |
+| 22 | Back cancels the review without a write. |
+| 23 | A navigation click must not confirm the operation. |
+| 24 | Remove commands for the retired fingerprint must disappear. |
+| 25 | Check fingerprint and consequences wrap without hiding Cancel. |
+| 26 | Display the public fingerprint only in authorized review. |
+| 27 | TestPermanentWorkerRetirement covers isolated direct and routed cases. |
+| 28 | V21. No production action. Check rendered disposable review and outstanding obligations separately. |
+
+## GA-01.gallery · STMPCK
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.gallery r1. |
+| 2 | STMPCK |
+| 3 | Top-level tab before Apparat Global Planning Agent. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Browse the current catalog without starting a session. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Open the gallery or navigate its display order. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Use the pinned numeric ID and title list in desktop-inventory.md. |
+| 12 | Selectable tiles, gallery navigation and settings. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. All 18 setup fixtures passed. Check physical controllers, audio and suspension for each title. |
+
+## GA-01.setup · Game setup
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.setup r1. |
+| 2 | Exact catalog title at the top of each setup screen. |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Offer the correct setup for the chosen ID. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Open the indexed title with the play count unchanged. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Per-game choices include Speed, Pace, Level or board size where supported. |
+| 12 | Show start choices or Resume and New game. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. All 18 setup fixtures passed. Check physical controllers, audio and suspension for each title. |
+
+## GA-01.start · Start
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.start r1. |
+| 2 | Start or a game-specific launch choice such as Merge 4 × 4. |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Enter gameplay exactly once on player input. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Activate the selected setup choice and increment Plays once. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Check the selected configuration against the title. |
+| 12 | Respect any additional start step after configuration. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. All 18 setup fixtures passed. Check physical controllers, audio and suspension for each title. |
+
+## GA-01.resume · Resume
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.resume r1. |
+| 2 | Resume |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Recover the saved board without discarding progress. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Select Resume after revisiting the title. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Resume and New game belong to the same saved title. |
+| 12 | Require an existing save and explicit input. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Compare persisted settings before and after resume except for Plays. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. All 18 setup fixtures passed. Check physical controllers, audio and suspension for each title. |
+
+## GA-01.play · Gameplay
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.play r1. |
+| 2 | Current title and game-specific controls. |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Keep active input within the selected game. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Dispatch gameplay through the embedded surface only. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Use per-title score and board displays. Merge shows progress toward 2048. |
+| 12 | Check applicable movement, undo and display controls. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Verify gestures do not change HUD tabs or operate the terminal. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. All 18 setup fixtures passed. Check physical controllers, audio and suspension for each title. |
+
+## GA-01.pause · Pause
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.pause r1. |
+| 2 | Pause |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Suspend the running game where supported. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Explicit pause changes the local play state. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | In Merge the status says Paused and the control changes to Play. |
+| 12 | Continue only after player input. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. Packaged Linux Merge paused. Other titles and mobile background behavior remain separate. |
+
+## GA-01.return · Back to gallery
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.return r1. |
+| 2 | Back or the return arrow for the selected title. |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Return to the gallery with the save intact. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Surface Back leaves the game and restores navigation. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Check selected tile and scroll position on return. |
+| 12 | Back must be reachable without starting a new game. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Escape returned to the gallery in the packaged Linux Merge trial. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. All 18 setup fixtures passed. Check physical controllers, audio and suspension for each title. |
+
+## GA-01.replay · New game
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | GA-01.replay r1. |
+| 2 | New game or title-specific replay control. |
+| 3 | STMPCK → selected catalog ID. |
+| 4 | Select through gallery, directory or voice. Return through the game surface. |
+| 5 | Offer a fresh setup without accidental loss of a saved game. |
+| 6 | Embedded client. Instantiate for IDs 0 through 17 in the desktop inventory. |
+| 7 | Require the embedded surface and an available title. No provider grant. |
+| 8 | The local gallery session owns order, selected ID, play count and saved state. |
+| 9 | Inspect new game choices before accepting a replacement. |
+| 10 | Rebuild from local game state on return. Daemon reconnect must not consume game input. |
+| 11 | Compare the available configuration with first launch. |
+| 12 | Enable replay only where offered. |
+| 13 | Setup and gameplay own their controls within STMPCK. |
+| 14 | Preserve the previous saved game when backing out of setup. |
+| 15 | Wait for local surface initialization. No worker progress. |
+| 16 | A missing save must not show a working Resume. |
+| 17 | Keep the local controls usable without workers. |
+| 18 | No cluster privilege is required. Unavailable titles must not redirect to another game. |
+| 19 | Check local persistence in the isolated STMPCK games file. |
+| 20 | Resolve display order to stable ID. No remote pagination. |
+| 21 | Keyboard input follows the active game until the player returns. |
+| 22 | Verify controller focus, D-pad and Back per title and after controller loss. |
+| 23 | Do not reuse a gallery tap to start or resume play. |
+| 24 | The game action uses a numeric ID and exact title. A command may open setup only. |
+| 25 | Compare portrait and wide displays, safe areas and PTT clearance. |
+| 26 | Verify the visible catalog title and distinguish selection from active play without color alone. |
+| 27 | TestGameSetupAndResume and TestGameAndTabSpokenNames. |
+| 28 | V22. Tests inspect and back out of a new setup before resuming. Full end-of-game replay is separate. |
+
+## SE-02.name · Personal identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-02.name r1. |
+| 2 | Personal identity |
+| 3 | Settings → Personal identity. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Show the signed-in screen name independently of the device label. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | The current service projection supplies ScreenName. |
+| 9 | Read identity status. The pencil starts a separate edit. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Personal access state, name and edit affordance. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Use the corresponding settings child page where multiple choices are offered. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | A blank name must not enable editing. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Read-only display. No identity change on entry. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Section personal-identity. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestPersonalIdentityShowsNameAndPencil. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-02.edit · Edit screen name
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-02.edit r1. |
+| 2 | Pencil icon and Edit screen name action. |
+| 3 | Settings → Personal identity → edit. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Change the display label without rotating either key. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require EditName and a nonempty current screen name. |
+| 8 | The personal profile owner validates and persists the change. |
+| 9 | editName invokes the runtime editor. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Show the current name and the proposed replacement. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Platform editor owns confirmation and cancellation. |
+| 14 | Invalid or cancelled input leaves the prior name. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | screen edit-name appears only for an eligible identity. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestPersonalIdentityShowsNameAndPencil and TestRenameLocalWithoutWorker. |
+| 28 | V19. Compare both identity fingerprints after a permitted rename. |
+
+## SE-02.unlock · Unlock personal identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-02.unlock r1. |
+| 2 | Unlock personal identity |
+| 3 | Personal access → platform unlock. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Allow private access only after verifying the intended person. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require an active device and authorized display session. |
+| 8 | Local protected identity store and active lease. |
+| 9 | Request personal access. Device key unlock is separate. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Personal access state and platform-specific unlock prompt. |
+| 12 | Cancel must leave personal access locked. |
+| 13 | Native credential or biometric prompt. |
+| 14 | Do not retry silently after denial. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | End the personal lease on display closure. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | No voice submission of credentials. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Mask secrets and omit prompt values from evidence. |
+| 27 | TestDesktopFirstUnlock and TestDeferredDeviceUnlock. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-05.thinking · Default thinking level
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-05.thinking r1. |
+| 2 | Default thinking level |
+| 3 | Settings → Default thinking level. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Select the inherited reasoning preference without replacing explicit chat choices. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | defaultThinking reads preferences and the highest valid worker ThinkingRevision. |
+| 9 | Use SaveSystemThinking where supported and local preferences for standalone operation. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Off, low, medium and high. Medium is the fallback. |
+| 12 | Mark the effective level and explain binary on/off support. |
+| 13 | Back to Settings appears above the heading and choices. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | thinking-default targets the typed level. Check display-only exclusions. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestThinkingButtonInRenderedChat and TestThinkingTarget. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-05.naming · Chat session names
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-05.naming r1. |
+| 2 | Chat session names |
+| 3 | Settings → Chat session names. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Configure titles for new conversations independently of their answer model. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | The preference owner supplies the saved value and current revision. |
+| 9 | Save DownloadTitleModel only on explicit preference change. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Naming model and Automatically download on all inference nodes. |
+| 12 | Unselected automatic download on the isolated Linux display. |
+| 13 | The model caption opens SE-05.model. |
+| 14 | Keep automatic downloads unchanged when browsing models. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | session-names and the separate title-download command. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestTitleModelDownload and TestAttachedDisplayCatalog. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-05.model · Chat session naming model
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-05.model r1. |
+| 2 | Chat session naming model |
+| 3 | Settings → Chat session names → Naming model. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Choose a title model by name. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | AvailableChatModels supplies names in addition to DefaultTitleModel and the saved choice. |
+| 9 | chooseTitleModel saves TitleModel then returns to the card. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Default first, then any distinct saved value and valid inventory names. |
+| 12 | Omit duplicate and invalid names. |
+| 13 | Back to Settings precedes the title and options. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | With no workers the packaged client displayed qwen3.5:2b. |
+| 17 | Expose a directory failure without removing the default. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | screen title-model opens the list. title-model targets a specific name. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestAttachedDisplayCatalog and TestTitleModelDownload. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-06.appearance · Appearance
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-06.appearance r1. |
+| 2 | Appearance |
+| 3 | Settings → local preferences. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Adjust local presentation and recover default display settings. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | The preference owner supplies the saved value and current revision. |
+| 9 | Save the chosen display preference or explicitly reset display preferences. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Theme, UI scale in percent, font size and Reset display preferences. |
+| 12 | The isolated desktop opened with Dark, 100% and size 14. |
+| 13 | Use the corresponding settings child page where multiple choices are offered. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | hud-configuration targets the appearance section. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestSettingsContentIncludesAllSections and TestSettingsControlSavesAndAppliesAtRestart. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-06.navigation · Navigation and Window
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-06.navigation r1. |
+| 2 | Navigation and Window |
+| 3 | Settings → local preferences. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Choose tab placement and startup destination while preserving Settings last. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | The preference owner supplies the saved value and current revision. |
+| 9 | Apply the selected tab layout and startup tab. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Tab placement and Startup tab above the window reset. |
+| 12 | The isolated desktop showed Responsive and projects. |
+| 13 | Use the corresponding settings child page where multiple choices are offered. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | navigation-layout reveals both navigation and window controls. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestResponsivePlacementAdaptsWithoutChangingSavedChoice and TestCanonicalTabOrder. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-06.window · Reset window placement
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-06.window r1. |
+| 2 | Reset window placement |
+| 3 | Settings → Navigation and Window. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Recover a usable desktop position. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | WindowState and the local window owner supply placement. |
+| 9 | Reset only window placement. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Single reset command below Startup tab. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | No child selection required for a single reset. |
+| 14 | Verify the restored bounds fit an available display. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | navigation-layout reveals the window controls. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestLocalWindowContract and TestLocalWindowRestart. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-06.speech · Speech Recognition
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-06.speech r1. |
+| 2 | Speech Recognition |
+| 3 | Settings → local preferences. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Choose the local dictation model. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | The selected SpeechModel and local recognizer supply load state. |
+| 9 | Apply the chosen model for the next dictation. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Whisper Tiny, Base, Small and Medium with English Only and Multilingual options. |
+| 12 | The isolated client showed Whisper Tiny (English Only). |
+| 13 | The observed Linux card exposes the options inline. Check the hierarchy exception. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Reopen Settings after restart to check the persisted preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | speech-recognition reveals the selector. Focused speech input remains dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Do not log audio or transcript content. |
+| 27 | TestSettingsContentIncludesAllSections and TestSettingsControlSavesAndAppliesAtRestart. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-06.bindings · Bindings
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-06.bindings r1. |
+| 2 | Bindings |
+| 3 | Settings → local preferences. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Explain the shared HUD input routes. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | HUD bindings supply the displayed shortcuts. |
+| 9 | Read guidance only. No verified rebinding operation. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | L1 and R1, Ctrl+PageUp and Ctrl+PageDown, Alt+1 through Alt+7, L2 and right Ctrl. |
+| 12 | Informational rows. |
+| 13 | No child editor in the observed card. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Viewing the list does not change bindings. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | bindings opens the section. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestDefaultBindingsExposeFutureEditableInputs and TestDirectTabSelection. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-07.status · Local daemon
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-07.status r1. |
+| 2 | Local daemon |
+| 3 | Settings → Local daemon. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Distinguish active display access from daemon readiness. |
+| 6 | Linux attached display. Integrated lifecycle controls require separate verification. |
+| 7 | Require the local account and the applicable management capability. |
+| 8 | desktopSettings renders serviceProjection.Desktop. node_service.status checks executable, PID, version and role. |
+| 9 | Read the authenticated local status. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | The packaged summary showed daemon version, transit selection and personal access. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | The current status card alone establishes no service-management action. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Connecting to the local daemon… before the first summary. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Verify stale status after service loss and recovery. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Do not infer a durable service change from opening Settings. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | local-daemon addresses the card on attached clients. Do not assume CLI operations are directory actions. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestDesktopServiceDiscovery and TestAttachedDisplayCatalog. |
+| 28 | V19. Compare against supervisor and local API results before accepting the full management view. |
+
+## SE-07.startup · Startup policy
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-07.startup r1. |
+| 2 | Required startup policy review. No equivalent full card observed. |
+| 3 | Settings → Local daemon. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Explain how closing the GUI differs from stopping a supervised service. |
+| 6 | Linux attached display. Integrated lifecycle controls require separate verification. |
+| 7 | Require the local account and the applicable management capability. |
+| 8 | node_service owns the managed unit and inspected service installation. |
+| 9 | Review the configured role before any separately authorized supervisor action. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Compare enabled state, process owner and actual readiness. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | The current status card alone establishes no service-management action. |
+| 14 | Refuse a foreign service or unexpected executable. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Do not infer a durable service change from opening Settings. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | local-daemon addresses the card on attached clients. Do not assume CLI operations are directory actions. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestDesktopServiceFlags and test_managed_service_boundaries. |
+| 28 | V19. Compare against supervisor and local API results before accepting the full management view. |
+
+## SE-07.activity · Service activity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-07.activity r1. |
+| 2 | Activity review pending beyond the current local summary. |
+| 3 | Settings → Local daemon. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Identify useful work, last sync and active routes. |
+| 6 | Linux attached display. Integrated lifecycle controls require separate verification. |
+| 7 | Require the local account and the applicable management capability. |
+| 8 | Use current authorized daemon observations and freshness limits. |
+| 9 | Inspect without interrupting work. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Show age, route and activity separately from personal access. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | The current status card alone establishes no service-management action. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | No observation means unknown activity. |
+| 17 | Preserve observation time across reconnect. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Do not infer a durable service change from opening Settings. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | local-daemon addresses the card on attached clients. Do not assume CLI operations are directory actions. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestInventoryRestoredAcrossDevices and TestDesktopRelayLockedPerson. |
+| 28 | V19. Compare against supervisor and local API results before accepting the full management view. |
+
+## SE-07.diagnostics · Review local API access
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-07.diagnostics r1. |
+| 2 | Review local API access |
+| 3 | Settings → Network interfaces. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Review the current local diagnostic authorization. |
+| 6 | Linux with a diagnosticSource and a personal display. |
+| 7 | Exclude display-only clients and overlapping reviews. |
+| 8 | ReviewLocalDiagnostics is the local authority. |
+| 9 | Open the local review through diagnosticReviewer. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Separate review outcome from listener state. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Verify native consent and cancellation before any expansion. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Do not infer a durable service change from opening Settings. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | screen review-diagnostics only when a reviewer is available. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Never display a credential in navigation or diagnostics. |
+| 27 | TestDisplayOnlyCapabilities and TestAttachedDisplayCatalog. |
+| 28 | V19. Compare against supervisor and local API results before accepting the full management view. |
+
+## SE-07.repair · Repair review
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-07.repair r1. |
+| 2 | Required repair route. Check the available offline installer separately. |
+| 3 | Settings → Local daemon. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Recover verified components while preserving installation data. |
+| 6 | Linux attached display. Integrated lifecycle controls require separate verification. |
+| 7 | Require the local account and the applicable management capability. |
+| 8 | The signed release set and stopped-root inspection establish the repair target. |
+| 9 | Inspect and restage via the offline repair path. The status card cannot authorize replacement. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Show target installation and package health separately. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | The current status card alone establishes no service-management action. |
+| 14 | Refuse unverified components or an unrelated root. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Preserve the last working installation when repair cannot finish. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Do not infer a durable service change from opening Settings. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | local-daemon addresses the card on attached clients. Do not assume CLI operations are directory actions. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestStartupFailureReleasesOwnership and test_failed_stage_preserves_previous_generation. |
+| 28 | V19. Compare against supervisor and local API results before accepting the full management view. |
+
+## SE-08.capabilities · Capability review
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-08.capabilities r1. |
+| 2 | Capability review |
+| 3 | Settings → required setup review. |
+| 4 | Reopen the named L03 choice without enrolling again. Verify the integrated route separately. |
+| 5 | Separate installed hardware from enabled execution roles. |
+| 6 | Required setup review. Related controls exist outside this proposed card. |
+| 7 | Review only within current local and cluster rights. |
+| 8 | Inventory and current participation policy. |
+| 9 | Read detection and scheduling eligibility separately. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Display CPU, memory, GPU and eligibility with observation time. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Keep a review separate from an explicit change or installation. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Review must leave the installation, identity and approved grants unchanged. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | No integrated setup-review command verified. Compare related owner actions separately. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestHardwareMembershipChanges and TestInventoryFreshnessTransition. |
+| 28 | V19. Full setup review and physical power behavior remain open. |
+
+## SE-08.providers · Provider review
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-08.providers r1. |
+| 2 | Provider review |
+| 3 | Settings → required setup review. |
+| 4 | Reopen the named L03 choice without enrolling again. Verify the integrated route separately. |
+| 5 | Distinguish a reachable service from successful inference. |
+| 6 | Required setup review. Related controls exist outside this proposed card. |
+| 7 | Review only within current local and cluster rights. |
+| 8 | Provider metadata and authenticated worker inventory. |
+| 9 | Inspect an approved endpoint without replacing it. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Show instance, exposure, version, discovery and probe status. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Keep a review separate from an explicit change or installation. |
+| 14 | Do not replace a conflicting service or reuse unrelated storage. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Review must leave the installation, identity and approved grants unchanged. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | No integrated setup-review command verified. Compare related owner actions separately. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestOllamaInventory and TestPeerModelEndpoint. |
+| 28 | V19. Full setup review and physical power behavior remain open. |
+
+## SE-08.models · Model setup review
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-08.models r1. |
+| 2 | Model setup review |
+| 3 | Settings → required setup review. |
+| 4 | Reopen the named L03 choice without enrolling again. Verify the integrated route separately. |
+| 5 | Review current availability and outstanding downloads. |
+| 6 | Required setup review. Related controls exist outside this proposed card. |
+| 7 | Review only within current local and cluster rights. |
+| 8 | Model inventory and transfer attempt on the target owner. |
+| 9 | Read installation, capability and readiness. Require a separate transfer action. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Show source, target, progress and failure by attempt. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Keep a review separate from an explicit change or installation. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | A disconnected report cannot prove a successful download. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Review must leave the installation, identity and approved grants unchanged. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | No integrated setup-review command verified. Compare related owner actions separately. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestModelProgressRecovery and TestMatrixSetupRetry. |
+| 28 | V19. Full setup review and physical power behavior remain open. |
+
+## SE-08.limits · Resource limits
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-08.limits r1. |
+| 2 | Resource limits |
+| 3 | Settings → required setup review. |
+| 4 | Reopen the named L03 choice without enrolling again. Verify the integrated route separately. |
+| 5 | Distinguish machine capacity from approved operating ceilings. |
+| 6 | Required setup review. Related controls exist outside this proposed card. |
+| 7 | Review only within current local and cluster rights. |
+| 8 | Authorized resource policy and measured node inventory. |
+| 9 | Inspect concurrency and resource budgets before a separate edit. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Keep bytes, task counts, rate and idle constraints in distinct fields. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Keep a review separate from an explicit change or installation. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | An unknown resource limit must not imply unrestricted execution. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Review must leave the installation, identity and approved grants unchanged. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | No integrated setup-review command verified. Compare related owner actions separately. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestClusterHardwareTotals and TestInferencePoolEnrollment. |
+| 28 | V19. Full setup review and physical power behavior remain open. |
+
+## SE-08.background · Background policy
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-08.background r1. |
+| 2 | Background policy |
+| 3 | Settings → required setup review. |
+| 4 | Reopen the named L03 choice without enrolling again. Verify the integrated route separately. |
+| 5 | Explain power, service and queue effects before changing background participation. |
+| 6 | Required setup review. Related controls exist outside this proposed card. |
+| 7 | Review only within current local and cluster rights. |
+| 8 | The platform lifecycle and effective role policy determine actual availability. |
+| 9 | Review the permitted role and active work before requesting a change. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Separate disabled participation, draining work and sleeping devices. |
+| 12 | Preserve the last accepted value until a choice is completed. |
+| 13 | Keep a review separate from an explicit change or installation. |
+| 14 | A hidden GUI must not imply a stopped worker. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck actual work and advertisements after resume. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Review must leave the installation, identity and approved grants unchanged. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | No integrated setup-review command verified. Compare related owner actions separately. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestDesktopRelayLockedPerson and TestIdleWorkerLock. |
+| 28 | V19. Full setup review and physical power behavior remain open. |
+
+## SE-09.doctor · Doctor
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-09.doctor r1. |
+| 2 | Doctor |
+| 3 | Settings → Diagnostics. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Identify the intended local troubleshooting step before using external tools. |
+| 6 | Informational row in HUD content. |
+| 7 | Reading guidance requires no service change. |
+| 8 | internal/hud/content.go supplies the static guidance. |
+| 9 | Read the command or path only. No command executes from this label. |
+| 10 | No background request or subscription. |
+| 11 | run --doctor. Verify the intended executable and runtime root. |
+| 12 | Read-only guidance. |
+| 13 | No confirmation or execution dialog. |
+| 14 | Reading a label does not establish a successful diagnostic. |
+| 15 | Static content is available immediately. |
+| 16 | Explain absent tools separately from a failed check. |
+| 17 | Keep guidance accessible without a backend connection. |
+| 18 | No access to privileged output is implied. |
+| 19 | No edit or saved preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | diagnostics reveals the card, with no per-row execution. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestSettingsContentIncludesAllSections covers the card. |
+| 28 | V19. Packaged Linux label checked. Verify availability during owner loss. |
+
+## SE-09.smoke · Smoke test
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-09.smoke r1. |
+| 2 | Smoke test |
+| 3 | Settings → Diagnostics. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Identify the intended local troubleshooting step before using external tools. |
+| 6 | Informational row in HUD content. |
+| 7 | Reading guidance requires no service change. |
+| 8 | internal/hud/content.go supplies the static guidance. |
+| 9 | Read the command or path only. No command executes from this label. |
+| 10 | No background request or subscription. |
+| 11 | run --smoke-test. Keep any actual smoke run in an isolated root. |
+| 12 | Read-only guidance. |
+| 13 | No confirmation or execution dialog. |
+| 14 | Reading a label does not establish a successful diagnostic. |
+| 15 | Static content is available immediately. |
+| 16 | Explain absent tools separately from a failed check. |
+| 17 | Keep guidance accessible without a backend connection. |
+| 18 | No access to privileged output is implied. |
+| 19 | No edit or saved preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | diagnostics reveals the card, with no per-row execution. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestSettingsContentIncludesAllSections covers the card. |
+| 28 | V19. Packaged Linux label checked. Verify availability during owner loss. |
+
+## SE-09.logs · Logs
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-09.logs r1. |
+| 2 | Logs |
+| 3 | Settings → Diagnostics. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Identify the intended local troubleshooting step before using external tools. |
+| 6 | Informational row in HUD content. |
+| 7 | Reading guidance requires no service change. |
+| 8 | internal/hud/content.go supplies the static guidance. |
+| 9 | Read the command or path only. No command executes from this label. |
+| 10 | No background request or subscription. |
+| 11 | last_run.log and logs/apparat.jsonl. |
+| 12 | Read-only guidance. |
+| 13 | No confirmation or execution dialog. |
+| 14 | Reading a label does not establish a successful diagnostic. |
+| 15 | Static content is available immediately. |
+| 16 | Explain absent tools separately from a failed check. |
+| 17 | Keep guidance accessible without a backend connection. |
+| 18 | No access to privileged output is implied. |
+| 19 | No edit or saved preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | diagnostics reveals the card, with no per-row execution. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Do not expose private payloads or credential material through shared diagnostics. |
+| 27 | TestSettingsContentIncludesAllSections covers the card. |
+| 28 | V19. Packaged Linux label checked. Verify availability during owner loss. |
+
+## SE-09.verify · Verify
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-09.verify r1. |
+| 2 | Verify |
+| 3 | Settings → Diagnostics. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Identify the intended local troubleshooting step before using external tools. |
+| 6 | Informational row in HUD content. |
+| 7 | Reading guidance requires no service change. |
+| 8 | internal/hud/content.go supplies the static guidance. |
+| 9 | Read the command or path only. No command executes from this label. |
+| 10 | No background request or subscription. |
+| 11 | make verify && make check-docs. This requires the development checkout. |
+| 12 | Read-only guidance. |
+| 13 | No confirmation or execution dialog. |
+| 14 | Reading a label does not establish a successful diagnostic. |
+| 15 | Static content is available immediately. |
+| 16 | Explain absent tools separately from a failed check. |
+| 17 | Keep guidance accessible without a backend connection. |
+| 18 | No access to privileged output is implied. |
+| 19 | No edit or saved preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | diagnostics reveals the card, with no per-row execution. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestSettingsContentIncludesAllSections covers the card. |
+| 28 | V19. 0.2.99 omitted the checkout qualifier. TestSettingsContentIncludesAllSections checks the corrected label. |
+
+## SE-10.settings · Settings
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-10.settings r1. |
+| 2 | Settings |
+| 3 | Final top-level tab after Apparat Global Planning Agent. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Find the applicable settings by task. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | HUD section IDs and desktopSettings determine the effective list. |
+| 9 | Open Settings locally. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | Use the eleven stable section IDs in the desktop inventory and the conditional local daemon summary. |
+| 12 | Skip sections removed for display-only sessions. |
+| 13 | Use the corresponding settings child page where multiple choices are offered. |
+| 14 | On refusal show the reason and recover the prior value. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Navigation itself must not write a preference. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Open the Settings tab. api-configuration remains the Network Interfaces address. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestCanonicalTabOrder and TestSettingsContentIncludesAllSections. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SE-10.actions · Settings section actions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-10.actions r1. |
+| 2 | Settings / section title as presented in the command directory. |
+| 3 | Settings → local preferences. |
+| 4 | Open Settings from the final tab and return to the invoking control. |
+| 5 | Navigate to a currently available settings section. |
+| 6 | HUD settings. Compare owner, personal attachment and display-only capability. |
+| 7 | Require the operation to be available to the current display. |
+| 8 | registerSettingsActions consumes the effective tab. |
+| 9 | Select Settings, dismiss stale pickers and reveal the requested section ID. |
+| 10 | Refresh from the owner after a successful write or reconnect. |
+| 11 | List paths by section title with task-specific children. |
+| 12 | Only expose commands available to this display. |
+| 13 | Use the corresponding settings child page where multiple choices are offered. |
+| 14 | Reject a removed address and preserve the current destination. |
+| 15 | Show current state while waiting for a pending operation. |
+| 16 | Explain unavailable choices instead of substituting an unrelated value. |
+| 17 | Recheck saved state after a disconnect before retrying. |
+| 18 | Suppress unavailable controls in restricted display sessions. |
+| 19 | Navigation never changes the setting. |
+| 20 | Retain the section anchor when returning from a detail. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Resolve the current section and owner on activation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestAttachedDisplayCatalog and TestActionBrowserAndExclusiveDictation. |
+| 28 | V19. Verify a second display, persistence and physical controller input. |
+
+## SH-01.tabs · Tab rail
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-01.tabs r1. |
+| 2 | Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Move between enabled tabs without changing their stable order. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Select the requested tab by ID. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | The seven descriptors supply labels, glyphs and accessible names. |
+| 12 | Settings always last. Reveal a clipped selection. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | Do not treat a drag as an activation. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Alt+1 through Alt+7 and Ctrl+PageUp or Ctrl+PageDown. |
+| 22 | L1 and R1 cycle within the enabled tabs. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Each enabled tab contributes one tab action. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestCanonicalTabOrder and TestScrollablePhoneTabsKeepTouchTargetsAndNames. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-01.stack · Detail navigation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-01.stack r1. |
+| 2 | Selected section title and Back when a child is open. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Return one level without losing the selected entity. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Push a child or return to its parent locally. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | List, detail and nested choices follow the active tab hierarchy. |
+| 12 | Skip selector headings and focus the first interactive child. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | A removed entity returns to the nearest valid ancestor. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestCollapsedMasterDetailStartsWithListAndCanBuildDetailBack and TestMasterDetailTabsStartWithBlankContentPanels. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-01.context · Contextual choices
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-01.context r1. |
+| 2 | Current target and applicable command names. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Expose only actions applicable to the selected entity. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Open the corresponding menu without performing the reviewed action. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | Show action path and enough owner context for duplicate labels. |
+| 12 | Remove commands whose capability or owner disappeared. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | A delayed choice cannot follow a replacement entity. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestCatalogFollowsRegistrations and TestVoiceChoiceKeepsProjectContext. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-01.overlay · Overlay input
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-01.overlay r1. |
+| 2 | Active dialog title, applicable choices and dismissal control. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Keep modal focus and prevent activation underneath. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Open and dismiss the current overlay only. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | Keep the clarification dialog centered within the viewport. |
+| 12 | Allow dismissal without dispatch. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | Require a current choice after owner changes. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Consume outside dismissal and avoid click-through. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestActionBrowserAndExclusiveDictation and TestPermissionTarget. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-04.confirm · Confirmation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-04.confirm r1. |
+| 2 | Operation, target, consequence and explicit confirmation or Cancel. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Keep the first review gesture separate from the decision. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Invoke the original handler only after current target validation. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | Display the selected owner, scope and irreversible effects. |
+| 12 | Cancel remains the safe exit. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | A changed identity or revision invalidates the original review. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Repeated clicks must stop at confirmation. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestWorkspaceConfirmationTarget and TestTerminalPermissionRefresh. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-04.error · Operation failure
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-04.error r1. |
+| 2 | Owner-specific failure and recovery guidance. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Distinguish definite rejection from an uncertain outcome. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Query the existing operation before issuing any new attempt. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | State the last committed result and the next safe step. |
+| 12 | Show retry only for a valid recoverable action. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | Do not resubmit an acknowledged write. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestDocumentReviewRetry and TestModelActionRetryReceipt. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-04.reconnect · Reconnecting to an owner
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-04.reconnect r1. |
+| 2 | Connecting to the local daemon… or the affected service status. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Return to current authorized data after losing contact. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Reconnect and reconcile the last known revision. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | Separate retained values from active service availability. |
+| 12 | Keep writes unavailable until the owner and relevant authority are verified. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | Reject stale responses from a previous owner generation. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestLocalWindowDisconnect and TestDisplayReconciliation. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## SH-04.incompatible · Incompatible release
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-04.incompatible r1. |
+| 2 | Explain which component or protocol cannot interoperate. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Fail closed when the local display or remote service is incompatible. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Read negotiated capabilities before enabling commands. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | Distinguish daemon compatibility from inference compatibility. |
+| 12 | Offer the compatible recovery path without widening permissions. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | Never silently fall back to a second writer. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Refresh owner data on reconnect without replaying user input. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestDesktopServiceDiscovery and TestAttachedDisplayCatalog. |
+| 28 | V19. See BO-01.mismatch for the local boundary. Check each platform’s wording. |
+
+## SH-04.updating · Update in progress
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SH-04.updating r1. |
+| 2 | Updates and the platform-specific installation status. |
+| 3 | HUD shell → active tab. |
+| 4 | Enter through the current display and restore the prior selection on Back. |
+| 5 | Keep running and staged versions distinct during replacement. |
+| 6 | Shared HUD shell with platform-specific input and display adapters. |
+| 7 | Apply the active session and capability checks of the destination. |
+| 8 | The local shell owns navigation. Each addressed owner supplies current data. |
+| 9 | Read update state and reconnect after independent readiness checks. |
+| 10 | Re-resolve the current destination after layout or owner changes. |
+| 11 | Display the affected component and activation status. |
+| 12 | Prevent overlapping installation requests. |
+| 13 | Keep editor, gameplay and modal input isolated. |
+| 14 | Preserve the last usable release after failed staging. |
+| 15 | Preserve the prior destination while waiting for owner data. |
+| 16 | A missing target requires a safe return path. |
+| 17 | Reconcile installation state before retrying on a lost connection. |
+| 18 | Hide retained content after identity or access withdrawal. |
+| 19 | Keep unsent drafts with the originating editor. |
+| 20 | Preserve the current entity and scroll offset when feasible. |
+| 21 | Check forward and reverse traversal and return focus under UI-02. |
+| 22 | D-pad follows visible controls. Back leaves a child without a new selection. |
+| 23 | Distinguish scrolling the card list from activating a control. |
+| 24 | Re-resolve the active action address. Focused editors own dictation. |
+| 25 | Check heading, selection and Back at narrow and desktop widths. |
+| 26 | Avoid exposing private preference contents in diagnostic output. |
+| 27 | TestSettingsUpdateButtonAppliesExternalStatus and TestReleaseDiscovery. |
+| 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |

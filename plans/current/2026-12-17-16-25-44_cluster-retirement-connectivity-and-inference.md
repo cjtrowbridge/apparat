@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0298). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0299). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -958,3 +958,7 @@ Stage 0.5–0.6 next check under ROADMAP cluster connectivity and queue recovery
 Stage 0.4 and 0.5 · [Locked Pixel measurements](../../journal/2026-12-25.md#locked-pixel-on-0298) and [isolated Linux history](../../journal/2026-12-25.md#packaged-commit-detail-on-0298) leave connected mobile idle and routed owner changes open.
 
 M0, V20 and Stage 0.5 · [Delayed chat settings](../../journal/2026-12-25.md#delayed-chat-settings) covers PR-09 and PR-18 at two widths. Keep physical permission changes and terminal handoff open.
+
+Stage 0.4, 0.6 and 0.8 · [Physical topology](../../journal/2026-12-25.md#0299-delivery) and [read-only receipt comparison](../../journal/2026-12-25.md#live-receipt-comparison-during-0299) verified persistence through the same-port service change. The phone reached both transit ports but was awaiting identity unlock.
+
+Stage 0.7d · [Four optional installed-model cases](../../journal/2026-12-25.md#optional-troubleshooting-replay-on-0299) passed both Project checks and missed both Global checks. Retain the separate deterministic results.

@@ -123,7 +123,7 @@ The game engine renders the application HUD and input system. For the MVP, there
 
 The GUI includes the offline STMPCK gallery on Linux and Android. Both targets import the shared game surface directly from the pinned upstream STMPCK submodule. Its 💉 tab sits immediately before Apparat Global Planning Agent. Settings is always last when adding or reorganizing tabs.
 
-The canonical order is Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings.
+The canonical order is Comrades, Projects, Cluster, Research, STMPCK, Apparat Global Planning Agent, Settings. Comrades is a local preview. The reply field is for trying text entry. Send does not deliver a message.
 
 The tab strip uses compact symbol-only buttons: ☭ Comrades, 🔨 Projects, 🖧 Cluster, 🧪 Research, 💉 STMPCK, 🧠 Apparat Global Planning Agent and ⚙️ Settings. Swipe the strip on narrow displays. Tab buttons have no popup tooltips. The active tab has a fixed page heading. STMPCK places its heading in the gallery toolbar, immediately before the star. Emoji artwork is bundled offline with [attribution](internal/adapters/gui/emoji/README.md), independent of device fonts.
 

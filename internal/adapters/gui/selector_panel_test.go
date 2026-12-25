@@ -364,3 +364,37 @@ func TestProjectLabelsBesideFields(t *testing.T) {
 		}
 	}
 }
+
+func TestComradesPreviewBounds(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := horizontalGame()
+		t.Cleanup(g.Close)
+		g.Layout(width, 844)
+		selectTabThroughStrip(t, g, hud.TabComrades)
+		count := 0
+		for i, s := range g.shell.Snapshot().ActiveTab().Sections {
+			if s.ContentKind != hud.ContentChat {
+				continue
+			}
+			count++
+			g.selectSection(hud.TabComrades, i)
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			var field, send image.Rectangle
+			for _, target := range g.bodyTargets() {
+				_, ok := target.w.(*widget.TextInput)
+				if ok {
+					field = target.w.GetWidget().Rect
+				} else if focusLabel(target.w) == "Send" {
+					send = target.w.GetWidget().Rect
+				}
+			}
+			if field.Dx() < 180 || field.Max.X > send.Min.X || send.Empty() || send.Max.X > width {
+				t.Fatal(width, s.Title, field, send)
+			}
+		}
+		if count != 17 {
+			t.Fatal("incomplete preview roster", count)
+		}
+	}
+}
