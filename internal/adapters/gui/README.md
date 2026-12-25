@@ -387,3 +387,5 @@ TestCachedModelReports in model_matrix_test.go checks Worker performance, text b
 TestMatrixSetupRetry checks stable Copy and Download IDs in model_matrix.go at narrow and wide widths. A new source or newly observed destination attempt changes the ID. Cancel continues to target the displayed attempt.
 
 TestProjectOwnerChoices in read_status_test.go exercises identical project names with colliding worker labels and fingerprint prefixes. It verifies ambiguous command choices, separate paging controls and invalidation of a stale Files selection on narrow and wide displays.
+
+TestDisconnectedTransferOutcome checks that model_matrix.go shows historical interruption and cancellation during retry or disconnection, without offering actions or cached readiness. Denial still clears the displayed report.

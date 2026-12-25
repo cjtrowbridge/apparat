@@ -53,7 +53,7 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 		return "Unavailable", "", ref
 	}
 	if d.Joining || d.ParticipationPending || v == nil || v.Retrying || !v.Fresh(time.Now()) || v.Problem != "" || v.Version == "" || d.Inference == nil || d.Inference.OfflineSince != 0 {
-		if d.Inference != nil && d.Inference.Setups[tag].Active() {
+		if d.Inference != nil && d.Inference.Setups[tag].LastSeenTransfer() {
 			return "Last seen · " + transferLabel(d.Inference.Setups[tag]), "", ref
 		}
 		return "Unknown", "", ref

@@ -63,6 +63,9 @@ func (n workerReads) readInventoryPeers(ctx context.Context) {
 				client, err := n.workspaceClient(call, "worker-"+w.Fingerprint)
 				if err == nil {
 					v, readErr := client.Inventory(call)
+					if errors.Is(readErr, domain.ErrWorkerSessionExpired) && call.Err() == nil {
+						client, v, readErr = n.renewInventory(call, client)
+					}
 					if ctx.Err() != nil && !errors.Is(readErr, httpapi.ErrDenied) {
 						return nil
 					}
@@ -254,4 +257,23 @@ func (n workerReads) rememberInventory(ctx context.Context, user, worker string,
 		_ = n.database.RememberInventory(ctx, user, worker, &v)
 	}
 	return true
+}
+
+// Only repeat the read that received a session-expired response. A worker
+// restart discards bearer credentials before the cached client expires.
+func (n workerReads) renewInventory(ctx context.Context, old *httpapi.WorkerClient) (*httpapi.WorkerClient, domain.WorkerInventory, error) {
+	n.invalidateWorkerClient(old)
+	var empty domain.WorkerInventory
+	if !n.currentWorkerClient(old) || n.Personal.Fingerprint() != old.Access.User {
+		return nil, empty, domain.ErrWorkerSessionExpired
+	}
+	c, err := n.workspaceClient(ctx, "worker-"+old.Worker)
+	if err != nil {
+		return nil, empty, err
+	}
+	if c.Worker != old.Worker || c.Access.User != old.Access.User || c.Access.Device != old.Access.Device || c.Access.Cluster != old.Access.Cluster || !n.currentWorkerClient(c) {
+		return nil, empty, domain.ErrWorkerSessionExpired
+	}
+	v, err := c.Inventory(ctx)
+	return c, v, err
 }

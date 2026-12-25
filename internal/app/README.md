@@ -303,3 +303,5 @@ ModelOperation authenticates each explicit action and passes a supplied setup ID
 projectOwnerNames in project_hosts.go uses all active saved workers and the local device when naming remote catalogs, pages and connection failures. Temporary loss of an owner preserves its label. Continue to resolve the full owner fingerprint and registration ID for each request.
 
 TestMeshOrderingRecovery uses checkOwnerKeyBoundary in mesh_policy_test.go to compare a restored personal key and a different key with the same screen name after revocation and closed registration. This records the scope of device recovery. Owner key rotation is separate.
+
+inventory.go renews a worker inventory read once on explicit session expiry, only for the same active user, device, cluster and worker. TestWorkerReadIsolation covers superseded readers. TestMeshModelProcessRecovery checks the first poll after worker death and both attached views after clearing volatile status. model_progress.go keeps last-seen cancellation and interruption available from the saved revision.

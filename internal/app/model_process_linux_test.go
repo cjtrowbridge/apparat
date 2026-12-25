@@ -126,7 +126,7 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 	}
 	checkDisplays := func(expected domain.ModelSetup) {
 		t.Helper()
-		ctx, stop := context.WithTimeout(watch, 5*time.Second)
+		ctx, stop := context.WithTimeout(t.Context(), 5*time.Second)
 		defer stop()
 		var reads errgroup.Group
 		results := make([]domain.ModelSetup, len(displays))
@@ -180,8 +180,17 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 	if active.Completed != 32 || active.Total != 100 {
 		t.Fatal("missing registry progress")
 	}
+	cached, err := first.workspaceClient(watch, "worker-"+worker)
+	mustInference(t, err)
+	_, err = cached.Inventory(watch)
+	mustInference(t, err)
 	kill()
 	kill = args.launch(t)
+	first.refreshInventoryCycle(watch)
+	refreshed, ok := first.peerInventory.Load(user + "/" + worker)
+	if !ok || !refreshed.(domain.WorkerInventory).Fresh(time.Now()) || refreshed.(domain.WorkerInventory).Retrying {
+		t.Error("first inventory poll did not recover the expired session")
+	}
 	interrupted := observe("Interrupted", active.Revision)
 	if interrupted.Completed != active.Completed || interrupted.Total != active.Total {
 		t.Fatal("process restart lost progress")
@@ -212,6 +221,12 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 		if current.Status.Setups[tag] != final {
 			t.Fatal("routed cancellation lost on restart")
 		}
+	}
+	checkDisplays(final)
+	cancel()
+	for _, console := range consoles {
+		console.discoveryWorkers.Wait()
+		console.peerInference.Delete(user + "/" + worker)
 	}
 	checkDisplays(final)
 	kill()

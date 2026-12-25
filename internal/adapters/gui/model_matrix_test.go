@@ -234,3 +234,41 @@ func TestMatrixSetupRetry(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestDisconnectedTransferOutcome(t *testing.T) {
+	const tag = "laya:latest"
+	const pool = "decision-generation"
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+		d := g.serviceProjection.Devices[0]
+		d.Inference = &domain.InferenceStatus{Installer: true, Setups: map[string]domain.ModelSetup{}}
+		g.serviceProjection.Devices = []domain.ClusterDevice{d}
+		for _, phase := range []string{"Interrupted", "Cancelled", "Ready"} {
+			d.Inference.Setups[tag] = domain.ModelSetup{ID: "attempt", Phase: phase, Revision: 10, Completed: 32, Total: 100}
+			for _, offline := range []bool{true, false} {
+				d.Inference.OfflineSince = 0
+				d.Inventory.Retrying = !offline
+				if offline {
+					d.Inference.OfflineSince = 1
+				}
+				want := "Last seen · " + phase + " 32%"
+				if phase == "Ready" {
+					want = "Unknown"
+				}
+				label, choice := g.matrixChoice(d, tag, pool)
+				if label != want || choice.Run != nil {
+					t.Error(width, phase, offline, label)
+				}
+				selectMatrix(t, g, pool)
+				denied := d
+				denied.AccessDenied = true
+				label, choice = g.matrixChoice(denied, tag, pool)
+				if label != "Unavailable" || choice.Run != nil {
+					t.Fatal("denied transfer visible")
+				}
+			}
+		}
+		g.Close()
+	}
+}

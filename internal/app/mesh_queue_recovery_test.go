@@ -225,6 +225,10 @@ func TestWorkerReadIsolation(t *testing.T) {
 	for _, older := range []workerReads{before, during} {
 		older.recordPath(client, "Apparat mesh", time.Millisecond, 2)
 		older.inferenceOffline(key)
+		replacement, _, err := older.renewInventory(ctx, client)
+		if replacement != nil || !errors.Is(err, domain.ErrWorkerSessionExpired) {
+			t.Fatal("superseded inventory read renewed after withdrawal")
+		}
 		_ = older.syncFailure(ctx, "worker", a, httpapi.ErrDenied)
 		if older.admitWorker(key) {
 			t.Fatal("outdated sync still current")

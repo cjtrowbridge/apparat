@@ -101,12 +101,12 @@ func (n workerReads) rememberStatus(ctx context.Context, user, worker string, st
 	}
 }
 
-// Replay last-known active progress only for a still-authorized directory row.
+// Replay last-known transfer progress and interruptions only for a still-authorized directory row.
 // Never infer presence, permission or a successful installation from this cache.
 func (n *Runtime) restoreTransferDisplay(ctx context.Context, user string, row *domain.ClusterDevice) {
 	for _, entry := range domain.ModelCatalog() {
 		state := n.database.TransferReplica(ctx, user, row.Fingerprint, entry.Tag)
-		if !state.Active() {
+		if !state.LastSeenTransfer() {
 			continue
 		}
 		if row.Inference != nil && row.Inference.Setups[entry.Tag].Revision >= state.Revision {

@@ -141,3 +141,8 @@ func (q InferenceCommand) SetupOrderID(cluster, previous string) string {
 func (q InferenceCommand) MatchesSetupOrder(cluster, previous string) bool {
 	return !strings.HasPrefix(q.ID, "setup-v1-") || q.ID == q.SetupOrderID(cluster, previous)
 }
+
+// LastSeenTransfer excludes readiness, which needs current inventory.
+func (v ModelSetup) LastSeenTransfer() bool {
+	return v.Active() || v.Phase == "Interrupted" || v.Phase == "Cancelled"
+}

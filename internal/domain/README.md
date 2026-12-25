@@ -76,3 +76,5 @@ ClusterDevice.DeniedRegistration in service.go preserves the saved worker pin, a
 SetupOrderID in model_setup.go binds an install to a cluster, predecessor, model, workload and transfer options. MatchesSetupOrder preserves legacy IDs. TestAttachedModelAdmission compares a separately constructed versioned request against worker admission.
 
 DistinguishDeviceNames in device_name.go qualifies colliding names in a fresh display map by short public fingerprint or the full fingerprint when prefixes also collide. It removes empty IDs. TestProjectOwnerChoices checks normalized command paths and selection after an owner disappears.
+
+ModelSetup.LastSeenTransfer in model_setup.go includes active phases, Interrupted and Cancelled. It excludes Ready. TestDisconnectedTransferOutcome checks the distinction during retry and disconnection.

@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0279). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0280). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -873,3 +873,9 @@ For V20 and the Projects catalog, compare two disposable owners whose saved name
 [Matching project owner labels](../../journal/2026-12-25.md#two-project-owners-with-the-same-display-name) passed on two isolated owner services, including recovery and a stale Files command. Keep physical two-owner coverage open.
 
 [Model setup after a lost reply](../../journal/2026-12-25.md#model-setup-after-a-lost-reply) passed through direct and attached calls and two worker restarts. The registry and workers were disposable.
+
+### Stage 0.4 and 0.5 · Cached transfer outcome after restart
+
+Phase 10 and 12, V09 and CL-12. [Two packaged transfer displays](../../journal/2026-12-25.md#two-packaged-transfer-displays) temporarily lost the interrupted and cancelled labels on 0.2.80. Test the first inventory poll with an expired session after restart. Allow one fresh authenticated inventory read on explicit session expiry, with no mutation replay. Keep Interrupted and Cancelled visible as last seen while disconnected. Preserve denial, incompatible protocol and stale action guards.
+
+[Reconnecting inventory and saved outcomes](../../journal/2026-12-25.md#reconnecting-inventory-and-saved-outcomes) passed three process restart runs under race detection. Keep packaged retest and independent physical observers separate.

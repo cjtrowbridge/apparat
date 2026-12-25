@@ -9,7 +9,7 @@ Open Cluster, then Text Generation or Decision Generation. In Models by Host, ch
 
 Cluster Status, the inference tables and text model details show measured rates only for a model in a current inventory. After two minutes without a new observation, during a retry or after a provider error, refresh the worker inventory before comparing rates. Recommended tags may still appear. Historical measurements and old aliases alone cannot establish current installation. An authorized client can still see the last reported transfer progress.
 
-The administrator initiates setup. Authorized observers follow the destination's persisted state via authenticated worker status. Other active workers poll for changes and retain newer revisions in SQLite. Last seen progress is historical when offline. Restart interrupts unfinished work. The next explicit Copy rechecks the package and resumes partial files. The latest attempt per destination and tag replaces the preceding summary. A replica cannot take over a job.
+The administrator initiates setup. Authorized observers follow the destination's persisted state via authenticated worker status. Other active workers poll for changes and retain newer revisions in SQLite. Last seen progress is historical when offline. Interrupted and Cancelled can retain the last observed percentage. An expired worker session triggers one fresh inventory read during the same poll. An explicit denial suppresses cached details. Restart interrupts unfinished work. The next explicit Copy rechecks the package and resumes partial files. The latest attempt per destination and tag replaces the preceding summary. A replica cannot take over a job.
 
 ## Preparing a source
 

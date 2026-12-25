@@ -201,3 +201,9 @@ Check UI-CL-DG-012–014 and CL-02 in M0 and V21 with a cached retired model, a 
 ROADMAP Phases 10 and 12, V03, V09 and CL-12. Check whether direct and Linux attached retries for an unchanged Copy or Download can share the durable admission after losing confirmation. Exercise concurrent reads, cancellation, stale confirmation, a new explicit attempt and process restart in isolation. Preserve independent permission checks, older client compatibility, the current confirmation path and the ban on automatic internet fallback.
 
 [Model setup after a lost reply](../../journal/2026-12-25.md#model-setup-after-a-lost-reply) passed through direct and attached calls and two worker restarts. The registry and workers were disposable.
+
+### Stage 0.4 and 0.5 · Cached transfer outcome after restart
+
+Phase 10 and 12, V09 and CL-12. [Two packaged transfer displays](../../journal/2026-12-25.md#two-packaged-transfer-displays) temporarily lost the interrupted and cancelled labels on 0.2.80. Test the first inventory poll with an expired session after restart. Allow one fresh authenticated inventory read on explicit session expiry, with no mutation replay. Keep Interrupted and Cancelled visible as last seen while disconnected. Preserve denial, incompatible protocol and stale action guards.
+
+[Reconnecting inventory and saved outcomes](../../journal/2026-12-25.md#reconnecting-inventory-and-saved-outcomes) passed three process restart runs under race detection. Keep packaged retest and independent physical observers separate.
