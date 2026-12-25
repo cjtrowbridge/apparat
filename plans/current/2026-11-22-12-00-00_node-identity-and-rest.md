@@ -233,3 +233,7 @@ For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during
 [0.2.85 delivery](../../journal/2026-12-25.md#0285-delivery) qualified the installed Pixel and restored the native unlock prompt. No personal credentials or recovery documents were used. Both bridges remained available during the [worker replacement](../../journal/2026-12-25.md#physical-receipt-continuity).
 
 Phase 10 · [Repeated network checks](../../journal/2026-12-25.md#route-expiry-with-queued-jobs) exercised overlapping names and addresses on virtual links and an isolated worker port change. Keep physical endpoint movement open.
+
+Phase 10 and Stage 0.2 · [Same address on a different prefix](../../journal/2026-12-25.md#same-address-on-a-different-prefix) covers selected IPv4 subnet changes, multicast loss and independent resolution on overlapping virtual networks. SE-03 records distinguish interface edits from observed listeners. Keep physical migration and platform listener checks open.
+
+[Network review after an uncertain save](../../journal/2026-12-25.md#network-review-after-an-uncertain-save) requires a fresh owner read before further edits after a failed response. Verified with a synthetic source at both widths. Physical policy withdrawal remains separate.

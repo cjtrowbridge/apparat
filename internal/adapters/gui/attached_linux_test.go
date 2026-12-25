@@ -263,6 +263,20 @@ func TestNetworkSelectionRecovery(t *testing.T) {
 		if g.actions.networks == nil || !strings.Contains(g.actions.networks.message, "reload") {
 			t.Fatal("lost conflict recovery")
 		}
+		checkRecovery := func() {
+			t.Helper()
+			targets := g.bodyTargets()
+			if len(targets) != 2 || !strings.Contains(focusLabel(targets[0].w), "Back") || !strings.Contains(focusLabel(targets[1].w), "Reload interfaces") {
+				t.Fatal("unconfirmed selection still editable", width, len(targets))
+			}
+		}
+		checkRecovery()
+		click("Reload interfaces")
+		if request() != nil {
+			t.Fatal("reload replayed an uncertain save")
+		}
+		reply(domain.NetworkInterfaces{}, domain.ErrUnavailable)
+		checkRecovery()
 		click("Reload interfaces")
 		load("third")
 		click("lan")

@@ -58,18 +58,29 @@ func TestBrowseRecords(t *testing.T) {
 	check(3600, nil)
 }
 
+func loopbackMask(iface *net.Interface) net.IPMask {
+	addrs, _ := iface.Addrs()
+	for _, addr := range addrs {
+		ip, network, err := net.ParseCIDR(addr.String())
+		if err == nil && ip.Equal(net.IPv4(127, 0, 0, 1)) {
+			return network.Mask
+		}
+	}
+	return nil
+}
+
 func TestBrowseCancellation(t *testing.T) {
 	interfaces, err := net.Interfaces()
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, iface := range interfaces {
-		if iface.Flags&net.FlagLoopback == 0 || !interfaceActive(&iface, net.IPv4(127, 0, 0, 1)) {
+		if iface.Flags&net.FlagLoopback == 0 || !interfaceActive(&iface, net.IPv4(127, 0, 0, 1), loopbackMask(&iface)) {
 			continue
 		}
 		renamed := iface
 		renamed.Name += "-gone"
-		if interfaceActive(&renamed, net.IPv4(127, 0, 0, 1)) || interfaceActive(&iface, net.IPv4(192, 0, 2, 200)) {
+		if interfaceActive(&renamed, net.IPv4(127, 0, 0, 1), loopbackMask(&renamed)) || interfaceActive(&iface, net.IPv4(192, 0, 2, 200), loopbackMask(&iface)) {
 			t.Fatal("stale network still active")
 		}
 		ctx, cancel := context.WithCancel(t.Context())
@@ -222,7 +233,7 @@ func TestDiscoveryPacket(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, device := range devices {
-		if device.Flags&net.FlagLoopback == 0 || !interfaceActive(&device, net.IPv4(127, 0, 0, 1)) {
+		if device.Flags&net.FlagLoopback == 0 || !interfaceActive(&device, net.IPv4(127, 0, 0, 1), loopbackMask(&device)) {
 			continue
 		}
 		socket, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})

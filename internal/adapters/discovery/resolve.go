@@ -77,7 +77,7 @@ func resolveWorker(ctx context.Context, iface *net.Interface, network *net.IPNet
 	dest := &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
 	buf := make([]byte, 9000)
 	for attempt := 0; attempt < 3 && ctx.Err() == nil; attempt++ {
-		if !interfaceActive(iface, local) {
+		if !interfaceActive(iface, local, network.Mask) {
 			return "", errors.New("selected network changed")
 		}
 		_, err = c.WriteToUDP(packet, dest)
@@ -104,7 +104,10 @@ func resolveWorker(ctx context.Context, iface *net.Interface, network *net.IPNet
 				continue
 			}
 			address := workerAnswer(buf[:n], from, network, name, host)
-			if address != "" && interfaceActive(iface, local) {
+			if address != "" {
+				if !interfaceActive(iface, local, network.Mask) {
+					return "", errors.New("selected network changed")
+				}
 				return address, nil
 			}
 		}

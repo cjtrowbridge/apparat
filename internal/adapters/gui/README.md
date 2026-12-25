@@ -350,7 +350,7 @@ In chat_terminal_approval.go the decision callback and chat_terminal_layout.go a
 
 TestWithdrawnProjectCatalog checks a stale catalog arriving after Files access ends. workspace_live.go invalidates the affected command addresses and schedules a new read. projects.go discards a late registration list, and pull_refresh.go closes the detail page if the fresh list omits that project. TestVisibleWorkspaceWithdrawal covers terminal-only loss. Run both under the rendered navigation suite.
 
-TestDiscoverySelectorRoutes verifies the first Cluster Devices action through five input routes at two widths. TestNetworkSelectionRecovery uses a synthetic Linux owner to verify draft discard, inbound-only grants, pending controls, failed save recovery and explicit client-only submission. Both use the GUI race test harness and make no real membership or network changes.
+TestDiscoverySelectorRoutes verifies the first Cluster Devices action through five input routes at two widths. TestNetworkSelectionRecovery uses a synthetic Linux owner to verify draft discard, inbound-only grants, pending controls, hiding stale profiles after failed saves and reloads and explicit client-only submission. Both use the GUI race test harness and make no real membership or network changes.
 
 live_services.go displays the last approved sign-in time and relay count beside Last contact in the Devices table. TestClusterConnectionStates covers missing samples and access changes. Set APPARAT_INVENTORY_PNG to a temporary path ending in hardware-sign-in-narrow.png or hardware-sign-in-wide.png for TestCaptureInventoryDevice to show the scrolled columns with synthetic values.
 

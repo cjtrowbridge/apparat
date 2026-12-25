@@ -65,7 +65,11 @@ func (g *Game) selectNetworks(worker string) {
 
 func (g *Game) loadNetworks(s *interfaceSelection, save *domain.NetworkInterfaces) {
 	source, ok := g.runtimeInfo.Queries.(networkSource)
-	if !ok || s.pending != nil {
+	if s.pending != nil {
+		return
+	}
+	if !ok {
+		s.state = domain.NetworkInterfaces{}
 		s.message = "Network settings unavailable."
 		return
 	}
@@ -104,6 +108,9 @@ func (g *Game) pollNetworkSelection() {
 		s.pending = nil
 		g.layoutDirty = true
 		if result.err != nil {
+			// A disconnected save may have committed. Require a new owner
+			// snapshot before displaying profiles or allowing another edit.
+			s.state = domain.NetworkInterfaces{}
 			s.message = "Could not confirm settings. Check your connection and reload."
 			return
 		}

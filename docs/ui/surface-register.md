@@ -4866,3 +4866,135 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep message text and audio out of logs. Expose the state in the button label. |
 | 27 | TestChatSpeech exercises the HUD callbacks and redraw. |
 | 28 | V20 · Global Planning. Check Android availability and visible toggling. A callback test cannot establish sound quality. |
+
+## SE-03.card · Network interfaces
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-03.card r1. |
+| 2 | Network interfaces. Choose where this device accepts incoming Apparat connections. |
+| 3 | Settings, top-level card api-configuration. |
+| 4 | Use Settings or the exact network command. Closing the child restores the caller. |
+| 5 | Explain client-only operation and offer a local interface review. |
+| 6 | Linux personal Settings. Attached displays omit the local card. Worker settings use the selected worker. |
+| 7 | Require a personal display for local hosting and an eligible source for diagnostics. |
+| 8 | Local platform and runtime determine eligibility. Read grants on entry to the child. |
+| 9 | api-hosting opens a read. review-diagnostics starts a separate local approval. |
+| 10 | Rebuild from current attachment and diagnostic state. Do not reuse a detached action. |
+| 11 | Interface selection precedes diagnostic review. |
+| 12 | Select network interfaces for Apparat to use. On other platforms show the client-only notice. |
+| 13 | Full-screen selector or native approval. Opening the card grants nothing. |
+| 14 | A failed diagnostic request points to the loopback grant and unlocked session. |
+| 15 | Loading or saving hides all form operations except Back. |
+| 16 | No available profiles still permits clearing existing grants with a valid revision. |
+| 17 | Reopen the selector to fetch live settings. Do not infer availability from saved rules. |
+| 18 | Hide local configuration on an attached display and omit unsupported diagnostic actions. |
+| 19 | The card holds no editable grant state. |
+| 20 | Scroll the full page. No paging or timed refresh. |
+| 21 | Tab through selector then review. Enter opens the focused operation. |
+| 22 | D-pad moves focus. Confirm opens one operation and Back leaves its child. |
+| 23 | Tap the labeled action. Dragging through the card must not request access. |
+| 24 | Settings registers api-hosting and eligible review-diagnostics. No text entry. |
+| 25 | Check 390 and 1280 widths with wrapped addresses and status. Keep Back visible. |
+| 26 | Show interface and address only to the operator. Keep network identifiers and keys out of logs. |
+| 27 | TestNetworkSelectionRecovery at both widths. Check real listeners separately. |
+| 28 | Node identity and REST, Stage 0.4. Confirm installed platform support and effective socket scope before acceptance. |
+
+## SE-03.selector · Review incoming connections
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-03.selector r1. |
+| 2 | Select network interfaces for Apparat to use. |
+| 3 | Settings → Network interfaces or Cluster → Worker settings. |
+| 4 | Initial Linux request, card, Worker settings or command. Back restores the caller. |
+| 5 | Review exact incoming and transit scope for the named device before editing. |
+| 6 | Linux personal Settings. Attached displays omit the local card. Worker settings use the selected worker. |
+| 7 | Use an eligible local session or permission on the specific worker. |
+| 8 | NetworkInterfaces returns the owner's revision, available profiles, selected grants and transit. |
+| 9 | Each row toggles the complete profile key in the page draft only. |
+| 10 | Reload requests another snapshot. Leaving the page detaches its pending result. |
+| 11 | Sorted unique available and selected profiles. Show interface and address, Tailscale and remote port. |
+| 12 | Checked rows may be removed. Only available profiles may be added. |
+| 13 | Full-page Back, title, target explanation, wrapped rows, Save selection and Reload interfaces. |
+| 14 | Mark unavailable profiles. Existing inbound only requires removal and reselection to add transit. |
+| 15 | Loading or saving hides all form operations except Back. |
+| 16 | No available profiles still permits clearing existing grants with a valid revision. |
+| 17 | After uncertainty request a new revision. Never invent a profile. |
+| 18 | Missing access must not produce a successful selection. |
+| 19 | Checking a new row adds both grants. Clearing it drops both. Back abandons unsaved choices. |
+| 20 | Scroll the full page. No paging or timed refresh. |
+| 21 | Focus Back before rows and footer. Enter toggles one row. |
+| 22 | D-pad follows displayed order. Controller confirm toggles. Back abandons edits. |
+| 23 | Use the full wrapped row as one hit target. Scrolling must not toggle. |
+| 24 | Open through api-hosting on a personal Linux display. No profile dictation. |
+| 25 | Check 390 and 1280 widths with wrapped addresses and status. Keep Back visible. |
+| 26 | Show interface and address only to the operator. Keep network identifiers and keys out of logs. |
+| 27 | TestNetworkSelectionRecovery at both widths. Check real listeners separately. |
+| 28 | Node identity and REST, Stage 0.4. Confirm installed platform support and effective socket scope before acceptance. |
+
+## SE-03.save · Apply a network selection
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-03.save r1. |
+| 2 | Save selection. |
+| 3 | Full-screen interface review, below the profile rows. |
+| 4 | Enter from Settings, first setup or Worker settings. Confirmed save returns to the calling surface. |
+| 5 | Commit the reviewed inbound and transit lists to the intended device. |
+| 6 | Linux personal Settings. Attached displays omit the local card. Worker settings use the selected worker. |
+| 7 | Require its configuration authority and a nonempty snapshot revision. |
+| 8 | NetworkInterfaces submits a copy of Selected and Transit with the original revision. |
+| 9 | One explicit activation writes the profile set. Removing the active path can disconnect this display. |
+| 10 | Wait for the owner's response. Reopen to compare persisted grants with effective listeners. |
+| 11 | One button between the sorted list and Reload interfaces. |
+| 12 | Show after a revision arrives. Empty selection means client only. |
+| 13 | No second prompt. Explain transit and disconnection on the page before submission. |
+| 14 | Owner checks revision, availability and transit subset. Never add transit to untouched legacy grants. |
+| 15 | Loading or saving hides all form operations except Back. |
+| 16 | No available profiles still permits clearing existing grants with a valid revision. |
+| 17 | An uncertain result leaves Back and Reload interfaces. Do not replay automatically. |
+| 18 | A denial or lost worker cannot count as confirmed. Return and recheck owner access. |
+| 19 | Copy both lists before sending. A pending write can finish after navigation away. |
+| 20 | Scroll the full page. No paging or timed refresh. |
+| 21 | Tab past choices. Enter submits a single snapshot. |
+| 22 | Controller confirm saves. Back during the call cannot undo an issued request. |
+| 23 | Tap Save selection once. Scrolling past it must not submit. |
+| 24 | The local network command opens review only. It cannot commit the selection. |
+| 25 | Check 390 and 1280 widths with wrapped addresses and status. Keep Back visible. |
+| 26 | Show interface and address only to the operator. Keep network identifiers and keys out of logs. |
+| 27 | TestNetworkSelectionRecovery at both widths. Check real listeners separately. |
+| 28 | Node identity and REST, Stage 0.4. Confirm installed platform support and effective socket scope before acceptance. |
+
+## SE-03.reload · Reload the current profiles
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | SE-03.reload r1. |
+| 2 | Reload interfaces. |
+| 3 | Last control in the interface review. |
+| 4 | Open review, request a new read and stay on the same target. |
+| 5 | Replace uncertain state with the owner's current revision and profiles. |
+| 6 | Linux personal Settings. Attached displays omit the local card. Worker settings use the selected worker. |
+| 7 | Require read access to this device or selected worker. |
+| 8 | Call NetworkInterfaces with no selection. Retain one pending channel per page instance. |
+| 9 | Read only. No policy update, activation or subscription. |
+| 10 | A successful read replaces the snapshot. Ignore replies to a closed page. |
+| 11 | One action below Save selection, also present after a failed read. |
+| 12 | Allow retry without an earlier revision. Hide while a call is pending. |
+| 13 | Remain on the page. The next successful response rebuilds rows. |
+| 14 | Check target and new revision before another edit. Empty selection may be intentional. |
+| 15 | Loading or saving hides all form operations except Back. |
+| 16 | No available profiles still permits clearing existing grants with a valid revision. |
+| 17 | Show recovery instructions on timeout. Hide previous rows and Save selection until the owner returns a fresh revision. |
+| 18 | Unavailable owner or unsupported runtime cannot provide a new revision. |
+| 19 | Successful reload replaces unsaved edits. Do not merge previously selected grants. |
+| 20 | Scroll the full page. No paging or timed refresh. |
+| 21 | Tab to the last button. Enter reloads and Shift+Tab navigates back. |
+| 22 | D-pad confirm requests one read. Back closes review. |
+| 23 | Tap Reload interfaces. Scrolling must not discard edits. |
+| 24 | Open the selector by command and activate Reload interfaces separately. |
+| 25 | Check 390 and 1280 widths with wrapped addresses and status. Keep Back visible. |
+| 26 | Show interface and address only to the operator. Keep network identifiers and keys out of logs. |
+| 27 | TestNetworkSelectionRecovery at both widths. Check real listeners separately. |
+| 28 | Node identity and REST, Stage 0.4. Confirm installed platform support and effective socket scope before acceptance. |

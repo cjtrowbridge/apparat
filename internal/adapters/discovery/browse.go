@@ -77,7 +77,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		now := time.Now().Round(0)
 		// Wall time includes suspend on hosts whose monotonic clock stops during sleep.
 		if !now.Before(next) || next.Sub(now) > 5*time.Second {
-			if !interfaceActive(iface, local) {
+			if !interfaceActive(iface, local, network.Mask) {
 				return errors.New("selected network changed")
 			}
 			_, err = conn.WriteToUDP(data, endpoint)
@@ -104,6 +104,9 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		}
 		names := expires.refresh(time.Now().Round(0), name, reply)
 		if !slices.Equal(previous, names) {
+			if len(names) > 0 && !interfaceActive(iface, local, network.Mask) {
+				return errors.New("selected network changed")
+			}
 			update(names)
 			previous = names
 		}
@@ -111,7 +114,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 	return ctx.Err()
 }
 
-func interfaceActive(iface *net.Interface, local net.IP) bool {
+func interfaceActive(iface *net.Interface, local net.IP, mask net.IPMask) bool {
 	current, err := net.InterfaceByIndex(iface.Index)
 	if err != nil || current.Name != iface.Name || current.Flags&net.FlagUp == 0 {
 		return false
@@ -121,8 +124,8 @@ func interfaceActive(iface *net.Interface, local net.IP) bool {
 		return false
 	}
 	for _, a := range addrs {
-		ip, _, _ := net.ParseCIDR(a.String())
-		if ip.Equal(local) {
+		ip, subnet, err := net.ParseCIDR(a.String())
+		if err == nil && ip.Equal(local) && slices.Equal(subnet.Mask, mask) {
 			return true
 		}
 	}

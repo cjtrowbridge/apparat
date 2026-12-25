@@ -108,9 +108,62 @@ func TestOverlapLinks(t *testing.T) {
 		ip("link", "set", name, "up")
 		ambiguous()
 	}
+	// Keep the device, address and route to the worker. A narrower prefix is
+	// still a different network, even when the endpoint remains reachable.
+	watch, stop := context.WithTimeout(ctx, 8*time.Second)
+	defer stop()
+	changed := false
+	err = Browse(watch, "blue", func(names []string) {
+		if len(names) == 0 || changed {
+			return
+		}
+		ip("addr", "del", "192.0.2.2/24", "dev", "blue")
+		ip("addr", "add", "192.0.2.2/28", "dev", "blue")
+		changed = true
+	})
+	if !changed || err == nil || err.Error() != "selected network changed" {
+		t.Fatal("browse did not invalidate the old prefix", changed, err)
+	}
+	blue, err := net.InterfaceByName("blue")
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := &net.IPNet{IP: net.IPv4(192, 0, 2, 2), Mask: net.CIDRMask(24, 32)}
+	address, e := resolveWorker(ctx, blue, old, "alpha")
+	if address != "" || e == nil || e.Error() != "selected network changed" {
+		t.Fatal("resolved on obsolete prefix", address, e)
+	}
+	address, e = ResolveWorker(ctx, "blue", "alpha")
+	if e != nil || address != "192.0.2.6:44571" {
+		t.Fatal("fresh selection failed", address, e)
+	}
+	// A final unicast answer confirms that the responder has left the
+	// multicast group. The other network still has a matching worker.
+	address, e = ResolveWorker(ctx, "blue", "pause")
+	if e != nil || address != "192.0.2.6:44571" {
+		t.Fatal("multicast withdrawal failed", address, e)
+	}
+	silent, cancelBrowse := context.WithTimeout(ctx, 1500*time.Millisecond)
+	defer cancelBrowse()
+	err = Browse(silent, "blue", func(names []string) {
+		if len(names) != 0 {
+			t.Fatal("candidate after multicast withdrawal")
+		}
+	})
+	if err != context.DeadlineExceeded {
+		t.Fatal("silent browse did not cancel", err)
+	}
+	address, e = ResolveWorker(ctx, "blue", "alpha")
+	if address != "" || e == nil || !strings.Contains(e.Error(), "no longer visible") {
+		t.Fatal("silent link fell back to stale or unrelated endpoint", address, e)
+	}
+	address, e = ResolveWorker(ctx, "green", "alpha")
+	if address != "192.0.2.6:44572" || e != nil {
+		t.Fatal("second link lost multicast", address, e)
+	}
 	ip("link", "set", "blue", "down")
 	ip("link", "set", "green", "down")
-	address, err := ResolveSaved(ctx, "alpha", previous)
+	address, err = ResolveSaved(ctx, "alpha", previous)
 	if address != "" || err == nil || !strings.Contains(err.Error(), "unavailable") {
 		t.Fatal("stale address after both links went down", err)
 	}
@@ -126,7 +179,8 @@ subprocess.run(["ip","addr","add","192.0.2.6/24","dev","server"],check=True)
 subprocess.run(["ip","link","set","server","up"],check=True)
 s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
 s.bind(("",5353))
-s.setsockopt(socket.IPPROTO_IP,socket.IP_ADD_MEMBERSHIP,socket.inet_aton("224.0.0.251")+socket.inet_aton("192.0.2.6"))
+membership=socket.inet_aton("224.0.0.251")+socket.inet_aton("192.0.2.6")
+s.setsockopt(socket.IPPROTO_IP,socket.IP_ADD_MEMBERSHIP,membership)
 name=b"\x05alpha\x08_apparat\x04_tcp\x05local\x00"
 body=struct.pack("!HHH",0,0,int(sys.argv[1]))+b"\x05alpha\x05local\x00"
 service=name[6:]
@@ -135,6 +189,10 @@ ptr=bytes([len(label)])+label+service
 print("ready")
 while True:
  data,src=s.recvfrom(2048)
+ if data[12:]==name.replace(b"alpha",b"pause")+struct.pack("!HH",33,1):
+  s.setsockopt(socket.IPPROTO_IP,socket.IP_DROP_MEMBERSHIP,membership)
+  reply=name+struct.pack("!HHIH",33,1,30,len(body))+body
+  s.sendto(data[:2]+struct.pack("!HHHHH",0x8400,0,1,0,0)+reply.replace(b"alpha",b"pause"),src)
  if data[12:]==service+struct.pack("!HH",12,1):
   s.sendto(data[:2]+struct.pack("!HHHHH",0x8400,0,1,0,0)+service+struct.pack("!HHIH",12,1,1,len(ptr))+ptr,src)
  if data[12:]==name+struct.pack("!HH",33,1):
