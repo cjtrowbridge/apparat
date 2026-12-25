@@ -386,3 +386,7 @@ M0 and V21 inventory correction. The existing CL-03 links point from telemetry c
 
 - [x] Verify the [withdrawn voter snapshot](../../journal/2026-12-24.md#v04-and-stage-06--restoring-a-withdrawn-voter) before and after releasing the generation. Arbitrary owner rollback and newer policy remain open.
 - [x] Check [packaged hardware guidance](../../journal/2026-12-24.md#0265-delivery-and-packaged-cluster-status) against real saved reports and [sample isolation and diagnostic target changes](../../journal/2026-12-24.md#stage-05-and-v21--diagnostic-targets-and-personal-sample-scope) in fixtures. Retain physical and assistive input gates.
+
+### V06, V07 and V21 · Independent network stacks and private session ownership
+
+The [three-process topology](../../journal/2026-12-24.md#stage-01-and-03--three-private-network-stacks) retained identity and repaired the saved endpoint when the client gained a direct path. A [packaged recording](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) outlived display lock. [CL-14 records](../../journal/2026-12-24.md#v21--capture-records-at-phone-width) include all five actions and views under the overview. Remaining M0 records and physical migration evidence are open.

@@ -906,3 +906,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Redact paths, account names, user content and credentials. Verify synthetic client and worker events share a correlation ID. |
 | 27 | TestDeviceDirectoryPoolNavigation, TestPerformanceCommandTargets, TestAttachedCaptureWithdrawal, TestCaptureNames, TestMeshWorkspaceCapture, TestBoundedCapture, TestCapturePageBoundaries and TestCaptureByteLimit. |
 | 28 | V21, telemetry owner. Confirm physical recording and export behavior separately on each supported client. |
+
+## CL-14.recent · Save recent telemetry
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-14.recent r1. Identify the current installation and one save invocation. |
+| 2 | Save recent telemetry. Check the button name with a screen reader. |
+| 3 | Cluster → Cluster Devices → this device → Performance → Save recent telemetry. |
+| 4 | Enter on the local page. Remain there after saving. |
+| 5 | Publish one readable snapshot of recent local diagnostics. |
+| 6 | Available without a registered worker. Verify each platform's private storage. |
+| 7 | Use the local runtime or an authorized personal display lease. |
+| 8 | Runtime.capture reads the observation ring, queue counts and available inference timing at activation. |
+| 9 | capture-save writes capture-*.partial, syncs and closes it, then renames it to .ndjson. |
+| 10 | Check the reloaded list after success. The list has no continuous filesystem watch. |
+| 11 | Schema 1 header, then up to 1,024 events in sequence order. Compare reported loss with overwritten entries. |
+| 12 | One save button. Suppress the command while the page request is pending. |
+| 13 | Open a completed filename through CL-14.records. |
+| 14 | Check cancellation and an unwritable directory. Show the failure and leave the observer available. |
+| 15 | During a pending request check that a second activation cannot start another write. |
+| 16 | An empty ring can yield a header alone. Hide unfinished partial files. |
+| 17 | Without a worker, save locally. After a lost response inspect the list before retrying. |
+| 18 | A disconnected personal display must reconnect. Do not assume that a missing reply means a missing file. |
+| 19 | No editable fields. The published file is private and persists across display restarts. |
+| 20 | Refresh the page to enumerate completed captures again. Check focus after insertion. |
+| 21 | Tab to Save recent telemetry, activate once and check focus on return. |
+| 22 | Move down from Back. Check activation and return without a duplicate save. |
+| 23 | Drag through the button, then tap once. Count files after each gesture. |
+| 24 | Resolve performance-command for capture-save while Performance is open. Verify no entry on the file page. |
+| 25 | Check the full label at phone width and the refreshed list at large type. |
+| 26 | Read errors without exposing paths or event contents. Verify 0600 permissions in the fixture. |
+| 27 | TestBoundedCapture, TestCapturePageBoundaries and TestCaptureByteLimit. |
+| 28 | V21. Telemetry owner checks the file. UI owner checks platform focus and accessible status separately. |
+
+## CL-14.paired · Save a paired capture
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-14.paired r1. Key by cluster and worker fingerprint within the local installation. |
+| 2 | Save capture with the worker name. Include a distinguishing ID suffix for duplicate labels on current services. |
+| 3 | Cluster → Cluster Devices → this device → Performance → Save capture with a worker. |
+| 4 | Enter from the local page. Return to it before reviewing the paired file. |
+| 5 | Match client and worker observations of a single operation by correlation ID. |
+| 6 | Requires a known active worker. Older attached service commands lack durable target metadata. |
+| 7 | Read the administrator flag again before opening the pinned worker. The owner enforces permission on the request. |
+| 8 | Capture locally first, then request performance-capture over the worker workspace service. |
+| 9 | capture-pair writes a paired-*.ndjson file on success. The worker contribution is limited to 512 KiB. |
+| 10 | Successful completion reloads the page. On a local-only result refresh to find the saved file. |
+| 11 | Compare the two headers. Sequence numbers belong to each reporter independently. |
+| 12 | Offer each authorized worker separately. Remove a withdrawn choice on refresh. |
+| 13 | Inspect the result through CL-14.records. Use CL-14.export where available. |
+| 14 | Deny a stale local grant before saving. Distinguish failed writes from the local-only fallback. |
+| 15 | Check one pending command and no second dispatch from the directory. |
+| 16 | No authorized worker means no paired option. Keep the local save. |
+| 17 | On relay loss preserve local evidence and report that the worker capture was unavailable. |
+| 18 | Check paused and demoted workers. Verify that another worker with the same name cannot inherit a command. |
+| 19 | No draft. Store the paired file under the installation's telemetry directory. |
+| 20 | After a roster change refresh the options. A missing peer does not remove a completed file. |
+| 21 | Tab through matching names and check each suffix with focus visible. |
+| 22 | Move between the two workers and Back. Verify the selected worker in the resulting header. |
+| 23 | Select the second wrapped label on a phone. Check drag cancellation separately. |
+| 24 | A shared worker name needs a choice. On older services verify page-scoped option paths expire on refresh. |
+| 25 | Check the last ID character on two matching names at 390 and 1280 pixels. |
+| 26 | Keep identifiers within authorized views. Compare synthetic correlation counts without retaining payloads. |
+| 27 | TestAttachedCaptureWithdrawal, TestCaptureNames, TestPerformanceCommandTargets and TestMeshWorkspaceCapture. |
+| 28 | V21. [Pixel pairing and export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) and [fixture withdrawal](../../journal/2026-12-24.md#stage-05-and-v21--diagnostic-targets-and-personal-sample-scope) cover different paths. Check mixed-version interaction separately. |
+
+## CL-14.recording · Bounded diagnostic recording
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-14.recording r1. Identify the installation, operation and recorder revision. |
+| 2 | Record a diagnostic session changes to Stop recording. Verify both accessible names. |
+| 3 | Cluster → Cluster Devices → this device → Performance → recording control. |
+| 4 | Start or stop on the local page. Reopen that page to inspect the current recorder. |
+| 5 | Save successive batches until stopped or bounded by the time or size limit. |
+| 6 | One recorder per runtime. An attached display can disconnect while its owner continues recording. |
+| 7 | Check the current revision and expected running state under the recorder lock. |
+| 8 | recordWindow takes an initial snapshot and uses a five-second ticker and the last included sequence. |
+| 9 | capture-start advances the revision. capture-stop signals cancellation and waits for finalization. |
+| 10 | Reload after a command. Refresh after an automatic stop to inspect the final message. |
+| 11 | Check the 15-minute limit, 4 MiB total and segment rollover before a batch crosses 1 MiB. |
+| 12 | Show one of the two controls. Refuse a second start and a stop from a previous revision. |
+| 13 | Open completed session segments independently under CL-14.records. |
+| 14 | A stale command requires refresh. Distinguish directory creation, recording and finalization failures. |
+| 15 | Verify the recording message and completed state after Stop. No time estimate is required. |
+| 16 | No events can still produce a header. Unpublished segments are absent from the file list. |
+| 17 | Reattach to the same runtime and verify the current revision before stopping. |
+| 18 | After a lease ends, reject its commands. Check shutdown cleanup at the runtime. |
+| 19 | No draft. Preserve completed segments independently of the current in-memory batch. |
+| 20 | Refresh the directory before concluding which segments survived interruption. |
+| 21 | Use Enter on Start and then Stop. Verify each action fires once. |
+| 22 | Back leaves the page. Confirm separately whether the recorder is still running after return. |
+| 23 | Tap Start twice rapidly. Verify one session and an explicit Stop path. |
+| 24 | Check both performance-command addresses across replacement and an expired attached command. |
+| 25 | Wrap the time and size guidance without hiding Stop on narrow layouts. |
+| 26 | Check the visible completion or failure text. Keep diagnostic records in private storage. |
+| 27 | TestAttachedCaptureWithdrawal and TestMeshWorkspaceCapture. |
+| 28 | V21. [Packaged session handoff](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) passed. Runtime owner verifies size rollover, expiry and physical input separately. |
+
+## CL-14.records · Review saved records
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-14.records r1. Use the installation, basename and byte offset. Keep the same file across pages. |
+| 2 | Use the selected filename for the title. Next records advances within that file. |
+| 3 | Cluster → Cluster Devices → this device → Performance → file → Next records. |
+| 4 | Open from the filename list or the current command directory. Back unwinds one page. |
+| 5 | Read each complete record once across page boundaries. |
+| 6 | Only completed regular .ndjson entries appear. Check absence of partial and non-regular entries. |
+| 7 | Use the installation's authorized local session and private directory. |
+| 8 | ReadPage checks the opened file identity against the directory entry and validates the offset. |
+| 9 | The performance route carries the basename in Target and the continuation offset in Pool. Reads have no file mutation. |
+| 10 | Reopen from the directory on removal. Never silently select a different filename. |
+| 11 | Directory entries follow filename order. At most 24 lines and 512 KiB per page. |
+| 12 | Next records appears only for a nonzero continuation. Export depends on platform support. |
+| 13 | Next records opens another detail page. Export opens the platform picker. |
+| 14 | Reject paths outside the directory, negative or out-of-range offsets, mid-record offsets and oversized first records. |
+| 15 | Wait for the page load before using the next command. |
+| 16 | An empty file has no continuation. An incomplete trailing record must not be rendered as complete. |
+| 17 | Previously saved files remain local during worker loss. Handle a vanished source on refresh. |
+| 18 | Do not reuse an expired display command. Check denied file access without disclosing contents. |
+| 19 | Read-only. Keep the original file unchanged across paging and export. |
+| 20 | Verify offsets immediately before and after the second header of a paired capture. |
+| 21 | Use Tab and Enter to page. Escape returns to the preceding cursor. |
+| 22 | Check focus restoration after Next records and Back. |
+| 23 | Scroll a long record, then tap Next records without activating Export. |
+| 24 | Resolve cluster-page by the route including its offset. A prior continuation must not open a different file. |
+| 25 | Check long basenames, wrapped rows, safe insets and the final line at both widths. |
+| 26 | Use synthetic records for captures of the screen. Check screen reader order from title to final line. |
+| 27 | TestCapturePageBoundaries, TestCaptureByteLimit, TestCaptureRecordLayout and TestMeshWorkspaceCapture. |
+| 28 | V21. Telemetry owner verifies cursors. The [0.2.66 display](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) clipped record suffixes. UI owner checks wrapped data and restored focus. |
+
+## CL-14.export · Export a saved capture
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-14.export r1. Bind the operation to the selected capture basename. |
+| 2 | Export capture. Verify the native picker displays the suggested filename. |
+| 3 | Cluster → Cluster Devices → this device → Performance → file → Export capture. |
+| 4 | Enter from a record page. Return to the same file on completion or cancellation. |
+| 5 | Copy the full source file to a user-selected document. |
+| 6 | Only show the command when the document adapter implements ExportCapture. Android provides it. |
+| 7 | Require the local capture and an output URI selected in the native picker. |
+| 8 | The mobile adapter passes the selected private source to ProjectDocuments.exportCapture. |
+| 9 | capture-export launches ACTION_CREATE_DOCUMENT for application/x-ndjson. Android copies the source in 8 KiB chunks. |
+| 10 | On success reload the record page. Inspect the destination separately from source validation. |
+| 11 | No table columns. The picker owns provider, folder and filename controls. |
+| 12 | Disable competing commands while pending. Never infer a destination from a previous export. |
+| 13 | The Android system picker owns the modal interaction and any provider prompts. |
+| 14 | Reject a missing source. A cancelled picker, write failure or unavailable adapter cannot report success. |
+| 15 | Check that the request stays pending until the picker and stream copy finish. |
+| 16 | Check a zero-length file and an interrupted destination independently. Do not infer destination cleanup after a provider error. |
+| 17 | The worker may be offline. A remote document provider can still require network access. |
+| 18 | Check storage denial and unavailable providers. Preserve the private capture. |
+| 19 | Any name edit belongs to the native picker. Do not rename the source. |
+| 20 | Check the current cursor on return. Export copies the complete file even from a later page. |
+| 21 | Activate Export with Enter. Return through native cancellation to the same capture. |
+| 22 | Check D-pad focus before native handoff. Back in the picker cancels the export. |
+| 23 | Tap once and verify that a queued tap cannot start a second picker. |
+| 24 | Resolve performance-command by file. Dictation in a native text field must not activate another export. |
+| 25 | Verify the suggested name, provider controls and return focus with Android safe insets. |
+| 26 | Avoid exporting real captures to external providers during qualification. Compare byte counts and schema using local test documents. |
+| 27 | TestPerformanceCommandTargets and TestMeshWorkspaceCapture. |
+| 28 | V21. [Android local export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) passed earlier. Mobile owner checks denial, interruption and accessible return on the candidate. |

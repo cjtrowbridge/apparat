@@ -80,7 +80,7 @@ Android GUI APKs use the `cmd/apparatmobile` binding package plus the tracked `a
 - `dependencies.go`: Records the package dependency boundary.
 - `ebiten_shell.go`: Updates and draws the Ebitengine HUD shell.
 - `ebiten_shell_test.go`: Verifies updates and draws the Ebitengine HUD shell.
-- `layout_bounds.go`: Computes bounded tab and content geometry.
+- `layout_bounds.go`: Computes bounded tab and content geometry. For Performance records, wrap the filename and literal lines to the measured width before the widget scans them. Preserve the unwrapped source for pagination and export. TestCaptureRecordLayout checks a record over 64 KiB and the original cursor.
 - `selector_list.go`: Keeps repository entry actions fixed above the scrollable checkout list in both selector layouts.
 - `master_detail.go`: Builds selector and content-panel widgets.
 - `research_contributions.go`: Builds and sorts local mock research contribution rows.
@@ -228,7 +228,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 - `multiline_field.go`: Places a persistent label above a full-width composer and connects editable forms to the shared multiline canvas editor or Android prompt.
 - `inventory.go`: renders device capacity, five inference sections, Ollama model state and discovery controls. The device badge and workload selectors use the same fresh observation.
 
-- `inventory_test.go`: renders a worker fixture on wide and phone layouts and checks fresh badges, model rows, expiry and administrator controls. Include hardware-samples in APPARAT_INVENTORY_PNG for populated measurements, hardware-samples-last for the right edge or diagnostics for duplicate worker controls. Add narrow to check wrapping. To capture the device detail, run the GUI test named TestCaptureInventoryDevice on a display and set APPARAT_INVENTORY_PNG to a writable PNG path. Include “narrow” in its name for the phone layout. Use hardware-stale in the capture filename to show a retrying report. TestClusterStatusCards checks newer saved and observed lifetime counters, including a reported zero.
+- `inventory_test.go`: renders a worker fixture on wide and phone layouts and checks fresh badges, model rows, expiry and administrator controls. Include hardware-samples in APPARAT_INVENTORY_PNG for populated measurements, hardware-samples-last for the right edge, diagnostics for duplicate worker controls or diagnostics-records for the saved record viewer. Add narrow to check wrapping. To capture the device detail, run the GUI test named TestCaptureInventoryDevice on a display and set APPARAT_INVENTORY_PNG to a writable PNG path. Include “narrow” in its name for the phone layout. Use hardware-stale in the capture filename to show a retrying report. TestClusterStatusCards checks newer saved and observed lifetime counters, including a reported zero.
 
 - `planning.go`: owns planning drafts, stable submission IDs, session navigation and the HUD projection of replicated history.
 - `planning_view.go`: renders the responsive planning conversation, scrollable history, title editor and rotating Apparat wait indicator.

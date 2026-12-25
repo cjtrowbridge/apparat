@@ -257,14 +257,57 @@ func TestTextBenchmarkLifetimeAndModelRows(t *testing.T) {
 	g.Close()
 }
 
-func diagnosticFixture(g *Game) {
+func diagnosticFixture(g *Game, records bool) {
 	page := domain.ClusterPage{Title: "Performance", Detail: "Local hash queue · 0 queued · 0 eligible · 0 running · 0 expired leases"}
 	for _, id := range []string{"aaaaaaaa1", "aaaaaaaa2"} {
 		page.Options = append(page.Options, domain.ClusterOption{Label: "Save capture with shared-diagnostic-worker · " + id, Route: domain.ClusterRoute{Page: "capture-pair", Worker: id}, Run: func(context.Context, string) error {
 			return nil
 		}})
 	}
-	g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "performance"}, page: page})
+	route := domain.ClusterRoute{Page: "performance"}
+	if records {
+		route.Target = "session-705859190.ndjson"
+		page = domain.ClusterPage{Title: route.Target, Detail: `{"hash_queue":{"ObservedMS":1000,"Queued":0,"Eligible":0,"Running":0,"Expired":0},"schema":1,"role":"headless","build":"fixture-end"}` + "\n" + `{"operation":"read","duration_us":100,"rows":42}`}
+	}
+	g.clusterPush(clusterFrame{route: route, page: page})
 	g.rebuildUI(g.shell.Snapshot())
 	renderNavigation(g)
+}
+
+func TestCaptureRecordLayout(t *testing.T) {
+	for _, size := range []image.Point{{390, 844}, {1280, 800}} {
+		g := inventoryGame(t, size.X, size.Y)
+		diagnosticFixture(g, true)
+		f := g.clusterTop()
+		source := f.page
+		title := g.clusterPageTitle(f)
+		detail := g.clusterPageDetail(f)
+		for _, label := range []*widget.Text{title, detail} {
+			label.Validate()
+			width, _ := label.PreferredSize()
+			if width > int(g.detailTextMaxWidth())+1 {
+				t.Fatal("diagnostic text overflow", size, width)
+			}
+		}
+		plain := func(s string) string {
+			return strings.ReplaceAll(s, "\n", "")
+		}
+		if plain(title.Label) != source.Title || plain(detail.Label) != plain(source.Detail) || !strings.Contains(detail.Label, "}\n{") {
+			t.Fatal("lost filename or record data")
+		}
+		line := `{"worker":"` + strings.Repeat("a", 65537) + `","note":"Δ  state","last":1}`
+		f.page.Detail = line
+		f.route.Pool = "1337"
+		large := g.clusterPageDetail(f)
+		large.Validate()
+		width, height := large.PreferredSize()
+		if plain(large.Label) != line || width > int(g.detailTextMaxWidth())+1 || height <= size.Y || f.page.Detail != line || f.route.Pool != "1337" || f.route.Target != source.Title {
+			t.Fatal("record contents, cursor or bounds changed", size, width, height)
+		}
+		g.clusterBack()
+		if g.clusterTop() != nil {
+			t.Fatal("record Back failed")
+		}
+		g.Close()
+	}
 }

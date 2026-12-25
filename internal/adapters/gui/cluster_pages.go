@@ -301,7 +301,7 @@ func (g *Game) clusterContent(c *widget.Container) {
 		g.poolDeviceDetail(c, f.route.Target)
 		return
 	}
-	c.AddChild(widget.NewText(widget.TextOpts.Text(f.page.Title, g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(max(1, g.detailPanePreferredWidth()-24)))))
+	c.AddChild(g.clusterPageTitle(f))
 	if f.route.Page == "settings" {
 		card := g.detailCard()
 		card.AddChild(g.detailText("Cloud APIs"), g.detailText("Cloud connections are planned."))
@@ -313,7 +313,7 @@ func (g *Game) clusterContent(c *widget.Container) {
 		c.AddChild(card)
 	}
 	if f.page.Detail != "" {
-		c.AddChild(g.detailText(f.page.Detail))
+		c.AddChild(g.clusterPageDetail(f))
 	}
 	if f.notice != "" {
 		c.AddChild(g.detailText(f.notice))

@@ -201,7 +201,7 @@ func TestCaptureInventoryDevice(t *testing.T) {
 		}
 	}
 	if strings.Contains(path, "diagnostics") {
-		diagnosticFixture(g)
+		diagnosticFixture(g, strings.Contains(path, "records"))
 	}
 	ebiten.SetWindowSize(w, h)
 	c := &inventoryCapture{g: g, path: path}

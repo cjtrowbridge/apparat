@@ -302,3 +302,57 @@ func (game *Game) detailPanePreferredWidth() int {
 	}
 	return max(120, game.hudPreferredWidth()-game.masterListWidth()-24-2*windowMargin)
 }
+
+func (g *Game) clusterPageTitle(f *clusterFrame) *widget.Text {
+	title := f.page.Title
+	if f.route.Page == "performance" && f.route.Target != "" {
+		title = wrapSelectorPath(title, *g.pageTitleFace, int(g.detailTextMaxWidth()))
+	}
+	return widget.NewText(widget.TextOpts.Text(title, g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(max(1, g.detailPanePreferredWidth()-24))))
+}
+
+func (g *Game) clusterPageDetail(f *clusterFrame) *widget.Text {
+	if f.route.Page != "performance" || f.route.Target == "" {
+		return g.detailText(f.page.Detail)
+	}
+	face := g.theme.ButtonTheme.TextFace
+	value := wrapCaptureRecords(f.page.Detail, *face, int(g.detailTextMaxWidth()))
+	return widget.NewText(widget.TextOpts.Text(value, face, color.White))
+}
+
+// Bound unbroken JSON before the widget scans the lines. Keep source bytes and
+// continuation offsets on the frame, independent of the current display width.
+func wrapCaptureRecords(value string, face ebitentext.Face, width int) string {
+	var out strings.Builder
+	advances := make(map[rune]float64)
+	start := 0
+	var used float64
+	write := func(end int) {
+		line := value[start:end]
+		if ebitentext.Advance(line, face) > float64(width) {
+			line = wrapSelectorPath(line, face, width)
+		}
+		out.WriteString(line)
+	}
+	for i, r := range value {
+		if r == '\n' {
+			write(i)
+			out.WriteByte('\n')
+			start, used = i+1, 0
+			continue
+		}
+		size, ok := advances[r]
+		if !ok {
+			size = ebitentext.Advance(string(r), face)
+			advances[r] = size
+		}
+		if i > start && (used+size > float64(width) || i-start >= 1024) {
+			write(i)
+			out.WriteByte('\n')
+			start, used = i, 0
+		}
+		used += size
+	}
+	write(len(value))
+	return out.String()
+}
