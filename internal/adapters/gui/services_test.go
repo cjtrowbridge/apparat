@@ -190,3 +190,28 @@ func TestInventoryFreshnessTransition(t *testing.T) {
 	check(1151, 1200, false)
 	check(1200, 1110, true)
 }
+
+type withdrawnDirectory struct {
+	*directorySource
+	worker domain.ClusterDevice
+}
+
+func (s *withdrawnDirectory) WorkerDirectory(context.Context) ([]domain.ClusterDevice, error) {
+	return []domain.ClusterDevice{s.worker}, nil
+}
+
+func TestDeniedDirectoryProjection(t *testing.T) {
+	d := domain.ClusterDevice{AccessDenied: true, Fingerprint: "fixture", Host: "saved", Cluster: "cluster", Paused: true, ParticipationPending: true, Admin: true, Usage: &domain.DeviceUsage{Prompts: 11}, Inventory: &domain.WorkerInventory{Observed: 1}, Inference: &domain.InferenceStatus{Installer: true}, Roster: []domain.PoolDevice{{ID: "peer"}}, PoolNames: []string{"cached"}, ReplicaRevision: 9}
+	source := &withdrawnDirectory{&directorySource{projectionSource: &projectionSource{changed: make(chan struct{}, 1)}, reader: "one", next: "one"}, d}
+	p := receiveProjection(t, WatchServices(t.Context(), source))
+	if len(p.Devices) != 1 {
+		t.Fatal("registration lost after denial")
+	}
+	row := p.Devices[0]
+	if row.Admin || row.Inventory != nil || row.Inference != nil || row.Usage != nil || len(row.PoolNames)+len(row.Roster) != 0 || row.ReplicaRevision != 0 {
+		t.Fatal("explicit denial retained cached worker details")
+	}
+	if !row.Paused || !row.ParticipationPending || !row.AccessDenied || row.Fingerprint != d.Fingerprint || row.Cluster != d.Cluster || row.Host != d.Host {
+		t.Fatal("missing saved identity or participation state")
+	}
+}

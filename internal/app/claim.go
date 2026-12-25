@@ -157,11 +157,7 @@ func (node *Runtime) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevic
 		// Preserve the registration for a fresh login, even if local
 		// cleanup failed or an older sync reply arrived after denial.
 		if node.workerAccess[user+"/"+w.Fingerprint].denied {
-			rows[i] = domain.ClusterDevice{
-				AccessDenied: true,
-				Fingerprint:  w.Fingerprint, Host: w.Host, Address: w.Address, Alternate: w.Alternate,
-				Cluster: w.Cluster, Paused: w.Paused, Joining: w.Joining, ParticipationPending: w.ParticipationPending,
-			}
+			rows[i] = w.DeniedRegistration()
 			continue
 		}
 		path, known := node.workerPaths.Load(user + "/" + w.Fingerprint)

@@ -41,7 +41,7 @@ func gpuNames(v *domain.WorkerInventory) string {
 func textBenchmarkCards(p ServiceProjection, names map[string]string) []hud.Section {
 	var cards []hud.Section
 	add := func(host string, v *domain.WorkerInventory, status *domain.InferenceStatus, usage *domain.DeviceUsage) {
-		if v == nil || !v.ReportedText() {
+		if v == nil || !v.HasText(time.Now()) {
 			return
 		}
 		h := v.Capacity()
@@ -194,8 +194,11 @@ func modelRow(s *hud.Section, m domain.InventoryModel) {
 func workerPerformanceCard(p ServiceProjection, now time.Time, names map[string]string) hud.Section {
 	card := hud.Section{Title: "Worker performance", Description: "Up to five recent successful executions per model with more than 100 uncached input and 100 generated tokens.", Columns: []string{"Hostname", "GPU", "Model", "Prefill TPS", "Eval TPS", "Samples", "Last qualifying call"}}
 	for _, d := range domain.ActiveWorkers(p.Devices) {
+		if !providerVisible(d) {
+			continue
+		}
 		before := len(card.Cells)
-		if d.Inventory != nil && d.Inference != nil {
+		if currentModelReport(d, now) && d.Inference != nil {
 			for _, b := range d.Inference.Benchmarks {
 				if !slices.ContainsFunc(d.Inventory.Models, func(m domain.InventoryModel) bool {
 					return m.Name == b.Model

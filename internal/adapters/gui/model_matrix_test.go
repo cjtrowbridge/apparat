@@ -5,9 +5,11 @@
 package gui
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
@@ -126,5 +128,70 @@ func TestMatrixAccessLoss(t *testing.T) {
 		if opt.Label != "Cancel setup" {
 			t.Fatal("readmission failed")
 		}
+	}
+}
+
+// The latest projection may still contain data from a previous observation.
+// Never turn those values into active performance or installation evidence.
+func TestCachedModelReports(t *testing.T) {
+	const kind = "text-generation"
+	const model = "fixture-125b-q4_K_M"
+	const retired = "fixture-256k-old"
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+		d := g.serviceProjection.Devices[0]
+		d.Inventory.Models = []domain.InventoryModel{{Name: model, Text: true, Digest: "current"}}
+		prefill := 27.0
+		d.Inference = &domain.InferenceStatus{Installer: true, Benchmarks: []domain.WorkerBenchmark{
+			{Model: retired, ModelSpeed: domain.ModelSpeed{Prefill: &prefill}},
+			{Model: model, ModelSpeed: domain.ModelSpeed{Prefill: &prefill}},
+		}}
+		check := func(state string, row domain.ClusterDevice, active bool) {
+			t.Helper()
+			g.serviceProjection.Devices = []domain.ClusterDevice{row}
+			p := g.serviceProjection
+			names := p.deviceNames()
+			perf := workerPerformanceCard(p, time.Now(), names)
+			cards := textBenchmarkCards(p, names)
+			have := strings.Contains(fmt.Sprint(perf.Cells), model)
+			tags := matrixTags(p.Devices, kind)
+			if slices.Contains(tags, retired) || strings.Contains(fmt.Sprint(perf.Cells, cards), retired) {
+				t.Errorf("%s promoted retired history", state)
+			}
+			if have != active || (len(cards) != 0) != active || (matrixRate(row, model, kind, 1) == "27.0") != active || slices.Contains(tags, model) != active || matrixRate(row, model, kind, 2) != "—" {
+				t.Errorf("%s inconsistent performance, worker=%t cards=%d prefill=%s tags=%t", state, have, len(cards), matrixRate(row, model, kind, 1), slices.Contains(tags, model))
+			}
+			selectMatrix(t, g, kind)
+			renderNavigation(g)
+		}
+		check("fresh", d, true)
+		old := d
+		cached := *d.Inventory
+		cached.Observed -= 121
+		cached.Models = []domain.InventoryModel{{Name: retired, Text: true}}
+		old.Inventory = &cached
+		check("expired alias", old, false)
+		for _, state := range []string{"denied", "incompatible", "paused", "retrying", "expired", "problem", "no-version"} {
+			stale := d
+			v := *d.Inventory
+			stale.Inventory = &v
+			stale.AccessDenied = state == "denied"
+			stale.Incompatible = state == "incompatible"
+			stale.Paused = state == "paused"
+			v.Retrying = state == "retrying"
+			if state == "expired" {
+				v.Observed -= 121
+			}
+			if state == "no-version" {
+				v.Version = ""
+			}
+			if state == "problem" {
+				v.Problem = "changed"
+			}
+			check(state, stale, false)
+		}
+		check("restored", d, true)
+		g.Close()
 	}
 }

@@ -61,6 +61,9 @@ func loadDirectory(ctx context.Context, n directoryService, withStatus, withLogi
 	}
 	v := &directoryView{Local: n.LocalClusterDevice(), Inventory: n.LocalInventory(), Name: n.ScreenName(), Host: n.ProjectHostname(), Peers: peers}
 	for _, w := range workers {
+		if w.AccessDenied {
+			w = w.DeniedRegistration()
+		}
 		v.Workers = append(v.Workers, workerView{Device: w, Alternate: w.Alternate, Path: w.Path, RosterUsage: w.RosterUsage, Usage: w.Usage, RosterHardware: w.RosterHardware, Hardware: w.Hardware, Inference: w.Inference, Inventory: w.Inventory, PoolNames: w.PoolNames, Roster: w.Roster, ReplicaRevision: w.ReplicaRevision, PolicyRevision: w.PolicyRevision, ThinkingRevision: w.ThinkingRevision, Admin: w.Admin, PoolCount: w.PoolCount, PollSeconds: w.PollSeconds, SystemThinking: w.SystemThinking})
 		if withStatus {
 			view := &v.Workers[len(v.Workers)-1]
@@ -103,6 +106,9 @@ func (v *directoryView) devices() []domain.ClusterDevice {
 		w.ReplicaRevision, w.PolicyRevision = row.ReplicaRevision, row.PolicyRevision
 		w.ThinkingRevision, w.SystemThinking = row.ThinkingRevision, row.SystemThinking
 		w.Admin, w.PoolCount, w.PollSeconds = row.Admin, row.PoolCount, row.PollSeconds
+		if w.AccessDenied {
+			w = w.DeniedRegistration()
+		}
 		rows = append(rows, w)
 	}
 	return rows

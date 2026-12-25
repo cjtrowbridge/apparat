@@ -488,3 +488,9 @@ Run the two-console withdrawal and readmission scenario through separate Linux d
 Extend the isolated Linux process-loss check through two independent private display sockets. Require both clients to return matching operation ID, progress, revision, phase and source from their directories after each observed checkpoint. Recheck the cancelled result after the second restart through fresh authenticated reads. Retain the existing SQLite and runtime assertions. This uses the synthetic registry with no production administration.
 
 [Concurrent transfer observations](../../journal/2026-12-25.md#concurrent-display-transfer-reads) matched at four checkpoints and after a second worker restart in two isolated Linux runs. Android and physical display checks remain open.
+
+### Stage 0.4, 0.5 and 0.7 · Current model reports
+
+Check UI-CL-DG-012–014 and CL-02 in M0 and V21 with a cached retired model, a current tag containing digits and historical measurements. Compare rate cells across Cluster Status, the active matrices and text detail at both widths. Preserve recorded history and last seen transfer status. Reject failed, expired or retrying inventory as evidence for active model rows. Retain only registration and participation details after explicit denial, including when an older service supplies stale data. Exercise the private Linux display and direct projection. Keep installed tags, copy manifests and network policy unchanged.
+
+[Current model reports](../../journal/2026-12-25.md#current-model-reports) passed at both widths and through the private directory protocol with synthetic stale data. Live sample comparison remains open.

@@ -51,7 +51,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | PR-18 | picker save default thinking context cancel | AvailableChatModels and session settings. Recheck administrator rights for a scope default and keep the previous choice on cancellation or refusal. |
 | PR-19 | select copy paste send interrupt navigation scroll | [Live Paste](#pr-19paste--input-to-a-live-chat-terminal). Client clipboard and scroll state. Check the terminal control lease before input. Workspace paste stages a draft while live chat paste sends input. |
 | CL-01 | hardware capacity totals | Inventory and peer observations. Count physical hosts once. |
-| CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. |
+| CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. TestDeniedDirectoryProjection covers explicit denial. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
 | CL-04 | settings people groups person group access | [ClusterPage with current administrator access](#cl-04settings--ordering-authority). Recheck effective roles. |
 | CL-05 | add discovery manual pairing send receive trust replacement alert | [Discovery](#cl-05discovery--nearby-worker-candidates), [worker trust](#cl-05trust--first-worker-fingerprint) and [pairing](#cl-05pairing--personal-device-pairing-entry) have separate authorization paths. [Inline device requests](#cl-05alert--cluster-device-requests) use the approving owner’s inbox. Discovery supplies no authority. |
@@ -61,7 +61,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | CL-09 | chat project comrade research custom devices users policy | Pool policy revision, assignments and access controls. Exercise a stale save. |
 | CL-10 | routing queues work filters order recent detail | Queue owner and executor receipts. Verify permission before showing payloads. |
 | CL-11 | hourly daily weekly monthly webhooks | Keep preview state distinct from persisted task triggers. |
-| CL-12 | text decision image tts stt video | For each type instantiate .models, .download, .progress, .cancel, .prefill and .eval. Apply all twenty DG checks, including unsupported measurements. ModelOperation needs worker authorization. |
+| CL-12 | text decision image tts stt video | TestCachedModelReports checks inventory expiry and rate withdrawal. For each type instantiate .models, .download, .progress, .cancel, .prefill and .eval. Apply all twenty DG checks, including unsupported measurements. ModelOperation needs worker authorization. |
 | CL-13 | statusgear clustergear openai cerebras | Shell return path. Disabled provider cards cannot trigger work. |
 | CL-14 | overview recent paired recording records export | Local telemetry and the selected administrator-authorized worker. Capture files belong to the installation. Verify output boundaries and denied access. |
 | RE-01 | yours cancer aliens opportunities drugs einstein nfs | Local preview. No implied membership or execution. |

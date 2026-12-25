@@ -106,6 +106,16 @@ type ClusterDevice struct {
 	PollSeconds          int           `json:"-"`
 }
 
+// DeniedRegistration retains only the local identifiers needed for a fresh
+// sign-in and the user's pending participation choice. Drop all worker data.
+func (d ClusterDevice) DeniedRegistration() ClusterDevice {
+	return ClusterDevice{
+		AccessDenied: true, Fingerprint: d.Fingerprint, Host: d.Host, Address: d.Address,
+		Alternate: d.Alternate, Cluster: d.Cluster, Paused: d.Paused, Joining: d.Joining,
+		ParticipationPending: d.ParticipationPending,
+	}
+}
+
 // ActiveWorkers builds the network contact list without mutating the saved directory.
 func ActiveWorkers(workers []ClusterDevice) []ClusterDevice {
 	var active []ClusterDevice

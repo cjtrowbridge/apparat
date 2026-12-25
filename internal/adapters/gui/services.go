@@ -6,6 +6,7 @@ import (
 	"context"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"reflect"
+	"slices"
 	"time"
 )
 
@@ -66,6 +67,18 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 			})
 			if ok {
 				devices, deviceErr = q.WorkerDirectory(queryCtx)
+				// Keep snapshots immutable when an older source still includes cached details.
+				copied := false
+				for i, d := range devices {
+					if !d.AccessDenied {
+						continue
+					}
+					if !copied {
+						devices = slices.Clone(devices)
+						copied = true
+					}
+					devices[i] = d.DeniedRegistration()
+				}
 			}
 			var peers []domain.PoolDevice
 			var peerErr error

@@ -19,11 +19,16 @@ type setupSource interface {
 	ModelOperation(context.Context, string, domain.InferenceCommand) error
 }
 
+func currentModelReport(d domain.ClusterDevice, now time.Time) bool {
+	v := d.Inventory
+	return providerVisible(d) && v != nil && v.Version != "" && v.Problem == "" && !v.Retrying && v.Fresh(now)
+}
+
 func matrixTags(devices []domain.ClusterDevice, kind string) []string {
 	tags := domain.RecommendedModels(kind)
 	recommended := len(tags)
 	for _, d := range devices {
-		if !providerVisible(d) || d.Inventory == nil || d.Inventory.Retrying || !d.Inventory.Fresh(time.Now()) {
+		if !currentModelReport(d, time.Now()) {
 			continue
 		}
 		for _, m := range d.Inventory.Models {
@@ -336,7 +341,7 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 }
 
 func matrixRate(d domain.ClusterDevice, tag, kind string, phase int) string {
-	if providerVisible(d) && d.Inference != nil && d.Inventory != nil {
+	if currentModelReport(d, time.Now()) && d.Inference != nil {
 		for _, m := range d.Inventory.Models {
 			if domain.CatalogTag(m.Name) != tag || m.Decision != (kind == "decision-generation") {
 				continue

@@ -111,7 +111,7 @@ type directoryFixture struct {
 }
 
 func (*directoryFixture) WorkerDirectory(context.Context) ([]domain.ClusterDevice, error) {
-	return []domain.ClusterDevice{{AccessDenied: true, LoginMicros: 1, LoginRelays: 1}, {Incompatible: true, Path: "Apparat mesh", LoginMicros: 12500, LoginRelays: 2}}, nil
+	return []domain.ClusterDevice{{AccessDenied: true, Admin: true, Inventory: &domain.WorkerInventory{Observed: 1}, LoginMicros: 1, LoginRelays: 1}, {Incompatible: true, Path: "Apparat mesh", LoginMicros: 12500, LoginRelays: 2}}, nil
 }
 
 func (*directoryFixture) GUIPeers(context.Context) ([]domain.PoolDevice, error) {
@@ -146,6 +146,15 @@ func TestDirectoryStatusNegotiation(t *testing.T) {
 	rows := received.devices()
 	if err != nil || len(rows) != 2 || rows[0].LoginMicros != 0 || rows[0].LoginRelays != 0 || rows[1].LoginMicros != 12500 || rows[1].LoginRelays != 2 {
 		t.Fatal("incorrect login sample")
+	}
+	if rows[0].Admin || rows[0].Inventory != nil || received.Workers[0].Admin || received.Workers[0].Inventory != nil {
+		t.Fatal("denial retained worker report")
+	}
+	received.Workers[0].Admin = true
+	received.Workers[0].Inventory = &domain.WorkerInventory{Observed: 1}
+	stale := received.devices()[0]
+	if stale.Admin || stale.Inventory != nil {
+		t.Fatal("older display data bypassed denial")
 	}
 	public, err := json.Marshal(rows)
 	if err != nil || bytes.Contains(public, []byte("Login")) {
