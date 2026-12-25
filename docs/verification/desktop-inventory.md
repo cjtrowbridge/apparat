@@ -77,9 +77,9 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `action_catalog.go / registerWorkspaceActions / "workspace-edit", p.ID, file.path, "Edit "+file.path, path+" / Editor / "+file.path` → PR-12.edit
 - `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "changes", "Changes for "+p.Name, path+" / Changes"` → PR-13.changes
 - `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "new-thread", "New conversation for "+p.Name, path+" / Chat / New conversation"` → PR-17.new
-- `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "rename-thread", "Edit session title", path+" / Chat / Edit session title", g.renameProjectChat` → PR-17.rename
-- `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "refresh-chat", "Refresh conversation", path+" / Chat / Refresh conversation"` → PR-06.chat
-- `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "older-chats", "Older sessions", path+" / Chat / Older sessions"` → PR-07.older
+- `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "rename-thread/"+file.thread, "Edit session title", path+" / Chat / Edit session title", g.renameProjectChat` → PR-17.rename
+- `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "refresh-chat/"+file.thread, "Refresh conversation", path+" / Chat / Refresh conversation"` → PR-06.chat
+- `action_catalog.go / registerWorkspaceActions / "workspace", p.ID, "older-chats/"+file.cursor, "Older sessions", path+" / Chat / Older sessions"` → PR-07.older
 - `action_catalog.go / registerWorkspaceActions / "chat", p.ID, thread.ID, thread.Label, path+" / Chat / "+thread.Label` → PR-07.index
 - `chat_details.go / bubbleActions / "chat-message", t.info.id, "fork", "Fork here", "Chat / Selected reply / Fork here", t.info.fork` → PR-07.fork AG-01.conversation
 - `chat_details.go / bubbleActions / "chat-message", t.info.id, "copy", "Copy message", "Chat / Selected message / Copy", t.copy` → PR-17.copy
@@ -112,6 +112,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `network_interfaces.go / registerNetworkActions / "screen", owner, "api-hosting", networkTitle, path+networkTitle, g.configureAPI` → SE-03.selector
 - `network_interfaces.go / registerNetworkActions / "screen", owner, "review-diagnostics", diagnosticTitle, path+diagnosticTitle, g.reviewDiagnostics` → SE-07.diagnostics
 - `planning.go / planningActions / "planning", owner, id, name, tab.Title()+" / "+name` → AG-02.sessions AG-02.conversation AG-02.terminal AG-01.model
+- `planning.go / planningActions / "planning-draft", owner, draft.ID, label, tab.Title()+" / "+label` → AG-02.sessions AG-01.prompt
 - `planning.go / planningActions / "planning-session", owner, session.ID, "Resume "+session.Description, tab.Title()+" / "+session.Description+" / "+session.Started.Local().Format("Jan 2 15:04:05")` → AG-02.sessions
 - `planning_checklist.go / progressActions / "planning-progress", s.ID+"/"+t.ID, operation, label, fmt.Sprintf("Global chat / %s / Message %d / %s", s.Description, i+1, label)` → AG-01.conversation
 - `pool_tabs.go / poolActions / kind, owner, id, name, path+" / "+name` → CL-09.devices CL-09.users CL-09.policy CL-10.filters CL-10.work

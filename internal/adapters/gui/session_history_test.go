@@ -93,3 +93,91 @@ func TestDesktopPlanningSessionSelectionAndResize(t *testing.T) {
 		t.Fatal("lost terminal, draft or desktop column widths on return")
 	}
 }
+
+type lockedPlanningStore struct {
+	*planningTestStore
+}
+
+func (*lockedPlanningStore) PlanningUser() string {
+	return ""
+}
+
+func TestPlanningUnsentHistory(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "")
+		store := attachPlanningTestStore(g)
+		first := g.planning.current
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		editor := g.globalField.GetWidget().CustomData.(*documentSurface)
+		editor.insert("private prompt")
+		g.newPlanning()
+		second := g.planning.current
+		if first == second || g.globalDraft != "" {
+			t.Fatal("new session did not start clean")
+		}
+		g.globalDraft = "other prompt"
+		g.planningPage("history")
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		var row *widget.Button
+		var title string
+		for _, target := range g.bodyTargets() {
+			label := strings.Join(strings.Fields(focusLabel(target.w)), " ")
+			if strings.HasPrefix(label, "Unsent draft") && strings.HasSuffix(label, first.ID[len(first.ID)-5:]) {
+				title = label
+				row = target.w.(*widget.Button)
+			}
+		}
+		if row == nil || strings.Contains(title, "private") || len(g.planning.sessions) != 0 {
+			t.Fatal("missing private unsent history row", width)
+		}
+		match := g.queryActions(title, false)
+		if !match.Exact || len(match.Choices) != 1 {
+			t.Fatal("missing draft destination")
+		}
+		address := match.Choices[0].Address
+		row.Click()
+		event.ExecuteDeferred()
+		if g.planning.current != first || g.globalDraft != "private prompt" || store.saved.Turn != "" {
+			t.Fatal("wrong draft or unintended submission")
+		}
+		editor.insert("late")
+		editor.enter(false)
+		if g.globalDraft != "private prompt" || store.saved.Turn != "" {
+			t.Fatal("detached field affected active conversation")
+		}
+		g.submitPlanning()
+		if len(g.planning.sessions) != 1 || store.saved.Session != first.ID {
+			t.Fatal("first submission did not promote the draft exactly once")
+		}
+		g.invokeAction(address)
+		if g.actions.prompt == "" {
+			t.Fatal("submitted draft still offered")
+		}
+		g.closeActionScreen()
+		g.mergePlanning(domain.PlanningView{Headers: []domain.ChatHeader{first.ChatHeader}}, false)
+		if len(g.planning.sessions) != 1 || len(g.planningDrafts()) != 1 {
+			t.Fatal("refresh duplicated a submitted row or displaced the other draft")
+		}
+		other := g.queryActions(draftKey{id: second.ID}.title(), false)
+		if !other.Exact || len(other.Choices) != 1 {
+			t.Fatal("second draft unavailable after refresh")
+		}
+		g.invokeAction(other.Choices[0].Address)
+		if g.planning.current != second || g.globalDraft != "other prompt" || store.saved.Session != first.ID {
+			t.Fatal("wrong session or unexpected post when resuming by command")
+		}
+		g.planningPage("rename")
+		g.rebuildUI(g.shell.Snapshot())
+		save := g.planning.saveTitle
+		g.runtimeInfo.Queries = &lockedPlanningStore{store}
+		g.pollPlanning()
+		save.Click()
+		row.Click()
+		event.ExecuteDeferred()
+		if g.planning.current == first || g.planning.current == second || g.globalDraft != "" || g.queryActions(title, false).Exact {
+			t.Fatal("draft available after personal lock")
+		}
+	}
+}

@@ -107,7 +107,7 @@ Use [Decision Generation](../decision-generation.md) as the API authority. Apply
 
 ## 6 · Apparat Global Planning Agent
 
-**AG-01** Check Android bubble playback as in PR-17. Preserve existing prompt and conversation surfaces, model and permission controls where available, cancellation and streaming rules from PR-07 through PR-10. Record draft-only surfaces separately. Verify global versus project scope, knowledge lookup, tool approval, budgets, history, interrupted session recovery and denial of unauthorized cross-project data. Opening a prompt cannot schedule work.
+**AG-01** Check Android bubble playback as in PR-17. Preserve existing prompt and conversation surfaces, model and permission controls where available, cancellation and streaming rules from PR-07 through PR-10. An unsent planning prompt has a display-local history row after leaving the composer. Select by ID, keep it distinct from a saved header, and remove it on submission or personal lock. Verify global versus project scope, knowledge lookup, tool approval, budgets, history, interrupted session recovery and denial of unauthorized cross-project data. Opening a prompt cannot schedule work.
 
 **AG-02** On wide desktop keep the session directory, conversation and terminal together. Selecting a session changes both associated panes. Activate each divider, resize by arrows or drag and exit with Back or activation. Preserve layout preferences. Narrow views use the history page. Test Page Up/Down and right stick outside the editor.
 

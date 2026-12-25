@@ -596,3 +596,13 @@ PR-17 send and draft under the existing V20 and Stage 0.5 workspace recovery che
 M0 V20, PR-07 and PR-17. [Packaged 0.2.94](../../journal/2026-12-25.md#packaged-display-with-overlapping-session-ids) confirms the details fixes but reproduced unsent text loss after navigating through the project index. Bind unsent content to the open project and thread. Preserve an unposted conversation through history and protect attachments on denial. Exercise history, commands, removal, lock and stale selection. Keep drafts display-local without durable writes or automatic submission.
 
 [Draft navigation](../../journal/2026-12-25.md#project-draft-navigation) covers the display checks for PR-07 index, paging and creation. General, rename and fork now have separate acceptance criteria. The inventory has 171 of 309 individual records. Paired packaged replay remains separate.
+
+M0 V20 and Stage 0.5, PR-07 and PR-17. Verify that delayed history row, creation, rename and paging selections cannot transfer to another project or session. Check a replaced cursor and a failed or denied read against the displayed history and the command directory. Keep existing workspace routes, ownership and authentication unchanged.
+
+M0 V20 AG-01 and AG-02, shared PR-17 draft and new session controls, Stage 0.5. The 0.2.95 packaged display lost an unsubmitted global prompt when New session opened a different draft. Preserve unsent global text across session navigation within the active display. Keep draft rows out of persisted headers, guard delayed input, discard on personal identity changes and test explicit submission and history refresh.
+
+[Packaged project history](../../journal/2026-12-25.md#packaged-project-history-on-0295) exercised both pages, draft return, rename and fork. [Delayed selections](../../journal/2026-12-25.md#delayed-project-history-selection) and [unsent planning history](../../journal/2026-12-25.md#unsent-planning-history) cover the new fixture results. PR-17 now includes history, new and rename. The inventory has 174 of 309 individual records. Keep M0, M1 and physical work open.
+
+M0 V04, V14 and A05 in Phase 10. Exercise restore of a private database before and after a synthetic membership withdrawal. Keep it offline, apply the signed change to the older copy, then retry stale proposals and registration after reopen. Verify the pin, receipt and filtered roster. Use only disposable fixture members. The Stage 0.8 gate and all production boundaries stay in place.
+
+[V04 offline membership markers](../../journal/2026-12-25.md#v04-offline-membership-markers) passed with an explicit signed update after restoring an older copy. Automatic recovery before serving still needs verification.

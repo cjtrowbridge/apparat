@@ -350,7 +350,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 
 | Field | Observation or acceptance check |
 | --- | --- |
-| 1 | AG-02.sessions r1. Address by current owner and durable session ID. |
+| 1 | AG-02.sessions r1. Address by current owner and session ID. Distinguish unsent local prompts from saved sessions. |
 | 2 | Session history, plus glyph for New session, Refresh and each session title. Check screen reader names on device. |
 | 3 | Apparat Global Planning Agent → Session history. First column on desktop, separate page on narrow screens. |
 | 4 | Planning session history focuses the pane or opens the page. Back from narrow chat returns to the list. |
@@ -360,7 +360,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 8 | SavedPlanningView reads the private replica. PlanningDesktopView also requests headers while checking the selected transcript with workers. |
 | 9 | Selecting a row changes local focus and cancels the previous read. It sends no chat message. |
 | 10 | Check the local result before the worker result. Retry after a completed poll. Refresh advances the next check. |
-| 11 | Newest start first. Show title, status icon and Last Update. Check two sessions with matching titles. |
+| 11 | Unsent drafts first by most recent departure, then saved sessions by newest start. Show title, status icon and Last Update. Check two sessions with matching titles. |
 | 12 | New session, Refresh and Resume by ID. Resize sessions and chat is available with a live desktop divider. |
 | 13 | Selecting opens a conversation. Editing its title is a separate action. |
 | 14 | Cancel the previous read on selection. A late reply may not replace the selected chat. |
@@ -376,7 +376,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Planning session history and Resume use planningActions. Text focus owns dictation. Check ambiguous titles. |
 | 25 | Paired packaged Linux displays at 1280×800. Verify narrow history, scaling and safe insets on hardware. |
 | 26 | Title and date identify the row. Check non-color status and spoken labels. Record no real transcripts. |
-| 27 | TestDesktopPlanningSessionSelectionAndResize, TestPersonalSessionBoundary and TestPersonalHistoryLimit. |
+| 27 | TestPlanningUnsentHistory, TestDesktopPlanningSessionSelectionAndResize, TestPersonalSessionBoundary and TestPersonalHistoryLimit. |
 | 28 | V03 and V20, planning owner. [Packaged selection](../../journal/2026-12-22.md#m4--first-history-selection-correction) passed with local fixtures. Live handoff remains open. |
 
 ## CL-02.devices · Saved device directory
@@ -5724,3 +5724,102 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep source content and copied tool results out of diagnostics. |
 | 27 | TestOpenForkFromReply covers the GUI flow. TestMeshAgreement exercises owner behavior through the terminal continuation fixture. |
 | 28 | Chat and workspace owners. Keep packaged project navigation and device acceptance distinct from fixture results. |
+
+## PR-17.history · Return to session history
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.history r1. |
+| 2 | Back in project chat, Back to sessions in compact planning, Session history on desktop planning |
+| 3 | Projects / Chat or Apparat Global Planning Agent / conversation |
+| 4 | Use Back from the conversation or select the desktop history pane. |
+| 5 | Resume a specific conversation without sending a turn. |
+| 6 | Project history is scoped to the checkout. Global history is scoped to the signed-in user. |
+| 7 | Resolve the active owner, session and current permission before entering the transcript. |
+| 8 | Read project threads from the owner. Global history merges saved headers with current results by ID. |
+| 9 | Project reads use threads and chat or agent-chat. Global uses SavedPlanningView and the synchronized view. |
+| 10 | Retain selected transcript and draft during a header refresh. Suppress stale page commands. |
+| 11 | Each row has a title, status and last update. Compare equal names using stable IDs. |
+| 12 | Offer Refresh and an explicit way to create another conversation. |
+| 13 | Back from message information returns to its bubble before leaving the transcript. |
+| 14 | Discard delayed selections if the source row or project was replaced. |
+| 15 | Display the owner read status while loading. |
+| 16 | Do not present a failed list as an empty list. |
+| 17 | Reopen after an interrupted read. Preserve existing content where permitted. |
+| 18 | Withdraw owner rows on denial. Do not restore cached command targets from an older project list. |
+| 19 | Keep unsent text separate from history titles. Check scope changes with matching IDs. |
+| 20 | Page project history with the returned cursor. Preserve the desktop planning list position. |
+| 21 | Check the focus route into an item and back to the composer. |
+| 22 | Use D-pad selection and Back without entering text. |
+| 23 | Scroll through history without sending an accidental row click. |
+| 24 | Resolve Resume by global session ID and project Chat by project and thread. |
+| 25 | Check compact Back at keyboard height and split desktop navigation. |
+| 26 | Do not expose transcript excerpts in diagnostics. |
+| 27 | TestProjectHistorySelection, TestDesktopPlanningSessionSelectionAndResize and TestPlanningSessionNavigation cover selection behavior. |
+| 28 | Display owners. [Packaged project history](../../journal/2026-12-25.md#packaged-project-history-on-0295) used a private desktop and synthetic history. |
+
+## PR-17.new · Start another conversation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.new r1. |
+| 2 | New conversation in Projects and New session in global planning (➕) |
+| 3 | Chat toolbar or session history |
+| 4 | Plus or the corresponding new session command. Back opens history. |
+| 5 | Present an empty composer without contacting a provider. |
+| 6 | Project and global chat with their respective draft owners. |
+| 7 | Require an available workspace for the project route. Check the active personal session on global entry. |
+| 8 | Assign a local session identity. The first submitted turn creates owner history. |
+| 9 | A project uses a fresh ID. Global planning can reuse the current untouched empty composer. |
+| 10 | Do not add a duplicate row when an owner header confirms the draft. |
+| 11 | Use an empty transcript and composer with scoped model controls. |
+| 12 | Check New conversation stays bound to its project through deferred events. |
+| 13 | Open the conversation. Do not start a terminal command. |
+| 14 | Do not replace another checkout after a delayed project callback. |
+| 15 | No model progress indicator before submission. |
+| 16 | Omit untouched empty drafts from saved history. |
+| 17 | Opening a draft does not require an inference response. Check send status separately. |
+| 18 | Clear private composer state on identity change. |
+| 19 | Preserve other session drafts. Verify unsubmitted drafts separately from durable outbox entries. |
+| 20 | Avoid a history fetch on each keystroke. |
+| 21 | Place focus in the new conversation without accidental Enter. |
+| 22 | Reach the plus from the header or history and return with Back. |
+| 23 | Keep the plus accessible near long titles. |
+| 24 | Use New planning session or New conversation for the named project. Focused dictation remains text input. |
+| 25 | Check compact and wide controls, including the desktop history header. |
+| 26 | Use the full accessible label for the glyph. No message text enters a draft row. |
+| 27 | TestWorkspaceChatReturn, TestUnpostedProjectDrafts and TestPlanningSessionNavigation cover new and empty composers. |
+| 28 | Display owners. [Project draft navigation](../../journal/2026-12-25.md#project-draft-navigation) covers recovery before first submission in Projects. TestPlanningUnsentHistory covers global recovery at both widths. |
+
+## PR-17.rename · Change the conversation title
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.rename r1. |
+| 2 | Edit session title (✏), Session title in Projects or Title in planning, Save title |
+| 3 | Conversation header / Edit session title |
+| 4 | Pencil or title action. Return to the edited session. |
+| 5 | Change the description while keeping the same conversation ID. |
+| 6 | Saved project agent sessions and global planning sessions. |
+| 7 | Require the matching owner and session. A pending workspace request excludes another submission. |
+| 8 | Start from the displayed title. Pass the original description as the base for an owner rename. |
+| 9 | Use agent-rename or global-rename. A planning session with no turns updates its local title only. |
+| 10 | Show the owner's result and refresh the history description. |
+| 11 | A single title field and explicit save. |
+| 12 | Keep the existing title when entering the form. |
+| 13 | Back returns without saving. Native single-line entry on supported platforms. |
+| 14 | Ignore blank input. Global planning rejects line breaks and titles over 512 bytes. |
+| 15 | Keep the pending owner save separate from assistant progress. |
+| 16 | A failed save cannot create another session. |
+| 17 | Re-read the current description on concurrent change. |
+| 18 | A stale project button cannot apply the edit to a replacement session. |
+| 19 | Protect the unsent message while editing the independent title. |
+| 20 | Do not scroll the conversation to a different session during save. |
+| 21 | Check Tab and Shift+Tab and preserve arrow key text editing. |
+| 22 | D-pad opens the pencil and reaches Save title. Back cancels. |
+| 23 | Verify a single tap activates only the intended field or button. |
+| 24 | Disambiguate Edit planning session title from Edit session title in a project. |
+| 25 | Check the pencil beside a clipped title in phone and desktop headers. |
+| 26 | Keep full titles available to the editor and out of diagnostic events. |
+| 27 | TestProjectTitleSelection covers the active target and owner base. TestPlanningSessionNavigation checks the planning toolbar. |
+| 28 | Display owners. [Packaged history](../../journal/2026-12-25.md#packaged-project-history-on-0295) exercised the desktop project title form. Native title interaction still needs independent evidence. |

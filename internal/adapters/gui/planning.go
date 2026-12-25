@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -52,6 +53,7 @@ type planningUI struct {
 	modelButton                *widget.Button
 	picker                     modelPicker
 	sessions                   []*planningSession
+	unsent                     []*planningSession
 	current                    *planningSession
 	page, title                string
 	pane                       *widget.ScrollContainer
@@ -86,6 +88,7 @@ func (g *Game) detachPlanning() {
 	}
 	if p.current != nil {
 		p.current.draft = g.globalDraft
+		p.rememberDraft()
 		if p.pane != nil {
 			p.current.scroll = p.pane.ScrollTop
 		}
@@ -193,6 +196,7 @@ func (g *Game) submitPlanning() {
 	}
 	s.Turns[len(s.Turns)-1].Thinking = level
 	if len(s.Turns) == 1 {
+		g.planning.forgetDraft(s)
 		g.planning.sessions = append(g.planning.sessions, s)
 	}
 	g.globalDraft = ""
@@ -243,6 +247,13 @@ func (g *Game) planningActions(add registerAction, index int, tab hud.Tab) {
 	register("history", "Planning session history", func() {
 		g.planningPage("history")
 	})
+	for _, draft := range g.planningDrafts() {
+		label := draftKey{id: draft.ID}.title()
+		add("planning-draft", owner, draft.ID, label, tab.Title()+" / "+label, func() {
+			g.selectTab(index, nil)
+			g.resumePlanningDraft(draft)
+		})
+	}
 	for _, session := range g.planning.sessions {
 		add("planning-session", owner, session.ID, "Resume "+session.Description, tab.Title()+" / "+session.Description+" / "+session.Started.Local().Format("Jan 2 15:04:05"), func() {
 			g.selectTab(index, nil)
@@ -252,7 +263,7 @@ func (g *Game) planningActions(add registerAction, index int, tab hud.Tab) {
 	if g.planning.current != nil && g.planning.page == "" {
 		g.progressActions(add, index, g.planning.current)
 		register("model", "Choose chat model", g.openModels)
-		register("rename", "Edit planning session title", func() {
+		register("rename/"+g.planning.current.ID, "Edit planning session title", func() {
 			g.planningPage("rename")
 		})
 	}
@@ -284,5 +295,46 @@ func (g *Game) updatePlanningControls() {
 		g.setNavTarget(p.titleField)
 		g.ui.SetFocusedWidget(p.titleField)
 		p.focusTitle = false
+	}
+}
+
+// Detached, never-submitted prompts belong only to the current display.
+// Keep these separate from replicated headers and the durable outbox.
+func (p *planningUI) forgetDraft(s *planningSession) {
+	p.unsent = slices.DeleteFunc(p.unsent, func(d *planningSession) bool {
+		return d.ID == s.ID
+	})
+}
+
+func (p *planningUI) rememberDraft() {
+	s := p.current
+	p.forgetDraft(s)
+	if s.draft != "" && !s.loading && len(s.Turns) == 0 && domain.ValidID(s.ID) {
+		p.unsent = append(p.unsent, s)
+	}
+}
+
+func (g *Game) planningDrafts() []*planningSession {
+	p := &g.planning
+	if p.sync.user == "" || len(p.unsent) == 0 {
+		return nil
+	}
+	saved := make(map[string]bool, len(p.sessions))
+	for _, s := range p.sessions {
+		saved[s.ID] = true
+	}
+	var rows []*planningSession
+	for i := len(p.unsent) - 1; i >= 0; i-- {
+		d := p.unsent[i]
+		if !saved[d.ID] && (d != p.current || p.page == "history") {
+			rows = append(rows, d)
+		}
+	}
+	return rows
+}
+
+func (g *Game) resumePlanningDraft(s *planningSession) {
+	if slices.Contains(g.planningDrafts(), s) {
+		g.openPlanning(s)
 	}
 }

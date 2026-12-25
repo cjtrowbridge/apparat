@@ -7,6 +7,7 @@ package gui
 import (
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
@@ -74,7 +75,7 @@ func (w *workspacePanel) withdrawDraftRuns() {
 // Suppress a local entry when the owner's page already confirms its ID.
 func (g *Game) unpostedThreads(project string) []draftKey {
 	w := &g.projects.workspace
-	if w.id != project || w.mode != "chat" || !g.inWorkspace() || g.projects.pending != nil || g.projects.withdrawnProject == project || w.readingChat != "" || w.readIssue != "" {
+	if !g.currentChatPage(project, "chat") || !w.historyReady() {
 		return nil
 	}
 	var keys []draftKey
@@ -134,6 +135,9 @@ func (e *documentSurface) currentDraftEditor() bool {
 	if e.game == nil {
 		return true
 	}
+	if e.draft == &e.game.globalDraft {
+		return e.TextInput == e.game.globalField
+	}
 	w := &e.game.projects.workspace
 	return e.draft != &w.message || e == w.composer
 }
@@ -151,4 +155,56 @@ func (w *workspacePanel) clearConversationDrafts() {
 	w.drafts = nil
 	w.message, w.attachment, w.attachmentLabel = "", "", ""
 	w.lastChatRequest = domain.WorkspaceRequest{}
+}
+
+// Resolve delayed button events against the active display. A page reply
+// can replace the choices without replacing the workspace panel itself.
+func (g *Game) currentChatPage(project, mode string) bool {
+	f := &g.projects
+	w := &f.workspace
+	return project != "" && w.id == project && w.mode == mode && f.pending == nil && f.withdrawnProject != project && g.inWorkspace() && slices.ContainsFunc(f.rows, func(p domain.Project) bool {
+		return p.ID == project && p.Available
+	})
+}
+
+func (g *Game) currentProjectSession(project, thread, mode string) bool {
+	w := &g.projects.workspace
+	return thread != "" && g.currentChatPage(project, mode) && w.thread == thread && w.agentThread && !w.chatDraft
+}
+
+func (w *workspacePanel) historyReady() bool {
+	return w.mode == "chat" && w.readingChat == "" && w.readIssue == ""
+}
+
+func (g *Game) openConversation(id string) {
+	g.projects.workspace.setThread(id, false)
+	g.projects.workspace.chatDraft = false
+	g.projects.workspace.threadTitle = domain.LocalThreadChoice(id).Label
+	g.workspaceGo("conversation", "chat")
+}
+
+func (g *Game) renameProjectChat() {
+	if g.projects.pending != nil {
+		return
+	}
+	g.workspaceGo("rename-thread", "")
+	g.projects.workspace.argument = g.projects.workspace.threadTitle
+}
+
+func (g *Game) newProjectChat() {
+	if g.projects.pending != nil {
+		return
+	}
+	w := &g.projects.workspace
+	id, err := domain.NewID(time.Now(), nil)
+	if err != nil {
+		w.report = err.Error()
+		g.layoutDirty = true
+		return
+	}
+	w.setThread(id, !g.projects.documentProject(w.id))
+	w.threadTitle = "New conversation"
+	w.chatDraft = true
+	w.chatError = false
+	g.workspaceGo("conversation", "")
 }

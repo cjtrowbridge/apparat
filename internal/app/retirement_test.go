@@ -3,8 +3,10 @@
 package app
 
 import (
+	"path/filepath"
 	"testing"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -54,6 +56,8 @@ func checkPermanentWithdrawal(t *testing.T, routed bool) {
 		e.Base++
 		e.ID = commandID()
 	}
+	before := filepath.Join(t.TempDir(), "older.db")
+	mustInference(t, a.p.db.Backup(ctx, before))
 	p, err := u.Propose(k, e)
 	mustInference(t, err)
 	for range 2 {
@@ -88,6 +92,9 @@ func checkPermanentWithdrawal(t *testing.T, routed bool) {
 	if !blocked {
 		t.Fatal("retired pin no longer protected")
 	}
+	after := filepath.Join(t.TempDir(), "current.db")
+	mustInference(t, a.p.db.Backup(ctx, after))
+	checkOfflineMarker(t, a, b, r, before, after, p, stale)
 	e.Target = a.peer.ID
 	e.ID = commandID()
 	e.Value = "retired"
@@ -144,4 +151,44 @@ func TestOverlayFallback(t *testing.T) {
 	}
 	_, err = endpointAddresses(ctx, "[::1]:44571")
 	mustInference(t, err)
+}
+
+// Restore databases only. Neither copy starts a worker or uses a signing key.
+func checkOfflineMarker(t *testing.T, a, b inferenceFixture, r domain.InferenceRoster, before, after string, removal, resume identity.Proposal) {
+	t.Helper()
+	ctx := t.Context()
+	for _, snapshot := range []string{before, after} {
+		path := filepath.Join(t.TempDir(), "restore.db")
+		mustInference(t, persistence.RestoreBackup(ctx, snapshot, path))
+		for attempt := range 2 {
+			db, err := persistence.Open(ctx, path)
+			mustInference(t, err)
+			mustInference(t, db.Migrate(ctx))
+			blocked, err := db.RetiredPin(ctx, b.peer.ID)
+			mustInference(t, err)
+			if blocked != (snapshot == after || attempt > 0) {
+				t.Fatal("unexpected marker before reconciliation")
+			}
+			if !blocked {
+				mustInference(t, db.SaveParticipation(ctx, removal, true))
+			}
+			mustInference(t, db.SaveParticipation(ctx, resume, true))
+			changes, err := db.DeviceParticipation(ctx, r.Cluster)
+			mustInference(t, err)
+			if len(changes) != 1 || changes[0].Edit.ID != removal.Edit.ID || changes[0].Edit.Value != "retired" {
+				t.Fatal("withdrawal receipt changed on stale replay")
+			}
+			pool := inferencePool{self: a.peer.ID, db: db}
+			filtered, err := pool.filterMembership(ctx, r)
+			mustInference(t, err)
+			if len(filtered.Peers) != 1 || filtered.Peers[0].ID != a.peer.ID || len(filtered.Inactive) != 0 {
+				t.Fatal("old roster restored removed member")
+			}
+			if db.SaveWorkerAccess(ctx, "replacement", b.peer.Address, b.peer.ID, a.c.Access) == nil {
+				t.Fatal("restored database accepted a removed worker")
+			}
+			mustInference(t, db.Integrity(ctx))
+			mustInference(t, db.Close())
+		}
+	}
 }

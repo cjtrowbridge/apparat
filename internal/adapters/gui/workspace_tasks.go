@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/ebitenui/ebitenui/widget"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -116,35 +117,62 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 				status = item.Detail
 			}
 			g.sessionRow(c, item.Label, status, item.Updated, g.detailPanePreferredWidth()-42, func() {
-				if g.projects.pending == nil {
+				if g.currentChatPage(project, "chat") && w.historyReady() && slices.Contains(w.choices, item) {
 					g.openProjectConversation(item)
 				}
 			})
 		}
 		if len(w.choices) == 0 && w.readIssue == "" && !busy {
 			g.projectButton(c, "General", func() {
-				g.openConversation("General")
+				if g.currentChatPage(project, "chat") && w.historyReady() && len(w.choices) == 0 {
+					g.openConversation("General")
+				}
 			})
 		}
-		if w.cursor != "" {
+		cursor := w.cursor
+		if cursor != "" && w.historyReady() {
 			g.projectButton(c, "Older sessions", func() {
-				g.workspaceRequest("older-sessions")
+				if g.currentChatPage(project, "chat") && w.historyReady() && w.cursor == cursor {
+					g.workspaceRequest("older-sessions")
+				}
 			})
 		}
-		g.projectButton(c, "New conversation", g.newProjectChat)
+		g.projectButton(c, "New conversation", func() {
+			if g.currentChatPage(project, "chat") {
+				g.newProjectChat()
+			}
+		})
 	case "rename-thread":
-		g.projectField(c, "Session title", &w.argument)
+		project, thread := w.id, w.thread
+		changed := func(text string) {
+			if g.currentProjectSession(project, thread, "rename-thread") {
+				w.argument = text
+			}
+		}
+		if g.runtimeInfo.PromptValue == nil {
+			g.projectInput(c, "Session title", w.argument, changed)
+		} else {
+			g.nativeProjectField(c, "Session title", w.argument, true, changed)
+		}
 		g.projectButton(c, "Save title", func() {
-			if strings.TrimSpace(w.argument) != "" {
+			if g.currentProjectSession(project, thread, "rename-thread") && strings.TrimSpace(w.argument) != "" {
 				g.workspaceRequest("agent-rename")
 			}
 		})
 	case "conversation":
-		title := w.threadTitle
+		project, thread, title := w.id, w.thread, w.threadTitle
 		bar := controlRow(c)
-		bar.AddChild(g.planningIcon("2795", "New conversation", g.newProjectChat), g.detailText(g.planningTitle(title, max(50, g.detailPanePreferredWidth()-170))))
+		bar.AddChild(g.planningIcon("2795", "New conversation", func() {
+			if g.currentChatPage(project, "conversation") && w.thread == thread {
+				g.newProjectChat()
+			}
+		}), g.detailText(g.planningTitle(title, max(50, g.detailPanePreferredWidth()-170))))
 		if w.agentThread && !w.chatDraft {
-			bar.AddChild(g.planningIcon("270f", "Edit session title", g.renameProjectChat))
+			bar.AddChild(g.planningIcon("270f", "Edit session title", func() {
+				if g.currentProjectSession(project, thread, "conversation") {
+					g.renameProjectChat()
+				}
+			}))
 		}
 		bubbles := planningColumn()
 		forkStatus := g.chatForkStatus(w.id, w.thread)
@@ -231,32 +259,6 @@ func (f *projectForm) documentProject(id string) bool {
 		}
 	}
 	return false
-}
-
-func (g *Game) renameProjectChat() {
-	if g.projects.pending != nil {
-		return
-	}
-	g.workspaceGo("rename-thread", "")
-	g.projects.workspace.argument = g.projects.workspace.threadTitle
-}
-
-func (g *Game) newProjectChat() {
-	if g.projects.pending != nil {
-		return
-	}
-	w := &g.projects.workspace
-	id, err := domain.NewID(time.Now(), nil)
-	if err != nil {
-		w.report = err.Error()
-		g.layoutDirty = true
-		return
-	}
-	w.setThread(id, !g.projects.documentProject(w.id))
-	w.threadTitle = "New conversation"
-	w.chatDraft = true
-	w.chatError = false
-	g.workspaceGo("conversation", "")
 }
 
 // The worker API permits reading a run but does not offer deletion.

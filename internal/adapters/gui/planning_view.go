@@ -6,6 +6,7 @@ package gui
 
 import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -64,7 +65,9 @@ func (g *Game) planningHeader(s *planningSession) *widget.Container {
 	title := g.planningTitle(s.Description, max(1, room))
 	label := widget.NewText(widget.TextOpts.Text(title, g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.AnchorLayoutData{HorizontalPosition: widget.AnchorLayoutPositionCenter, VerticalPosition: widget.AnchorLayoutPositionCenter})))
 	edit := g.planningIcon("270f", "Edit session title", func() {
-		g.planningPage("rename")
+		if g.planning.current == s && g.planning.page == "" {
+			g.planningPage("rename")
+		}
 	})
 	edit.GetWidget().LayoutData = widget.AnchorLayoutData{HorizontalPosition: widget.AnchorLayoutPositionEnd}
 	bar.AddChild(left, label, edit)
@@ -80,6 +83,12 @@ func (g *Game) planningHistory(width int) *widget.Container {
 	message, busy := g.planningReadStatus(true)
 	g.projectButton(list, "Refresh", g.refreshHistory)
 	g.historyMessage(list, message, busy, width-40)
+	for _, draft := range g.planningDrafts() {
+		label := draftKey{id: draft.ID}.title()
+		g.sessionRow(list, label, "", draft.Started, width-32, func() {
+			g.resumePlanningDraft(draft)
+		})
+	}
 	for i := len(p.sessions) - 1; i >= 0; i-- {
 		session := p.sessions[i]
 
@@ -88,7 +97,9 @@ func (g *Game) planningHistory(width int) *widget.Container {
 			status = session.SessionStatus()
 		}
 		button := g.sessionRow(list, session.Description, status, session.LastUpdate(), width-32, func() {
-			g.openPlanning(session)
+			if slices.Contains(p.sessions, session) {
+				g.openPlanning(session)
+			}
 		})
 		if g.desktopPlanning() && session.ID == p.current.ID {
 			button.ToggleMode = true
@@ -134,6 +145,9 @@ func (g *Game) planningChatBody() *widget.Container {
 		body.AddChild(g.planningIcon("1f519", "Back to conversation", g.planningBack), g.detailText("Edit session title"))
 		field := g.projectField(body, "Title", &p.title)
 		p.saveTitle = g.projectButton(body, "Save title", func() {
+			if p.current != s || p.page != "rename" {
+				return
+			}
 			title := strings.TrimSpace(p.title)
 			if title == "" || len(title) > 512 || strings.ContainsAny(title, "\r\n") {
 				return
@@ -217,7 +231,11 @@ func (g *Game) planningChatBody() *widget.Container {
 		g.approvalControls(form, a, t)
 	}
 	surface, send := g.chatInput(form, "", "Send", &g.globalDraft)
-	surface.submit = g.submitPlanning
+	surface.submit = func() {
+		if surface.currentDraftEditor() && p.current == s && p.page == "" {
+			g.submitPlanning()
+		}
+	}
 	if p.picker.restore {
 		surface.caret = min(p.picker.caret, len(surface.body))
 		surface.anchor = min(p.picker.anchor, len(surface.body))

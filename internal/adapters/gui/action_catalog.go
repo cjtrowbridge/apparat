@@ -311,23 +311,26 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 			g.newProjectChat()
 		})
 	}
-	if file.id == p.ID && file.mode == "conversation" && file.agentThread && !file.chatDraft && g.projects.pending == nil {
-		add("workspace", p.ID, "rename-thread", "Edit session title", path+" / Chat / Edit session title", g.renameProjectChat)
-		add("workspace", p.ID, "refresh-chat", "Refresh conversation", path+" / Chat / Refresh conversation", func() {
+	if g.currentProjectSession(p.ID, file.thread, "conversation") {
+		add("workspace", p.ID, "rename-thread/"+file.thread, "Edit session title", path+" / Chat / Edit session title", g.renameProjectChat)
+		add("workspace", p.ID, "refresh-chat/"+file.thread, "Refresh conversation", path+" / Chat / Refresh conversation", func() {
 			g.workspaceRequest("chat")
 		})
 	}
-	if file.id == p.ID && file.mode == "chat" && file.cursor != "" && g.projects.pending == nil {
-		add("workspace", p.ID, "older-chats", "Older sessions", path+" / Chat / Older sessions", func() {
+	if g.currentChatPage(p.ID, "chat") && file.historyReady() && file.cursor != "" {
+		add("workspace", p.ID, "older-chats/"+file.cursor, "Older sessions", path+" / Chat / Older sessions", func() {
 			g.workspaceRequest("older-sessions")
 		})
 	}
 	g.registerProjectDrafts(add, p.ID, path)
 	threads := p.Threads
-	if file.id == p.ID && file.mode == "chat" && file.choices != nil {
+	if file.id == p.ID && file.mode == "chat" {
+		if !file.historyReady() {
+			return
+		}
 		threads = file.choices
 	}
-	if len(threads) == 0 && !(file.id == p.ID && file.mode == "chat" && (file.readingChat != "" || file.readIssue != "")) {
+	if len(threads) == 0 {
 		threads = []domain.WorkspaceChoice{{ID: "General", Label: "General"}}
 	}
 	w := &g.projects.workspace
@@ -347,12 +350,6 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 			g.openProjectConversation(thread)
 		})
 	}
-}
-func (g *Game) openConversation(id string) {
-	g.projects.workspace.setThread(id, false)
-	g.projects.workspace.chatDraft = false
-	g.projects.workspace.threadTitle = domain.LocalThreadChoice(id).Label
-	g.workspaceGo("conversation", "chat")
 }
 func (g *Game) queryActions(query string, voice bool) hud.ActionMatches {
 	actions := g.actionCatalog()
