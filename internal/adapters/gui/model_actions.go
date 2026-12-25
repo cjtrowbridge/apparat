@@ -87,7 +87,7 @@ func (g *Game) pollModelActions() {
 // its owner disappears, authority changes or a new attempt takes over.
 func (g *Game) modelActionCurrent(key modelActionKey, previous domain.ModelSetup) bool {
 	for _, d := range g.serviceProjection.Devices {
-		if d.Fingerprint != key.worker || d.Cluster != key.cluster || !d.Admin {
+		if d.Fingerprint != key.worker || d.Cluster != key.cluster || !d.Admin || !providerVisible(d) {
 			continue
 		}
 		if d.Inference == nil {

@@ -87,11 +87,7 @@ func (g *Game) clusterLoad() {
 	if f == nil || g.cluster.pending != nil {
 		return
 	}
-	if f.route.Page == "models-by-host" {
-		g.layoutDirty = true
-		return
-	}
-	if f.route.Page == "device-detail" {
+	if f.route.Page == "models-by-host" || f.route.Page == "device-detail" {
 		g.layoutDirty = true
 		return
 	}
@@ -208,7 +204,8 @@ func (g *Game) clusterBack() {
 	g.cluster.stack = s[:len(s)-1]
 	f := g.clusterTop()
 	if f != nil {
-		if f.route.Page == "pool" || f.route.Page == "pool-policy" && s[len(s)-1].route.Page == "device-pools" {
+		child := s[len(s)-1].route.Page
+		if f.route.Page == "pool" || f.route.Page == "pool-policy" && (child == "device-pools" || child == "sync") {
 			g.clusterLoad()
 		}
 		if g.nav.memory != nil {

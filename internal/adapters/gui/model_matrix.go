@@ -23,7 +23,7 @@ func matrixTags(devices []domain.ClusterDevice, kind string) []string {
 	tags := domain.RecommendedModels(kind)
 	recommended := len(tags)
 	for _, d := range devices {
-		if d.Paused || d.Inventory == nil || d.Inventory.Retrying || !d.Inventory.Fresh(time.Now()) {
+		if !providerVisible(d) || d.Inventory == nil || d.Inventory.Retrying || !d.Inventory.Fresh(time.Now()) {
 			continue
 		}
 		for _, m := range d.Inventory.Models {
@@ -43,6 +43,9 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 	v := d.Inventory
 	if d.Paused {
 		return "Paused", "", ref
+	}
+	if !providerVisible(d) {
+		return "Unavailable", "", ref
 	}
 	if d.Joining || d.ParticipationPending || v == nil || v.Retrying || !v.Fresh(time.Now()) || v.Problem != "" || v.Version == "" || d.Inference == nil || d.Inference.OfflineSince != 0 {
 		if d.Inference != nil && d.Inference.Setups[tag].Active() {
@@ -117,7 +120,7 @@ func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDe
 		if required.Digest != "" && required.Source != "" && required.Source != peer.Fingerprint {
 			continue
 		}
-		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || peer.Paused || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {
+		if peer.Cluster != d.Cluster || peer.Fingerprint == "" || peer.Fingerprint == d.Fingerprint || !providerVisible(peer) || peer.Joining || peer.ParticipationPending || peer.Inventory == nil || peer.Inventory.Retrying || !peer.Inventory.Fresh(time.Now()) || peer.Inference == nil || peer.Inference.OfflineSince != 0 {
 			continue
 		}
 		if slices.Contains(peer.Inference.CheckingPackages, tag) {
@@ -140,6 +143,10 @@ func (g *Game) modelSource(d domain.ClusterDevice, tag string) (domain.ClusterDe
 }
 
 func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, domain.ClusterOption) {
+	return g.namedMatrixChoice(d, tag, kind, g.serviceProjection.deviceNames())
+}
+
+func (g *Game) namedMatrixChoice(d domain.ClusterDevice, tag, kind string, names map[string]string) (string, domain.ClusterOption) {
 	label, action, ref := modelCell(d, tag, kind)
 	if action == "" {
 		return label, domain.ClusterOption{}
@@ -163,7 +170,7 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 		return label, domain.ClusterOption{}
 	}
 	q := domain.InferenceCommand{Operation: "install-model", Pool: kind, Model: ref}
-	detail := tag + " on " + hostHeading(d) + ". Setup uses one worker slot and may load the model into memory. Pool access is separate."
+	detail := tag + " on " + hostHeading(d, names) + ". Setup uses one worker slot and may load the model into memory. Pool access is separate."
 	switch action {
 	case "Download":
 		q.Operation = "install-model"
@@ -188,19 +195,19 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 			action = "Copy"
 			q.Source = peer.Fingerprint
 			if label == "Missing" {
-				label = "From " + peer.DisplayName()
+				label = "From " + names[peer.Fingerprint]
 			}
 			if q.Variant != "" {
 				detail += " Revision " + q.Variant + "."
 			}
 			disk += uint64(size>>30) + 1
-			detail += fmt.Sprintf(" Copy %.2f GiB over the LAN from %s. Verify every component before local import. No internet fallback.", float64(size)/(1<<30), hostHeading(peer))
+			detail += fmt.Sprintf(" Copy %.2f GiB over the LAN from %s. Verify every component before local import. No internet fallback.", float64(size)/(1<<30), hostHeading(peer, names))
 		} else {
 			if size < 0 {
-				return "Source unavailable · " + peer.DisplayName(), domain.ClusterOption{}
+				return "Source unavailable · " + names[peer.Fingerprint], domain.ClusterOption{}
 			}
 			if peer.Fingerprint != "" {
-				return "Checking source · " + peer.DisplayName(), domain.ClusterOption{}
+				return "Checking source · " + names[peer.Fingerprint], domain.ClusterOption{}
 			}
 			if notice != "" || d.Inference.Setups[tag].Source != "" {
 				return label + " · No source", domain.ClusterOption{}
@@ -211,7 +218,7 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 	case "Cancel setup":
 		q.Operation = "cancel-model"
 		q.ID = d.Inference.Setups[tag].ID
-		detail = tag + " on " + hostHeading(d) + ". Partial files may remain for a verified retry."
+		detail = tag + " on " + hostHeading(d, names) + ". Partial files may remain for a verified retry."
 	}
 	// Capture the identity at render time. The device may share its mutable
 	// inference snapshot with the next refresh.
@@ -221,7 +228,11 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 		return src.ModelOperation(ctx, d.Fingerprint, q)
 	}}
 }
-func hostHeading(d domain.ClusterDevice) string {
+func hostHeading(d domain.ClusterDevice, names map[string]string) string {
+	name := names[d.Fingerprint]
+	if name != "" && name != d.DisplayName() {
+		return name
+	}
 	return d.DisplayName() + " · " + d.Fingerprint[:min(8, len(d.Fingerprint))]
 }
 func (g *Game) matrixActions(add registerAction) {
@@ -242,10 +253,11 @@ func (g *Game) matrixActions(add registerAction) {
 			if g.selectedSectionIndex(tab) != i {
 				continue
 			}
+			names := g.serviceProjection.deviceNames()
 			devices := domain.ActiveWorkers(g.serviceProjection.Devices)
 			for _, name := range matrixTags(devices, k.id) {
 				for _, d := range devices {
-					_, opt := g.matrixChoice(d, name, k.id)
+					_, opt := g.namedMatrixChoice(d, name, k.id, names)
 					if opt.Run != nil {
 						operation := "model-confirm"
 						switch opt.Label {
@@ -254,7 +266,7 @@ func (g *Game) matrixActions(add registerAction) {
 						case "Cancel setup":
 							operation = "model-cancel"
 						}
-						add(operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label+"/"+opt.ModelRevision, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label, func() {
+						add(operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label+"/"+opt.ModelRevision, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d, names)+" / "+opt.Label, func() {
 							g.activateModel(d, name, k.id, opt)
 						})
 					}
@@ -265,6 +277,7 @@ func (g *Game) matrixActions(add registerAction) {
 }
 
 func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
+	names := g.serviceProjection.deviceNames()
 	devices := domain.ActiveWorkers(g.serviceProjection.Devices)
 	tags := matrixTags(devices, r.Pool)
 	recommended := domain.RecommendedModels(r.Pool)
@@ -282,7 +295,7 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 		card.AddChild(widget.NewText(widget.TextOpts.Text(title, g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle)))
 		header := tableRow{text("Model")}
 		for _, d := range devices {
-			header = append(header, text(d.DisplayName()))
+			header = append(header, text(names[d.Fingerprint]))
 		}
 		var rows []tableRow
 		for _, tag := range tags {
@@ -296,7 +309,7 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 					row = append(row, text(matrixRate(d, tag, r.Pool, phase)))
 					continue
 				}
-				label, opt := g.matrixChoice(d, tag, r.Pool)
+				label, opt := g.namedMatrixChoice(d, tag, r.Pool, names)
 				cell := planningColumn()
 				if opt.Run != nil {
 					g.projectButton(cell, opt.Label, func() {
@@ -323,7 +336,7 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 }
 
 func matrixRate(d domain.ClusterDevice, tag, kind string, phase int) string {
-	if d.Inference != nil && d.Inventory != nil {
+	if providerVisible(d) && d.Inference != nil && d.Inventory != nil {
 		for _, m := range d.Inventory.Models {
 			if domain.CatalogTag(m.Name) != tag || m.Decision != (kind == "decision-generation") {
 				continue

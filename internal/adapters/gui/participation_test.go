@@ -91,7 +91,7 @@ func TestPoolCommandDirection(t *testing.T) {
 		g := inventoryGame(t, width, 844)
 		row := domain.PoolDeviceRow{
 			ClusterOption: domain.ClusterOption{Label: "Fixture", Route: domain.ClusterRoute{Page: "device-detail", Target: "worker-fixture"}},
-			PoolStatus: "enabled", PoolToggle: domain.ClusterOption{Label: "Disable fixture", Run: func(context.Context, string) error {
+			PoolStatus:    "enabled", PoolToggle: domain.ClusterOption{Label: "Disable fixture", Run: func(context.Context, string) error {
 				return nil
 			}},
 		}
@@ -157,6 +157,17 @@ func TestPoolOrderingNavigation(t *testing.T) {
 		g.clusterBack()
 		if g.clusterTop() == nil || g.clusterTop().route.Page != "pool-policy" {
 			t.Fatal("Back lost the pool policy page")
+		}
+		if g.cluster.pending == nil {
+			t.Fatal("Back left the old ordering prerequisite on screen")
+		}
+		deadline = time.Now().Add(time.Second)
+		for g.cluster.pending != nil && time.Now().Before(deadline) {
+			g.pollCluster()
+			time.Sleep(time.Millisecond)
+		}
+		if g.cluster.pending != nil || g.clusterTop().page.Detail == page.Detail || g.clusterTop().route.Worker != target.Worker || g.clusterTop().route.Pool != page.Title {
+			t.Fatal("Back did not refresh the original worker and pool")
 		}
 		g.clusterBack()
 		g.invokeAction(address)
@@ -319,6 +330,19 @@ func TestPoolTaskAddresses(t *testing.T) {
 		f.taskFilter = "Completed"
 		if len(commands()) != 0 {
 			t.Fatal("hidden task retained its command")
+		}
+		g.Close()
+	}
+}
+
+func TestPoolTaskListBounds(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		label := "succeeded · " + strings.Repeat("a9", 16)
+		f := &clusterFrame{route: domain.ClusterRoute{Page: "tasks", Worker: "fixture", Pool: "Project Pool"}}
+		visible := g.clusterOptionLabel(f, label)
+		if strings.Join(strings.Fields(visible), "") != strings.Join(strings.Fields(label), "") || width == 390 && !strings.Contains(visible, "\n") {
+			t.Fatal("task label truncated or not wrapped", width, visible)
 		}
 		g.Close()
 	}

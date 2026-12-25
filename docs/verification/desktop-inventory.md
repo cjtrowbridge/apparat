@@ -108,7 +108,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `model_labels.go / modelActions / "chat-model", owner, "default", "Set as default", "Chat / Model / Set default"` → PR-18.default AG-01.model
 - `model_labels.go / modelActions / "choose-model", owner, string(key), label, path` → PR-18.picker AG-01.model
 - `model_matrix.go / matrixActions / "matrix", "cluster", k.id, k.title+" models by host", path` → CL-12.text CL-12.decision CL-12.image CL-12.tts CL-12.stt CL-12.video
-- `model_matrix.go / matrixActions / operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label+"/"+opt.ModelRevision, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d)+" / "+opt.Label` → CL-12.text CL-12.decision CL-12.image CL-12.tts CL-12.stt CL-12.video
+- `model_matrix.go / matrixActions / operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label+"/"+opt.ModelRevision, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d, names)+" / "+opt.Label` → CL-12.text CL-12.decision CL-12.image CL-12.tts CL-12.stt CL-12.video
 - `network_interfaces.go / registerNetworkActions / "screen", owner, "api-hosting", networkTitle, path+networkTitle, g.configureAPI` → SE-03.selector
 - `network_interfaces.go / registerNetworkActions / "screen", owner, "review-diagnostics", diagnosticTitle, path+diagnosticTitle, g.reviewDiagnostics` → SE-07.diagnostics
 - `planning.go / planningActions / "planning", owner, id, name, tab.Title()+" / "+name` → AG-02.sessions AG-02.conversation AG-02.terminal AG-01.model

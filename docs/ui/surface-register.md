@@ -2193,3 +2193,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
 | 27 | TestPoolIdentifierBounds, TestPoolTaskAddresses, TestMeshHashRecovery |
 | 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-12.text · Text Generation controls
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-12.text r1. Text Generation by cluster, worker and canonical tag. |
+| 2 | Text Generation, Models by Host, Prefill TPS and Eval TPS. |
+| 3 | Cluster → Text Generation. Follow the model grid with both rate tables. |
+| 4 | Open from the selector or command directory. Return to Cluster with Back. |
+| 5 | Locate the installed text model, compare rates and check the intended destination before setup. |
+| 6 | Compare personal and locked displays at both widths. |
+| 7 | Only a compatible worker with current administrator access offers setup. Authorized readers retain status. |
+| 8 | Read text-capable inventory and the destination’s setup ID and byte counts. |
+| 9 | Check install-model and cancel-model on the chosen worker. Require the original attempt at cancellation. |
+| 10 | Drop a pending order on explicit denial, pause, incompatible report or demotion. |
+| 11 | Compare prefill and evaluation in tokens per second. Missing samples display a dash. |
+| 12 | Compare the source fingerprint before Copy. Inspect registry cost before Download. |
+| 13 | Verify busy, missing and offline source states. Never change a peer retry into a registry request. |
+| 14 | Verify completion by digest on the destination. A failed request needs a current observation. |
+| 15 | Compare last seen progress during a disconnect with Unavailable on explicit withdrawal. |
+| 16 | Check a fresh report with private tags, a missing recommended tag and no active workers. |
+| 17 | Reconnect and retry. Keep the old setup ID from cancelling a new attempt. |
+| 18 | Discard stale sources and throughput after access loss. Verify readmission before accepting a late response. |
+| 19 | Cancel a cost review with Back. Leave the target unchanged. |
+| 20 | Scroll all three tables and compare worker identities after reordering. |
+| 21 | Check Tab and Shift+Tab through cell buttons, review and Refresh. |
+| 22 | Exercise D-pad movement and Back. Keep focus on a visible control. |
+| 23 | Check horizontal swipe and column arrows without starting a transfer. |
+| 24 | Resolve same-name hosts by public fingerprint. Recheck the revision before dispatch. |
+| 25 | Compare 390 and 1500 pixel layouts. Large text and device insets need hardware checks. |
+| 26 | Read status without color. Keep real device names out of evidence. |
+| 27 | TestMatrixIdentity, TestMatrixAccessLoss, TestRecommendedMatrix and TestModelActionRetryReceipt. |
+| 28 | V09 and V21. See the [model checks](../../journal/2026-12-25.md#cl-12-model-matrices). Live paired recovery remains pending. |
+
+## CL-12.image · Image Generation availability
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-12.image r1. Image Generation by cluster, worker and canonical tag. |
+| 2 | Image Generation, Models by Host, Prefill TPS and Eval TPS. |
+| 3 | Cluster → Image Generation. Follow the model grid with both rate tables. |
+| 4 | Open from the selector or command directory. Return to Cluster with Back. |
+| 5 | Check that vision inputs or image attachments cannot establish worker support for Image Generation. |
+| 6 | Compare personal and locked displays at both widths. |
+| 7 | No role can install a model for this category in this build. |
+| 8 | Check the empty catalog against an inventory with both text and decision tags. |
+| 9 | Refresh requests current observations. No ModelOperation should follow navigation. |
+| 10 | Check again after worker replacement. No text transfer may appear in this category. |
+| 11 | No throughput samples qualify. Expect no rows or rates in either table. |
+| 12 | Expect No supported models reported. Never substitute a text model. |
+| 13 | No download, copy, progress or cancellation control is available. |
+| 14 | Leaving the page requires no receipt. Check that the setup owner did not change. |
+| 15 | While a text package is downloading, switch here and check for stale progress. |
+| 16 | Compare zero workers with duplicate worker names. Unsupported status persists. |
+| 17 | Refresh after reconnecting. Only the selected type may contribute rows. |
+| 18 | Remove a worker and confirm the old header and command targets disappear. |
+| 19 | No draft or cost review. Preserve other pages’ drafts. |
+| 20 | Scroll all three tables and compare worker identities after reordering. |
+| 21 | Check Tab and Shift+Tab between Refresh and any column controls. |
+| 22 | Exercise D-pad movement and Back. Keep focus on a visible control. |
+| 23 | Check horizontal swipe and column arrows without starting a transfer. |
+| 24 | Resolve Image Generation by command. No inherited install address is valid here. |
+| 25 | Compare 390 and 1500 pixel layouts. Large text and device insets need hardware checks. |
+| 26 | Read status without color. Keep real device names out of evidence. |
+| 27 | TestMatrixIdentity checks the rendered empty state and catalog with matching worker names. |
+| 28 | V09 and V21. See the [model checks](../../journal/2026-12-25.md#cl-12-model-matrices). Only the current unsupported state is in scope. |
+
+## CL-12.tts · Text-to-Speech availability
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-12.tts r1. Text-to-Speech by cluster, worker and canonical tag. |
+| 2 | Text-to-Speech, Models by Host, Prefill TPS and Eval TPS. |
+| 3 | Cluster → Text-to-Speech. Follow the model grid with both rate tables. |
+| 4 | Open from the selector or command directory. Return to Cluster with Back. |
+| 5 | Check that on-device chat playback cannot establish worker support for Text-to-Speech. |
+| 6 | Compare personal and locked displays at both widths. |
+| 7 | No role can install a model for this category in this build. |
+| 8 | Check the empty catalog against an inventory with both text and decision tags. |
+| 9 | Refresh requests current observations. No ModelOperation should follow navigation. |
+| 10 | Check again after worker replacement. No text transfer may appear in this category. |
+| 11 | No throughput samples qualify. Expect no rows or rates in either table. |
+| 12 | Expect No supported models reported. Never substitute a text model. |
+| 13 | No download, copy, progress or cancellation control is available. |
+| 14 | Leaving the page requires no receipt. Check that the setup owner did not change. |
+| 15 | While a text package is downloading, switch here and check for stale progress. |
+| 16 | Compare zero workers with duplicate worker names. Unsupported status persists. |
+| 17 | Refresh after reconnecting. Only the selected type may contribute rows. |
+| 18 | Remove a worker and confirm the old header and command targets disappear. |
+| 19 | No draft or cost review. Preserve other pages’ drafts. |
+| 20 | Scroll all three tables and compare worker identities after reordering. |
+| 21 | Check Tab and Shift+Tab between Refresh and any column controls. |
+| 22 | Exercise D-pad movement and Back. Keep focus on a visible control. |
+| 23 | Check horizontal swipe and column arrows without starting a transfer. |
+| 24 | Resolve Text-to-Speech by command. No inherited install address is valid here. |
+| 25 | Compare 390 and 1500 pixel layouts. Large text and device insets need hardware checks. |
+| 26 | Read status without color. Keep real device names out of evidence. |
+| 27 | TestMatrixIdentity checks the rendered empty state and catalog with matching worker names. |
+| 28 | V09 and V21. See the [model checks](../../journal/2026-12-25.md#cl-12-model-matrices). Only the current unsupported state is in scope. |
+
+## CL-12.stt · Speech-to-Text availability
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-12.stt r1. Speech-to-Text by cluster, worker and canonical tag. |
+| 2 | Speech-to-Text, Models by Host, Prefill TPS and Eval TPS. |
+| 3 | Cluster → Speech-to-Text. Follow the model grid with both rate tables. |
+| 4 | Open from the selector or command directory. Return to Cluster with Back. |
+| 5 | Check that local microphone dictation cannot establish worker support for Speech-to-Text. |
+| 6 | Compare personal and locked displays at both widths. |
+| 7 | No role can install a model for this category in this build. |
+| 8 | Check the empty catalog against an inventory with both text and decision tags. |
+| 9 | Refresh requests current observations. No ModelOperation should follow navigation. |
+| 10 | Check again after worker replacement. No text transfer may appear in this category. |
+| 11 | No throughput samples qualify. Expect no rows or rates in either table. |
+| 12 | Expect No supported models reported. Never substitute a text model. |
+| 13 | No download, copy, progress or cancellation control is available. |
+| 14 | Leaving the page requires no receipt. Check that the setup owner did not change. |
+| 15 | While a text package is downloading, switch here and check for stale progress. |
+| 16 | Compare zero workers with duplicate worker names. Unsupported status persists. |
+| 17 | Refresh after reconnecting. Only the selected type may contribute rows. |
+| 18 | Remove a worker and confirm the old header and command targets disappear. |
+| 19 | No draft or cost review. Preserve other pages’ drafts. |
+| 20 | Scroll all three tables and compare worker identities after reordering. |
+| 21 | Check Tab and Shift+Tab between Refresh and any column controls. |
+| 22 | Exercise D-pad movement and Back. Keep focus on a visible control. |
+| 23 | Check horizontal swipe and column arrows without starting a transfer. |
+| 24 | Resolve Speech-to-Text by command. No inherited install address is valid here. |
+| 25 | Compare 390 and 1500 pixel layouts. Large text and device insets need hardware checks. |
+| 26 | Read status without color. Keep real device names out of evidence. |
+| 27 | TestMatrixIdentity checks the rendered empty state and catalog with matching worker names. |
+| 28 | V09 and V21. See the [model checks](../../journal/2026-12-25.md#cl-12-model-matrices). Only the current unsupported state is in scope. |
+
+## CL-12.video · Video Generation availability
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-12.video r1. Video Generation by cluster, worker and canonical tag. |
+| 2 | Video Generation, Models by Host, Prefill TPS and Eval TPS. |
+| 3 | Cluster → Video Generation. Follow the model grid with both rate tables. |
+| 4 | Open from the selector or command directory. Return to Cluster with Back. |
+| 5 | Check that screen capture or video attachments cannot establish worker support for Video Generation. |
+| 6 | Compare personal and locked displays at both widths. |
+| 7 | No role can install a model for this category in this build. |
+| 8 | Check the empty catalog against an inventory with both text and decision tags. |
+| 9 | Refresh requests current observations. No ModelOperation should follow navigation. |
+| 10 | Check again after worker replacement. No text transfer may appear in this category. |
+| 11 | No throughput samples qualify. Expect no rows or rates in either table. |
+| 12 | Expect No supported models reported. Never substitute a text model. |
+| 13 | No download, copy, progress or cancellation control is available. |
+| 14 | Leaving the page requires no receipt. Check that the setup owner did not change. |
+| 15 | While a text package is downloading, switch here and check for stale progress. |
+| 16 | Compare zero workers with duplicate worker names. Unsupported status persists. |
+| 17 | Refresh after reconnecting. Only the selected type may contribute rows. |
+| 18 | Remove a worker and confirm the old header and command targets disappear. |
+| 19 | No draft or cost review. Preserve other pages’ drafts. |
+| 20 | Scroll all three tables and compare worker identities after reordering. |
+| 21 | Check Tab and Shift+Tab between Refresh and any column controls. |
+| 22 | Exercise D-pad movement and Back. Keep focus on a visible control. |
+| 23 | Check horizontal swipe and column arrows without starting a transfer. |
+| 24 | Resolve Video Generation by command. No inherited install address is valid here. |
+| 25 | Compare 390 and 1500 pixel layouts. Large text and device insets need hardware checks. |
+| 26 | Read status without color. Keep real device names out of evidence. |
+| 27 | TestMatrixIdentity checks the rendered empty state and catalog with matching worker names. |
+| 28 | V09 and V21. See the [model checks](../../journal/2026-12-25.md#cl-12-model-matrices). Only the current unsupported state is in scope. |

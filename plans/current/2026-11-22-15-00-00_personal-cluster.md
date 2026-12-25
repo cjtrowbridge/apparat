@@ -234,3 +234,7 @@ Phase 10, V21, CL-09 and CL-10 · [0.2.73 policy review](../../journal/2026-12-2
 Stage 0.5–0.7 and M0 / CL-10 · Verify task navigation by worker, pool, task kind and ID when the hash and inference queues report the same ID. Preserve user filters, sort and narrow layout. Ensure an expired task choice cannot open another record.
 
 [Task identity and narrow records](../../journal/2026-12-25.md#stage-05-and-v21--task-identity-and-narrow-records) documents isolated checks for duplicate task routes, filtering and identifier layout. Keep the live lifecycle and package verification distinct.
+
+Phase 10 Stage 0.5–0.7 and CL-09 · Packaged 0.2.74 returned from worker ordering to a cached revision zero prerequisite. Refresh loaded revision one. Revalidate pool policy on Back from Synchronization, preserving the selected worker and pool. Verify in both widths and the disposable packaged queue.
+
+[Packaged ordering and hash queue](../../journal/2026-12-25.md#packaged-ordering-and-hash-queue) verified narrow details and exposed two return and list defects in the isolated 0.2.74 display. Require a packaged repeat.

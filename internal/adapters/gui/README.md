@@ -316,6 +316,7 @@ Chat terminal scroll panes restore their position and active drag on HUD refresh
 - `network_interfaces.go`: Renders a full network page at first setup and from local and worker settings. Back discards edits. Save checks the revision. Settings and command search share a single pending personal diagnostic review. Failed requests allow retry.
 - `pull_refresh.go`: Captures top-edge drags on remote lists and shares read handlers with Refresh buttons. Test short lists, reversals and excluded conversation panes.
 - `model_matrix.go`: Renders Models by Host and confirmation routes from fresh worker reports. The control and command address capture the attempt and request digest. TestModelProgressRecovery checks narrow and wide layouts, stale cancellation and download confirmations.
+- `model_matrix_test.go`: Checks matching host names, stale source and setup data, and unsupported types in narrow and wide GUI fixtures. Run TestMatrixIdentity and TestMatrixAccessLoss with the GUI test target.
 - `pull_refresh_test.go`: Exercises gesture exclusions, network modal and model verification display on two layouts.
 
 One selection per interface enables incoming connections and authenticated Apparat transit when saved. Keep only the networks you intend to use. Clearing all networks selects client-only operation. Upgrading preserves existing grants until an explicit save. Run discovery_test.py to check stale writes.

@@ -171,3 +171,7 @@ Use the two rendered Decision Generation layouts to interrupt a pending cancella
 [0.2.60 observer checks](../../journal/2026-12-24.md#0260-release-checks) repeated process interruption, retry and cancellation against the stalled registry. The two displays in this fixture are independent runtime clients. The live Android and Linux comparison remains open.
 
 [Two independent observers](../../journal/2026-12-24.md#stage-04-and-05-with-delayed-worker-controls) repeated process and pool restart, retry and cancellation on isolated stores. The installed Pixel and desktop comparison is pending.
+
+Phase 12 model distribution, Stage 0.4, 0.5 and 0.7, M0 / V09 and V21 · CL-12. Compare same-name worker columns, sources and commands under matching fingerprint prefixes. Test cached setup, rates, source selection and delayed replies after access loss. Keep read-only progress through a transient disconnect. Check the four unsupported matrices without enabling new drivers. Compare isolated restart observations separately from the pending physical pair.
+
+[CL-12 model matrices](../../journal/2026-12-25.md#cl-12-model-matrices) covers cached access loss and matching names. [V09 observer tests](../../journal/2026-12-25.md#v09-transfer-observers) passed in isolation. Physical paired recovery remains open.
