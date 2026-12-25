@@ -170,11 +170,7 @@ func (g *Game) planningChatBody() *widget.Container {
 	}
 	message, busy := g.planningReadStatus(false)
 	if !busy || s.Pending() == "" {
-		width := g.hudPreferredWidth()
-		if g.desktopPlanning() {
-			_, width, _ = g.planningWidths()
-		}
-		g.readStatus(conversation, message, busy, width-48)
+		g.chatReadStatus(conversation, message, busy)
 	}
 	p.bubbles = bubbleSelection{}
 	a, t := g.currentChatTerminal()

@@ -280,7 +280,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		if g.planning.current.TerminalHost == "" {
 			message = "Send a message from this device to assign the terminal for this existing chat."
 		}
-		c.AddChild(g.chatTerminalLabel(message))
+		c.AddChild(g.chatTerminalLabel(a, t, message))
 		return
 	}
 	c.AddChild(g.terminalHeading(a, t))
@@ -296,7 +296,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		}
 	}))
 	if !t.chooser && !t.controls && !t.hosts && !t.readingHistory {
-		if a.project != "" && g.projectTerminalWidth(a, t) < 152 {
+		if g.terminalPaneWidth(a, t) < 152 {
 			toolbar = controlRow(c)
 		}
 		toolbar.AddChild(g.planningIcon("2699", "Terminal controls", func() {
@@ -305,7 +305,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		}))
 	}
 	if t.notice != "" {
-		c.AddChild(g.chatTerminalLabel(t.notice))
+		c.AddChild(g.chatTerminalLabel(a, t, t.notice))
 	}
 	if t.hosts {
 		for _, p := range t.choices {
@@ -362,7 +362,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		return
 	}
 	if t.state != "Running" {
-		c.AddChild(g.chatTerminalLabel(t.state))
+		c.AddChild(g.chatTerminalLabel(a, t, t.state))
 		if t.screen != "" {
 			g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, environment: t.environment, page: "ended"}, t.screen)
 		}

@@ -271,7 +271,11 @@ func (g *Game) terminalBarHeight(divisor int) int {
 	return max(56, min(g.height/divisor, (g.height-335)/2))
 }
 
-func (g *Game) projectTerminalWidth(a modelAddress, pane *chatTerminalPane) int {
+func (g *Game) terminalPaneWidth(a modelAddress, pane *chatTerminalPane) int {
+	if g.desktopPlanning() {
+		_, _, width := g.planningWidths()
+		return max(44, width-scrollbarGutter)
+	}
 	width := g.chatSplitAvailable(a)
 	if pane.view == "split" {
 		width -= g.chatSplitWidth(width, pane) + planningDividerWidth + 2*windowMargin
@@ -298,8 +302,5 @@ func (g *Game) terminalHeading(a modelAddress, pane *chatTerminalPane) *widget.T
 	if pane.environment != "" {
 		host += " · " + pane.environment
 	}
-	if a.project != "" {
-		host = wrapSelectorLabel(host, *g.theme.ButtonTheme.TextFace, g.projectTerminalWidth(a, pane))
-	}
-	return g.chatTerminalLabel(host)
+	return g.chatTerminalLabel(a, pane, host)
 }

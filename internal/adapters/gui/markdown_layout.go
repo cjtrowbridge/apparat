@@ -206,7 +206,7 @@ func (p *markdownPreview) set(value string) {
 	}
 }
 
-func (g *Game) chatBubbleWidth() int {
+func (g *Game) chatPaneWidth() int {
 	pane := g.hudPreferredWidth()
 	if g.inWorkspace() {
 		pane = g.detailPanePreferredWidth()
@@ -217,7 +217,11 @@ func (g *Game) chatBubbleWidth() int {
 	} else if t != nil && t.view == "split" {
 		pane = g.chatSplitWidth(g.chatSplitAvailable(a), t)
 	}
-	return max(44, min(540, pane*4/5-24))
+	return pane
+}
+
+func (g *Game) chatBubbleWidth() int {
+	return max(44, min(540, g.chatPaneWidth()*4/5-24))
 }
 func (g *Game) markdownText(value string, width int) *markdownPreview {
 	p := &markdownPreview{Text: widget.NewText(widget.TextOpts.Text("", g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor.Idle)), width: width, font: g.prefs.Font}

@@ -22,6 +22,10 @@ func (g *Game) historyMessage(parent *widget.Container, message string, busy boo
 	}
 }
 
+func (g *Game) chatReadStatus(parent *widget.Container, message string, busy bool) {
+	g.readStatus(parent, message, busy, g.chatPaneWidth()-scrollbarGutter)
+}
+
 func (g *Game) readStatus(parent *widget.Container, message string, busy bool, width int) {
 	if message == "" {
 		return

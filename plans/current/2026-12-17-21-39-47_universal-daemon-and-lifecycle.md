@@ -570,3 +570,7 @@ Stage 0.7 and Phase 11C. The [voice interaction register](../../docs/ui/surface-
 Stage 0.7, M0 V19–20 · [Packaged lock and command gestures](../../journal/2026-12-25.md#packaged-drag-and-voice-input) used a private Linux monitor. [Explicit Send and Steer](../../journal/2026-12-25.md#ag-03-staging-with-a-ready-model) and [Separate shell and chat drafts](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts) used synthetic stores at both widths. Android native editor handoff and live multi-console terminal behavior remain open.
 
 M0 V20 · [Workspace navigation and draft cases](../../journal/2026-12-25.md#chat-return-from-terminal). The surface register now has 138 individual records out of 309. Record coverage does not certify rendered parity.
+
+Phase 11C, V20 · [Native withdrawal and pane measurements](../../journal/2026-12-25.md#native-field-withdrawal-and-chat-bounds) reproduced the late input and clipping regressions and tested the fixes on a private display. [Packaged shells](../../journal/2026-12-25.md#packaged-project-shells-on-0288) verified the previous draft fix. Real Android terminal withdrawal is still open.
+
+M0 V20 · The [global planning records](../../docs/ui/surface-register.md#ag-01prompt--open-a-planning-draft) now distinguish staging, posting, the selected model and terminal permissions, turn cancellation, live preview and message playback. This brings the individual record count to 145 of 309. Qualification remains separate.

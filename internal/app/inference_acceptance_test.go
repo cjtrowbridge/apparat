@@ -172,7 +172,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 		mustInference(t, err)
 	}
 	if routed {
-		checkQueuedRouteExpiry(t, origin, bridge, nodes, jobs[0])
+		checkQueuedRouteExpiry(t, origin, bridge, nodes, jobs)
 	}
 	domain.OrderInferenceJobs(jobs)
 	for i, j := range jobs {

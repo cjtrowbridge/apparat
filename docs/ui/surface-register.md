@@ -4635,3 +4635,234 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Read the host and checkout before activation. Test the selected state and focus without relying on color. |
 | 27 | TestTaskRunRetry, TestTaskOutputControls and TestRunAttachmentSelection. |
 | 28 | V20 · Workspace maintainers. Check long task names and result navigation on the live narrow client. |
+
+## AG-01.prompt · Open a planning draft
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.prompt r1. |
+| 2 | Global Planning Agent, Prompt and Send. Check the visible label for each form factor. |
+| 3 | Global Planning Agent → current prompt. |
+| 4 | Use the top-level tab or drag PTT left. Back from the phone prompt returns to history. |
+| 5 | Enter or revise a private prompt without requesting work. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Check personal unlock, active session and whether a model is ready separately. |
+| 8 | The local composer owns unsent text. The selected session has its own draft. |
+| 9 | openGlobalPrompt focuses the field. Only the explicit composer action submits. |
+| 10 | Cancel stale previews and preserve the draft when a session is detached. |
+| 11 | Check prompt alignment beside Send and the model and permission row below. |
+| 12 | Before a turn, Send is distinct from Stop and Steer during a turn. |
+| 13 | Choose the model, return and inspect the same prompt. |
+| 14 | Do not allow an over-budget prompt to dispatch. Keep it editable. |
+| 15 | The composer remains available while earlier history loads. |
+| 16 | A new prompt may be empty. Empty submission must not create work. |
+| 17 | Keep the unsent draft on loss of a worker. Check delivery separately after explicit Send. |
+| 18 | A locked identity must not expose a prior user’s text. |
+| 19 | Compare two saved sessions and their independent unsent edits. |
+| 20 | Check multiline scrolling and live transcript following independently. |
+| 21 | Manual focus permits keyboard editing. Voice entry focuses without opening the IME. |
+| 22 | Move to the editor with D-pad. Back must not activate Send. |
+| 23 | Tap to edit. Distinguish vertical recording lock from horizontal navigation. |
+| 24 | A final utterance while editing is text. Check the explicit action after staging. |
+| 25 | Inspect keyboard clearance, prompt bounds and the PTT circle on phone and desktop. |
+| 26 | Use synthetic prompts. Check spoken feedback for the current composer action. |
+| 27 | TestGlobalKeyboardEditsSameVoiceDraft, TestPlanningVoiceStagesOnly and TestPlanningSessionNavigation. |
+| 28 | V20 · Global Planning. [Packaged staging](../../journal/2026-12-25.md#packaged-voice-and-navigation-on-0288) used a virtual monitor. Native IME handoff remains open. |
+
+## AG-01.conversation · Submit a global turn
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.conversation r1. |
+| 2 | Global Planning Agent, Send and Current Request Status. |
+| 3 | Global Planning Agent → selected session → conversation. |
+| 4 | Resume a saved session or submit from the current draft. Preserve the originating session on return. |
+| 5 | Follow an explicitly submitted request through acknowledgment and completion. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Require the current user, an authorized pool and an eligible model. |
+| 8 | The originating device persists the turn. Its session home owns the ordered transcript. |
+| 9 | Use the existing turn ID and the selected model. Check the local outbox and forwarded receipt. |
+| 10 | Reconcile later transcript revisions and delayed acknowledgments against the exact turn. |
+| 11 | Check request, tool activity, status, reply and displayed timing in order. |
+| 12 | While pending, Stop or Steer takes the place of Send. |
+| 13 | Follow approval, bubble details and model pages back to the current thread. |
+| 14 | Distinguish received and applied. Reconcile an uncertain post before attempting another. |
+| 15 | Track local persistence, worker receipt, queue wait and execution without claiming a reply early. |
+| 16 | Show a new-session message when no turns exist and a separate notice on incomplete history. |
+| 17 | Resume by session and turn after disconnect. Check pending state on both consoles. |
+| 18 | Recheck personal access and terminal authority. Reject unapproved project access in global tools. |
+| 19 | Keep a next-turn draft while an earlier turn finishes. |
+| 20 | Keep the user’s reading position unless following the latest reply. |
+| 21 | Check Shift+Enter for newline and the explicit keyboard submission route. |
+| 22 | Test D-pad navigation from transcript to controls and back without dispatch. |
+| 23 | Scroll earlier replies while work is pending. Avoid selection on divider drag. |
+| 24 | A session name can navigate. A command match cannot submit a turn. |
+| 25 | Check status text in narrow chat, split and three-column desktop layouts. |
+| 26 | Do not expose prompts, answers or command output in logs. Check textual progress. |
+| 27 | TestGlobalSendMilestones, TestPlanningContentDuringClusterRead and TestMeshAgreement. |
+| 28 | V20 · Global Planning. [Physical handoff](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) and private agreement cover different paths. Recheck current hardware. |
+
+## AG-01.model · Global conversation model
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.model r1. |
+| 2 | Choose model, Save for this chat and Set as global default. |
+| 3 | Global Planning Agent → active session → model picker. |
+| 4 | Activate the selected model below the prompt. Back returns to the same draft. |
+| 5 | Choose an eligible text model for the session or change the starting model for global chats. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Check personal access and Chat Pool eligibility. Project defaults are a different scope. |
+| 8 | Use the saved session model, global default and current host offers with their availability. |
+| 9 | Save the selected model by provider, name and digest through the picker’s session or default operation. |
+| 10 | Re-read availability after a roster or inventory change before enabling the action. |
+| 11 | List model names alphabetically and show eligible hosts for the exact model. |
+| 12 | Keep an unavailable saved choice visible. Do not silently substitute another digest. |
+| 13 | Open a model’s choices before saving. Test return to the conversation. |
+| 14 | Verify the context size and thinking choice against the replacement model. |
+| 15 | Test repeated activation during save with only one pending operation. |
+| 16 | Distinguish no candidates from a missing saved model or an unreachable host. |
+| 17 | Refresh the affected hosts after reconnect. Keep the unsent prompt visible on return. |
+| 18 | Revoke a pool grant and verify the stale selection cannot authorize inference. |
+| 19 | An explicit default change must leave unrelated project overrides unchanged. |
+| 20 | Keep the selected model visible in long lists. |
+| 21 | Check Tab traversal through Back and the available models. Enter should activate only the focused choice. |
+| 22 | Use D-pad and B to return without saving a highlighted choice. |
+| 23 | Scroll to the final model and release without selecting its neighbor. |
+| 24 | Check a model name shared by two providers. A choice cannot save by navigation alone. |
+| 25 | Check long names and digest suffixes on the phone and host details on desktop. |
+| 26 | Give the disabled state a textual reason. Do not log personal provider names. |
+| 27 | TestPlanningModelPickerReturnsToDraft, TestGlobalSavedModelAvailability and TestDisabledPoolModelLabel. |
+| 28 | V20 · Global Planning. Compare both default and effective model after a physical host moves. |
+
+## AG-01.permissions · Global chat terminal authority
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.permissions r1. |
+| 2 | Chat permissions with 🔒 Read-Only, 🔍 Always Ask or 🦅 Yolo. |
+| 3 | Global Planning Agent → current session → Chat permissions. |
+| 4 | Use the permission button beside the model. Back to chat returns to the invoking button. |
+| 5 | Control agent access to the selected terminal without granting access to another host. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Verify terminal ownership and host account authority. A remote observer cannot change the host setting. |
+| 8 | The terminal host resolves the active chat and shell. Compare displayed permission with its latest reply. |
+| 9 | Choosing a mode requests chat-terminal-permission-set. Opening the page makes no change. |
+| 10 | Re-read after the host replies or changes. Invalidate old terminal targets. |
+| 11 | Back, title and mode descriptions must disclose the benefit and risk of each mode. |
+| 12 | Read-Only allows observation. Always Ask offers review. Yolo permits automatic agent commands. |
+| 13 | Check one-time and remembered approvals separately in the conversation. |
+| 14 | Explain host account privileges and network access before any automatic execution choice. |
+| 15 | During a pending change wait for the host response before relying on the new mode. |
+| 16 | An unassigned terminal has no verified effective mode. |
+| 17 | Recover the latest mode from the selected shell after reconnect. |
+| 18 | On denial expose the unavailable state. Do not infer a new grant from a previous request. |
+| 19 | Retain the chat draft. Scope exact rules by device, user, session and terminal. |
+| 20 | Scroll the explanation independently of the underlying conversation. |
+| 21 | Check initial focus and Escape. Never pass modal keystrokes to the live shell. |
+| 22 | Navigate all three modes with the D-pad. B returns to the permission button. |
+| 23 | Check outside taps and prevent click-through to the underlying composer. |
+| 24 | Chat permissions opens a review. Changing authority requires a separate selection. |
+| 25 | Verify the full host account warning on a small display and keyboard-height view. |
+| 26 | Use text alongside the lock, magnifier and eagle icons. Keep reviewed commands private. |
+| 27 | TestTerminalPermissionRefresh, TestExactCommandApproval and TestTerminalRuleScope. |
+| 28 | V20 · Global Planning. Use a disposable host to verify approval handoff in both physical displays. |
+
+## AG-01.cancel · Stop a pending global turn
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.cancel r1. |
+| 2 | Stop on the composer. Distinguish Stop on a playing bubble. |
+| 3 | Global Planning Agent → pending turn → Stop. |
+| 4 | Clear the composer or leave only whitespace. Inspect the pending request before activation. |
+| 5 | Cancel the intended turn while preserving other sessions. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Require an active user and the exact pending session and turn. |
+| 8 | The worker transcript and job receipt determine whether the turn stopped or completed. |
+| 9 | ControlChat with an empty draft requests cancellation. A nonempty draft offers Steer. |
+| 10 | Reconcile saved status after acknowledgment. A late terminal reply must match the same turn. |
+| 11 | Display the current request state independently of partial answer text. |
+| 12 | Allow only one pending control. Recompute the action after typing or clearing the field. |
+| 13 | Return from details before operating the composer. Check the error notice on failed control. |
+| 14 | Recheck the addressed turn before sending Stop. Never convert a pending draft to cancellation. |
+| 15 | During control latency suppress duplicate requests and retain a visible status. |
+| 16 | With no pending turn the button returns to Send. |
+| 17 | After a timeout check the existing turn. Do not submit a fresh request as a retry. |
+| 18 | Revocation must prevent late delivery to the previous session. |
+| 19 | A failed edit must preserve unsent content. Stop carries no thinking override. |
+| 20 | Keep the selected turn visible without forcing the user away from earlier history. |
+| 21 | Check keyboard activation while the composer is empty and after entering text. |
+| 22 | Focus Stop outside editing. Back must never act as Stop. |
+| 23 | A single tap must cancel only the current request and leave bubble audio controls distinct. |
+| 24 | Re-resolve the chat-composer target. Focused dictation may change the visible action to Steer. |
+| 25 | Compare the rectangular Stop with the PTT target at both widths. |
+| 26 | Verify the cancelled state in text and keep job contents out of diagnostics. |
+| 27 | TestChatComposerPendingControlsAndContext and TestPlanningVoiceStagesOnly. |
+| 28 | V20 · Global Planning. [Physical cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) was observed on an earlier build. Check the candidate during failover. |
+
+## AG-01.preview · Streaming global answer
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.preview r1. |
+| 2 | Current Request Status and Finishing model step. |
+| 3 | Global Planning Agent → selected conversation → pending response. |
+| 4 | Return to the latest pending turn to observe its preview. |
+| 5 | Distinguish streaming content from the stored answer and terminal receipt. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Require a signed-in planning user and a visible pending job. |
+| 8 | Resolve the job’s executor through the authenticated roster. Only the transcript owner commits the final reply. |
+| 9 | WatchChatPreview subscribes by user and job. Opening it cannot start another generation. |
+| 10 | Replace the watch on user or job change. Opening the action directory drops the visible preview target. |
+| 11 | Check update order, phase indicator and final replacement above the progress controls. |
+| 12 | Only show a preview for the active turn. Stop and Steer remain separate controls. |
+| 13 | Navigate to a different session during streaming and return after completion. |
+| 14 | Do not interpret end-of-stream as a committed answer. |
+| 15 | Paint updates at 125 ms intervals with immediate phase changes. Check the latest pending frame. |
+| 16 | A stage can have no text. Keep its progress distinct from an empty completed reply. |
+| 17 | On read failure retry after two seconds while still active. Check for duplicate text after reconnect. |
+| 18 | Clear the previous identity’s preview on lock. Recheck authorization before reading again. |
+| 19 | A preview must not overwrite the prompt, become a draft or be replayed as the final response. |
+| 20 | Retain position when reading history and follow only at the live edge. |
+| 21 | Check Page Up while frames arrive and keyboard input while the composer is focused. |
+| 22 | Verify right-stick scroll and Back during an in-flight update. |
+| 23 | Select a finished response beside live output. Avoid jumping to the newest row while selecting. |
+| 24 | A spoken navigation choice leaves the stream. Dictating in Prompt cannot dispatch it. |
+| 25 | Compare the preview above the status controls in narrow split and wide conversation columns. |
+| 26 | Keep generated fragments private. Check that progress has a text equivalent. |
+| 27 | TestPreviewAboveGear, TestChatJumpReturnsToLatest and checkLivePreview. |
+| 28 | V20 · Global Planning. Repeat during physical route loss while the job is still producing text. |
+
+## AG-01.playback · Read a global message aloud
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | AG-01.playback r1. |
+| 2 | Play or Stop on an eligible message. |
+| 3 | Global Planning Agent → conversation → selected message. |
+| 4 | Use a bubble’s own action. Stay on the same transcript. |
+| 5 | Read the selected content locally and return the control to Play after stopping. |
+| 6 | Check global scope on the attached Linux display and the Android client. |
+| 7 | Require an eligible message and available playback and status callbacks. |
+| 8 | The selected bubble owns a stable ID. The local player reports whether it is still active. |
+| 9 | PlayMessage receives the selected text. Stop cancels playback without controlling the model. |
+| 10 | Poll playback state. Restore the active button on redraw and stop when the target disappears. |
+| 11 | Check requests and answers separately, including rendered Markdown. |
+| 12 | Hide unavailable controls. Starting another bubble stops the previous one. |
+| 13 | No additional send or permission prompt belongs to playback. |
+| 14 | Check rapid selection changes, natural completion and cancellation between sentences. |
+| 15 | The active bubble reads Stop while the player is running. |
+| 16 | Skip whitespace-only content. Check fallback when rendered plain text is empty. |
+| 17 | Speech playback must not require the original worker to be reachable. |
+| 18 | On session lock verify that private audio stops and the old target cannot be invoked. |
+| 19 | Reading a message must leave the draft, transcript and pending job untouched. |
+| 20 | Observe the visible selection across redraw and scroll out of view. |
+| 21 | Activate with the keyboard and return focus to the same message. |
+| 22 | Move to Play using D-pad and use A again to stop. |
+| 23 | Check the minimum 64 × 44 target independently of text selection. |
+| 24 | Compare Play message and Stop reading message task addresses with the current bubble. |
+| 25 | Inspect playback alongside copy and information controls on narrow and wide clients. |
+| 26 | Keep message text and audio out of logs. Expose the state in the button label. |
+| 27 | TestChatSpeech exercises the HUD callbacks and redraw. |
+| 28 | V20 · Global Planning. Check Android availability and visible toggling. A callback test cannot establish sound quality. |

@@ -231,3 +231,9 @@ Phase 11A and 11C, Stage 0.4–0.7. Verify that project chat drafts cannot becom
 [Separate shell and chat drafts](../../journal/2026-12-25.md#separate-project-shell-and-chat-drafts) reproduced the input leak and verified the correction with an inert recorder. Live transition between controllers is still required.
 
 [Chat return through the workspace tabs](../../journal/2026-12-25.md#chat-return-from-terminal) preserves draft text and selected runs on the same checkout. Keep cross-checkout and Android lifecycle checks separate.
+
+### Phase 11C · Terminal withdrawal with a native field open
+
+[Packaged workspace and chat shells](../../journal/2026-12-25.md#packaged-project-shells-on-0288) passed with a temporary systemd scope. For Stage 0.4–0.5 verify that denial during the native Terminal input prompt also discards its deferred completion. Test an accepted edit and a cancelled one as controls. A late field reply must never restore withdrawn input.
+
+Phase 11C, V20 · [Native withdrawal and pane measurements](../../journal/2026-12-25.md#native-field-withdrawal-and-chat-bounds) reproduced the late input and clipping regressions and tested the fixes on a private display. [Packaged shells](../../journal/2026-12-25.md#packaged-project-shells-on-0288) verified the previous draft fix. Real Android terminal withdrawal is still open.

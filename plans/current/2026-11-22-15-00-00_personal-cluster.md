@@ -278,3 +278,5 @@ For M0 / V19–21 and Phase 10, trace both gear routes and the voice command dir
 [Physical receipt continuity](../../journal/2026-12-25.md#physical-receipt-continuity) on 0.2.85 distinguished the previous two-member revision, the single stopped queued record and nine finished current-revision jobs. No historical record was removed. Keep provider counting and retention outside the transition window open.
 
 Phase 13 · [Queued jobs during route expiry](../../journal/2026-12-25.md#route-expiry-with-queued-jobs) retained the same owner and membership on two isolated workers through preference loss and an authenticated replacement report.
+
+Phase 13 · [Natural expiry with eight queued jobs](../../journal/2026-12-25.md#natural-expiry-with-eight-queued-jobs) retained membership and owners across two actual observation lifetimes. This used two synthetic workers and the fixture provider.

@@ -292,12 +292,10 @@ func (g *Game) chatWorkspace(bubbles *widget.ScrollContainer, a modelAddress, t 
 	return split
 }
 
-func (g *Game) chatTerminalLabel(value string) *widget.Text {
-	label := g.detailText(value)
-	if g.desktopPlanning() {
-		_, _, width := g.planningWidths()
-		label.MaxWidth = float64(width - 8)
-	}
+func (g *Game) chatTerminalLabel(a modelAddress, t *chatTerminalPane, value string) *widget.Text {
+	width := g.terminalPaneWidth(a, t)
+	label := g.detailText(wrapSelectorLabel(value, *g.theme.ButtonTheme.TextFace, width))
+	label.MaxWidth = float64(width)
 	return label
 }
 
@@ -322,11 +320,11 @@ func (g *Game) chatTerminalWorkspace(a modelAddress, t *chatTerminalPane) widget
 			_, _, width = g.planningWidths()
 		}
 		e.output.update(t.screen, width)
-		if a.project != "" && g.projectTerminalWidth(a, t) < 152 {
+		if g.terminalPaneWidth(a, t) < 152 {
 			row = controlRow(head)
 		}
 		g.projectButton(row, "Paste", e.paste)
-		if a.project != "" && (g.collapsed() || g.height < 780) {
+		if (a.project != "" || t.view == "split" && !g.desktopPlanning()) && (g.collapsed() || g.height < 780) {
 			tools := g.planningScroll(head)
 			tools.GetWidget().LayoutData = widget.GridLayoutData{MaxHeight: g.terminalBarHeight(5)}
 			tools.ScrollTop = 1

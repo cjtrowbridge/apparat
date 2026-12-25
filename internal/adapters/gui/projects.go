@@ -149,7 +149,7 @@ func (g *Game) pollProjects() {
 		g.receiveProjectProgress()
 		f.wizard.progress = nil
 		f.message = r.message
-		if r.applyField != nil {
+		if r.applyField != nil && !f.discardWorkspaceReply {
 			r.applyField()
 		}
 		if r.workspace != nil && !f.discardWorkspaceReply {

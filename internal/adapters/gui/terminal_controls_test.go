@@ -297,3 +297,80 @@ func TestWorkspaceChatReturn(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeTerminalWithdrawal(t *testing.T) {
+	for _, outcome := range []string{"accept", "cancel", "withdraw"} {
+		g := renderedChatFixture(t, 390, "worker-fixture/shell")
+		f := &g.projects
+		w := &f.workspace
+		w.mode, w.runID, w.terminalDraft, w.message = "terminal-session", "session", "before", "unsent"
+		g.runtimeInfo.PromptValue = func(label, value string, single bool) (string, bool) {
+			if label != "Terminal input" || value != "before" || single {
+				t.Error("wrong native terminal field")
+			}
+			return "after", outcome != "cancel"
+		}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		for _, target := range g.bodyTargets() {
+			if focusLabel(target.w) == "before" {
+				target.w.(*widget.Button).Click()
+				event.ExecuteDeferred()
+				break
+			}
+		}
+		if f.pending == nil {
+			t.Fatal("missing native terminal prompt")
+		}
+		f.workers.Wait()
+		want := "after"
+		switch outcome {
+		case "cancel":
+			want = "before"
+		case "withdraw":
+			f.live = liveDirectory{project: w.id, session: w.runID, cancel: func() {}, withdrawn: make(chan struct{}, 1)}
+			f.live.withdrawn <- struct{}{}
+			g.applyLiveDirectory()
+			want = ""
+		}
+		g.pollProjects()
+		if w.terminalDraft != want || w.message != "unsent" || f.discardWorkspaceReply {
+			t.Errorf("%s: native completion escaped terminal ownership", outcome)
+		}
+	}
+}
+
+func TestChatTerminalLabelBounds(t *testing.T) {
+	for _, project := range []string{"", "p"} {
+		for _, width := range []int{360, 390, 1280} {
+			g := renderedChatFixture(t, width, project)
+			a, pane := g.currentChatTerminal()
+			pane.view = "split"
+			pane.host = "fixture-host-with-a-long-display-name"
+			pane.environment = "Isolated shell · read-only checkout · offline"
+			limit := g.terminalPaneWidth(a, pane)
+			messages := planningColumn()
+			g.chatReadStatus(messages, "New project conversation. Send a message to start this session.", false)
+			messages.Validate()
+			textWidth, _ := messages.PreferredSize()
+			if textWidth > g.chatPaneWidth() {
+				t.Errorf("message exceeds pane at %d", width)
+			}
+			if width < 500 {
+				pane.selected, pane.state = "fixture", "Running"
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				for _, label := range []string{"Terminal sessions", "Terminal controls", "Paste"} {
+					checkProjectBarFocus(t, g, label)
+				}
+			}
+			for _, label := range []*widget.Text{g.terminalHeading(a, pane), g.chatTerminalLabel(a, pane, "Terminal unavailable. Reopen it from Terminal sessions.")} {
+				label.Validate()
+				w, _ := label.PreferredSize()
+				if w > limit {
+					t.Errorf("width %d project=%v text width %d exceeds pane %d", width, project != "", w, limit)
+				}
+			}
+		}
+	}
+}

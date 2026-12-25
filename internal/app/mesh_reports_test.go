@@ -326,12 +326,16 @@ func checkReadPhases(t *testing.T, savedFirst bool) {
 
 // Age only the route learned during submission. The subsequent dispatch and
 // receipt checks in TestMeshAgreement must use the original agreed jobs.
-func checkQueuedRouteExpiry(t *testing.T, origin, relay *Runtime, nodes []inferenceFixture, job domain.InferenceJob) {
+func checkQueuedRouteExpiry(t *testing.T, origin, relay *Runtime, nodes []inferenceFixture, jobs []domain.InferenceJob) {
 	t.Helper()
 	ctx := t.Context()
 	peer := relay.DeviceFingerprint()
-	for _, node := range nodes {
+	realTime := os.Getenv("APPARAT_TEST_ROUTE_EXPIRY") == "1"
+	scopes := make([]string, len(nodes))
+	samples := make([]meshObservation, len(nodes))
+	for i, node := range nodes {
 		scope := origin.DeviceFingerprint() + "/" + origin.Personal.Fingerprint() + "/" + node.c.Access.Cluster + "/" + node.peer.ID
+		scopes[i] = scope
 		key := scope + "/" + peer
 		origin.mesh.mu.Lock()
 		report := origin.mesh.observed[key]
@@ -345,21 +349,36 @@ func checkQueuedRouteExpiry(t *testing.T, origin, relay *Runtime, nodes []infere
 		if ids[0] != peer {
 			t.Fatal("live route lost its rank")
 		}
-		origin.mesh.mu.Lock()
-		report.until = now
-		origin.mesh.observed[key] = report
-		origin.mesh.mu.Unlock()
-		ids = []string{"unobserved", peer}
-		origin.mesh.rankNeighbors(scope, ids, now)
+		samples[i] = report
+		if !realTime {
+			origin.mesh.mu.Lock()
+			report.until = now
+			origin.mesh.observed[key] = report
+			origin.mesh.mu.Unlock()
+		}
+	}
+	if realTime {
+		time.Sleep(30 * time.Second)
+	}
+	for i, node := range nodes {
+		scope, report := scopes[i], samples[i]
+		key := scope + "/" + peer
+		ids := []string{"unobserved", peer}
+		origin.mesh.rankNeighbors(scope, ids, time.Now())
 		if ids[0] != "unobserved" {
 			t.Fatal("expired preference survived")
 		}
 		roster, err := node.p.db.InferenceRoster(ctx)
 		mustInference(t, err)
-		row, err := node.p.db.InferenceRecord(ctx, job.Packet.Job)
-		mustInference(t, err)
-		if roster.Revision() != job.Revision || row.Job.Revision != job.Revision || row.Job.Owner != job.Owner || row.State != "queued" {
-			t.Fatal("expired route affected the agreed job")
+		for _, job := range jobs {
+			row, err := node.p.db.InferenceRecord(ctx, job.Packet.Job)
+			mustInference(t, err)
+			if roster.Revision() != job.Revision || row.Job.Revision != job.Revision || row.Job.Owner != job.Owner || row.State != "queued" {
+				t.Fatal("expired route affected the agreed job")
+			}
+		}
+		if realTime {
+			t.Log("expired one-hop route after", time.Since(report.received), "queued jobs", len(jobs))
 		}
 		_, err = node.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
 		mustInference(t, err)
