@@ -34,6 +34,7 @@ func (g *Game) actionCatalog() []catalogAction {
 	g.bubbleActions(add)
 	g.taskOutputActions(add)
 	g.registrationActions(add)
+	g.workspaceReviewActions(add)
 	g.deviceAlertActions(add)
 	g.refreshActions(add)
 	g.matrixActions(add)
@@ -317,7 +318,7 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 			g.workspaceRequest("chat")
 		})
 	}
-	if g.currentChatPage(p.ID, "chat") && file.historyReady() && file.cursor != "" {
+	if g.currentWorkspacePage(p.ID, "chat") && file.historyReady() && file.cursor != "" {
 		add("workspace", p.ID, "older-chats/"+file.cursor, "Older sessions", path+" / Chat / Older sessions", func() {
 			g.workspaceRequest("older-sessions")
 		})

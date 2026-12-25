@@ -75,7 +75,7 @@ func (w *workspacePanel) withdrawDraftRuns() {
 // Suppress a local entry when the owner's page already confirms its ID.
 func (g *Game) unpostedThreads(project string) []draftKey {
 	w := &g.projects.workspace
-	if !g.currentChatPage(project, "chat") || !w.historyReady() {
+	if !g.currentWorkspacePage(project, "chat") || !w.historyReady() {
 		return nil
 	}
 	var keys []draftKey
@@ -159,7 +159,7 @@ func (w *workspacePanel) clearConversationDrafts() {
 
 // Resolve delayed button events against the active display. A page reply
 // can replace the choices without replacing the workspace panel itself.
-func (g *Game) currentChatPage(project, mode string) bool {
+func (g *Game) currentWorkspacePage(project, mode string) bool {
 	f := &g.projects
 	w := &f.workspace
 	return project != "" && w.id == project && w.mode == mode && f.pending == nil && f.withdrawnProject != project && g.inWorkspace() && slices.ContainsFunc(f.rows, func(p domain.Project) bool {
@@ -169,7 +169,7 @@ func (g *Game) currentChatPage(project, mode string) bool {
 
 func (g *Game) currentProjectSession(project, thread, mode string) bool {
 	w := &g.projects.workspace
-	return thread != "" && g.currentChatPage(project, mode) && w.thread == thread && w.agentThread && !w.chatDraft
+	return thread != "" && g.currentWorkspacePage(project, mode) && w.thread == thread && w.agentThread && !w.chatDraft
 }
 
 func (w *workspacePanel) historyReady() bool {

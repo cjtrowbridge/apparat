@@ -211,7 +211,7 @@ func (g *Game) workspaceScreen(c *widget.Container, w *workspacePanel) {
 
 	case "file-options":
 		goTo("Rename or move", "move", "")
-		g.workspaceActions(c, "Delete "+w.path, "delete", "Discard draft", "discard")
+		g.workspaceReviewButtons(c)
 	case "changes", "review", "commit", "history", "branches", "branch", "commit-detail", "transactions", "conflict":
 		g.changesScreen(c, w)
 		return
@@ -266,10 +266,10 @@ func (g *Game) changesScreen(c *widget.Container, w *workspacePanel) {
 				stage = "stage-deletion"
 			}
 			if w.change.Unstaged || !w.change.Staged {
-				g.workspaceActions(c, "Stage file", stage)
+				g.workspaceActionButton(c, workspaceControl{label: "Stage file", action: stage})
 			}
 			if w.change.Staged {
-				g.workspaceActions(c, "Unstage file", "unstage")
+				g.workspaceActionButton(c, workspaceControl{label: "Unstage file", action: "unstage"})
 				goTo("Commit…", "commit", "")
 			}
 			if w.change.Conflict {
@@ -283,7 +283,7 @@ func (g *Game) changesScreen(c *widget.Container, w *workspacePanel) {
 			g.workspaceRequest("commit")
 		})
 	case "conflict":
-		g.workspaceActions(c, "Resolve using saved file", "resolve")
+		g.workspaceReviewButtons(c)
 	case "history", "branches":
 		for line := range strings.SplitSeq(strings.TrimSpace(w.report), "\n") {
 			if line == "" {
@@ -310,7 +310,7 @@ func (g *Game) changesScreen(c *widget.Container, w *workspacePanel) {
 		return
 	case "branch":
 		c.AddChild(g.detailText(w.argument))
-		g.workspaceActions(c, "Switch branch", "switch")
+		g.workspaceReviewButtons(c)
 	}
 	if w.report != "" && w.mode == "review" {
 		g.diffText(c, w.report)

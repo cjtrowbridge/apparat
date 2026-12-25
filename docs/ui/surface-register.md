@@ -5823,3 +5823,300 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep full titles available to the editor and out of diagnostic events. |
 | 27 | TestProjectTitleSelection covers the active target and owner base. TestPlanningSessionNavigation checks the planning toolbar. |
 | 28 | Display owners. [Packaged history](../../journal/2026-12-25.md#packaged-project-history-on-0295) exercised the desktop project title form. Native title interaction still needs independent evidence. |
+
+## PR-12.open · Open a project document
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-12.open r1. |
+| 2 | File path, Select all, Copy selection and Edit where allowed |
+| 3 | Projects / checkout / Files / selected file |
+| 4 | Open a file row. Back returns to its containing directory. |
+| 5 | Read the intended path without placing it in edit mode. |
+| 6 | Shared viewer for supported local and worker files. Check platform folder grants separately. |
+| 7 | Require the current owner and read grant. An administrator-only edit restriction still permits authorized viewing. |
+| 8 | Workspace read returns the opening revision. For local files reconcile pending saves before consulting the private draft. |
+| 9 | Read by project ID and path. A read alone never writes the checkout. |
+| 10 | On return from a save or draft discard, refresh from the owner. |
+| 11 | Show the relative path, read-only or recovery notice and document contents. |
+| 12 | Allow selection and copy. Offer editing only when writable. |
+| 13 | File options belong to the local viewer. Editing is a separate state. |
+| 14 | If the stored draft base differs from the saved file, show a conflict and retain draft text. |
+| 15 | Use pending project status until the read completes. |
+| 16 | An empty file is a successful read. Preserve empty lines. |
+| 17 | Show a failed read separately from an empty body. Reopen after reconnect. |
+| 18 | A denied file read clears cached lines, base and selected path. Check delayed reads on withdrawal. |
+| 19 | Treat recovered draft text as private. Typing in the viewer cannot alter the file. |
+| 20 | Scroll through a long multiline document and check Back restores the directory. |
+| 21 | Verify keyboard selection and Copy without modifying the viewer. |
+| 22 | D-pad reaches Edit and the copy controls. Back must not trigger Save. |
+| 23 | Check text selection and scrolling separately from row activation. |
+| 24 | Use Files for the checkout and verify the current path before selecting Edit. Check directory coverage for viewer actions. |
+| 25 | Check the path and read-only notice wrap on phones and at larger font sizes. |
+| 26 | Exclude file contents, clipboard data and sensitive paths from test output. |
+| 27 | TestDocumentViewEditSave verifies view mode and opening revision. TestMemberOpensRemoteFileReadOnly checks restricted access. |
+| 28 | Workspace owner. Verify both owner types and denied reopen in the deployed clients. |
+
+## PR-12.edit · Enter document editing
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-12.edit r1. |
+| 2 | Edit, Document, Undo, Redo, Paste |
+| 3 | Projects / Files / selected path / Edit |
+| 4 | Open from the writable viewer or the path-specific Edit command. Cancel returns to viewing. |
+| 5 | Revise a private document buffer while preserving the opening content and revision. |
+| 6 | Built-in multiline editor. External exchange depends on platform capabilities. |
+| 7 | Require write eligibility, an idle workspace and a document outside edit mode. |
+| 8 | Capture the original lines and base. Scope the draft to the open project and path. |
+| 9 | Entering Edit resets undo and redo. A draft change requests draft persistence. |
+| 10 | Invalidate pending discard confirmation on text change. |
+| 11 | Keep the path, save controls, multiline field, selection and edit tools accessible. |
+| 12 | Select all and Copy selection operate on the same surface in both modes. |
+| 13 | External editing uses a separate working copy. Check the returned revision before import. |
+| 14 | Surface draft persistence errors with the edited text still present. |
+| 15 | Do not accept overlapping edits while a workspace mutation is pending. |
+| 16 | Allow entry in an empty document and preserve line breaks. |
+| 17 | Check private draft recovery before retrying an interrupted owner save. |
+| 18 | Freeze edits and cancel input composition when write access changes. |
+| 19 | Local draft persistence can clear a draft whose content matches the opening digest. Save remains explicit. |
+| 20 | Preserve the live editor on rebuild. Keep the caret in view after a paste. |
+| 21 | Check keyboard cut, copy, paste, Undo and Redo. Text input owns arrow keys. |
+| 22 | Verify D-pad traversal outside the field and return without implicit submission. |
+| 23 | Select text by touch or pointer. Check the keyboard does not cover the insertion point. |
+| 24 | The workspace-edit address uses project ID and path. Dictation belongs to the focused editor. |
+| 25 | Check wrapping, long lines, desktop resize and keyboard-height layout. |
+| 26 | Avoid logging input text, external copy locations and clipboard contents. |
+| 27 | TestDocumentViewEditSave covers undo and redo. TestExternalDocumentRoundTrip covers the returned copy. |
+| 28 | Workspace owner. Verify physical IME, controller and grant loss during editing separately. |
+
+## PR-12.save · Save an edited file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-12.save r1. |
+| 2 | Save or Save to followed by the remote host |
+| 3 | Projects / Files / Document / Save |
+| 4 | From the active editor. Acknowledgement returns to the containing directory. |
+| 5 | Write the intended version once and preserve a competing edit. |
+| 6 | Built-in editor with local storage or the authorized owner service. |
+| 7 | Require an active writable edit and no pending workspace operation. |
+| 8 | Bind project, path, base revision and text to the save transaction. |
+| 9 | Send save with a transaction ID. The local runtime prepares a pending record before writing and then records the outcome. |
+| 10 | Reconcile pending saves on reopen. Check the directory listing after successful save. |
+| 11 | Show the owner-specific button and save result with the selected path. |
+| 12 | Do not allow overlapping saves while pending. |
+| 13 | On conflict return to the draft and make Compare with saved file available. |
+| 14 | A reused local transaction ID requires identical path, base and result digest. A prior conflict retains its reason. |
+| 15 | Wait for acknowledgement before clearing the editor. |
+| 16 | An empty file can be a deliberate result. Check input length separately from a missing response. |
+| 17 | Inspect the owner's revision after a lost reply. Retry with the same inputs when replaying an existing transaction. |
+| 18 | Enforce owner permission again before applying changes. Check lease expiry during the operation. |
+| 19 | Finish a local transaction even after request cancellation. Do not erase unrelated drafts. |
+| 20 | Reload the parent directory after success. A read can reconcile an interrupted transaction. |
+| 21 | Keyboard focus must reach Save from the editor without turning Enter inside the text into a save. |
+| 22 | Activate Save once by controller. Verify directory focus on return. |
+| 23 | Test a double tap against a delayed owner and verify one effect. |
+| 24 | Naming a project or file must not save it. Verify explicit action eligibility in the command directory. |
+| 25 | Check long owner names, small display heights and large type. |
+| 26 | Record operation outcome and counts without file text or private paths. |
+| 27 | TestDocumentViewEditSave, TestAttachedMeshSaveRecovery and TestMeshWorkspaceSaveRecovery exercise local and routed acknowledgement. |
+| 28 | V03 and V20. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) cover one worker setup. Check target release and other owners separately. |
+
+## PR-12.diff · Compare a draft with its saved file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-12.diff r1. |
+| 2 | Compare with saved file and Keep draft against reviewed revision |
+| 3 | Projects / Files / Document / review after an error |
+| 4 | From a writable edit with a report. Return to editing before Save. |
+| 5 | Show the saved version alongside the current private draft and bind the next review to that version. |
+| 6 | Built-in file review for owners that support compare and rebase. |
+| 7 | Require an active writable editor. Recheck owner authorization on each read. |
+| 8 | The compare response supplies the current checkout text and its revision separately from the original base. |
+| 9 | Compare reads the file. Rebase requires the returned revision and records a draft against that base. |
+| 10 | Invalidate review when the file changes again. Require another comparison. |
+| 11 | Keep the document visible and show the owner's current contents in the report. |
+| 12 | Offer Compare before review and Keep draft only after receiving a comparison base. |
+| 13 | Return to explicit Save after accepting a base. Never apply the draft just by viewing differences. |
+| 14 | A mismatch must explain that the checkout changed again. Check recovery without replacing the live buffer. |
+| 15 | Keep the active draft while waiting for the owner response. |
+| 16 | Compare a deliberately empty saved file as well as a partial or denied reply. |
+| 17 | Preserve the user's draft through a transport interruption. Retry a failed review. |
+| 18 | Freeze the editor on loss of write permission and offer reopening the saved copy. |
+| 19 | The displayed edit wins over earlier persisted text in the comparison response. |
+| 20 | Scroll the saved contents separately from caret movement in the editor. |
+| 21 | Check focus traversal from the comparison action to the reviewed revision action. |
+| 22 | Check D-pad return to Compare after another revision change. |
+| 23 | Dismiss the keyboard and inspect both versions before acting. |
+| 24 | Focused speech edits the draft. A navigation command cannot accept a revision. |
+| 25 | Verify report wrapping in narrow layouts and independent scrolling at desktop size. |
+| 26 | Keep comparison text out of logs. Use a synthetic owner changing revisions in tests. |
+| 27 | TestDocumentReviewRetry and TestDocumentReviewDemotion cover changed revisions and permission loss. |
+| 28 | V20 workspace owner. [Packaged conflict recovery](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) is desktop evidence. Verify the same sequence on hardware. |
+
+## PR-12.discard · Cancel an edit or discard a stored draft
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-12.discard r1. |
+| 2 | Cancel, Discard changes?, Discard draft and Confirm Discard draft |
+| 3 | Projects / Files / Document or local File options |
+| 4 | Cancel in the live editor or Discard draft in local file options. Return to file viewing. |
+| 5 | Undo the current editing session or explicitly remove the stored draft for this path. |
+| 6 | Cancel is shared. The file options route is local. |
+| 7 | Require the selected checkout and document. Block editor cancellation during a pending mutation. |
+| 8 | Cancel retains the opening text and revision. Local discard addresses the draft by project and path. |
+| 9 | Cancel restores the original buffer and updates draft storage when necessary. Confirmed discard clears the draft and reads the checkout. |
+| 10 | Invalidate the cancel confirmation after further typing. Refresh the viewer after discard. |
+| 11 | Show confirmation on the same action with wording appropriate to the operation. |
+| 12 | Unmodified Cancel returns immediately. Changed text requires a second activation. |
+| 13 | File options is a child of the local viewer. Check Back without confirming. |
+| 14 | Verify each confirmation remains bound to the document on which it was offered. |
+| 15 | Wait for draft restoration before leaving the editor. |
+| 16 | An originally empty file must return to empty content. Absence of a draft must not delete a file. |
+| 17 | On failed draft restoration retain the edited buffer and explain the error. |
+| 18 | Remove stale file options after grant loss. Do not release private draft contents to another user. |
+| 19 | Cancel input composition, clear review state and rebuild the viewer on successful cancellation. |
+| 20 | Reopen to distinguish the original recovered draft from current saved bytes. |
+| 21 | Verify Tab order and explicit confirmation after keyboard edits. |
+| 22 | D-pad reaches Cancel and the second confirmation. Back must not accept it. |
+| 23 | Check deliberate taps and intervening text edits separately. |
+| 24 | A voice navigation result cannot confirm a discard. Verify directory availability independently. |
+| 25 | Keep the full confirmation visible on a phone and in the desktop detail pane. |
+| 26 | Avoid recording contents of either version in recovery logs. |
+| 27 | TestDocumentViewEditSave checks changed-buffer confirmation and original text recovery. TestLocalWorkspaceOffline exercises local files. |
+| 28 | V20 workspace owner. Exercise explicit stored draft removal and stale confirmation on a disposable checkout before acceptance. |
+
+## PR-11.delete · Delete a local working file
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.delete r1. |
+| 2 | Delete followed by the relative path, then Confirm Delete and the same path |
+| 3 | Projects / Files / document / File options |
+| 4 | Open a local writable file and enter File options. Back abandons the request. |
+| 5 | Remove only the selected working file after explicit confirmation. |
+| 6 | Local checkout. Check platform document provider capabilities separately. |
+| 7 | Require an available checkout, the active file options page and an idle workspace. |
+| 8 | The selected path and opening digest identify the reviewed version. |
+| 9 | Only the confirmation button issues delete. File removal and staging a deletion are separate operations. |
+| 10 | Refresh Changes after success. Reopen the containing folder to verify absence. |
+| 11 | Display the relative path in both button states. |
+| 12 | Review file deletion focuses the button. First activation changes the label. |
+| 13 | Back returns to the document without accepting a confirmation. |
+| 14 | Reject a replaced path or base. For a filesystem checkout the owner rereads the leaf and checks the opening digest. |
+| 15 | Allow only one pending workspace operation. |
+| 16 | Verify a missing file produces an error without modifying another path. |
+| 17 | If a reply is lost, inspect the folder before retrying. |
+| 18 | Reject stale controls after project withdrawal. |
+| 19 | Check any private draft separately before confirming deletion. |
+| 20 | A directory refresh must not act on the previously selected row. |
+| 21 | Use Tab to reach the action. Repeated activation of the first button cannot confirm. |
+| 22 | D-pad confirm selects the first step. Verify the replacement button before confirming. |
+| 23 | Double click the original button and check that no request reaches the owner. |
+| 24 | Review file deletion resolves the current address and only moves focus. |
+| 25 | Verify that a long relative path is readable at both layout widths. |
+| 26 | Do not log names or contents. Use temporary files only for actual removal tests. |
+| 27 | TestWorkspaceConfirmationTarget checks the button and command. TestWorkspaceFileAndArtifactProtection covers owner boundaries. |
+| 28 | V20 workspace owner. [Repeated activation](../../journal/2026-12-25.md#workspace-confirmation-before-redraw) used a recorder. Keep real device acceptance separate. |
+
+## PR-11.confirm · Review a workspace operation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-11.confirm r1. |
+| 2 | Confirm followed by the operation, or Discard changes? for a dirty editor |
+| 3 | File options, document editing, branch detail or conflict review |
+| 4 | First activation asks for confirmation. A separate rendered button accepts it. |
+| 5 | Ensure that one double click cannot cross a confirmation step. |
+| 6 | Shared Projects navigation and in-place confirmation. |
+| 7 | Resolve the current project and page again. Refuse pending or withdrawn targets. |
+| 8 | Bind the target to the checkout, path, revision and selected branch where applicable. |
+| 9 | Confirmation state is local. Only the second control invokes the existing operation. |
+| 10 | Moving to another page clears confirmation. Input changes invalidate dirty cancellation. |
+| 11 | Display the affected action with its new label. |
+| 12 | Keep focus-only commands distinct from explicit acceptance. |
+| 13 | Back exits without accepting. Check return focus. |
+| 14 | Do not accept an event queued by the preceding widget after the new state appears. |
+| 15 | A second click on the confirmed control cannot send a concurrent request. |
+| 16 | Missing targets must not become implicit defaults. |
+| 17 | Recheck the owner result after interruption before another operation. |
+| 18 | Withdraw buttons and directory entries when their project disappears. |
+| 19 | Cancelling dirty edits restores the opening buffer. Discard draft is a separate operation. |
+| 20 | Check that a refresh cannot apply a confirmation to another path. |
+| 21 | Tab to the button and inspect the label before activating it. |
+| 22 | Check D-pad navigation after a rebuild and Back between steps. |
+| 23 | Exercise queued events before a redraw at both widths. |
+| 24 | Review navigation moves focus only. Re-resolve a previous address after changing the target. |
+| 25 | Inspect 390 and 1280 pixel layouts. Preserve touch size with wrapped labels. |
+| 26 | Use text confirmation and an accessible name. Keep private file data outside traces. |
+| 27 | TestWorkspaceConfirmationTarget and TestDocumentCancelConfirmation exercise delayed input. TestTaskOutputControls covers an independent artifact action. |
+| 28 | Display owner. [Workspace confirmation](../../journal/2026-12-25.md#workspace-confirmation-before-redraw) records fixture scope. Verify physical controller input separately. |
+
+## PR-14.switch · Switch the checkout branch
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-14.switch r1. |
+| 2 | Switch branch, then Confirm Switch branch |
+| 3 | Projects / Files / Changes / Branches / selected branch |
+| 4 | Select a branch name. Back returns to Branches. |
+| 5 | Switch the selected checkout to the intended local branch without losing changes. |
+| 6 | Local Git workspace. No remote fetch or push. |
+| 7 | Require active project access and a clean index and working tree. |
+| 8 | Use the branch name read from the repository and resolve it again for checkout. |
+| 9 | Only the second button issues switch. A successful switch refreshes project metadata. |
+| 10 | Reload Changes and verify the current branch on the project heading. |
+| 11 | Show the selected name above the action. |
+| 12 | Review branch switch focuses the button. A fresh confirmation performs the operation. |
+| 13 | Back from branch detail abandons the selection. |
+| 14 | Validate the branch reference and reject a dirty working tree or index. |
+| 15 | Wait for checkout and project list reload before issuing another request. |
+| 16 | No selected branch means no switch. Keep the empty or failed list distinguishable. |
+| 17 | Re-read the active branch after an interrupted response. |
+| 18 | Remove the review action after withdrawal or selection change. |
+| 19 | Preserve local work. Do not stash or force checkout. |
+| 20 | Reload branch names on re-entry. A stale button cannot switch to a different selection. |
+| 21 | Use keyboard selection and verify the focused control before confirm. |
+| 22 | D-pad traverses the list and reaches switch on the child page. |
+| 23 | A repeated click on the original button cannot confirm. |
+| 24 | Review branch switch resolves to the visible branch and moves focus only. |
+| 25 | Verify long names remain legible on narrow screens. |
+| 26 | Exclude private references from diagnostics. Test only with temporary repositories. |
+| 27 | TestWorkspaceConfirmationTarget covers changed targets. TestWorkspaceGitActions exercises checkout in a fixture. |
+| 28 | Projects owner. Verify switches between different branches and refusal with local changes on both clients. |
+
+## PR-14.conflict · Review and resolve a Git conflict
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-14.conflict r1. |
+| 2 | Review conflict, Resolve using saved file and Confirm Resolve using saved file |
+| 3 | Projects / Changes / selected file / conflict |
+| 4 | Open from review of a conflicting path. Back returns to the file review. |
+| 5 | Replace conflict stages for just the selected file with the reviewed working copy. |
+| 6 | Local Git index with unmerged stages. |
+| 7 | Require current checkout access and the reviewed path and revision. |
+| 8 | Read the index stage numbers and hashes. Include eligible bounded text from each stage. |
+| 9 | Conflict is a read. Confirmed resolve updates the index under its lock. |
+| 10 | Refresh Changes on success and verify whether other paths remain unresolved. |
+| 11 | Display stages separately from the working file used to resolve them. |
+| 12 | A conflict cannot be resolved with ordinary Stage file. |
+| 13 | Back does not choose a side or change the index. |
+| 14 | Check changed working content, a busy index and missing entries. Retain other paths. |
+| 15 | Prevent overlap while the index request is pending. |
+| 16 | Large or unsupported blobs may show only stage metadata. |
+| 17 | Inspect the current index after interruption before retrying. |
+| 18 | Do not act on a stale confirmation after project loss. |
+| 19 | Use the saved working file. Keep private unsaved edits separate. |
+| 20 | Scroll the report and verify the selected path before acting. |
+| 21 | Verify confirm is distinct from keyboard navigation through the report. |
+| 22 | D-pad and Back must leave unresolved stages intact until accepted. |
+| 23 | A double click before redraw must not resolve the file. |
+| 24 | Review conflict resolution focuses the relevant button and never changes the index. |
+| 25 | Check report scrolling and confirmation labels at both layout widths. |
+| 26 | Do not record file data or merge messages in diagnostics. |
+| 27 | TestWorkspaceGitActions constructs three index stages. TestWorkspaceConfirmationTarget checks explicit acceptance. |
+| 28 | V20 Git owner. Confirmed resolution and a subsequent commit require independent checks. |

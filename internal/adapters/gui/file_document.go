@@ -16,12 +16,18 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 	} else {
 		reattachEditor(w.surface.TextInput)
 	}
+	project, path, base, surface := w.id, w.path, w.base, w.surface
+	current := func() bool {
+		return g.currentWorkspacePage(project, "file") && w.path == path && w.base == base && w.surface == surface
+	}
 	if !w.editing {
 		if w.readOnly {
 			c.AddChild(g.detailText("Read-only · Cluster administrators can edit this file."))
 		} else {
 			g.projectButton(c, "Edit", func() {
-				g.beginDocumentEdit(w)
+				if current() {
+					g.beginDocumentEdit(w)
+				}
 			})
 			g.externalDocumentControls(c, w)
 		}
@@ -34,29 +40,32 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 			}
 		}
 		g.projectButton(c, label, func() {
-			if w.editing && !w.readOnly && g.projects.pending == nil {
+			if current() && w.editing && !w.readOnly && g.projects.pending == nil {
 				g.workspaceRequest("save")
 			}
 		})
 		cancel := "Cancel"
-		if w.confirmation == "cancel-edit" {
+		reviewed := w.confirmation == "cancel-edit"
+		if reviewed {
 			cancel = "Discard changes?"
 		}
-		g.projectButton(c, cancel, func() {
-			if w.editing {
+		button := g.projectButton(c, cancel, func() {
+			if current() && w.editing && reviewed == (w.confirmation == "cancel-edit") {
 				g.cancelDocumentEdit(w)
 			}
 		})
+		button.GetWidget().CustomData = cancel
 		if w.report != "" && w.compared == "" {
 			g.projectButton(c, "Compare with saved file", func() {
-				if w.editing && !w.readOnly {
+				if current() && w.editing && !w.readOnly {
 					g.workspaceRequest("compare")
 				}
 			})
 		}
-		if w.compared != "" {
+		compared := w.compared
+		if compared != "" {
 			g.projectButton(c, "Keep draft against reviewed revision", func() {
-				if w.editing && !w.readOnly && w.compared != "" {
+				if current() && w.editing && !w.readOnly && w.compared == compared {
 					g.workspaceRequest("rebase")
 				}
 			})

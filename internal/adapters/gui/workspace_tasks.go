@@ -117,14 +117,14 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 				status = item.Detail
 			}
 			g.sessionRow(c, item.Label, status, item.Updated, g.detailPanePreferredWidth()-42, func() {
-				if g.currentChatPage(project, "chat") && w.historyReady() && slices.Contains(w.choices, item) {
+				if g.currentWorkspacePage(project, "chat") && w.historyReady() && slices.Contains(w.choices, item) {
 					g.openProjectConversation(item)
 				}
 			})
 		}
 		if len(w.choices) == 0 && w.readIssue == "" && !busy {
 			g.projectButton(c, "General", func() {
-				if g.currentChatPage(project, "chat") && w.historyReady() && len(w.choices) == 0 {
+				if g.currentWorkspacePage(project, "chat") && w.historyReady() && len(w.choices) == 0 {
 					g.openConversation("General")
 				}
 			})
@@ -132,13 +132,13 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		cursor := w.cursor
 		if cursor != "" && w.historyReady() {
 			g.projectButton(c, "Older sessions", func() {
-				if g.currentChatPage(project, "chat") && w.historyReady() && w.cursor == cursor {
+				if g.currentWorkspacePage(project, "chat") && w.historyReady() && w.cursor == cursor {
 					g.workspaceRequest("older-sessions")
 				}
 			})
 		}
 		g.projectButton(c, "New conversation", func() {
-			if g.currentChatPage(project, "chat") {
+			if g.currentWorkspacePage(project, "chat") {
 				g.newProjectChat()
 			}
 		})
@@ -163,7 +163,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		project, thread, title := w.id, w.thread, w.threadTitle
 		bar := controlRow(c)
 		bar.AddChild(g.planningIcon("2795", "New conversation", func() {
-			if g.currentChatPage(project, "conversation") && w.thread == thread {
+			if g.currentWorkspacePage(project, "conversation") && w.thread == thread {
 				g.newProjectChat()
 			}
 		}), g.detailText(g.planningTitle(title, max(50, g.detailPanePreferredWidth()-170))))

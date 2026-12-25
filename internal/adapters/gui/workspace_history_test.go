@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -135,6 +136,174 @@ func TestProjectTitleSelection(t *testing.T) {
 		q := recorder.requests[0]
 		if q.Action != "agent-rename" || q.ProjectID != "p" || q.Thread != next || q.Argument != "Revised" || q.Base != "Original" {
 			t.Fatal("incorrect title request")
+		}
+	}
+}
+
+func TestWorkspaceConfirmationTarget(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, tc := range []struct {
+			mode, label, action string
+		}{
+			{"file-options", "Delete sample", "delete"},
+			{"file-options", "Discard draft", "discard"},
+			{"branch", "Switch branch", "switch"},
+			{"conflict", "Resolve using saved file", "resolve"},
+		} {
+			t.Run(tc.action, func(t *testing.T) {
+				g := renderedChatFixture(t, width, "p")
+				g.projects.store = confirmationRegistry{}
+				w := &g.projects.workspace
+				*w = workspacePanel{id: "p", mode: tc.mode, path: "sample", base: "revision", argument: "branch"}
+				recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+				g.runtimeInfo.Queries = recorder
+				find := func(label string) *widget.Button {
+					t.Helper()
+					g.rebuildUI(g.shell.Snapshot())
+					renderNavigation(g)
+					for _, target := range g.bodyTargets() {
+						if focusLabel(target.w) == label {
+							return target.w.(*widget.Button)
+						}
+					}
+					t.Fatal("missing confirmation control", width, label)
+					return nil
+				}
+				find(tc.label)
+				review := w.reviewControls()
+				name := review[len(review)-1].review
+				if tc.action == "delete" {
+					name = review[0].review
+				}
+				result := g.queryActions(name, false)
+				if !result.Exact || len(result.Choices) != 1 {
+					t.Fatal("missing workspace review", width, tc.action)
+				}
+				address := result.Choices[0].Address
+				g.invokeAction(address)
+				if focusLabel(g.nav.target.w) != tc.label || w.confirmation != "" || g.projects.pending != nil {
+					t.Fatal("review did not focus without acting", focusLabel(g.nav.target.w), w.confirmation != "", g.projects.pending != nil, g.actions.prompt != "")
+				}
+				first := find(tc.label)
+				first.Click()
+				first.Click()
+				event.ExecuteDeferred()
+				if g.projects.pending != nil || w.confirmation == "" {
+					t.Fatal("double click bypassed visible confirmation")
+				}
+				confirm := find("Confirm " + tc.label)
+				idle := func() {
+					t.Helper()
+					confirm.Click()
+					event.ExecuteDeferred()
+					if g.projects.pending != nil {
+						t.Fatal("old confirmation reached owner")
+					}
+				}
+				w.path = "replacement"
+				g.invokeAction(address)
+				if g.actions.prompt == "" {
+					t.Fatal("address survived a path change")
+				}
+				g.closeActionScreen()
+				idle()
+				w.path = "sample"
+				if tc.mode == "branch" {
+					w.argument = "different"
+					idle()
+					w.argument = "branch"
+				}
+				w.base = "changed"
+				idle()
+				w.base = "revision"
+				g.projects.withdrawnProject = "p"
+				idle()
+				g.projects.withdrawnProject = ""
+				w.confirmation = ""
+				idle()
+				if w.confirmation != "" {
+					t.Fatal("old confirmation rearmed a cancelled action")
+				}
+				find(tc.label).Click()
+				event.ExecuteDeferred()
+				valid := find("Confirm " + tc.label)
+				valid.Click()
+				valid.Click()
+				event.ExecuteDeferred()
+				g.projects.workers.Wait()
+				if len(recorder.requests) != 1 {
+					t.Fatal("expected one confirmed action")
+				}
+				q := recorder.requests[0]
+				if q.ProjectID != "p" || q.Path != "sample" || q.Action != tc.action || q.Base != "revision" || q.Argument != "branch" {
+					t.Fatal("changed confirmed target")
+				}
+			})
+		}
+	}
+}
+
+type confirmationRegistry struct {
+	layoutRegistry
+}
+
+func (confirmationRegistry) Projects(context.Context) ([]domain.Project, error) {
+	return nil, nil
+}
+
+func (confirmationRegistry) ProjectDefault(context.Context) (string, error) {
+	return "", nil
+}
+
+func TestDocumentCancelConfirmation(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		w := &g.projects.workspace
+		*w = workspacePanel{id: "p", mode: "file", path: "sample", base: "revision", editing: true, lines: []string{"changed"}, original: "before", originalBase: "revision"}
+		recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+		g.runtimeInfo.Queries = recorder
+		find := func(label string) *widget.Button {
+			t.Helper()
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			for _, target := range g.bodyTargets() {
+				if focusLabel(target.w) == label {
+					return target.w.(*widget.Button)
+				}
+			}
+			t.Fatal("missing document action", width, label)
+			return nil
+		}
+		find("Cancel")
+		review := g.queryActions("Review edit cancellation", false)
+		if !review.Exact || len(review.Choices) != 1 {
+			t.Fatal("missing edit review")
+		}
+		g.invokeAction(review.Choices[0].Address)
+		if focusLabel(g.nav.target.w) != "Cancel" || w.confirmation != "" {
+			t.Fatal("command cancelled editing")
+		}
+		cancel := find("Cancel")
+		cancel.Click()
+		cancel.Click()
+		event.ExecuteDeferred()
+		if !w.editing || w.confirmation != "cancel-edit" || len(recorder.requests) != 0 {
+			t.Fatal("second Cancel discarded a dirty buffer without showing confirmation")
+		}
+		old := find("Discard changes?")
+		w.surface.insert("later")
+		before := len(recorder.requests)
+		old.Click()
+		event.ExecuteDeferred()
+		if w.confirmation != "" || !w.editing || len(recorder.requests) != before {
+			t.Fatal("stale discard affected changed document")
+		}
+		find("Cancel").Click()
+		event.ExecuteDeferred()
+		find("Discard changes?").Click()
+		event.ExecuteDeferred()
+		if w.editing || len(recorder.requests) != before+1 || recorder.requests[before].Text != "before" {
+			t.Fatal("fresh discard did not restore original draft")
 		}
 	}
 }

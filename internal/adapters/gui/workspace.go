@@ -357,28 +357,6 @@ func (g *Game) workspaceControlsFor(c *widget.Container, id string) bool {
 	}
 	return true
 }
-func (g *Game) workspaceActions(c *widget.Container, labels ...string) {
-	w := &g.projects.workspace
-	for i := 0; i < len(labels); i += 2 {
-		label, action := labels[i], labels[i+1]
-		confirm := false
-		switch action {
-		case "delete", "move", "switch", "commit", "discard", "rebase", "resolve", "run", "save":
-			confirm = true
-		}
-		if confirm && w.confirmation == action {
-			label = "Confirm " + label
-		}
-		g.projectButton(c, label, func() {
-			if confirm && w.confirmation != action {
-				w.confirmation = action
-				g.layoutDirty = true
-				return
-			}
-			g.workspaceRequest(action)
-		})
-	}
-}
 func (g *Game) workspaceBrowser(c *widget.Container, w *workspacePanel) {
 	g.directoryListing(c, w)
 }

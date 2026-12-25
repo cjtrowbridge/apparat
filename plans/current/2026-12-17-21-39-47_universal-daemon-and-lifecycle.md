@@ -606,3 +606,9 @@ M0 V20 AG-01 and AG-02, shared PR-17 draft and new session controls, Stage 0.5. 
 M0 V04, V14 and A05 in Phase 10. Exercise restore of a private database before and after a synthetic membership withdrawal. Keep it offline, apply the signed change to the older copy, then retry stale proposals and registration after reopen. Verify the pin, receipt and filtered roster. Use only disposable fixture members. The Stage 0.8 gate and all production boundaries stay in place.
 
 [V04 offline membership markers](../../journal/2026-12-25.md#v04-offline-membership-markers) passed with an explicit signed update after restoring an older copy. Automatic recovery before serving still needs verification.
+
+M0 V20 PR-11–14, A05 and Stage 0.5. Exercise delayed confirmation after the selected file, revision, branch or checkout changes. Require separate rendered confirmation after the first click for deletion, draft discard, branch switch, saved-file conflict resolution and cancellation of dirty edits. Use inert recorders only. Preserve existing operation names and owner checks.
+
+V19–20 action parity for those confirmations. Reuse the active page controls for review by command, focus only and never dispatch a file or branch operation from a navigation result. Check removal from the catalog on a changed target.
+
+[Packaged planning recovery](../../journal/2026-12-25.md#packaged-planning-drafts-on-0296) and [confirmation checks](../../journal/2026-12-25.md#workspace-confirmation-before-redraw) cover desktop draft return and five focused review actions. PR-12 and the relevant file and Git confirmations bring individual coverage to 183 of 309 records.
