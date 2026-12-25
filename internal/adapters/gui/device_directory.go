@@ -216,3 +216,51 @@ func (g *Game) dismissWithdrawnPages(next ServiceProjection) {
 		}
 	}
 }
+
+// Name collisions must not merge reports or make two paths indistinguishable.
+// Use longer public identifiers only when the usual short form also collides.
+func (p ServiceProjection) deviceNames() map[string]string {
+	names := map[string]string{}
+	for _, peer := range p.Peers {
+		names[peer.ID] = peer.DisplayName("")
+	}
+	for _, d := range p.Devices {
+		for _, peer := range d.Roster {
+			names[peer.ID] = peer.DisplayName(d.Host)
+		}
+	}
+	for _, d := range p.Devices {
+		names[d.Fingerprint] = d.DisplayName()
+	}
+	if p.LocalDevice.ID != "" {
+		names[p.LocalDevice.ID] = p.LocalDevice.DisplayName("")
+	}
+	delete(names, "")
+	count := map[string]int{}
+	short := map[string]int{}
+	for id, name := range names {
+		key := hud.CommandWords(name)
+		count[key]++
+		short[key+"/"+hud.CommandWords(id[:min(8, len(id))])]++
+	}
+	for id, name := range names {
+		key := hud.CommandWords(name)
+		if count[key] < 2 {
+			continue
+		}
+		pin := id[:min(8, len(id))]
+		if short[key+"/"+hud.CommandWords(pin)] > 1 {
+			pin = id
+		}
+		names[id] = name + " · " + pin
+	}
+	return names
+}
+
+func sectionCommandPath(tab hud.Tab, s hud.Section) string {
+	path := tab.Title() + " / " + s.Title
+	if tab.ID() == hud.TabCluster && s.SelectorSubtitle != "" {
+		path += " · " + s.SelectorSubtitle
+	}
+	return path
+}

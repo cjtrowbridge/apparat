@@ -3,10 +3,12 @@
 package app
 
 import (
+	"context"
 	"strings"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -87,4 +89,136 @@ func TestIndependentWorkerConfirmation(t *testing.T) {
 	})
 	role("admin")
 	check("fresh confirmation", true, true, nil)
+}
+
+type workerControlPages interface {
+	ClusterPage(context.Context, domain.ClusterRoute) (domain.ClusterPage, error)
+}
+
+func TestWorkerControlReview(t *testing.T) {
+	checkWorkerControlReview(t, func(_ *testing.T, n *Runtime) workerControlPages {
+		return n
+	})
+}
+
+func checkWorkerControlReview(t *testing.T, attach func(*testing.T, *Runtime) workerControlPages) {
+	for _, scenario := range []string{"denied", "changed", "offline"} {
+		t.Run(scenario, func(t *testing.T) {
+			ctx := t.Context()
+			actor := fixtureActor(t, "Owner")
+			provider := newPriorityProvider(t, "fixture", "chosen")
+			target := workerFixture(t, actor.person, actor.device, provider.port)
+			n, relay := routeFixtureClients(t, actor.person, actor.device, provider.port, &target)
+			_, err := target.c.Sync(ctx, n.database)
+			mustInference(t, err)
+			access := target.c.Access
+			row := func() domain.ClusterDevice {
+				t.Helper()
+				rows, e := n.WorkerDirectory(ctx)
+				mustInference(t, e)
+				return rows[0]
+			}
+			w := row()
+			mustInference(t, n.database.SaveAlternate(ctx, access.User, access.Device, w, "127.0.0.1:3"))
+			client := attach(t, n)
+			endpoint, err := client.ClusterPage(ctx, domain.ClusterRoute{Page: "worker-endpoint", Worker: w.Fingerprint, Target: w.Cluster})
+			mustInference(t, err)
+			participation := func(desired string) domain.ClusterOption {
+				t.Helper()
+				page, e := client.ClusterPage(ctx, domain.ClusterRoute{Page: "device-participation", Worker: w.Fingerprint, Target: desired})
+				mustInference(t, e)
+				return page.Options[0]
+			}
+			pause := participation("paused")
+			switch scenario {
+			case "denied":
+				_ = n.beginWorkerReads().syncFailure(ctx, w.Fingerprint, access, httpapi.ErrDenied)
+			case "changed":
+				mustInference(t, n.database.SaveAlternate(ctx, access.User, access.Device, row(), "127.0.0.1:4"))
+				if endpoint.Options[0].Run(ctx, "") == nil || row().Alternate != "127.0.0.1:4" {
+					t.Error("older clear overwrote new alternate")
+				}
+				mustInference(t, participation("paused").Run(ctx, ""))
+				mustInference(t, participation("joining").Run(ctx, ""))
+				if pause.Run(ctx, "") == nil || !row().Joining {
+					t.Error("older pause cancelled a new resume")
+				}
+				return
+			case "offline":
+				relay.Keys.Lock()
+				mustInference(t, endpoint.Options[0].Run(ctx, ""))
+				mustInference(t, pause.Run(ctx, ""))
+				if !row().Paused || row().Alternate != "" {
+					t.Fatal("offline local controls unavailable")
+				}
+				return
+			}
+			if endpoint.Options[0].Run(ctx, "") == nil || row().Alternate != "127.0.0.1:3" {
+				t.Error("withdrawn reader cleared alternate")
+			}
+			if pause.Run(ctx, "") == nil || row().Paused {
+				t.Error("withdrawn reader paused worker")
+			}
+		})
+	}
+}
+
+func TestRoutedMachineControls(t *testing.T) {
+	for _, mode := range []string{"managed", "legacy"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx := t.Context()
+			owner := fixtureActor(t, "Owner")
+			provider := newPriorityProvider(t, "fixture", "chosen")
+			w := workerWithUpdateMode(t, owner.person, owner.device, provider.port, mode == "managed")
+			n, _ := routeFixtureClients(t, owner.person, owner.device, provider.port, &w)
+			c := w.c
+			route := domain.ClusterRoute{Worker: w.peer.ID, Page: "machine", Target: c.Access.Cluster}
+			_, err := n.ClusterPage(ctx, route)
+			if err == nil {
+				t.Fatal("registration controls before worker ordering")
+			}
+			_, err = c.ChangePolicy(ctx, owner.person, owner.device, identity.PolicyEdit{
+				Kind: "order_on_worker", ID: commandID(), Target: w.peer.ID, Cluster: c.Access.Cluster, Value: c.Access.User, Service: c.Access.Device,
+			}, "")
+			mustInference(t, err)
+			page := func() domain.ClusterPage {
+				t.Helper()
+				v, e := n.ClusterPage(ctx, route)
+				mustInference(t, e)
+				if len(v.Options) != 2 || v.Options[0].Confirm == "" || v.Options[1].Confirm == "" {
+					t.Fatal("missing confirmation")
+				}
+				return v
+			}
+			initial, err := c.Governance(ctx)
+			mustInference(t, err)
+			first := page()
+			mustInference(t, first.Options[0].Run(ctx, ""))
+			if first.Options[1].Run(ctx, "") == nil {
+				t.Fatal("drain accepted from stale policy page")
+			}
+			second := page()
+			changed, err := c.Governance(ctx)
+			mustInference(t, err)
+			if changed.RegistrationOpen == initial.RegistrationOpen || second.Options[0].Label == first.Options[0].Label {
+				t.Fatal("registration state or action failed to change")
+			}
+			mustInference(t, second.Options[0].Run(ctx, ""))
+			update := page().Options[1]
+			mustInference(t, update.Run(ctx, ""))
+			mustInference(t, update.Run(ctx, ""))
+			final, err := c.Governance(ctx)
+			mustInference(t, err)
+			if final.RegistrationOpen != initial.RegistrationOpen || final.Head.Revision != initial.Head.Revision+3 {
+				t.Fatal("registration or update repeated")
+			}
+			err = w.p.db.FenceManagedUpdate(ctx)
+			if mode == "managed" {
+				mustInference(t, err)
+				mustInference(t, w.p.db.ResumeManagedUpdate(ctx))
+			} else if err == nil || err.Error() != "node is busy" {
+				t.Fatal("legacy drain did not block installation")
+			}
+		})
+	}
 }

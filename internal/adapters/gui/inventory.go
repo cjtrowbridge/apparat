@@ -109,7 +109,7 @@ func inventoryDetail(v *domain.WorkerInventory, configure string) []hud.Section 
 	}
 	return details
 }
-func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
+func (g *Game) inventorySections(sections []hud.Section, names map[string]string) []hud.Section {
 	type source struct {
 		name, configure string
 		v               *domain.WorkerInventory
@@ -120,15 +120,15 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 	if local.ID != "" && g.serviceProjection.LocalInventory.Observed > 0 {
 		localConfig = "local"
 	}
-	devices["gui-"+local.ID] = source{local.DisplayName(""), localConfig, &g.serviceProjection.LocalInventory}
+	devices["gui-"+local.ID] = source{names[local.ID], localConfig, &g.serviceProjection.LocalInventory}
 	for _, d := range g.serviceProjection.Devices {
 		config := ""
 		if canConfigureProvider(d) {
 			config = d.Fingerprint
 		}
-		devices["worker-"+d.Fingerprint] = source{d.DisplayName(), config, d.Inventory}
+		devices["worker-"+d.Fingerprint] = source{names[d.Fingerprint], config, d.Inventory}
 		if !providerVisible(d) {
-			devices["worker-"+d.Fingerprint] = source{name: d.DisplayName()}
+			devices["worker-"+d.Fingerprint] = source{name: names[d.Fingerprint]}
 		}
 	}
 	var textRows, decisionRows []hud.Row
@@ -136,6 +136,11 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 		s := &sections[i]
 		d, ok := devices[s.ActionID]
 		if ok || len(s.ActionID) > 4 && s.ActionID[:4] == "gui-" {
+			id, personal := strings.CutPrefix(s.ActionID, "gui-")
+			if !personal {
+				id = strings.TrimPrefix(s.ActionID, "worker-")
+			}
+			_, s.SelectorSubtitle, _ = strings.Cut(names[id], " · ")
 			s.DetailSections = inventoryDetail(d.v, d.configure)
 			if local.ID != "" && s.ActionID == "gui-"+local.ID {
 				services := hud.Section{Title: "Local services", Description: g.serviceProjection.State}
@@ -186,7 +191,7 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 				if len(textRows) > 0 {
 					s.Description = "Devices advertising text generation."
 					s.Rows = textRows
-					s.DetailSections = textBenchmarkCards(g.serviceProjection)
+					s.DetailSections = textBenchmarkCards(g.serviceProjection, names)
 				}
 			}
 		}
@@ -296,9 +301,15 @@ func (g *Game) clusterRetryMessage(worker string) string {
 	}
 	return workerRetryMessage("worker", nil, time.Now())
 }
-func (g *Game) participationLink(action string) domain.ClusterOption {
+type participationControl struct {
+	Label   string
+	Route   domain.ClusterRoute
+	address string
+}
+
+func (g *Game) participationLink(action string) participationControl {
 	for _, w := range g.serviceProjection.Devices {
-		if action == "worker-"+w.Fingerprint && w.Admin {
+		if action == "worker-"+w.Fingerprint && w.Admin && !w.AccessDenied {
 			label := "Pause device"
 			if w.Paused {
 				label = "Resume device"
@@ -312,12 +323,20 @@ func (g *Game) participationLink(action string) domain.ClusterOption {
 			if w.Paused && !w.Joining {
 				desired = "joining"
 			}
-			return domain.ClusterOption{Label: label, Route: domain.ClusterRoute{Page: "device-participation", Worker: w.Fingerprint, Target: desired}}
+			operation := desired
+			if w.Joining {
+				operation = "cancel-resume"
+			}
+			return participationControl{address: action + "/" + w.Cluster + "/" + operation, Label: label, Route: domain.ClusterRoute{Page: "device-participation", Worker: w.Fingerprint, Target: desired}}
 		}
 	}
-	return domain.ClusterOption{}
+	return participationControl{}
 }
-func (g *Game) applyParticipation(opt domain.ClusterOption) {
+func (g *Game) applyParticipation(opt participationControl) {
+	current := g.participationLink("worker-" + opt.Route.Worker)
+	if current.address == "" || current.address != opt.address {
+		return
+	}
 	source, ok := g.runtimeInfo.Queries.(clusterSource)
 	if !ok || g.cluster.pending != nil {
 		return
@@ -351,7 +370,7 @@ func (g *Game) workerPage(action, page string, admin bool) func() {
 	}
 	return nil
 }
-func (g *Game) deviceParticipationControl(parent *widget.Container, opt domain.ClusterOption) {
+func (g *Game) deviceParticipationControl(parent *widget.Container, opt participationControl) {
 	for _, w := range g.serviceProjection.Devices {
 		if w.Fingerprint != opt.Route.Worker {
 			continue

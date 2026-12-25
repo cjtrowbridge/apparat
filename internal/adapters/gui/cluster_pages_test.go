@@ -31,7 +31,7 @@ func TestClusterConnectionStates(t *testing.T) {
 			t.Helper()
 			g.rebuildUI(g.shell.Snapshot())
 			renderNavigation(g)
-			s := g.liveServicesSection()
+			s := g.liveServicesSection(g.serviceProjection.deviceNames())
 			if !strings.Contains(s.Description, tip) || tip == "" && s.Description != "" {
 				t.Fatal(width, "unexpected advice", s.Description)
 			}

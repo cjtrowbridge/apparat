@@ -151,6 +151,8 @@ func (n *Runtime) openEndpoint(ctx context.Context, w domain.ClusterDevice, endp
 
 func (n *Runtime) endpointPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
 	var page domain.ClusterPage
+	reads := n.beginWorkerReads()
+	user, device := n.PlanningUser(), n.ChatTerminalDevice()
 	rows, err := n.KnownWorkers(ctx)
 	if err != nil {
 		return page, err
@@ -163,6 +165,12 @@ func (n *Runtime) endpointPage(ctx context.Context, r domain.ClusterRoute) (doma
 		page.Detail = w.DisplayName() + " · This console only. Enter a trusted host and port. An approved Linux Tailscale worker listens on 44571. Clear the field to forget the alternate."
 		page.InitialValue = w.Alternate
 		page.Options = []domain.ClusterOption{{Label: "Verify and save", Input: "Host and port", Run: func(ctx context.Context, input string) error {
+			n.mu.Lock()
+			valid := reads.controlCurrent(user, device, w.Fingerprint) && n.database.WorkerReviewCurrent(ctx, w, user, device, w.Fingerprint, w.Address)
+			n.mu.Unlock()
+			if !valid {
+				return domain.ErrWorkerReviewChanged
+			}
 			endpoint := strings.TrimSpace(input)
 			if endpoint != "" {
 				client, err := n.openEndpoint(ctx, w, endpoint)
@@ -173,7 +181,13 @@ func (n *Runtime) endpointPage(ctx context.Context, r domain.ClusterRoute) (doma
 					return httpapi.ErrDenied
 				}
 			}
-			err := n.database.SaveAlternate(ctx, n.Personal.Fingerprint(), w, endpoint)
+			n.mu.Lock()
+			if !reads.controlCurrent(user, device, w.Fingerprint) {
+				n.mu.Unlock()
+				return domain.ErrWorkerReviewChanged
+			}
+			err := n.database.SaveAlternate(ctx, user, device, w, endpoint)
+			n.mu.Unlock()
 			if err == nil {
 				n.workspaceConnection.mu.Lock()
 				clear(n.workspaceConnection.entries)

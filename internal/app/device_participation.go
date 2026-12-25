@@ -13,7 +13,15 @@ import (
 	"slices"
 )
 
+// Caller holds the runtime lock through the local commit.
+func (n workerReads) controlCurrent(user, device, worker string) bool {
+	return n.database != nil && user != "" && user == n.PlanningUser() && device == n.ChatTerminalDevice() &&
+		n.Keys.State() == "unlocked" && n.canObserve(user+"/"+worker)
+}
+
 func (n *Runtime) participationPage(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
+	reads := n.beginWorkerReads()
+	user, device := n.PlanningUser(), n.ChatTerminalDevice()
 	rows, err := n.WorkerDirectory(ctx)
 	if err != nil {
 		return domain.ClusterPage{}, err
@@ -33,21 +41,27 @@ func (n *Runtime) participationPage(ctx context.Context, r domain.ClusterRoute) 
 		if r.Target != "" && r.Target != desired {
 			return page, nil
 		}
+		n.mu.Lock()
+		if !reads.controlCurrent(user, device, w.Fingerprint) {
+			n.mu.Unlock()
+			return page, domain.ErrWorkerReviewChanged
+		}
+		changes, err := n.database.DeviceParticipation(ctx, w.Cluster)
+		n.mu.Unlock()
+		if err != nil {
+			return page, err
+		}
+		var prior identity.PolicyEdit
+		for _, change := range changes {
+			if change.Edit.Target == w.Fingerprint {
+				prior = change.Edit
+			}
+		}
+		if w.Joining != (prior.Value == "joining") || w.Paused != (prior.Value == "paused" || prior.Value == "joining") {
+			return page, domain.ErrWorkerReviewChanged
+		}
 		page.Options = []domain.ClusterOption{{Label: label, Run: func(ctx context.Context, _ string) error {
-			changes, err := n.database.DeviceParticipation(ctx, w.Cluster)
-			if err != nil {
-				return err
-			}
-			var generation uint64 = 1
-			for _, p := range changes {
-				if p.Edit.Target == w.Fingerprint {
-					if p.Edit.Value == desired {
-						return nil
-					}
-					generation = p.Edit.Base + 1
-				}
-			}
-			edit := identity.PolicyEdit{Kind: "device_participation", Cluster: w.Cluster, Target: w.Fingerprint, ID: commandID(), Base: generation, Value: desired}
+			edit := identity.PolicyEdit{Kind: "device_participation", Cluster: w.Cluster, Target: w.Fingerprint, ID: commandID(), Base: prior.Base + 1, Value: desired}
 			if desired == "joining" {
 				roster := membershipFor(w.Cluster, domain.ActiveWorkers(rows))
 				raw, e := json.Marshal(roster.Peers)
@@ -60,7 +74,16 @@ func (n *Runtime) participationPage(ctx context.Context, r domain.ClusterRoute) 
 			if err != nil {
 				return err
 			}
-			err = n.database.SaveParticipation(ctx, p, false)
+			n.mu.Lock()
+			if !reads.controlCurrent(user, device, w.Fingerprint) || identity.Fingerprint(p.Device.Binding.User) != user || identity.Fingerprint(p.Device.Binding.Device) != device {
+				n.mu.Unlock()
+				return domain.ErrWorkerReviewChanged
+			}
+			err = n.database.SaveParticipationChoice(ctx, p, prior)
+			n.mu.Unlock()
+			if err != nil {
+				return err
+			}
 			n.RequestSync()
 			n.notifyInventory()
 			return err

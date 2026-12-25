@@ -74,7 +74,7 @@ func (game *Game) receiveServices() {
 	default:
 	}
 }
-func (game *Game) liveServicesSection() hud.Section {
+func (game *Game) liveServicesSection(names map[string]string) hud.Section {
 	section := hud.Section{ActionID: "cluster-status", Title: "Cluster Status"}
 	section.Description = game.serviceProjection.directoryNotice()
 	if len(game.serviceProjection.Devices) == 0 && section.Description == "" {
@@ -85,7 +85,7 @@ func (game *Game) liveServicesSection() hud.Section {
 		section.Description = strings.TrimSpace(section.Description + " " + statusGuidance(game.serviceProjection.Devices, now))
 	}
 	members := hardwareMembers(game.serviceProjection, now)
-	section.DetailSections = []hud.Section{hardwareCard(members), deviceUsageCard(game.serviceProjection, members), workerPerformanceCard(game.serviceProjection.Devices, now)}
+	section.DetailSections = []hud.Section{hardwareCard(members), deviceUsageCard(game.serviceProjection, members, names), workerPerformanceCard(game.serviceProjection, now, names)}
 	return section
 }
 
@@ -98,7 +98,8 @@ func (game *Game) presentedTab(tab hud.Tab) hud.Tab {
 	}
 	if tab.ID() == hud.TabCluster && game.runtimeInfo.Queries != nil {
 		tab.Summary = "Browse saved devices and pool assignments. Inference types show current worker advertisements."
-		sections := []hud.Section{game.liveServicesSection()}
+		names := game.serviceProjection.deviceNames()
+		sections := []hud.Section{game.liveServicesSection(names)}
 		for _, s := range tab.Sections {
 			if s.Title == "Cluster Devices" && s.IsSelectorHeading() {
 				switch {
@@ -131,7 +132,7 @@ func (game *Game) presentedTab(tab hud.Tab) hud.Tab {
 				}
 			}
 		}
-		tab.Sections = game.inventorySections(sections)
+		tab.Sections = game.inventorySections(sections, names)
 	}
 	return tab
 }
@@ -147,11 +148,10 @@ func (g *Game) workerAction(action string, callback func(string)) func() {
 	return nil
 }
 
-func deviceUsageCard(p ServiceProjection, members map[string]hardwareReport) hud.Section {
+func deviceUsageCard(p ServiceProjection, members map[string]hardwareReport, names map[string]string) hud.Section {
 	card := hud.Section{ContentKind: "cluster-devices", Title: "Devices", Description: "Connection, inference availability, installed hardware and lifetime totals. Via and sign-in time describe the last successful login."}
 	now := time.Now()
 	status := map[string]domain.ClusterDevice{}
-	names := map[string]string{}
 	details := map[string]domain.DeviceUsage{}
 	indirect := map[string]domain.DeviceUsage{}
 	for _, d := range p.Devices {
@@ -165,17 +165,7 @@ func deviceUsageCard(p ServiceProjection, members map[string]hardwareReport) hud
 	for id, usage := range indirect {
 		details[id] = usage
 	}
-	for _, peer := range p.Peers {
-		names[peer.ID] = peer.DisplayName("")
-	}
-	names[p.LocalDevice.ID] = p.LocalDevice.DisplayName("")
 	for _, d := range p.Devices {
-		for _, peer := range d.Roster {
-			names[peer.ID] = peer.DisplayName(d.Host)
-		}
-	}
-	for _, d := range p.Devices {
-		names[d.Fingerprint] = d.DisplayName()
 		status[d.Fingerprint] = d
 		usage := d.Usage
 		if d.Inventory != nil && d.Inventory.Usage != nil && (usage == nil || usage.Prompts < d.Inventory.Usage.Prompts) {

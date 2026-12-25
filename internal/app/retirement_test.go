@@ -111,7 +111,11 @@ func TestOverlayFallback(t *testing.T) {
 	n := Runtime{Keys: k, Personal: u, database: a.p.db}
 	w := domain.ClusterDevice{Fingerprint: b.peer.ID, Address: "127.0.0.1:1", Cluster: b.c.Access.Cluster, Alternate: b.peer.Address}
 	mustInference(t, n.database.SaveWorkerAccess(ctx, "peer", w.Address, w.Fingerprint, b.c.Access))
-	mustInference(t, n.database.SaveAlternate(ctx, u.Fingerprint(), w, w.Alternate))
+	_, err := b.c.Sync(ctx, n.database)
+	mustInference(t, err)
+	saved, err := n.KnownWorkers(ctx)
+	mustInference(t, err)
+	mustInference(t, n.database.SaveAlternate(ctx, u.Fingerprint(), b.c.Access.Device, saved[0], w.Alternate))
 	rows, err := n.KnownWorkers(ctx)
 	mustInference(t, err)
 	if len(rows) != 1 || rows[0].Alternate != w.Alternate {

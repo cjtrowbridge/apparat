@@ -320,7 +320,7 @@ func TestApprovedWorkerReplacementPersists(t *testing.T) {
 	if !db.WorkerReviewCurrent(ctx, rows[0], a.User, a.Device, "new", "10.0.0.5:9000") {
 		t.Fatal("initial review refused")
 	}
-	err = db.SaveAlternate(ctx, a.User, rows[0], "10.0.0.5:9001")
+	err = db.SaveAlternate(ctx, a.User, a.Device, rows[0], "10.0.0.5:9001")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -65,7 +65,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `action_catalog.go / registerSectionActions / "project-host-clone", w.host, g.projects.repo, action.label, "Projects / New Project / "+action.label, action.run` → PR-03.checkout
 - `action_catalog.go / registerSectionActions / "project-setup-"+choice.step, g.projects.wizard.host, choice.id, choice.label, "Projects / New Project / "+choice.label` → PR-02.device PR-02.search PR-04.folder
 - `action_catalog.go / registerSectionActions / kind, owner, string(key), opt.Label+" for "+s.Title, path+" / "+opt.Label` → CL-09.devices CL-08.remove CL-07.alternate CL-06.providers CL-14.overview CL-07.registration
-- `action_catalog.go / registerSectionActions / "device-participation", owner, s.ActionID, opt.Label+" "+s.Title, path+" / "+opt.Label` → CL-07.pause CL-07.rejoin
+- `action_catalog.go / registerSectionActions / "device-participation", owner, opt.address, opt.Label+" "+s.Title, path+" / "+opt.Label` → CL-07.pause CL-07.rejoin
 - `action_catalog.go / registerSectionActions / "check-worker-access", owner, s.ActionID, "Check my access to "+s.Title, path+" / Check my access", check` → CL-04.access
 - `action_catalog.go / registerSectionActions / "worker-pool-tasks", owner, s.ActionID, "Pool tasks on "+s.Title, path+" / Pool tasks"` → CL-10.work
 - `action_catalog.go / registerSectionActions / "manage-worker", owner, s.ActionID, "Manage "+s.Title, path+" / Worker settings"` → CL-07.registration

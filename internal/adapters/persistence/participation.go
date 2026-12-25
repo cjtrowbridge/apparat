@@ -69,6 +69,16 @@ func (db *DB) DeviceParticipation(ctx context.Context, cluster string) ([]identi
 // A worker independently checks the original signer's current administrator grant.
 // An authenticated GUI stores the accepted snapshot in its personal directory.
 func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker bool) error {
+	return db.saveParticipation(ctx, p, worker, nil)
+}
+
+// SaveParticipationChoice compares a local administrator's reviewed state
+// in the write transaction. Replication continues to use signed ordering.
+func (db *DB) SaveParticipationChoice(ctx context.Context, p identity.Proposal, prior identity.PolicyEdit) error {
+	return db.saveParticipation(ctx, p, false, &prior)
+}
+
+func (db *DB) saveParticipation(ctx context.Context, p identity.Proposal, worker bool, prior *identity.PolicyEdit) error {
 	e := p.Edit
 	if !p.Valid() || e.Kind != "device_participation" || len(e.Target) != 43 || e.Base == 0 || e.Base > 1<<60 || e.Value != "paused" && e.Value != "joining" && e.Value != "active" && e.Value != "retired" {
 		return errors.New("invalid signed participation change")
@@ -80,6 +90,22 @@ func (db *DB) SaveParticipation(ctx context.Context, p identity.Proposal, worker
 	defer func() {
 		_ = tx.Rollback()
 	}()
+	if prior != nil {
+		var current bool
+		binding := p.Device.Binding
+		err = tx.QueryRowContext(ctx, `SELECT EXISTS(
+ SELECT 1 FROM claimed_workers w JOIN worker_replicas r ON r.worker=w.worker AND r.user=w.owner
+ LEFT JOIN device_participation d ON d.cluster=w.cluster AND d.target=w.worker
+ WHERE w.owner=? AND r.device=? AND w.cluster=? AND w.worker=? AND json_extract(r.body,'$.View.Admin')=1
+ AND coalesce(d.generation,0)=? AND coalesce(d.id,'')=? AND coalesce(json_extract(d.body,'$.Edit.Value'),'')<>'retired')`,
+			identity.Fingerprint(binding.User), identity.Fingerprint(binding.Device), e.Cluster, e.Target, prior.Base, prior.ID).Scan(&current)
+		if err != nil {
+			return err
+		}
+		if !current || e.Base != prior.Base+1 || e.Value != "paused" && e.Value != "joining" {
+			return domain.ErrWorkerReviewChanged
+		}
+	}
 	if worker {
 		if e.Value == "retired" {
 			var protected bool

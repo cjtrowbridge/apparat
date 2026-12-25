@@ -211,3 +211,5 @@ Use distinct temporary owner and administrator identities and three disposable w
 [Packaged 0.2.68 testing](../../journal/2026-12-24.md#0268-delivery-and-worker-replacement) found that Keep disconnected surfaced a generic local failure. Preserve the refusal and a superseded review as distinct safe outcomes across the attached display, retain failure semantics, and never forward arbitrary backend error text. Recheck the packaged refusal and acceptance.
 
 [Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.
+
+[0.2.69 packaged comparison](../../journal/2026-12-24.md#0269-delivery-and-attached-comparison) verified refusal, retry and replacement with isolated Linux workers. The Pixel required biometric unlock after qualification.

@@ -332,3 +332,10 @@ func TestAttachedClaimOutcome(t *testing.T) {
 		}
 	}
 }
+
+func TestAttachedWorkerControlReview(t *testing.T) {
+	checkWorkerControlReview(t, func(t *testing.T, n *Runtime) workerControlPages {
+		client, _ := attachFixture(t, n, displayRoot(t))
+		return client
+	})
+}

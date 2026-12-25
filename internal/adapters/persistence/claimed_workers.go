@@ -234,13 +234,20 @@ func (db *DB) RememberInventory(ctx context.Context, user, worker string, v *dom
 }
 
 // SaveAlternate scopes an independently verified endpoint to this console's saved pin.
-func (db *DB) SaveAlternate(ctx context.Context, user string, w domain.ClusterDevice, endpoint string) error {
+func (db *DB) SaveAlternate(ctx context.Context, user, device string, w domain.ClusterDevice, endpoint string) error {
+	args := workerReviewArgs(w, user, device, w.Fingerprint, w.Address)
 	res, err := db.sql.ExecContext(ctx, `INSERT INTO local_runtime
-	SELECT 'alternate/'||owner||'/'||cluster||'/'||worker,?,0 FROM claimed_workers
-	WHERE worker=? AND cluster=? AND owner=? AND NOT EXISTS
-	(SELECT 1 FROM device_participation WHERE target=? AND cluster=? AND paused=1)
-	ON CONFLICT(key) DO UPDATE SET value=excluded.value`, endpoint, w.Fingerprint, w.Cluster, user, w.Fingerprint, w.Cluster)
-	return inferenceChange(res, err)
+	SELECT 'alternate/'||owner||'/'||cluster||'/'||worker,:endpoint,0 FROM claimed_workers
+	WHERE `+currentWorkerReview+`
+	ON CONFLICT(key) DO UPDATE SET value=excluded.value`, append(args, sql.Named("endpoint", endpoint))...)
+	if err != nil {
+		return err
+	}
+	count, err := res.RowsAffected()
+	if err == nil && count != 1 {
+		return domain.ErrWorkerReviewChanged
+	}
+	return err
 }
 
 func (db *DB) RetiredPin(ctx context.Context, id string) (bool, error) {

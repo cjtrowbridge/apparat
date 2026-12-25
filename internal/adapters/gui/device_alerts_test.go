@@ -143,7 +143,7 @@ func TestClusterHardwareFreshness(t *testing.T) {
 			t.Helper()
 			g.rebuildUI(g.shell.Snapshot())
 			renderNavigation(g)
-			card := g.liveServicesSection().DetailSections[0]
+			card := g.liveServicesSection(g.serviceProjection.deviceNames()).DetailSections[0]
 			if strings.Contains(card.Description, "may be stale") != stale || len(card.Rows) != 6 || card.Rows[1].Detail != threads {
 				t.Fatal(width, stale, threads, card.Description)
 			}
@@ -173,7 +173,7 @@ func TestClusterHardwareFreshness(t *testing.T) {
 		delete(d.RosterHardware, "other")
 		p.Peers = []domain.PoolDevice{{ID: "waiting"}}
 		check(false, "12")
-		if !strings.Contains(g.liveServicesSection().DetailSections[0].Description, "awaiting hardware") {
+		if !strings.Contains(g.liveServicesSection(g.serviceProjection.deviceNames()).DetailSections[0].Description, "awaiting hardware") {
 			t.Fatal("missing report confused with stale capacity")
 		}
 		p.LocalInventory = domain.WorkerInventory{Observed: now.Unix() - 121, Resources: domain.NodeResources{CPUs: 2}}
@@ -250,7 +250,7 @@ func TestTextBenchmarkLifetimeAndModelRows(t *testing.T) {
 	d.Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{
 		{Tasks: 5}, {Model: d.Inventory.Models[0].Name, Tasks: 2, ModelSpeed: domain.ModelSpeed{Eval: &rate}},
 	}}
-	c := textBenchmarkCards(g.serviceProjection)[0]
+	c := textBenchmarkCards(g.serviceProjection, g.serviceProjection.deviceNames())[0]
 	if !strings.Contains(c.Description, "Tasks Completed: 87") || len(c.Cells) != 1 || c.Cells[0][2] != "1.6" {
 		t.Fatal("expected lifetime count and one model row", c)
 	}
@@ -336,7 +336,7 @@ func TestProviderControlWithdrawal(t *testing.T) {
 			d.Incompatible = state == "incompatible"
 			next.Devices = []domain.ClusterDevice{d}
 			d.Inventory.Problem = ""
-			if (len(textBenchmarkCards(next)) != 0) != (state == "demoted") {
+			if (len(textBenchmarkCards(next, next.deviceNames())) != 0) != (state == "demoted") {
 				t.Fatal(state, "unexpected provider usage visibility")
 			}
 			d.Inventory.Problem = "unavailable"
@@ -357,4 +357,44 @@ func TestProviderControlWithdrawal(t *testing.T) {
 			}
 		}
 	}
+}
+
+func matchingDeviceNames(p *ServiceProjection) {
+	p.LocalDevice = domain.PoolDevice{ID: "01234567a", Host: "shared"}
+	d := &p.Devices[0]
+	d.Host, d.Fingerprint = "shared", "01234567b"
+	p.LocalInventory = *d.Inventory
+	p.LocalInventory.Usage = &domain.DeviceUsage{Prompts: 7}
+	d.Usage = &domain.DeviceUsage{Prompts: 22}
+}
+
+func deviceNameCapture(g *Game, path string) {
+	if !strings.Contains(path, "same-name") {
+		return
+	}
+	matchingDeviceNames(&g.serviceProjection)
+	g.detailOpen[hud.TabCluster] = false
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	if strings.Contains(path, "choices") {
+		g.voiceCommand("open section shared")
+		renderNavigation(g)
+	}
+}
+
+func verifyDeviceSelection(t *testing.T, g *Game, worker string) {
+	t.Helper()
+	updates := make(chan ServiceProjection, 1)
+	g.serviceUpdates = updates
+	next := g.serviceProjection
+	next.Peers = []domain.PoolDevice{{ID: "another", Host: "earlier"}}
+	updates <- next
+	g.receiveServices()
+	tab := g.presentedTab(g.shell.Snapshot().ActiveTab())
+	if tab.Sections[g.selectedSectionIndex(tab)].ActionID != worker {
+		t.Fatal("directory reorder changed selection")
+	}
+	next.Devices = nil
+	updates <- next
+	g.receiveServices()
 }

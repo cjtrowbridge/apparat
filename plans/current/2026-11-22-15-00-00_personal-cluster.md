@@ -206,3 +206,7 @@ Verify Back, reopening the same action, loss of authority and double activation 
 [Routed recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) passed through two isolated installations sharing the restored personal identity. Verified receipt catch-up, explicit revocation and cancellation of a stale review. Keep actual user-key compromise and physical acceptance separate. See [the synchronization record](../../docs/ui/surface-register.md#cl-04settings--ordering-authority).
 
 [Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.
+
+Phase 10 and Stage 0.5 · CL-07. In a disposable routed console, delay local participation and alternate-address writes past an access withdrawal or another edit. Verify current authority, unchanged request context and persisted outcome, including the ability to pause while offline.
+
+[Worker controls and delayed choices](../../journal/2026-12-24.md#worker-controls-and-delayed-choices) cover participation, alternate address, registration and update requests on disposable workers. Preserve live authorization and release checks separately.

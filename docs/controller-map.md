@@ -111,6 +111,10 @@ On the HUD, drag the PTT circle up to lock recording. Drag the locked circle dow
 
 In a planning or project conversation, activate the model name above the editor to open the model picker. Navigate its text buttons with Tab, Shift+Tab or the D-pad. Choose a model, then Save for this chat or the administrator-only scope default action. Cancel, Back or Escape restores the chat. Selection and the saved scope default have separate labels.
 
+When two devices share a name, use the fingerprint under the device name to select one with the D-pad. Saying the shared name in an open command presents separate paths. Verify selection survives a directory reorder and that a removed device cannot open through an earlier choice.
+
+Pause device, Resume device and Cancel resume open the selected worker through the command directory or voice. Move to the participation icon above System resources and use A, Enter or a tap to change it. A stale action must never perform the opposite operation. TestParticipationNavigation exercises both layouts.
+
 Cluster Status occupies the former Local Services selector. Select it with normal Cluster navigation to inspect hardware, devices and recent worker performance. Select Text Generation under Inference Types for per-host hardware and benchmark tables. Live refresh preserves the current list and detail scroll positions. Pool task filters, keyboard and D-pad activation open the same inference input and output details as touch. Global and project conversation refreshes preserve the compose draft.
 
 Read the worker connection, inference availability, route and age separately. **Connected** means the worker reported within 120 seconds. **Connected** with **Incompatible** requires checking both versions before inference. **Retrying** or **Stale** can retain a previous route. **Access denied** hides route and age. **Paused** hides the route. A dash alone cannot identify a path. On a narrow display use the column arrows or swipe horizontally to compare the same host. On a wide display keep the host name in view. Follow [route recovery](cluster-overlay.md#reading-cluster-status) before resubmitting any task.

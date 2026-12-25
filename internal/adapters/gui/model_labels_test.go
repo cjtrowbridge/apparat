@@ -355,3 +355,38 @@ func TestModelPendingWithdrawal(t *testing.T) {
 		}
 	}
 }
+
+func TestDistinctDeviceReports(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		p := &g.serviceProjection
+		matchingDeviceNames(p)
+		cards := textBenchmarkCards(*p, p.deviceNames())
+		if len(cards) != 2 || cards[0].Title == cards[1].Title || !strings.Contains(cards[0].Description, "Completed: 7") || !strings.Contains(cards[1].Description, "Completed: 22") {
+			t.Fatal("same-name devices must retain separate reports")
+		}
+		m := g.queryActions("open section shared", true)
+		if !m.Exact || len(m.Choices) != 2 || m.Choices[0].Path == m.Choices[1].Path {
+			t.Fatal("expected two distinct paths", m)
+		}
+		for _, a := range m.Choices {
+			found := g.queryActions("open "+a.Path, true)
+			if !found.Exact || len(found.Choices) != 1 || found.Choices[0].Address != a.Address {
+				t.Fatal("wrong device for path")
+			}
+		}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		old := m.Choices[1].Address
+		if old.Target != "worker-01234567b" {
+			t.Fatal("wrong worker target")
+		}
+		g.invokeAction(old)
+		verifyDeviceSelection(t, g, old.Target)
+		g.invokeAction(old)
+		if g.actions.mode == "" || len(g.queryActions("open section shared", true).Choices) != 1 {
+			t.Fatal("stale command survived removal")
+		}
+		g.Close()
+	}
+}

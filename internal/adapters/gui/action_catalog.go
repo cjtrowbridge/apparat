@@ -189,7 +189,7 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 		case s.ContentKind == hud.ContentProject || s.ContentKind == hud.ContentPipeline:
 			kind = "project"
 		}
-		path := tab.Title() + " / " + s.Title
+		path := sectionCommandPath(tab, s)
 		for _, opt := range g.deviceManagementLinks(s.ActionID) {
 			key, _ := json.Marshal(opt.Route)
 			kind := "device-pools"
@@ -213,9 +213,9 @@ func (g *Game) registerSectionActions(add registerAction, index int, tab hud.Tab
 		}
 		opt := g.participationLink(s.ActionID)
 		if tab.ID() == hud.TabCluster && opt.Label != "" {
-			add("device-participation", owner, s.ActionID, opt.Label+" "+s.Title, path+" / "+opt.Label, func() {
+			add("device-participation", owner, opt.address, opt.Label+" "+s.Title, path+" / "+opt.Label, func() {
 				g.selectTab(index, nil)
-				g.applyParticipation(opt)
+				g.selectSection(tab.ID(), i)
 			})
 		}
 		check := g.workerAction(s.ActionID, g.runtimeInfo.CheckWorker)

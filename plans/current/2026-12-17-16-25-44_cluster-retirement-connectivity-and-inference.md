@@ -773,3 +773,19 @@ Stage 0.5 and 0.7, M0 and V21 · CL-06. Check that provider configuration in dev
 [Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.
 
 [Provider visibility](../../journal/2026-12-24.md#provider-visibility-and-usage) covers CL-06 cards and command withdrawal on two layouts. Physical port setup remains open.
+
+Stage 0.5 and 0.7, M0 and V21 · Duplicate names. Under the Phase 10 directory acceptance row and CL-02 and CL-06, check a local console and a worker with matching hostnames and different pins. Require both usage reports, readable distinct device paths and safe re-resolution after removal. Preserve command ambiguity and the underlying identifiers.
+
+[0.2.69 packaged comparison](../../journal/2026-12-24.md#0269-delivery-and-attached-comparison) verified refusal, retry and replacement with isolated Linux workers. The Pixel required biometric unlock after qualification.
+
+[Duplicate-name fixtures](../../journal/2026-12-24.md#same-name-devices-and-usage) cover the directory, reports and command choices at both widths. Keep physical evidence separate.
+
+Phase 10, Stage 0.5 and 0.7, V21 · CL-07 pause and rejoin. A navigation address currently calls the participation mutation and is reused for opposite operations. Verify stale choices, command search and explicit activation of the on-device toggle with a recording fixture. No physical participation changes.
+
+Phase 10 and Stage 0.5 · CL-07. In a disposable routed console, delay local participation and alternate-address writes past an access withdrawal or another edit. Verify current authority, unchanged request context and persisted outcome, including the ability to pause while offline.
+
+Stage 0.5, M0 and V21 · CL-07 registration and update. Exercise policy ordering, stale confirmation, registration reversal and drain requests through the authenticated GUI relay on isolated legacy and managed worker databases. Do not run an updater or edit live admission.
+
+[Worker controls and delayed choices](../../journal/2026-12-24.md#worker-controls-and-delayed-choices) cover participation, alternate address, registration and update requests on disposable workers. Preserve live authorization and release checks separately.
+
+[Bridge TCP timings](../../journal/2026-12-24.md#physical-bridge-tcp-timing) establish current worker reachability for both bridges. Occasional high latency on the Chromebase warrants a separate authenticated comparison.

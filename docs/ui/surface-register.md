@@ -406,10 +406,10 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 21 | Alt+3 opens Cluster. Use the shared focus route for status and Columns arrows. |
 | 22 | Use D-pad and confirm to scroll. Back returns to the selector on narrow screens. |
 | 23 | Vertical swipe reveals Devices. Drag across a row to move columns. Check the lower edge near PTT. |
-| 24 | Use the existing Cluster Status destination. Guidance text adds no operation or voice command. |
+| 24 | Use Cluster Status. For equal names verify two device paths, a distinct fingerprint under each selector and one match per full path. |
 | 25 | Verify wide and narrow states and repeat under font scaling. Compare the signed-out phone with both fixture widths. |
 | 26 | Text distinguishes reader and refresh states. Do not record identifiers, peer names or addresses in diagnostics. |
-| 27 | TestDirectoryReadBoundary, TestClusterDirectoryGuidance, TestAttachedDisplayCatalog and TestDeviceColumnsNavigation. |
+| 27 | TestDistinctDeviceReports, TestDirectoryReadBoundary, TestClusterDirectoryGuidance, TestAttachedDisplayCatalog and TestDeviceColumnsNavigation. |
 | 28 | V21, Cluster owner. [Pixel gestures](../../journal/2026-12-22.md#0253-delivery-and-pixel-table-navigation) reached missing readings. [Locked guidance](../../journal/2026-12-22.md#0254-delivery-and-locked-directory) passed. Authenticated live failover remains open. |
 
 ## BO-01.connect · Linux display consent
@@ -1498,5 +1498,203 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Text Generation destination only. Never dispatch work from usage. |
 | 25 | Compare model and rate cells in full-width and split views. |
 | 26 | Do not expose prompts, output or user-specific content. |
-| 27 | TestTextBenchmarkLifetimeAndModelRows, TestProviderControlWithdrawal |
-| 28 | GUI owner. Verify live increments and duplicate display names on hardware. |
+| 27 | TestTextBenchmarkLifetimeAndModelRows, TestProviderControlWithdrawal, TestDistinctDeviceReports |
+| 28 | GUI owner. [Duplicate names](../../journal/2026-12-24.md#same-name-devices-and-usage) passed in fixtures. Verify live increments and distinct paths on hardware. |
+
+## CL-07.registration · Worker registration policy
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-07.registration r1 |
+| 2 | Registration and updates opens the worker name. Open registration or Close registration reflects its current policy. |
+| 3 | Cluster / device / Worker settings / Registration and updates. |
+| 4 | Select the named worker, then its settings. Back returns to that worker. |
+| 5 | Set whether the worker accepts new registrations and confirm the resulting policy revision. |
+| 6 | Machine page on an active worker with ordering enabled. |
+| 7 | Current approved administrator. The console alone cannot commit policy. |
+| 8 | Pinned Governance view. Bind cluster, epoch, revision and preceding hash. |
+| 9 | Signed admission_open with a new command ID, one for open or zero for closed. |
+| 10 | Request sync after commit. Reopen and require the opposite action. |
+| 11 | Revision, worker and two separate machine actions. |
+| 12 | Registration action is the first choice. Drain is independent. |
+| 13 | Confirmation names the requested change and worker. |
+| 14 | Decline leaves policy intact. Reject a stale view after another edit. |
+| 15 | Fetch policy before displaying the choices. |
+| 16 | Explain when Synchronization must enable ordering first. |
+| 17 | A lost reply requires a fresh policy read before another change. |
+| 18 | Dismiss after role or worker withdrawal. Do not expose controls to an ordinary reader. |
+| 19 | No drafts. Persist the signed policy event only on success. |
+| 20 | Reopen for the latest revision. No paging on this page. |
+| 21 | Navigate to the registration choice after Back. Confirm with Enter. |
+| 22 | D-pad selects, A opens confirmation and B cancels. |
+| 23 | Tap once and require confirmation before commit. |
+| 24 | Manage worker navigates to settings. Navigation alone must not change admission. |
+| 25 | Compare target and confirmation on both widths with long names. |
+| 26 | Keep names and policy contents out of diagnostic output. |
+| 27 | TestRoutedMachineControls, TestClusterRoleWithdrawal |
+| 28 | Policy owner. Isolated reversal and ordering passed. UI confirmation on target platforms remains open. |
+
+## CL-07.alternate · Console-specific worker address
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-07.alternate r1 |
+| 2 | Alternate endpoint, Host and port and Verify and save. |
+| 3 | Cluster / device / Worker settings / Alternate endpoint. |
+| 4 | Worker settings or the worker-endpoint destination. Back preserves the current address. |
+| 5 | Remember an independently authenticated route for this user on this console. |
+| 6 | Existing active worker. No multicast is required. |
+| 7 | Current administrator for the selected cluster and worker. Saving a new address requires authenticated confirmation. |
+| 8 | Read the worker directory and the saved alternate for the active user. Compare again during the write. |
+| 9 | Verify the pinned endpoint then save locally. An empty input clears the local alternate. |
+| 10 | Clear cached connections, request sync and notify inventory after successful save. |
+| 11 | One host and port field plus one submit button. |
+| 12 | Start with the saved value or empty input. |
+| 13 | Inline form. A changed key cannot be approved through this editor. |
+| 14 | Check port range, explicit IPv6 brackets, pin, cluster and admin. Reject a concurrent replacement. |
+| 15 | Read the saved address before focusing input. |
+| 16 | An empty value removes the alternate while preserving LAN registration. |
+| 17 | Allow a local clear when offline with retained authority. A new address requires contact. |
+| 18 | Denial invalidates a delayed clear. A paused worker has no endpoint editor in settings. |
+| 19 | Unsaved changes end on Back. The alternate survives page changes. |
+| 20 | Reload after conflicts. Never silently retry a superseded edit. |
+| 21 | Verify input focus, Tab to Verify and save and Shift+Tab back. |
+| 22 | D-pad moves outside editing. Confirm submits and B backs out. |
+| 23 | Keep submit reachable with the keyboard open. |
+| 24 | worker-endpoint resolves worker and cluster. Input accepts dictation only. |
+| 25 | Test hostname, bracketed address and errors on narrow and wide screens. |
+| 26 | Keep endpoint details on the private display and out of logs. |
+| 27 | TestOverlayFallback, TestWorkerControlReview, TestAttachedWorkerControlReview |
+| 28 | Runtime owner. Isolated delayed clear and fallback passed. Physical worker movement remains open. |
+
+## CL-07.update · Worker drain request
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-07.update r1 |
+| 2 | Drain and check for update under the worker name. |
+| 3 | Cluster / device / Worker settings / Registration and updates. |
+| 4 | Open the machine page from the selected worker. Back returns to settings. |
+| 5 | Order a worker update request without claiming that the binary has changed. |
+| 6 | Worker ordering required. Distinguish legacy drain markers and managed installation ownership. |
+| 7 | Current administrator on the authenticated worker. |
+| 8 | Governance view supplies the worker ID and policy head. |
+| 9 | Signed update_worker targets one worker. Reuse the same receipt ID on replay. |
+| 10 | Check the next policy revision and installation state separately. |
+| 11 | Registration and drain have separate buttons and confirmations. |
+| 12 | Select Drain and check for update. No implicit opt-in on opening the page. |
+| 13 | Confirm the drain for the named installation. |
+| 14 | Reject an older revision. A repeated accepted request must not append another event. |
+| 15 | Wait for the remote policy and separate update readiness. |
+| 16 | Missing update status cannot be read as completion. |
+| 17 | After a lost reply reconcile the policy cursor and actual version. |
+| 18 | Locked or withdrawn administrators cannot confirm a new request. |
+| 19 | No UI draft. Managed policy history does not invoke the legacy updater. |
+| 20 | Recheck status after service return. Do not issue a second command to poll. |
+| 21 | Tab from registration to the drain action. Escape cancels. |
+| 22 | D-pad selects and A reviews. B cancels. |
+| 23 | Do not carry a tap through the review. |
+| 24 | Navigation reaches worker settings. Approval is a separate input. |
+| 25 | Keep action, target and result readable at phone and desktop widths. |
+| 26 | Report policy acceptance separately from installed version. Never expose credentials. |
+| 27 | TestRoutedMachineControls, TestManagedWorkerAttachment |
+| 28 | Policy and lifecycle owners. Legacy and managed request tests use disposable databases. End-to-end managed installation from this command remains unproven. |
+
+## CL-07.network · Worker network grants
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-07.network r1 |
+| 2 | Select network interfaces for Apparat to use. |
+| 3 | Cluster / device / Worker settings / interface selection. |
+| 4 | Open from the worker settings page. Return after save or Back. |
+| 5 | Choose incoming and transit grants for one verified worker. |
+| 6 | Remote network-interfaces capability. Local first setup is a separate entry. |
+| 7 | Require remote administrator rights. A reachable VPN never grants trust. |
+| 8 | NetworkInterfaces snapshot contains available, selected and transit keys. |
+| 9 | Save selection sends copies of selected and transit lists to the chosen worker. |
+| 10 | Reload interfaces explicitly requests a new snapshot. Confirm listener state independently. |
+| 11 | One choice per interface with checked state and existing inbound-only explanation. |
+| 12 | Reselect to enable transit. Leaving every row clear selects client only. |
+| 13 | Full-screen selector. No system VPN setup. |
+| 14 | Reject stale profiles and report uncertain save. Removing a route can disconnect the caller. |
+| 15 | Checking interfaces… and Saving selection… mark outstanding work. |
+| 16 | Show unavailable settings when the query capability is absent. |
+| 17 | On failure check connectivity and reload before deciding whether to save again. |
+| 18 | Close the selection after authority or worker loss. Do not grant through a stale response. |
+| 19 | Keep toggles in the page until Save selection. Back discards unsaved changes. |
+| 20 | Only one request at a time. The interface call has a fifteen-second timeout. |
+| 21 | Check focus through each network, Save selection and Reload interfaces. |
+| 22 | D-pad moves, A toggles and B returns. |
+| 23 | Tap a single row to toggle it. Long descriptions wrap. |
+| 24 | Reach through worker management. Interface selection must stay explicit. |
+| 25 | Check long network names, scroll and bottom buttons at both widths. |
+| 26 | Explain authenticated transit and disconnection risk. Avoid capturing real addresses. |
+| 27 | TestNetworkSelectionRecovery, TestDesktopRelayLockedPerson |
+| 28 | Network owner. Local recovery and isolated relay checks are separate from remote grant changes on hardware. |
+
+## CL-07.pause · Pause an enrolled worker
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-07.pause r1 |
+| 2 | Pause device. The play icon shows enabled participation and adjacent text describes service. |
+| 3 | Cluster / device / participation above System resources. |
+| 4 | Select the worker or open its participation command. The explicit icon performs the change. |
+| 5 | Suspend service while retaining enrollment, keys and history. |
+| 6 | Enabled enrolled worker with an administrative directory view. |
+| 7 | Match the user, console key, cluster, worker and current administrator role. |
+| 8 | WorkerDirectory plus target participation generation and command ID. |
+| 9 | device-participation opens the worker. Explicit action signs paused for the next generation. |
+| 10 | Request synchronization and refresh. Pending sync is distinct from remote acknowledgement. |
+| 11 | Single toggle with serving or reconnecting status and pending text. |
+| 12 | Enabled worker offers Pause device. Paused worker offers Resume device. |
+| 13 | No confirmation page. Do not execute on voice navigation. |
+| 14 | Reject an old action after withdrawal, another edit or a new join. |
+| 15 | Wait for a response while a local request is outstanding. |
+| 16 | No control without a matching worker. |
+| 17 | A current offline choice can persist locally. Check propagation after return. |
+| 18 | Demotion removes the action. Losing connectivity alone does not revoke access. |
+| 19 | No text input. Persist one signed change locally. |
+| 20 | Read back the latest target state before accepting another action. |
+| 21 | Focus the participation control and activate explicitly with Enter. |
+| 22 | D-pad reaches the icon. A toggles and B returns. |
+| 23 | Tap the icon once. Scrolling must not toggle. |
+| 24 | Address binds worker, cluster and operation. A command opens the device for review. |
+| 25 | Confirm status and toggle remain adjacent at phone and desktop widths. |
+| 26 | Show status in text as well as the icon. Verify accessible action naming. |
+| 27 | TestParticipationNavigation, TestWorkerControlReview, TestAttachedWorkerControlReview, TestMeshIdlePause |
+| 28 | Cluster owner. Isolated controls and delayed saves passed. No live worker was paused. |
+
+## CL-07.rejoin · Resume and cancel resume
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-07.rejoin r1 |
+| 2 | Resume device or Cancel resume · Pending. Paused icon remains during catch-up. |
+| 3 | Cluster / device / participation above System resources. |
+| 4 | Open the paused device. Back returns to the directory. |
+| 5 | Resume only after replica catch-up or cancel the pending request. |
+| 6 | Enrolled paused worker, including an unreachable returning member. |
+| 7 | Require current administrator authority and the same signed worker registration. |
+| 8 | Latest participation command and the active roster at review. |
+| 9 | Explicit Resume signs joining with peers. Cancel resume signs a newer pause. |
+| 10 | Reconcile signed changes and readiness before active participation. |
+| 11 | Waiting for replica catch-up and synchronization text distinguish pending states. |
+| 12 | Pending join offers Cancel resume. A repeated prior Pause command cannot cancel it. |
+| 13 | No new pairing or enrollment dialog. |
+| 14 | Reject a prior generation and require a new selection after another console edits the target. |
+| 15 | Show waiting status until receipts catch up. |
+| 16 | An absent target cannot supply readiness. |
+| 17 | Retry a pending return when reachable. Do not infer readiness from TCP alone. |
+| 18 | Retirement takes precedence over resume. Drop actions when authority changes. |
+| 19 | Persist the signed choice and recover it on reopen. |
+| 20 | Observe the next directory revision and per-worker acknowledgement. |
+| 21 | Tab to the toggle. Enter submits only the current operation. |
+| 22 | D-pad and A activate the current choice. B returns. |
+| 23 | Check Cancel resume remains reachable with wrapped pending text. |
+| 24 | Resume and Cancel resume have distinct targets. Neither runs on navigation. |
+| 25 | Test pending text in narrow and wide device detail. |
+| 26 | Use visible text to distinguish disabled participation from an offline but enabled worker. |
+| 27 | TestParticipationNavigation, TestWorkerControlReview, TestAttachedWorkerControlReview, TestClusterConnectionStates |
+| 28 | Cluster owner. Delayed pause cannot override joining in fixtures. Physical catch-up remains open. |

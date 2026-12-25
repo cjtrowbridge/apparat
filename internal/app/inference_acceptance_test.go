@@ -40,6 +40,11 @@ func mustInference(t *testing.T, err error) {
 }
 func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Session, port int) inferenceFixture {
 	t.Helper()
+	return workerWithUpdateMode(t, owner, device, port, false)
+}
+
+func workerWithUpdateMode(t *testing.T, owner *identity.Personal, device *identity.Session, port int, managed bool) inferenceFixture {
+	t.Helper()
 	ctx := t.Context()
 	keyDir := t.TempDir()
 	key := identity.NewSession(keyDir)
@@ -51,6 +56,9 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 		_ = db.Close()
 	})
 	mustInference(t, db.Migrate(ctx))
+	if managed {
+		db.SelectManagedUpdates()
+	}
 	self := identity.Fingerprint(key.Public())
 	mustInference(t, db.ConfirmOwner(ctx, self, owner.Fingerprint()))
 	monitor := inventory.New(port, db.SaveOllamaPort, db.CPUBaseline)

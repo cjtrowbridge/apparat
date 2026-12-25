@@ -156,6 +156,7 @@ func TestCaptureInventoryDevice(t *testing.T) {
 		w, h = 390, 844
 	}
 	g := inventoryGame(t, w, h)
+	deviceNameCapture(g, path)
 	if strings.Contains(path, "hardware") {
 		rate := 12.5
 		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Model: g.serviceProjection.Devices[0].Inventory.Models[0].Name, Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
@@ -242,7 +243,7 @@ func TestClusterStatusCards(t *testing.T) {
 			}
 			checkUsage := func(tokens, prompts string) {
 				t.Helper()
-				for _, row := range g.liveServicesSection().DetailSections[1].Cells {
+				for _, row := range g.liveServicesSection(g.serviceProjection.deviceNames()).DetailSections[1].Cells {
 					if row[0] == d.DisplayName() && row[14] == tokens && row[15] == prompts {
 						return
 					}

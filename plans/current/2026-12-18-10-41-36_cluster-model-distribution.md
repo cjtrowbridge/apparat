@@ -169,3 +169,5 @@ Use the two rendered Decision Generation layouts to interrupt a pending cancella
 [Release checks on 0.2.58](../../journal/2026-12-22.md#0258-delivery-and-second-bridge) verified the pending action regression and two fixture observers. The phone reached the second bridge briefly. The physical transfer and restart comparison remains outstanding.
 
 [0.2.60 observer checks](../../journal/2026-12-24.md#0260-release-checks) repeated process interruption, retry and cancellation against the stalled registry. The two displays in this fixture are independent runtime clients. The live Android and Linux comparison remains open.
+
+[Two independent observers](../../journal/2026-12-24.md#stage-04-and-05-with-delayed-worker-controls) repeated process and pool restart, retry and cancellation on isolated stores. The installed Pixel and desktop comparison is pending.

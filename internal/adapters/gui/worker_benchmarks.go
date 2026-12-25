@@ -38,7 +38,7 @@ func gpuNames(v *domain.WorkerInventory) string {
 	}
 	return strings.Join(names, ", ")
 }
-func textBenchmarkCards(p ServiceProjection) []hud.Section {
+func textBenchmarkCards(p ServiceProjection, names map[string]string) []hud.Section {
 	var cards []hud.Section
 	add := func(host string, v *domain.WorkerInventory, status *domain.InferenceStatus, usage *domain.DeviceUsage) {
 		if v == nil || !v.ReportedText() {
@@ -81,13 +81,17 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 	}
 	for _, d := range p.Devices {
 		if providerVisible(d) {
-			add(d.DisplayName(), d.Inventory, d.Inference, d.Usage)
+			add(names[d.Fingerprint], d.Inventory, d.Inference, d.Usage)
 		}
 	}
 	if !slices.ContainsFunc(p.Devices, func(d domain.ClusterDevice) bool {
-		return providerVisible(d) && (d.Fingerprint == p.LocalDevice.ID || d.DisplayName() == p.LocalDevice.DisplayName(""))
+		return providerVisible(d) && d.Fingerprint == p.LocalDevice.ID
 	}) {
-		add(p.LocalDevice.DisplayName(""), &p.LocalInventory, nil, nil)
+		name := names[p.LocalDevice.ID]
+		if name == "" {
+			name = p.LocalDevice.DisplayName("")
+		}
+		add(name, &p.LocalInventory, nil, nil)
 	}
 	slices.SortStableFunc(cards, func(a, b hud.Section) int {
 		return strings.Compare(a.Title, b.Title)
@@ -187,9 +191,9 @@ func modelRow(s *hud.Section, m domain.InventoryModel) {
 	s.Rows = append(s.Rows, hud.Row{Label: m.Name, Detail: state})
 }
 
-func workerPerformanceCard(devices []domain.ClusterDevice, now time.Time) hud.Section {
+func workerPerformanceCard(p ServiceProjection, now time.Time, names map[string]string) hud.Section {
 	card := hud.Section{Title: "Worker performance", Description: "Up to five recent successful executions per model with more than 100 uncached input and 100 generated tokens.", Columns: []string{"Hostname", "GPU", "Model", "Prefill TPS", "Eval TPS", "Samples", "Last qualifying call"}}
-	for _, d := range domain.ActiveWorkers(devices) {
+	for _, d := range domain.ActiveWorkers(p.Devices) {
 		before := len(card.Cells)
 		if d.Inventory != nil && d.Inference != nil {
 			for _, b := range d.Inference.Benchmarks {
@@ -202,11 +206,11 @@ func workerPerformanceCard(devices []domain.ClusterDevice, now time.Time) hud.Se
 				if b.CompletedMS > 0 {
 					since = max(time.Duration(0), now.Sub(time.UnixMilli(b.CompletedMS))).Truncate(time.Second).String() + " ago"
 				}
-				card.Cells = append(card.Cells, []string{d.DisplayName(), gpuNames(d.Inventory), b.Model, benchmarkRate(b.Prefill), benchmarkRate(b.Eval), fmt.Sprint(b.Tasks), since})
+				card.Cells = append(card.Cells, []string{names[d.Fingerprint], gpuNames(d.Inventory), b.Model, benchmarkRate(b.Prefill), benchmarkRate(b.Eval), fmt.Sprint(b.Tasks), since})
 			}
 		}
 		if before == len(card.Cells) {
-			card.Cells = append(card.Cells, []string{d.DisplayName(), gpuNames(d.Inventory), "—", "—", "—", "—", "—"})
+			card.Cells = append(card.Cells, []string{names[d.Fingerprint], gpuNames(d.Inventory), "—", "—", "—", "—", "—"})
 		}
 	}
 	return card
