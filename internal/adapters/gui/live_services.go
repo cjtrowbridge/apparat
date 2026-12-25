@@ -43,6 +43,10 @@ func (game *Game) receiveServices() {
 			return
 		}
 		previousThinking := game.defaultThinking()
+		if game.serviceProjection.identity != "" && game.serviceProjection.identity != projection.identity {
+			game.projects.workspace.clearConversationDrafts()
+			game.layoutDirty = true
+		}
 		hostChanged := game.serviceProjection.ProjectHostname != projection.ProjectHostname || game.serviceProjection.LocalDevice.Host != projection.LocalDevice.Host
 		nameChanged := game.serviceProjection.ScreenName != projection.ScreenName || game.serviceProjection.Desktop != projection.Desktop
 		for _, tab := range game.shell.Snapshot().Tabs {

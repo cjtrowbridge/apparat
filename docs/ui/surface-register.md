@@ -5450,7 +5450,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 16 | Check text alone, attachment alone and both together. |
 | 17 | After a timeout keep the draft and retry identity. Recheck the latest owner state before changing the request. |
 | 18 | Discard protected selection after withdrawal. Never put a draft from one owner into a replacement workspace. |
-| 19 | The current composer is transient. Switching threads resets its contents. Cross-thread draft recovery remains to be qualified. |
+| 19 | The display holds unsent input by thread and chat type within the current project. Restore it on return. A personal lock or workspace replacement discards drafts. |
 | 20 | Restore the active caret and selection across compatible redraws. Do not refresh the transcript from a keystroke. |
 | 21 | Focused editing owns arrows and selection shortcuts. Shift+Enter inserts a line. |
 | 22 | Back opens the index. Check that Terminal and Chat keep separate drafts when switching panes. |
@@ -5526,3 +5526,201 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Record counts and state only, never draft contents. |
 | 27 | TestPlanningSessionNavigation uses the shared handler and checks that the next Enter delivers exactly one multiline input. TestProjectDraftDuringPost checks retained newlines. |
 | 28 | GUI owner. [Delayed acknowledgement](../../journal/2026-12-25.md#delayed-project-acknowledgement) covers the project draft. Physical keypad and IME checks remain separate. |
+
+## PR-07.index · Project session history
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-07.index r1. |
+| 2 | Back opens conversation history. Unsent draft rows show the creation time and a short identifier. |
+| 3 | Projects → checkout → Chat → session history. |
+| 4 | Use Back from the conversation, then select a saved title or a local draft. Return to this list from the composer. |
+| 5 | Open the intended transcript without submitting, duplicating or moving pending work. |
+| 6 | Agent sessions use a filesystem checkout. Local-format threads can also appear for document providers. |
+| 7 | Require the current project, available history and correct thread type. Recheck draft actions after withdrawal and owner confirmation. |
+| 8 | The owner supplies threads. The display merges unposted drafts from the current workspace without serializing them to the owner. |
+| 9 | threads lists conversations. chat opens a saved row. chat-draft opens an unposted composer locally by project and thread ID. |
+| 10 | Poll the current page and ignore responses to other project, thread and cursor combinations. |
+| 11 | Local drafts appear first, newest ID first. Saved rows show the owner’s update time and status where available. |
+| 12 | Select a row, Older sessions when a continuation is present, General on an eligible empty list or New conversation. |
+| 13 | Selecting a local draft opens a composer directly. Saved sessions request their transcript. |
+| 14 | If the owner already returned the same ID, suppress the local entry. A stale draft button must not reopen it. |
+| 15 | Show a reading notice during the owner request. Disable unposted navigation until the page is available. |
+| 16 | An empty saved list can still have unsent drafts. Preserve the distinction in the status text. |
+| 17 | After contact loss retain typed content. Retry history through the same project. |
+| 18 | Suppress local draft actions on project withdrawal, owner error or personal lock. Never restore an inaccessible attachment. |
+| 19 | Keep unsent content by thread ID and type within the active workspace. Replacing that workspace ends the cache. |
+| 20 | Pull to refresh only on the index. Page with the supplied cursor. |
+| 21 | Tab to a session title, then activate. The status icon is separate. |
+| 22 | D-pad reaches each title. Back from the selected conversation returns to history. |
+| 23 | Tap the title. Scrolling across rows must not post a message. |
+| 24 | The draft command title excludes entered text. Resolve the current action address before activation. |
+| 25 | Check 390 and 1280 pixel layouts and titles wrapped beside the status column. |
+| 26 | Do not use the message body for the accessible name, command description or logs. |
+| 27 | TestUnpostedProjectDrafts, TestProjectDraftHistory and TestProjectDraftLock cover index commands, duplicate titles and identity transitions. |
+| 28 | Project display and session owner. [Draft navigation](../../journal/2026-12-25.md#project-draft-navigation) covers isolated controls. Verify both platforms separately. |
+
+## PR-07.older · Older project sessions
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-07.older r1. |
+| 2 | Older sessions. |
+| 3 | Projects → checkout → Chat → history → Older sessions. |
+| 4 | Activate the continuation below the current page. Open an older session from its returned row. |
+| 5 | Reach owner history beyond the first page without creating a session. |
+| 6 | Filesystem agent transcripts page separately from local-format threads. |
+| 7 | Require a cursor for the selected project and no pending workspace operation. |
+| 8 | projectgit.ChatHeaders reads owner transcript headers before the cursor. The project database supplies local threads. |
+| 9 | workspace / older-chats requests threads with the previous cursor in Known. |
+| 10 | The active history query retains its page boundary for subsequent refresh. Reject delayed responses for other boundaries. |
+| 11 | Read up to 32 eligible headers in descending filename order. Keep stable session IDs even when titles match. |
+| 12 | Offer Older sessions only with a continuation. A full last page can require one more read. |
+| 13 | Selecting a returned title opens the conversation. |
+| 14 | A missing or invalid header should produce a visible read error. Never repair history by posting. |
+| 15 | Indicate that the saved session list is being read. |
+| 16 | A short page clears the cursor. Do not infer another agent session from local-format entries. |
+| 17 | Retry against the original owner. A previous page cannot confirm the status of newer work. |
+| 18 | On denial clear owner rows and the continuation. A different checkout has its own history. |
+| 19 | No draft is sent by paging. |
+| 20 | Apply the response to the current page. Refresh must keep the selected boundary. |
+| 21 | Keyboard activation uses the same workspace request as pointer activation. |
+| 22 | D-pad reaches the continuation after the session rows. Back follows the current page hierarchy. |
+| 23 | Scroll to the end before tapping. Check drag cancellation on the last row. |
+| 24 | Older sessions resolves in the selected project. Dictation stays in focused editors. |
+| 25 | Check that the bottom rows can scroll clear of the microphone in narrow mode. |
+| 26 | Do not log titles, transcript paths or draft contents. |
+| 27 | TestHundredSessionsCanWaitWhileOneFinishes checks header paging. TestWorkspaceAgentSession checks workspace visibility. |
+| 28 | Owner and display teams. [Overlapping history](../../journal/2026-12-25.md#packaged-display-with-overlapping-session-ids) seeded 35 project transcripts. Verify the last page separately. |
+
+## PR-07.new · New project conversation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-07.new r1. |
+| 2 | New conversation uses a plus icon in the conversation toolbar and a text button in history. |
+| 3 | Projects → project → Chat → New conversation. |
+| 4 | Use the plus, the history button or the command for the intended checkout. Back opens history. |
+| 5 | Start a blank composer with a distinct ID, preserving other unsent input in this workspace. |
+| 6 | Filesystem checkouts support agent threads. A document-provider project uses local-format posting. |
+| 7 | Require an active eligible project. Suppress creation during a pending workspace request. |
+| 8 | The display generates the ID. The session owner receives the first post only after explicit submission. |
+| 9 | workspace / new-thread opens the composer. agent-post or post performs a subsequent submission. |
+| 10 | An unposted draft has no owner transcript to poll. Refresh an acknowledged session from its owner. |
+| 11 | Show the title, empty message area and appropriate submission and model controls. |
+| 12 | No inherited message, attachment or previous turn. Expose rename after an agent session is saved. |
+| 13 | Back opens the index. A nonempty unposted draft can be resumed there. |
+| 14 | If creating an ID fails, report the error. Do not reuse a previous thread to submit. |
+| 15 | No network delay is required to create the draft. |
+| 16 | With no saved messages show how to start the session. |
+| 17 | Creation does not imply connectivity. Preserve retry identity if the first response is lost. |
+| 18 | Changing checkout or losing the personal session discards display-local drafts. |
+| 19 | Retain typed text when opening another conversation in the same project. Ignore late edits from detached fields. |
+| 20 | Do not schedule refresh or history creation from an empty draft alone. |
+| 21 | Tab or keyboard activation opens the composer. Enter in the editor follows submission rules. |
+| 22 | D-pad reaches the plus and Back. Verify that a second activation allocates a different ID. |
+| 23 | Tap the plus separately from the neighboring title or pencil. |
+| 24 | New conversation includes the project name. A focused editor receives dictation. |
+| 25 | Exercise the toolbar and empty draft at phone and desktop widths. |
+| 26 | No draft excerpts in the directory. Retain no unrelated workspace buffer with retry data. |
+| 27 | TestOwnerTitleAndCatalogNavigation and TestUnpostedProjectDrafts exercise fresh IDs and local resumption. |
+| 28 | Display owner. [Draft navigation](../../journal/2026-12-25.md#project-draft-navigation) uses fixture replies and an injected request recorder. |
+
+## PR-07.general · General project thread
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-07.general r1. |
+| 2 | General |
+| 3 | Projects / open project / Chat / General |
+| 4 | Empty history button or chat destination. Return to the index. |
+| 5 | Read the project's ordinary thread and let the user compose a message. |
+| 6 | Shared project display. Distinguish ordinary entries from agent session headers. |
+| 7 | Require the selected project and current access. Resolve the project again on command activation. |
+| 8 | Workspace chat reads the owner's project entries for chat:General. |
+| 9 | Opening reads only. Post uses an entry ID and validates any related run in this project. |
+| 10 | Refresh after posting. Discard results for a replaced workspace. |
+| 11 | Render the conversation and composer in the available detail pane. |
+| 12 | Show General on an empty settled index. Disable a second request during submission. |
+| 13 | Back returns to history. |
+| 14 | Reject blank posts and unavailable attached runs. Preserve the draft on failure. |
+| 15 | Wait for history before presenting the empty fallback. |
+| 16 | A missing page due to error must not imply empty history. |
+| 17 | Distinguish a pending local message from a confirmed agent response. |
+| 18 | Hide unavailable project actions after withdrawal. Clear drafts on personal lock. |
+| 19 | Keep input separate from agent drafts even if a thread name matches a session ID. |
+| 20 | Use the entry page from the selected project. Avoid automatic posts while scrolling. |
+| 21 | Move focus from history to conversation controls. Editor owns typed input. |
+| 22 | D-pad selects General. Back must not submit. |
+| 23 | Tap the row once and check vertical scroll does not activate it. |
+| 24 | Resolve chat by project ID and General. Disambiguate matching project paths. |
+| 25 | Check the empty fallback remains reachable above phone insets and in the desktop detail pane. |
+| 26 | Do not include message text or attached run contents in diagnostics. |
+| 27 | TestProjectDraftHistory checks display switching. TestOwnerTitleAndCatalogNavigation covers related saved-session navigation. |
+| 28 | Workspace owner. Check the empty index and action provider under pending and failed reads separately. |
+
+## PR-07.rename · Edit project session title
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-07.rename r1. |
+| 2 | Edit session title (✏), Session title, Save title |
+| 3 | Projects / Chat / saved agent conversation / Edit session title |
+| 4 | Header pencil or workspace command. Return to the same session. |
+| 5 | Change the title without changing the session address. |
+| 6 | Shared project GUI for saved agent sessions. |
+| 7 | Require an available project, current saved agent session and idle workspace. |
+| 8 | Use the owner description as the initial value and optimistic base. |
+| 9 | Save sends agent-rename with original title, session ID and requested title. |
+| 10 | Refresh the owner title after acknowledgement. Refresh before retry on conflict. |
+| 11 | One text field followed by Save title. |
+| 12 | Prepopulate with the current title. Ignore whitespace-only save. |
+| 13 | Back cancels the form without a rename. |
+| 14 | Trim input. Accept a repeat of the current description. Reject a changed base when the requested value differs. |
+| 15 | Keep progress visible until the workspace reply. |
+| 16 | Leave the conversation accessible if title validation fails. |
+| 17 | On a lost reply read the owner state before resubmitting changes. |
+| 18 | Remove stale actions on project loss or a switch to an unposted thread. |
+| 19 | A title edit must leave the message draft intact. Only Save title persists the change. |
+| 20 | Use the same ID on the next history read. Avoid duplicate rows. |
+| 21 | Check Tab and Shift+Tab between the field and Save title. Arrows edit the text. |
+| 22 | D-pad reaches the pencil and Save title outside text editing. Back cancels. |
+| 23 | Tap pencil, edit, then explicitly save once. |
+| 24 | Use workspace rename-thread for the project. Focused speech goes into the title. |
+| 25 | Check long titles with a narrow toolbar and a wide project pane. |
+| 26 | Provide the accessible name Edit session title. Keep titles out of traces. |
+| 27 | TestWorkspaceAgentSession and TestOwnerTitleAndCatalogNavigation exercise related owner and catalog behavior. |
+| 28 | Workspace owner. Retain separate checks for concurrent renames, keyboard order and stale form submission. |
+
+## PR-07.fork · Fork a project reply
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-07.fork r1. |
+| 2 | Fork here |
+| 3 | Projects / Chat / saved conversation / selected reply |
+| 4 | Reply details or selected message command. Success opens an independent conversation. |
+| 5 | Copy recorded turns through the chosen answer without rerunning the recorded work. |
+| 6 | Requires ForkChat support and an eligible completed answer. |
+| 7 | Match the current project, session and selected turn. Require owner access. |
+| 8 | Owner reads the source transcript and checks source and turn on retry. |
+| 9 | Submit agent-fork with a new destination ID. No tool or model submission. |
+| 10 | On success open only if still viewing the same source. Refresh history to find the new session later. |
+| 11 | Details action, operation notice and destination transcript. |
+| 12 | Allow one fork request at a time. |
+| 13 | Open the copied conversation on acknowledgement, with Back to history. |
+| 14 | Reject an invalid destination or missing source. Do not overwrite a different fork. |
+| 15 | Display Creating fork… while awaiting the reply. |
+| 16 | No eligible reply means no fork action. |
+| 17 | After a lost response retry the same address with the same destination ID. |
+| 18 | Show unavailability or owner rejection. Do not switch projects on a delayed reply. |
+| 19 | Source remains unchanged. Destination receives its own description and saved history. |
+| 20 | Retain the source position on failure. Do not replay work while paging. |
+| 21 | Focus the selected reply controls. Activate Fork here once. |
+| 22 | Check D-pad access and Back from details. |
+| 23 | Tap the action separately from message scrolling and text selection. |
+| 24 | Resolve chat-message fork against the selected reply only. |
+| 25 | Check the action and retry notice fit narrow and wide layouts. |
+| 26 | Keep source content and copied tool results out of diagnostics. |
+| 27 | TestOpenForkFromReply covers the GUI flow. TestMeshAgreement exercises owner behavior through the terminal continuation fixture. |
+| 28 | Chat and workspace owners. Keep packaged project navigation and device acceptance distinct from fixture results. |

@@ -26,6 +26,8 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	composer                                     *documentSurface
+	drafts                                       map[draftKey]projectDraft
 	info                                         bubbleInspector
 	contextOverride                              int
 	thinkingOverride                             domain.ThinkingLevel
@@ -265,8 +267,8 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.cursor = v.Cursor
 		w.choices = v.Choices
 	case "agent-create":
-		w.setThread(v.Base)
-		w.agentThread = true
+		w.setThread(v.Base, true)
+		w.chatDraft = false
 		w.threadTitle = v.Detail
 		w.mode = "conversation"
 		w.choices = v.Choices

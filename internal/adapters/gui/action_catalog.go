@@ -322,6 +322,7 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 			g.workspaceRequest("older-sessions")
 		})
 	}
+	g.registerProjectDrafts(add, p.ID, path)
 	threads := p.Threads
 	if file.id == p.ID && file.mode == "chat" && file.choices != nil {
 		threads = file.choices
@@ -348,10 +349,9 @@ func (g *Game) registerWorkspaceActions(add registerAction, index, i int, p doma
 	}
 }
 func (g *Game) openConversation(id string) {
+	g.projects.workspace.setThread(id, false)
 	g.projects.workspace.chatDraft = false
 	g.projects.workspace.threadTitle = domain.LocalThreadChoice(id).Label
-	g.projects.workspace.agentThread = false
-	g.projects.workspace.setThread(id)
 	g.workspaceGo("conversation", "chat")
 }
 func (g *Game) queryActions(query string, voice bool) hud.ActionMatches {
@@ -392,9 +392,8 @@ func (g *Game) awaitProjectCatalog() bool {
 	return true
 }
 func (g *Game) openProjectConversation(item domain.WorkspaceChoice) {
+	g.projects.workspace.setThread(item.ID, item.State == "session")
 	g.projects.workspace.chatDraft = false
-	g.projects.workspace.setThread(item.ID)
-	g.projects.workspace.agentThread = item.State == "session"
 	g.projects.workspace.threadTitle = item.Label
 	g.workspaceGo("conversation", "chat")
 }

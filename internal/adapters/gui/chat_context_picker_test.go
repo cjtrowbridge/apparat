@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
@@ -213,5 +214,152 @@ func TestProjectDraftDuringPost(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestProjectDraftHistory(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		w := &g.projects.workspace
+		first := domain.WorkspaceChoice{ID: w.thread, State: "session", Label: "Same title"}
+		second := domain.WorkspaceChoice{ID: "01M7QZQGAVAVCRGVB7ET1A5QGW", State: "session", Label: first.Label}
+		g.runtimeInfo.Queries = &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+		open := func(item domain.WorkspaceChoice) {
+			g.openProjectConversation(item)
+			g.projects.workers.Wait()
+			g.pollProjects()
+		}
+		w.message, w.attachment, w.attachmentLabel = "first draft", "run", "sample"
+		open(second)
+		if w.message != "" || w.attachment != "" {
+			t.Fatal("draft crossed threads")
+		}
+		w.message = "second draft"
+		open(first)
+		if w.message != "first draft" || w.attachment != "run" || w.attachmentLabel != "sample" {
+			t.Fatal("lost first draft after switching sessions")
+		}
+		open(second)
+		if w.message != "second draft" {
+			t.Fatal("lost second draft")
+		}
+		g.clearDeniedWorkspaceRows()
+		open(first)
+		if w.message != "first draft" || w.attachment != "" || w.attachmentLabel != "" {
+			t.Fatal("denial restored run metadata or lost typed text")
+		}
+	}
+}
+
+func TestUnpostedProjectDrafts(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		w := &g.projects.workspace
+		recorder := &outputRecorder{ServiceQueries: g.runtimeInfo.Queries}
+		g.runtimeInfo.Queries = recorder
+		history := func() {
+			g.workspaceBack()
+			g.projects.workers.Wait()
+			g.pollProjects()
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+		}
+		g.newProjectChat()
+		first := draftKey{w.thread, w.agentThread}
+		w.message = "private text"
+		w.lastChatRequest = domain.WorkspaceRequest{Action: "agent-post", Thread: first.id, ID: first.id, Argument: w.message, Text: "unrelated"}
+		g.newProjectChat()
+		second := draftKey{w.thread, w.agentThread}
+		w.message = "another draft"
+		history()
+		if len(g.unpostedThreads("p")) != 2 {
+			t.Fatal("missing unposted conversation")
+		}
+		match := g.queryActions(first.title(), false)
+		if !match.Exact || len(match.Choices) != 1 || match.Choices[0].Address.Kind != "chat-draft" {
+			t.Fatal("missing draft action")
+		}
+		address := match.Choices[0].Address
+		before := len(recorder.requests)
+		g.invokeAction(address)
+		if w.thread != first.id || !w.chatDraft || w.message != "private text" || w.lastChatRequest.ID != first.id || w.lastChatRequest.Text != "" || g.projects.pending != nil || len(recorder.requests) != before {
+			t.Fatal("draft navigation submitted work or lost retry identity")
+		}
+		history()
+		var selected *widget.Button
+		for _, target := range g.bodyTargets() {
+			if strings.Join(strings.Fields(focusLabel(target.w)), " ") == second.title() {
+				selected, _ = target.w.(*widget.Button)
+			}
+		}
+		if selected == nil || selected.GetWidget().Rect.Max.X > width {
+			t.Fatal("missing rendered draft row", width)
+		}
+		w.choices = []domain.WorkspaceChoice{{ID: second.id, State: "session"}}
+		selected.Click()
+		event.ExecuteDeferred()
+		if w.mode != "chat" || len(g.unpostedThreads("p")) != 1 {
+			t.Fatal("stale draft overrode owner confirmation")
+		}
+		w.choices = nil
+		selected.Click()
+		event.ExecuteDeferred()
+		if w.thread != second.id || w.message != "another draft" || !w.chatDraft || g.projects.pending != nil {
+			t.Fatal("draft row opened wrong session")
+		}
+		history()
+		g.projects.withdrawnProject = "p"
+		if len(g.unpostedThreads("p")) != 0 {
+			t.Fatal("withdrawn workspace offered draft")
+		}
+		g.projects.withdrawnProject = ""
+		*w = workspacePanel{id: "other", mode: "chat"}
+		g.invokeAction(address)
+		if w.message != "" || w.thread != "" || len(w.drafts) != 0 {
+			t.Fatal("old draft action escaped workspace")
+		}
+		for _, req := range recorder.requests {
+			if req.Action != "threads" {
+				t.Fatal("draft activation reached owner", req.Action)
+			}
+		}
+	}
+}
+
+func TestProjectDraftLock(t *testing.T) {
+	g := renderedChatFixture(t, 390, "p")
+	w := &g.projects.workspace
+	g.serviceProjection.identity = "first"
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	old := w.composer
+	if old == nil {
+		t.Fatal("missing composer")
+	}
+	g.ui.SetFocusedWidget(old.TextInput)
+	old.insert("saved")
+	g.newProjectChat()
+	old.insert("late")
+	old.submit()
+	if w.message != "" || g.projects.pending != nil {
+		t.Fatal("detached composer changed the new session")
+	}
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+	if w.composer == old || w.composer.body != "" || len(w.drafts) != 1 {
+		t.Fatal("reused the old editor")
+	}
+	active := w.composer
+	active.insert("new")
+	if w.message != "new" {
+		t.Fatal("new composer not editable")
+	}
+	updates := make(chan ServiceProjection, 1)
+	g.serviceUpdates = updates
+	updates <- ServiceProjection{directoryLocked: true}
+	g.receiveServices()
+	active.insert("after lock")
+	if w.message != "" || len(w.drafts) != 0 || w.composer != nil {
+		t.Fatal("previous drafts available after personal lock")
 	}
 }

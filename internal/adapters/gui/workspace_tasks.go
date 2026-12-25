@@ -103,6 +103,13 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 	case "chat":
 		message, busy := g.projectChatStatus()
 		g.historyMessage(c, message, busy, g.detailPanePreferredWidth()-48)
+		project := w.id
+		for _, key := range g.unpostedThreads(project) {
+			at, _ := domain.ChatTime(key.id)
+			g.sessionRow(c, key.title(), "", at, g.detailPanePreferredWidth()-42, func() {
+				g.resumeProjectDraft(project, key)
+			})
+		}
 		for _, item := range w.choices {
 			status := ""
 			if item.State == "session" {
@@ -217,20 +224,6 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 	}
 }
 
-func (w *workspacePanel) setThread(name string) {
-	if w.thread != name {
-		w.contextOverride = 0
-		w.thinkingOverride = ""
-		w.contextUsage = domain.ContextUsage{}
-		w.terminalWait = nil
-		w.choices = nil
-		w.message = ""
-		w.attachment = ""
-		w.attachmentLabel = ""
-	}
-	w.thread = name
-}
-
 func (f *projectForm) documentProject(id string) bool {
 	for _, p := range f.rows {
 		if p.ID == id {
@@ -259,9 +252,8 @@ func (g *Game) newProjectChat() {
 		g.layoutDirty = true
 		return
 	}
-	w.setThread(id)
+	w.setThread(id, !g.projects.documentProject(w.id))
 	w.threadTitle = "New conversation"
-	w.agentThread = !g.projects.documentProject(w.id)
 	w.chatDraft = true
 	w.chatError = false
 	g.workspaceGo("conversation", "")

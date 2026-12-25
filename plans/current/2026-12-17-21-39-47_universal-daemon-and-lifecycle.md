@@ -592,3 +592,7 @@ PR-17 requires Back from Message information to restore the selected bubble. The
 PR-17 send and draft under the existing V20 and Stage 0.5 workspace recovery checks. Verify the owner acknowledgement clears only submitted composer state. Cover a changed draft before the reply, retained retry after interruption and revocation of protected run details for both supported project posting routes.
 
 [Delayed project acknowledgement](../../journal/2026-12-25.md#delayed-project-acknowledgement) and [second redraw](../../journal/2026-12-25.md#second-redraw-after-message-details) cover PR-17 draft, send, newline and information checks. The individual inventory now covers 165 of 309 surfaces. Keep physical acceptance separate.
+
+M0 V20, PR-07 and PR-17. [Packaged 0.2.94](../../journal/2026-12-25.md#packaged-display-with-overlapping-session-ids) confirms the details fixes but reproduced unsent text loss after navigating through the project index. Bind unsent content to the open project and thread. Preserve an unposted conversation through history and protect attachments on denial. Exercise history, commands, removal, lock and stale selection. Keep drafts display-local without durable writes or automatic submission.
+
+[Draft navigation](../../journal/2026-12-25.md#project-draft-navigation) covers the display checks for PR-07 index, paging and creation. General, rename and fork now have separate acceptance criteria. The inventory has 171 of 309 individual records. Paired packaged replay remains separate.

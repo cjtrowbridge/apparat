@@ -149,6 +149,7 @@ func (g *Game) applyLiveDirectory() {
 // Discard owner data and any older read that might restore it. Keep the user's unsent draft.
 func (g *Game) clearDeniedWorkspaceRows() {
 	w := &g.projects.workspace
+	w.withdrawDraftRuns()
 	w.choices = nil
 	w.attachment, w.attachmentLabel = "", ""
 	g.projects.chatRead = nil

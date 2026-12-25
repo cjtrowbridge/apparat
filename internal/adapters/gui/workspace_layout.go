@@ -125,6 +125,7 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		postLabel = "Send"
 	}
 	field, post := g.chatInput(c, "Message", postLabel, &w.message)
+	w.composer = field
 	if w.attachment != "" {
 		c.AddChild(g.detailText(w.attachmentLabel))
 	}
@@ -132,6 +133,9 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		return g.projects.pending == nil && g.chatModelReady() && !(w.agentThread && len(w.choices) > 0 && w.choices[len(w.choices)-1].State == "pending")
 	}
 	field.submit = func() {
+		if !field.currentDraftEditor() || w.mode != "conversation" {
+			return
+		}
 		if w.agentThread && (g.controlPendingChat(a) || g.contextMeterOverflow()) {
 			return
 		}

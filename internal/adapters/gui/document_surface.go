@@ -110,7 +110,9 @@ func (e *documentSurface) change(s string, pos int) {
 	e.anchor = pos
 	e.load(s)
 	if e.draft != nil {
-		*e.draft = s
+		if e.currentDraftEditor() {
+			*e.draft = s
+		}
 	} else {
 		e.panel.lines = strings.Split(s, "\n")
 		e.panel.confirmation = ""

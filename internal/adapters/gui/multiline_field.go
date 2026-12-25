@@ -33,7 +33,7 @@ func (g *Game) multilineInput(c *widget.Container, label string, value *string) 
 		field, ok := g.ui.GetFocusedWidget().(*widget.TextInput)
 		if ok {
 			old, _ := field.GetWidget().CustomData.(*documentSurface)
-			if old != nil && old.draft == value {
+			if old != nil && old.draft == value && old.currentDraftEditor() && old.body == *value {
 				reattachEditor(field)
 				row.AddChild(old)
 				return old
