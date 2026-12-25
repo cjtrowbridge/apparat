@@ -293,6 +293,19 @@ func (g *Game) activateFocus() {
 func (g *Game) drawFocus(dst *ebiten.Image) {
 	g.applyProjectFocus()
 	g.applyInventoryFocus()
+	b := g.planning.bubbles.focus
+	if b != nil {
+		g.planning.bubbles.focus = nil
+		if g.nav.active && g.actions.mode == "" && g.ui.GetFocusedWidget() == nil {
+			targets := g.bodyTargets()
+			for i, target := range targets {
+				if target.w == b {
+					g.focusBody(targets, i)
+					break
+				}
+			}
+		}
+	}
 	if g.nav.active && !g.nav.strip && !g.nav.gallery && g.nav.target.w == nil {
 		g.enterBody()
 	}

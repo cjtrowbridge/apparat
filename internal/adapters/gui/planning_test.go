@@ -312,13 +312,13 @@ func TestBubbleActionsAndReturn(t *testing.T) {
 		g.planningBack()
 		g.rebuildUI(g.shell.Snapshot())
 		renderNavigation(g)
+		checkBubbleReturn(t, g, tools.info.id)
 		if g.planning.current != s || g.globalDraft != "draft" {
 			t.Fatal("back lost conversation")
 		}
 		g.Close()
 	}
 }
-
 func TestPreviewAboveGear(t *testing.T) {
 	for _, size := range [][2]int{{390, 844}, {1920, 1080}} {
 		g := horizontalGame()

@@ -146,7 +146,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		}
 		message, busy := g.projectChatStatus()
 		g.chatReadStatus(bubbles, message, busy)
-		g.planning.bubbles = bubbleSelection{}
+		g.planning.bubbles = w.info.resume()
 		_, t := g.currentChatTerminal()
 		var statusBox *widget.Container
 		for i, message := range w.choices {

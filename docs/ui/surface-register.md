@@ -5262,3 +5262,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Show safe reason text and progress. Omit private paths and credentials. |
 | 27 | TestLinuxUpdateSingleActivation and TestAttachedDisplayCatalog. |
 | 28 | Daemon M0, M8 and V17. Verify actual restart separately from a queued relaunch signal. |
+
+## PR-17.info · Message information
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.info r1. |
+| 2 | Message information uses the information icon. Back to conversation returns to the transcript. |
+| 3 | Projects → project conversation → selected message → Message information. |
+| 4 | Select a user or assistant bubble, then open its information button or command. Back restores that row if present. |
+| 5 | Read measurements for this message without changing the turn, draft or queue. |
+| 6 | Shared chat details on narrow and wide consoles. No provider dependency to open recorded measurements. |
+| 7 | Requires a visible conversation with a selected turn in the current project and thread. |
+| 8 | The session owner supplies WorkspaceChoice.Detail. The client decodes the measurements when building each row. |
+| 9 | chat-message / info opens the local page. No worker command is submitted. |
+| 10 | Capture the displayed measurements at entry. Rebuild from the current conversation on return. |
+| 11 | Model call number and finish precede a two-column table. Prefill excludes cached prompt tokens. Show rates in tok/s, durations in time units and remaining keys in sorted order. |
+| 12 | The selected row exposes the information icon. The page offers Back. |
+| 13 | No additional child pages or native prompts. |
+| 14 | Omit unavailable rates. A missing metric does not imply zero work. |
+| 15 | Opening is local and immediate. |
+| 16 | Separate empty messages for prompts, replies and calls without measurements. |
+| 17 | A disconnected view can explain recorded samples only. Use Refresh conversation for newer state after reconnect. |
+| 18 | An unavailable conversation cannot supply a replacement target. Preserve normal access checks. |
+| 19 | The draft stays in the workspace. The information snapshot is local to this scope. |
+| 20 | Retain the transcript scroll fraction separately from scrolling on the information page. |
+| 21 | Tab to Message information and activate. Return to its button with keyboard navigation active. |
+| 22 | D-pad selects the button. Back reopens the matching controls, never a row at the same index in another session. |
+| 23 | Hover or tap the bubble and activate the icon. Preserve passage selection gestures. |
+| 24 | Message information is available through the selected chat-message address. Text fields keep dictation. |
+| 25 | Wrap metric keys within the detail width. Exercise 390 and 1280 pixel layouts. |
+| 26 | Give the icon its text name. Show measurements locally without logging source text. |
+| 27 | TestProjectBubbleControls and TestBubbleActionsAndReturn in internal/adapters/gui. Compare a reply with measurements against a prompt with none. |
+| 28 | GUI owner. See [bubble return](../../journal/2026-12-25.md#message-information-return). Verify the physical controller and mobile scroll behavior separately. |
+
+## PR-17.copy · Copy message and selection
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.copy r1. |
+| 2 | Copy message uses a clipboard icon. Copy selection uses a text button. |
+| 3 | Projects → project conversation → selected message. |
+| 4 | Reveal the row from a bubble. Return by dismissing the selection or selecting another bubble. |
+| 5 | Copy the source in full or the rendered passage alone, leaving the agent and shell idle. |
+| 6 | Client clipboard capability. A failing host transfer must be visible. |
+| 7 | Resolve the selected bubble within the active project and thread. Require a highlighted passage for Copy selection. |
+| 8 | The displayed message supplies original Markdown and a separate plain-text layout. |
+| 9 | chat-message / copy and copy-selection write only the local clipboard. |
+| 10 | Rebuild action availability on selection changes. Never carry highlights to another message. |
+| 11 | Copy message and Message information share the control row with optional Play and Copy selection. |
+| 12 | Copy selection is hidden until text is selected. The whole-message control remains independent. |
+| 13 | No dialog or shell paste is part of copying. |
+| 14 | On transfer failure report the host error and keep the message available for retry. |
+| 15 | No inference or network wait. Android may retry a brief foreground loss. |
+| 16 | No highlight means no passage command. Display wrapping must not rewrite the original. |
+| 17 | Copying an available message works without a fresh provider response. A failed transfer does not initiate a remote read. |
+| 18 | Recheck the active conversation. Remove actions on lock or loss of the selected message. |
+| 19 | The clipboard can outlive the app. Keep the draft unchanged. |
+| 20 | Do not refresh, append to history or change the transcript position for Copy. |
+| 21 | Ctrl+C copies the highlighted passage. A focused text field owns its own copy shortcut. |
+| 22 | D-pad reaches the selected row. Back leaves the conversation through its normal route. |
+| 23 | Drag over completed text or hold a word on touch. Distinguish text selection from vertical scroll. |
+| 24 | Copy message and Copy selection appear in the action directory only for the current selection. |
+| 25 | Exercise the row with and without playback on phone and desktop widths. |
+| 26 | Use synthetic text and an injected clipboard. Exclude copied content from diagnostics. |
+| 27 | TestProjectBubbleControls verifies formatted source. TestBubbleActionsAndReturn checks exact whitespace, selection and removal. |
+| 28 | Display owner. See [bubble return](../../journal/2026-12-25.md#message-information-return). Physical clipboard during failover remains open. |
+
+## PR-09.bubble · Project message details
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-09.bubble r1. |
+| 2 | Message information opens the selected turn’s measurements. User and reply bubbles have separate controls. |
+| 3 | Projects → checkout → conversation → message. |
+| 4 | Choose a message then its information control. Back returns to the original conversation. |
+| 5 | Explain the measurements of a specific prompt or answer without changing model settings. |
+| 6 | Shared GUI rendering. Project replies can also expose Fork here. |
+| 7 | Require a permitted project and selected thread. A global turn with a matching local ID is a different message. |
+| 8 | The session owner supplies choices via agent-chat. Prefix the turn with project and thread and append the message role. |
+| 9 | chat-message / info opens the local snapshot. Fork has a separate action. |
+| 10 | Keep detail measurements stable while open. Resolve the current row anew on Back. |
+| 11 | Use the [message measurement table](#pr-17info--message-information) including rates and raw provider counters when present. |
+| 12 | Expose Copy message and Message information for the chosen row. Gate playback by host capabilities. |
+| 13 | The child page starts with Back to conversation. It has no editable fields. |
+| 14 | Absent counters have an explanatory empty state. Do not substitute estimates. |
+| 15 | Read the existing choice with no new generation. |
+| 16 | Exercise prompts and replies with missing metrics and incomplete steps. |
+| 17 | Do not imply cached metrics describe the latest worker state. |
+| 18 | A different thread must not receive the old information action even if its turn ID matches. |
+| 19 | Keep the conversation draft. Separate this page from Global Planning Agent details. |
+| 20 | The information page has its own scroll. On return reuse the saved position for the matching row. |
+| 21 | Tab to the row and open the information icon. Keyboard focus should return to that control. |
+| 22 | Back resolves the same project, thread, turn and role before restoring directional focus. |
+| 23 | Pointer and touch may select the row without engaging directional focus. |
+| 24 | The selected message supplies the information action. Focused editors own dictation. |
+| 25 | Check project layout at 390 and 1280 pixels with the composer still present on return. |
+| 26 | Show numeric measurements without including body text in diagnostics. |
+| 27 | TestProjectBubbleControls checks the draft, controls, measurement count and reused turn ID. TestProjectChatViewport covers keyboard heights. |
+| 28 | GUI owner. [Return checks](../../journal/2026-12-25.md#message-information-return) use synthetic data. Confirm physical D-pad behavior separately. |
+
+## PR-09.playback · Read a project message aloud
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-09.playback r1. |
+| 2 | Play and Stop appear on a selected project bubble with a supported player. |
+| 3 | Projects → project conversation → selected user or reply row. |
+| 4 | Select the message and start or stop reading. Stay in the open conversation. |
+| 5 | Hear the selected message while the agent continues to work independently. |
+| 6 | The Android host provides PlayMessage and MessagePlaying. A host missing either callback omits the button. |
+| 7 | Require a visible nonblank source for the addressed project and thread. |
+| 8 | The client owns playback. Use the selected passage layout or matching preview when available. |
+| 9 | chat-message / play and stop target the selected row. Neither operation writes to the checkout. |
+| 10 | Poll the player for completion. Reattach the Stop button only to the same playing ID. |
+| 11 | Check prompts, Markdown replies and available preview separately. |
+| 12 | Play changes to Stop. Switching messages stops the previous player before starting the next. |
+| 13 | No model, shell or permissions dialog opens. |
+| 14 | If speech cannot start, the inactive host status must restore Play. |
+| 15 | The button reflects the current reading until the host reports inactive. |
+| 16 | No speakable text means no new request. Omit the control without a player. |
+| 17 | Packaged playback does not need the owner to synthesize audio. |
+| 18 | Drop the playing row on removal. An old Play action cannot follow a reused turn into another thread. |
+| 19 | Keep the draft, pending generation and job ID. Playback is local and transient. |
+| 20 | Restore Stop through a redraw when the same target is still present. |
+| 21 | The selected row participates in the shared keyboard order. |
+| 22 | D-pad should reach Play and activate Stop on the same row. |
+| 23 | Tap to select the row and then activate playback. Preserve text selection. |
+| 24 | Play message and Stop reading message use the same local handlers. |
+| 25 | Check the 64 by 44 minimum button on narrow and wide layouts. |
+| 26 | No audio, preview or message text in diagnostic output. |
+| 27 | TestProjectBubbleControls uses simulated callbacks while a second turn remains pending. TestChatSpeech checks natural completion and replacement. |
+| 28 | Display and Android owners. [Return checks](../../journal/2026-12-25.md#message-information-return) do not measure device audio. |
+
+## PR-17.playback · Playback while a turn is pending
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-17.playback r1. |
+| 2 | Play toggles to Stop on the speaking message. |
+| 3 | Conversation → selected message → Play. |
+| 4 | Start with an earlier reply while another request is running. Activate Stop on the same row. |
+| 5 | Stop speech and preserve the active generation, composer draft and selected thread. |
+| 6 | Requires both host callbacks. The Android player is local to the display. |
+| 7 | Resolve the current conversation and selected message before invocation. |
+| 8 | Use the rendered passage text for a completed response. Match preview by job ID. |
+| 9 | PlayMessage receives text to start and an empty string to stop. Model cancellation uses a separate command. |
+| 10 | Poll MessagePlaying and reset button state on completion. A changed thread invalidates the target. |
+| 11 | Independent controls for the speaking row and running turn. |
+| 12 | Stop reading message is available for the active message. Select a different one to replace playback. |
+| 13 | No confirmation or navigation is needed to stop local speech. |
+| 14 | Verify an unavailable callback removes Play. Reject stale command addresses. |
+| 15 | Check Play before starting, Stop while active and Play after completion. |
+| 16 | A blank source cannot start playback. A missing preview falls back to the displayed source. |
+| 17 | A local player finishing cannot report remote completion. |
+| 18 | Remove the target when the conversation is no longer present. |
+| 19 | No playback state belongs in the persisted job, approval or terminal record. |
+| 20 | Do not replay the text on refresh. Check active and removed rows through a rebuild. |
+| 21 | Use Tab to reach the playback control without changing the composer. |
+| 22 | Controller activation toggles one control. Back retains the normal page hierarchy. |
+| 23 | Use the row button without triggering submit, steering or text selection. |
+| 24 | Distinguish Stop reading message from a turn command. Preserve dictation mode while editing. |
+| 25 | Check narrow and wide layouts in [project playback](#pr-09playback--read-a-project-message-aloud) and [global playback](#ag-01playback--read-a-global-message-aloud). |
+| 26 | Keep the selected message and synthesized samples inside the display process and host playback path. |
+| 27 | TestChatSpeech, TestProjectBubbleControls and TestChatComposerPendingControlsAndContext cover the two independent state changes. |
+| 28 | Display owner. See [bubble return](../../journal/2026-12-25.md#message-information-return). Device listening remains a separate check. |

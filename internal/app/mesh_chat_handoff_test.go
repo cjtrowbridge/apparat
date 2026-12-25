@@ -4,9 +4,12 @@ package app
 
 import (
 	"context"
+	"net"
+	"slices"
 	"testing"
 	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -14,12 +17,18 @@ import (
 func TestMeshChatHandoff(t *testing.T) {
 	for _, pool := range []string{"Chat Pool", "Project Pool", "Client cancellation"} {
 		t.Run(pool, func(t *testing.T) {
-			exerciseChatHandoff(t, pool)
+			exerciseChatHandoff(t, pool, false)
+		})
+		if pool == "Client cancellation" {
+			continue
+		}
+		t.Run(pool+" Stop", func(t *testing.T) {
+			exerciseChatHandoff(t, pool, true)
 		})
 	}
 }
 
-func exerciseChatHandoff(t *testing.T, pool string) {
+func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
 	ctx := t.Context()
 	dir := t.TempDir()
 	user := workspaceActor{person: identity.NewPersonal(dir), device: fixtureDevice(t)}
@@ -110,26 +119,33 @@ func exerciseChatHandoff(t *testing.T, pool string) {
 	if err == nil {
 		t.Fatal("task reachable without either bridge")
 	}
-	provider.release()
-	if !<-done {
-		t.Fatal("dispatch failed during path loss")
+	wantText, wantStop, state, label, finish := "OK", "", "assistant", "OK", "stop"
+	if stop {
+		stopRoutedTurn(t, nodes, roster, running.Job, relay, backup, done)
+		relay.Keys.Lock()
+		wantText, wantStop, state, label, finish = "", domain.UserStopped, "stopped", domain.UserStopped, "cancelled"
+	} else {
+		provider.release()
+		if !<-done {
+			t.Fatal("dispatch failed during path loss")
+		}
+		n.reconcileChatWork(ctx, work[0])
+		n.reconcileChatWork(ctx, work[0])
 	}
-	n.reconcileChatWork(ctx, work[0])
-	n.reconcileChatWork(ctx, work[0])
 	transcript := func() {
 		t.Helper()
 		if pool == "Chat Pool" {
 			q := domain.InferenceCommand{Operation: "global-get", Global: domain.GlobalRequest{Session: id}}
 			reply, e := home.c.Inference(ctx, q)
 			mustInference(t, e)
-			if reply.Artifact == nil || len(reply.Artifact.Session.Turns) != 1 || reply.Artifact.Session.Turns[0].Reply != "OK" {
+			if reply.Artifact == nil || len(reply.Artifact.Session.Turns) != 1 || reply.Artifact.Session.Turns[0].Reply != wantText || reply.Artifact.Session.Turns[0].Stopped != wantStop {
 				t.Fatal("routed global transcript mismatch")
 			}
 			return
 		}
 		reply, e := home.c.Workspace(ctx, domain.WorkspaceRequest{Action: "agent-chat", ProjectID: work[0].Project, Path: ".", ID: id, Thread: id})
 		mustInference(t, e)
-		if len(reply.Choices) != 2 || reply.Choices[1].State != "assistant" || reply.Choices[1].Label != "OK" {
+		if len(reply.Choices) != 2 || reply.Choices[1].State != state || reply.Choices[1].Label != label {
 			t.Fatal("routed project transcript mismatch")
 		}
 	}
@@ -153,7 +169,7 @@ func exerciseChatHandoff(t *testing.T, pool string) {
 	for i, w := range nodes {
 		record, e := w.p.db.InferenceRecord(ctx, job)
 		mustInference(t, e)
-		if record.State != "finished" || record.Claim != running.Claim || record.Output == nil || record.Output.Text != "OK" {
+		if record.State != "finished" || record.Claim != running.Claim || record.Output == nil || record.Output.Text != wantText || record.Output.Finish != finish {
 			t.Fatal("receipt", i, record.State, record.Claim == running.Claim, record.Output != nil, provider.calls.Load())
 		}
 		if w.p.dispatchNext(ctx) {
@@ -162,7 +178,7 @@ func exerciseChatHandoff(t *testing.T, pool string) {
 	}
 	session, err = n.Chat(ctx, work[0].Project, id)
 	mustInference(t, err)
-	if len(session.Turns) != 1 || session.Turns[0].Reply != "OK" || provider.calls.Load() != 1 {
+	if len(session.Turns) != 1 || session.Turns[0].Reply != wantText || session.Turns[0].Stopped != wantStop || provider.calls.Load() != 1 {
 		t.Fatal("unexpected transcript or provider count", provider.calls.Load())
 	}
 }
@@ -283,5 +299,94 @@ func TestMissingOwnerConfirmation(t *testing.T) {
 	mustInference(t, err)
 	if status.State != "finished" || len(status.Status.Awaiting) != 0 {
 		t.Fatal("finished task still waiting")
+	}
+}
+
+// Interrupt the third worker before Stop reaches the session home. The home
+// must keep the cancellation until the same peer returns at a new address.
+func stopRoutedTurn(t *testing.T, nodes []inferenceFixture, roster domain.InferenceRoster, job domain.InferenceJob, relay, backup *Runtime, done <-chan bool) {
+	t.Helper()
+	ctx := t.Context()
+	home, observer := nodes[0], nodes[2]
+	a := job.Packet.ChatAddress
+	stop := func() error {
+		if a.Project == "global/"+job.User {
+			g := domain.GlobalRequest{Session: a.Session, Turn: a.Turn, Thinking: "false"}
+			_, err := home.c.Inference(ctx, domain.InferenceCommand{Operation: "global-control", Global: g})
+			return err
+		}
+		_, err := home.c.Workspace(ctx, domain.WorkspaceRequest{ProjectID: a.Project, Path: ".", Action: "agent-control", Thread: a.Session, Base: a.Turn, Thinking: "false"})
+		return err
+	}
+	if stop() == nil {
+		t.Fatal("accepted Stop without a bridge")
+	}
+	work, err := home.p.db.ChatWork(ctx)
+	mustInference(t, err)
+	if len(work) != 1 || work[0].ChatAddress != a {
+		t.Fatal("missing pending turn")
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	t.Cleanup(func() {
+		_ = l.Close()
+	})
+	observer.stop()
+	mustInference(t, backup.Keys.Unlock(""))
+	mustInference(t, stop())
+	mustInference(t, stop())
+	n := home.p.runtime
+	n.reconcileChatWork(ctx, work[0])
+	select {
+	case ok := <-done:
+		if !ok {
+			t.Fatal("executor failed to return cancellation")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("remote provider still running")
+	}
+	pending, err := home.p.db.ChatWork(ctx)
+	mustInference(t, err)
+	if len(pending) != 1 || pending[0].ChatAddress != a {
+		t.Fatal("lost cancellation before the last acknowledgement")
+	}
+	for i, w := range nodes {
+		got, e := w.p.db.GenerationCancelled(ctx, job)
+		mustInference(t, e)
+		if got != (i != 2) {
+			t.Fatal("wrong cancellation before recovery", i)
+		}
+	}
+	backup.Keys.Lock()
+	mustInference(t, relay.Keys.Unlock(""))
+	mustInference(t, stop())
+	p := observer.p
+	server := httpapi.ServeWorkerListener(l, p.runtime.config.ArtifactsDir, p.db, p.keys, httpapi.WorkerSurface{Inference: p, Inventory: p.inventory, Workspace: p.runtime.serveWorkspace, Metrics: &p.runtime.observations})
+	t.Cleanup(func() {
+		_ = server.Close()
+	})
+	roster.Peers = slices.Clone(roster.Peers)
+	for i, peer := range roster.Peers {
+		if peer.ID == p.self {
+			roster.Peers[i].Address = l.Addr().String()
+		}
+	}
+	if roster.Revision() != job.Revision {
+		t.Fatal("address change altered membership")
+	}
+	for _, node := range nodes {
+		mustInference(t, node.p.install(ctx, roster))
+	}
+	n.reconcileChatWork(ctx, pending[0])
+	left, err := home.p.db.ChatWork(ctx)
+	mustInference(t, err)
+	got, err := p.db.GenerationCancelled(ctx, job)
+	mustInference(t, err)
+	if len(left) != 0 || !got {
+		t.Fatal("pending cancellation did not drain")
+	}
+	_, err = n.DeliverChatOutput(ctx, a, job.Packet.Job, domain.ChatOutput{Finish: "stop", Text: "late"})
+	if err == nil {
+		t.Fatal("late answer accepted for stopped turn")
 	}
 }

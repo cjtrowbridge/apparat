@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0291). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0292). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -948,3 +948,7 @@ Stage 0.5–0.6 · Route a real global or project session request from a synthet
 [Two bridges during chat execution](../../journal/2026-12-25.md#two-bridges-during-chat-execution) verified both transcripts and the independent provider count on isolated Linux. [Two reconciliation cycles](../../journal/2026-12-25.md#two-reconciliation-cycles) verified authorization changes, compacted history and delayed views. Keep the physical role change, live project handoff and independent hardware count open.
 
 [Missing admission](../../journal/2026-12-25.md#missing-admission-during-an-active-route) covers Stage 0.6 progress for an absent client voter packet and an absent owner packet. Both checks withheld dispatch until admission. The client case also recovered Stop through the alternate and checked the same cancelled attempt on three workers. Physical acceptance remains separate.
+
+Stage 0.5–0.6 next check under ROADMAP cluster connectivity and queue recovery. Exercise the documented Stop behavior in both scopes with an offline member, two GUI paths, a changed worker address and a late reply. Use disposable identities. Distinguish the saved user decision from delivery to every replica.
+
+[Stop with an offline replica](../../journal/2026-12-25.md#stop-with-an-offline-replica) passed twice in both scopes. This covers the isolated session control and changed listener cases. It does not establish discovery of a physical move.

@@ -580,3 +580,9 @@ M0 / M8 and V17 · [0.2.90 Android callback review](../../journal/2026-12-25.md#
 [One foreground APK request](../../journal/2026-12-25.md#one-foreground-apk-request) passed the offline transfer and handoff checks. SH-03 now has all six records. Physical permission and in-app installer cases remain open.
 
 [0.2.91 delivery and update surfaces](../../journal/2026-12-25.md#0291-delivery-and-update-surfaces) separates the five SE-01 records from actual platform installation. Ten race tests passed. The inventory now has 157 of 309 individual records.
+
+M0, PR-09 and PR-17. Verify the existing display-owned message actions in project and global chat with injected clipboard and player callbacks. Check narrow and wide controls, pending generation, stale selection and return from information. Keep device audio and physical clipboard evidence separate.
+
+PR-17 requires Back from Message information to restore the selected bubble. The current global check asserts only the draft and session. Verify both scopes with the original identity, scroll and controller selection, including duplicate turn IDs across different threads. Separate information state across the tabs and clear stale return targets.
+
+[Message information return](../../journal/2026-12-25.md#message-information-return) adds the PR-09 bubble and playback requirements and PR-17 copy, information and playback records. This brings the detailed inventory to 162 of 309. Both scope checks used injected display callbacks. Keep the hardware, active generation and cross-device acceptance checks distinct.

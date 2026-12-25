@@ -47,7 +47,7 @@ type planningUI struct {
 	divider                    *widget.Widget
 	terminals                  map[modelAddress]*chatTerminalPane
 	bubbles                    bubbleSelection
-	info                       bubbleDetail
+	info                       bubbleInspector
 	sync                       planningSync
 	modelButton                *widget.Button
 	picker                     modelPicker
@@ -142,6 +142,7 @@ func (g *Game) planningBack() {
 		return
 	}
 	if g.planning.page == "rename" || g.planning.page == "bubble-info" {
+		g.planning.info.returning = g.planning.page == "bubble-info"
 		g.openPlanning(g.planning.current)
 		return
 	}

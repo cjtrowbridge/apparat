@@ -245,7 +245,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `cluster_hardware.go`: Builds the leading Cluster Status hardware scorecard and responsive metric grid. Totals include last known capacity. Mark saved, stale or retrying contributions while keeping devices with no measurements in a separate count. Devices and hardware share the same per-device reports.
 
-- `chat_details.go`: implements selected and hovered bubble actions, exact-source clipboard copy and per-step metric tables for global and project conversations. Missing provider counters are omitted. Prefill throughput excludes cached prompt tokens when Ollama supplies that count.
+- `chat_details.go`: implements selected and hovered bubble actions, exact-source clipboard copy and per-step metric tables for global and project conversations. Each chat scope holds its own measurements and scroll position while Message information is open. On Back the next transcript resolves the original message ID and restores the row, including directional focus on its information button. Missing provider counters are omitted. Prefill throughput excludes cached prompt tokens when Ollama supplies that count.
 
 - `chat_preview.go`: Follows only the open global or project chat and updates preview text above its progress gear.
 
@@ -335,7 +335,7 @@ TestRecommendedMatrix exercises recommended tags, Copy and Download confirmation
 
 chat_speech.go binds the Android message player to the selected bubble, retains its ID across rebuilds, and clears it on platform completion, removal or PTT. chat_speech_test.go checks the shared controls with a fake host at phone and desktop widths. Run TestChatSpeech with the GUI tests. Missing hosts omit playback.
 - `chat_speech.go`: Message speech actions and completion.
-- `chat_speech_test.go`: Message speech regression tests.
+- `chat_speech_test.go`: TestProjectBubbleControls verifies project copy, speech during a pending job, return focus, draft retention and stale commands after a thread change. TestChatSpeech covers replacement, completion and removal in global chat. Use the gui tag and a virtual display. The clipboard and audio callbacks are simulated.
 
 `workspace_live.go` prioritizes explicit withdrawal over queued updates. `projects.go` drops an outstanding reply and `workspace.go` resumes watching after a successful reload. Run `TestVisibleWorkspaceWithdrawal` in `workspace_layout_test.go` under Xvfb to check narrow and wide views.
 - `device_alerts.go`: renders incoming requests on Cluster with a tab badge and explicit decisions. Stale actions cannot approve a replacement request.

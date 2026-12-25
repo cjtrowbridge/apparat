@@ -33,9 +33,30 @@ type bubbleTools struct {
 	copy, open func()
 	passage    *selectablePassage
 }
+
+// Each scope owns its information page. Keep measurements, never callbacks
+// into a detached transcript. Resolve the message again on the first return.
+type bubbleInspector struct {
+	bubbleDetail
+	top       float64
+	returning bool
+}
+
+func (i *bubbleInspector) resume() bubbleSelection {
+	var selection bubbleSelection
+	if i.returning {
+		selection.restoreID, selection.top = i.id, i.top
+	}
+	*i = bubbleInspector{}
+	return selection
+}
+
 type bubbleSelection struct {
-	current *bubbleTools
-	pinned  bool
+	restoreID string
+	top       float64
+	focus     *widget.Button
+	current   *bubbleTools
+	pinned    bool
 }
 
 func (s *bubbleSelection) show(next *bubbleTools, pin bool) {
@@ -60,12 +81,18 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 		g.copyDocument(source)
 	}}
 	tools.open = func() {
-		g.planning.info = detail
+		page := bubbleInspector{bubbleDetail: bubbleDetail{id: detail.id, steps: detail.steps, user: detail.user}}
+		pane := g.planning.jumpPane
+		if pane != nil {
+			page.top = pane.ScrollTop
+		}
 		if g.inWorkspace() {
+			g.projects.workspace.info = page
 			g.projects.workspace.mode = "bubble-info"
 			g.layoutDirty = true
 			return
 		}
+		g.planning.info = page
 		g.planningPage("bubble-info")
 	}
 	selectBubble := func() {
@@ -108,7 +135,8 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 	tools.row = planningColumn()
 	b.AddChild(tools.row)
 	buttons := controlRow(tools.row)
-	buttons.AddChild(g.planningIcon("1f4cb", "Copy message", tools.copy), g.planningIcon("2139", "Message information", tools.open))
+	information := g.planningIcon("2139", "Message information", tools.open)
+	buttons.AddChild(g.planningIcon("1f4cb", "Copy message", tools.copy), information)
 	g.messageSpeechButton(buttons, tools, source)
 	if detail.toggle != nil {
 		g.projectButton(tools.row, detail.progress, detail.toggle)
@@ -125,7 +153,11 @@ func (g *Game) bubbleControls(b *widget.Container, source string, width int, use
 		p.copy.GetWidget().SetVisibility(widget.Visibility_Hide)
 	}
 	tools.row.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
-	if tools.play != nil && g.planning.speech.id == detail.id {
+	selection := &g.planning.bubbles
+	if selection.restoreID == detail.id {
+		selection.focus = information
+		selection.show(tools, true)
+	} else if tools.play != nil && g.planning.speech.id == detail.id {
 		g.planning.bubbles.show(tools, true)
 	}
 	b.GetWidget().CursorEnterEvent.AddHandler(func(any) {

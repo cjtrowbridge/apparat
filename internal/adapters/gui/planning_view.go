@@ -118,7 +118,7 @@ func (g *Game) planningChatBody() *widget.Container {
 	if p.page == "bubble-info" {
 		c := planningColumn()
 		back := g.planningIcon("1f519", "Back to conversation", g.planningBack)
-		g.bubbleTable(c, p.info)
+		g.bubbleTable(c, p.info.bubbleDetail)
 		page := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(1), widget.GridLayoutOpts.Stretch([]bool{true}, []bool{false, true}))))
 		page.AddChild(back, g.planningScroll(c))
 		return g.globalChatDetail(s, page)
@@ -172,7 +172,7 @@ func (g *Game) planningChatBody() *widget.Container {
 	if !busy || s.Pending() == "" {
 		g.chatReadStatus(conversation, message, busy)
 	}
-	p.bubbles = bubbleSelection{}
+	p.bubbles = p.info.resume()
 	a, t := g.currentChatTerminal()
 	for _, turn := range s.Turns {
 		info := bubbleDetail{job: turn.PendingJob(), id: s.ID + "/" + turn.ID, steps: turn.Measurements()}

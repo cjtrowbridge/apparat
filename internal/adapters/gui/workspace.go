@@ -26,6 +26,7 @@ type workspaceReply struct {
 	err     error
 }
 type workspacePanel struct {
+	info                                         bubbleInspector
 	contextOverride                              int
 	thinkingOverride                             domain.ThinkingLevel
 	contextUsage                                 domain.ContextUsage

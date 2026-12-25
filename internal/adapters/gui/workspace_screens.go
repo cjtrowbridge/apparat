@@ -89,6 +89,7 @@ func (g *Game) workspaceBack() {
 	case "output", "output-options":
 		g.workspaceGo("result", "")
 	case "bubble-info":
+		w.info.returning = true
 		w.mode = "conversation"
 		g.layoutDirty = true
 		return
@@ -129,7 +130,7 @@ func (g *Game) openWorkspaceTab(mode, action string) {
 func (g *Game) workspaceScreen(c *widget.Container, w *workspacePanel) {
 	if w.mode == "bubble-info" {
 		c.AddChild(g.planningIcon("1f519", "Back to conversation", g.workspaceBack))
-		g.bubbleTable(c, g.planning.info)
+		g.bubbleTable(c, w.info.bubbleDetail)
 		return
 	}
 	btn := func(label string, fn func()) {

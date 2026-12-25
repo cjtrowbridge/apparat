@@ -13,6 +13,10 @@ import (
 )
 
 func (g *Game) chatTranscript(p *widget.ScrollContainer) widget.PreferredSizeLocateableWidget {
+	selection := &g.planning.bubbles
+	if selection.focus != nil {
+		p.ScrollTop = selection.top
+	}
 	layer := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewAnchorLayout()))
 	p.GetWidget().LayoutData = widget.AnchorLayoutData{StretchHorizontal: true, StretchVertical: true}
 	layer.AddChild(p)
