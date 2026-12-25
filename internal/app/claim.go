@@ -53,12 +53,16 @@ func (node *Runtime) authenticateWorker(ctx context.Context, network, host strin
 		return "", errors.New("cannot reconnect a retired worker identity")
 	}
 	if pin != "" && pin != observed {
-		return "Updated the approved worker identity.", node.reviewReplacement(ctx, dialog, pin, observed, address)
+		err = node.reviewReplacement(ctx, dialog, pin, observed, address)
+		if err != nil {
+			return "", err
+		}
+		return "Updated the approved worker identity.", nil
 	}
 	if pin == "" {
 		message := "Compare the worker fingerprint from installation with the one presented by " + host + ":\n" + observed + "\nConnect with your saved Apparat identity?"
 		if !approveTrust(dialog, "Authenticate "+host, message) {
-			return "", errors.New("worker kept disconnected")
+			return "", domain.ErrWorkerDeclined
 		}
 		pin = observed
 	}

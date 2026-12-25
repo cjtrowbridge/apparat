@@ -8,6 +8,10 @@ var ErrNotFound = errors.New("service not found")
 var ErrConflict = errors.New("service revision changed")
 var ErrUnavailable = errors.New("node not ready")
 
+// Only these two worker review failures are suitable for the attached UI.
+var ErrWorkerDeclined = errors.New("worker kept disconnected")
+var ErrWorkerReviewChanged = errors.New("worker details or access changed. Check the worker again")
+
 type Service struct {
 	ID           string       `json:"id"`
 	Name         string       `json:"name"`

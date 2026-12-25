@@ -1154,7 +1154,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 10 | Editing the trimmed value changes the catalog target. Ignore stale actions. |
 | 11 | One endpoint field followed by the check button. No sorting. |
 | 12 | Empty input cannot start a check. Only a nonblank value offers the catalog action. |
-| 13 | First contact opens inline trust. An unexpected signer requires replacement review. |
+| 13 | First contact uses inline trust on the direct display and a daemon-owned native question on attached Linux. An unexpected signer requires replacement review. |
 | 14 | Malformed input must leave a way back to edit. Compare a valid current fingerprint. |
 | 15 | Checking worker identity… precedes the response. |
 | 16 | An empty field permits browsing. No result implies no new authority. |
@@ -1187,7 +1187,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 10 | Recheck the active question. On success request synchronization. |
 | 11 | Display the target, fingerprint and explicit choices. Preserve all key characters. |
 | 12 | Keep disconnected and I verified the fingerprint. No implicit acceptance. |
-| 13 | Inline review belongs to this probe. Changed identities follow replacement review. |
+| 13 | Inline review belongs to this probe. Attached Linux uses the daemon’s native dialog. Changed identities follow replacement review. |
 | 14 | Absent, cancelled or unrecognized answers do not approve. |
 | 15 | Checking worker identity… changes to Finishing claim… after a decision. |
 | 16 | A missing fingerprint must not present a successful registration. |
@@ -1213,8 +1213,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 3 | Claim or Check my access → changed worker key |
 | 4 | Review the mismatch from the selected worker. Return without replacing the key on refusal. |
 | 5 | Replace only the reviewed registration after independent verification. |
-| 6 | The inline claim and the access check use the same runtime review. |
-| 7 | Require administrator status. A non-owner administrator needs independent confirmation from another pinned worker. |
+| 6 | The inline claim, native Linux prompt and access check use the same runtime review. |
+| 7 | Require administrator status. A non-owner administrator needs confirmation from the same independently pinned worker before and after the choice. |
 | 8 | The personal directory, access generation, old device replica and current worker govern acceptance. |
 | 9 | ReplaceWorkerPin changes the local key and address and clears old measurements. Historical receipts retain their signer. |
 | 10 | Compare the original access generation before login and commit. Recheck registration and device authority in the update. |
@@ -1234,8 +1234,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Do not reuse a claim-decision address after the probe changes. |
 | 25 | Verify both keys and the final choice remain reachable at narrow and wide widths. |
 | 26 | Label saved and presented values independently. Keep their values private. |
-| 27 | TestWorkerReplacementReview, TestApprovedWorkerReplacementPersists and TestClaimAddressLifetime. |
-| 28 | Worker trust and persistence owners. Check independent administrator and physical input paths separately. |
+| 27 | TestWorkerReplacementReview, TestIndependentWorkerConfirmation, TestApprovedWorkerReplacementPersists, TestAttachedClaimOutcome and TestClaimAddressLifetime. |
+| 28 | Worker trust and persistence owners. Independent administrator tests use disposable workers. Physical input and platform checks remain open. |
 
 ## CL-05.pairing · Personal device pairing entry
 
@@ -1335,3 +1335,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Label each key by role. Never capture the password or transferred archive. |
 | 27 | TestDeviceRequestExchange and TestDiscoverySessionReplacement cover transport and candidate lifetime. |
 | 28 | Identity owner. Test physical interruption during import and native assistive input separately. |
+
+## CL-06.hardware · Hardware identity
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-06.hardware r1 |
+| 2 | Selected device name and System resources. Device selector carries capability icons. |
+| 3 | Cluster / Devices / selected device, above resource rows. |
+| 4 | Select the local or worker record. Back returns to the directory. |
+| 5 | Associate measured capacity with the correct installation. |
+| 6 | Local report or authenticated worker on a capable client. |
+| 7 | Match the installation ID or worker fingerprint under the active identity. |
+| 8 | ServiceProjection local and remote inventory, Observed time. |
+| 9 | Read only. The adjacent participation toggle is separate. |
+| 10 | Reconcile membership on a new projection and drop withdrawn reports. |
+| 11 | Host, endpoint, fingerprint, cluster and synchronization for a worker. CPU count and OS/architecture follow the observation. |
+| 12 | Selector chooses one installation. No hardware edit. |
+| 13 | Resource table and capability cards follow in place. |
+| 14 | A changed name must preserve the fingerprint. Avoid merging names. |
+| 15 | Expect the selected host before capacity arrives. |
+| 16 | No authenticated resource report available. Preserve unknown fields. |
+| 17 | Retain an authorized observation with its stale marker. |
+| 18 | Discard the old report on lock or removal. Suppress paused, incompatible and denied reports. |
+| 19 | No draft. Refresh does not rename the worker. |
+| 20 | Scroll the same detail pane through sibling cards. |
+| 21 | Select through the directory. Tab reaches actual controls. |
+| 22 | D-pad selects the host and Back returns to the list. |
+| 23 | Tap the selector and scroll vertically inside detail. |
+| 24 | Device destination opens the record. No separate CPU command. |
+| 25 | Back above identity on narrow screens. Keep directory alongside details on wide screens. |
+| 26 | Ensure readable last contact and keep identifiers out of logs. |
+| 27 | TestInventoryDeviceView, TestCaptureInventoryDevice, TestWorkerPresence |
+| 28 | GUI inventory fixture. Verify accessible names and changed endpoints on physical clients. |
+
+## CL-06.providers · Provider status and port setup
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-06.providers r1 |
+| 2 | Text Generation, Decision Generation, Image Generation, Text-to-Speech, Speech-to-Text and Video Generation. Port page titled Configure Ollama. |
+| 3 | Cluster / device / Text Generation / port editor. |
+| 4 | Configure Ollama port or Change Ollama port via card or directory. Back retains the host. |
+| 5 | Probe the selected installation and publish its model inventory after a successful check. |
+| 6 | Local observed inventory or an eligible remote worker. Four discovery placeholders remain. |
+| 7 | Remote administrator with current access. Hide setup during retry and while healthy. |
+| 8 | Runtime inventoryPage reads the current worker again. Local inventory uses its own service. |
+| 9 | configure-ollama opens settings. Test and save port runs the loopback probe for this installation. |
+| 10 | Notify service manager after the probe and replace the observation. |
+| 11 | Provider version, configuration, last problem and models appear in separate capability cards. |
+| 12 | Loopback port defaults to the saved port or 11434. |
+| 13 | Child input and submit button. No OS prompt. |
+| 14 | Allow integers 1 through 65535. Reject a stale account or lost administrator rights on submit. |
+| 15 | Await inventory before reporting health. |
+| 16 | Distinguish no reported models from unimplemented discovery. |
+| 17 | Keep last contact during automatic retry. Do not start another probe through a stale control. |
+| 18 | Close remote editor and drop pending response on pause, denial, removal or demotion. |
+| 19 | Back abandons unsent port input. Check persisted state on reopen. |
+| 20 | Use the latest observation for a new visit. Avoid replacing input during edits. |
+| 21 | Focus Loopback port first. Verify Tab and Shift+Tab through submit and Back. |
+| 22 | D-pad and A activate permitted controls. B cancels. |
+| 23 | Tap the control in Text Generation. Do not activate it from a scroll. |
+| 24 | Re-resolve configure-ollama for this device. Dictate only while editing. |
+| 25 | Check full-width and split layouts with the keyboard visible. |
+| 26 | Expose status as text. Keep internal service responses out of diagnostics. |
+| 27 | TestProviderControlWithdrawal, TestInventoryDeviceView, TestInterruptedWorkerPresentation |
+| 28 | GUI and runtime owners. Physical save and reopen with a disposable provider remain open. |
+
+## CL-06.models · Model rows
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-06.models r1 |
+| 2 | Text Generation and Decision Generation, table headed Model. |
+| 3 | Cluster / device / capability card. |
+| 4 | Select device then scroll to the capability. Back returns to Devices. |
+| 5 | Distinguish an installed model from a loaded instance and its active context. |
+| 6 | Ollama inventory with text or decision reports. |
+| 7 | Visible device report. Viewing does not require port management. |
+| 8 | Inventory models in report order, eligibility and observation time. |
+| 9 | Read only. Model distribution uses its own controls. |
+| 10 | Rebuild cells after model or availability updates. |
+| 11 | Model, Status, Size GiB, Default context, Native context, Loaded context. |
+| 12 | Columns arrows scroll horizontally. No model selected by default. |
+| 13 | No dialog or editor within a row. |
+| 14 | Show Loaded context only for loaded instances. Unknown counts use a dash. |
+| 15 | Wait for a report before listing text models. |
+| 16 | Show no decision models or no text models when reported empty. |
+| 17 | Retained rows during retry do not assert current routing readiness. |
+| 18 | Withdraw the device report on loss of access. A demoted reader retains permitted data. |
+| 19 | No changes to selection defaults or deployment. |
+| 20 | Vertical pane owns cards. Keep columns aligned on horizontal scroll. |
+| 21 | Reach column buttons without focusing each literal value. |
+| 22 | Move between buttons and activate with A. Back exits device detail. |
+| 23 | Pan the table independently of the tab strip. |
+| 24 | Navigate to device. No install or inference operation from a row. |
+| 25 | Wrap long names and test first and last contexts at both widths. |
+| 26 | Expose Installed and Loaded as text. Avoid logging private model names. |
+| 27 | TestCaptureInventoryDevice, TestInventoryDeviceView, TestInterruptedWorkerPresentation |
+| 28 | GUI inventory owner. Check final column and rotation on a physical phone. |
+
+## CL-06.resources · Resource measurements
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-06.resources r1 |
+| 2 | System resources, table headed Resource. |
+| 3 | Cluster / device / System resources. |
+| 4 | Select device and scroll past device status. Back restores the selector. |
+| 5 | Read measured usage and remaining capacity in consistent units. |
+| 6 | Requires a timestamped resource observation. |
+| 7 | Device report visible in the active session. |
+| 8 | NodeResources with local timestamp and optional CPU utilization. |
+| 9 | Display only. No reservation or scheduling change. |
+| 10 | Replace measurements on the next authorized report. |
+| 11 | Resource, Used GiB, Available GiB, Total GiB for RAM, Swap, GPU VRAM and disks. |
+| 12 | Columns buttons change the viewport only. |
+| 13 | No row child. Provider cards follow the table. |
+| 14 | Check zero versus missing capacity. Suppress a total when unreported. |
+| 15 | Show no authenticated report until the first sample. |
+| 16 | RAM and Swap retain unknown cells. GPU and disk rows depend on reports. |
+| 17 | Mark old observations stale and refresh on reconnection. |
+| 18 | Remove measurements on lock or denied access. A paused host has no active report. |
+| 19 | No editable values or persistence from this table. |
+| 20 | Retain the device on refresh. No server paging. |
+| 21 | Tab to Columns arrows. Check keyboard activation. |
+| 22 | D-pad and A scroll columns. B returns from details. |
+| 23 | Horizontal pan over the grid must not change tabs. |
+| 24 | Parent device command only. Column values are read only. |
+| 25 | Compare narrow and wide table headers with body cells. |
+| 26 | Use unit headings and a textual stale label. Protect local volume names. |
+| 27 | TestCaptureInventoryDevice, TestInventoryDeviceView, TestClusterHardwareTotals |
+| 28 | GUI owner. Physical checks still need a full multi-disk report and final column. |
+
+## CL-06.usage · Per-device inference usage
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-06.usage r1 |
+| 2 | Text Generation, device name and Tasks Completed. |
+| 3 | Cluster / Text Generation / device card, separate from the device resource table. |
+| 4 | Open the capability selector. Back returns to Cluster. |
+| 5 | Compare lifetime prompts and measured rates on each reporting device. |
+| 6 | Requires a reported text model and eligible inventory. |
+| 7 | Authorized readers including non-admin members. Exclude paused, denied and incompatible workers. |
+| 8 | Use the larger reported prompt count from device and inventory. Benchmark rates come from inference status. |
+| 9 | Read only. Viewing does not run a benchmark. |
+| 10 | Refresh after usage or benchmark changes. Remove ineligible cards. |
+| 11 | CPU threads, RAM, VRAM, GPU, Tasks Completed. Model, Prefill TPS and Eval TPS sorted by model within each host. |
+| 12 | Scroll the cards. No editable task count. |
+| 13 | No task drill-down. See CL-02.usage for cluster totals. |
+| 14 | A five-sample benchmark must not replace a lifetime count. |
+| 15 | Await a text advertisement before displaying details. |
+| 16 | Use a dash for missing rates or counts. Show zero when reported. |
+| 17 | A retry may retain authorized values. Check last contact in the device list. |
+| 18 | Withdraw reports after denial. Losing admin alone leaves permitted usage readable. |
+| 19 | No draft or durable UI mutation. |
+| 20 | Requery with Cluster. Preserve the selected capability. |
+| 21 | Tab through available controls and scroll within detail. |
+| 22 | D-pad reaches capability selector. B returns. |
+| 23 | Tap capability then pan long tables without tab changes. |
+| 24 | Text Generation destination only. Never dispatch work from usage. |
+| 25 | Compare model and rate cells in full-width and split views. |
+| 26 | Do not expose prompts, output or user-specific content. |
+| 27 | TestTextBenchmarkLifetimeAndModelRows, TestProviderControlWithdrawal |
+| 28 | GUI owner. Verify live increments and duplicate display names on hardware. |

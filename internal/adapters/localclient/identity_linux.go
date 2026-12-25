@@ -4,6 +4,9 @@ package localclient
 
 import (
 	"context"
+	"errors"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/keydialog"
 	"github.com/cjtrowbridge/apparat/internal/identity"
@@ -36,7 +39,16 @@ func interactive(ctx context.Context, n identityService, q personalRequest) pers
 		n.PairDialog(ctx, q.Name, q.Host, dialog)
 	case "claim":
 		message, err := n.ClaimWorker(ctx, q.Name, q.Host, dialog, dialog)
-		return personalResult{Notice: message, Failed: err != nil}
+		switch {
+		case err == nil:
+			return personalResult{Notice: message}
+		case errors.Is(err, domain.ErrWorkerDeclined):
+			return personalResult{Failed: true, ID: "declined"}
+		case errors.Is(err, domain.ErrWorkerReviewChanged):
+			return personalResult{Failed: true, ID: "review-changed"}
+		default:
+			return personalResult{Failed: true}
+		}
 	default:
 		return personalResult{Failed: true}
 	}
@@ -66,7 +78,17 @@ func (p *Personal) PairPersonal(network, host string) {
 
 func (p *Personal) ClaimHost(ctx context.Context, network, host string, _ identity.Dialog) (string, error) {
 	r, err := p.call(ctx, personalRequest{Action: "claim", Name: network, Host: host})
-	return r.Notice, err
+	if err != nil {
+		// A legacy daemon may include a success notice even on failure.
+		switch r.ID {
+		case "declined":
+			return "", domain.ErrWorkerDeclined
+		case "review-changed":
+			return "", domain.ErrWorkerReviewChanged
+		}
+		return "", err
+	}
+	return r.Notice, nil
 }
 
 func (p *Personal) TakeNetworkSetupRequest() bool {

@@ -10,6 +10,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 	"os"
 	"path/filepath"
 	"strings"
@@ -282,5 +283,52 @@ func checkDraftAccessLoss(t *testing.T, timed bool) {
 	mustInference(t, err)
 	if got.Text != draft.Text || got.Base != draft.Base || string(data) != "initial" {
 		t.Fatal("lock lost the edit or changed the checkout")
+	}
+}
+
+// Exercise the authenticated display socket with synthetic daemon outcomes.
+// A failure must not forward the underlying message, even from an older host.
+type claimDisplay struct{ realDisplay }
+
+func (d claimDisplay) ClaimWorker(_ context.Context, _, host string, _, _ identity.Dialog) (string, error) {
+	switch host {
+	case "decline":
+		return "suppressed", domain.ErrWorkerDeclined
+	case "stale":
+		return "suppressed", domain.ErrWorkerReviewChanged
+	case "failure":
+		return "suppressed", errors.New("internal detail")
+	}
+	return "accepted", nil
+}
+
+func TestAttachedClaimOutcome(t *testing.T) {
+	ctx := t.Context()
+	n, _, _, _, _, _ := meshWorkspace(t)
+	root := displayRoot(t)
+	n.config.DesktopService = true
+	n.config.RootDir = root
+	f := &fixtureConsent{Runtime: n}
+	f.approved.Store(true)
+	server, err := localclient.Publish(ctx, root, claimDisplay{realDisplay{n, f}})
+	mustInference(t, err)
+	t.Cleanup(server.Close)
+	client, err := localclient.Attach(ctx, root)
+	mustInference(t, err)
+	lease, err := client.Unlock(ctx)
+	mustInference(t, err)
+	for _, test := range []struct {
+		host, notice string
+		expected     error
+	}{
+		{"decline", "", domain.ErrWorkerDeclined},
+		{"stale", "", domain.ErrWorkerReviewChanged},
+		{"failure", "", localclient.ErrUnavailable},
+		{"accepted", "accepted", nil},
+	} {
+		message, e := lease.ClaimHost(ctx, "manual-endpoint", test.host, nil)
+		if !errors.Is(e, test.expected) || message != test.notice {
+			t.Errorf("wrong worker claim disposition for %s", test.host)
+		}
 	}
 }

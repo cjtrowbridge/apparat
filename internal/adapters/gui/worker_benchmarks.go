@@ -80,10 +80,12 @@ func textBenchmarkCards(p ServiceProjection) []hud.Section {
 		cards = append(cards, c)
 	}
 	for _, d := range p.Devices {
-		add(d.DisplayName(), d.Inventory, d.Inference, d.Usage)
+		if providerVisible(d) {
+			add(d.DisplayName(), d.Inventory, d.Inference, d.Usage)
+		}
 	}
 	if !slices.ContainsFunc(p.Devices, func(d domain.ClusterDevice) bool {
-		return d.Fingerprint == p.LocalDevice.ID || d.DisplayName() == p.LocalDevice.DisplayName("")
+		return providerVisible(d) && (d.Fingerprint == p.LocalDevice.ID || d.DisplayName() == p.LocalDevice.DisplayName(""))
 	}) {
 		add(p.LocalDevice.DisplayName(""), &p.LocalInventory, nil, nil)
 	}

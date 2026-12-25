@@ -203,3 +203,11 @@ Bind the manual worker probe to the endpoint being reviewed and each trust choic
 For CL-05.replacement exercise the full runtime through a temporary old and new worker. Change the registration or withdraw access while the question is visible. A stale answer must leave the current registration in place. A fresh administrative review of the same cluster can accept the new pin. Recheck immediately before login and at local commit.
 
 [Worker trust review](../../journal/2026-12-24.md#stage-02-and-v21--lifetime-of-worker-trust) reproduced stale endpoint and fingerprint choices at two widths and invalidated three delayed runtime approvals in disposable installations. Keep the independent administrator path, other platform listeners and physical roaming open.
+
+### Phase 10 · Independent administrator confirmation
+
+Use distinct temporary owner and administrator identities and three disposable workers. Show that the non-owner cannot approve replacement without a trusted administrator connection to another peer. Compare an unavailable peer, ordinary membership, live admin, and a role withdrawal while the question is visible. Recheck the saved worker after each decision.
+
+[Packaged 0.2.68 testing](../../journal/2026-12-24.md#0268-delivery-and-worker-replacement) found that Keep disconnected surfaced a generic local failure. Preserve the refusal and a superseded review as distinct safe outcomes across the attached display, retain failure semantics, and never forward arbitrary backend error text. Recheck the packaged refusal and acceptance.
+
+[Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.

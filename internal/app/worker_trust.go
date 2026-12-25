@@ -40,37 +40,45 @@ func (n *Runtime) reviewReplacement(ctx context.Context, dialog identity.Dialog,
 			nativeQuestion(dialog, "trust", w.DisplayName(), "This worker's identity has changed. A cluster administrator must review it.\nSaved: "+old+"\nPresented: "+pin, "Keep disconnected")
 			return errors.New("administrator review required")
 		}
+		var witness *httpapi.WorkerClient
 		// The original owner's cluster identifier is derived from its signed user key.
 		// Other administrators need a live check through an independently pinned worker.
 		if w.Cluster != identity.ClaimDigest("apparat/personal-cluster/v1/"+n.Personal.Fingerprint()) {
-			confirmed := false
 			for _, peer := range rows {
-				if peer.Cluster != w.Cluster || peer.Fingerprint == old || peer.Address == address {
+				if peer.AccessDenied || peer.Cluster != w.Cluster || peer.Fingerprint == old || peer.Address == address {
 					continue
 				}
 				session, err := n.openSavedWorker(ctx, peer)
 				if err == nil && session.Access.Admin && session.Access.Admission == "approved" {
-					confirmed = true
+					witness = session
 					break
 				}
 			}
-			if !confirmed {
+			if witness == nil {
 				nativeQuestion(dialog, "trust", w.DisplayName(), "Worker identity changed. An independently trusted administrator connection is required. Saved: "+old+"\nPresented: "+pin, "Keep disconnected")
 				return errors.New("no independent administrator confirmation available")
 			}
 		}
 		message := "The identity at " + address + " changed. Verify the replacement with apparatd trust-host on the worker console or trusted SSH session.\nSaved: " + old + "\nPresented: " + pin
 		if !approveTrust(dialog, w.DisplayName(), message) {
-			return errors.New("worker kept disconnected")
+			return domain.ErrWorkerDeclined
+		}
+		// The comparison can outlive a role or session on the other worker.
+		// Require a fresh response from that same pinned peer before login.
+		if witness != nil {
+			a, e := witness.WhoAmI(ctx)
+			if e != nil || a.User != user || a.Device != device || a.Cluster != w.Cluster || !a.Admin || a.Admission != "approved" {
+				return domain.ErrWorkerReviewChanged
+			}
 		}
 		current := func() bool {
-			return n.database != nil && user == n.Personal.Fingerprint() && device == n.ChatTerminalDevice() && reads.canObserve(user+"/"+old)
+			return (witness == nil || reads.canObserve(user+"/"+witness.Worker)) && n.database != nil && user == n.Personal.Fingerprint() && device == n.ChatTerminalDevice() && reads.canObserve(user+"/"+old)
 		}
 		n.mu.Lock()
 		valid := current() && n.database.WorkerReviewCurrent(ctx, w, user, device, pin, address)
 		n.mu.Unlock()
 		if !valid {
-			return errors.New("worker registration or access changed. Check the worker again")
+			return domain.ErrWorkerReviewChanged
 		}
 		client, err := httpapi.OpenWorker(ctx, address, pin, n.Personal, n.Keys)
 		if err != nil {
@@ -82,7 +90,7 @@ func (n *Runtime) reviewReplacement(ctx context.Context, dialog identity.Dialog,
 		n.mu.Lock()
 		defer n.mu.Unlock()
 		if !current() {
-			return domain.ErrUnavailable
+			return domain.ErrWorkerReviewChanged
 		}
 		err = n.database.ReplaceWorkerPin(ctx, w, pin, address, client.Access)
 		if err == nil {

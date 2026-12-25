@@ -16,7 +16,7 @@ Domain code defines identity, projects, queues, tasks, capabilities, workload cl
 
 - `id.go`: Creates and validates canonical ULID identifiers without runtime services.
 
-- `service.go`: Defines local service intent and safe immutable query values.
+- `service.go`: Defines local service intent, safe immutable query values and display-safe worker refusal and changed-review errors. TestAttachedClaimOutcome checks both errors and generic fallback.
 
 - `id_test.go`: Tests canonical durable identifiers and deterministic intent validation.
 

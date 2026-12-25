@@ -396,3 +396,13 @@ The [three-process topology](../../journal/2026-12-24.md#stage-01-and-03--three-
 Resolve the eight remaining CL-05 children against the action directory, inline questions, private client boundary and authorizing runtime. Use the existing 28 fields and link the corresponding UI and worker checks. Keep controller, assistive input and platform acceptance distinct from declarations.
 
 [CL-05 review](../../journal/2026-12-24.md#stage-02-and-v21--lifetime-of-worker-trust) includes all nine children. The seven static checks passed. See [packaged paging](../../journal/2026-12-24.md#0267-delivery-and-packaged-record-paging) for the CL-14 narrow recovery. Neither closes the remaining M0 inventory or physical requirements.
+
+### M4 and V21 · Attached trust outcome
+
+The [0.2.68 private session](../../journal/2026-12-24.md#0268-delivery-and-worker-replacement) showed the daemon owns the native prompt on Linux. Carry a bounded result for a declined or superseded claim. Confirm that a transport error, old daemon or unrecognized failure still fails closed. Keep device enrollment decisions on the Cluster tab.
+
+Stage 0.5 and 0.7, M0 and V21 · CL-06. Check that provider configuration in device details, command search and an already open form follows pause, access loss and recovery. Verify the narrow and wide inventory layouts without changing a live provider.
+
+[Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.
+
+[Provider visibility](../../journal/2026-12-24.md#provider-visibility-and-usage) covers CL-06 cards and command withdrawal on two layouts. Physical port setup remains open.

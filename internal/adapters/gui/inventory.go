@@ -24,19 +24,30 @@ var inferenceKinds = []struct{ id, title, icon string }{
 	{"video-generation", "Video Generation", "1f3ac"},
 }
 
+func providerVisible(d domain.ClusterDevice) bool {
+	return !d.Paused && !d.AccessDenied && !d.Incompatible
+}
+
+func canConfigureProvider(d domain.ClusterDevice) bool {
+	return d.Fingerprint != "" && d.Admin && providerVisible(d)
+}
+
 func (g *Game) ollamaOption(worker string) domain.ClusterOption {
-	var v *domain.WorkerInventory
+	option := func(v *domain.WorkerInventory) domain.ClusterOption {
+		return domain.ClusterOption{Label: ollamaPortLabel(v), Route: domain.ClusterRoute{Page: "ollama", Worker: worker}}
+	}
 	if worker == "local" {
-		v = &g.serviceProjection.LocalInventory
-	} else {
-		for _, d := range g.serviceProjection.Devices {
-			if d.Fingerprint == worker {
-				v = d.Inventory
-				break
-			}
+		if g.serviceProjection.LocalInventory.Observed > 0 && g.serviceProjection.LocalDevice.ID != "" {
+			return option(&g.serviceProjection.LocalInventory)
+		}
+		return domain.ClusterOption{}
+	}
+	for _, d := range g.serviceProjection.Devices {
+		if d.Fingerprint == worker && canConfigureProvider(d) {
+			return option(d.Inventory)
 		}
 	}
-	return domain.ClusterOption{Label: ollamaPortLabel(v), Route: domain.ClusterRoute{Page: "ollama", Worker: worker}}
+	return domain.ClusterOption{}
 }
 func ollamaPortLabel(v *domain.WorkerInventory) string {
 	if v != nil && (v.Retrying || v.Version != "" && v.Problem == "") {
@@ -106,18 +117,18 @@ func (g *Game) inventorySections(sections []hud.Section) []hud.Section {
 	devices := map[string]source{}
 	local := g.serviceProjection.LocalDevice
 	localConfig := ""
-	if g.serviceProjection.LocalInventory.Observed > 0 {
+	if local.ID != "" && g.serviceProjection.LocalInventory.Observed > 0 {
 		localConfig = "local"
 	}
 	devices["gui-"+local.ID] = source{local.DisplayName(""), localConfig, &g.serviceProjection.LocalInventory}
 	for _, d := range g.serviceProjection.Devices {
 		config := ""
-		if d.Admin {
+		if canConfigureProvider(d) {
 			config = d.Fingerprint
 		}
 		devices["worker-"+d.Fingerprint] = source{d.DisplayName(), config, d.Inventory}
-		if d.Paused {
-			devices["worker-"+d.Fingerprint] = source{d.DisplayName() + " · Paused", "", nil}
+		if !providerVisible(d) {
+			devices["worker-"+d.Fingerprint] = source{name: d.DisplayName()}
 		}
 	}
 	var textRows, decisionRows []hud.Row
@@ -190,7 +201,10 @@ func (g *Game) addInventoryControl(c *widget.Container, action string) {
 			return
 		}
 		g.projectButton(c, opt.Label, func() {
-			g.clusterOpen(opt.Route)
+			current := g.ollamaOption(worker)
+			if current.Label == opt.Label {
+				g.clusterOpen(current.Route)
+			}
 		})
 	}
 }

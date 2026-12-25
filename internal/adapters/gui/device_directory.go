@@ -182,8 +182,12 @@ func (g *Game) dismissWithdrawnPages(next ServiceProjection) {
 		if id == "" {
 			continue
 		}
+		editingProvider := slices.ContainsFunc(g.cluster.stack, func(f clusterFrame) bool {
+			return f.route.Worker == id && f.route.Page == "ollama"
+		})
 		retained := slices.ContainsFunc(next.Devices, func(d domain.ClusterDevice) bool {
 			return d.Fingerprint == id && d.Cluster == prior.Cluster &&
+				(!editingProvider || canConfigureProvider(d)) &&
 				(!prior.Admin || d.Admin) && (prior.ReplicaRevision == 0 || d.ReplicaRevision != 0)
 		})
 		if retained && next.identity == g.serviceProjection.identity {

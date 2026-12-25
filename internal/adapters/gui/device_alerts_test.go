@@ -311,3 +311,50 @@ func TestCaptureRecordLayout(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestProviderControlWithdrawal(t *testing.T) {
+	for _, size := range []image.Point{{390, 844}, {1280, 800}} {
+		g := inventoryGame(t, size.X, size.Y)
+		g.serviceProjection.Devices[0].Inventory.Problem = "unavailable"
+		find := func() hud.ActionAddress {
+			for _, a := range g.actionCatalog() {
+				if a.Address.Kind == "configure-ollama" && strings.Contains(a.Address.Target, "fixture") {
+					return a.Address
+				}
+			}
+			return hud.ActionAddress{}
+		}
+		key := find()
+		if key.Kind == "" {
+			t.Fatal("missing port action")
+		}
+		before := g.serviceProjection
+		for _, state := range []string{"paused", "denied", "incompatible", "demoted"} {
+			next := before
+			d := before.Devices[0]
+			d.Paused, d.AccessDenied, d.Admin = state == "paused", state == "denied", state != "demoted"
+			d.Incompatible = state == "incompatible"
+			next.Devices = []domain.ClusterDevice{d}
+			d.Inventory.Problem = ""
+			if (len(textBenchmarkCards(next)) != 0) != (state == "demoted") {
+				t.Fatal(state, "unexpected provider usage visibility")
+			}
+			d.Inventory.Problem = "unavailable"
+			g.clusterPush(clusterFrame{route: g.ollamaOption(d.Fingerprint).Route})
+			g.cluster.pending = make(chan clusterResponse, 1)
+			g.dismissWithdrawnPages(next)
+			g.serviceProjection = next
+			if find().Kind != "" || g.ollamaOption(d.Fingerprint).Label != "" {
+				t.Fatal(state, "still offers provider settings")
+			}
+			g.invokeAction(key)
+			if g.clusterTop() != nil || g.cluster.pending != nil {
+				t.Fatal(state, "retained or reopened port editor")
+			}
+			g.serviceProjection = before
+			if find() != key {
+				t.Fatal(state, "missing after recovery")
+			}
+		}
+	}
+}

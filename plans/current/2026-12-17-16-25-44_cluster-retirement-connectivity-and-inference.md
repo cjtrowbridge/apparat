@@ -765,3 +765,11 @@ Stage 0.2 and 0.7 include the [worker identity review](2026-11-22-12-00-00_node-
 [Measured TCP opens, segments, quiet watches and interruption](../../journal/2026-12-24.md#stage-01-and-04--tcp-activity-on-private-links) in the isolated client. The physical client and bridge measurements remain separate.
 
 [Stage 0.2 and V21](../../journal/2026-12-24.md#stage-02-and-v21--lifetime-of-worker-trust) now reject an outdated claim action and a delayed replacement after access changes. [V10 and V20](../../journal/2026-12-24.md#v10-and-v20--terminal-approval-and-receipt-handoff) exercised real commands and replay on temporary workers. These cases do not replace Stage 0.8 hardware checks.
+
+For Stage 0.2 and 0.5 check [independent worker confirmation](2026-11-22-12-00-00_node-identity-and-rest.md) through a GUI relay. Limit all authority changes to the synthetic cluster.
+
+Stage 0.5 and 0.7, M0 and V21 · CL-06. Check that provider configuration in device details, command search and an already open form follows pause, access loss and recovery. Verify the narrow and wide inventory layouts without changing a live provider.
+
+[Independent confirmation and attached claim results](../../journal/2026-12-24.md#independent-confirmation-and-attached-worker-review) cover changing administrator authority on isolated workers. No live replacement.
+
+[Provider visibility](../../journal/2026-12-24.md#provider-visibility-and-usage) covers CL-06 cards and command withdrawal on two layouts. Physical port setup remains open.

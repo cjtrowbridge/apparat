@@ -215,7 +215,7 @@ func (db *DB) ReplaceWorkerPin(ctx context.Context, w domain.ClusterDevice, newP
 	}
 	count, err := result.RowsAffected()
 	if err != nil || count != 1 {
-		return errors.New("worker registration changed during review")
+		return domain.ErrWorkerReviewChanged
 	}
 	return nil
 }
