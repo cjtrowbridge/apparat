@@ -31,13 +31,18 @@ func (g *Game) projectHostName(host string) string {
 	return "selected device"
 }
 
+// Inference status negotiation does not control Git or governance.
+func activeAdministrator(d domain.ClusterDevice) bool {
+	return d.Admin && d.Fingerprint != "" && !d.Paused && !d.AccessDenied && !d.Joining && !d.ParticipationPending
+}
+
 func (p ServiceProjection) canCloneOn(host string) bool {
 	if host == "local" {
 		return true
 	}
 	for _, d := range p.Devices {
 		if "worker-"+d.Fingerprint == host {
-			return canConfigureProvider(d) && !d.Joining && !d.ParticipationPending
+			return activeAdministrator(d)
 		}
 	}
 	return false

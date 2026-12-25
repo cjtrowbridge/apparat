@@ -60,7 +60,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `action_catalog.go / registerSectionActions / "screen", owner, "cluster-settings", "Cluster settings", "Cluster / Cluster settings"` → CL-04.settings
 - `action_catalog.go / registerSectionActions / "performance-command", owner, key, name, path` → CL-14.recent CL-14.paired CL-14.recording CL-14.export
 - `action_catalog.go / registerSectionActions / "pool-grant-confirm", o.Route.Worker, o.Route.Pool+"/"+o.Route.Target, o.Label, "Cluster / "+o.Route.Pool+" / Add authorized user / "+o.Label` → CL-09.users
-- `action_catalog.go / registerSectionActions / "cluster-page", r.Worker, string(key), o.Label, "Cluster / "+f.page.Title+" / "+o.Label` → CL-04.settings CL-02.devices CL-09.policy CL-10.detail CL-14.records
+- `action_catalog.go / registerSectionActions / "cluster-page", r.Worker, string(key), o.Label, "Cluster / "+f.page.Title+" / "+o.Label` → CL-04.settings CL-04.people CL-04.groups CL-04.person CL-04.group CL-04.access CL-02.devices CL-09.policy CL-10.detail CL-14.records
 - `action_catalog.go / registerSectionActions / "project-github-account", w.host, o.id, o.label, "Projects / New Project / GitHub account / "+o.label` → PR-03.account
 - `action_catalog.go / registerSectionActions / "project-host-clone", w.host, g.projects.repo, action.label, "Projects / New Project / "+action.label, action.run` → PR-03.checkout
 - `action_catalog.go / registerSectionActions / "project-setup-"+choice.step, g.projects.wizard.host, choice.id, choice.label, "Projects / New Project / "+choice.label` → PR-01.new PR-02.device PR-02.search PR-04.folder

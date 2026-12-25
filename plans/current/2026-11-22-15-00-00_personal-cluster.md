@@ -258,3 +258,9 @@ Run the two-console withdrawal and readmission scenario through separate Linux d
 Test the limits of lost-device recovery with disposable identities. After worker handoff and device revocation, close registration and compare a different personal key with the same name and a restored owner on a fresh installation. Check the signed policy head and original owner. Do not substitute another owner or change the trust rules.
 
 [Closed registration after recovery](../../journal/2026-12-25.md#device-revocation-and-the-owner-key) distinguished a new key from another installation with the same owner key across three race runs. Personal key rotation and recovery from actual compromise remain open.
+
+### Stage 0.4–0.7 · Policy review targets
+
+For Phase 10 and M0 / V21, compare CL-04 people, groups, individual roles, membership, access and pool assignment. Check that personal identities with matching display names stay distinguishable in the chooser and review. Use a disposable routed worker to verify a paused worker or a withdrawn and restored grant cannot accept a delayed edit. Exercise the rendered command paths at two widths. Keep production policy unchanged.
+
+[Policy review targets](../../journal/2026-12-25.md#policy-review-targets) records a reproduced local withdrawal failure and separate rendered checks. [CL-04.people](../../docs/ui/surface-register.md#cl-04people--people-and-groups) through CL-04.access document the verification requirements and remaining physical permissions work.

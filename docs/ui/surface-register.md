@@ -2776,7 +2776,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 15 | No registration read is required to type a search. An active setup operation owns its inputs. |
 | 16 | No matching devices. Keep the chosen host visible when filtering. |
 | 17 | Check cached destinations while offline. A visible label alone cannot establish that the host will accept a clone. |
-| 18 | Check paused, denied, incompatible, joining, pending and missing workers. Restore access and require fresh account selection. |
+| 18 | Check paused, denied, joining, pending and missing workers. Incompatible inference alone leaves authorized Git operations available. Restore access and require fresh account selection. |
 | 19 | Changing the host resets source, mode, account, preview and destination paths. Keep the retry ID for identical requests across access loss. |
 | 20 | Keep the entry pinned while the catalog scrolls. The form has no independent paging. |
 | 21 | Focus search first. A single nonblank match advances to source. Check reverse traversal and editing ownership. |
@@ -2787,3 +2787,168 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Indicate selection with a check mark and text. Keep account names, paths and input out of logs. |
 | 27 | TestProjectSetupOwners, TestProjectEntryFormsOnlyOfferTheirOwnActions, TestNewProjectFocusSequence and TestNewProjectNativeSearchInitialFocus. |
 | 28 | V20. See [rendered chooser evidence](../../journal/2026-12-25.md#new-project-owner-selection). Native hardware, physical access withdrawal and assistive input remain open. |
+
+## CL-04.people · People and groups
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-04.people r1. Bind the directory to the worker and signed-in administrator. |
+| 2 | People and groups. Person rows show screen name and role. |
+| 3 | Cluster → Cluster settings → eligible worker → People and groups. |
+| 4 | Open by gear or page command. Back returns to the same worker settings. |
+| 5 | Select the intended member even when names and short fingerprints match. |
+| 6 | Compare direct and personal attached clients with two private worker identities. |
+| 7 | Check authenticated administrator access and worker ordering. A missing ordering grant points to Synchronization. |
+| 8 | Read Governance on the pinned session. Verify policy revision on the selected worker. |
+| 9 | Opening the directory reads only. User entries carry the personal ID, group entries the exact name. |
+| 10 | Refresh after another administrator changes a role. Drop the page and late responses on access loss. |
+| 11 | Show users in returned order, groups below them and Create group last. Use admin in place of admission for administrators. |
+| 12 | Distinguish repeated names with the public fingerprint, expanding colliding prefixes. |
+| 13 | Open CL-04.person, CL-04.group or CL-04.groups for creation. |
+| 14 | Check an obsolete person route and a second user with the same name. Never substitute the second identity. |
+| 15 | Contacting worker… precedes the result. Suppress repeated actions during the read. |
+| 16 | With no groups, keep people and Create group available. Check a missing administrator separately. |
+| 17 | An interrupted page read can retry after ten seconds. Never automatically resubmit a policy edit. |
+| 18 | Withdraw administration during the read, restore access and reopen through the gear. |
+| 19 | No directory draft. Preserve the scroll bookmark when returning from a child. |
+| 20 | Scroll the returned directory as one list. No person cursor is exposed. |
+| 21 | Traverse Back, users, groups, creation and Refresh in both directions. |
+| 22 | Use D-pad activation to inspect a member and Back to leave without changing roles. |
+| 23 | Compare a row tap with a scroll across two equal names. |
+| 24 | Verify distinct cluster-page targets and paths for equal names. Re-resolve after withdrawal. |
+| 25 | Check multi-line labels at 390 and 1280 pixels, including the final fingerprint characters. |
+| 26 | Read the role as text and exclude member names and IDs from logs. |
+| 27 | TestPolicyPeopleTargets, TestPolicyChooserTargets, TestClusterRoleWithdrawal and TestClusterSettingsNavigation. |
+| 28 | V21. [Policy review targets](../../journal/2026-12-25.md#policy-review-targets) covers constructed records and rendered controls. Physical multi-user administration remains open. |
+
+## CL-04.groups · Create group
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-04.groups r1. Scope creation to the worker and the revision used to build the form. |
+| 2 | Create group and Group name. |
+| 3 | CL-04.people → Create group. Existing group entries open CL-04.group instead. |
+| 4 | Use the last creation option. Cancel with Back or return to People and groups after success. |
+| 5 | Verify exactly one new group and no implicit members or grants. |
+| 6 | Compare Linux inline and Android native input. |
+| 7 | Apply CL-04.people authorization and require the original reader to remain authorized on submission. |
+| 8 | Compare the current group list and head with the signed add_group receipt. |
+| 9 | The command uses a generated ID, cluster, base revision, epoch and entered group name. |
+| 10 | Request synchronization on success and reload the parent. Verify membership separately. |
+| 11 | A single name field precedes the submit control. The result appears among group links. |
+| 12 | No preselected name. Back leaves the worker untouched. |
+| 13 | Exercise the native keyboard and cancellation without closing the parent list. |
+| 14 | Try blank, whitespace-padded, duplicate and valid names. A failed edit must leave the prior list intact. |
+| 15 | Suppress a second activation while the response is pending. |
+| 16 | Check first group creation and a list containing many groups. |
+| 17 | On a lost reply, read the list and policy revision before considering another attempt. |
+| 18 | Revoke the actor and check a delayed button after readmission. Reopen from an authorized view. |
+| 19 | Preserve text across a failed submission in the current frame. Back abandons the draft. |
+| 20 | Verify the new group is reachable after parent refresh. No form pagination. |
+| 21 | Check Back, text editing and submission order with Tab and Shift+Tab. |
+| 22 | Verify D-pad input ownership before and after editing. Back dismisses native input first. |
+| 23 | Tap to edit and release outside the submission control. Check no edit was sent. |
+| 24 | Use the directory route to reach the parent. Dictate only while editing. Creation requires explicit submission. |
+| 25 | Check the last control above the software keyboard and on a wide split pane. |
+| 26 | Provide a visible field label and error. Do not log group names or drafts. |
+| 27 | TestPolicyReviewWithdrawal and TestAttachedPolicyWithdrawal exercise the common command guard. TestClusterSettingsNavigation covers the parent stack. |
+| 28 | V21. Separate native group creation, duplicate handling and receipt comparison remain open. |
+
+## CL-04.person · Member role
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-04.person r1. The user route carries a worker and full personal ID. |
+| 2 | Show the qualified screen name, full fingerprint and current role. |
+| 3 | CL-04.people → selected member → role confirmation. |
+| 4 | Open the user route by row or page command. Back cancels the decision. |
+| 5 | Change only the selected member and verify the resulting admission and administrator status. |
+| 6 | Compare Linux and Android with two same-name members and a second administrator. |
+| 7 | Apply CL-04.people permissions. The last administrator must remain protected. |
+| 8 | Read the governance head and member by ID. An administrator has approved admission and a separate admin flag. |
+| 9 | Submit user_role with the reviewed member ID and requested role against the original policy head. |
+| 10 | Reload the member after success. Refresh the parent when comparing a changed role. |
+| 11 | List approved, admin, blocked and pending in that order, omitting the current role. |
+| 12 | Set followed by the role opens confirmation. Require a separate activation to send it. |
+| 13 | Check the identity, role and worker in the confirmation question. |
+| 14 | Compare two simultaneous decisions and reject a stale base. Test last-admin demotion on disposable policy only. |
+| 15 | Verify one in-flight request and no repeated submission while busy. |
+| 16 | An absent member reports user unavailable. Keep another matching name separate. |
+| 17 | After contact loss inspect the current role and receipt before retrying. |
+| 18 | Denial on the reviewing console invalidates its prior decision even after readmission. |
+| 19 | No text edit. Discard an abandoned confirmation when returning to the person. |
+| 20 | Scroll through every alternative without changing the current role. No pagination. |
+| 21 | Check Tab and reverse order on options and verification page. |
+| 22 | Activate one role by controller and use Back without confirming. |
+| 23 | Verify one tap opens the decision without also activating it. |
+| 24 | Resolve the person by worker and target. Voice navigation cannot approve the role change. |
+| 25 | Check full identifier wrapping, title and review at both CL-04.people widths. |
+| 26 | Keep the role visible independently of color. Redact names, identifiers and signed proposals in diagnostics. |
+| 27 | TestPolicyPeopleTargets, TestPoolIdentifierBounds, TestMeshPolicyRecovery and TestAttachedPolicyRecovery. |
+| 28 | V21. [Two attached readers](../../journal/2026-12-25.md#two-attached-policy-readers) covers demotion and restoration in isolation. Physical role confirmation remains open. |
+
+## CL-04.group · Group membership
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-04.group r1. Address the exact group on a specific worker and changes by personal ID. |
+| 2 | Group · name opens the page titled with that group name. |
+| 3 | CL-04.people → group → membership confirmation. |
+| 4 | Enter by group link or cluster-page command. Return to that same group after submission. |
+| 5 | Add or remove one membership and verify dependent service grants separately. |
+| 6 | Compare two members with matching names in a disposable worker directory. |
+| 7 | Require CL-04.people authority when reading and current administration when signing. |
+| 8 | Compare the worker membership pairs of group and user with the returned policy revision. |
+| 9 | group_member carries the exact group, target ID and add or remove value. |
+| 10 | Request synchronization and reload the group. Compare the updated action with the membership record. |
+| 11 | Follow user order. Display Add for nonmembers and Remove for members. |
+| 12 | Show one action per member. Preserve the distinguishing public fingerprint in the confirmation. |
+| 13 | The review names the change, person and group. Back returns without writing. |
+| 14 | Check a competing member change against the original revision. Never retarget a disappeared group. |
+| 15 | Verify a single request while Contacting worker… is visible. |
+| 16 | Show Add for all users in an empty group. An unknown group returns group unavailable. |
+| 17 | On a lost reply inspect membership first. A page read can recover automatically. |
+| 18 | Withdraw access at the parent and during confirmation. The prior review cannot survive readmission. |
+| 19 | No text draft. Do not persist cancelled membership choices. |
+| 20 | Scroll through equal names. Check the last option and retained position after Back. |
+| 21 | Verify forward and reverse Tab before and after the action flips. |
+| 22 | Use D-pad selection and Back, then reopen and explicitly confirm on a disposable worker. |
+| 23 | A drag across Add and Remove cannot toggle either row. |
+| 24 | Check the group route and the separate member decision. Navigation alone cannot change membership. |
+| 25 | Verify full personal identifiers and long group names at the CL-04.people widths. |
+| 26 | Label actions in text. Keep member and group names out of diagnostics. |
+| 27 | TestPolicyPeopleTargets and TestPolicyChooserTargets cover matching names and option bounds. TestPolicyReviewWithdrawal covers the shared review guard. |
+| 28 | V21. A physical membership change and subsequent effective access comparison remain open. |
+
+## CL-04.access · Pool service access
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-04.access r1. Identify the worker, pool, service, principal and intended grant direction. |
+| 2 | Access opens the pool name followed by · Access. |
+| 3 | Cluster settings → Pools → selected pool → Pool settings → Access. |
+| 4 | Open the access route for the selected worker. Back returns to pool policy. |
+| 5 | Verify the exact service grant and independently check effective access for the selected user. |
+| 6 | Compare direct and attached personal displays against a disposable worker with ordering enabled. |
+| 7 | Require current administration. Check the recipient’s admission and service eligibility separately. |
+| 8 | Compare the governance grant tuples, memberships and policy head. An inherited grant may outlive a direct grant. |
+| 9 | pool_grant uses public, group:name or a personal identifier with one service and pool. |
+| 10 | Synchronize and reload after a signed receipt. Verify queued work and fresh admissions independently. |
+| 11 | Public precedes groups and users. For each principal show hash-text, text-generation and decision-generation. |
+| 12 | Show Grant or Remove according to that exact tuple. A separate quota control belongs to pool settings. |
+| 13 | Review the principal, service and pool together. Compare Add authorized user, which grants hash-text only. |
+| 14 | Reject a stale revision. Check another service and another principal after each accepted change. |
+| 15 | Show pending contact and prevent double activation. |
+| 16 | Without groups keep public and user options. A missing pool must fail before editing. |
+| 17 | Read the policy and receipt after a lost reply. A route change alone cannot authorize another grant. |
+| 18 | Pause the worker or revoke administration between selection and submission. Require a fresh review. |
+| 19 | No free-form permission input. Abandon an unsubmitted choice on Back. |
+| 20 | Scroll the full principal list. Check that the final service remains reachable without pagination. |
+| 21 | Traverse three services per principal in both directions and inspect focus after return. |
+| 22 | Exercise Back on the confirmation and confirm only a separate disposable decision. |
+| 23 | Check tapping a wrapped option and scrolling across principal boundaries. |
+| 24 | Resolve the access page by worker and pool. The pool-grant-confirm command opens a separate review without submitting it. |
+| 25 | Inspect title, full principal, service and final action on narrow Android and wide Linux. |
+| 26 | Use explicit text for the grant direction. Exclude group and person identifiers from diagnostics. |
+| 27 | TestPolicyPeopleTargets, TestMeshPoolGrants, TestPolicyReviewWithdrawal and TestAttachedPoolReviewLifetime. |
+| 28 | V21. Service grant enforcement and review lifetime have fixture evidence. Physical multi-user grant review remains open. |

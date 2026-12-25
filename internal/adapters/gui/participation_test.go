@@ -262,6 +262,7 @@ func TestPoolIdentifierBounds(t *testing.T) {
 	for _, width := range []int{390, 1280} {
 		g := inventoryGame(t, width, 844)
 		for _, sample := range []struct{ page, text string }{
+			{"user", "Sam · " + strings.Repeat("W", 43)},
 			{"sync", "Ordering device: " + strings.Repeat("W", 43)},
 			{"task", strings.Repeat("a", 26) + "\nVerified SHA-256 result\n" + strings.Repeat("e", 64)},
 			{"inference-task", "Executor " + strings.Repeat("M", 43) + "\nInput\n" + strings.Repeat("Δ  data", 32)},
@@ -343,6 +344,38 @@ func TestPoolTaskListBounds(t *testing.T) {
 		visible := g.clusterOptionLabel(f, label)
 		if strings.Join(strings.Fields(visible), "") != strings.Join(strings.Fields(label), "") || width == 390 && !strings.Contains(visible, "\n") {
 			t.Fatal("task label truncated or not wrapped", width, visible)
+		}
+		g.Close()
+	}
+}
+
+func TestPolicyChooserTargets(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		g.serviceProjection.Devices = []domain.ClusterDevice{
+			{Host: "studio.east", Fingerprint: "12345678east", Admin: true},
+			{Host: "studio.west", Fingerprint: "12345678west", Admin: true, Incompatible: true},
+			{Host: "blocked", Fingerprint: "denied", Admin: true, AccessDenied: true},
+		}
+		g.openClusterSettings()
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		seen := map[string]bool{}
+		for _, a := range g.actionCatalog() {
+			if a.Address.Kind == "cluster-page" {
+				seen[hud.CommandWords(a.Path)] = true
+			}
+		}
+		if len(g.clusterTop().page.Options) != 2 || len(seen) != 2 {
+			t.Error("worker chooser did not distinguish eligible workers")
+		}
+		for _, page := range []string{"group", "user", "access", "people", "pool-add-user"} {
+			label := "Sam · " + strings.Repeat("W", 43)
+			f := &clusterFrame{route: domain.ClusterRoute{Page: page}, page: domain.ClusterPage{Title: label}}
+			visible := g.clusterOptionLabel(f, label)
+			if strings.Join(strings.Fields(visible), "") != strings.Join(strings.Fields(label), "") || width == 390 && !strings.Contains(visible, "\n") {
+				t.Error("unwrapped policy option", page)
+			}
 		}
 		g.Close()
 	}

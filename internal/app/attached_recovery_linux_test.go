@@ -392,3 +392,9 @@ func TestAttachedPolicyRecovery(t *testing.T) {
 		return display
 	})
 }
+func TestAttachedPolicyWithdrawal(t *testing.T) {
+	checkPolicyReviewWithdrawal(t, func(t *testing.T, n *Runtime) workerControlPages {
+		client, _ := attachFixture(t, n, displayRoot(t))
+		return client
+	})
+}

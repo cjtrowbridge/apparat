@@ -303,16 +303,24 @@ func (game *Game) detailPanePreferredWidth() int {
 	return max(120, game.hudPreferredWidth()-game.masterListWidth()-24-2*windowMargin)
 }
 
+func (f *clusterFrame) policyText() bool {
+	switch f.route.Page {
+	case "settings", "user", "group", "people", "access", "pool-add-user", "pool-policy":
+		return true
+	}
+	return f.form != nil && f.form.Confirm != ""
+}
+
 func (g *Game) clusterPageTitle(f *clusterFrame) *widget.Text {
 	title := f.page.Title
-	if f.route.Page == "performance" && f.route.Target != "" {
+	if f.policyText() || f.route.Page == "performance" && f.route.Target != "" {
 		title = wrapSelectorPath(title, *g.pageTitleFace, int(g.detailTextMaxWidth()))
 	}
 	return widget.NewText(widget.TextOpts.Text(title, g.pageTitleFace, g.theme.ButtonTheme.TextColor.Idle), widget.TextOpts.MaxWidth(float64(max(1, g.detailPanePreferredWidth()-24))))
 }
 
 func (g *Game) clusterPageDetail(f *clusterFrame) *widget.Text {
-	records := f.route.Page == "performance" && f.route.Target != ""
+	records := f.policyText() || f.route.Page == "performance" && f.route.Target != ""
 	if !records && f.route.Page != "sync" && f.route.Page != "task" && f.route.Page != "inference-task" {
 		return g.detailText(f.page.Detail)
 	}

@@ -371,7 +371,7 @@ func performanceAddress(f *clusterFrame, i int) (string, string, string) {
 }
 
 func (g *Game) clusterOptionLabel(f *clusterFrame, label string) string {
-	if f.route.Page == "performance" || f.route.Page == "tasks" {
+	if f.policyText() || f.route.Page == "performance" || f.route.Page == "tasks" {
 		return wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth())-36)
 	}
 	return label

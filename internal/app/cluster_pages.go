@@ -21,6 +21,7 @@ import (
 
 type clusterPageBuilder struct {
 	domain.ClusterPage
+	reads   workerReads
 	route   domain.ClusterRoute
 	worker  domain.ClusterDevice
 	client  *httpapi.WorkerClient
@@ -56,6 +57,7 @@ func (n *Runtime) ClusterPage(ctx context.Context, r domain.ClusterRoute) (domai
 	if r.Page == "rename-local" {
 		return n.localRenamePage(r)
 	}
+	reads := n.beginWorkerReads()
 	rows, err := n.KnownWorkers(ctx)
 	if err != nil {
 		return domain.ClusterPage{}, err
@@ -68,7 +70,7 @@ func (n *Runtime) ClusterPage(ctx context.Context, r domain.ClusterRoute) (domai
 		if err != nil {
 			return domain.ClusterPage{}, err
 		}
-		b := clusterPageBuilder{route: r, worker: w, client: c, runtime: n}
+		b := clusterPageBuilder{reads: reads, route: r, worker: w, client: c, runtime: n}
 		switch r.Page {
 		case "tasks", "task", "work":
 			err = b.taskPage(ctx)
@@ -90,6 +92,34 @@ func commandID() string {
 	rand.Read(id[:])
 	return hex.EncodeToString(id[:])
 }
+
+// The signed policy base protects the worker revision. The local review
+// also expires on withdrawal, even if readmission restores the same role.
+func (b *clusterPageBuilder) current(ctx context.Context) bool {
+	n, w, a := b.reads, b.worker, b.client.Access
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !a.Admin || a.Admission != "approved" || a.Cluster != w.Cluster || !n.controlCurrent(a.User, a.Device, w.Fingerprint) {
+		return false
+	}
+	if w.ReplicaRevision != 0 {
+		return n.database.WorkerReviewCurrent(ctx, w, a.User, a.Device, w.Fingerprint, w.Address)
+	}
+	// A newly authenticated administrator may have no local replica yet.
+	// Preserve that first review only while the registration is unchanged.
+	rows, err := n.database.WorkerSummaries(ctx, a.User, a.Device)
+	if err != nil {
+		return false
+	}
+	for _, row := range rows {
+		if row.Fingerprint == w.Fingerprint {
+			return row.Cluster == w.Cluster && row.Host == w.Host && row.Address == w.Address && row.Alternate == w.Alternate &&
+				!row.Paused && !row.Joining && (row.ReplicaRevision == 0 || row.Admin)
+		}
+	}
+	return false
+}
+
 func (b *clusterPageBuilder) edit(label, input, confirm string, e identity.PolicyEdit) {
 	v := b.view
 	e.ID = commandID()
@@ -97,6 +127,9 @@ func (b *clusterPageBuilder) edit(label, input, confirm string, e identity.Polic
 	e.Base = v.Head.Revision
 	e.Epoch = &v.Epoch
 	b.Options = append(b.Options, domain.ClusterOption{Label: label, Input: input, Confirm: confirm, Run: func(ctx context.Context, value string) error {
+		if !b.current(ctx) {
+			return domain.ErrWorkerReviewChanged
+		}
 		edit := e
 		if input != "" {
 			if strings.TrimSpace(value) == "" {
@@ -236,71 +269,6 @@ func toggle(on bool, add, remove string) (string, string) {
 	}
 	return add, "add"
 }
-func (b *clusterPageBuilder) poolAccess() {
-	v, r := b.view, b.route
-	option := func(label, id string) {
-		for _, svc := range []string{persistence.HashService, "text-generation", "decision-generation"} {
-			m := persistence.Membership{Pool: r.Pool, Service: svc, Principal: id}
-			action, value := toggle(slices.Contains(v.Grants, m), "Grant", "Remove")
-			description := action + " " + svc + " access · " + label
-			b.edit(description, "", description+" in "+r.Pool+"?", identity.PolicyEdit{Kind: "pool_grant", Pool: r.Pool, Service: m.Service, Target: id, Value: value})
-		}
-	}
-	option("Public", "public")
-	for _, g := range v.Groups {
-		option("Group · "+g, "group:"+g)
-	}
-	for _, u := range v.Users {
-		option(u.Name+" · "+u.ID, u.ID)
-	}
-}
-func (b *clusterPageBuilder) people() error {
-	v, r := b.view, b.route
-	switch r.Page {
-	case "people":
-		b.Title = "People and groups"
-		for _, u := range v.Users {
-			role := u.Admission
-			if u.Admin {
-				role = "admin"
-			}
-			b.link(u.Name+" · "+role, "user", "", u.ID)
-		}
-		for _, g := range v.Groups {
-			b.link("Group · "+g, "group", "", g)
-		}
-		b.edit("Create group", "Group name", "", identity.PolicyEdit{Kind: "add_group"})
-	case "group":
-		if !slices.Contains(v.Groups, r.Target) {
-			return errors.New("group unavailable")
-		}
-		b.Title = r.Target
-		for _, u := range v.Users {
-			label, value := toggle(slices.Contains(v.Memberships, persistence.GroupMember{Name: r.Target, User: u.ID}), "Add", "Remove")
-			b.edit(label+" "+u.Name, "", label+" "+u.Name+" for "+r.Target+"?", identity.PolicyEdit{Kind: "group_member", Pool: r.Target, Target: u.ID, Value: value})
-		}
-	case "user":
-		for _, u := range v.Users {
-			if u.ID == r.Target {
-				b.Title = u.Name
-				role := u.Admission
-				if u.Admin {
-					role = "admin"
-				}
-				b.Detail += "\n" + u.ID + " · " + role
-				for _, next := range []string{"approved", "admin", "blocked", "pending"} {
-					if next != role {
-						b.edit("Set "+next, "", "Set "+u.Name+" to "+next+" on "+b.worker.DisplayName()+"?", identity.PolicyEdit{Kind: "user_role", Target: u.ID, Value: next})
-					}
-				}
-				return nil
-			}
-		}
-		return errors.New("user unavailable")
-	}
-	return nil
-}
-
 func (b *clusterPageBuilder) poolDevices() {
 	names := []string{}
 	for _, d := range b.view.Devices {
@@ -329,6 +297,9 @@ func (b *clusterPageBuilder) devicePools() error {
 		v := b.view
 		id := commandID()
 		b.SavePools = func(ctx context.Context, pools []string) error {
+			if !b.current(ctx) {
+				return domain.ErrWorkerReviewChanged
+			}
 			value, err := json.Marshal(pools)
 			if err != nil {
 				return err

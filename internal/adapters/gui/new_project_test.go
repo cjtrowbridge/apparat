@@ -233,7 +233,9 @@ func TestProjectSetupOwners(t *testing.T) {
 		stale()
 		w.host = "worker-12345678east"
 		d := g.serviceProjection.Devices[0]
-		for _, bad := range []domain.ClusterDevice{{Fingerprint: d.Fingerprint}, {Fingerprint: d.Fingerprint, Admin: true, Paused: true}, {Fingerprint: d.Fingerprint, Admin: true, Incompatible: true}, {Fingerprint: d.Fingerprint, Admin: true, Joining: true}, {Fingerprint: d.Fingerprint, Admin: true, ParticipationPending: true}} {
+		g.serviceProjection.Devices[0].Incompatible = true
+		check(true)
+		for _, bad := range []domain.ClusterDevice{{Fingerprint: d.Fingerprint}, {Fingerprint: d.Fingerprint, Admin: true, Paused: true}, {Fingerprint: d.Fingerprint, Admin: true, Joining: true}, {Fingerprint: d.Fingerprint, Admin: true, ParticipationPending: true}} {
 			g.serviceProjection.Devices[0] = bad
 			check(false)
 			stale()

@@ -520,3 +520,11 @@ Phase 10 and 12, V09 and CL-12. [Two packaged transfer displays](../../journal/2
 For M0 / V20 and PR-01 through PR-03, check duplicate device labels across personal and worker destinations. Verify host search, account options and clone commands at narrow and wide widths, including a change of destination or withdrawal of administrator access while setup is open. Preserve local setup and remote preview. Record device testing separately.
 
 [New Project owner selection](../../journal/2026-12-25.md#new-project-owner-selection) passed on rendered fixtures. PR-01 now has separate list, refresh and entry records. Keep physical authorization changes, simultaneous owners and native input open.
+
+### Stage 0.4–0.7 · Policy review targets
+
+For Phase 10 and M0 / V21, compare CL-04 people, groups, individual roles, membership, access and pool assignment. Check that personal identities with matching display names stay distinguishable in the chooser and review. Use a disposable routed worker to verify a paused worker or a withdrawn and restored grant cannot accept a delayed edit. Exercise the rendered command paths at two widths. Keep production policy unchanged.
+
+[Policy review targets](../../journal/2026-12-25.md#policy-review-targets) records a reproduced local withdrawal failure and separate rendered checks. [CL-04.people](../../docs/ui/surface-register.md#cl-04people--people-and-groups) through CL-04.access document the verification requirements and remaining physical permissions work.
+
+[0.2.82 Android delivery](../../journal/2026-12-25.md#0282-delivery) verified local chooser focus and return. The [packaged Linux chooser](../../journal/2026-12-25.md#packaged-new-project-on-linux) reached the worker credential list in isolation. The Android remote case remains open.

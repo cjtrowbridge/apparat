@@ -296,24 +296,27 @@ func TestMeshOrderingRecovery(t *testing.T) {
 	target := workerFixture(t, owner.person, owner.device, provider.port)
 	pin := target.peer.ID
 	original := target.c
+	first, _ := routeFixtureClients(t, owner.person, owner.device, provider.port, &target)
+	_, err = target.c.Sync(ctx, first.database)
+	mustInference(t, err)
 	paired, err := httpapi.OpenWorker(ctx, target.peer.Address, pin, recovered, second)
 	mustInference(t, err)
 	target.c = paired
 	origin, relay := routeFixtureClients(t, recovered, second, provider.port, &target)
-	option := func(n *Runtime, c *httpapi.WorkerClient, label string) domain.ClusterOption {
+	_, err = target.c.Sync(ctx, origin.database)
+	mustInference(t, err)
+	option := func(n *Runtime, label string) domain.ClusterOption {
 		t.Helper()
-		v, e := c.Governance(ctx)
+		b, e := n.ClusterPage(ctx, domain.ClusterRoute{Page: "sync", Worker: pin})
 		mustInference(t, e)
-		b := clusterPageBuilder{runtime: n, client: c, view: v, worker: domain.ClusterDevice{Fingerprint: pin, Host: "fixture"}, route: domain.ClusterRoute{Page: "sync", Worker: pin}}
-		mustInference(t, b.settingsPage())
 		if len(b.Options) != 1 || b.Options[0].Label != label || b.Options[0].Run == nil {
 			t.Fatalf("wrong Synchronization choice, expected %s", label)
 		}
 		return b.Options[0]
 	}
-	lost := option(&Runtime{Personal: owner.person, Keys: owner.device}, original, "Enable worker ordering")
-	recoverAction := option(origin, target.c, "Recover lost authority")
-	competing := option(origin, target.c, "Recover lost authority")
+	lost := option(first, "Enable worker ordering")
+	recoverAction := option(origin, "Recover lost authority")
+	competing := option(origin, "Recover lost authority")
 	if recoverAction.Confirm == "" || lost.Confirm == "" {
 		t.Fatal("unconfirmed authority change")
 	}
@@ -342,7 +345,7 @@ func TestMeshOrderingRecovery(t *testing.T) {
 	if v.Authority != pin || v.Epoch != 1 || v.Head.Revision != 1 {
 		t.Fatal("recovery did not commit exactly once")
 	}
-	option(origin, target.c, "Change interval")
+	option(origin, "Change interval")
 	path := filepath.Join(t.TempDir(), "paired.db")
 	syncReader := func() {
 		t.Helper()

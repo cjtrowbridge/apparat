@@ -272,6 +272,8 @@ In **Chat Pool → Devices**, the table compares workers on the global chat defa
 
 The Cluster heading gear opens settings for people, groups, pools and synchronization. Worker settings contain registration and update controls. Open Pool tasks on a worker to submit a task, check progress or retrieve a verified result. New clusters start with Chat Pool (high), Project Pool (medium), Comrade Pool (low) and Research Pool (last). Each starts empty. Enabling services and granting access are separate administrator actions.
 
+When names repeat in **Cluster settings → People and groups**, compare the public fingerprint beside the name with the intended person before confirming. If worker details or access change during review, reopen the worker and check the current role and policy revision. An old confirmation stays invalid after access returns.
+
 ### Routing (Cluster detail)
 
 Routing manages:

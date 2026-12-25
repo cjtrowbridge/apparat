@@ -93,9 +93,10 @@ func (g *Game) clusterLoad() {
 	}
 	if f.route.Worker == "" && f.route.Page == "settings" {
 		f.page = domain.ClusterPage{Title: "Cluster settings"}
+		names := g.serviceProjection.deviceNames()
 		for _, d := range g.serviceProjection.Devices {
-			if d.Admin {
-				f.page.Options = append(f.page.Options, domain.ClusterOption{Label: d.DisplayName(), Route: domain.ClusterRoute{Worker: d.Fingerprint, Page: "settings"}})
+			if activeAdministrator(d) {
+				f.page.Options = append(f.page.Options, domain.ClusterOption{Label: names[d.Fingerprint], Route: domain.ClusterRoute{Worker: d.Fingerprint, Page: "settings"}})
 			}
 		}
 		if len(f.page.Options) == 1 {
@@ -335,7 +336,7 @@ func (g *Game) clusterContent(c *widget.Container) {
 			f.input = g.projectField(c, f.form.Input, &f.draft)
 		}
 		form := f.form
-		g.projectButton(c, form.Label, func() {
+		g.projectButton(c, g.clusterOptionLabel(f, form.Label), func() {
 			if g.clusterTop() == f && f.form == form && g.shell.Snapshot().ActiveTab().ID() == hud.TabCluster {
 				g.clusterRun(*form, f.draft)
 			}
@@ -343,7 +344,9 @@ func (g *Game) clusterContent(c *widget.Container) {
 	} else {
 		for _, opt := range f.page.Options {
 			g.projectButton(c, g.clusterOptionLabel(f, opt.Label), func() {
-				g.clusterSelect(opt)
+				if g.clusterTop() == f {
+					g.clusterSelect(opt)
+				}
 			})
 		}
 		if f.route.Page != "" && f.route.Page != "remove-worker" {

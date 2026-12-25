@@ -368,7 +368,7 @@ Device reports and Text Generation usage omit paused, denied and incompatible wo
 
 ServiceProjection.deviceNames builds one set of display labels per Cluster render from the local device, personal peers, rosters and worker registrations. Only colliding names need fingerprint suffixes. Names never deduplicate provider usage. TestDistinctDeviceReports verifies separate reports, path resolution and updates. For TestCaptureInventoryDevice include same-name in APPARAT_INVENTORY_PNG for the device list, choices for voice clarification and narrow for phone width. Use synthetic identities only.
 
-- `participation_test.go`: Uses a recording ClusterPage source to distinguish command navigation from signed worker participation edits. TestParticipationNavigation exercises stale Pause, Resume and Cancel resume choices, role changes, and explicit submission at two widths without accessing the network.
+- `participation_test.go`: Uses a recording ClusterPage source to distinguish command navigation from signed worker participation edits. TestParticipationNavigation exercises stale Pause, Resume and Cancel resume choices, role changes, and explicit submission at two widths without accessing the network. TestPolicyChooserTargets checks matching administrator destinations and long identifiers on narrow and wide displays.
 
 TestClusterConnectionStates checks that live_services.go reports Pause pending while inventory.go shows the unconfirmed choice. A locally saved pause alone cannot establish remote service state.
 

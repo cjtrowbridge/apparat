@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -266,5 +268,99 @@ func checkPoolReviewLifetime(t *testing.T, attach func(*testing.T, *Runtime) wor
 	mustInference(t, err)
 	if allowed {
 		t.Fatal("executor policy changed after pause")
+	}
+}
+
+func TestPolicyPeopleTargets(t *testing.T) {
+	ids := []string{"12345678east", "12345678west"}
+	v := persistence.GovernanceView{Groups: []string{"reviewers"}}
+	for _, id := range ids {
+		v.Users = append(v.Users, persistence.Member{ID: id, Name: "Sam", Admission: "approved"})
+	}
+	page := func(kind, target string) domain.ClusterPage {
+		b := clusterPageBuilder{view: v, route: domain.ClusterRoute{Worker: "worker", Page: kind, Target: target, Pool: "test"}}
+		switch kind {
+		case "pool-add-user":
+			b.poolAddUser()
+		case "access":
+			b.poolAccess()
+		default:
+			mustInference(t, b.people())
+		}
+		return b.ClusterPage
+	}
+	for _, kind := range []string{"people", "group", "pool-add-user", "access", "user"} {
+		for i, id := range ids {
+			target := "reviewers"
+			if kind == "user" {
+				target = id
+			}
+			p := page(kind, target)
+			index := i
+			if kind == "access" {
+				index = 6 + 3*i
+			}
+			if kind == "user" {
+				index = 0
+			}
+			opt := p.Options[index]
+			label := opt.Label
+			if kind == "user" {
+				label = p.Title
+			}
+			if !strings.Contains(label, id) || kind != "people" && !strings.Contains(opt.Confirm, id) {
+				t.Error("indistinguishable identity in option or confirmation", kind, i)
+			}
+			if (kind == "people" || kind == "pool-add-user") && opt.Route.Target != id {
+				t.Fatal("changed target")
+			}
+		}
+	}
+}
+
+func TestPolicyReviewWithdrawal(t *testing.T) {
+	checkPolicyReviewWithdrawal(t, func(_ *testing.T, n *Runtime) workerControlPages {
+		return n
+	})
+}
+func checkPolicyReviewWithdrawal(t *testing.T, attach func(*testing.T, *Runtime) workerControlPages) {
+	ctx := t.Context()
+	owner := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	w := workerFixture(t, owner.person, owner.device, provider.port)
+	n, _ := routeFixtureClients(t, owner.person, owner.device, provider.port, &w)
+	_, err := w.c.Sync(ctx, n.database)
+	mustInference(t, err)
+	display := attach(t, n)
+	review := func() domain.ClusterOption {
+		page, e := display.ClusterPage(ctx, domain.ClusterRoute{Page: "sync", Worker: w.peer.ID})
+		mustInference(t, e)
+		return page.Options[0]
+	}
+	old := review()
+	_ = n.beginWorkerReads().syncFailure(ctx, w.peer.ID, w.c.Access, httpapi.ErrDenied)
+	rows, err := n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	_, err = n.syncOne(ctx, n.database, rows[0], owner.person.Fingerprint())
+	mustInference(t, err)
+	if old.Run(ctx, "") == nil {
+		t.Fatal("readmission revived a withdrawn ordering review")
+	}
+	active := review()
+	mustInference(t, active.Run(ctx, ""))
+	interval := review()
+	devices, e := display.ClusterPage(ctx, domain.ClusterRoute{Page: "device-pools", Worker: w.peer.ID, Target: w.peer.ID})
+	mustInference(t, e)
+	if devices.SavePools == nil {
+		t.Fatal("expected device pool assignment")
+	}
+	pause, err := n.participationPage(ctx, domain.ClusterRoute{Worker: w.peer.ID, Target: "paused"})
+	mustInference(t, err)
+	mustInference(t, pause.Options[0].Run(ctx, ""))
+	if devices.SavePools(ctx, devices.Assigned) == nil {
+		t.Fatal("delayed pool assignment reached a paused worker")
+	}
+	if interval.Run(ctx, "90") == nil {
+		t.Fatal("delayed interval edit reached a paused worker")
 	}
 }

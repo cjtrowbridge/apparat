@@ -207,3 +207,5 @@ For V20 and the Projects catalog, compare two disposable owners whose saved name
 For M0 / V20 and PR-01 through PR-03, check duplicate device labels across personal and worker destinations. Verify host search, account options and clone commands at narrow and wide widths, including a change of destination or withdrawal of administrator access while setup is open. Preserve local setup and remote preview. Record device testing separately.
 
 [New Project owner selection](../../journal/2026-12-25.md#new-project-owner-selection) passed on rendered fixtures. PR-01 now has separate list, refresh and entry records. Keep physical authorization changes, simultaneous owners and native input open.
+
+[0.2.82 Android delivery](../../journal/2026-12-25.md#0282-delivery) verified local chooser focus and return. The [packaged Linux chooser](../../journal/2026-12-25.md#packaged-new-project-on-linux) reached the worker credential list in isolation. The Android remote case remains open.
