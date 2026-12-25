@@ -138,7 +138,7 @@ func (e *documentSurface) insert(s string) {
 	e.change(next, a+len(s))
 }
 func (e *documentSurface) history(from, to *[]string) {
-	if len(*from) == 0 {
+	if !e.editable() || len(*from) == 0 {
 		return
 	}
 	*to = append(*to, e.body)

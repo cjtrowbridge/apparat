@@ -167,3 +167,5 @@ Use the two rendered Decision Generation layouts to interrupt a pending cancella
 [Pending cancellation checks](../../journal/2026-12-22.md#v21--pending-cancellation) reproduced an incorrect Starting copy… indicator during disconnection. Both rendered sizes now show historical progress. Role and membership changes discard the pending order. [CL-12.decision](../../docs/ui/surface-register.md#cl-12decision--decision-generation-transfer-controls) records the control and observation requirements.
 
 [Release checks on 0.2.58](../../journal/2026-12-22.md#0258-delivery-and-second-bridge) verified the pending action regression and two fixture observers. The phone reached the second bridge briefly. The physical transfer and restart comparison remains outstanding.
+
+[0.2.60 observer checks](../../journal/2026-12-24.md#0260-release-checks) repeated process interruption, retry and cancellation against the stalled registry. The two displays in this fixture are independent runtime clients. The live Android and Linux comparison remains open.

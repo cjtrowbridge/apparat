@@ -42,7 +42,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | PR-09 | model thinking context permissions bubble playback | The Android host owns playback and reports its state. AvailableChatModels, ChatModelSettings and SaveChatModel. Compare session and project scope. |
 | PR-10 | approve reject terminal remember repeat | DecideChatTerminal. Only the first accepted decision resumes work. |
 | PR-11 | directory older file folder create move delete confirm | Workspace and WatchDirectory. Reconcile invalidations with open editors. |
-| PR-12 | open edit save conflict diff discard | Workspace at file base revision. Reject stale replacement. |
+| PR-12 | open edit save conflict diff discard | Workspace at file base revision. [Reject stale replacement](#pr-12conflict--repeated-changes-during-draft-review). |
 | PR-13 | changes review stage commit discard | GitSession against the selected working tree and index. |
 | PR-14 | history branches detail switch rebase conflict | GitSession. Preserve unstaged work and show conflict recovery. |
 | PR-15 | isolated input resize history attach takeover stop | Terminal host and control lease. Never repeat input after disconnect. |
@@ -542,3 +542,36 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Show status in text independently of color. Keep private names and credentials out of diagnostics. |
 | 27 | TestClusterModelMatrix, TestModelActionInline, TestModelProgressRecovery, TestModelPendingWithdrawal and TestMeshModelRetry cover controls and worker observations. |
 | 28 | V09 and V21. See the [decision audit](../verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [pending cancellation](../../journal/2026-12-22.md#v21--pending-cancellation). Physical simultaneous observation remains open. |
+
+## PR-12.conflict · Repeated changes during draft review
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-12.conflict r1. Identify the owner, registration, relative path and revision used to open the draft. |
+| 2 | Edit, Save or Save to host, Compare with saved file, Keep draft against reviewed revision and Cancel. |
+| 3 | Projects → checkout → Files → document → Edit → Save. |
+| 4 | Successful save returns to Files. Cancel returns to the document after confirmation if the text changed. Check Back with the keyboard open. |
+| 5 | Resolve a competing write without losing current input or overwriting a later revision. |
+| 6 | Local editing works offline. A remote review needs the current owner. |
+| 7 | The local service holds the draft. A remote save requires an administrator on an admitted device. |
+| 8 | Compare reads the owner revision separately from the draft’s opening revision. |
+| 9 | The first rejected save leaves the document editable and offers comparison. |
+| 10 | A rebase checks the reviewed revision. Save is a separate conditional write. Confirm success against owner bytes and the client draft store. |
+| 11 | Show the draft in the editor and the current checkout contents below the editing tools. |
+| 12 | Review is explicit. Changing the draft does not submit or approve a save. |
+| 13 | Keep draft against reviewed revision replaces Compare only while a comparison is available. |
+| 14 | Reject an empty or superseded review. If the owner changes again, compare again before accepting the new base. |
+| 15 | While a request is outstanding, check repeated activation and typing during the read. |
+| 16 | Exercise an empty document separately from a deleted file. A missing file must not authorize creation through review. |
+| 17 | On a failed review, retain the buffer and restore Compare. A retry must read the latest checkout contents. |
+| 18 | Ignore results from a different project, path or opening revision. A read-only review freezes the draft and withdraws write controls. Reopen after access returns. |
+| 19 | The active draft takes precedence over an older stored copy returned by Compare. Verify selection and composition after resizing. |
+| 20 | Scroll below the tools for the owner text. Keep document scrolling distinct from page scrolling. |
+| 21 | Check forward and reverse Tab, keyboard activation and text navigation before and after an error. |
+| 22 | Verify controller focus reaches Compare after a failed review without activating Save. |
+| 23 | Tap Edit and Save on a disposable phone project. Dismiss the keyboard to inspect both versions. |
+| 24 | Voice entry in the document must remain dictation. Opening the workspace by name must never apply the draft. |
+| 25 | Check narrow and wide layouts and long owner names. Keep the second review reachable at large text sizes. |
+| 26 | Explain retry in text. Record only synthetic content and aggregate receipt counts. |
+| 27 | TestDocumentReviewDemotion, TestClusterWorkspaceRoleMatrix, TestDocumentReviewRetry, TestLocalWorkspaceOffline, TestMeshWorkspaceSaveRecovery and TestWorkspaceResizePreservesPresentation exercise the editor and owner. |
+| 28 | V20, Projects and workspace maintainers. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [packaged second review](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed separately. Hardware input comparisons and repeated conflict on the updated phone remain open. |

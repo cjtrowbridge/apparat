@@ -242,3 +242,30 @@ func TestDocumentReviewRetry(t *testing.T) {
 		}
 	}
 }
+
+func TestDocumentReviewDemotion(t *testing.T) {
+	g := NewGame()
+	defer g.Close()
+	for _, width := range []int{390, 1280} {
+		g.Layout(width, 700)
+		for _, action := range []string{"compare", "rebase"} {
+			w := &g.projects.workspace
+			*w = workspacePanel{id: "worker-a/p", mode: "file", path: "note", base: "opening", editing: true, lines: []string{"private draft"}, compared: "previous"}
+			w.surface = g.newDocumentSurface(w)
+			q := domain.WorkspaceRequest{ProjectID: w.id, Action: action, Path: w.path, Base: w.base}
+			v := domain.WorkspaceView{Editing: true, ReadOnly: true, Base: "new", Text: "owner"}
+			g.applyWorkspace(&workspaceReply{request: q, view: v})
+			c := widget.NewContainer()
+			g.fileDocument(c, w)
+			c.Validate()
+			for _, label := range []string{"Save", "Edit", "Keep draft against reviewed revision", "Compare with saved file", "Paste", "Undo", "Redo"} {
+				if findButtonByLabel(c, label) != nil {
+					t.Fatalf("%s survived %s demotion at %d", label, action, width)
+				}
+			}
+			if w.editing || !w.readOnly || w.compared != "" || w.surface.body != "private draft" || w.base != "opening" || w.report == "" {
+				t.Fatal("role change lost or rebased the private buffer")
+			}
+		}
+	}
+}

@@ -175,3 +175,11 @@ The [baseline and rendered checks](../../journal/2026-12-22.md#v20--registration
 The two-display trial reproduced a stale comparison after the owner changed again. In the existing conditional save workflow, invalidate the old comparison on failed review or save, preserve edits made during comparison and require a fresh explicit review before rebasing. Check both direct and attached errors, the existing owner revision guard, narrow and wide layouts and the published app. Keep physical restart, acknowledgement loss and load acceptance separate.
 
 [Pixel and Linux](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) verified conflicting saves and explicit recovery on the live owner. [Repeated review checks](../../journal/2026-12-24.md#repeated-draft-review) cover the newly identified stale action in isolation. Repeat on the delivered build.
+
+[0.2.60 packaged recovery](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed on an attached Linux display. The [conflict checks](../../docs/ui/surface-register.md#pr-12conflict--repeated-changes-during-draft-review) distinguish the physical two-client check from the new package test. Keep repeated changes on the updated Pixel, sustained load and restart during save open.
+
+### Phase 11C and Stage 0.5 · Role loss during comparison
+
+Check demotion while reviewing a conflict through the existing two direct and one routed owner matrix. An unchanged file can still become read-only. Keep the private draft and its original revision, suppress save and review controls and show the role change. Require a fresh read after authority returns. Exercise both editor widths and keep production trust unchanged.
+
+[Demotion and readmission](../../journal/2026-12-24.md#permission-changes-during-draft-review) passed in all three isolated registrations and both editor sizes. Keep the live permission boundary separate from the physical registration withdrawal test.

@@ -716,3 +716,7 @@ The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-han
 [0.2.59 delivery](../../journal/2026-12-24.md#0259-delivery-and-packaged-terminal) verified both returning R720s, all three final receipt types and all published artifacts. Each bridge reached all three workers again. This does not establish changed-endpoint recovery.
 
 [Three-worker LAN return](../../journal/2026-12-24.md#three-worker-lan-return) passed with both R720s online. The Pixel showed three direct workers and zero relays, then three mesh routes after returning to Azula. A changed worker endpoint remains unobserved.
+
+### Stage 0.1–0.8 · December 24 verification
+
+[0.2.60 release checks](../../journal/2026-12-24.md#0260-release-checks) cover isolated direct and mesh costs, endpoint changes, permission withdrawal, eight terminal observers, transfer restart, queue receipts, contract tests and both handbook scopes. [Role changes during review](../../journal/2026-12-24.md#permission-changes-during-draft-review) extend Stage 0.5 to an unchanged cached file on existing sessions. Require the remaining hardware observations before closing 0.8.

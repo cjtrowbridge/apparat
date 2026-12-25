@@ -129,7 +129,7 @@ func exerciseRoleWorker(t *testing.T, owner, member workspaceActor, routed bool)
 	checkMatrixSave(t, reader, read, file, true)
 	view, err := reader.Workspace(ctx, read)
 	requireWorkspaceOK(t, err)
-	role("approved")
+	checkReadOnlyReview(t, member, reader, read, view, role)
 	checkMatrixWrite(t, reader, read, file, view, false)
 	read.Known = view.Base
 	cached, err := reader.Workspace(ctx, read)

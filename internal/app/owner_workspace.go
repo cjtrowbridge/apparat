@@ -203,6 +203,10 @@ func (n *Runtime) remoteWorkspace(ctx context.Context, q domain.WorkspaceRequest
 			n.workspaceCache.put(key, v)
 		}
 	}
+	// A conditional read may return the same bytes with reduced permissions.
+	if v.ReadOnly && (original == "compare" || original == "rebase") {
+		return v, nil
+	}
 	switch original {
 	case "save":
 		err = n.database.ClearRemoteDraft(ctx, user, full, q.Path, q.Base, draftText)

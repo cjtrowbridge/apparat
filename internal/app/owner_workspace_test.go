@@ -232,3 +232,53 @@ func TestOwnerWatchCapacity(t *testing.T) {
 		t.Fatal("reader count ignored")
 	}
 }
+
+// A cached login may still permit reads after the worker withdraws write access.
+func checkReadOnlyReview(t *testing.T, actor workspaceActor, client *httpapi.WorkerClient, read domain.WorkspaceRequest, owner domain.WorkspaceView, role func(string)) {
+	t.Helper()
+	ctx := t.Context()
+	db, err := persistence.Open(ctx, filepath.Join(t.TempDir(), "client.db"))
+	requireWorkspaceOK(t, err)
+	defer func() {
+		_ = db.Close()
+	}()
+	requireWorkspaceOK(t, db.Migrate(ctx))
+	n := &Runtime{Personal: actor.person, Keys: actor.device, database: db}
+	_, err = n.cachedWorker(ctx, "fixture", func() (*httpapi.WorkerClient, error) {
+		return client, nil
+	})
+	requireWorkspaceOK(t, err)
+	read.ProjectID = "fixture/" + read.ProjectID
+	user := actor.person.Fingerprint()
+	requireWorkspaceOK(t, db.PutRemoteDraft(ctx, user, read.ProjectID, read.Path, "opening", "private draft", ""))
+	checkDraft := func() {
+		t.Helper()
+		recovered, e := n.remoteWorkspace(ctx, read)
+		requireWorkspaceOK(t, e)
+		if recovered.ReadOnly || recovered.Text != "private draft" || recovered.Base != "opening" {
+			t.Fatal("fresh administrator read lost private draft")
+		}
+	}
+	checkDraft()
+	role("approved")
+	for _, action := range []string{"read", "compare", "rebase"} {
+		req := read
+		req.Action = action
+		req.Base = "opening"
+		req.Text = "private draft"
+		req.Argument = owner.Base
+		view, e := n.remoteWorkspace(ctx, req)
+		requireWorkspaceOK(t, e)
+		if !view.ReadOnly || view.ComparedBase != "" || view.Text != owner.Text || view.Base != owner.Base {
+			t.Errorf("%s returned a draft or offered a rebase after demotion", action)
+		}
+	}
+	base, body, _, found, err := db.RemoteDraft(ctx, user, read.ProjectID, read.Path)
+	requireWorkspaceOK(t, err)
+	if !found || base != "opening" || body != "private draft" {
+		t.Fatal("read-only review changed the private draft or its base")
+	}
+	role("admin")
+	checkDraft()
+	role("approved")
+}

@@ -214,6 +214,10 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.lastChatRequest = domain.WorkspaceRequest{}
 	}
 	w.report = v.Report
+	if review && v.ReadOnly {
+		w.freezeDocument()
+		return
+	}
 	// Review may return an older persisted draft while the editor is still accepting input.
 	if v.Editing {
 		w.readOnly = v.ReadOnly

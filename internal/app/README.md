@@ -75,7 +75,7 @@ workspace.go resolves every command by registered project ID and coordinates dra
 - `owner_workspace_test.go`: Verifies scoped remote operations on an actual SQLite registration and working file.
 - `mesh_workspace_linux_test.go`: TestMeshWatchWorkerRestart requires a fresh snapshot and a subsequent file event after the owner listener restarts with the same pin. TestMeshProjectTaskRecovery checks approval, a lost route and immutable snapshot retrieval with a stable run ID. TestMeshTerminalResume requires Linux Bubblewrap and a user systemd session. It follows a live isolated shell onto a backup device and checks the command counter without reissuing the original input. TestMeshTerminalRevocation withdraws control and view independently and waits for the owner to end the shell. Both shell tests skip when isolated namespaces are unavailable.
 
-- `workspace_roles_acceptance_test.go`: Exercises signed role changes, paginated registrations, nested file access, disk-verified saves and revocation through two direct worker APIs and a third behind a relay. Blocking the member must close the directory stream on the next change.
+- `workspace_roles_acceptance_test.go`: Exercises signed role changes, paginated registrations, nested file access, disk-verified saves and revocation through two direct worker APIs and a third behind a relay. Blocking the member must close the directory stream on the next change. The review helper in owner_workspace_test.go warms the file cache before demotion and verifies that a read-only comparison cannot rebase a private draft. A fresh administrator read recovers the original base.
 
 ### Shared chat sessions
 

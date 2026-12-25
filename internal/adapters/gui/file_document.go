@@ -34,7 +34,7 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 			}
 		}
 		g.projectButton(c, label, func() {
-			if g.projects.pending == nil {
+			if w.editing && !w.readOnly && g.projects.pending == nil {
 				g.workspaceRequest("save")
 			}
 		})
@@ -43,16 +43,22 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 			cancel = "Discard changes?"
 		}
 		g.projectButton(c, cancel, func() {
-			g.cancelDocumentEdit(w)
+			if w.editing {
+				g.cancelDocumentEdit(w)
+			}
 		})
 		if w.report != "" && w.compared == "" {
 			g.projectButton(c, "Compare with saved file", func() {
-				g.workspaceRequest("compare")
+				if w.editing && !w.readOnly {
+					g.workspaceRequest("compare")
+				}
 			})
 		}
 		if w.compared != "" {
 			g.projectButton(c, "Keep draft against reviewed revision", func() {
-				g.workspaceRequest("rebase")
+				if w.editing && !w.readOnly && w.compared != "" {
+					g.workspaceRequest("rebase")
+				}
 			})
 		}
 	}
@@ -83,6 +89,17 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 			g.pasteInto(w.surface.insert)
 		})
 	}
+}
+
+func (w *workspacePanel) freezeDocument() {
+	w.readOnly = true
+	w.editing = false
+	w.compared = ""
+	w.confirmation = ""
+	if w.surface != nil {
+		w.surface.ime.Cancel()
+	}
+	w.report = "Write access changed. This is your private draft. Reopen the file to check access and see the saved version."
 }
 
 func (g *Game) beginDocumentEdit(w *workspacePanel) {
