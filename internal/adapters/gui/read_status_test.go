@@ -189,3 +189,45 @@ func TestProjectCatalogRecovery(t *testing.T) {
 		t.Fatal("denial scheduled a retry")
 	}
 }
+
+// A temporary loss of one named owner must not redirect a saved command.
+func TestProjectOwnerChoices(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		g.Layout(width, 844)
+		g.projects.store = layoutRegistry{}
+		g.projects.catalogInitialized = true
+		selectTabThroughStrip(t, g, hud.TabProjects)
+		names := domain.DistinguishDeviceNames(map[string]string{"12345678east": "studio", "12345678west": "Studio"})
+		for _, id := range []string{"12345678east", "12345678west"} {
+			g.projects.rows = append(g.projects.rows, domain.Project{ID: "worker-" + id + "/one", Name: "sample", RemoteHost: names[id], Location: "/tmp/sample", Available: true, NextCursor: "one"})
+		}
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		matches := g.queryActions("open project sample", true)
+		if !matches.Exact || len(matches.Choices) != 2 || hud.CommandWords(matches.Choices[0].Path) == hud.CommandWords(matches.Choices[1].Path) {
+			t.Fatal("ambiguous owner commands lack distinct paths", width, len(matches.Choices))
+		}
+		turns := g.projects.pageTurns()
+		if len(turns) != 2 || turns[0].label == turns[1].label {
+			t.Fatal("ambiguous pagination")
+		}
+		var stale hud.ActionAddress
+		for _, action := range g.actionCatalog() {
+			if action.Address.Kind == "workspace" && action.Address.Owner == g.projects.rows[0].ID && action.Address.Target == "files" {
+				stale = action.Address
+			}
+		}
+		if stale.Owner == "" {
+			t.Fatal("missing workspace destination")
+		}
+		g.projects.rows = g.projects.rows[1:]
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		g.invokeAction(stale)
+		if g.projects.workspace.id != "" {
+			t.Fatal("retargeted an unavailable owner")
+		}
+		g.Close()
+	}
+}

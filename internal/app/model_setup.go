@@ -34,14 +34,16 @@ func (s *setupQueue) snapshot() map[string]domain.ModelSetup {
 	return maps.Clone(s.results)
 }
 func (n *Runtime) ModelOperation(ctx context.Context, worker string, q domain.InferenceCommand) error {
-	c, err := n.workspaceClient(ctx, "worker-"+worker)
+	// A worker restart invalidates the credentials used for cached reads.
+	// Authenticate this explicit operation once before sending it.
+	c, err := n.projectHost(ctx, "worker-"+worker)
 	if err != nil {
 		return err
 	}
 	if !c.Access.Admin || q.Model.Worker != worker {
 		return domain.ErrSetupDenied
 	}
-	if q.Operation != "cancel-model" {
+	if q.Operation != "cancel-model" && q.ID == "" {
 		q.ID = commandID()
 	}
 	_, err = c.Inference(ctx, q)
@@ -79,6 +81,9 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	digest := domain.InferenceDigest([]any{a.Cluster, a.User, a.Device, request})
 	if old.ID == q.ID {
 		return p.db.CheckModelAdmission(ctx, q.ID, digest)
+	}
+	if !q.MatchesSetupOrder(a.Cluster, old.ID) {
+		return domain.ErrSetupChanged
 	}
 	for _, prior := range s.results {
 		if prior.ID == q.ID {

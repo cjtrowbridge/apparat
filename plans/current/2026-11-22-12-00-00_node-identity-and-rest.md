@@ -217,3 +217,9 @@ Use distinct temporary owner and administrator identities and three disposable w
 [December 25 worker checks](../../journal/2026-12-25.md#worker-listener-and-model-inventory) confirmed the three listener scopes and 19 configured native contexts. No model was loaded. Provider scope and live capacity remain separate checks.
 
 [Entry point recovery](../../journal/2026-12-25.md#0276-delivery-and-entry-point-recovery) passed in both directions using disposable Linux identities. [Concurrent idle samples](../../journal/2026-12-25.md#concurrent-idle-controls) cover the locked Pixel and two idle bridges.
+
+### Phase 10 · Owner identity after ordering recovery
+
+Test the limits of lost-device recovery with disposable identities. After worker handoff and device revocation, close registration and compare a different personal key with the same name and a restored owner on a fresh installation. Check the signed policy head and original owner. Do not substitute another owner or change the trust rules.
+
+[Closed registration after recovery](../../journal/2026-12-25.md#device-revocation-and-the-owner-key) distinguished a new key from another installation with the same owner key across three race runs. Personal key rotation and recovery from actual compromise remain open.

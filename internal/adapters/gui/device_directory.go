@@ -248,26 +248,7 @@ func (p ServiceProjection) deviceNames() map[string]string {
 	if p.LocalDevice.ID != "" {
 		names[p.LocalDevice.ID] = p.LocalDevice.DisplayName("")
 	}
-	delete(names, "")
-	count := map[string]int{}
-	short := map[string]int{}
-	for id, name := range names {
-		key := hud.CommandWords(name)
-		count[key]++
-		short[key+"/"+hud.CommandWords(id[:min(8, len(id))])]++
-	}
-	for id, name := range names {
-		key := hud.CommandWords(name)
-		if count[key] < 2 {
-			continue
-		}
-		pin := id[:min(8, len(id))]
-		if short[key+"/"+hud.CommandWords(pin)] > 1 {
-			pin = id
-		}
-		names[id] = name + " · " + pin
-	}
-	return names
+	return domain.DistinguishDeviceNames(names)
 }
 
 func sectionCommandPath(tab hud.Tab, s hud.Section) string {

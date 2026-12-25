@@ -195,3 +195,9 @@ Extend the isolated Linux process-loss check through two independent private dis
 Check UI-CL-DG-012–014 and CL-02 in M0 and V21 with a cached retired model, a current tag containing digits and historical measurements. Compare rate cells across Cluster Status, the active matrices and text detail at both widths. Preserve recorded history and last seen transfer status. Reject failed, expired or retrying inventory as evidence for active model rows. Retain only registration and participation details after explicit denial, including when an older service supplies stale data. Exercise the private Linux display and direct projection. Keep installed tags, copy manifests and network policy unchanged.
 
 [Current model reports](../../journal/2026-12-25.md#current-model-reports) passed at both widths and through the private directory protocol with synthetic stale data. Live sample comparison remains open.
+
+### Stage 0.5 and 0.7 · Model setup after a lost reply
+
+ROADMAP Phases 10 and 12, V03, V09 and CL-12. Check whether direct and Linux attached retries for an unchanged Copy or Download can share the durable admission after losing confirmation. Exercise concurrent reads, cancellation, stale confirmation, a new explicit attempt and process restart in isolation. Preserve independent permission checks, older client compatibility, the current confirmation path and the ban on automatic internet fallback.
+
+[Model setup after a lost reply](../../journal/2026-12-25.md#model-setup-after-a-lost-reply) passed through direct and attached calls and two worker restarts. The registry and workers were disposable.

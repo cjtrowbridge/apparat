@@ -295,3 +295,11 @@ TestRecoveryPageIdentity in inference_upgrade_test.go reads two synthetic pages 
 TestMeshPolicyRecovery in mesh_policy_test.go reads each worker projection directly. TestAttachedPolicyRecovery in attached_recovery_linux_test.go runs the same checks with a separate approved Linux display for each of the two runtimes. The helper for waiting on idle model and inference streams now lives in model_transfer_test.go. Run both paths under race detection. The directory assertions cover inventory and synthetic progress, including delayed replies after access returns. The fixture controls approval locally and does not measure physical relay latency.
 
 WorkerDirectory in claim.go applies the same denied registration projection as the Linux display and GUI. TestMeshPolicyRecovery and TestAttachedPolicyRecovery check two device identities, including revocation with pending participation and stale readmission responses.
+
+ModelOperation authenticates each explicit action and passes a supplied setup ID through both adapters. The worker checks the receipt for the current attempt before validating the predecessor of a new order. TestAttachedModelAdmission covers display reconnection, cancellation, stale requests and explicit retry. TestMeshModelProcessRecovery replays a versioned order after worker process death.
+
+- `mesh_catalog_linux_test.go`: Exercises two independent project owners through a relay and an attached display. TestMeshCatalogOwners uses temporary empty Git fixtures, duplicate labels and the same project ID. It checks catalog and page identity, file routing, loss of one listener and recovery without touching registered user checkouts.
+
+projectOwnerNames in project_hosts.go uses all active saved workers and the local device when naming remote catalogs, pages and connection failures. Temporary loss of an owner preserves its label. Continue to resolve the full owner fingerprint and registration ID for each request.
+
+TestMeshOrderingRecovery uses checkOwnerKeyBoundary in mesh_policy_test.go to compare a restored personal key and a different key with the same screen name after revocation and closed registration. This records the scope of device recovery. Owner key rotation is separate.

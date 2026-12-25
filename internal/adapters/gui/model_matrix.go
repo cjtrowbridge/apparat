@@ -228,6 +228,9 @@ func (g *Game) namedMatrixChoice(d domain.ClusterDevice, tag, kind string, names
 	// Capture the identity at render time. The device may share its mutable
 	// inference snapshot with the next refresh.
 	revision := domain.InferenceDigest([]any{d.Cluster, d.Inference.Setups[tag].ID, q})
+	if q.Operation == "install-model" {
+		q.ID = q.SetupOrderID(d.Cluster, d.Inference.Setups[tag].ID)
+	}
 	route := domain.ClusterRoute{Worker: d.Fingerprint, Target: tag, Pool: kind}
 	return label, domain.ClusterOption{ModelRevision: revision, Route: route, Label: action, Confirm: detail, Run: func(ctx context.Context, _ string) error {
 		return src.ModelOperation(ctx, d.Fingerprint, q)

@@ -87,12 +87,13 @@ func (n *Runtime) remoteCatalog(ctx context.Context) ([]domain.Project, domain.C
 	}
 	_ = group.Wait()
 	var out []domain.Project
+	names := n.projectOwnerNames(workers)
 	var issues []string
 	retry := true
 	for i, rows := range pages {
 		out = append(out, rows...)
 		if failures[i] != nil {
-			issues = append(issues, hostReadProblem(workers[i].DisplayName(), failures[i]))
+			issues = append(issues, hostReadProblem(names[workers[i].Fingerprint], failures[i]))
 			retry = retry && catalogInterrupted(failures[i])
 		}
 	}
@@ -165,11 +166,21 @@ func (n *Runtime) remoteProjectPage(ctx context.Context, host, before string) ([
 			}
 			return nil, err
 		}
+		names := n.projectOwnerNames(workers)
 		for i := range rows {
 			rows[i].ID = host + "/" + rows[i].ID
-			rows[i].RemoteHost = w.DisplayName()
+			rows[i].RemoteHost = names[w.Fingerprint]
 		}
 		return rows, nil
 	}
 	return nil, errors.New("unknown project host")
+}
+
+func (n *Runtime) projectOwnerNames(workers []domain.ClusterDevice) map[string]string {
+	local := n.LocalClusterDevice()
+	names := map[string]string{local.ID: local.DisplayName("")}
+	for _, w := range workers {
+		names[w.Fingerprint] = w.DisplayName()
+	}
+	return domain.DistinguishDeviceNames(names)
 }

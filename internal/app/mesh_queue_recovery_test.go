@@ -389,4 +389,5 @@ func TestMeshOrderingRecovery(t *testing.T) {
 		t.Fatal("revocation lost recovery continuity")
 	}
 	syncReader()
+	checkOwnerKeyBoundary(t, target, recovered, second, v)
 }

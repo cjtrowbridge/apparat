@@ -195,3 +195,42 @@ func TestCachedModelReports(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestMatrixSetupRetry(t *testing.T) {
+	const tag = "laya:latest"
+	const pool = "decision-generation"
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		src := &matrixSetupFixture{projectionSource: &projectionSource{}}
+		g.runtimeInfo.Queries = src
+		d := g.serviceProjection.Devices[0]
+		d.Cluster = "fixture"
+		d.Inference = &domain.InferenceStatus{Installer: true, PeerInstall: true, InstallerTags: []string{tag}, Setups: map[string]domain.ModelSetup{}}
+		g.serviceProjection.Devices = []domain.ClusterDevice{d}
+		submit := func(label string) string {
+			t.Helper()
+			_, choice := g.matrixChoice(d, tag, pool)
+			if choice.Run == nil || choice.Label != label || choice.Run(t.Context(), "") != nil {
+				t.Fatal("unavailable", label)
+			}
+			return src.command.ID
+		}
+		id := submit("Download")
+		if id == "" || submit("Download") != id {
+			t.Error("download has no stable attempt identity")
+		}
+		source := d
+		source.Fingerprint = "source"
+		source.Inference = &domain.InferenceStatus{Offers: map[string]int64{tag: 100}}
+		g.serviceProjection.Devices = append(g.serviceProjection.Devices, source)
+		copyID := submit("Copy")
+		if copyID == "" || copyID == id || submit("Copy") != copyID {
+			t.Error("copy did not bind source")
+		}
+		d.Inference.Setups[tag] = domain.ModelSetup{ID: "previous", Phase: "Cancelled"}
+		if submit("Copy") == copyID {
+			t.Error("new attempt inherited old identity")
+		}
+		g.Close()
+	}
+}

@@ -129,3 +129,15 @@ func ModelErrorLabel(err error) string {
 func (v ModelSetup) RetryTextCopy(ref ModelRef, kind string) bool {
 	return kind == "text-generation" && (v.Phase == "Runner check failed" || strings.HasPrefix(v.Phase, "Import failed")) && v.Source != "" && v.Manifest != "" && ref.Digest != "" && v.Digest == ref.Digest && ApprovedModel(ref.Name, kind) > 0
 }
+
+// SetupOrderID binds a retry to the destination's last observed attempt.
+// Keep the v1 input independent of unrelated inference command fields.
+func (q InferenceCommand) SetupOrderID(cluster, previous string) string {
+	return "setup-v1-" + InferenceDigest([]any{cluster, previous, q.Operation, q.Pool, q.Model, q.Source, q.Variant, q.Registry})
+}
+
+// Legacy callers send opaque IDs. Versioned orders require the displayed
+// predecessor unless the worker has already admitted this exact operation.
+func (q InferenceCommand) MatchesSetupOrder(cluster, previous string) bool {
+	return !strings.HasPrefix(q.ID, "setup-v1-") || q.ID == q.SetupOrderID(cluster, previous)
+}

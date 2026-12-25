@@ -195,3 +195,9 @@ Phase 11A and 11C · PR-15 and PR-19. Check the separate Projects terminal for t
 [Terminal handoffs](../../journal/2026-12-25.md#pr-19-terminal-handoffs) passed with inert recorders in both chat scopes and the Projects terminal. Physical handoffs remain open.
 
 [0.2.77 delivery](../../journal/2026-12-25.md#0277-delivery) and [packaged global shell](../../journal/2026-12-25.md#packaged-linux-terminal-on-0277) passed. Both bridges reached all workers. The Pixel reached both relay ports while locked.
+
+### Stage 0.5 and Phase 11C · Concurrent project owners
+
+For V20 and the Projects catalog, compare two disposable owners whose saved names share a first label and whose registrations have identical names and IDs. Recheck display names in direct and attached paging, partial failure and recovery. Verify that commands and conditional saves still address the exact owner. Keep the physical two-owner check separate.
+
+[Matching project owner labels](../../journal/2026-12-25.md#two-project-owners-with-the-same-display-name) passed on two isolated owner services, including recovery and a stale Files command. Keep physical two-owner coverage open.

@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"golang.org/x/sync/errgroup"
 	"net"
 	"os"
@@ -115,7 +116,7 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 		t.Cleanup(console.discoveryWorkers.Wait)
 	}
 	user, worker := a.c.Access.User, a.peer.ID
-	q := domain.InferenceCommand{Operation: "install-model", ID: commandID(), Pool: "decision-generation", Model: domain.ModelRef{Worker: worker, Name: tag, Provider: "ollama"}}
+	q := domain.InferenceCommand{Operation: "install-model", Pool: "decision-generation", Model: domain.ModelRef{Worker: worker, Name: tag, Provider: "ollama"}}
 	send := func(cmd domain.InferenceCommand) {
 		t.Helper()
 		c, err := first.openWorkerPaths(watch, domain.ClusterDevice{Fingerprint: worker, Cluster: a.c.Access.Cluster, Address: "127.0.0.1:1"})
@@ -173,7 +174,8 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 		t.Log("both consoles and displays observed", phase, time.Since(start))
 		return result
 	}
-	send(q)
+	q.ID = q.SetupOrderID(a.c.Access.Cluster, "")
+	mustInference(t, first.ModelOperation(watch, worker, q))
 	active := observe("Downloading", 0)
 	if active.Completed != 32 || active.Total != 100 {
 		t.Fatal("missing registry progress")
@@ -185,7 +187,7 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 		t.Fatal("process restart lost progress")
 	}
 	send(q)
-	q.ID = commandID()
+	q.ID = q.SetupOrderID(a.c.Access.Cluster, interrupted.ID)
 	send(q)
 	retry := observe("Downloading", interrupted.Revision)
 	stop := q
@@ -194,7 +196,7 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 	final := observe("Cancelled", retry.Revision)
 	kill()
 	kill = args.launch(t)
-	send(q)
+	mustInference(t, first.ModelOperation(watch, worker, q))
 	client, err := httpapi.OpenWorker(watch, a.peer.Address, worker, actor.person, actor.device)
 	mustInference(t, err)
 	reply, err := client.Inference(watch, domain.InferenceCommand{Operation: "status"})
@@ -213,4 +215,67 @@ func TestMeshModelProcessRecovery(t *testing.T) {
 	}
 	checkDisplays(final)
 	kill()
+}
+
+// A console can lose confirmation after durable admission. Submit the same
+// intent through the other adapter without first observing worker progress.
+func TestAttachedModelAdmission(t *testing.T) {
+	const tag = "laya:latest"
+	port := stalledModelRegistry(t)
+	actor := fixtureActor(t, "Owner")
+	a := workerFixture(t, actor.person, actor.device, port)
+	n, _ := routeFixtureClients(t, actor.person, actor.device, port, &a)
+	display, closeDisplay := attachFixture(t, n, displayRoot(t))
+	ctx := t.Context()
+	worker, cluster := a.peer.ID, a.c.Access.Cluster
+	q := domain.InferenceCommand{Operation: "install-model", Pool: "decision-generation", Model: domain.ModelRef{Worker: worker, Name: tag, Provider: "ollama"}}
+	q.ID = "setup-v1-" + domain.InferenceDigest([]any{cluster, "", q.Operation, q.Pool, q.Model, q.Source, q.Variant, q.Registry})
+	mustInference(t, display.ModelOperation(ctx, worker, q))
+	first := a.p.setup.snapshot()[tag]
+	if first.ID != q.ID {
+		t.Error("display lost setup request identity")
+	}
+	err := n.ModelOperation(ctx, worker, q)
+	if err != nil {
+		t.Error("direct replay failed", err)
+	}
+	cancel := q
+	cancel.ID = first.ID
+	cancel.Operation = "cancel-model"
+	mustInference(t, n.ModelOperation(ctx, worker, cancel))
+	final := a.p.setup.snapshot()[tag]
+	if final.Phase != "Cancelled" {
+		t.Fatal("queued operation did not cancel")
+	}
+	closeDisplay()
+	mustInference(t, n.Personal.Unlock([]byte("acceptance fixture password")))
+	display, _ = attachFixture(t, n, displayRoot(t))
+	mustInference(t, display.ModelOperation(ctx, worker, q))
+	got := a.p.setup.snapshot()[tag]
+	if got != final {
+		t.Fatal("display retry after cancellation started a second transfer", got.Phase)
+	}
+
+	// A different stale order was never admitted and cannot replace this attempt.
+	stale := q
+	stale.ID = stale.SetupOrderID(cluster, "unrelated")
+	if !errors.Is(display.ModelOperation(ctx, worker, stale), domain.ErrSetupChanged) {
+		t.Fatal("stale predecessor was accepted")
+	}
+	changed := q
+	changed.Variant = "changed"
+	if !errors.Is(n.ModelOperation(ctx, worker, changed), domain.ErrSetupChanged) {
+		t.Fatal("request changed under an admitted ID")
+	}
+	next := q
+	next.ID = next.SetupOrderID(cluster, final.ID)
+	mustInference(t, n.ModelOperation(ctx, worker, next))
+	if a.p.setup.snapshot()[tag].ID != next.ID {
+		t.Fatal("fresh attempt failed")
+	}
+	if !errors.Is(display.ModelOperation(ctx, worker, q), domain.ErrSetupChanged) {
+		t.Fatal("retired attempt acknowledged")
+	}
+	cancel.ID = next.ID
+	mustInference(t, display.ModelOperation(ctx, worker, cancel))
 }

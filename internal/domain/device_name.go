@@ -5,6 +5,7 @@ package domain
 import (
 	"regexp"
 	"strings"
+	"unicode"
 )
 
 var hostnameLabel = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`)
@@ -37,4 +38,34 @@ func (w ClusterDevice) DisplayName() string {
 		}
 	}
 	return (PoolDevice{ID: w.Fingerprint, Worker: true}).DisplayName(w.Host)
+}
+
+// DistinguishDeviceNames qualifies colliding labels in a newly built display map.
+// Include unavailable owners so losing contact cannot change a surviving label.
+func DistinguishDeviceNames(names map[string]string) map[string]string {
+	deviceWords := func(s string) string {
+		return strings.Join(strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		}), " ")
+	}
+	delete(names, "")
+	count := map[string]int{}
+	short := map[string]int{}
+	for id, name := range names {
+		key := deviceWords(name)
+		count[key]++
+		short[key+"/"+deviceWords(id[:min(8, len(id))])]++
+	}
+	for id, name := range names {
+		key := deviceWords(name)
+		if count[key] < 2 {
+			continue
+		}
+		pin := id[:min(8, len(id))]
+		if short[key+"/"+deviceWords(pin)] > 1 {
+			pin = id
+		}
+		names[id] = name + " · " + pin
+	}
+	return names
 }

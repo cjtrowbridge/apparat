@@ -72,3 +72,7 @@ ClusterDevice.AccessDenied and Incompatible are local directory observations. In
 In service.go, ClusterDevice.LoginMicros and LoginRelays describe the last successful worker sign-in on this runtime. A missing duration means no sample. A zero count on a mesh route means unknown. Both fields stay out of public JSON. TestDirectoryStatusNegotiation verifies that boundary.
 
 ClusterDevice.DeniedRegistration in service.go preserves the saved worker pin, address choices, cluster and local participation state after explicit denial. Use it before projecting an older snapshot. TestDeniedDirectoryProjection and TestDirectoryStatusNegotiation exercise the GUI and Linux display boundaries.
+
+SetupOrderID in model_setup.go binds an install to a cluster, predecessor, model, workload and transfer options. MatchesSetupOrder preserves legacy IDs. TestAttachedModelAdmission compares a separately constructed versioned request against worker admission.
+
+DistinguishDeviceNames in device_name.go qualifies colliding names in a fresh display map by short public fingerprint or the full fingerprint when prefixes also collide. It removes empty IDs. TestProjectOwnerChoices checks normalized command paths and selection after an owner disappears.

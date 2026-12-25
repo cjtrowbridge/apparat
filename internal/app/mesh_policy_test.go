@@ -362,3 +362,28 @@ func TestMeshPrivateStreamPause(t *testing.T) {
 	mustInference(t, err)
 	check(true)
 }
+
+// Device revocation and closed registration do not replace the personal key.
+func checkOwnerKeyBoundary(t *testing.T, target inferenceFixture, owner *identity.Personal, device *identity.Session, before persistence.GovernanceView) {
+	t.Helper()
+	ctx := t.Context()
+	edit := identity.PolicyEdit{ID: commandID(), Kind: "admission_open", Value: "0", Cluster: before.Cluster, Epoch: &before.Epoch, Base: before.Head.Revision}
+	event, err := target.c.ChangePolicy(ctx, owner, device, edit, before.Head.Hash)
+	mustInference(t, err)
+	other := fixtureActor(t, "Owner")
+	worker := target.peer.ID
+	if target.p.db.ConfirmOwner(ctx, worker, other.person.Fingerprint()) == nil {
+		t.Fatal("owner replacement without a transition")
+	}
+	_, err = httpapi.OpenWorker(ctx, target.peer.Address, worker, other.person, other.device)
+	if err == nil {
+		t.Fatal("same display name admitted under closed registration")
+	}
+	restored, err := httpapi.OpenWorker(ctx, target.peer.Address, worker, owner, fixtureDevice(t))
+	mustInference(t, err)
+	v, err := restored.Governance(ctx)
+	mustInference(t, err)
+	if !restored.Access.Admin || v.Owner != before.Owner || v.RegistrationOpen || v.Authority != worker || v.Epoch != before.Epoch || v.Head.Hash != event.Hash() {
+		t.Fatal("restored owner or policy head changed")
+	}
+}
