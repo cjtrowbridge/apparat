@@ -231,3 +231,5 @@ For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during
 [Android recovery results](../../journal/2026-12-25.md#android-recovery-results) passed one-shot ownership and cancellation with synthetic data. Added SH-03.documents and SH-03.password records. Keep real file-provider writes separate from the normal upgrade check.
 
 [0.2.85 delivery](../../journal/2026-12-25.md#0285-delivery) qualified the installed Pixel and restored the native unlock prompt. No personal credentials or recovery documents were used. Both bridges remained available during the [worker replacement](../../journal/2026-12-25.md#physical-receipt-continuity).
+
+Phase 10 · [Repeated network checks](../../journal/2026-12-25.md#route-expiry-with-queued-jobs) exercised overlapping names and addresses on virtual links and an isolated worker port change. Keep physical endpoint movement open.

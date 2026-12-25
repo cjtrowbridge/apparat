@@ -311,3 +311,7 @@ When the saved worker address stops responding, worker_paths.go and claim.go pub
 project_tasks.go checks existing owner receipts before applying the catalog digest to a new approved Task. A definition mismatch cannot reserve an ID. TestMeshProjectTaskRecovery and its checkTaskRevision helper in mesh_catalog_linux_test.go exercise both direct runtime and attached Linux reviews through an isolated relay. Include TestMeshTaskHistory and TestOwnerTaskProcessRecovery for older callers, paging and interrupted writes.
 
 TestInferenceAgreement and TestMeshAgreement seed a task run in another checkout before submitting a project turn. The owner must reject it until the selected checkout also has that run ID. Both a first submission and its retry must show the reference once and produce one unit of chat work. This isolates project scoping from real task execution in TestMeshProjectTaskRecovery.
+
+TestMeshAttachmentWithdrawal loads a seeded task run through a relay and removes the disposable project registration. Recheck the original turn, chat and history with embedded and attached clients. Require a denial on each operation and no queued project work.
+
+TestMeshAgreement checks the real one-hop route observations after both workers admit the same synthetic jobs. checkQueuedRouteExpiry in mesh_reports_test.go moves the observed expiry to the current instant for each destination. Check preference loss, roster and queued owner continuity, then require a newer report on authenticated status before dispatch. This does not exercise physical interface movement.

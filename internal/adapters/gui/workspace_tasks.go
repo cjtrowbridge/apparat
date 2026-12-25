@@ -21,10 +21,16 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 	}
 	switch w.mode {
 	case "tasks", "runs", "attachments":
-		project, mode, revision := w.id, w.mode, w.taskBase
-		for _, item := range w.choices {
+		project, mode, thread := w.id, w.mode, w.thread
+		revision, cursor, rows := w.taskBase, w.cursor, w.choices
+		current := func() bool {
+			return g.projects.pending == nil && g.projects.withdrawnProject != project && g.inWorkspace() &&
+				w.id == project && mode == w.mode && thread == w.thread && revision == w.taskBase && cursor == w.cursor &&
+				len(rows) == len(w.choices) && (len(rows) == 0 || &rows[0] == &w.choices[0])
+		}
+		for index, item := range rows {
 			g.workspaceRow(c, item.Label, func() {
-				if g.projects.pending != nil || w.id != project || mode != w.mode || revision != w.taskBase || !g.inWorkspace() {
+				if !current() || item != w.choices[index] {
 					return
 				}
 				switch w.mode {
@@ -43,14 +49,20 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		}
 		if w.mode != "tasks" && w.cursor != "" {
 			g.projectButton(c, "Older runs", func() {
-				w.argument = w.cursor
+				if !current() {
+					return
+				}
+				w.argument = cursor
 				g.workspaceRequest("runs")
 			})
 		}
 		if w.mode == "tasks" {
 			if w.cursor != "" {
 				g.projectButton(c, "Next task page", func() {
-					w.argument = w.cursor
+					if !current() {
+						return
+					}
+					w.argument = cursor
 					g.workspaceRequest("tasks")
 				})
 			}
@@ -309,6 +321,12 @@ func (g *Game) canRunTask(project, run, task string) bool {
 func (g *Game) taskOutputActions(add registerAction) {
 	w := &g.projects.workspace
 	project, run := w.id, w.runID
+	thread := w.thread
+	if g.canAttachRun(project, thread) {
+		add("project-run-attachment", project, thread, "Attach a run", "Projects / Chat / Attach a run", func() {
+			g.openRunPicker(project, thread)
+		})
+	}
 	task := w.selected.ID
 	if g.canRunTask(project, run, task) {
 		add("task-run-review", project, run, "Review task run", "Projects / Tasks / "+w.selected.Label+" / Review task run", func() {

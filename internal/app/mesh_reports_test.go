@@ -323,3 +323,51 @@ func checkReadPhases(t *testing.T, savedFirst bool) {
 		}
 	}
 }
+
+// Age only the route learned during submission. The subsequent dispatch and
+// receipt checks in TestMeshAgreement must use the original agreed jobs.
+func checkQueuedRouteExpiry(t *testing.T, origin, relay *Runtime, nodes []inferenceFixture, job domain.InferenceJob) {
+	t.Helper()
+	ctx := t.Context()
+	peer := relay.DeviceFingerprint()
+	for _, node := range nodes {
+		scope := origin.DeviceFingerprint() + "/" + origin.Personal.Fingerprint() + "/" + node.c.Access.Cluster + "/" + node.peer.ID
+		key := scope + "/" + peer
+		origin.mesh.mu.Lock()
+		report := origin.mesh.observed[key]
+		origin.mesh.mu.Unlock()
+		now := time.Now()
+		if report.hops != 1 || !report.until.After(now) || report.sequence == 0 {
+			t.Fatal("submission did not leave a live one-hop observation")
+		}
+		ids := []string{"unobserved", peer}
+		origin.mesh.rankNeighbors(scope, ids, now)
+		if ids[0] != peer {
+			t.Fatal("live route lost its rank")
+		}
+		origin.mesh.mu.Lock()
+		report.until = now
+		origin.mesh.observed[key] = report
+		origin.mesh.mu.Unlock()
+		ids = []string{"unobserved", peer}
+		origin.mesh.rankNeighbors(scope, ids, now)
+		if ids[0] != "unobserved" {
+			t.Fatal("expired preference survived")
+		}
+		roster, err := node.p.db.InferenceRoster(ctx)
+		mustInference(t, err)
+		row, err := node.p.db.InferenceRecord(ctx, job.Packet.Job)
+		mustInference(t, err)
+		if roster.Revision() != job.Revision || row.Job.Revision != job.Revision || row.Job.Owner != job.Owner || row.State != "queued" {
+			t.Fatal("expired route affected the agreed job")
+		}
+		_, err = node.c.Inference(ctx, domain.InferenceCommand{Operation: "status"})
+		mustInference(t, err)
+		origin.mesh.mu.Lock()
+		fresh := origin.mesh.observed[key]
+		origin.mesh.mu.Unlock()
+		if fresh.sequence <= report.sequence || fresh.hops != 1 || !fresh.until.After(time.Now()) {
+			t.Fatal("fresh authenticated status did not renew the route")
+		}
+	}
+}

@@ -217,3 +217,7 @@ Trace Tasks through the owner reservation and artifact receipt. Exercise an unce
 [Task review and uncertain responses](../../journal/2026-12-25.md#task-review-and-uncertain-responses) covered owner admission and attached error propagation across a relay. Rendered retry, stale control and command tests passed three times. Keep legacy-owner and physical checks distinct.
 
 PR-16.attach · [Direct and routed owner submissions](../../journal/2026-12-25.md#project-chat-run-references) passed with a seeded reference. Keep selection, withdrawal and physical recovery open.
+
+[PR-16 attachment selection and withdrawal](../../journal/2026-12-25.md#pr-16-attachment-selection-and-withdrawal) covers the rendered picker, composer and separate routed owner rejection. Verify the complete hardware flow with a disposable project.
+
+Phase 11C · [Packaged review, output and draft](../../journal/2026-12-25.md#packaged-task-and-composer) on 0.2.86 also exposed an overlap at keyboard height. Check wrapping and the right edge of run controls against the microphone throughout scrolling. Verify an isolated package after the correction.

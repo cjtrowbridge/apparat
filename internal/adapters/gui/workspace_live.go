@@ -6,6 +6,7 @@ package gui
 
 import (
 	"context"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/hajimehoshi/ebiten/v2"
 	"reflect"
@@ -149,6 +150,21 @@ func (g *Game) applyLiveDirectory() {
 	}
 }
 
+// Discard owner data and any older read that might restore it. Keep the user's unsent draft.
+func (g *Game) clearDeniedWorkspaceRows() {
+	w := &g.projects.workspace
+	w.choices = nil
+	w.attachment, w.attachmentLabel = "", ""
+	g.projects.chatRead = nil
+	if w.mode == "conversation" || w.mode == "attachments" || w.mode == "chat" {
+		w.terminalWait = nil
+		w.threadTitle = ""
+		w.cursor = ""
+		w.contextUsage = domain.ContextUsage{}
+	}
+	g.layoutDirty = true
+}
+
 // Refreshes active agent turns without stealing focus or touching the compose buffer.
 func (g *Game) pollProjectConversation() {
 	f := &g.projects
@@ -163,6 +179,9 @@ func (g *Game) pollProjectConversation() {
 			f.chatRead = nil
 			if r.request.ProjectID != w.id || r.request.Thread != w.thread || history != (r.request.Action == "threads") || history && r.request.Known != w.historyCursor {
 				return
+			}
+			if errors.Is(r.err, domain.ErrWorkerDenied) {
+				g.clearDeniedWorkspaceRows()
 			}
 			issue := g.workspaceReadIssue(r.err)
 			if issue != w.readIssue {

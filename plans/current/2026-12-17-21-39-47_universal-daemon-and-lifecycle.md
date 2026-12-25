@@ -556,3 +556,7 @@ For Phase 10 and M0 / V17–19, verify SH-03.documents and SH-03.password during
 Trace Tasks through the owner reservation and artifact receipt. Exercise an uncertain run response and reopening the same task after cancellation. Keep a stable ID during retry, reject dismissed Run controls and changed definitions before admission, and preserve existing receipt lookup. Keep task review distinct from submission in the action catalog. Verify the rendered route at narrow and wide widths and use a private owner for the changed-file and interrupted response checks. Record compatibility with older peers.
 
 [Task review and uncertain responses](../../journal/2026-12-25.md#task-review-and-uncertain-responses) covered owner admission and attached error propagation across a relay. Rendered retry, stale control and command tests passed three times. Keep legacy-owner and physical checks distinct.
+
+Phase 11C and V20 · [PR-16.attach](../../journal/2026-12-25.md#pr-16-attachment-selection-and-withdrawal) distinguishes workspace denial from a lost reply across the Linux service boundary. The same release pair is needed for the fixed denial notice. Keep the physical picker check open.
+
+[Packaged attached history](../../journal/2026-12-25.md#packaged-history-across-widths) on 0.2.86 covered personal lease release, newest and oldest synthetic transcripts and a width change. No live worker participated.

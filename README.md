@@ -1135,6 +1135,8 @@ Tap a registered checkout to open Files. The folder is usable while Git checks t
 
 Changes lists staged and unstaged files. Select a path to review its diff, stage the intended file, and commit it with the local identity `Apparat <apparat@localhost>`. Tasks shows manual entrypoints and run history. Chat groups pending local messages by conversation.
 
+In Projects, [Attach a run](docs/workspaces.md#attaching-a-run-to-project-chat) opens the current checkout’s run history from chat. Review the selection before sending. An owner denial removes the selection and displayed conversation rows while preserving the unsent message.
+
 To run a project Task, select the entry and review the action and input before pressing Run. “Review task run” focuses that button. If the reply is lost, check Run history or retry while the same review is open. Leaving and reopening the task creates a new run ID. Updated owners can reject a changed task definition before starting it. See [project Tasks](docs/workspaces.md#reviewing-a-project-task).
 
 For a local Task, place a versioned declaration in `.apparat/tasks.json`. For example:

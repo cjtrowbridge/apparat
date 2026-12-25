@@ -392,3 +392,7 @@ TestMatrixSetupRetry checks stable Copy and Download IDs in model_matrix.go at n
 TestProjectOwnerChoices in read_status_test.go exercises identical project names with colliding worker labels and fingerprint prefixes. It verifies ambiguous command choices, separate paging controls and invalidation of a stale Files selection on narrow and wide displays.
 
 TestDisconnectedTransferOutcome checks that model_matrix.go shows historical interruption and cancellation during retry or disconnection, without offering actions or cached readiness. Denial still clears the displayed report.
+
+TestRunAttachmentSelection checks deferred selection against thread, current page and access at two widths. TestRunAttachmentComposer checks the narrow header and ordinary composer, command discovery, stale activation, explicit Send, transient loss and denied access. Attachment labels use the same lifetime as the selection. A denial discards pending chat reads before they can restore old owner rows.
+
+Task catalogs, run history and the project attachment picker keep a microphone diameter clear on the right. TestRunAttachmentComposer checks the selectable edge against the floating microphone at keyboard, phone and desktop heights.

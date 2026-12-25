@@ -23,7 +23,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
-var ErrDenied = errors.New("worker denied current access")
+var ErrDenied = domain.ErrWorkerDenied
 
 type WorkerClient struct {
 	metrics                *telemetry.Ring

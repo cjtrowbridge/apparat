@@ -26,6 +26,12 @@ If a reply is lost, use Run again from that same review. The owner checks the or
 
 When both ends support task revision checks, an edit anywhere in .apparat/tasks.json after selection requires a new review before the owner reserves the ID. That includes edits elsewhere in the file. The input file itself is read at execution. Older clients omit this check and older owners can ignore it. Reopen Tasks before approving a run against an older installation.
 
+### Attaching a run to project chat
+
+Open a conversation in the checkout that owns the run. Choose **Attach a run** near Message or in the scrolling header when the keyboard leaves little height. The same voice command opens history when you are outside a text editor. Use Older runs to page, Back to keep composing, or select a row to return with its label. Check the draft and conversation before pressing Send. Selecting a row neither starts a task nor sends a message. Agent chat references the run ID. It does not copy artifact bytes into the message.
+
+A change of conversation clears the selection. A timeout keeps the draft and selection. Check the original turn before retrying. An owner denial clears the displayed history and attachment. Reopen Projects and verify the registration and permissions before selecting again. An older attached service can report a generic failure. Do not infer current permission from a cached label.
+
 ### Terminals and subscriptions
 
 An isolated Linux terminal host needs Bubblewrap with user namespaces, prlimit and a working systemd user manager. Its shell sees the checkout read-only, private temporary storage and a separate network namespace. Only one device controls a session. Other devices belonging to that user can view it and explicitly take control. Android can operate a Linux terminal. Reopening a running terminal resumes its screen. After the process ends, the owner retains the last screen and up to 8 MiB of recent output per session. History reads backward in pages of up to 4 KiB of source data. Valid UTF-8 characters stay together across pages and storage chunks. History filters control characters except tabs and newlines. Use the screen view for full-screen programs. Retiring old session directories is an operator responsibility.

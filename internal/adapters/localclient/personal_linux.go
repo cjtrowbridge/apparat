@@ -164,7 +164,10 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 		}
 		if q.Action == "workspace" {
 			r.Workspace, err = n.Workspace(ctx, *q.Work)
-			if errors.Is(err, domain.ErrTaskChanged) {
+			if errors.Is(err, domain.ErrWorkerDenied) {
+				r.Workspace = domain.WorkspaceView{}
+				r.Notice = "workspace_denied"
+			} else if errors.Is(err, domain.ErrTaskChanged) {
 				r.Notice = "task_changed"
 			}
 		} else {
@@ -277,6 +280,9 @@ func (p *Personal) GitSession(ctx context.Context, host string) (func(context.Co
 
 func (p *Personal) Workspace(ctx context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
 	r, err := p.call(ctx, personalRequest{Action: "workspace", Work: &q})
+	if err != nil && r.Notice == "workspace_denied" {
+		return domain.WorkspaceView{}, domain.ErrWorkerDenied
+	}
 	if err != nil && q.Action == "run" && r.Notice == "task_changed" {
 		return domain.WorkspaceView{}, domain.ErrTaskChanged
 	}

@@ -169,9 +169,24 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 }
 
 func (g *Game) attachRunButton(parent *widget.Container) {
-	g.projectButton(parent, "Attach a run", func() {
-		g.workspaceGo("attachments", "runs")
+	w := &g.projects.workspace
+	project, thread := w.id, w.thread
+	button := g.projectButton(parent, "Attach a run", func() {
+		g.openRunPicker(project, thread)
 	})
+	button.GetWidget().Disabled = !g.canAttachRun(project, thread)
+}
+
+func (g *Game) canAttachRun(project, thread string) bool {
+	w := &g.projects.workspace
+	return g.inWorkspace() && g.projects.pending == nil && g.projects.withdrawnProject != project &&
+		w.mode == "conversation" && w.id == project && w.thread == thread
+}
+
+func (g *Game) openRunPicker(project, thread string) {
+	if g.canAttachRun(project, thread) {
+		g.workspaceGo("attachments", "runs")
+	}
 }
 
 func (g *Game) clampBodyScroll() {
@@ -181,8 +196,23 @@ func (g *Game) clampBodyScroll() {
 }
 
 func (g *Game) workspaceRow(c *widget.Container, label string, click func()) {
-	width := max(80, g.detailPanePreferredWidth()-68)
-	label = wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, width)
+	width := g.detailPanePreferredWidth() - 68
+	switch g.projects.workspace.mode {
+	case "tasks", "runs", "attachments":
+		// Run rows can stop beside the floating microphone at any scroll offset.
+		const inset = 2 * pttRadius
+		width -= inset
+		row := widget.NewContainer(
+			widget.ContainerOpts.WidgetOpts(widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})),
+			widget.ContainerOpts.Layout(widget.NewRowLayout(
+				widget.RowLayoutOpts.Direction(widget.DirectionVertical),
+				widget.RowLayoutOpts.Padding(&widget.Insets{Right: inset}),
+			)),
+		)
+		c.AddChild(row)
+		c = row
+	}
+	label = wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, max(80, width))
 	c.AddChild(widget.NewButton(widget.ButtonOpts.Text(label, g.theme.ButtonTheme.TextFace, g.theme.ButtonTheme.TextColor),
 		widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter), widget.ButtonOpts.Image(g.theme.ButtonTheme.Image),
 		widget.ButtonOpts.WidgetOpts(widget.WidgetOpts.MinSize(0, 44), widget.WidgetOpts.LayoutData(widget.RowLayoutData{Stretch: true})),

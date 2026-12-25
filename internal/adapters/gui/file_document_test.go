@@ -341,3 +341,55 @@ func TestTaskRunRetry(t *testing.T) {
 		}
 	}
 }
+
+func TestRunAttachmentSelection(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := NewGame()
+		t.Cleanup(g.Close)
+		g.Layout(width, 844)
+		f := &g.projects
+		f.store = layoutRegistry{}
+		const project = "worker-fixture/project"
+		f.rows = []domain.Project{{ID: project, Name: "fixture", Available: true}}
+		selectTabThroughStrip(t, g, hud.TabProjects)
+		g.detailOpen[hud.TabProjects] = true
+		g.selectSection(hud.TabProjects, len(projectEntrySections))
+		w := &f.workspace
+		row := domain.WorkspaceChoice{ID: "01M00000000000000000000001", Label: "Snapshot"}
+		picker := func() *widget.Button {
+			*w = workspacePanel{id: project, mode: "attachments", thread: "01M00000000000000000000002", chatDraft: true, agentThread: true, message: "draft", choices: []domain.WorkspaceChoice{row}}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			for _, target := range g.bodyTargets() {
+				if focusLabel(target.w) == row.Label {
+					return target.w.(*widget.Button)
+				}
+			}
+			t.Fatal("missing attachment", width)
+			return nil
+		}
+		for _, change := range []string{"thread", "page", "withdrawal", "select"} {
+			button := picker()
+			switch change {
+			case "thread":
+				w.thread = "01M00000000000000000000003"
+			case "page":
+				w.choices = nil
+			case "withdrawal":
+				f.live = liveDirectory{project: project, cancel: func() {}, withdrawn: make(chan struct{}, 1)}
+				f.live.withdrawn <- struct{}{}
+				g.applyLiveDirectory()
+			}
+			button.Click()
+			event.ExecuteDeferred()
+			if change == "select" {
+				if w.mode != "conversation" || w.attachment != row.ID || w.message != "draft" {
+					t.Error("selection lost draft or run", width)
+				}
+			} else if w.attachment != "" || w.mode == "conversation" {
+				t.Error("stale selection", change, width)
+			}
+			f.withdrawnProject = ""
+		}
+	}
+}

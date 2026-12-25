@@ -142,3 +142,38 @@ func checkTaskRevision(t *testing.T, n *Runtime, q domain.WorkspaceRequest, root
 	}
 	mustInference(t, os.WriteFile(config, []byte(spec), 0600))
 }
+
+func TestMeshAttachmentWithdrawal(t *testing.T) {
+	for _, attached := range []bool{false, true} {
+		n, _, owner, id, _, _ := meshWorkspace(t)
+		ctx := t.Context()
+		_, project, _ := strings.Cut(id, "/")
+		run, err := domain.NewID(time.Now(), nil)
+		mustInference(t, err)
+		mustInference(t, owner.p.db.AddProjectEntry(ctx, project, run, "run", `{"Task":"snapshot","State":"completed"}`))
+		workspace, closeClient := workspaceConnection(t, n, attached, displayRoot(t))
+		t.Cleanup(closeClient)
+		q := domain.WorkspaceRequest{ProjectID: id, Path: ".", Action: "runs"}
+		page, err := workspace(ctx, q)
+		mustInference(t, err)
+		if len(page.Choices) != 1 || page.Choices[0].ID != run {
+			t.Fatal("missing attachment candidate")
+		}
+		mustInference(t, owner.p.db.RemoveProject(ctx, project))
+		q.Thread, err = domain.NewID(time.Now(), nil)
+		mustInference(t, err)
+		q.ID, q.RelatedRun, q.Argument = q.Thread, run, "review"
+		for _, action := range []string{"agent-post", "agent-chat", "runs"} {
+			q.Action = action
+			view, err := workspace(ctx, q)
+			if !errors.Is(err, httpapi.ErrDenied) || len(view.Choices) != 0 {
+				t.Errorf("lost denial after checkout removal, attached=%v action=%s err=%v", attached, action, err)
+			}
+		}
+		work, err := owner.p.db.ChatWork(ctx)
+		mustInference(t, err)
+		if len(work) > 0 {
+			t.Fatal("revoked attachment queued work")
+		}
+	}
+}

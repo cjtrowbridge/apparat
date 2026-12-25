@@ -200,7 +200,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 			}
 		}
 		if errors.Is(r.err, httpapi.ErrDenied) {
-			w.choices = nil
+			g.clearDeniedWorkspaceRows()
 		}
 		w.report = r.err.Error()
 		if review || r.request.Action == "save" {
@@ -281,7 +281,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		if q.Action == "agent-post" {
 			w.chatDraft = false
 			w.message = ""
-			w.attachment = ""
+			w.attachment, w.attachmentLabel = "", ""
 		}
 	case "chat":
 		w.choices = v.Choices
@@ -305,7 +305,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		}
 		w.argument = ""
 		w.message = ""
-		w.attachment = ""
+		w.attachment, w.attachmentLabel = "", ""
 	case "artifact":
 		w.outputDetails = v.Detail
 		w.mode = "output"

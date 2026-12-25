@@ -264,6 +264,7 @@ Select by host and checkout identity. Matching titles do not establish matching 
 
 ## knowledge/apparat/tasks
 Follow the original job through its queue, execution and result.
+In project chat, Attach a run opens history for the selected checkout. Verify the run and conversation before sending. After denial recheck access before selecting again. A run reference is not evidence of a new execution.
 For a project Task, Review task run focuses Run. Check Run history after a disconnect. Retry in the same review to reuse its ID. Reopening the Task starts a new review. If the configuration changed, review it again before starting new work.
 Record the accepted work ID and owner, inspect eligibility and permission, and follow the existing receipt after a disconnect. Never repeat an uncertain external effect. Cancellation can be requested without being confirmed. Check the resulting state and output at the authority before reporting success. See knowledge/apparat/queues/recovery.
 

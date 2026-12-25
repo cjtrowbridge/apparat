@@ -135,9 +135,9 @@ func exerciseAgreement(t *testing.T, routed bool) {
 	mustInference(t, device.Install(nil, "", "plain", "", "", true))
 	a := workerFixture(t, user, device, port)
 	b := workerFixture(t, user, device, peerPort)
-	var bridge *Runtime
+	var origin, bridge *Runtime
 	if routed {
-		_, bridge = routeFixtureClients(t, user, device, port, &a, &b)
+		origin, bridge = routeFixtureClients(t, user, device, port, &a, &b)
 	}
 	nodes := []inferenceFixture{a, b}
 	r := domain.InferenceRoster{Cluster: a.c.Access.Cluster, Peers: []domain.InferencePeer{a.peer, b.peer}}
@@ -170,6 +170,9 @@ func exerciseAgreement(t *testing.T, routed bool) {
 	for _, j := range jobs {
 		_, err := b.c.Inference(ctx, domain.InferenceCommand{Operation: "submit", Job: j})
 		mustInference(t, err)
+	}
+	if routed {
+		checkQueuedRouteExpiry(t, origin, bridge, nodes, jobs[0])
 	}
 	domain.OrderInferenceJobs(jobs)
 	for i, j := range jobs {

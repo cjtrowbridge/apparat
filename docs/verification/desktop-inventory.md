@@ -122,6 +122,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `pull_refresh.go / refreshActions / "refresh", "planning", "sessions", "Refresh session history", "Session history / Refresh", g.refreshHistory` → AG-02.sessions
 - `thinking_settings.go / thinkingSettingsActions / "screen", owner, "thinking-default", "Choose thinking level", "Settings / Default thinking level / Choose level"` → SE-05.thinking
 - `thinking_settings.go / thinkingSettingsActions / "thinking-default", owner, string(level), level.Label(), "Settings / Default thinking level / "+level.Label()` → SE-05.thinking
+- `workspace_tasks.go / taskOutputActions / "project-run-attachment", project, thread, "Attach a run", "Projects / Chat / Attach a run"` → PR-16.attach
 - `workspace_tasks.go / taskOutputActions / "task-run-review", project, run, "Review task run", "Projects / Tasks / "+w.selected.Label+" / Review task run"` → PR-16.confirm
 - `workspace_tasks.go / taskOutputActions / "task-output-review", project, run, "Review output deletion", "Projects / Tasks / Run history / Output details / Review output deletion"` → PR-16.delete
 

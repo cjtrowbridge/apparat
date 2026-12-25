@@ -3639,9 +3639,9 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 20 | Use Older runs with the history cursor. Selection restores the original conversation. |
 | 21 | Tab between composer controls and picker rows. Keep text input ownership inside Message. |
 | 22 | Check Back without selecting, D-pad navigation and restoration of the composer. |
-| 23 | Verify scrolling, selection and keyboard dismissal cannot also press Send. |
-| 24 | A focused message takes dictation. Naming a task cannot attach it to a different conversation. |
+| 23 | Verify scrolling, selection and keyboard dismissal cannot also press Send. Keep the row and its wrapped timestamp clear of the microphone. |
+| 24 | A focused message takes dictation. Attach a run opens history for the current conversation. Delayed activation after switching threads is rejected. |
 | 25 | Test keyboard-open height, narrow portrait, split terminal and wide conversation layouts. |
 | 26 | Avoid reading out task data accidentally. Do not include message contents in diagnostic reports. |
 | 27 | TestMeshTaskHistory verifies the list. TestProjectChatViewport checks layout. TestInferenceAgreement and TestMeshAgreement submit a seeded run reference, reject a foreign reference and retry the same turn. |
-| 28 | V20 chat and workspace owners. Connect the rendered picker to the owner and withdraw permission during selection before acceptance. |
+| 28 | V20 chat and workspace owners. TestRunAttachmentComposer and TestRunAttachmentSelection use rendered fixtures. TestMeshAttachmentWithdrawal uses an isolated owner. A full physical picker and grant change remain open. |

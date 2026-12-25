@@ -200,6 +200,8 @@ Live chat terminals bind input to the displayed conversation, host, session and 
 
 The local project registration offers **Review project removal** through command discovery. Resolve it for the selected local project only. Voice and search focus the button without activating it. Use deliberate separate activations of **Remove from list** and **Confirm removal of project records**. On narrow screens Back returns to the list. Verify that Back, switching projects or tabs, editing and catalog replacement discard the review. A stale control must leave all registrations unchanged.
 
+In a project conversation, move focus to Attach a run or open it from the command directory. With limited height, scroll the header into view. Activate a history row to return with its reference. Back returns without selecting. Use Send separately. Editing Message keeps dictation in the draft.
+
 ### Diagnostic capture choices
 
 Open Cluster → Cluster Devices → this device → Performance. Use the same directional focus and activation as other Cluster child pages. Back returns to the device. For matching worker names, compare the device ID suffix on the wrapped buttons or choose the corresponding command path. Older Linux services may supply only a label. The command directory shows option position for those pages. Refresh invalidates those choices.

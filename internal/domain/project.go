@@ -7,6 +7,9 @@ import (
 	"time"
 )
 
+// ErrWorkerDenied allows attached displays to remove protected data without forwarding owner messages.
+var ErrWorkerDenied = errors.New("worker denied current access")
+
 var ErrTaskChanged = errors.New("task configuration changed. Reopen Tasks and review the task again")
 
 // CatalogStatus separates transient worker failures from user action notices.

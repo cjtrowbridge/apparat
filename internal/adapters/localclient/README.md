@@ -32,3 +32,5 @@ For sign-in observations the display also sets Name to login-metrics-v1 on a wor
 TestAttachedParticipationRefresh in internal/app exercises the personal display change channel. A successful device participation action schedules a local directory refresh immediately and one coalesced follow-up after 1.5 seconds. Rejected handles cannot trigger it. A closed lease suppresses delivery. Normal polling covers later remote acknowledgements.
 
 directory_linux.go reduces an explicitly denied worker to its saved registration before encoding a private display response and on receipt from an older service. TestDirectoryStatusNegotiation checks both directions, including earlier clients that cannot show the denial flag.
+
+Workspace replies use the existing Notice field on failure for task_changed and workspace_denied. The server clears the denied workspace view and sends a fixed code. The attached client restores the shared denial error. Other failures retain the generic local error. Older clients may only show unavailable. Exercise TestMeshAttachmentWithdrawal in internal/app with the Linux private socket.
