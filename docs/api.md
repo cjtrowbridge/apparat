@@ -328,6 +328,8 @@ The development Linux endpoint is private to one installation. See the [protocol
 
 For a personal Linux `claim` the daemon owns the native worker trust prompt. A failed reply can identify `declined` or `review-changed` in its ID. Both remain failures. Only the first indicates a decision to keep the worker disconnected. The second requires a fresh comparison. Older daemons can omit the ID and older clients show a generic failure. Ignore Notice on any failed claim. Neither an unknown ID nor a lost connection confirms enrollment. The personal-device request inbox remains separate.
 
+Failed private Linux `terminal` replies clear Workspace. Only a temporary transport interruption carries Notice `terminal_unavailable`. The attached display may refresh the same live screen after a lost screen read, input or resize. It never replays a write. Unknown or absent notices, including failures from older services, stop automatic recovery. Older displays ignore the notice.
+
 For global chat input and resize, the display sets the private terminal request Base to `terminal/` followed by the displayed worker checkout ID, or just `terminal/` for the local clone directory. The runtime rejects a different current binding before forwarding and clears the precondition on a match. This does not grant access. Legacy callers omit Base and legacy services cannot enforce the check. Update both ends for protection during a new binding.
 
 An authorized directory read can request [private worker sign-in measurements](architecture/daemon-client.md#private-worker-sign-in-measurements). Older peers can omit the measurements. They are local observations and do not appear in public worker JSON.

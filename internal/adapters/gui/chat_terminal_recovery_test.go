@@ -5,6 +5,7 @@ package gui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"testing"
@@ -75,9 +76,11 @@ func TestTerminalRouteRecovery(t *testing.T) {
 			reset()
 			drop("screen", "select", domain.ErrUnavailable)
 			poll(false)
-			reset()
-			drop("screen", "", fmt.Errorf("permission denied"))
-			poll(false)
+			for _, err := range []error{errors.New("permission denied"), errors.Join(domain.ErrWorkerDenied, io.EOF), errors.Join(context.Canceled, domain.ErrUnavailable)} {
+				reset()
+				drop("screen", "", err)
+				poll(false)
+			}
 			for _, err := range []error{context.DeadlineExceeded, io.EOF, io.ErrUnexpectedEOF} {
 				reset()
 				drop("screen", "", err)

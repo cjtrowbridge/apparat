@@ -172,6 +172,12 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 			}
 		} else {
 			r.Workspace, err = n.ChatTerminal(ctx, *q.Work)
+			if err != nil {
+				r.Workspace = domain.WorkspaceView{}
+				if domain.TerminalTransportInterrupted(err) {
+					r.Notice = "terminal_unavailable"
+				}
+			}
 		}
 	case "network":
 		r.Networks, err = n.NetworkInterfaces(ctx, q.Host, q.Settings)
@@ -291,7 +297,7 @@ func (p *Personal) Workspace(ctx context.Context, q domain.WorkspaceRequest) (do
 
 func (p *Personal) ChatTerminal(ctx context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
 	r, err := p.call(ctx, personalRequest{Action: "terminal", Work: &q})
-	return r.Workspace, err
+	return terminalReply(r, err)
 }
 
 func (p *Personal) NetworkInterfaces(ctx context.Context, host string, selection *domain.NetworkInterfaces) (domain.NetworkInterfaces, error) {

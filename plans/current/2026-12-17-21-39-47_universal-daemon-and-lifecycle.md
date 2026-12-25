@@ -640,3 +640,7 @@ M0, V02, V19 and V22 · [Six fresh service runs](../../journal/2026-12-25.md#m0-
 V04 and V14 · [Published database restore across versions](../../journal/2026-12-25.md#v14--published-database-restore-across-versions) recovered committed WAL records from both Linux versions, rejected stale replacement after newer writes and protected an active service. A restored owner still needs current membership evidence before serving.
 
 M0, V01, V02 and V06 · [Connected idle](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) and [post-display lock](../../journal/2026-12-25.md#locked-service-after-a-personal-queue-review) show separate service and mobile costs. [Two GUI receipts](../../journal/2026-12-25.md#relay-renewal-and-second-console-on-02100) covered completed and cancelled project requests. Repeat from an empty cache and verify power and recovery with stale physical endpoints.
+
+V02/V03 and V20, Phase 11C and Stage 0.4–0.5 · Follow the terminal plan to preserve typed temporary errors across the attached Linux client. Test through the private socket with separate authorization and route failures in both scopes.
+
+[Attached screen recovery](../../journal/2026-12-25.md#attached-terminal-screen-recovery) passed both race cases with disposable shells. The administrator lost Project access on registration removal and Global access on host-account withdrawal. Physical recovery remains open.

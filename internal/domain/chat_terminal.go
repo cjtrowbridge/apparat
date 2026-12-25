@@ -3,8 +3,11 @@
 package domain
 
 import (
+	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
+	"io"
 	"time"
 )
 
@@ -90,4 +93,14 @@ func (s *ChatSession) FinishTerminalWait(job, content string, failed bool) bool 
 	step.Results = []ToolResult{{CallID: wait.CallID, Name: name, Content: content, IsError: failed}}
 	step.Wait = nil
 	return true
+}
+
+// TerminalTransportInterrupted permits a fresh screen read, never a replay of input.
+func TerminalTransportInterrupted(err error) bool {
+	if errors.Is(err, ErrWorkerDenied) || errors.Is(err, context.Canceled) {
+		return false
+	}
+	var timed interface{ Timeout() bool }
+	return errors.Is(err, ErrUnavailable) || errors.Is(err, context.DeadlineExceeded) ||
+		errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.As(err, &timed) && timed.Timeout()
 }

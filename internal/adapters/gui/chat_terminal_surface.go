@@ -4,13 +4,9 @@
 package gui
 
 import (
-	"context"
-	"errors"
 	"fmt"
 	"image"
 	"image/color"
-	"io"
-	"net"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -222,10 +218,7 @@ func (t *chatTerminalPane) terminalFailure(a modelAddress, r workspaceReply) {
 	previous := t.state
 	t.failedRequest(q)
 	t.notice = r.err.Error()
-	var network net.Error
-	transient := errors.Is(r.err, domain.ErrUnavailable) || errors.Is(r.err, context.DeadlineExceeded) ||
-		errors.Is(r.err, io.EOF) || errors.Is(r.err, io.ErrUnexpectedEOF) || errors.As(r.err, &network) && network.Timeout()
-	if !transient || q.ID != t.selected || q.ID == "" || t.recovery.attempts >= 4 ||
+	if !domain.TerminalTransportInterrupted(r.err) || q.ID != t.selected || q.ID == "" || t.recovery.attempts >= 4 ||
 		(previous != "Running" && previous != reconnectingTerminal) ||
 		(q.Action != "chat-terminal-input" && q.Action != "chat-terminal-resize" && (q.Action != "chat-terminal-screen" || q.Argument != "")) {
 		t.recovery = terminalRecovery{}

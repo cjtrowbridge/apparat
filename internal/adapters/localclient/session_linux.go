@@ -12,6 +12,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
 type sessionGrant struct {
@@ -259,4 +261,15 @@ func (p *Personal) call(ctx context.Context, req personalRequest) (personalResul
 		return *reply.Personal, ErrUnavailable
 	}
 	return *reply.Personal, nil
+}
+
+// Also discard partial replies from older services that send no notice.
+func terminalReply(r personalResult, err error) (domain.WorkspaceView, error) {
+	if err == nil {
+		return r.Workspace, nil
+	}
+	if r.Notice == "terminal_unavailable" {
+		return domain.WorkspaceView{}, domain.ErrUnavailable
+	}
+	return domain.WorkspaceView{}, err
 }

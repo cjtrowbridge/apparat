@@ -251,3 +251,5 @@ M0, V20 and Stage 0.5 · [Delayed chat settings](../../journal/2026-12-25.md#del
 After [physical trial cleanup](../../journal/2026-12-25.md#physical-project-shell-and-command-approval-on-02100), returning to Projects showed only the title and PTT. Reproduce the missing selection on a refreshed catalog at phone and desktop widths. Return to the selector without opening another repository, preserve selection on reorder, and keep recoverable drafts separate from access withdrawal.
 
 [Rendered disappearance test](../../journal/2026-12-25.md#screen-and-project-list-recovery) passed at both widths. Repeat removal while the phone shows another tab and verify the refreshed selector.
+
+[Packaged project removal on 0.2.101](../../journal/2026-12-25.md#packaged-project-removal-on-02101) passed with a local trial. The phone still needs a refreshed owner catalog after remote removal.
