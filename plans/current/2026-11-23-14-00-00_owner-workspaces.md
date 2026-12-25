@@ -245,3 +245,9 @@ Phase 11C, V20 · [Native withdrawal and pane measurements](../../journal/2026-1
 Under [Chats, transactions, drafts, and artifacts](../../ROADMAP.md#chats-transactions-drafts-and-artifacts), check PR-09 and PR-18 in Project and Global. Deliver delayed controls after changing the selected model, scope, current default or access. Require a new selection for a different target and retain the conversation on refusal. Verify both layouts, directory actions, retry and cancellation against the README chat model contract.
 
 M0, V20 and Stage 0.5 · [Delayed chat settings](../../journal/2026-12-25.md#delayed-chat-settings) covers PR-09 and PR-18 at two widths. Keep physical permission changes and terminal handoff open.
+
+### Phase 11C and Stage 0.5 · Missing selected registration
+
+After [physical trial cleanup](../../journal/2026-12-25.md#physical-project-shell-and-command-approval-on-02100), returning to Projects showed only the title and PTT. Reproduce the missing selection on a refreshed catalog at phone and desktop widths. Return to the selector without opening another repository, preserve selection on reorder, and keep recoverable drafts separate from access withdrawal.
+
+[Rendered disappearance test](../../journal/2026-12-25.md#screen-and-project-list-recovery) passed at both widths. Repeat removal while the phone shows another tab and verify the refreshed selector.

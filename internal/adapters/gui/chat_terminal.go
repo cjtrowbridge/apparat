@@ -20,6 +20,7 @@ type chatTerminalStore interface {
 }
 
 type chatTerminalPane struct {
+	recovery                                             terminalRecovery
 	permissionReview                                     *widget.Container
 	decision                                             terminalDecisionState
 	decisionPending                                      chan workspaceReply
@@ -170,9 +171,12 @@ func (g *Game) pollChatTerminal() {
 			if g.applyChatTerminalCallback(a, t, wait, r) {
 				return
 			}
+			if !t.acceptRecovery(a, r) {
+				g.layoutDirty = true
+				return
+			}
 			if r.err != nil {
-				t.failedRequest(r.request)
-				t.notice = r.err.Error()
+				t.terminalFailure(a, r)
 				g.layoutDirty = true
 				return
 			}
@@ -269,7 +273,7 @@ func (g *Game) pollChatTerminal() {
 		t.queue = t.queue[chunk:]
 		return
 	}
-	if !t.chooser && !t.readingHistory && t.notice == "" && t.state == "Running" && time.Now().After(t.next) {
+	if t.readyForScreen(a) {
 		g.requestChatTerminal(a, t, "screen", t.selected, "")
 	}
 }

@@ -147,3 +147,36 @@ func TestRegistrationRemoval(t *testing.T) {
 		}
 	}
 }
+
+func TestProjectDisappearsDuringChat(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		a, _ := g.currentChatTerminal()
+		draft := g.composerDraft(a)
+		*draft = "unsent"
+		other := domain.Project{ID: "second", Name: "Other", Available: true}
+		g.replaceProjects([]domain.Project{other, g.projects.rows[0]})
+		if !g.inWorkspace() || g.selectedSections[hud.TabProjects] != len(projectEntrySections)+1 {
+			t.Fatal("reorder changed target", width)
+		}
+		g.replaceProjects([]domain.Project{other})
+		g.rebuildUI(g.shell.Snapshot())
+		renderNavigation(g)
+		_, ok := g.selectedSections[hud.TabProjects]
+		if ok || g.detailOpen[hud.TabProjects] || g.inWorkspace() {
+			t.Fatal("vanished row left an empty detail pane", width)
+		}
+		if *draft != "unsent" || g.projects.workspace.id == "second" {
+			t.Fatal("missing row lost draft or selected unrelated project", width)
+		}
+		found := false
+		for _, target := range g.bodyTargets() {
+			if focusLabel(target.w) == "Refresh" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal("project list has no refresh route", width)
+		}
+	}
+}

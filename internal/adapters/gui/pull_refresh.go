@@ -153,6 +153,12 @@ func (g *Game) replaceProjects(rows []domain.Project) {
 				break
 			}
 		}
+		// A catalog refresh can omit an offline owner or a removed checkout.
+		// Never leave a narrow display in detail mode without a selected row.
+		_, retained := g.selectedSections[hud.TabProjects]
+		if !retained {
+			g.detailOpen[hud.TabProjects] = false
+		}
 	}
 	g.projects.removeID, g.projects.removeButton = "", nil
 	g.projects.rows = rows

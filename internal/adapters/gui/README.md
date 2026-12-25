@@ -258,6 +258,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `chat_terminal_layout.go`: Lays out the resizable chat split with independent mouse and touch ownership and restores the permissions page's parent.
 
 - `chat_terminal_surface.go`: Renders the live terminal grid and forwards focused keyboard, paste and input-method events to the selected session.
+- `chat_terminal_recovery_test.go`: Exercises temporary route errors and bounded screen recovery with an inert terminal recorder in both chat scopes. Run TestTerminalRouteRecovery with the rendered GUI tests.
 
 - `clipboard.go`: routes focused field shortcuts, validates clipboard text and reports failed transfers without exposing its contents. The pinned widget keeps its selection coordinates private. The adapter reads those two rune indexes and writes through the validated public text setter.
 - `clipboard_desktop.go`: retries system clipboard transfers on Windows and macOS when the native call returns no data.
@@ -424,3 +425,5 @@ model_labels.go and model_picker.go share the displayed selection for delayed Sa
 chat_terminal_approval.go ties a choice to its open permission review. chat_terminal_layout.go releases that review on dismissal. chat_terminal.go checks the chat, terminal, host, environment, prior permission and Global ownership again after a pending read. Reopen Chat permissions after a change.
 
 master_detail.go stretches the local Comrades preview composer within the detail card. TestComradesPreviewBounds in selector_panel_test.go checks every current entry at 390 and 1280 pixels for a usable field and a separate Send button. TestSettingsContentIncludesAllSections also checks the development checkout requirement in Diagnostics.
+
+After a temporary terminal outage, chat_terminal_surface.go delays up to four screen reads. The delay doubles from one to eight seconds. A screen selection can write a device preference, so only ordinary reads are eligible. Denial and retry exhaustion require explicit recovery. Verify with TestTerminalRouteRecovery, including changed shell, host, lost acknowledgement and late input. TestProjectDisappearsDuringChat in project_removal_test.go checks that replaceProjects in pull_refresh.go follows IDs after reorder and restores the list after disappearance. It leaves explicit withdrawal handling and draft storage separate.

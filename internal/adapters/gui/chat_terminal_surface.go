@@ -4,7 +4,14 @@
 package gui
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"io"
+	"net"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
 
@@ -14,8 +21,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
-	"image"
-	"image/color"
 )
 
 type chatTerminalSurface struct {
@@ -55,7 +60,8 @@ func (t *chatTerminalPane) failedRequest(q domain.WorkspaceRequest) {
 	switch q.Action {
 	case "chat-terminal-screen", "chat-terminal-input", "chat-terminal-resize":
 		if q.ID == t.selected {
-			t.state = "Terminal unavailable. Reopen it from Terminal sessions."
+			t.state = terminalUnavailable
+			t.screen, t.caret = "", ""
 			t.surface = nil
 			t.size = ""
 		}
@@ -199,4 +205,68 @@ func (g *Game) terminalHasFocus() bool {
 	}
 	_, ok = f.GetWidget().CustomData.(*chatTerminalSurface)
 	return ok
+}
+
+// The only retry is a fresh, non-selecting screen read. Input delivery may
+// have succeeded even when its acknowledgement was lost.
+type terminalRecovery struct {
+	target   terminalOutputID
+	attempts int
+}
+
+const reconnectingTerminal = "Reconnecting to terminal…"
+const terminalUnavailable = "Terminal unavailable. Reopen it from Terminal sessions."
+
+func (t *chatTerminalPane) terminalFailure(a modelAddress, r workspaceReply) {
+	q := r.request
+	previous := t.state
+	t.failedRequest(q)
+	t.notice = r.err.Error()
+	var network net.Error
+	transient := errors.Is(r.err, domain.ErrUnavailable) || errors.Is(r.err, context.DeadlineExceeded) ||
+		errors.Is(r.err, io.EOF) || errors.Is(r.err, io.ErrUnexpectedEOF) || errors.As(r.err, &network) && network.Timeout()
+	if !transient || q.ID != t.selected || q.ID == "" || t.recovery.attempts >= 4 ||
+		(previous != "Running" && previous != reconnectingTerminal) ||
+		(q.Action != "chat-terminal-input" && q.Action != "chat-terminal-resize" && (q.Action != "chat-terminal-screen" || q.Argument != "")) {
+		t.recovery = terminalRecovery{}
+		return
+	}
+	t.recovery.target = t.liveTarget(a)
+	t.next = time.Now().Add(time.Second << t.recovery.attempts)
+	t.recovery.attempts++
+	t.state = reconnectingTerminal
+	t.notice = ""
+}
+
+func (t *chatTerminalPane) readyForScreen(a modelAddress) bool {
+	if t.chooser || t.readingHistory || t.hosts || t.notice != "" || time.Now().Before(t.next) {
+		return false
+	}
+	return t.state == "Running" || t.state == reconnectingTerminal && t.recovery.attempts > 0 && t.recovery.target == t.liveTarget(a)
+}
+
+func (t *chatTerminalPane) acceptRecovery(a modelAddress, r workspaceReply) bool {
+	if t.recovery.attempts == 0 {
+		return true
+	}
+	if r.request.Action != "chat-terminal-screen" || r.request.Argument != "" {
+		t.recovery = terminalRecovery{}
+		if t.state == reconnectingTerminal {
+			t.state = terminalUnavailable
+		}
+		return true
+	}
+	target := t.recovery.target
+	if t.liveTarget(a) != target || r.request.ID != target.session || t.state != reconnectingTerminal ||
+		r.err == nil && (r.view.Base != "" && r.view.Base != target.host || r.view.Detail == "Running" && r.view.ComparedBase != target.environment) {
+		t.recovery = terminalRecovery{}
+		if t.state == reconnectingTerminal {
+			t.state = "Terminal changed. Reopen it from Terminal sessions."
+		}
+		return false
+	}
+	if r.err == nil {
+		t.recovery = terminalRecovery{}
+	}
+	return true
 }
