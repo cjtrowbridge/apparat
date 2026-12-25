@@ -167,3 +167,26 @@ func TestDirectoryReadBoundary(t *testing.T) {
 		t.Fatal("fresh directory did not recover")
 	}
 }
+
+func TestInventoryFreshnessTransition(t *testing.T) {
+	p := ServiceProjection{LocalInventory: domain.WorkerInventory{Observed: 1000}, Devices: []domain.ClusterDevice{
+		{Fingerprint: "missing"},
+		{Fingerprint: "known", Inventory: &domain.WorkerInventory{Observed: 1010, LastContact: 1030}},
+	}}
+	check := func(from, to int64, want bool) {
+		t.Helper()
+		got := p.changedSince(p, time.Unix(from, 0), time.Unix(to, 0))
+		if got != want {
+			t.Fatal("unexpected redraw", from, to, got)
+		}
+	}
+	check(1029, 1030, true)
+	check(1030, 1120, false)
+	check(1120, 1121, true)
+	check(1121, 1130, false)
+	check(1130, 1131, true)
+	check(1131, 1150, false)
+	check(1150, 1151, true)
+	check(1151, 1200, false)
+	check(1200, 1110, true)
+}

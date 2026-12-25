@@ -17,53 +17,62 @@ import (
 	"github.com/ebitenui/ebitenui/widget"
 )
 
-func hardwareMembers(p ServiceProjection) map[string]domain.HardwareCapacity {
-	devices := map[string]domain.HardwareCapacity{}
-	add := func(id string, h domain.HardwareCapacity) {
+type hardwareReport struct {
+	capacity domain.HardwareCapacity
+	current  bool
+}
+
+func hardwareMembers(p ServiceProjection, now time.Time) map[string]hardwareReport {
+	devices := map[string]hardwareReport{}
+	add := func(id string, h domain.HardwareCapacity, current bool) {
 		if id == "" {
 			return
 		}
 		_, exists := devices[id]
 		if !exists || h != (domain.HardwareCapacity{}) {
-			devices[id] = h
+			devices[id] = hardwareReport{capacity: h, current: current}
 		}
 	}
 	// Consult cached capacity only for current members of the reporting directory.
 	for _, d := range p.Devices {
 		for id, h := range d.RosterHardware {
-			add(id, h)
+			add(id, h, false)
 		}
-		add(d.Fingerprint, d.Hardware[d.Fingerprint])
+		add(d.Fingerprint, d.Hardware[d.Fingerprint], false)
 		for _, peer := range d.Roster {
-			add(peer.ID, d.Hardware[peer.ID])
+			add(peer.ID, d.Hardware[peer.ID], false)
 		}
 	}
 	for _, d := range p.Devices {
-		add(d.Fingerprint, domain.HardwareCapacity{})
+		add(d.Fingerprint, domain.HardwareCapacity{}, false)
 		if d.Inventory != nil && d.Inventory.Observed > 0 {
-			add(d.Fingerprint, d.Inventory.Capacity())
+			v := d.Inventory
+			current := !p.DeviceError && !d.Paused && !d.AccessDenied && !v.Retrying && v.Fresh(now) && recentWorkerContact(v, now)
+			add(d.Fingerprint, v.Capacity(), current)
 		}
 	}
 	for _, peer := range p.Peers {
-		add(peer.ID, domain.HardwareCapacity{})
+		add(peer.ID, domain.HardwareCapacity{}, false)
 	}
 	local := p.LocalDevice.ID
 	if local == "" && p.LocalInventory.Observed > 0 {
 		local = "local"
 	}
-	add(local, p.LocalInventory.Capacity())
+	add(local, p.LocalInventory.Capacity(), p.LocalInventory.Fresh(now) && !p.LocalInventory.Retrying)
 	return devices
 }
 
-func hardwareCard(p ServiceProjection, _ time.Time) hud.Section {
-	devices := hardwareMembers(p)
+func hardwareCard(devices map[string]hardwareReport) hud.Section {
 	hosts := map[string]domain.HardwareCapacity{}
 	missing := 0
-	for id, h := range devices {
+	cached := false
+	for id, report := range devices {
+		h := report.capacity
 		if h == (domain.HardwareCapacity{}) {
 			missing++
 			continue
 		}
+		cached = cached || !report.current
 		key := id
 		if h.Boot != "" {
 			key = "boot/" + h.Boot
@@ -84,6 +93,9 @@ func hardwareCard(p ServiceProjection, _ time.Time) hud.Section {
 	card := hud.Section{ContentKind: "cluster-hardware", Title: "Cluster hardware", Description: fmt.Sprintf("%d reporting hosts", len(hosts))}
 	if len(hosts) == 1 {
 		card.Description = "1 reporting host"
+	}
+	if cached {
+		card.Description += " · Includes saved reports that may be stale"
 	}
 	if missing > 0 {
 		card.Description += fmt.Sprintf(" · %d devices awaiting hardware reports", missing)

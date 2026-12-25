@@ -732,3 +732,7 @@ The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-han
 [Interactive route cost](../../journal/2026-12-24.md#stage-01--interactive-route-cost) fell by 17.7 percent for routed first contact. Retain the narrower directory and repeat under real endpoint movement. [Rendered checks](../../journal/2026-12-24.md#m0-and-v21--device-table) cover the connection and capability distinction at two widths. The physical gate remains open.
 
 [0.2.63 delivery](../../journal/2026-12-24.md#0263-delivery) qualified the route change. Continue Stage 0.4 with the [Linux terminal setup correction](../../journal/2026-12-24.md#phase-10--fresh-terminal-setup-failure). Use an isolated root and explicitly choose no ingress.
+
+[0.2.64 delivery](../../journal/2026-12-24.md#0264-delivery-and-locked-linux-startup) checked locked, client-only startup. Stage 0.7 and ROADMAP Phase 10 require freshness throughout Cluster Status. The [mixed display](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) showed aggregate hardware with Unknown contact. Mark saved contributions to CL-01 while preserving offline capacity and partial coverage. Keep later routing UI changes behind Stage 0.8.
+
+[Hardware freshness checks](../../journal/2026-12-24.md#stage-07-and-v21--hardware-freshness) distinguish saved observations from current inventory without dropping offline capacity. [Capture checks](../../journal/2026-12-24.md#m0--worker-performance-and-diagnostic-capture) verified relay fallback. Physical services and endpoint recovery remain open.

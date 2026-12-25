@@ -163,6 +163,7 @@ func TestCaptureInventoryDevice(t *testing.T) {
 		d.LoginMicros, d.LoginRelays, d.Path = 12500, 2, "Apparat mesh"
 		v := d.Inventory
 		v.LastContact = time.Now().Unix()
+		v.Retrying = strings.Contains(path, "stale")
 		v.Usage = &domain.DeviceUsage{Prompts: 87}
 		v.Resources.PhysicalCores = 6
 		v.Resources.CPUFP32PerSecond = 56e9
@@ -243,7 +244,7 @@ func TestClusterStatusCards(t *testing.T) {
 			}
 			checkUsage := func(tokens, prompts string) {
 				t.Helper()
-				for _, row := range deviceUsageCard(g.serviceProjection).Cells {
+				for _, row := range g.liveServicesSection().DetailSections[1].Cells {
 					if row[0] == d.DisplayName() && row[14] == tokens && row[15] == prompts {
 						return
 					}
@@ -295,7 +296,7 @@ func TestClusterHardwareTotals(t *testing.T) {
 	stale := v
 	stale.Observed = 800
 	p := ServiceProjection{LocalDevice: domain.PoolDevice{ID: "gui"}, LocalInventory: v, Devices: []domain.ClusterDevice{{Fingerprint: "daemon", Inventory: &v}, {Fingerprint: "other", Inventory: &other}, {Fingerprint: "old", Inventory: &stale}}}
-	s := hardwareCard(p, now)
+	s := hardwareCard(hardwareMembers(p, now))
 	want := []hud.Row{{Label: "CPU cores (1/2)", Detail: "8"}, {Label: "CPU threads", Detail: "24"}, {Label: "RAM (1/2)", Detail: "32 GiB"}, {Label: "GPU VRAM (1/2)", Detail: "12 GiB"}, {Label: "Disk capacity (1/2)", Detail: "2 TiB"}, {Label: "Est. INT8 compute", Detail: "8 POP/s"}}
 	if !slices.Equal(s.Rows, want) || !strings.HasPrefix(s.Description, "2 reporting hosts") {
 		t.Fatal(s)
@@ -312,7 +313,7 @@ func TestHardwareMembershipChanges(t *testing.T) {
 	p := ServiceProjection{LocalDevice: domain.PoolDevice{ID: "local"}, LocalInventory: domain.WorkerInventory{Observed: now.Unix(), Resources: domain.NodeResources{CPUs: 8}}}
 	threads := func(want string) {
 		t.Helper()
-		card := hardwareCard(p, now)
+		card := hardwareCard(hardwareMembers(p, now))
 		if len(card.Rows) < 2 || card.Rows[1].Detail != want {
 			t.Fatalf("want %s threads: %+v", want, card)
 		}

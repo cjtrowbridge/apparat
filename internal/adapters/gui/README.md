@@ -103,9 +103,9 @@ Android GUI APKs use the `cmd/apparatmobile` binding package plus the tracked `a
 
 - `live_services.go`: Projects live agreement, queue and slot observations into the Cluster Status cards.
 
-- `services.go`: Loads immutable service projections outside the render/update goroutine.
+- `services.go`: Loads immutable service projections outside the render/update goroutine. Recheck inventory freshness and contact age on the existing watch cadence, publishing changes at readiness boundaries.
 
-- `services_test.go`: Verifies direct query projection and cancellation without a display or HTTP.
+- `services_test.go`: Verifies direct query projection, freshness crossings, suppression of timestamp-only redraws and cancellation without a display or HTTP.
 
 - `gesture.go`: Arbitrates one pointer owner across touch and mouse controls.
 
@@ -228,7 +228,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 - `multiline_field.go`: Places a persistent label above a full-width composer and connects editable forms to the shared multiline canvas editor or Android prompt.
 - `inventory.go`: renders device capacity, five inference sections, Ollama model state and discovery controls. The device badge and workload selectors use the same fresh observation.
 
-- `inventory_test.go`: renders a worker fixture on wide and phone layouts and checks fresh badges, model rows, expiry and administrator controls. To capture the device detail, run the GUI test named TestCaptureInventoryDevice on a display and set APPARAT_INVENTORY_PNG to a writable PNG path. Include “narrow” in its name for the phone layout. TestClusterStatusCards checks newer saved and observed lifetime counters, including a reported zero.
+- `inventory_test.go`: renders a worker fixture on wide and phone layouts and checks fresh badges, model rows, expiry and administrator controls. To capture the device detail, run the GUI test named TestCaptureInventoryDevice on a display and set APPARAT_INVENTORY_PNG to a writable PNG path. Include “narrow” in its name for the phone layout. Use hardware-stale in the capture filename to show a retrying report. TestClusterStatusCards checks newer saved and observed lifetime counters, including a reported zero.
 
 - `planning.go`: owns planning drafts, stable submission IDs, session navigation and the HUD projection of replicated history.
 - `planning_view.go`: renders the responsive planning conversation, scrollable history, title editor and rotating Apparat wait indicator.
@@ -240,7 +240,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 
 - `planning_sync.go`: Saves private planning commands and merges worker session revisions while keeping the active draft.
 
-- `cluster_hardware.go`: Builds the leading Cluster Status hardware scorecard and responsive metric grid. Counts use fresh reports and per-metric reporting coverage.
+- `cluster_hardware.go`: Builds the leading Cluster Status hardware scorecard and responsive metric grid. Totals include last known capacity. Mark saved, stale or retrying contributions while keeping devices with no measurements in a separate count. Devices and hardware share the same per-device reports.
 
 - `chat_details.go`: implements selected and hovered bubble actions, exact-source clipboard copy and per-step metric tables for global and project conversations. Missing provider counters are omitted. Prefill throughput excludes cached prompt tokens when Ollama supplies that count.
 
@@ -334,7 +334,7 @@ chat_speech.go binds the Android message player to the selected bubble, retains 
 
 `workspace_live.go` prioritizes explicit withdrawal over queued updates. `projects.go` drops an outstanding reply and `workspace.go` resumes watching after a successful reload. Run `TestVisibleWorkspaceWithdrawal` in `workspace_layout_test.go` under Xvfb to check narrow and wide views.
 - `device_alerts.go`: renders incoming requests on Cluster with a tab badge and explicit decisions. Stale actions cannot approve a replacement request.
-- `device_alerts_test.go`: renders narrow and wide Cluster requests, checks all three choices and stale navigation.
+- `device_alerts_test.go`: renders narrow and wide Cluster requests, checks all three choices and stale navigation. TestClusterHardwareFreshness also covers retry, missing and historical capacity at both widths.
 
 In compact project conversations, workspace_layout.go places navigation and bubbles in one scrolling viewport. At short heights it also scrolls the options from chat_terminal_layout.go and reserves a fixed PTT slot beside the composer. The existing button callbacks and action addresses are shared with the regular layout. TestProjectChatViewport in workspace_layout_test.go exercises focus, draft retention and non-overlap at phone and desktop sizes. For an isolated screenshot run that test alone under Xvfb with APPARAT_PROJECT_CHAT_PNG set to a writable PNG path and APPARAT_PROJECT_CHAT_HEIGHT set to 462, 844 or 900. A focused rerun with screenshots disabled checks the complete resize sequence.
 

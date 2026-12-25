@@ -84,7 +84,8 @@ func (game *Game) liveServicesSection() hud.Section {
 	if len(game.serviceProjection.Devices) > 0 {
 		section.Description = strings.TrimSpace(section.Description + " " + statusGuidance(game.serviceProjection.Devices, now))
 	}
-	section.DetailSections = []hud.Section{hardwareCard(game.serviceProjection, now), deviceUsageCard(game.serviceProjection), workerPerformanceCard(game.serviceProjection.Devices, now)}
+	members := hardwareMembers(game.serviceProjection, now)
+	section.DetailSections = []hud.Section{hardwareCard(members), deviceUsageCard(game.serviceProjection, members), workerPerformanceCard(game.serviceProjection.Devices, now)}
 	return section
 }
 
@@ -146,9 +147,8 @@ func (g *Game) workerAction(action string, callback func(string)) func() {
 	return nil
 }
 
-func deviceUsageCard(p ServiceProjection) hud.Section {
+func deviceUsageCard(p ServiceProjection, members map[string]hardwareReport) hud.Section {
 	card := hud.Section{ContentKind: "cluster-devices", Title: "Devices", Description: "Connection, inference availability, installed hardware and lifetime totals. Via and sign-in time describe the last successful login."}
-	members := hardwareMembers(p)
 	now := time.Now()
 	status := map[string]domain.ClusterDevice{}
 	names := map[string]string{}
@@ -188,7 +188,7 @@ func deviceUsageCard(p ServiceProjection) hud.Section {
 	}
 	ids := slices.Sorted(maps.Keys(members))
 	for _, id := range ids {
-		h := members[id]
+		h := members[id].capacity
 		name := names[id]
 		if name == "" {
 			name = "Device " + id[:min(8, len(id))]
@@ -293,8 +293,7 @@ func workerPresence(d domain.ClusterDevice, now time.Time) string {
 		connection = "Retrying"
 		available = "Unavailable"
 	case v != nil && v.LastContact > 0:
-		age := now.Unix() - v.LastContact
-		if age >= 0 && age <= 120 {
+		if recentWorkerContact(v, now) {
 			connection = "Connected"
 
 			available = inferenceAvailability(v, now)

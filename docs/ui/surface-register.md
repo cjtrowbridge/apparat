@@ -63,6 +63,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | CL-11 | hourly daily weekly monthly webhooks | Keep preview state distinct from persisted task triggers. |
 | CL-12 | text decision image tts stt video | For each type instantiate .models, .download, .progress, .cancel, .prefill and .eval. Apply all twenty DG checks, including unsupported measurements. ModelOperation needs worker authorization. |
 | CL-13 | statusgear clustergear openai cerebras | Shell return path. Disabled provider cards cannot trigger work. |
+| CL-14 | overview recent paired recording records export | Local telemetry and the selected administrator-authorized worker. Capture files belong to the installation. Verify output boundaries and denied access. |
 | RE-01 | yours cancer aliens opportunities drugs einstein nfs | Local preview. No implied membership or execution. |
 | GA-01 | gallery setup start resume play pause return replay | Instantiate by all pinned game IDs in desktop-inventory. Client owns gameplay input. Exercise gallery and voice setup separately. |
 | AG-01 | prompt conversation model permissions cancel preview playback | Android playback uses the same client callbacks as PR-09. PlanningView, SavePlanning and job owner. Verify final reply after preview loss. |
@@ -707,3 +708,201 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Keep units in headings. Exclude prompt text, account names and device addresses from diagnostics. |
 | 27 | TestClusterStatusCards and TestDeviceColumnsNavigation. |
 | 28 | V21, Cluster and executor owners. [Attached Linux travel](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) passed. Android final-column travel and independent provider accounting remain open. |
+
+## CL-01.hardware · Hardware report freshness
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-01.hardware r1. Use the local inventory and the selected reader’s visible directory. |
+| 2 | Cluster hardware. Check the title and the saved-report warning with a screen reader. |
+| 3 | Cluster → Cluster Status, first detail card above Devices. |
+| 4 | Enter through Cluster Status, return from its settings gear, then use Back on a narrow viewport. |
+| 5 | Tell which totals may include earlier measurements while a device is offline. |
+| 6 | Compare native GUI, personal display and display-only access. A local report can appear without personal unlock. |
+| 7 | The service projection drops remote rows on a reader change. Check identity before using a retained directory. |
+| 8 | Each contributing device has either current inventory or saved capacity. Current worker capacity requires recent contact and observation, a complete refresh and no pause, denial or retry. |
+| 9 | Reading the card cannot contact a provider or change a grant. Refresh cluster requests a new observation. |
+| 10 | Check change hints and the ten-second service cycle. Require a redraw when freshness changes even with identical payloads. |
+| 11 | Reporting host count, saved-report warning, missing device count, GPU count and unrated GPU count precede the measurements. |
+| 12 | No editable values or controls. Use Refresh in the selector. |
+| 13 | Gear opens Cluster settings separately. The card has no child dialog. |
+| 14 | Reject a future contact as current. Use CL-02.availability for the observation clock tolerance. |
+| 15 | Check loading without assuming all saved workers have reported. |
+| 16 | No measurements produces an awaiting count when members are known. Missing capacity alone must not trigger the saved-report warning. |
+| 17 | “Includes saved reports that may be stale” remains until every contributing report is current or withdrawn. |
+| 18 | Remove earlier reader data on lock. Retain permitted paused capacity. Check inference protocol compatibility in Devices. |
+| 19 | No edits. The display never writes the capacity cache. |
+| 20 | Recheck scroll position after the warning appears or disappears. No pagination. |
+| 21 | Alt+3 opens Cluster. Follow the selector focus route and verify the text adds no tab stop. |
+| 22 | Confirm Cluster Status with the controller, then Back. The grid does not own directional input. |
+| 23 | Scroll vertically across the card. Horizontal table gestures belong to Devices below. |
+| 24 | Cluster Status is the existing voice destination. A warning adds no command. |
+| 25 | The saved-report warning wraps above the values at 390×844 and fits on one line at 1280×800 in the retry fixture. |
+| 26 | Warning uses text. Keep device addresses and persistent identities out of screenshots and diagnostics. |
+| 27 | TestClusterHardwareFreshness, TestInventoryFreshnessTransition, TestTimestampHintsDoNotRequestWidgetRebuilds and TestCaptureInventoryDevice. |
+| 28 | V21, Cluster owner. Verify the packaged display, Android state changes, scaling and spoken presentation independently. |
+
+## CL-01.capacity · Installed measurements
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-01.capacity r1. Resolve one report per installation before combining hosts. |
+| 2 | CPU cores, CPU threads, RAM, GPU VRAM, Disk capacity and Est. INT8 compute. Check units with accessible names. |
+| 3 | Measurement grid inside CL-01.hardware. |
+| 4 | Enter and return as in CL-01.hardware field 4. |
+| 5 | Read installed resources and distinguish incomplete measurement coverage from missing hosts. |
+| 6 | Check Linux, Android and older attached data without manufacturing missing metrics. |
+| 7 | Apply CL-01.hardware field 7. A saved report cannot grant work. |
+| 8 | WorkerInventory.Capacity supplies physical cores, logical CPUs, total RAM and sums of device VRAM and disk sizes. INT8 estimates use four times combined CPU and GPU FP32 rates. |
+| 9 | Read-only. Grid construction issues no benchmark, download or setup operation. |
+| 10 | Apply CL-01.hardware field 10 and verify the next inventory replaces the previous reading. |
+| 11 | Preserve field 2 order. Count cores and threads individually. Use binary byte units and decimal operations per second. |
+| 12 | No measurement selector. Use the status section to compare with Devices. |
+| 13 | No form or modal. Per-device details have separate routes. |
+| 14 | Omit nonpositive and nonfinite contributions. Round scaled values to one decimal place at most. |
+| 15 | Wait for a report before showing measurements. |
+| 16 | Display a dash for an unreported metric. A fraction beside a label gives contributing hosts over reporting hosts. |
+| 17 | Retain installed values during retry and follow the freshness warning from CL-01.hardware. |
+| 18 | Remove inaccessible report sources. A GPU without a rate can still contribute memory. |
+| 19 | No input, draft or display preference to save. |
+| 20 | Preserve the vertical anchor when coverage fractions change. No paging. |
+| 21 | Use the parent keyboard route. Metric names do not receive focus. |
+| 22 | Verify D-pad travel reaches the adjacent controls without stopping on values. |
+| 23 | Drag vertically over the grid and verify the selected device is unchanged. |
+| 24 | Follow CL-01.hardware field 24. No executable metric actions. |
+| 25 | Verify two columns on the narrow fixture and up to four on desktop. Check scaled units against the widest label. |
+| 26 | Use explicit units and visible coverage. A missing measurement has a text equivalent. |
+| 27 | TestClusterHardwareTotals, TestClusterStatusCards and TestCaptureInventoryDevice. |
+| 28 | V21, inventory owner. Check native GPU reporting and accessibility on each target separately. |
+
+## CL-01.totals · Physical host aggregation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-01.totals r1. Group by host boot digest when present, otherwise by device identity. |
+| 2 | Reporting hosts and devices awaiting hardware reports. Confirm singular and plural meanings. |
+| 3 | Cluster Status → Cluster hardware summary. |
+| 4 | Use CL-01.hardware field 4. Compare with the same membership in Devices. |
+| 5 | Count a shared worker and GUI on the same boot once, even across different paths. |
+| 6 | Compare same-boot Linux reports with independent hosts and peers without a boot digest. |
+| 7 | Membership follows the current authorized directory. Exclude a removed member once its reports disappear. |
+| 8 | Resolve directory values, direct reports and local capacity in that order. Empty replacements preserve a prior nonempty observation. |
+| 9 | Local calculation only. No command or task ID. |
+| 10 | Recompute on service changes. A route change alone must leave the same totals. |
+| 11 | Take each metric’s maximum within a boot group and sum across reporting hosts. Use CL-01.capacity units. |
+| 12 | No grouping toggle. Host identity is independent of the displayed hostname. |
+| 13 | No detail chooser. Inspect individual rows under Devices. |
+| 14 | Use the largest observed GPU count and greatest rated count for a common boot. Report the remaining unrated devices. |
+| 15 | A newly learned member can await its first report. |
+| 16 | Keep devices with no capacity out of the reporting-host denominator. Check a mixed population. |
+| 17 | Include retained capacity under the saved-report warning. Never infer that an offline worker can run a task. |
+| 18 | A suspended worker can retain capacity. Locked readers lose their prior remote directory. |
+| 19 | No editing or saved aggregate. |
+| 20 | Refresh after membership loss and recovery. Compare changes by ID before checking scroll alignment. |
+| 21 | Follow the same keyboard path as CL-01.hardware. No individual count receives focus. |
+| 22 | Confirm and Back follow the containing section. |
+| 23 | Vertical drag should leave the totals unchanged. |
+| 24 | Use Cluster Status. No action provider for a computed count. |
+| 25 | Compare wrapped text at both reference sizes with missing and unrated counts. Check safe insets separately. |
+| 26 | Show explicit counts and fractions. Keep boot digests private. |
+| 27 | TestClusterHardwareTotals, TestHardwareMembershipChanges and TestClusterHardwareFreshness. |
+| 28 | V21, inventory owner. A common boot is observable only where both reports supply the same digest. Verify cross-platform duplicates independently. |
+
+## CL-03.performance · Worker performance table
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-03.performance r1. Key the report by current reader, worker and model name. |
+| 2 | Worker performance. Confirm that the accessible title includes Worker. |
+| 3 | Cluster → Cluster Status below Devices. |
+| 4 | Enter via Cluster Status and scroll past the device totals. Back returns to the selector at narrow width. |
+| 5 | Compare qualifying inference rates across active workers without starting another call. |
+| 6 | Shared GUI and attached displays when the service supplies inventory and benchmark data. |
+| 7 | The executor returns the authenticated user’s measurements. Paused workers leave the active table. |
+| 8 | Inference status supplies recent measurements. Match each name against the worker’s current model inventory. |
+| 9 | Read-only. The local device’s Performance page owns captures under CL-14. |
+| 10 | Rebuild on inventory and status updates and discard the previous reader’s projection on lock. |
+| 11 | Hostname, GPU, Model, Prefill TPS, Eval TPS, Samples and Last qualifying call. Keep worker order and group measurements by model. |
+| 12 | Use the Columns arrows or horizontal pan. No inline benchmark action. |
+| 13 | No dialog. The per-model Text Generation table is separate. |
+| 14 | Never attribute another executor’s sample to the current row. Recheck after changing model inventory. |
+| 15 | Check the first refresh while workers answer independently. |
+| 16 | A worker without a matching sample still has a row. Unavailable measurements show dashes. |
+| 17 | Last qualifying call is elapsed time since completion. Verify current connectivity independently in Devices. |
+| 18 | Check an incompatible status without a benchmark. Remove revoked data and preserve other authorized reports. |
+| 19 | No draft or persisted sort. |
+| 20 | Preserve the table’s own horizontal position during refresh, independent of Devices. |
+| 21 | Navigate to Columns after the Devices controls and use Enter to reveal Samples. |
+| 22 | Check directional movement and confirm on both arrows, then Back. |
+| 23 | Verify horizontal swipe stays within the report and vertical scroll returns to Devices. |
+| 24 | Use Cluster Status. The performance-command registration operates on diagnostic captures. |
+| 25 | Check long GPU and model names, first and last columns, scaled text and safe insets. |
+| 26 | Headings identify rates and time. Keep private labels and user identifiers out of test evidence. |
+| 27 | TestClusterStatusCards, TestTextBenchmarkLifetimeAndModelRows and TestModelSpeed. |
+| 28 | V21, inference owner. Verify populated final columns on both installed clients and distinguish lifetime usage. |
+
+## CL-03.samples · Qualifying measurements
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-03.samples r1. Group the executor’s results by user and served model name. |
+| 2 | Prefill TPS, Eval TPS, Samples and Last qualifying call. |
+| 3 | Final four columns of CL-03.performance. |
+| 4 | Follow the parent table entry and return route. |
+| 5 | Confirm how many calls contributed to each rate and how recently the model ran. |
+| 6 | Requires executor telemetry. Legacy results without completion time can lack an age. |
+| 7 | Filter by authenticated user and executor before ranking. A replicated result does not add a second local execution. |
+| 8 | RecentBenchmarks selects up to five qualifying finished jobs per model, newest completion first with descending job ID for ties. |
+| 9 | Recalculating a rate neither invokes a model nor changes job history. |
+| 10 | Recheck the sample count after a new qualifying result and after one ineligible result. |
+| 11 | Divide total eligible tokens by total phase duration in seconds separately for input and output. Show one decimal place. |
+| 12 | No editable threshold or sampling controls. |
+| 13 | No inspection of individual prompts or jobs from this table. |
+| 14 | Require more than 100 uncached input and more than 100 output tokens, positive durations and a stop, tool_calls or length finish. |
+| 15 | Test the first qualifying result with no previous measurement. |
+| 16 | Distinguish missing telemetry from a reported rate. Totals in CL-02.usage have different inclusion rules. |
+| 17 | Verify elapsed seconds for a recent result and clamp future completion times at zero elapsed. |
+| 18 | Clear the old reader’s data on denial. Verify a new reader cannot reuse it. |
+| 19 | No editable cells. Committed results belong to the executor. |
+| 20 | No independent pagination. Preserve the offset with fewer than five samples. |
+| 21 | Follow CL-03.performance field 21 through Last qualifying call. |
+| 22 | Confirm and reverse through the same table arrows. |
+| 23 | Pan to Samples without changing tabs. Return left to verify worker identity. |
+| 24 | Read-only values inherit the parent voice route. |
+| 25 | Check the narrow layout with a long elapsed time and the wide layout with a fractional rate. |
+| 26 | Show textual missing indicators. Use synthetic counts and durations for reproducible comparison. |
+| 27 | TestModelSpeed checks unequal durations, cache subtraction, exactly 100 tokens, cancellations and the last five results. TestClusterStatusCards checks the containing view. |
+| 28 | V21, persistence and inference owners. Retain the installed-client comparison with actual qualifying calls. |
+
+## CL-14.overview · Local diagnostic performance
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-14.overview r1. Bind to the local installation and selected capture when present. |
+| 2 | Performance. Check the local device name in the navigation context. |
+| 3 | Cluster → Cluster Devices → this device → Performance. |
+| 4 | Select the local device or use its catalog address. Back returns to the device. |
+| 5 | Inspect queue health, save bounded diagnostic records and reopen a capture. |
+| 6 | Requires a visible local device ID. Export additionally requires an ExportCapture platform adapter. |
+| 7 | The local owner supplies local telemetry. Save capture with a worker requires its current administrator permission. |
+| 8 | ClusterPage loads queue health, recorder status and completed records from the installation’s telemetry directory. |
+| 9 | Save recent telemetry, Save capture with a worker, Record a diagnostic session, Stop recording and Export capture. Preserve a local capture when the paired read fails. |
+| 10 | Refresh after saving or stopping. On reopen enumerate completed regular .ndjson files. |
+| 11 | Check queued, eligible, running and expired lease counts, oldest eligible wait when shown and the drain message. |
+| 12 | Recording and Stop recording are mutually exclusive. Offer Next records only when more data is available. |
+| 13 | Open a saved filename to inspect records. Export enters the supported platform document flow. |
+| 14 | Reject an invalid filename or cursor. Reject a second concurrent recorder. Keep the source file on export cancellation. |
+| 15 | Verify the recording notice and completion after manual stop. |
+| 16 | A missing directory leaves the save controls available. A missing health report supplies no counts. |
+| 17 | If the worker becomes unreachable, distinguish local-only success from a paired result. Check both correlation records on successful recovery. |
+| 18 | Withdraw ineligible worker controls on role change. Check capture access separately from the live service. |
+| 19 | No input draft. A recording is bounded by 15 minutes or 4 MiB with periodic snapshots. |
+| 20 | Preserve page position when reviewing a file and use the supplied continuation offset. |
+| 21 | Use Tab, Shift+Tab, Enter and Escape through commands and saved rows. |
+| 22 | Test directional focus from Back to the first action, then confirm and return. |
+| 23 | Tap one save action, scroll the records, cancel export and recheck selection. |
+| 24 | Check the performance device link, performance-command for operations and cluster-page for record navigation. Recheck eligibility at dispatch. |
+| 25 | Check long filenames, wrapped health guidance and narrow export flow at large type. |
+| 26 | Redact paths, account names, user content and credentials. Verify synthetic client and worker events share a correlation ID. |
+| 27 | TestDeviceDirectoryPoolNavigation, TestMeshWorkspaceCapture, TestBoundedCapture, TestCapturePageBoundaries and TestCaptureByteLimit. |
+| 28 | V21, telemetry owner. Confirm physical recording and export behavior separately on each supported client. |

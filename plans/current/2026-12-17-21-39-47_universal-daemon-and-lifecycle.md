@@ -375,3 +375,9 @@ Extend the receiver rehearsal to loss of the isolated shell during a partial wri
 V11 transfer check on the authorized trashcan0 test host. Repeat the SSH stream loss against a uniquely named private temporary home with a synthetic payload, inert service commands and no live node paths. Interrupt only the test SSH client. Verify the existing fixture selection, retry, remove the disposable home and confirm the installed worker process stayed unchanged.
 
 [SSH interruption on trashcan0 and local receiver loss](../../journal/2026-12-24.md#v11--ssh-loss-and-receiver-process-loss) preserved the earlier selection. Hard receiver loss left a private partial. Both complete retries used new staging. Keep real service activation and migration rollback as separate observations.
+
+[0.2.64 standalone recovery](../../journal/2026-12-24.md#0264-terminal-recovery-copy) preserved fingerprint and selection through two refusals. For M0 and V21, check CL-01 hardware freshness, capacity and totals against CL-02 contact at both widths. Include unknown, stale, retry, paused, missing, saved-only, deduplicated and current reports.
+
+M0 and V21 inventory correction. The existing CL-03 links point from telemetry commands to read-only inference measurements. Trace the separate local Performance page, its recording, paired capture, pagination and export controls to the actual catalog declarations. Verify the named tests for worker measurements and local captures. Preserve command availability and behavior.
+
+[Hardware, worker rates and capture inventory](../../journal/2026-12-24.md#m0--worker-performance-and-diagnostic-capture) correct the operation ownership and require individual tables for CL-01–03 and the diagnostic page. The [freshness fixture](../../journal/2026-12-24.md#stage-07-and-v21--hardware-freshness) covered two sizes. Check actual devices separately.

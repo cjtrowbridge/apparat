@@ -126,3 +126,60 @@ func TestClusterDirectoryGuidance(t *testing.T) {
 		}
 	}
 }
+
+func TestClusterHardwareFreshness(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		for i, section := range g.presentedTab(g.shell.Snapshot().ActiveTab()).Sections {
+			if section.ActionID == "cluster-status" {
+				g.selectSection(hud.TabCluster, i)
+			}
+		}
+		p := &g.serviceProjection
+		d := &p.Devices[0]
+		v := d.Inventory
+		now := time.Now()
+		check := func(stale bool, threads string) {
+			t.Helper()
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			card := g.liveServicesSection().DetailSections[0]
+			if strings.Contains(card.Description, "may be stale") != stale || len(card.Rows) != 6 || card.Rows[1].Detail != threads {
+				t.Fatal(width, stale, threads, card.Description)
+			}
+		}
+		check(true, "12")
+		v.LastContact = now.Unix()
+		check(false, "12")
+		v.Observed = now.Unix() - 121
+		check(true, "12")
+		v.Observed = now.Unix()
+		v.Retrying = true
+		check(true, "12")
+		v.Retrying = false
+		d.Paused = true
+		check(true, "12")
+		d.Paused = false
+		p.DeviceError = true
+		check(true, "12")
+		p.DeviceError = false
+		d.RosterHardware = map[string]domain.HardwareCapacity{d.Fingerprint: {Threads: 4}}
+		check(false, "12")
+		d.Inventory = nil
+		check(true, "4")
+		d.Inventory = v
+		d.RosterHardware["other"] = domain.HardwareCapacity{Threads: 8}
+		check(true, "20")
+		delete(d.RosterHardware, "other")
+		p.Peers = []domain.PoolDevice{{ID: "waiting"}}
+		check(false, "12")
+		if !strings.Contains(g.liveServicesSection().DetailSections[0].Description, "awaiting hardware") {
+			t.Fatal("missing report confused with stale capacity")
+		}
+		p.LocalInventory = domain.WorkerInventory{Observed: now.Unix() - 121, Resources: domain.NodeResources{CPUs: 2}}
+		check(true, "14")
+		p.LocalInventory.Observed = now.Unix()
+		check(false, "14")
+		g.Close()
+	}
+}

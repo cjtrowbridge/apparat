@@ -66,6 +66,7 @@ The selected host owns its working tree. Include owner identity for duplicate na
 | CL-10 | Routing / queues / work → filters / order / recent tasks / task detail | Display visible queues, owner, executor, progress, blocked reason, receipts and cancellation. Preserve ordering and filters. Transit conveys no extra access. A disconnected owner cannot be replaced by arbitrary selection. |
 | CL-11 | Tasks → Every Hour / Day / Week / Month / Webhooks | Preview where unimplemented. Preserve grouping, navigation and explicit unavailable states. Distinguish from project task execution. |
 | CL-12 | Inference → Text Generation / ✓ Decision Generation / Image Generation / Text-to-Speech / Speech-to-Text / Video Generation | Apply the following shared matrix to every page. Never hide the sole table behind another action. Use a clear unsupported state for measurement or provisioning a provider cannot supply. |
+| CL-14 | Cluster Devices → this device → Performance | Inspect local hash queue health. Save recent telemetry, capture with an authorized worker, start or stop a diagnostic session, page through saved records and export on supported platforms. Preserve local results after peer failure. |
 
 ### Decision Generation and shared inference acceptance
 

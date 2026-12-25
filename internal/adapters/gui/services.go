@@ -40,6 +40,7 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 		ticker := time.NewTicker(10 * time.Second)
 		defer ticker.Stop()
 		var previous ServiceProjection
+		var presented time.Time
 		changed := queries.Changed()
 		for {
 			queryCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
@@ -126,7 +127,8 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 					}
 				}
 			}
-			if !reflect.DeepEqual(projection, previous) {
+			now := time.Now()
+			if projection.changedSince(previous, presented, now) {
 				select {
 				case <-results:
 				default:
@@ -137,6 +139,7 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 					return
 				}
 				previous = projection
+				presented = now
 			}
 			select {
 			case <-ctx.Done():
@@ -147,6 +150,26 @@ func WatchServices(ctx context.Context, queries ServiceQueries) <-chan ServicePr
 		}
 	}()
 	return results
+}
+
+func recentWorkerContact(v *domain.WorkerInventory, now time.Time) bool {
+	age := now.Unix() - v.LastContact
+	return v.LastContact > 0 && age >= 0 && age <= 120
+}
+
+// Unchanged data can still cross a freshness boundary. Check on the
+// existing watch cadence without making elapsed seconds a redraw trigger.
+func (p ServiceProjection) changedSince(previous ServiceProjection, then, now time.Time) bool {
+	if !reflect.DeepEqual(p, previous) || p.LocalInventory.Fresh(then) != p.LocalInventory.Fresh(now) {
+		return true
+	}
+	for _, d := range p.Devices {
+		v := d.Inventory
+		if v != nil && (recentWorkerContact(v, then) != recentWorkerContact(v, now) || v.Fresh(then) != v.Fresh(now)) {
+			return true
+		}
+	}
+	return false
 }
 
 func desktopSummary(s domain.DesktopStatus) string {

@@ -189,3 +189,5 @@ Use the [release race selection](../../journal/2026-12-22.md#phase-10--identity-
 The [fresh terminal failure](../../journal/2026-12-24.md#phase-10--fresh-terminal-setup-failure) affects first-run identity and explicit network selection in V11 and Stage 0.4. Require successful unlock before reporting completion, prepare private database storage for an initialized node and preserve earlier grant choices. Verify cancellation, wrong and valid passwords, client-only selection and existing-identity recovery through the Linux entry point. Keep unattended installation behavior unchanged.
 
 [Linux CLI and discovery tests](../../journal/2026-12-24.md#phase-10-and-v11--linux-client-only-selection) covered encrypted generation, client-only setup, interrupted selection, unlock outcomes and fingerprint continuity. Retain independent desktop conversion and native platform checks.
+
+[Signed standalone startup](../../journal/2026-12-24.md#0264-delivery-and-locked-linux-startup) and [recovery copy](../../journal/2026-12-24.md#0264-terminal-recovery-copy) passed in a Linux network namespace. The operating system credential and hardware checks remain separate.

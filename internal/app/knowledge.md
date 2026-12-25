@@ -44,7 +44,7 @@ Linux peer copies reserve staging space before receiving a component. For Insuff
 
 ## knowledge/apparat/inference/test-worker-readiness
 Distinguish service health, advertised capacity and a verified inference on the target.
-Verify apparatd.service under the target service account. Check authenticated access to the claimed identity, refresh the worker's Ollama inventory and verify the exact model. An installed tag can be unloaded. Check the digest and compare configured and loaded context in device details. A failed runner requires diagnosis even if the entire download completed. Run an authorized sample inference and confirm both its successful result and the recorded executor fingerprint. A pooled response from a different worker does not qualify this target.
+Cluster hardware can include saved reports from offline members. Check Connection, Last contact and Inference for the intended worker in Devices. Verify apparatd.service under the target service account. Check authenticated access to the claimed identity, refresh the worker's Ollama inventory and verify the exact model. An installed tag can be unloaded. Check the digest and compare configured and loaded context in device details. A failed runner requires diagnosis even if the entire download completed. Run an authorized sample inference and confirm both its successful result and the recorded executor fingerprint. A pooled response from a different worker does not qualify this target.
 
 ## knowledge/nodes
 Saved headless workers visible to the sending user, as observed when sending the turn.
