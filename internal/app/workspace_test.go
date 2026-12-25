@@ -80,6 +80,12 @@ func TestLocalWorkspaceOffline(t *testing.T) {
 	if got.Text != q.Text || !strings.Contains(got.Report, "conflict") {
 		t.Fatal("draft conflict lost")
 	}
+	q.Action = "rebase"
+	q.Argument = ""
+	_, err = node.Workspace(ctx, q)
+	if err == nil {
+		t.Fatal("accepted a draft without a reviewed revision")
+	}
 	q.Argument = do("compare").ComparedBase
 	requireSuccess(t, os.WriteFile(filepath.Join(first, "example.txt"), []byte("newer change\n"), 0600))
 	q.Action = "rebase"

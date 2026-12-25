@@ -174,6 +174,10 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 	if w.id != r.request.ProjectID || (r.request.Action == "agent-thinking" || r.request.Action == "agent-context") && w.thread != r.request.Thread {
 		return
 	}
+	review := r.request.Action == "compare" || r.request.Action == "rebase"
+	if review && (!w.editing || w.path != r.request.Path || w.base != r.request.Base) {
+		return
+	}
 	if r.request.Action == w.readingChat {
 		w.readingChat = ""
 		w.readIssue = g.workspaceReadIssue(r.err)
@@ -197,6 +201,12 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 			w.choices = nil
 		}
 		w.report = r.err.Error()
+		if review || r.request.Action == "save" {
+			w.compared = ""
+			if r.request.Action == "rebase" {
+				w.report = "Could not update the draft revision. Compare with the saved file again. " + w.report
+			}
+		}
 		return
 	}
 	q, v := r.request, r.view
@@ -204,8 +214,11 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.lastChatRequest = domain.WorkspaceRequest{}
 	}
 	w.report = v.Report
+	// Review may return an older persisted draft while the editor is still accepting input.
 	if v.Editing {
 		w.readOnly = v.ReadOnly
+	}
+	if v.Editing && !review {
 		w.lines = strings.Split(v.Text, "\n")
 		w.path = q.Path
 		w.base = v.Base
@@ -238,6 +251,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.compared = v.ComparedBase
 	case "rebase":
 		w.compared = ""
+		w.base = v.Base
 	case "stage", "stage-deletion", "unstage", "commit", "switch", "resolve", "delete":
 		g.workspaceGo("changes", "changes")
 	case "threads", "tasks", "runs":

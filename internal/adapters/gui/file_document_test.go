@@ -6,6 +6,8 @@ package gui
 
 import (
 	"context"
+	"errors"
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 	"os"
@@ -193,5 +195,50 @@ func checkOutputConfirmation(t *testing.T, g *Game, project, run string) {
 	q := recorder.requests[0]
 	if q.Action != "delete-artifact" || q.ProjectID != project || q.ID != run {
 		t.Fatal("wrong output request")
+	}
+}
+
+func TestDocumentReviewRetry(t *testing.T) {
+	g := NewGame()
+	defer g.Close()
+	for _, width := range []int{360, 1280} {
+		g.Layout(width, 680)
+		for _, action := range []string{"save", "rebase"} {
+			w := &g.projects.workspace
+			*w = workspacePanel{id: "worker-test/project", mode: "file", path: "marker.txt", base: "original", editing: true, lines: []string{"live draft"}, compared: "outdated"}
+			w.surface = g.newDocumentSurface(w)
+			q := domain.WorkspaceRequest{ProjectID: w.id, Path: w.path, Action: action, Base: w.base, Text: w.lines[0]}
+			failure := httpapi.ErrWorkspaceConflict
+			if width == 1280 {
+				failure = errors.New("local operation unavailable")
+			}
+			g.applyWorkspace(&workspaceReply{request: q, err: failure})
+			pane := widget.NewContainer()
+			g.fileDocument(pane, w)
+			pane.Validate()
+			if findButtonByLabel(pane, "Compare with saved file") == nil || findButtonByLabel(pane, "Keep draft against reviewed revision") != nil {
+				t.Fatalf("%s at %d retained stale comparison", action, width)
+			}
+			q.Action = "compare"
+			view := domain.WorkspaceView{Editing: true, Text: "earlier draft", Base: "older base", ComparedBase: "latest", Report: "Current checkout contents\nnew owner edit"}
+			stale := q
+			stale.Path = "earlier.txt"
+			g.applyWorkspace(&workspaceReply{request: stale, view: view})
+			if w.compared != "" {
+				t.Fatal("comparison belonging to a previous file became actionable")
+			}
+			g.applyWorkspace(&workspaceReply{request: q, view: view})
+			if w.compared != "latest" || w.base != "original" || w.lines[0] != "live draft" || !w.editing || w.surface.body != w.lines[0] {
+				t.Fatal("comparison replaced the current edit or its base")
+			}
+			q.Action = "rebase"
+			q.Argument = w.compared
+			view.Base = "latest"
+			view.Text = q.Text
+			g.applyWorkspace(&workspaceReply{request: q, view: view})
+			if w.compared != "" || w.base != "latest" || w.lines[0] != "live draft" {
+				t.Fatal("review did not bind the draft to the updated owner revision")
+			}
+		}
 	}
 }

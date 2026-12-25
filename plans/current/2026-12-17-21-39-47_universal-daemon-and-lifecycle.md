@@ -347,3 +347,5 @@ Compare the existing 0.2.19 bridge release and current 0.2.58 package on Steam M
 ### December 24 · M4, V07 and V08
 
 [Physical alternate-path delivery](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) and [partial LAN recovery](../../journal/2026-12-24.md#partial-availability-and-return-to-lan) passed with both personal desktop sessions locked during each outage. The reattached display showed both committed replies. Keep reboot, provider accounting and endpoint movement separate.
+
+[Attached history after the R720s returned](../../journal/2026-12-24.md#recovery-of-attached-history-after-worker-return) showed both completed replies and the cancelled turn at desktop width. The completed receipts survived physical worker restarts. Keep restart with outstanding obligations and changed-endpoint acceptance separate.

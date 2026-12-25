@@ -2,7 +2,7 @@
 
 For 0.2.1 preserve the [Projects page contract](ui/page-hierarchy.md#2--projects) and [owner and recovery checks](verification/daemon-migration.md).
 
-A project keeps its stable registration ID when its display name changes. The selector and heading show `hostname://repository`. Android can use the system device name for a local project title before an Apparat hostname has been saved. Local work stays usable offline. For a registered worker checkout, Files, Editor, Tasks and Terminal use the confirmed owner's scoped TLS API. Chat on a remote checkout is reserved.
+A project keeps its stable registration ID when its display name changes. The selector and heading show `hostname://repository`. Android can use the system device name for a local project title before an Apparat hostname has been saved. Local work stays usable offline. For a registered worker checkout, Files, Editor, Tasks and Terminal use the confirmed owner's scoped TLS API. Open Chat in the selected worker project to start a conversation there. The terminal icon inside Chat opens the project shell. Choose Split to see both panes. On a small screen, scroll the terminal controls to reach End terminal.
 
 ## Access
 
@@ -54,7 +54,7 @@ Release acceptance exercises both roles against two isolated worker APIs, includ
 
 ### Viewing and editing a file
 
-Selecting a file opens a selectable document in the Editor tab. Writers can choose Edit to modify it in place. Cancel returns to viewing and asks for confirmation when the draft has changed. Save checks the opening revision on the owning node and returns to Files after success. A failed save retains the draft. Compare with saved file before rebasing a conflicting draft.
+Selecting a file opens a selectable document in the Editor tab. Writers can choose Edit to modify it in place. Cancel returns to viewing and asks for confirmation when the draft has changed. Save checks the opening revision on the owning node and returns to Files after success. A failed save retains the draft. Choose **Compare with saved file** and scroll below the editor to read the owner’s current contents. Merge any changes you want to keep into the draft. **Keep draft against reviewed revision** updates the draft’s base. Choose Save separately to write the file. If another edit arrives before the review or save succeeds, repeat the comparison. The draft remains editable.
 
 On Linux with xdg-open, Edit externally opens a private UTF-8 working copy. Save that copy in the external application, then choose Import external edits in Apparat. Inspect the draft and save it to the original host. Temporary copies are removed after import or an orderly Apparat exit. Android supports the in-app workflow with the system keyboard.
 

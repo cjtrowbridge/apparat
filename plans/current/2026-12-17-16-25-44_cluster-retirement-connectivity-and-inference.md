@@ -712,3 +712,7 @@ The [0.2.56 delivery](../../journal/2026-12-22.md#0256-delivery-and-terminal-han
 [Physical Chat Pool handoff](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) passed after renewing expired route hints with unchanged scope. Observed the new reply through cj-chromebase and Stop through Steam Machine, each during the opposite outage. Three replicas agreed. Independent provider count, changed worker endpoint and the remaining service and topology checks are open. [Return to LAN](../../journal/2026-12-24.md#partial-availability-and-return-to-lan) verified direct login to trashcan0 while both R720s were unreachable. Keep Stage 0.8 open.
 
 [Partial Projects timings](../../journal/2026-12-24.md#partial-projects-timing-on-the-pixel) compared three settled LAN and three routed refreshes with the same two unreachable workers. Keep the full healthy topology comparison separate.
+
+[0.2.59 delivery](../../journal/2026-12-24.md#0259-delivery-and-packaged-terminal) verified both returning R720s, all three final receipt types and all published artifacts. Each bridge reached all three workers again. This does not establish changed-endpoint recovery.
+
+[Three-worker LAN return](../../journal/2026-12-24.md#three-worker-lan-return) passed with both R720s online. The Pixel showed three direct workers and zero relays, then three mesh routes after returning to Azula. A changed worker endpoint remains unobserved.

@@ -192,3 +192,5 @@ Reconcile the original scope above with the current Cluster approval flow. The [
 ### December 24 · Physical Chat Pool recovery
 
 [One recorded attempt per test job](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) agreed across three replicas on both relay handoffs. Confirmed cancellation on all three before the second bridge returned. The records do not independently count provider calls. No roster, policy or retention change.
+
+[Reopened physical history](../../journal/2026-12-24.md#recovery-of-attached-history-after-worker-return) confirmed the cancelled turn and both completed replies after both R720s restarted. All three workers agreed on 156 finished jobs and one queued.

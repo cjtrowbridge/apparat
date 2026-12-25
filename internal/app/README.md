@@ -37,7 +37,7 @@ Every initialized runtime must create or replace `last_run.log` at `config.LastR
 
 workspace.go resolves every command by registered project ID and coordinates draft recovery. project_tasks.go executes version 1 snapshot-text tasks and publishes digest-verified artifacts.
 
-- `workspace.go`: Runs project-scoped workspace commands against the registered checkout.
+- `workspace.go`: Runs project-scoped workspace commands against the registered checkout. Local and remote rebases require the exact reviewed revision. TestLocalWorkspaceOffline rejects missing and obsolete revisions.
 
 - `project_tasks.go`: Executes versioned owner-local text snapshot tasks declared by a project.
 

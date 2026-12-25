@@ -10,7 +10,7 @@ created_at: 2026-11-23-14-00-00
 
 Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` closed task
 
-[Phase 11C](../../ROADMAP.md#phase-11c-operate-a-workspace-on-its-owning-device) builds on Phase 9A and Phase 10. Keep local checkouts usable offline, preserve Changes and verified artifacts, and scope all remote operations by stable owner and registration ID. The chat destination reserves space for future remote chat.
+[Phase 11C](../../ROADMAP.md#phase-11c-operate-a-workspace-on-its-owning-device) builds on Phase 9A and Phase 10. Keep local checkouts usable offline, preserve Changes and verified artifacts, and scope all remote operations by stable owner and registration ID. The chat destination operates on the selected owner under the linked chat terminal plan.
 
 - [x] Show hostname-qualified project titles and five emoji destinations, including explicit availability. Exercise keyboard, controller and narrow layouts.
 - [?] Measure bounded operations in memory. Export recent NDJSON and record capped diagnostic sessions off the request path. Provide historical inspection, Android export and correlated authorized peer capture. Exercise write failure, saturation and restart.
@@ -169,3 +169,9 @@ The [baseline and rendered checks](../../journal/2026-12-22.md#v20--registration
 ### December 24 · Phase 11C on the Pixel
 
 [Owner withdrawal and export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) passed on 0.2.58. The Pixel returned from Files automatically and dropped the removed worker registration. Both sides of the paired Android export had 1024 consecutive records with four shared correlation IDs. Physical multi-client load and remaining workspace operations stay open.
+
+### Phase 11C · Repeated conflict during review
+
+The two-display trial reproduced a stale comparison after the owner changed again. In the existing conditional save workflow, invalidate the old comparison on failed review or save, preserve edits made during comparison and require a fresh explicit review before rebasing. Check both direct and attached errors, the existing owner revision guard, narrow and wide layouts and the published app. Keep physical restart, acknowledgement loss and load acceptance separate.
+
+[Pixel and Linux](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) verified conflicting saves and explicit recovery on the live owner. [Repeated review checks](../../journal/2026-12-24.md#repeated-draft-review) cover the newly identified stale action in isolation. Repeat on the delivered build.
