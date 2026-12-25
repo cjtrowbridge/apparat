@@ -201,3 +201,9 @@ Phase 11A and 11C · PR-15 and PR-19. Check the separate Projects terminal for t
 For V20 and the Projects catalog, compare two disposable owners whose saved names share a first label and whose registrations have identical names and IDs. Recheck display names in direct and attached paging, partial failure and recovery. Verify that commands and conditional saves still address the exact owner. Keep the physical two-owner check separate.
 
 [Matching project owner labels](../../journal/2026-12-25.md#two-project-owners-with-the-same-display-name) passed on two isolated owner services, including recovery and a stale Files command. Keep physical two-owner coverage open.
+
+### Stage 0.5 and Phase 11C · New Project owner selection
+
+For M0 / V20 and PR-01 through PR-03, check duplicate device labels across personal and worker destinations. Verify host search, account options and clone commands at narrow and wide widths, including a change of destination or withdrawal of administrator access while setup is open. Preserve local setup and remote preview. Record device testing separately.
+
+[New Project owner selection](../../journal/2026-12-25.md#new-project-owner-selection) passed on rendered fixtures. PR-01 now has separate list, refresh and entry records. Keep physical authorization changes, simultaneous owners and native input open.

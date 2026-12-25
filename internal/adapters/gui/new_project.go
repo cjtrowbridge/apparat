@@ -15,6 +15,7 @@ import (
 )
 
 type newProjectState struct {
+	accessRevision                            uint64
 	search, host, source, mode, remoteAccount string
 	accountHost, enrollmentHelp               string
 	providers                                 []domain.GitProvider
@@ -31,17 +32,19 @@ type newProjectState struct {
 type setupChoice struct{ id, label, step string }
 
 func (g *Game) projectHosts() []setupChoice {
-	local := "This device"
-	hosts := []setupChoice{{"local", local, "host"}}
+	names := g.serviceProjection.deviceNames()
+	hosts := []setupChoice{{"local", "This device", "host"}}
 	for _, s := range g.personalSections() {
 		if s.CurrentDevice {
 			hosts[0].label = s.Title + " (this device)"
-		} else {
-			hosts = append(hosts, setupChoice{s.ActionID, s.Title, "host"})
+		} else if s.ActionID != "gui-" {
+			hosts = append(hosts, setupChoice{s.ActionID, names[strings.TrimPrefix(s.ActionID, "gui-")], "host"})
 		}
 	}
 	for _, w := range g.serviceProjection.Devices {
-		hosts = append(hosts, setupChoice{"worker-" + w.Fingerprint, w.DisplayName(), "host"})
+		if w.Fingerprint != "" {
+			hosts = append(hosts, setupChoice{"worker-" + w.Fingerprint, names[w.Fingerprint], "host"})
+		}
 	}
 	return hosts
 }
@@ -76,9 +79,10 @@ func (g *Game) chooseProject(c setupChoice) {
 	w := &f.wizard
 	switch c.step {
 	case "host":
-		if w.host == c.id {
+		if w.host == c.id || g.projectHostName(c.id) != c.label {
 			return
 		}
+		w.accessRevision++
 		w.focusStep = "source"
 		w.host = c.id
 		w.remoteAccount = ""
@@ -167,6 +171,10 @@ func (g *Game) newProjectControls(c *widget.Container) {
 	case "import":
 		g.projectFocusControl("details", folder("Existing repo folder", &f.importPath, false))
 	case "clone":
+		if strings.HasPrefix(w.host, "worker-") && !g.serviceProjection.canCloneOn(w.host) {
+			c.AddChild(g.formDescription("Cloning requires an active worker and administrator access."))
+			return
+		}
 		g.projectFocusControl("details", g.projectField(c, "GitHub owner/repo or URL", &f.repo))
 		if local {
 			folder("Destination parent folder (optional)", &f.cloneParent, true)

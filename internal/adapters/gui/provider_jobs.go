@@ -31,8 +31,26 @@ func (g *Game) projectHostName(host string) string {
 	return "selected device"
 }
 
+func (p ServiceProjection) canCloneOn(host string) bool {
+	if host == "local" {
+		return true
+	}
+	for _, d := range p.Devices {
+		if "worker-"+d.Fingerprint == host {
+			return canConfigureProvider(d) && !d.Joining && !d.ParticipationPending
+		}
+	}
+	return false
+}
+
+func (g *Game) setupCurrent(host string, revision uint64) bool {
+	w := &g.projects.wizard
+	return w.host == host && w.mode == "clone" && w.accessRevision == revision && g.serviceProjection.canCloneOn(host)
+}
+
 func (g *Game) refreshProviders(host string) {
 	w := &g.projects.wizard
+	revision := w.accessRevision
 	source, ok := g.runtimeInfo.Queries.(projectProviders)
 	if !ok {
 		return
@@ -43,6 +61,9 @@ func (g *Game) refreshProviders(host string) {
 	g.projectWork(func(ctx context.Context) projectResult {
 		providers, err := source.GitProviders(ctx, host)
 		return projectResult{applyField: func() {
+			if host != "local" && !g.setupCurrent(host, revision) {
+				return
+			}
 			w.accountHost = host
 			w.providers = providers
 			if err != nil {
@@ -55,6 +76,7 @@ func (g *Game) refreshProviders(host string) {
 func (g *Game) startHostOperation(host string, req domain.GitRequest, value *string) {
 	f := &g.projects
 	w := &f.wizard
+	revision := w.accessRevision
 	source, ok := g.runtimeInfo.Queries.(projectProviders)
 	if !ok || f.pending != nil {
 		return
@@ -108,6 +130,9 @@ func (g *Game) startHostOperation(host string, req domain.GitRequest, value *str
 			return projectResult{message: "Operation completed. Refresh the account list."}
 		}
 		return projectResult{applyField: func() {
+			if host != "local" && !g.setupCurrent(host, revision) {
+				return
+			}
 			w.providers = providers
 			w.accountHost = host
 			w.retryRequest = domain.GitRequest{}
@@ -207,16 +232,20 @@ func compactSearchControl(control *widget.Widget, font int) {
 func (g *Game) remoteCloneOption() *accountOption {
 	f := &g.projects
 	w := &f.wizard
-	if w.mode != "clone" || !strings.HasPrefix(w.host, "worker-") {
+	host, revision := w.host, w.accessRevision
+	if f.pending != nil || !strings.HasPrefix(host, "worker-") || !g.setupCurrent(host, revision) {
 		return nil
 	}
-	return &accountOption{"clone", "Clone on " + g.projectHostName(w.host), func() {
+	return &accountOption{"clone", "Clone on " + g.projectHostName(host), func() {
+		if f.pending != nil || !g.setupCurrent(host, revision) {
+			return
+		}
 		_, err := projectgit.RepoName(f.repo)
 		if err != nil {
 			f.message = "Enter a GitHub owner/repository or repository URL."
 			g.layoutDirty = true
 			return
 		}
-		g.startHostOperation(w.host, domain.GitRequest{Provider: "github", Operation: "clone", Repo: f.repo, Account: w.remoteAccount}, &w.remoteAccount)
+		g.startHostOperation(host, domain.GitRequest{Provider: "github", Operation: "clone", Repo: f.repo, Account: w.remoteAccount}, &w.remoteAccount)
 	}}
 }

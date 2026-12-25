@@ -197,7 +197,7 @@ When workers share a short name, Projects adds a public fingerprint to each matc
 
 Projects keeps **➕ New Project** pinned above the checkout list as you scroll.
 
-- **➕ New Project** opens a device search above the repository choices. Filter by device name and select where the checkout should live. This device supports local setup. A confirmed headless worker supports GitHub cloning. Other GUI devices appear in the selector for planned remote setup.
+- **➕ New Project** opens a device search above the repository choices. Filter by device name or the public fingerprint shown beside a repeated name. Select where the checkout should live. This device supports local setup. GitHub cloning requires administrator access on an active, confirmed worker. If access changes, check the worker again and reselect any saved account before retrying. Other GUI devices appear in the selector for planned remote setup.
 - **Create a new repository** defaults to the planned Agentic Pipelines starter. Its repeatable bootstrap will come from a public template repository once published. Choose **Empty Git repository** to initialize a working tree on `main` now.
 - **Bring in a repository** offers a shallow GitHub clone or an existing Git working tree. Preview the destination and optional desktop GitHub account before cloning. The default clone path is `<node-root>/data/repos/<owner>/<repo>`. Existing folders register in place. Setup shows progress and opens the registered workspace on success.
 

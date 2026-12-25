@@ -146,9 +146,20 @@ type accountOption struct {
 }
 
 func (g *Game) accountOptions(host string, value *string) []accountOption {
+	revision := g.projects.wizard.accessRevision
+	enabled := func() bool {
+		return g.projects.pending == nil && (host == "local" || g.setupCurrent(host, revision))
+	}
+	if !enabled() {
+		return nil
+	}
 	var options []accountOption
 	add := func(id, label string, run func()) {
-		options = append(options, accountOption{id, label, run})
+		options = append(options, accountOption{id, label, func() {
+			if enabled() {
+				run()
+			}
+		}})
 	}
 	w := &g.projects.wizard
 	current := "Use no credentials"

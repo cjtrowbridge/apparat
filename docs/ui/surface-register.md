@@ -2688,3 +2688,102 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
 | 27 | TestTerminalHistoryScrollSurvivesRefresh and TestTerminalControlTarget. |
 | 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+
+## PR-01.list · Projects catalog
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-01.list r1. Use owner fingerprint and registration ID for remote rows. |
+| 2 | Projects, Project repos and the host://name title. Read the location and checkout status with the title. |
+| 3 | Projects → Project repos at the top level. |
+| 4 | Select the tab or open a project by command. Return from detail to the same registration if present. |
+| 5 | Find the intended checkout even when two workers return the same repository name and ID. |
+| 6 | Compare Linux direct and attached displays with Android. Require a project store for live data. |
+| 7 | Local registrations survive offline use. Each worker authorizes its own list and workspace. |
+| 8 | Compare ProjectCatalog results and notice with the local registry and each reachable worker. Record the observation time per read. |
+| 9 | ProjectPage reads one owner and cursor. Opening an available checkout reads Files. Neither action changes the checkout. |
+| 10 | On reload, match the selection by ID. Remove the old removal confirmation. Check a withdrawn Files destination. |
+| 11 | Keep the heading and pinned New Project above registrations. Preserve returned order and append owner paging choices. |
+| 12 | Older projects on and Newest projects on identify their owner. Check matching short names and fingerprint prefixes. |
+| 13 | Open Files for an available registration. Inspect registration recovery for a missing local folder. |
+| 14 | Reject stale addresses. An empty continuation reports a changed catalog and offers recovery by reopening Projects. |
+| 15 | Show reading progress while checking local and saved worker registrations. |
+| 16 | Distinguish no projects found from no projects in the available results. Keep other owners visible on partial success. |
+| 17 | Exercise PR-01.refresh after transport loss, including a returning owner. |
+| 18 | Check denied, locked and incompatible owners separately. Never open the next row when the former owner disappears. |
+| 19 | No editable list fields. Check that loading another page never saves a workspace draft. |
+| 20 | Replace only the requested owner page. Clear selection on page change and check scrolling back to the pinned entry. |
+| 21 | Skip the heading. Traverse New Project, rows and continuation controls with Tab and Shift+Tab. |
+| 22 | Use directional movement and activation, then Back from Files. |
+| 23 | Contrast a tap with a vertical drag and a pull from the top. Check that scrolling cannot open a row. |
+| 24 | Query a duplicated project name, compare both paths and remove one owner before activation. Resolve the full project address again. |
+| 25 | Compare 390 and 1280 pixel widths. Inspect long titles and subtitles at large font sizes with insets. |
+| 26 | Keep status in text. Exclude private paths, registrations and host identifiers from diagnostics. |
+| 27 | TestProjectOwnerChoices, TestMeshCatalogOwners, TestOwnerTitleAndCatalogNavigation and TestWithdrawnProjectCatalog. |
+| 28 | V20. See [isolated owner evidence](../../journal/2026-12-25.md#two-project-owners-with-the-same-display-name) and [Pixel baseline](pixel-baseline.md). Simultaneous physical matching owners remain open. |
+
+## PR-01.refresh · Reload project registrations
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-01.refresh r1. Address the projects catalog independently of the selected workspace. |
+| 2 | Refresh and the command Refresh projects. |
+| 3 | Projects → Project repos, inline in PR-01.list. |
+| 4 | Use the button, command or pull at the top of the master list. Remain in Projects. |
+| 5 | Recover reachable registrations after a route change without repeating a write. |
+| 6 | Check mouse, touch and keyboard on Linux and Android with the store attached. |
+| 7 | Apply PR-01.list ownership on each read. Refresh grants no additional permission. |
+| 8 | Use ProjectCatalog and its partial status. Record the read interval and compare rows by owner and ID. |
+| 9 | The refresh address has owner projects and target catalog. Issue a read only. |
+| 10 | Compare the initial read, tab reentry, manual read and scheduled retry. Clear the delay when retries cease. |
+| 11 | Preserve PR-01.list order and show the catalog notice alongside results. |
+| 12 | Check the pending operation guard with repeated presses. |
+| 13 | No dialog is required for reading. Do not start a pull behind command selection. |
+| 14 | Abandon a pull if the release target changes, focus is lost or the pointer reverses beyond tolerance. |
+| 15 | Show the reading indicator until completion. Verify that the final notice replaces progress. |
+| 16 | Exercise zero workers, all empty and one unreachable owner with local and remote successes. |
+| 17 | For temporary failures check delays of 10, 20, 40 and 60 seconds, capped at one minute. Manual Refresh can check sooner. |
+| 18 | Resolve access and identity problems before retrying. Verify no background write or repeated permission prompt. |
+| 19 | Defer timed retries during editing, removal review, messages, open detail, workspace use or another operation. |
+| 20 | Check an older page and return to newest. A timed retry must leave paged results alone. |
+| 21 | Reach Refresh by keyboard, activate once and inspect retained selection. |
+| 22 | Activate by controller. Back should still belong to the current pane. |
+| 23 | At scroll top pull down 76 logical pixels. Check cancellation on a second touch or horizontal drift over 42 pixels. |
+| 24 | Invoke Projects / Refresh projects. Distinguish the workspace Refresh list command. |
+| 25 | Check narrow single pane and wide master and detail layouts, including the boundary between panes. |
+| 26 | Pair the busy icon with text. Keep error reports free of private registration data. |
+| 27 | TestRefreshGesture, TestProjectCatalogRecovery and TestCatalogAndConversationReadStatus. |
+| 28 | V20. Automated gesture and retry checks cover separate paths. Physical combined gesture, route recovery and accessibility checks remain open. |
+
+## PR-01.new · Enter New Project
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-01.new r1. Address the pinned new-project section independently of row order. |
+| 2 | ➕ New Project. The section title is New Project. The first label is Choose a device. |
+| 3 | Projects → New Project, one detail level. |
+| 4 | Activate the pinned entry or its section command. Return to the Projects selector. |
+| 5 | Choose the checkout owner before choosing a source. Opening the form must leave the registry unchanged. |
+| 6 | Compare desktop inline entry with Android native text entry and a populated service projection. |
+| 7 | Offer local setup and preview personal peers. Worker clone and credential actions require a confirmed, eligible administrator destination. |
+| 8 | Compare the synchronized local device, roster, peers and workers by fingerprint. Recompute labels when the directory changes. |
+| 9 | Selection changes the draft only. PR-03 owns explicit worker operations. |
+| 10 | Rebuild when destinations or access change. Withdrawing access invalidates prior provider replies and controls. |
+| 11 | This device comes first, then other personal devices and workers. Distinguish colliding names by public fingerprint. |
+| 12 | Start with device search. Reveal Repository source after selection and the relevant choices after source selection. |
+| 13 | Follow PR-02 for search and source, PR-03 for GitHub and PR-04 for folders. |
+| 14 | Never redirect a prior clone button to the current worker. Recheck the destination at activation. |
+| 15 | No registration read is required to type a search. An active setup operation owns its inputs. |
+| 16 | No matching devices. Keep the chosen host visible when filtering. |
+| 17 | Check cached destinations while offline. A visible label alone cannot establish that the host will accept a clone. |
+| 18 | Check paused, denied, incompatible, joining, pending and missing workers. Restore access and require fresh account selection. |
+| 19 | Changing the host resets source, mode, account, preview and destination paths. Keep the retry ID for identical requests across access loss. |
+| 20 | Keep the entry pinned while the catalog scrolls. The form has no independent paging. |
+| 21 | Focus search first. A single nonblank match advances to source. Check reverse traversal and editing ownership. |
+| 22 | Move between source options with the D-pad. Activate to focus the next group. Back dismisses native entry first. |
+| 23 | Tap one duplicate label by its fingerprint. Confirm dragging the list cannot choose a host. |
+| 24 | Compare project-setup-host targets with the visible list. Test ambiguous names, a unique fingerprint and dictation during editing. |
+| 25 | Exercise 320, 360, 960 and 1280 pixel layouts. Check full fingerprint wrapping and the final button on hardware. |
+| 26 | Indicate selection with a check mark and text. Keep account names, paths and input out of logs. |
+| 27 | TestProjectSetupOwners, TestProjectEntryFormsOnlyOfferTheirOwnActions, TestNewProjectFocusSequence and TestNewProjectNativeSearchInitialFocus. |
+| 28 | V20. See [rendered chooser evidence](../../journal/2026-12-25.md#new-project-owner-selection). Native hardware, physical access withdrawal and assistive input remain open. |

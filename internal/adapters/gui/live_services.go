@@ -52,7 +52,23 @@ func (game *Game) receiveServices() {
 			old := game.presentedTab(tab)
 			selected := game.selectedSectionIndex(old)
 			game.dismissWithdrawnPages(projection)
+			var hosts []setupChoice
+			setup := game.selectedSections[hud.TabProjects] == 1
+			if setup {
+				hosts = game.projectHosts()
+			}
+			w := &game.projects.wizard
+			changed := game.serviceProjection.canCloneOn(w.host) != projection.canCloneOn(w.host)
 			game.serviceProjection = projection
+			if changed {
+				w.accessRevision++
+				w.accountHost, w.remoteAccount, w.enrollmentHelp, w.providerError = "", "", "", ""
+				w.providers = nil
+				// Keep the original request ID for an identical retry after access returns.
+			}
+			if setup && (changed || !slices.Equal(hosts, game.projectHosts())) {
+				hostChanged = true
+			}
 			if game.lan.claim == nil && game.lan.selected != "" && !slices.Contains(game.discoverableNames(), game.lan.selected) {
 				game.leavePeer()
 			}
