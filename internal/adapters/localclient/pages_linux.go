@@ -131,6 +131,9 @@ func (p *Personal) ClusterPage(ctx context.Context, route domain.ClusterRoute) (
 			}
 			item.Run = func(call context.Context, value string) error {
 				_, err := p.call(call, personalRequest{Action: "page-action", ID: o.Handle, Name: value})
+				if route.Page == "device-participation" && err == nil {
+					p.participationChanged()
+				}
 				return err
 			}
 		}

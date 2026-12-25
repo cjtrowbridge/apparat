@@ -197,3 +197,58 @@ func TestMeshPoolGrants(t *testing.T) {
 		t.Fatal("wrong number of executions")
 	}
 }
+
+func TestPoolReviewLifetime(t *testing.T) {
+	checkPoolReviewLifetime(t, func(_ *testing.T, n *Runtime) workerControlPages {
+		return n
+	})
+}
+
+func checkPoolReviewLifetime(t *testing.T, attach func(*testing.T, *Runtime) workerControlPages) {
+	ctx := t.Context()
+	owner := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	w := workerFixture(t, owner.person, owner.device, provider.port)
+	n, _ := routeFixtureClients(t, owner.person, owner.device, provider.port, &w)
+	_, err := w.c.Sync(ctx, n.database)
+	mustInference(t, err)
+	display := attach(t, n)
+	pool := "Project Pool"
+	open := func() domain.ClusterOption {
+		t.Helper()
+		page, e := display.ClusterPage(ctx, domain.ClusterRoute{Page: "pool", Pool: pool})
+		mustInference(t, e)
+		if page.Overview == nil || len(page.Overview.Devices) != 1 || page.Overview.Devices[0].PoolToggle.Run == nil {
+			t.Fatal("missing worker eligibility toggle")
+		}
+		return page.Overview.Devices[0].PoolToggle
+	}
+	prior, current := open(), open()
+	mustInference(t, current.Run(ctx, ""))
+	if prior.Run(ctx, "") == nil {
+		t.Fatal("accepted stale policy")
+	}
+	// A direct path stays physically reachable while the pause is pending.
+	mustInference(t, n.database.SaveWorkerAccess(ctx, "fixture", w.peer.Address, w.peer.ID, w.c.Access))
+	beforeDenial := open()
+	_ = n.beginWorkerReads().syncFailure(ctx, w.peer.ID, w.c.Access, httpapi.ErrDenied)
+	rows, err := n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	_, err = n.syncOne(ctx, n.database, rows[0], owner.person.Fingerprint())
+	mustInference(t, err)
+	if beforeDenial.Run(ctx, "") == nil {
+		t.Fatal("readmission revived a withdrawn pool command")
+	}
+	stale := open()
+	pause, err := n.participationPage(ctx, domain.ClusterRoute{Worker: w.peer.ID, Target: "paused"})
+	mustInference(t, err)
+	mustInference(t, pause.Options[0].Run(ctx, ""))
+	if stale.Run(ctx, "") == nil {
+		t.Error("delayed enable changed a locally paused worker")
+	}
+	allowed, err := w.p.db.InferenceAccess(ctx, w.c.Access.Cluster, owner.person.Fingerprint(), pool, w.peer.ID, false)
+	mustInference(t, err)
+	if allowed {
+		t.Fatal("executor policy changed after pause")
+	}
+}

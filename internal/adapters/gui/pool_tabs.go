@@ -195,8 +195,9 @@ func (g *Game) poolActions(add registerAction, index int, f *clusterFrame) {
 	switch cmp.Or(f.poolTab, poolViews[0].name) {
 	case "Devices":
 		for _, o := range p.Devices {
-			if o.PoolToggle.Run != nil {
-				nav("pool-enrollment", o.Route.Target, o.PoolToggle.Label, func() {
+			if o.PoolToggle.Run != nil && (o.PoolStatus == "enabled" || o.PoolStatus == "disabled") {
+				// A delayed choice must expire when the toggle reverses.
+				nav("pool-enrollment", o.Route.Target+"/from-"+o.PoolStatus, o.PoolToggle.Label, func() {
 					g.clusterSelect(o.PoolToggle)
 				})
 			}

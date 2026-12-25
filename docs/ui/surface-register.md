@@ -1663,8 +1663,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Address binds worker, cluster and operation. A command opens the device for review. |
 | 25 | Confirm status and toggle remain adjacent at phone and desktop widths. |
 | 26 | Show status in text as well as the icon. Verify accessible action naming. |
-| 27 | TestParticipationNavigation, TestWorkerControlReview, TestAttachedWorkerControlReview, TestMeshIdlePause |
-| 28 | Cluster owner. Isolated controls and delayed saves passed. No live worker was paused. |
+| 27 | TestParticipationNavigation, TestWorkerControlReview, TestAttachedWorkerControlReview, TestMeshIdlePause, TestPauseOnlyWorker, TestAttachedParticipationRefresh |
+| 28 | Cluster owner. Packaged 0.2.71 delivered an offline pause after restart. Check attached refresh latency separately. No live worker was paused. |
 
 ## CL-07.rejoin · Resume and cancel resume
 
@@ -1696,5 +1696,269 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Resume and Cancel resume have distinct targets. Neither runs on navigation. |
 | 25 | Test pending text in narrow and wide device detail. |
 | 26 | Use visible text to distinguish disabled participation from an offline but enabled worker. |
-| 27 | TestParticipationNavigation, TestWorkerControlReview, TestAttachedWorkerControlReview, TestClusterConnectionStates |
+| 27 | TestParticipationNavigation, TestWorkerControlReview, TestAttachedWorkerControlReview, TestClusterConnectionStates, TestMeshPolicyRecovery |
 | 28 | Cluster owner. Delayed pause cannot override joining in fixtures. Physical catch-up remains open. |
+
+## CL-09.chat · Chat Pool
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.chat r1 |
+| 2 | Chat Pool. |
+| 3 | Cluster / Routing / Chat Pool. |
+| 4 | Open the routing entry and return to its selector. |
+| 5 | Trace global planning turns by job ID across executor loss. |
+| 6 | Personal display with a synchronized worker directory. |
+| 7 | Apply worker membership and separate service grants for Chat Pool. |
+| 8 | Read the signed worker replica and reconcile tasks by durable ID. |
+| 9 | Open the pool route through ClusterPage and poolOverview. |
+| 10 | Refresh the view after reconnect. Never submit a job by opening a pool. |
+| 11 | High priority. Compare global and project defaults by device. Show missing prefill or evaluation as a dash and reported speeds in tokens per second. |
+| 12 | Devices first, then Tasks and Authorized users. |
+| 13 | Opening a row has no policy effect. |
+| 14 | Reject a missing or retired selection. |
+| 15 | Preserve the selected pool while refreshing. |
+| 16 | Check an empty device list and an empty task filter independently. |
+| 17 | A saved last sync can outlive worker contact. Check current availability separately. |
+| 18 | Exclude denied worker observations. Check readmission against a new replica. |
+| 19 | Keep the selected filter and order within the page. |
+| 20 | Back from a worker must restore the same pool. |
+| 21 | Tab through the three views. Enter opens the focused row. |
+| 22 | Move among the views with the D-pad. B returns one level. |
+| 23 | Tap Devices then Tasks. Scroll without activating a row. |
+| 24 | Resolve the named pool before the pool-tab action. Disambiguate identical labels. |
+| 25 | Compare visible titles, priority and rows at both widths. |
+| 26 | Verify the selected view has a text label beside the icon group. |
+| 27 | TestNextFreeWorkerTakesGlobalChat, TestGlobalChatSkipsUnreachableReplica, TestPoolTabsAndDirectoryReturn |
+| 28 | Queue owner and HUD maintainer. Physical role changes and platform comparisons remain open. |
+
+## CL-09.project · Project Pool
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.project r1 |
+| 2 | Project Pool. |
+| 3 | Cluster / Routing / Project Pool. |
+| 4 | Open the routing entry and return to its selector. |
+| 5 | Trace the project turn to the selected project and preserve its owner on retry. |
+| 6 | Personal display with a synchronized worker directory. |
+| 7 | Apply worker membership and separate service grants for Project Pool. |
+| 8 | Read the signed worker replica and reconcile tasks by durable ID. |
+| 9 | Open the pool route through ClusterPage and poolOverview. |
+| 10 | Refresh the view after reconnect. Never submit a job by opening a pool. |
+| 11 | Medium priority. Check the project assignment separately from the model override. Confirm the project turn survives a relay change. |
+| 12 | Devices first, then Tasks and Authorized users. |
+| 13 | Opening a row has no policy effect. |
+| 14 | Reject a missing or retired selection. |
+| 15 | Preserve the selected pool while refreshing. |
+| 16 | Check an empty device list and an empty task filter independently. |
+| 17 | A saved last sync can outlive worker contact. Check current availability separately. |
+| 18 | Exclude denied worker observations. Check readmission against a new replica. |
+| 19 | Keep the selected filter and order within the page. |
+| 20 | Back from a worker must restore the same pool. |
+| 21 | Tab through the three views. Enter opens the focused row. |
+| 22 | Move among the views with the D-pad. B returns one level. |
+| 23 | Tap Devices then Tasks. Scroll without activating a row. |
+| 24 | Resolve the named pool before the pool-tab action. Disambiguate identical labels. |
+| 25 | Compare visible titles, priority and rows at both widths. |
+| 26 | Verify the selected view has a text label beside the icon group. |
+| 27 | TestMeshAgreement, TestAttachedPoolReviewLifetime, TestPoolTabsAndDirectoryReturn |
+| 28 | Queue owner and HUD maintainer. Physical role changes and platform comparisons remain open. |
+
+## CL-09.comrade · Comrade Pool
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.comrade r1 |
+| 2 | Comrade Pool. |
+| 3 | Cluster / Routing / Comrade Pool. |
+| 4 | Open the routing entry and return to its selector. |
+| 5 | Check that allowed work drains independently of higher priority queues. |
+| 6 | Personal display with a synchronized worker directory. |
+| 7 | Apply worker membership and separate service grants for Comrade Pool. |
+| 8 | Read the signed worker replica and reconcile tasks by durable ID. |
+| 9 | Open the pool route through ClusterPage and poolOverview. |
+| 10 | Refresh the view after reconnect. Never submit a job by opening a pool. |
+| 11 | Low priority. Submit with an approved reader, then withdraw the service grant. Compare queued work with new admission. |
+| 12 | Devices first, then Tasks and Authorized users. |
+| 13 | Opening a row has no policy effect. |
+| 14 | Reject a missing or retired selection. |
+| 15 | Preserve the selected pool while refreshing. |
+| 16 | Check an empty device list and an empty task filter independently. |
+| 17 | A saved last sync can outlive worker contact. Check current availability separately. |
+| 18 | Exclude denied worker observations. Check readmission against a new replica. |
+| 19 | Keep the selected filter and order within the page. |
+| 20 | Back from a worker must restore the same pool. |
+| 21 | Tab through the three views. Enter opens the focused row. |
+| 22 | Move among the views with the D-pad. B returns one level. |
+| 23 | Tap Devices then Tasks. Scroll without activating a row. |
+| 24 | Resolve the named pool before the pool-tab action. Disambiguate identical labels. |
+| 25 | Compare visible titles, priority and rows at both widths. |
+| 26 | Verify the selected view has a text label beside the icon group. |
+| 27 | TestMeshPoolGrants, TestMeshPoolBacklog, TestPoolTabsAndDirectoryReturn |
+| 28 | Queue owner and HUD maintainer. Physical role changes and platform comparisons remain open. |
+
+## CL-09.research · Research Pool
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.research r1 |
+| 2 | Research Pool. |
+| 3 | Cluster / Routing / Research Pool. |
+| 4 | Open the routing entry and return to its selector. |
+| 5 | Observe the last priority queue when competing executors become free. |
+| 6 | Personal display with a synchronized worker directory. |
+| 7 | Apply worker membership and separate service grants for Research Pool. |
+| 8 | Read the signed worker replica and reconcile tasks by durable ID. |
+| 9 | Open the pool route through ClusterPage and poolOverview. |
+| 10 | Refresh the view after reconnect. Never submit a job by opening a pool. |
+| 11 | Last priority. Compare pending and finished job IDs across replicas. Verify only an eligible executor takes the job. |
+| 12 | Devices first, then Tasks and Authorized users. |
+| 13 | Opening a row has no policy effect. |
+| 14 | Reject a missing or retired selection. |
+| 15 | Preserve the selected pool while refreshing. |
+| 16 | Check an empty device list and an empty task filter independently. |
+| 17 | A saved last sync can outlive worker contact. Check current availability separately. |
+| 18 | Exclude denied worker observations. Check readmission against a new replica. |
+| 19 | Keep the selected filter and order within the page. |
+| 20 | Back from a worker must restore the same pool. |
+| 21 | Tab through the three views. Enter opens the focused row. |
+| 22 | Move among the views with the D-pad. B returns one level. |
+| 23 | Tap Devices then Tasks. Scroll without activating a row. |
+| 24 | Resolve the named pool before the pool-tab action. Disambiguate identical labels. |
+| 25 | Compare visible titles, priority and rows at both widths. |
+| 26 | Verify the selected view has a text label beside the icon group. |
+| 27 | TestMeshPoolBacklog, TestInferenceAgreement, TestPoolTabsAndDirectoryReturn |
+| 28 | Queue owner and HUD maintainer. Physical role changes and platform comparisons remain open. |
+
+## CL-09.custom · Custom pools
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.custom r1 |
+| 2 | Saved pool name. |
+| 3 | Cluster / Routing / Saved pool name. |
+| 4 | Open the routing entry and return to its selector. |
+| 5 | Resolve a saved, non-retired pool by its exact name on the selected worker. |
+| 6 | Personal display with a synchronized worker directory. |
+| 7 | Apply worker membership and separate service grants for Saved pool name. |
+| 8 | Read the signed worker replica and reconcile tasks by durable ID. |
+| 9 | Open the pool route through ClusterPage and poolOverview. |
+| 10 | Refresh the view after reconnect. Never submit a job by opening a pool. |
+| 11 | No default priority. Check a newly ordered pool in the directory after synchronization. A custom name alone cannot establish inference eligibility. |
+| 12 | Devices first, then Tasks and Authorized users. |
+| 13 | Opening a row has no policy effect. |
+| 14 | Reject a missing or retired selection. |
+| 15 | Preserve the selected pool while refreshing. |
+| 16 | Check an empty device list and an empty task filter independently. |
+| 17 | A saved last sync can outlive worker contact. Check current availability separately. |
+| 18 | Exclude denied worker observations. Check readmission against a new replica. |
+| 19 | Keep the selected filter and order within the page. |
+| 20 | Back from a worker must restore the same pool. |
+| 21 | Tab through the three views. Enter opens the focused row. |
+| 22 | Move among the views with the D-pad. B returns one level. |
+| 23 | Tap Devices then Tasks. Scroll without activating a row. |
+| 24 | Resolve the named pool before the pool-tab action. Disambiguate identical labels. |
+| 25 | Compare visible titles, priority and rows at both widths. |
+| 26 | Verify the selected view has a text label beside the icon group. |
+| 27 | TestMeshPolicyRecovery, TestEffectivePoolUserList, TestPoolTabsAndDirectoryReturn |
+| 28 | Queue owner and HUD maintainer. Physical role changes and platform comparisons remain open. |
+
+## CL-09.devices · Devices
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.devices r1 |
+| 2 | Devices. |
+| 3 | Cluster / Routing / selected pool / Devices. |
+| 4 | Open from the pool view. Back restores its selection. |
+| 5 | Change admission on one executor for one pool without cancelling an owned attempt. |
+| 6 | An authenticated personal display with a current pool. |
+| 7 | Check the worker and pool owner. Writes require administrator authority. |
+| 8 | Signed device roster, disabled pools and current policy head. |
+| 9 | Use pool-enrollment to apply the reviewed direction. Use pool-worker to open the worker. |
+| 10 | Read back the signed policy and refresh the selected pool once. |
+| 11 | Show eligibility before the device button. A dash means unsupported. |
+| 12 | Check enabled and disabled directions independently. |
+| 13 | Recheck pin, member, device, pause and authority on both sides of login. |
+| 14 | After another edit or a new login, reject the old handle and reopen the pool. |
+| 15 | Keep a pending submission single-use. |
+| 16 | Check an empty or ineligible roster. |
+| 17 | After interruption reconcile the previous edit before repeating it. |
+| 18 | Remove privileged actions on denial. Reopening after readmission must not revive old choices. |
+| 19 | Retain the current pool while reviewing a change. |
+| 20 | Check that a roster reorder preserves the target by ID. |
+| 21 | Use Tab and Shift+Tab before Enter. Escape cancels an open review. |
+| 22 | Check D-pad reachability, A and B. |
+| 23 | Tap each choice and scroll without submitting. |
+| 24 | Re-resolve the current pool and worker for voice activation. Protect focused input. |
+| 25 | Check wrapping and focus at narrow and wide widths. |
+| 26 | Verify accessible labels include the operation and owner. |
+| 27 | TestInferencePoolEnrollment, TestPoolCommandDirection, TestPoolReviewLifetime, TestAttachedPoolReviewLifetime |
+| 28 | Policy owner and HUD maintainer. Isolated tests cover the named paths. Live permission changes remain open. |
+
+## CL-09.users · Authorized users
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.users r1 |
+| 2 | Authorized users. |
+| 3 | Cluster / Routing / selected pool / Authorized users. |
+| 4 | Open from the pool view. Back restores its selection. |
+| 5 | Distinguish direct, group, public and administrator access from executor eligibility. |
+| 6 | An authenticated personal display with a current pool. |
+| 7 | Check the worker and pool owner. Writes require administrator authority. |
+| 8 | Governance users, admission, group memberships and hash service grants. |
+| 9 | Open pool-add-user, choose the authority when necessary and review the named principal. |
+| 10 | Read back the signed policy and refresh the selected pool once. |
+| 11 | Show the current reader and available worker-specific settings. |
+| 12 | Only offer approved users who still lack effective access. |
+| 13 | Confirm a single grant with the user, pool and worker visible. |
+| 14 | Reject withdrawn membership and obsolete policy revisions. |
+| 15 | Keep a pending submission single-use. |
+| 16 | Check an empty or ineligible roster. |
+| 17 | After interruption reconcile the previous edit before repeating it. |
+| 18 | Remove privileged actions on denial. Reopening after readmission must not revive old choices. |
+| 19 | Retain the current pool while reviewing a change. |
+| 20 | Check that a roster reorder preserves the target by ID. |
+| 21 | Use Tab and Shift+Tab before Enter. Escape cancels an open review. |
+| 22 | Check D-pad reachability, A and B. |
+| 23 | Tap each choice and scroll without submitting. |
+| 24 | Re-resolve the current pool and worker for voice activation. Protect focused input. |
+| 25 | Check wrapping and focus at narrow and wide widths. |
+| 26 | Verify accessible labels include the operation and owner. |
+| 27 | TestEffectivePoolUserList, TestMeshPoolGrants, TestPoolTabsAndDirectoryReturn |
+| 28 | Policy owner and HUD maintainer. Isolated tests cover the named paths. Live permission changes remain open. |
+
+## CL-09.policy · Pool settings
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-09.policy r1 |
+| 2 | Pool settings. |
+| 3 | Cluster / Routing / selected pool / Pool settings. |
+| 4 | Open from the pool view. Back restores its selection. |
+| 5 | Review service access, per-user quota and device assignment under one ordering authority. |
+| 6 | An authenticated personal display with a current pool. |
+| 7 | Check the worker and pool owner. Writes require administrator authority. |
+| 8 | Governance epoch and policy head from the selected worker. |
+| 9 | Open pool-policy through Authorized users. Use the existing policy editor for each change. |
+| 10 | Read back the signed policy and refresh the selected pool once. |
+| 11 | Check worker, revision, active task limit, enabled service and Access. |
+| 12 | Keep public, group and personal grants separate for each service. |
+| 13 | Review removals before confirming. Cancel must preserve the policy head. |
+| 14 | Reject stale revisions. Exercise invalid quota and missing pool recovery. |
+| 15 | Keep a pending submission single-use. |
+| 16 | Check an empty or ineligible roster. |
+| 17 | After interruption reconcile the previous edit before repeating it. |
+| 18 | Remove privileged actions on denial. Reopening after readmission must not revive old choices. |
+| 19 | Retain the current pool while reviewing a change. |
+| 20 | Check that a roster reorder preserves the target by ID. |
+| 21 | Use Tab and Shift+Tab before Enter. Escape cancels an open review. |
+| 22 | Check D-pad reachability, A and B. |
+| 23 | Tap each choice and scroll without submitting. |
+| 24 | Re-resolve the current pool and worker for voice activation. Protect focused input. |
+| 25 | Check wrapping and focus at narrow and wide widths. |
+| 26 | Verify accessible labels include the operation and owner. |
+| 27 | TestMeshPolicyRecovery, TestPoolSelectionSaveAndCancel, TestMeshPoolGrants |
+| 28 | Policy owner and HUD maintainer. Isolated tests cover the named paths. Live permission changes remain open. |

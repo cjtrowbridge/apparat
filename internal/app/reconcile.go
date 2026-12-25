@@ -84,14 +84,19 @@ func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 }
 
 func (n *Runtime) syncOne(ctx context.Context, db *persistence.DB, w domain.ClusterDevice, user string) (time.Duration, error) {
-	if w.Joining {
-		return time.Second, n.finishRejoin(ctx, w)
-	}
-	if w.Paused {
-		return time.Minute, n.confirmPause(ctx, db, w, user)
-	}
 	a := persistence.Access{Cluster: w.Cluster, User: user, Device: identity.Fingerprint(n.Keys.Public())}
 	reads := n.beginWorkerReads()
+	if w.Joining || w.Paused {
+		// Control traffic observes the same denial boundary as normal sync.
+		// Capture the reader before login so late failures cannot erase a
+		// newer admission. A failed connection alone leaves the cache intact.
+		if w.Joining {
+			err := n.finishRejoin(ctx, w, a)
+			return time.Second, reads.syncFailure(ctx, w.Fingerprint, a, err)
+		}
+		err := n.confirmPause(ctx, db, w, user)
+		return time.Minute, reads.syncFailure(ctx, w.Fingerprint, a, err)
+	}
 	c, err := n.openSavedWorker(ctx, w)
 	if err == nil && c.Access.Cluster == a.Cluster && c.Access.User == a.User && c.Access.Device == a.Device {
 		if c.Access.Admission != "approved" {

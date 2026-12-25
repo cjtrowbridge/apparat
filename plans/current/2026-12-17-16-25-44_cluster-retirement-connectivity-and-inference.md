@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0270). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-0271). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. Check live Project Chat, approval recovery in both scopes, provider execution count, endpoint changes and connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -793,3 +793,11 @@ Stage 0.5, M0 and V21 · CL-07 registration and update. Exercise policy ordering
 Phase 10, Stage 0.4–0.7 and V21 · [0.2.70 packaged reproduction](../../journal/2026-12-24.md#0270-delivery-and-device-controls). The console skips a paused worker before delivering the explicit signed pause. For CL-07, deliver only the pending participation control to the pinned destination with bounded retry, keep reporting pending until acknowledged, and preserve routine traffic suspension. Check a single worker over a relay, active work denial and resume, and repeat the private packaged test. Do not change deployed participation.
 
 [Pending pause delivery](../../journal/2026-12-24.md#pending-pause-delivery) passed the single-registration relay test. Check both stores and the attached display after packaging. No deployed worker was paused.
+
+Phase 10, Stage 0.4–0.7, M0 and V21 · [Packaged participation recovery](../../journal/2026-12-25.md#packaged-participation-recovery) confirmed delivery and exposed delayed attached controls. Signal an immediate directory read after a display action and a bounded follow-up for remote acknowledgement. Keep the idle interval, daemon protocol and write count unchanged. Test stale responses and repeat the measured private session.
+
+For the same Stage 0 permission boundary, block two disposable administrators’ consoles between a saved pause and confirmation. Check that an explicit denial clears old observations, including transfer progress, and does not deliver the rejected control.
+
+Phase 10, Stage 0.4–0.7, M0 and V21 · CL-09. Trace pool views and reviewed eligibility changes across pause, denial and policy revision. Reject delayed changes for stale readers and paused pins. Use disposable stores for direct and attached tests and retain the separate hardware gate.
+
+[Participation and pool permissions](../../journal/2026-12-25.md#stage-04-to-07--participation-and-pool-permissions) covers the two-reader denial, attached refresh and delayed pool actions. The [0.2.71 delivery](../../journal/2026-12-25.md#0271-delivery) verified worker and Pixel packages. The next packaged timing check and physical acceptance remain separate.

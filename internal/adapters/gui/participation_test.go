@@ -84,3 +84,43 @@ func TestParticipationNavigation(t *testing.T) {
 		g.Close()
 	}
 }
+
+func TestPoolCommandDirection(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		row := domain.PoolDeviceRow{
+			ClusterOption: domain.ClusterOption{Label: "Fixture", Route: domain.ClusterRoute{Page: "device-detail", Target: "worker-fixture"}},
+			PoolStatus: "enabled", PoolToggle: domain.ClusterOption{Label: "Disable fixture", Run: func(context.Context, string) error {
+				return nil
+			}},
+		}
+		p := &domain.PoolOverview{Devices: []domain.PoolDeviceRow{row}}
+		g.clusterPush(clusterFrame{route: domain.ClusterRoute{Page: "pool", Pool: "Project Pool"}, page: domain.ClusterPage{Title: "Project Pool", Overview: p}})
+		lookup := func() hud.ActionAddress {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			for _, a := range g.actionCatalog() {
+				if a.Address.Kind == "pool-enrollment" {
+					return a.Address
+				}
+			}
+			return hud.ActionAddress{}
+		}
+		disable := lookup()
+		p.Devices[0].PoolStatus = "disabled"
+		p.Devices[0].PoolToggle.Label = "Enable fixture"
+		enable := lookup()
+		if disable.Kind == "" || enable.Kind == "" || disable == enable {
+			t.Fatal("pool command did not distinguish enable and disable")
+		}
+		g.invokeAction(disable)
+		if g.actions.mode == "" || g.cluster.pending != nil {
+			t.Fatal("stale command could change the opposite state")
+		}
+		g.closeActionScreen()
+		p.Devices[0].PoolToggle.Run = nil
+		if lookup().Kind != "" {
+			t.Fatal("pool toggle survived authority withdrawal")
+		}
+	}
+}

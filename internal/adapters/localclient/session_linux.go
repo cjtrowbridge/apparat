@@ -178,6 +178,8 @@ type Personal struct {
 	networkSetup, discovery atomic.Bool
 	view                    atomic.Pointer[directoryView]
 	syncing                 atomic.Bool
+	changed                 chan struct{}
+	followUp                atomic.Bool
 	*Display
 	session  context.Context
 	endpoint Endpoint
@@ -207,7 +209,7 @@ func (d *Display) Unlock(ctx context.Context) (*Personal, error) {
 		_, _ = control.Read(b[:])
 		cancel()
 	}()
-	p := &Personal{Display: d, session: session, endpoint: e, grant: *reply.Grant}
+	p := &Personal{Display: d, session: session, endpoint: e, grant: *reply.Grant, changed: make(chan struct{}, 1)}
 	p.networkSetup.Store(reply.Grant.NetworkSetup)
 	p.discovery.Store(reply.Grant.Discovery)
 	return p, nil
@@ -215,6 +217,30 @@ func (d *Display) Unlock(ctx context.Context) (*Personal, error) {
 
 func (p *Personal) Context() context.Context {
 	return p.session
+}
+
+func (p *Personal) Changed() <-chan struct{} {
+	return p.changed
+}
+
+// Wake only this lease's directory reader. An acknowledged local choice can
+// precede worker confirmation, so allow one extra read without polling faster.
+func (p *Personal) participationChanged() {
+	signal := func() {
+		if p.session.Err() == nil {
+			select {
+			case p.changed <- struct{}{}:
+			default:
+			}
+		}
+	}
+	signal()
+	if p.followUp.CompareAndSwap(false, true) {
+		time.AfterFunc(1500*time.Millisecond, func() {
+			p.followUp.Store(false)
+			signal()
+		})
+	}
 }
 
 func (p *Personal) call(ctx context.Context, req personalRequest) (personalResult, error) {

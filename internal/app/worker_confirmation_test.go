@@ -298,3 +298,30 @@ func TestPauseOnlyWorker(t *testing.T) {
 	choose("paused")
 	wait("paused")
 }
+
+// Each console has a local signed choice and stale admin, inventory and model
+// observations. The owner revokes access before either can deliver the change.
+func checkPauseWithdrawal(t *testing.T, consoles []*Runtime, user, pin string, role func(string), refresh func(*Runtime, bool), row func(*Runtime) domain.ClusterDevice) {
+	t.Helper()
+	ctx := t.Context()
+	role("admin")
+	for i, n := range consoles {
+		refresh(n, true)
+		p, err := n.participationPage(ctx, domain.ClusterRoute{Worker: pin, Target: "paused"})
+		mustInference(t, err)
+		mustInference(t, p.Options[0].Run(ctx, ""))
+		if i == 1 {
+			p, err = n.participationPage(ctx, domain.ClusterRoute{Worker: pin, Target: "joining"})
+			mustInference(t, err)
+			mustInference(t, p.Options[0].Run(ctx, ""))
+		}
+	}
+	role("blocked")
+	for _, n := range consoles {
+		_, err := n.syncOne(ctx, n.database, row(n), user)
+		w := row(n)
+		if err == nil || !w.AccessDenied || w.Admin || w.Inventory != nil || w.Inference != nil || w.ReplicaRevision != 0 || !w.ParticipationPending {
+			t.Error("pending pause retained stale authority or observations after denial")
+		}
+	}
+}

@@ -18,8 +18,7 @@ import (
 
 func TestMeshPolicyRecovery(t *testing.T) {
 	ctx := t.Context()
-	owner := fixtureActor(t, "Owner")
-	member := fixtureActor(t, "Second")
+	owner, member := fixtureActor(t, "Owner"), fixtureActor(t, "Second")
 	provider := newPriorityProvider(t, "fixture", "chosen")
 	target := workerFixture(t, owner.person, owner.device, provider.port)
 	pin := target.peer.ID
@@ -208,6 +207,7 @@ func TestMeshPolicyRecovery(t *testing.T) {
 		refresh(n, false)
 		checkReadmission(t, pendingReads[n], user, pin, tag, row)
 	}
+	checkPauseWithdrawal(t, consoles, user, pin, role, refresh, row)
 }
 
 func idleModelStreams(t *testing.T, client *httpapi.WorkerClient) func() {

@@ -150,7 +150,7 @@ func (n *Runtime) pausedPeer(ctx context.Context, cluster, id string) bool {
 	return err != nil || paused
 }
 
-func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice) error {
+func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice, reader persistence.Access) error {
 	if !w.Admin {
 		return errors.New("resume requires an administrator")
 	}
@@ -186,6 +186,12 @@ func (n *Runtime) finishRejoin(ctx context.Context, w domain.ClusterDevice) erro
 		c, err := n.openSavedWorker(ctx, w)
 		if err != nil {
 			return err
+		}
+		if c.Access.User != reader.User || c.Access.Device != reader.Device {
+			return domain.ErrWorkerReviewChanged
+		}
+		if !c.Access.Admin || c.Access.Admission != "approved" {
+			return httpapi.ErrDenied
 		}
 		// Explicitly requested control traffic is the only route to this pin during rejoin.
 		err = syncParticipation(ctx, n.database, c)
@@ -264,7 +270,10 @@ func (n *Runtime) confirmPause(ctx context.Context, db *persistence.DB, w domain
 	if err != nil {
 		return err
 	}
-	if !c.Access.Admin || c.Access.Admission != "approved" || c.Access.Cluster != w.Cluster || c.Access.Device != device || c.Access.User != user {
+	if c.Access.Cluster != w.Cluster || c.Access.Device != device || c.Access.User != user {
+		return domain.ErrWorkerReviewChanged
+	}
+	if !c.Access.Admin || c.Access.Admission != "approved" {
 		return httpapi.ErrDenied
 	}
 	n.mu.Lock()

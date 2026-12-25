@@ -37,6 +37,7 @@ func poolAuthorized(v *persistence.GovernanceView, member persistence.Member, po
 }
 
 func (n *Runtime) poolOverview(ctx context.Context, r domain.ClusterRoute) (domain.ClusterPage, error) {
+	reads := n.beginWorkerReads()
 	overview := &domain.PoolOverview{}
 	page := domain.ClusterPage{Title: r.Pool, Detail: "Tasks, workers and access at the last cluster synchronization.", Overview: overview}
 	for _, p := range domain.DefaultPools() {
@@ -84,7 +85,7 @@ func (n *Runtime) poolOverview(ctx context.Context, r domain.ClusterRoute) (doma
 	users := map[string]string{}
 	seenJobs := map[string]bool{}
 	for _, w := range workers {
-		if r.Worker != "" && r.Worker != w.Fingerprint {
+		if w.AccessDenied || r.Worker != "" && r.Worker != w.Fingerprint {
 			continue
 		}
 		tasks, speeds := n.inferenceRows(ctx, w, r.Pool, seenJobs, overview.GlobalModel, overview.ProjectModel)
@@ -106,7 +107,7 @@ func (n *Runtime) poolOverview(ctx context.Context, r domain.ClusterRoute) (doma
 		if v.Revision == 0 {
 			row.Label += " · Awaiting sync"
 		} else {
-			n.configurePoolRow(&row, w, device, r.Pool, v.Admin, v.Governance)
+			reads.configurePoolRow(&row, w, device, r.Pool, a, v.Admin, v.Governance)
 		}
 		if w.Paused {
 			row.Label += " · Paused"

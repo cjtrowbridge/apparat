@@ -489,7 +489,7 @@ In **Cluster → Devices**, ▶️ shows an enabled worker and ⏸️ shows a pa
 
 If a request reports that participation is paused or could not be verified, check the worker in **Cluster → Devices**. Ask an administrator to confirm its intended state. After an interrupted write, check the original request’s status before retrying.
 
-Each pool’s **Devices** view starts with an inference eligibility control. ✅ permits new calls and ❌ disables them on that worker in that pool. A dash means the worker has yet to report support. The worker acknowledges edits through its signed administrator policy. Hash-service grants and pool execution eligibility are independent. A queued request stays available to another eligible executor, and a sealed attempt can finish.
+Each pool’s **Devices** view starts with an inference eligibility control. ✅ permits new calls and ❌ disables them on that worker in that pool. A dash means the worker has yet to report support. The worker acknowledges edits through its signed administrator policy. If access, registration or participation changed during review, reopen the pool and check the current setting before acting again. Hash-service grants and pool execution eligibility are independent. A queued request stays available to another eligible executor, and a sealed attempt can finish.
 
 When a client-owned job is waiting for confirmations, the planning checklist can show several workers for the same job. Check those workers in Cluster Status. After a restart, the executor inspects the agreed validators for an existing attempt and repeats the required votes before starting the provider. Missing responses or conflicting attempts can keep the job queued. Follow the original job ID and check its receipt before retrying.
 

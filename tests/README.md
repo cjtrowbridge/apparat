@@ -80,3 +80,5 @@ BootstrapTest checks the complete anonymous JSON error, absence of diagnostic da
 In daemon_inventory_test.py, test_detailed_surface_records checks the explicit 28-field tables in docs/ui/surface-register.md against declared child keys and first-party Go test names. A failure can mean an incomplete or duplicate table, a changed identifier or an obsolete test reference. Require an explicit table for every CL-01, CL-02, CL-03, CL-05, CL-06, CL-07 and CL-14 child, the CL-04 ordering view and PR-12 conflict review. Preserve stable record IDs when updating coverage. Declaration checks establish neither test execution nor physical acceptance.
 
 The desktop inventory test also validates the child keys after each arrow in the catalog sections against docs/ui/surface-register.md. Review the handler and its scope before updating a mapping. Include bulleted, tabular and standalone family IDs when extending the page hierarchy. A static match does not exercise a runtime action.
+
+The daemon inventory test requires all eight CL-09 pool records. Its declaration check cannot establish that a physical device or worker accepted a policy change.

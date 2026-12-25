@@ -339,3 +339,49 @@ func TestAttachedWorkerControlReview(t *testing.T) {
 		return client
 	})
 }
+
+func TestAttachedParticipationRefresh(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	target := workerFixture(t, actor.person, actor.device, provider.port)
+	n, relay := routeFixtureClients(t, actor.person, actor.device, provider.port, &target)
+	_, err := target.c.Sync(ctx, n.database)
+	mustInference(t, err)
+	display, _ := attachFixture(t, n, displayRoot(t))
+	changes := display.Changed()
+	relay.Keys.Lock()
+	page, err := display.ClusterPage(ctx, domain.ClusterRoute{Page: "device-participation", Worker: target.peer.ID, Target: "paused"})
+	mustInference(t, err)
+	mustInference(t, page.Options[0].Run(ctx, ""))
+	select {
+	case <-changes:
+	default:
+		t.Fatal("attached display must refresh immediately after a local choice")
+	}
+	rows, err := display.WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || !rows[0].ParticipationPending || !rows[0].Paused {
+		t.Fatal("expected saved pending pause")
+	}
+	select {
+	case <-changes:
+	case <-time.After(3 * time.Second):
+		t.Fatal("missing follow-up read for acknowledgement")
+	}
+	if page.Options[0].Run(ctx, "") == nil {
+		t.Fatal("reused pause handle accepted")
+	}
+	select {
+	case <-changes:
+		t.Fatal("a rejected command reported success to the display")
+	default:
+	}
+}
+
+func TestAttachedPoolReviewLifetime(t *testing.T) {
+	checkPoolReviewLifetime(t, func(t *testing.T, n *Runtime) workerControlPages {
+		client, _ := attachFixture(t, n, displayRoot(t))
+		return client
+	})
+}

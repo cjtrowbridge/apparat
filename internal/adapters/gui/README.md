@@ -370,3 +370,5 @@ ServiceProjection.deviceNames builds one set of display labels per Cluster rende
 - `participation_test.go`: Uses a recording ClusterPage source to distinguish command navigation from signed worker participation edits. TestParticipationNavigation exercises stale Pause, Resume and Cancel resume choices, role changes, and explicit submission at two widths without accessing the network.
 
 TestClusterConnectionStates checks that live_services.go reports Pause pending while inventory.go shows the unconfirmed choice. A locally saved pause alone cannot establish remote service state.
+
+TestPoolCommandDirection checks the pool enrollment command at 390 and 1280 pixels. The address includes the original eligibility state so a command for a previous direction expires when the row changes.
