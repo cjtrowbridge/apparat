@@ -9,6 +9,7 @@ import (
 	"image"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -79,8 +80,29 @@ func (o *terminalOutput) frozen() bool {
 	p := &o.passage
 	return o.game.bubbleText.pending == p || p.layout != nil && p.layout.selectionStart != p.layout.selectionEnd
 }
+func (o *terminalOutput) current() bool {
+	g, id := o.game, o.id
+	if g.terminalOutput != o {
+		return false
+	}
+	if o.live != nil {
+		return o.live.currentInput()
+	}
+	if id.page == "terminal-session" || id.page == "terminal-history" {
+		w := &g.projects.workspace
+		return g.inWorkspace() && w.id == id.chat.project && w.mode == id.page && w.runID == id.session && (w.mode != "terminal-history" || w.cursor == id.cursor)
+	}
+	a, t := g.currentChatTerminal()
+	if t == nil || a != id.chat || t.host != id.host || t.selected != id.session || t.environment != id.environment || t.chooser || t.hosts || t.permissionPage || g.modelPageOpen() || (a.project == "" && !g.ownsPlanningTerminal()) {
+		return false
+	}
+	if t.readingHistory {
+		return id.page == "history" && t.historyCursor == id.cursor
+	}
+	return !t.controls && id.page == "ended" && t.state != "Running"
+}
 func (o *terminalOutput) copySelection() {
-	if o.game.terminalOutput == o && o.passage.layout != nil && (o.live == nil || o.live.currentInput()) {
+	if o.passage.layout != nil && o.current() {
 		o.game.copyDocument(o.passage.selected())
 	}
 }
@@ -194,13 +216,10 @@ func (g *Game) terminalClipboardActions() []catalogAction {
 	if o == nil || o.passage.layout == nil {
 		return nil
 	}
-	if o.live != nil && !o.live.currentInput() {
+	if !o.current() {
 		return nil
 	}
-	owner := o.id.chat.project + "/" + o.id.chat.session + "/" + o.id.host + "/" + o.id.session + "/" + o.id.page + "/" + o.id.cursor
-	if o.id.environment != "" {
-		owner += "/" + o.id.environment
-	}
+	owner := o.id.owner()
 	action := func(id, name string, run func()) catalogAction {
 		address := hud.ActionAddress{Operation: "task", Kind: "terminal-clipboard", Owner: owner, Target: id}
 		return catalogAction{hud.Destination{Address: address, Name: name, Path: "Terminal / " + name}, run}
@@ -211,6 +230,94 @@ func (g *Game) terminalClipboardActions() []catalogAction {
 	}
 	if o.live != nil {
 		actions = append(actions, action("paste", "Paste", o.live.paste))
+	}
+	return actions
+}
+
+func (id terminalOutputID) owner() string {
+	owner := id.chat.project + "/" + id.chat.session + "/" + id.host + "/" + id.session + "/" + id.page + "/" + id.cursor
+	if id.environment != "" {
+		owner += "/" + id.environment
+	}
+	return owner
+}
+
+func (g *Game) showTerminalKeys(a modelAddress, t *chatTerminalPane) bool {
+	return t.controls && !t.permissionPage && !t.chooser && !t.hosts && !t.readingHistory && t.selected != "" && !g.modelPageOpen() && (t.view != "" || g.desktopPlanning()) && (a.project != "" || g.ownsPlanningTerminal())
+}
+
+// The same buttons and task addresses target one rendered terminal.
+// Resolving a task cannot redirect its input to another host or shell.
+func (g *Game) terminalTasks() []catalogAction {
+	keys := append(g.terminalClipboardActions(), g.terminalKeyActions()...)
+	keys = append(keys, g.terminalHistoryTasks()...)
+	return append(keys, g.workspaceTerminalTasks()...)
+}
+func (g *Game) terminalKeyActions() []catalogAction {
+	a, t := g.currentChatTerminal()
+	if t == nil || !g.showTerminalKeys(a, t) {
+		return nil
+	}
+	target := t.liveTarget(a)
+	owner := target.owner()
+	var actions []catalogAction
+	addKey := func(label, action, arg string) {
+		key := action
+		if action == "input" || action == "resize" {
+			key += "-" + strings.ToLower(label)
+		}
+		id := hud.ActionAddress{Operation: "task", Kind: "terminal-key", Owner: owner, Target: key}
+		dest := hud.Destination{Address: id, Name: label, Path: "Chat / Terminal controls / " + label}
+		actions = append(actions, catalogAction{dest, func() {
+			current, pane := g.currentChatTerminal()
+			if current != a || pane != t || !g.showTerminalKeys(a, t) || t.liveTarget(a) != target || action != "history" && t.state != "Running" {
+				return
+			}
+			if action == "history" {
+				t.controls = false
+			}
+			g.requestChatTerminal(a, t, action, target.session, arg)
+		}})
+	}
+	addKey("Retained output", "history", "")
+	if t.state != "Running" {
+		return actions
+	}
+	for _, key := range []struct{ name, bytes string }{{"Tab", "\t"}, {"Escape", "\x1b"}, {"Interrupt", "\x03"}, {"Up", "\x1b[A"}, {"Down", "\x1b[B"}, {"Left", "\x1b[D"}, {"Right", "\x1b[C"}} {
+		addKey(key.name, "input", key.bytes)
+	}
+	for _, size := range []string{"40x20", "80x24", "120x40"} {
+		addKey(size, "resize", size)
+	}
+	addKey("Take control", "take", "")
+	addKey("End terminal", "stop", "")
+	return actions
+}
+
+func (g *Game) terminalHistoryTasks() []catalogAction {
+	o := g.terminalOutput
+	if o == nil || o.id.page != "history" || !o.current() {
+		return nil
+	}
+	id := o.id
+	task := func(key, name, action, arg string) catalogAction {
+		address := hud.ActionAddress{Operation: "task", Kind: "terminal-history", Owner: id.owner(), Target: key}
+		dest := hud.Destination{Address: address, Name: name, Path: "Chat / Retained output / " + name}
+		return catalogAction{dest, func() {
+			if !o.current() {
+				return
+			}
+			a, t := g.currentChatTerminal()
+			if action == "screen" {
+				t.readingHistory = false
+				g.layoutDirty = true
+			}
+			g.requestChatTerminal(a, t, action, id.session, arg)
+		}}
+	}
+	actions := []catalogAction{task("live", "Return to live screen", "screen", "")}
+	if id.cursor != "" {
+		actions = append(actions, task("older", "Older output", "history", id.cursor))
 	}
 	return actions
 }

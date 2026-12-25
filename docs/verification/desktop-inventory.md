@@ -132,7 +132,10 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `chat_context_picker.go / addContextSizePicker / 2` → PR-18.context
 - `chat_thinking.go / addThinkingPicker / 2` → PR-18.thinking
 - `terminal_output.go / terminalClipboardActions / 1` → PR-19.copy PR-19.paste
+- `terminal_output.go / terminalKeyActions / 1` → PR-19.send PR-19.interrupt PR-19.navigation PR-19.scroll AG-02.terminal
+- `terminal_output.go / terminalHistoryTasks / 2` → PR-19.scroll PR-19.navigation AG-02.terminal
 - `tool_fork_card.go / toolForkCard / 1` → PR-07.fork AG-01.conversation
+- `workspace_terminal.go / workspaceTerminalTasks / 1` → PR-15.input PR-15.resize PR-15.history PR-15.takeover PR-15.stop PR-19.send PR-19.interrupt
 
 ## Literal page references
 

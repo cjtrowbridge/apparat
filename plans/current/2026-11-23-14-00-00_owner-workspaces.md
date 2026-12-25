@@ -187,3 +187,9 @@ Check demotion while reviewing a conflict through the existing two direct and on
 ### December 24 · Phase 11C · Diagnostic target withdrawal
 
 - [x] Confirm that a stale paired capture cannot follow a withdrawn grant, while relay loss preserves a local capture. Recheck the selected file, matching worker labels and replaced recordings. [Attached Linux sessions and rendered fixtures](../../journal/2026-12-24.md#stage-05-and-v21--diagnostic-targets-and-personal-sample-scope) passed. Live load remains open.
+
+Phase 11C and Stage 0.4–0.7 · M0 / V20 PR-19. Check the live chat terminal control buttons and deferred requests while a terminal screen is pending. Bind input, resize, history, takeover and end to the displayed shell in both chat scopes. Reject stale controls after handoff and ensure navigation cannot send keys. Exercise retained output and clipboard boundaries separately from physical testing.
+
+Phase 11A and 11C · PR-15 and PR-19. Check the separate Projects terminal for the same stale callback problem. Bind its draft sends, special keys, resize, paging and two-step control changes to the displayed project and run. Keep confirmation distinct from the first press, and exercise both screen widths with inert storage.
+
+[Terminal handoffs](../../journal/2026-12-25.md#pr-19-terminal-handoffs) passed with inert recorders in both chat scopes and the Projects terminal. Physical handoffs remain open.

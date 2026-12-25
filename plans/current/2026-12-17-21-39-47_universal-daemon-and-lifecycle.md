@@ -456,3 +456,15 @@ Phase 11C, Stage 0.4–0.7, M0 / V10 and V20 · PR-10. Compare a remembered comm
 [Terminal approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) covers shell and controller changes and a second job on both replacement displays. Physical two-bridge chat controls remain pending.
 
 [December 25 worker checks](../../journal/2026-12-25.md#worker-listener-and-model-inventory) confirmed the three listener scopes and 19 configured native contexts. No model was loaded. Provider scope and live capacity remain separate checks.
+
+### M11 · Canonical download verification
+
+The no-flag delivery path from scripts/build_evidence.py to scripts/build_delivery.py repeatedly stopped after a successful push when raw GitHub downloads were unavailable. An independent check observed HTTP 503 and Retry-After zero. Limit repeat attempts to the failing artifact for transient server or connection errors using fresh authenticated URLs. Preserve the main commit, artifact allowlist, host, digest and final remote checks. Bound attempts and stop immediately for explicit refusal, positive retry delays or inconsistent content. Cover recovery, exhaustion and redaction in tests/build_delivery_test.py and update scripts/README.md and tests/README.md. No CLI, grants or promotion change.
+
+Phase 11C and Stage 0.4–0.7 · M0 / V20 PR-19. Check the live chat terminal control buttons and deferred requests while a terminal screen is pending. Bind input, resize, history, takeover and end to the displayed shell in both chat scopes. Reject stale controls after handoff and ensure navigation cannot send keys. Exercise retained output and clipboard boundaries separately from physical testing.
+
+[Terminal handoffs](../../journal/2026-12-25.md#pr-19-terminal-handoffs) passed with inert recorders in both chat scopes and the Projects terminal. Physical handoffs remain open.
+
+[Entry point recovery](../../journal/2026-12-25.md#0276-delivery-and-entry-point-recovery) passed in both directions using disposable Linux identities. [Concurrent idle samples](../../journal/2026-12-25.md#concurrent-idle-controls) cover the locked Pixel and two idle bridges.
+
+[Bounded download tests](../../journal/2026-12-25.md#m11-artifact-read-back) exercise transient errors, rejection and integrity checks.

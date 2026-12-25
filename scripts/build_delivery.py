@@ -4,10 +4,12 @@ explicit generated paths enter the delivery commit. A rejected push is retryable
 """
 import argparse
 import hashlib
+import http.client
 import json
 import re
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -98,17 +100,31 @@ def allocate(root, remote, baseline):
 
 def verify_download(output, expected):
     endpoint = f'repos/{REPOSITORY}/contents/{output}?ref=main'
-    address = subprocess.check_output(['gh','api',endpoint,'--jq','.download_url'],text=True).strip()
-    location = urllib.parse.urlsplit(address)
-    if location.scheme != 'https' or location.hostname != 'raw.githubusercontent.com':
-        raise ValueError('Unexpected GitHub artifact download host')
-    try:
-        with urllib.request.urlopen(address,timeout=120) as response:
-            actual = evidence.stream_digest(response)
-    except urllib.error.URLError:
-        raise ValueError(f'GitHub artifact download failed for {output}') from None
-    if actual != expected:
-        raise ValueError(f'Private GitHub read-back failed for {output}; retry delivery')
+    for attempt in range(4):
+        address = subprocess.check_output(['gh','api',endpoint,'--jq','.download_url'],text=True).strip()
+        location = urllib.parse.urlsplit(address)
+        if location.scheme != 'https' or location.hostname != 'raw.githubusercontent.com':
+            raise ValueError('Unexpected GitHub artifact download host')
+        try:
+            with urllib.request.urlopen(address, timeout=120) as response:
+                actual = evidence.stream_digest(response)
+        except urllib.error.HTTPError as exc:
+            status = f'HTTP {exc.code}'
+            retry = exc.code in (408, 500, 502, 503, 504) and (exc.headers or {}).get('Retry-After') in (None, '0')
+            exc.close()
+        except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.IncompleteRead) as exc:
+            reason = getattr(exc, 'reason', exc)
+            status = "network error" if isinstance(reason, str) else type(reason).__name__
+            retry = isinstance(reason, (ConnectionError, TimeoutError, http.client.IncompleteRead))
+        else:
+            if actual != expected:
+                raise ValueError(f'Private GitHub read-back failed for {output}; retry delivery')
+            return
+        if not retry or attempt == 3:
+            raise ValueError(f'GitHub artifact download failed for {output} ({status})')
+        delay = 2 ** attempt
+        print(f'Retrying {output} after {status} in {delay}s (attempt {attempt+2}/4)', flush=True)
+        time.sleep(delay)
 
 
 def publish(root, rows, verify=verify_download):

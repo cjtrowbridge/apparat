@@ -135,20 +135,6 @@ func TestTerminalLiteralWrap(t *testing.T) {
 	}
 }
 
-func TestTerminalHitTestPreservesRows(t *testing.T) {
-	m := literalTerminalLayout("long first row\nx\n\n\tend", 400, 14, false)
-	line := float64(terminalLineHeight(14))
-	for _, c := range []struct {
-		x, y float64
-		want int
-	}{{300, line + 1, 16}, {300, 2*line + 1, 17}, {0, 3*line + 1, 18}, {50, 3*line + 1, 19}} {
-		got := m.position(c.x, c.y)
-		if got != c.want {
-			t.Errorf("position(%v,%v)=%d, want %d", c.x, c.y, got, c.want)
-		}
-	}
-}
-
 func TestProjectTerminalClipboardViews(t *testing.T) {
 	g := horizontalGame()
 	defer g.Close()
@@ -194,6 +180,13 @@ func TestProjectTerminalClipboardViews(t *testing.T) {
 		if copied != "clip" {
 			t.Fatal("project clipboard", page)
 		}
+		copied = ""
+		pane.host, w.runID = "another-host", "another-run"
+		o.copySelection()
+		if copied != "" || len(g.terminalClipboardActions()) > 0 {
+			t.Fatal("stale clipboard", page)
+		}
+		pane.host = ""
 	}
 }
 

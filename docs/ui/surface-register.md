@@ -2490,3 +2490,201 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Read text independently of color. Exclude command and reply bodies from logs. |
 | 27 | TestTerminalRuleScope, TestAttachedTerminalReconnect and TestLocalHostShellGrantsAndRecovery. |
 | 28 | V10 and V20. [Approval scope](../../journal/2026-12-25.md#pr-10-terminal-approval-scope) records fixture results. Physical paired checks remain open. |
+
+## PR-19.select · Select terminal text
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.select r1. Resolve the displayed project or global chat, terminal and page. |
+| 2 | Drag or hold a word. |
+| 3 | Open the terminal from a project or global chat. Check the separate Projects terminal where applicable. |
+| 4 | Enter from the selected session. Return to that session or its list using Back. |
+| 5 | Keep the exact selected range across live refreshes. |
+| 6 | Compare compact Terminal and desktop Split views. Check the separate workspace view on Linux. |
+| 7 | Check the active session and its read permission before examining the screen. |
+| 8 | The visible passage supplies character positions and literal rows. |
+| 9 | A local drag freezes the displayed snapshot. |
+| 10 | Preserve the start and end of the selected range through a resize. |
+| 11 | Check a short row above a blank line, tabs, accents and a wrapped row. |
+| 12 | Compare the enabled controls with the current session state after refresh. |
+| 13 | Verify that the chooser and permission page retain input ownership. |
+| 14 | Check the target again after host, environment, run or page changes. |
+| 15 | During a pending poll, check for a single response and no duplicate input. |
+| 16 | Empty output has no selection. |
+| 17 | After disconnect, inspect the recovered screen before retrying. Never replay keystrokes automatically. |
+| 18 | Exercise revocation, a locked display and a session ending on another console. |
+| 19 | Preserve unsent chat text and check whether a terminal draft belongs to the same session. |
+| 20 | Check selection, caret and scroll when switching between live and retained output. |
+| 21 | Use Tab and Shift+Tab around the visible controls. Ctrl+] releases live terminal focus. |
+| 22 | Check directional focus and one activation per press. Check Back with the keyboard closed. |
+| 23 | Start a touch hold and extend the range past a word. |
+| 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
+| 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
+| 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
+| 27 | TestTerminalHitTestPreservesRows and TestTerminalOutputClipboard. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+
+## PR-19.copy · Copy terminal text
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.copy r1. Resolve the displayed project or global chat, terminal and page. |
+| 2 | Copy or Copy selection. |
+| 3 | Open the terminal from a project or global chat. Check the separate Projects terminal where applicable. |
+| 4 | Enter from the selected session. Return to that session or its list using Back. |
+| 5 | Write only the selected bytes to the platform clipboard. |
+| 6 | Compare compact Terminal and desktop Split views. Check the separate workspace view on Linux. |
+| 7 | Check the active session and its read permission before examining the screen. |
+| 8 | The frozen snapshot and current host determine which text may be copied. |
+| 9 | The terminal-clipboard task checks the active output before writing. |
+| 10 | Try changing the project or history page before activating the old Copy control. |
+| 11 | Select a range containing tabs and newlines and compare the copied bytes. |
+| 12 | Compare the enabled controls with the current session state after refresh. |
+| 13 | Verify that the chooser and permission page retain input ownership. |
+| 14 | Check the target again after host, environment, run or page changes. |
+| 15 | During a pending poll, check for a single response and no duplicate input. |
+| 16 | An empty selection disables Copy. |
+| 17 | After disconnect, inspect the recovered screen before retrying. Never replay keystrokes automatically. |
+| 18 | Exercise revocation, a locked display and a session ending on another console. |
+| 19 | Preserve unsent chat text and check whether a terminal draft belongs to the same session. |
+| 20 | Check selection, caret and scroll when switching between live and retained output. |
+| 21 | Use Tab and Shift+Tab around the visible controls. Ctrl+] releases live terminal focus. |
+| 22 | Check directional focus and one activation per press. Check Back with the keyboard closed. |
+| 23 | Tap Copy while a refreshed screen is waiting. |
+| 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
+| 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
+| 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
+| 27 | TestProjectTerminalClipboardViews and TestTerminalOutputClipboard. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+
+## PR-19.send · Send terminal input
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.send r1. Resolve the displayed project or global chat, terminal and page. |
+| 2 | Send line or Send text without Enter. |
+| 3 | Projects → Terminal → select a session. Compare with the live shell in either chat scope. |
+| 4 | Enter from the selected session. Return to that session or its list using Back. |
+| 5 | Deliver the draft exactly once, appending a carriage return only for Send line. |
+| 6 | Compare compact Terminal and desktop Split views. Check the separate workspace view on Linux. |
+| 7 | Require a running terminal and a valid control lease. The owner checks the request. |
+| 8 | The standalone Projects input field holds a draft. Live chat queues typed characters directly. |
+| 9 | The owner receives terminal-input or chat-terminal-input for the selected session. |
+| 10 | Change sessions between drawing the button and activating it. Inspect the replacement shell for unexpected input. |
+| 11 | Compare Enter, a multiline draft and a draft with no trailing newline. |
+| 12 | Compare the enabled controls with the current session state after refresh. |
+| 13 | Verify that the chooser and permission page retain input ownership. |
+| 14 | Check the target again after host, environment, run or page changes. |
+| 15 | During a pending poll, check for a single response and no duplicate input. |
+| 16 | Check the difference between an empty line and an empty text send. |
+| 17 | After disconnect, inspect the recovered screen before retrying. Never replay keystrokes automatically. |
+| 18 | Exercise revocation, a locked display and a session ending on another console. |
+| 19 | Preserve unsent chat text and check whether a terminal draft belongs to the same session. |
+| 20 | Check selection, caret and scroll when switching between live and retained output. |
+| 21 | Use Tab and Shift+Tab around the visible controls. Ctrl+] releases live terminal focus. |
+| 22 | Check directional focus and one activation per press. Check Back with the keyboard closed. |
+| 23 | Paste into the draft and verify that the shell waits for Send. |
+| 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
+| 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
+| 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
+| 27 | TestWorkspaceTerminalTarget and TestChatTerminalHandoff. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+
+## PR-19.interrupt · Interrupt a running shell
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.interrupt r1. Resolve the displayed project or global chat, terminal and page. |
+| 2 | Interrupt. |
+| 3 | Open the terminal from a project or global chat. Check the separate Projects terminal where applicable. |
+| 4 | Enter from the selected session. Return to that session or its list using Back. |
+| 5 | Deliver one ETX byte to the intended live session. |
+| 6 | Compare compact Terminal and desktop Split views. Check the separate workspace view on Linux. |
+| 7 | Require a running terminal and a valid control lease. The owner checks the request. |
+| 8 | The owner controls terminal input. The client retains the target during a pending screen poll. |
+| 9 | The input request carries the selected session and a single control byte. |
+| 10 | Change environment during the poll. Check for a rejected delayed request and a fresh usable control. |
+| 11 | Check the running state and inspect the foreground process after delivery. |
+| 12 | Compare the enabled controls with the current session state after refresh. |
+| 13 | Verify that the chooser and permission page retain input ownership. |
+| 14 | Check the target again after host, environment, run or page changes. |
+| 15 | During a pending poll, check for a single response and no duplicate input. |
+| 16 | Verify an ended session offers no interrupt task. |
+| 17 | After disconnect, inspect the recovered screen before retrying. Never replay keystrokes automatically. |
+| 18 | Exercise revocation, a locked display and a session ending on another console. |
+| 19 | Preserve unsent chat text and check whether a terminal draft belongs to the same session. |
+| 20 | Check selection, caret and scroll when switching between live and retained output. |
+| 21 | Ctrl+C sends ETX in live input. Ctrl+Shift+C copies a selection. |
+| 22 | Check directional focus and one activation per press. Check Back with the keyboard closed. |
+| 23 | Press Interrupt once on the intended disposable process. |
+| 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
+| 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
+| 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
+| 27 | TestTerminalControlTarget and TestTerminalOutputClipboard. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+
+## PR-19.navigation · Leave terminal input and navigate
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.navigation r1. Resolve the displayed project or global chat, terminal and page. |
+| 2 | Ctrl+] or Back to terminal. |
+| 3 | Open the terminal from a project or global chat. Check the separate Projects terminal where applicable. |
+| 4 | Enter from the selected session. Return to that session or its list using Back. |
+| 5 | Transfer focus without typing a navigation chord into the shell. |
+| 6 | Compare compact Terminal and desktop Split views. Check the separate workspace view on Linux. |
+| 7 | Check the active session and its read permission before examining the screen. |
+| 8 | The focused editor, terminal or surrounding HUD owns each key event. |
+| 9 | Returning to the HUD is local. Arrow buttons under Terminal controls explicitly send input. |
+| 10 | Open permission review during terminal use and return to the same draft. |
+| 11 | Check the focus outline before Tab and each directional move. |
+| 12 | Compare the enabled controls with the current session state after refresh. |
+| 13 | Verify that the chooser and permission page retain input ownership. |
+| 14 | Check the target again after host, environment, run or page changes. |
+| 15 | During a pending poll, check for a single response and no duplicate input. |
+| 16 | With no live session, check that Back remains reachable. |
+| 17 | After disconnect, inspect the recovered screen before retrying. Never replay keystrokes automatically. |
+| 18 | Exercise revocation, a locked display and a session ending on another console. |
+| 19 | Preserve unsent chat text and check whether a terminal draft belongs to the same session. |
+| 20 | Check selection, caret and scroll when switching between live and retained output. |
+| 21 | Use Tab and Shift+Tab around the visible controls. Ctrl+] releases live terminal focus. |
+| 22 | Check directional focus and one activation per press. Check Back with the keyboard closed. |
+| 23 | Tap the live input area, then open controls without starting a selection. |
+| 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
+| 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
+| 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
+| 27 | TestChatTerminalFocus and TestTerminalControlTarget. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+
+## PR-19.scroll · Read retained terminal output
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-19.scroll r1. Resolve the displayed project or global chat, terminal and page. |
+| 2 | Retained output, Older output or Return to live screen. |
+| 3 | Open the terminal from a project or global chat. Check the separate Projects terminal where applicable. |
+| 4 | Enter from the selected session. Return to that session or its list using Back. |
+| 5 | Read older pages without moving chat history or sending terminal input. |
+| 6 | Compare compact Terminal and desktop Split views. Check the separate workspace view on Linux. |
+| 7 | Check the active session and its read permission before examining the screen. |
+| 8 | The owner supplies a bounded page. The client retains the cursor and reading position. |
+| 9 | The history request is bound to the session. Recheck the displayed cursor before paging. |
+| 10 | Activate a previous page control after the cursor changes. Reject the old request. |
+| 11 | Compare the visible line before and after refresh, drag and explicit page changes. |
+| 12 | Compare the enabled controls with the current session state after refresh. |
+| 13 | Verify that the chooser and permission page retain input ownership. |
+| 14 | Check the target again after host, environment, run or page changes. |
+| 15 | During a pending poll, check for a single response and no duplicate input. |
+| 16 | Hide Older output at the end of history. |
+| 17 | After disconnect, inspect the recovered screen before retrying. Never replay keystrokes automatically. |
+| 18 | Exercise revocation, a locked display and a session ending on another console. |
+| 19 | Preserve unsent chat text and check whether a terminal draft belongs to the same session. |
+| 20 | Check selection, caret and scroll when switching between live and retained output. |
+| 21 | Use Tab and Shift+Tab around the visible controls. Ctrl+] releases live terminal focus. |
+| 22 | Check directional focus and one activation per press. Check Back with the keyboard closed. |
+| 23 | Drag retained output independently of the surrounding transcript. |
+| 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
+| 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
+| 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
+| 27 | TestTerminalHistoryScrollSurvivesRefresh and TestTerminalControlTarget. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |

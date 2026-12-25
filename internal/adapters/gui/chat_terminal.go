@@ -53,7 +53,17 @@ type chatTerminalPane struct {
 func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, id, arg string) {
 	dispatch := action == "approved" || action == "remember-command" || action == "repeat-command"
 	if t.pending != nil && t.deferred == nil && !dispatch && action != "result" && action != "observe" {
+		target := t.liveTarget(a)
+		state := t.state
 		t.deferred = func() {
+			switch action {
+			case "input", "resize", "take", "stop", "history":
+				if t.liveTarget(a) != target || t.state != state || t.selected != id {
+					t.notice = "Terminal changed. Review the selected terminal and try again."
+					g.layoutDirty = true
+					return
+				}
+			}
 			g.requestChatTerminal(a, t, action, id, arg)
 		}
 		return
@@ -335,16 +345,9 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 		return
 	}
 	if t.readingHistory {
-		g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, page: "history", cursor: t.historyCursor}, t.history)
-		g.projectButton(c, "Return to live screen", func() {
-			t.readingHistory = false
-			g.requestChatTerminal(a, t, "screen", t.selected, "")
-			g.layoutDirty = true
-		})
-		if t.historyCursor != "" {
-			g.projectButton(c, "Older output", func() {
-				g.requestChatTerminal(a, t, "history", t.selected, t.historyCursor)
-			})
+		g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, environment: t.environment, page: "history", cursor: t.historyCursor}, t.history)
+		for _, task := range g.terminalHistoryTasks() {
+			g.projectButton(c, task.Name, task.open)
 		}
 		return
 	}
@@ -353,40 +356,19 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 			t.controls = false
 			g.layoutDirty = true
 		})
-		g.chatTerminalKeys(c, a, t)
+		for _, key := range g.terminalKeyActions() {
+			g.projectButton(c, key.Name, key.open)
+		}
 		return
 	}
 	if t.state != "Running" {
 		c.AddChild(g.chatTerminalLabel(t.state))
 		if t.screen != "" {
-			g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, page: "ended"}, t.screen)
+			g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, environment: t.environment, page: "ended"}, t.screen)
 		}
 	}
 
 }
-func (g *Game) chatTerminalKeys(c *widget.Container, a modelAddress, t *chatTerminalPane) {
-	g.projectButton(c, "Retained output", func() {
-		t.controls = false
-		g.requestChatTerminal(a, t, "history", t.selected, "")
-	})
-	for _, key := range []struct{ name, bytes string }{{"Tab", "\t"}, {"Escape", "\x1b"}, {"Interrupt", "\x03"}, {"Up", "\x1b[A"}, {"Down", "\x1b[B"}, {"Left", "\x1b[D"}, {"Right", "\x1b[C"}} {
-		g.projectButton(c, key.name, func() {
-			g.requestChatTerminal(a, t, "input", t.selected, key.bytes)
-		})
-	}
-	for _, size := range []string{"40x20", "80x24", "120x40"} {
-		g.projectButton(c, size, func() {
-			g.requestChatTerminal(a, t, "resize", t.selected, size)
-		})
-	}
-	g.projectButton(c, "Take control", func() {
-		g.requestChatTerminal(a, t, "take", t.selected, "")
-	})
-	g.projectButton(c, "End terminal", func() {
-		g.requestChatTerminal(a, t, "stop", t.selected, "")
-	})
-}
-
 func localHostTerminalAvailable(a modelAddress, t *chatTerminalPane) bool {
 	return runtime.GOOS == "linux" && a.project != "" && !strings.HasPrefix(a.project, "worker-") && t.host == ""
 }

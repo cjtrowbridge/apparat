@@ -28,6 +28,7 @@ On the same approved LAN, open Cluster → Add New Device, select the advertised
 ## knowledge/apparat/terminals
 Identify the terminal host, access mode, isolated checkout and recovery operation.
 An isolated shell exposes its mounted /project read-only and has isolated processes and networking. Global chat always opens a host-account shell in the actual local clone directory or bound worker checkout. terminal_open recovers the same host and shell type. A worker needs an explicit host-account grant in addition to terminal access. The GUI can select a local host-account terminal. Command approval leaves the selected host and isolation unchanged. A remembered rule applies only to that user, chat, controlling device, terminal and exact command. Check the host receipt before reporting completion or requesting another execution. Knowledge reads do not need a terminal.
+Chat terminal controls apply to the displayed shell. After a host, environment or session change, inspect the new screen before choosing a control again.
 
 ## knowledge/apparat/inference
 Configure and validate the local model service separately from worker enrollment.

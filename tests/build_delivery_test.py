@@ -2,6 +2,8 @@
 The fixture supplies a deterministic compiler and download channel without devices.
 """
 import hashlib
+import io
+import urllib.error
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +13,42 @@ from unittest.mock import patch
 
 from scripts import build_delivery as delivery
 from scripts.build_orchestrator import BuildPlan
+
+
+class DownloadTest(unittest.TestCase):
+    artifact = 'releases/linux/amd64/apparat/latest'
+    expected = hashlib.sha256(b'qualified').hexdigest()
+    url = 'https://raw.githubusercontent.com/fixture?token=fixture-only'
+
+    def fetch(self, outcomes, *, errors=None, attempts=1, url=None):
+        with patch.object(delivery.subprocess, 'check_output', return_value=url or self.url) as link, \
+                patch.object(delivery.urllib.request, 'urlopen', side_effect=outcomes) as download, \
+                patch('time.sleep') as wait, \
+                patch('sys.stdout', new_callable=io.StringIO) as output:
+            if errors:
+                with self.assertRaisesRegex(ValueError, errors) as failure:
+                    delivery.verify_download(self.artifact, self.expected)
+                self.assertNotIn('fixture-only', str(failure.exception))
+            else:
+                delivery.verify_download(self.artifact, self.expected)
+            self.assertNotIn('fixture-only', output.getvalue())
+            self.assertEqual(download.call_count, attempts)
+            self.assertEqual(link.call_count, max(1, attempts))
+            self.assertEqual([c.args[0] for c in wait.call_args_list], [1, 2, 4][:max(0, attempts-1)])
+
+    def unavailable(self, code=503, delay='0'):
+        return urllib.error.HTTPError(self.url, code, 'fixture-only', {'Retry-After': delay}, None)
+
+    def test_transient_download(self):
+        self.fetch([self.unavailable(), urllib.error.URLError(TimeoutError()), io.BytesIO(b'qualified')], attempts=3)
+        self.fetch([self.unavailable() for _ in range(4)], attempts=4, errors='HTTP 503')
+
+    def test_stop_on_refusal_or_invalid_content(self):
+        self.fetch([self.unavailable(403)], errors='HTTP 403')
+        self.fetch([self.unavailable(delay='60')], errors='HTTP 503')
+        self.fetch([urllib.error.URLError('fixture-only')], errors='network error')
+        self.fetch([io.BytesIO(b'changed')], errors='read-back failed')
+        self.fetch([], url='https://example.org/fixture-only', attempts=0, errors='Unexpected GitHub')
 
 
 class MigrationHoldTest(unittest.TestCase):
