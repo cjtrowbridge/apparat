@@ -114,7 +114,22 @@ func (g *Game) addContextSizePicker(row *widget.Container, a modelAddress) {
 	}
 	capacity := contextMeter{}
 	capacity.readCapacity(p, a)
+	snapshot := p.target()
+	snapshot.Selected = snapshot.Session
+	key := snapshot.key("default")
+	current := func(size int) bool {
+		addr, active := g.modelAddress()
+		if !active || addr != a || p.address != a || p.saving || g.modelPageOpen() || p.settings.Session != snapshot.Session || p.settings.Default != snapshot.Default {
+			return false
+		}
+		var now contextMeter
+		now.readCapacity(p, a)
+		return size <= now.limit()
+	}
 	add := func(kind, target, label string, run func()) hud.Destination {
+		if kind != "chat-context" || target == "inherit" {
+			target += "/" + key
+		}
 		d := hud.Destination{Address: hud.ActionAddress{Operation: "select", Kind: kind, Owner: a.project + "/" + a.session, Target: target}, Name: label, Path: "Chat / Context size / " + label}
 		g.planning.resultActions = append(g.planning.resultActions, catalogAction{d, run})
 		return d
@@ -132,7 +147,9 @@ func (g *Game) addContextSizePicker(row *widget.Container, a modelAddress) {
 		inherit += " ✓"
 	}
 	choices := []hud.Destination{add("chat-context", "inherit", inherit, func() {
-		g.saveContextOverride(a, 0)
+		if current(0) {
+			g.saveContextOverride(a, 0)
+		}
 	})}
 	for _, size := range []int{-1, 8192, 16384, 32768, 65536, 98304, 131072, 262144, 524288, 1048576} {
 		if size > 0 && capacity.limit() < size {
@@ -141,11 +158,15 @@ func (g *Game) addContextSizePicker(row *widget.Container, a modelAddress) {
 		label := contextSizeLabel(size)
 		target := fmt.Sprint(size)
 		saves := []hud.Destination{add("chat-context-save", target, "Save "+label+" for this chat", func() {
-			g.saveContextOverride(a, size)
+			if current(size) {
+				g.saveContextOverride(a, size)
+			}
 		})}
 		if p.settings.CanDefault || p.settings.CanDefaultContext {
 			saves = append(saves, add("chat-context-default", target, "Set "+label+" as "+scope+" default", func() {
-				g.saveContextDefault(a, size)
+				if current(size) {
+					g.saveContextDefault(a, size)
+				}
 			}))
 		}
 		if size == g.contextOverride(a) {

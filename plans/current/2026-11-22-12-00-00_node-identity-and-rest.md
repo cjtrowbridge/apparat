@@ -237,3 +237,5 @@ Phase 10 · [Repeated network checks](../../journal/2026-12-25.md#route-expiry-w
 Phase 10 and Stage 0.2 · [Same address on a different prefix](../../journal/2026-12-25.md#same-address-on-a-different-prefix) covers selected IPv4 subnet changes, multicast loss and independent resolution on overlapping virtual networks. SE-03 records distinguish interface edits from observed listeners. Keep physical migration and platform listener checks open.
 
 [Network review after an uncertain save](../../journal/2026-12-25.md#network-review-after-an-uncertain-save) requires a fresh owner read before further edits after a failed response. Verified with a synthetic source at both widths. Physical policy withdrawal remains separate.
+
+Phase 10 · [Upgraded Pixel socket census](../../journal/2026-12-25.md#locked-pixel-on-0298) covered the locked foreground process only. Fresh startup and active identity coverage remain separate.

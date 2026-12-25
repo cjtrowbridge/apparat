@@ -103,9 +103,9 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `lan_claim.go / claimActions / "claim-dialog", owner, id, "Check worker identity", path+" / Check worker identity", g.directClaim` → CL-05.manual
 - `lan_claim.go / claimActions / "claim-decision", owner, fmt.Sprintf("claim/%d/%x/%s", c.revision, sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice` → CL-05.trust CL-05.replacement
 - `model_labels.go / modelActions / "chat-model", owner, "choose", "Choose chat model", "Project chat / Choose model", g.openModels` → PR-18.picker
-- `model_labels.go / modelActions / "chat-model", owner, "cancel", "Cancel model selection", "Chat / Model / Cancel", g.closeModels` → PR-18.cancel AG-01.model
-- `model_labels.go / modelActions / "chat-model", owner, "save", "Save for this chat", "Chat / Model / Save"` → PR-18.save AG-01.model
-- `model_labels.go / modelActions / "chat-model", owner, "default", "Set as default", "Chat / Model / Set default"` → PR-18.default AG-01.model
+- `model_labels.go / modelActions / "chat-model", owner, "cancel", "Cancel model selection", "Chat / Model / Cancel"` → PR-18.cancel AG-01.model
+- `model_labels.go / modelActions / "chat-model", owner, t.key("save"), "Save for this chat", "Chat / Model / Save"` → PR-18.save AG-01.model
+- `model_labels.go / modelActions / "chat-model", owner, t.key("default"), "Set as default", "Chat / Model / Set default"` → PR-18.default AG-01.model
 - `model_labels.go / modelActions / "choose-model", owner, string(key), label, path` → PR-18.picker AG-01.model
 - `model_matrix.go / matrixActions / "matrix", "cluster", k.id, k.title+" models by host", path` → CL-12.text CL-12.decision CL-12.image CL-12.tts CL-12.stt CL-12.video
 - `model_matrix.go / matrixActions / operation, d.Fingerprint, k.id+"/"+name+"/"+opt.Label+"/"+opt.ModelRevision, opt.Label+" "+name, path+" / "+name+" / "+hostHeading(d, names)+" / "+opt.Label` → CL-12.text CL-12.decision CL-12.image CL-12.tts CL-12.stt CL-12.video

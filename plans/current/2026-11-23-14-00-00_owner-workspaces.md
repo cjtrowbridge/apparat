@@ -237,3 +237,11 @@ Phase 11A and 11C, Stage 0.4–0.7. Verify that project chat drafts cannot becom
 [Packaged workspace and chat shells](../../journal/2026-12-25.md#packaged-project-shells-on-0288) passed with a temporary systemd scope. For Stage 0.4–0.5 verify that denial during the native Terminal input prompt also discards its deferred completion. Test an accepted edit and a cancelled one as controls. A late field reply must never restore withdrawn input.
 
 Phase 11C, V20 · [Native withdrawal and pane measurements](../../journal/2026-12-25.md#native-field-withdrawal-and-chat-bounds) reproduced the late input and clipping regressions and tested the fixes on a private display. [Packaged shells](../../journal/2026-12-25.md#packaged-project-shells-on-0288) verified the previous draft fix. Real Android terminal withdrawal is still open.
+
+[Packaged Linux commit detail](../../journal/2026-12-25.md#packaged-commit-detail-on-0298) showed the selected first commit and its one added file. The isolated trial also exercised empty model selection and cancellation.
+
+### Phase 11C · Scoped model selection
+
+Under [Chats, transactions, drafts, and artifacts](../../ROADMAP.md#chats-transactions-drafts-and-artifacts), check PR-09 and PR-18 in Project and Global. Deliver delayed controls after changing the selected model, scope, current default or access. Require a new selection for a different target and retain the conversation on refusal. Verify both layouts, directory actions, retry and cancellation against the README chat model contract.
+
+M0, V20 and Stage 0.5 · [Delayed chat settings](../../journal/2026-12-25.md#delayed-chat-settings) covers PR-09 and PR-18 at two widths. Keep physical permission changes and terminal handoff open.

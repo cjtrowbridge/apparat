@@ -88,11 +88,17 @@ func (g *Game) thinkingLevels(a modelAddress) []domain.ThinkingLevel {
 
 func (g *Game) addThinkingPicker(row *widget.Container, a modelAddress, levels []domain.ThinkingLevel) {
 	model := g.planning.picker.settings.Session
+	key := pickerTarget{Address: a, Session: model}.key("thinking")
+	current := func() bool {
+		addr, active := g.modelAddress()
+		p := &g.planning.picker
+		return active && addr == a && !g.modelPageOpen() && !p.saving && p.address == a && p.settings.Session == model
+	}
 	if len(levels) == 0 && g.thinkingOverride(a) == "" {
 		return
 	}
 	dest := func(op, kind, target, name string) hud.Destination {
-		return hud.Destination{Address: hud.ActionAddress{Operation: op, Kind: kind, Owner: a.session, Target: target}, Name: name, Path: "Chat / Thinking / " + name}
+		return hud.Destination{Address: hud.ActionAddress{Operation: op, Kind: kind, Owner: a.project + "/" + a.session, Target: key + "/" + target}, Name: name, Path: "Chat / Thinking / " + name}
 	}
 	var choices []hud.Destination
 	for _, level := range append([]domain.ThinkingLevel{""}, levels...) {
@@ -102,10 +108,15 @@ func (g *Game) addThinkingPicker(row *widget.Container, a modelAddress, levels [
 		}
 		choices = append(choices, d)
 		g.planning.resultActions = append(g.planning.resultActions, catalogAction{d, func() {
-			g.selectChatThinking(a, level)
+			if current() && (level == "" || slices.Contains(g.thinkingLevels(a), level)) {
+				g.selectChatThinking(a, level)
+			}
 		}})
 	}
 	open := func() {
+		if !current() || g.planning.meter == nil {
+			return
+		}
 		g.actions.contextBounds = g.planning.meter.bounds
 		g.actions.panelTitle = "Thinking"
 		g.actions.panelDescription = "Choose how much reasoning the model uses before answering. Higher levels can take longer. Change the global default in Settings → Default thinking level."

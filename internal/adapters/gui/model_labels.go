@@ -5,7 +5,9 @@
 package gui
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"strings"
 )
@@ -61,6 +63,50 @@ func (p *modelPicker) optionLabel(m domain.ModelRef, options []domain.ModelOptio
 	}
 	return m.Name + suffix
 }
+
+// A deferred click and a directory lookup must refer to the same visible choice.
+type pickerTarget struct {
+	Address           modelAddress
+	Selected, Session domain.ModelRef
+	Default           domain.ModelDefault
+}
+
+func (p *modelPicker) target() pickerTarget {
+	return pickerTarget{p.address, p.selected, p.settings.Session, p.settings.Default}
+}
+
+func (t pickerTarget) key(op string) string {
+	if op != "default" {
+		t.Default = domain.ModelDefault{}
+	}
+	raw, _ := json.Marshal([]any{t.Address.project, t.Address.session, t.Selected, t.Session, t.Default})
+	return fmt.Sprintf("%s/%x", op, sha256.Sum256(raw))
+}
+
+func (g *Game) pickerCurrent(t pickerTarget) bool {
+	addr, active := g.modelAddress()
+	p := &g.planning.picker
+	return active && g.modelPageOpen() && !p.saving && addr == t.Address && p.address == addr
+}
+
+func (g *Game) pickModel(t pickerTarget, m domain.ModelRef) {
+	p := &g.planning.picker
+	if !g.pickerCurrent(t) || !p.loaded || !p.available(m) {
+		return
+	}
+	p.selected = m
+	p.changed = true
+	p.op = ""
+	p.notice = ""
+	g.layoutDirty = true
+}
+
+func (g *Game) cancelPicker(t pickerTarget) {
+	if g.pickerCurrent(t) {
+		g.closeModels()
+	}
+}
+
 func (g *Game) modelActions(add registerAction) {
 	addr, active := g.modelAddress()
 	if !active {
@@ -74,17 +120,23 @@ func (g *Game) modelActions(add registerAction) {
 		return
 	}
 	p := &g.planning.picker
-	if p.saving {
+	t := p.target()
+	if !g.pickerCurrent(t) {
 		return
 	}
-	add("chat-model", owner, "cancel", "Cancel model selection", "Chat / Model / Cancel", g.closeModels)
+	add("chat-model", owner, "cancel", "Cancel model selection", "Chat / Model / Cancel", func() {
+		g.cancelPicker(t)
+	})
+	if !p.loaded {
+		return
+	}
 	if p.available(p.selected) {
-		add("chat-model", owner, "save", "Save for this chat", "Chat / Model / Save", func() {
-			g.saveModel(false)
+		add("chat-model", owner, t.key("save"), "Save for this chat", "Chat / Model / Save", func() {
+			g.saveModel(t, false)
 		})
 		if p.settings.CanDefault {
-			add("chat-model", owner, "default", "Set as default", "Chat / Model / Set default", func() {
-				g.saveModel(true)
+			add("chat-model", owner, t.key("default"), "Set as default", "Chat / Model / Set default", func() {
+				g.saveModel(t, true)
 			})
 		}
 	}
@@ -100,10 +152,7 @@ func (g *Game) modelActions(add registerAction) {
 			path += " / " + strings.Join(o.Nodes, ", ")
 		}
 		add("choose-model", owner, string(key), label, path, func() {
-			p.selected = o.Model
-			p.changed = true
-			p.op = ""
-			g.layoutDirty = true
+			g.pickModel(t, o.Model)
 		})
 	}
 }

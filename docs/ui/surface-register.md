@@ -6516,3 +6516,333 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Do not record private names. Test on temporary storage. |
 | 27 | TestLocalWorkspaceOffline and TestWorkspaceFileAndArtifactProtection cover owner-side handling. |
 | 28 | V20 owner. Verify the explicit form, collisions and recovery on the supported platform providers. |
+
+## PR-18.picker · Choose a project model
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-18.picker r1. |
+| 2 | Available models below Save for this chat, Set as project default and Cancel. |
+| 3 | Projects, selected checkout, conversation, model picker. |
+| 4 | Press the current model or Choose model… and return to that chat. |
+| 5 | Identify an available text generator without submitting a turn. |
+| 6 | Shared HUD modelCards in a project workspace with a modelStore. |
+| 7 | An active conversation resolves to its project and session or General. |
+| 8 | AvailableChatModels then ChatModelSettings read the choices and current assignments. |
+| 9 | choose-model changes the tentative selection. No owner write. |
+| 10 | pollChatModels replaces options after a successful read and resets on address change. |
+| 11 | Sorted names with provider and node details for project rows. |
+| 12 | Mark the selected row and project default. Disable unavailable models. |
+| 13 | Save, default and Cancel are sibling actions. No system prompt. |
+| 14 | Recheck availability before selection and again before writing. |
+| 15 | Looking for models… precedes the first successful listing. |
+| 16 | No text-generation models available leaves Cancel usable. |
+| 17 | Show the read error and schedule a retry. Check stale inventory separately. |
+| 18 | A withdrawn default grant must remove the default action. |
+| 19 | Preserve the composer. A tentative row stays local until save. |
+| 20 | Four-second read interval with a shorter error retry. Scroll within the detail. |
+| 21 | Check tab order and Enter on differently named workers. |
+| 22 | D-pad reaches choices. Back returns to the composer. |
+| 23 | Wrap long labels and consume a tap only once. |
+| 24 | Choose chat model opens the picker. Resolve choose-model by serialized model identity. |
+| 25 | Exercise narrow full-width and split project detail with large fonts. |
+| 26 | Read provider and worker context aloud only on explicit request. Keep private names out of logs. |
+| 27 | TestPickerCatalogUsesStableTextModelIdentities and TestModelPickerTarget. |
+| 28 | Workspace UI. Packaged 0.2.98 empty list passed. Check multiple live workers on mobile. |
+
+## PR-18.save · Save the conversation model
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-18.save r1. |
+| 2 | Save for this chat. |
+| 3 | Project model picker, action above the available model rows. |
+| 4 | Button or Chat / Model / Save returns on successful acknowledgement. |
+| 5 | Change one chat while leaving its project default intact. |
+| 6 | HUD with SaveChatModel and a loaded selection. |
+| 7 | Current chat owner must permit the edit. Administrator rights are unnecessary for a session choice. |
+| 8 | Read the displayed selection and previous session model at layout. |
+| 9 | SaveChatModel sends the project, session, selected model and operation ID without Default. |
+| 10 | A successful reply updates settings. A changed address abandons the old display state. |
+| 11 | Single chat command. No sorting or units. |
+| 12 | Disable Save during a write or without a usable choice. |
+| 13 | No second dialog. Show Saving… in the picker. |
+| 14 | Reject a delayed click after selection, stored model or address changes. |
+| 15 | The first model read precedes enablement. |
+| 16 | The empty list cannot issue a write. |
+| 17 | Keep the picker on error. Retrying the same edit can reuse its operation. |
+| 18 | A closed page or missing owner cannot redirect this write. |
+| 19 | Keep the existing conversation and draft through the round trip. |
+| 20 | Refresh the caption after acknowledgement. No paging. |
+| 21 | Check Enter and reverse Tab from the default button. |
+| 22 | A activates only the focused control. Block Back during submission. |
+| 23 | Avoid a second write on a repeated tap during Saving…. |
+| 24 | chat-model uses a save target derived from the displayed selection and session. |
+| 25 | Check the full action label at 390 and 1280 pixels. |
+| 26 | Do not expose operation data in the spoken label or diagnostics. |
+| 27 | TestModelPickerTarget and TestPlanningModelPickerReturnsToDraft. |
+| 28 | Workspace UI. Stale button and directory cases use a recorder. Physical interrupted writes remain open. |
+
+## PR-18.default · Set a project model default
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-18.default r1. |
+| 2 | Set as project default. |
+| 3 | Project model picker beside the chat-only choice. |
+| 4 | Use the scope action and return to the original conversation after acceptance. |
+| 5 | Set this session and the initial selection for future project chats. |
+| 6 | Project owner storage. Global uses the separate global default. |
+| 7 | Require CanDefault and current administrator authority on the serving side. |
+| 8 | The displayed ModelDefault carries the expected revision and operation. |
+| 9 | SaveChatModel with Default sends the expected value and selected model. |
+| 10 | Update on acknowledgement. A new default changes the action target. |
+| 11 | One scope action and a role explanation for members. |
+| 12 | Disabled without access, availability or while saving. |
+| 13 | No escalation prompt. A member can still use the chat-only choice. |
+| 14 | Refuse a delayed action after a revision change. Conflicts require a fresh attempt. |
+| 15 | Wait for settings before enabling the action. |
+| 16 | An empty inventory exposes no available write. |
+| 17 | Show a refusal and retry after checking the current default. |
+| 18 | Removing CanDefault removes the directory action. Verify independent owner refusal. |
+| 19 | The edit carries its own operation ID. Changing scope starts another operation. |
+| 20 | Re-read the project default when refreshing the model list. |
+| 21 | Check disabled controls are skipped during Tab traversal. |
+| 22 | Controller A uses the same authorization checks as the button. |
+| 23 | Changing roles between render and tap must prevent the stale edit. |
+| 24 | Set as default resolves a target bound to the selected model and observed default. |
+| 25 | Keep project scope visible at phone and desktop widths. |
+| 26 | No approval proof appears in action names or paths. |
+| 27 | TestModelPickerTarget and TestPlanningModelPickerReturnsToDraft. |
+| 28 | Workspace UI and model owner. Verify on-device admin withdrawal and concurrent writes before acceptance. |
+
+## PR-18.cancel · Leave the model picker
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-18.cancel r1. |
+| 2 | Cancel. |
+| 3 | Project conversation model page, after the two save commands. |
+| 4 | Use Cancel or workspace Back to return to conversation. |
+| 5 | Leave the session and default unchanged. |
+| 6 | HUD navigation works without an available model. |
+| 7 | The originating project picker must still be open and idle. |
+| 8 | Read picker address and saving state only. |
+| 9 | closeModels returns to conversation and clears the tentative edit state. |
+| 10 | Ignore callbacks for another address. A new open restores the stored selection. |
+| 11 | One return command. No list. |
+| 12 | Enabled during discovery and disabled during a save. |
+| 13 | No prompt because the choice has never been submitted. |
+| 14 | Back cannot undo an accepted owner change. |
+| 15 | Wait only for a pending write. |
+| 16 | Cancel remains reachable for zero models. |
+| 17 | Leaving after a failed read needs no network. |
+| 18 | Verify the chat stays closed after identity withdrawal. |
+| 19 | Preserve the conversation draft and discard the tentative choice. |
+| 20 | Restore conversation position. No model list cursor to persist. |
+| 21 | Check reverse traversal and return focus to the chooser. |
+| 22 | Back and B must take one navigation step. |
+| 23 | Consume dismissal without sending the draft. |
+| 24 | Cancel model selection uses chat-model and the current chat address. |
+| 25 | Verify narrow and wide content remains stable on return. |
+| 26 | Label the action Cancel. Keep unsent text private. |
+| 27 | TestModelPickerTarget and TestPlanningModelPickerReturnsToDraft. |
+| 28 | Workspace UI. Packaged Linux empty-list cancellation passed. Verify physical keyboard restoration. |
+
+## PR-09.model · Current model below the composer
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-09.model r1. |
+| 2 | Choose model… or the model name, with Unavailable when absent. |
+| 3 | Projects → conversation → composer controls. |
+| 4 | Press the caption or use Choose chat model. Return from PR-18.picker. |
+| 5 | Report the saved model for the current conversation. |
+| 6 | Project HUD uses the shared model picker. |
+| 7 | Enable discovery only for the active workspace chat. |
+| 8 | modelLabel checks the picker address and model reference. |
+| 9 | Open chat-model for this project and session. No write. |
+| 10 | Invalidate the caption after a settings change or a new workspace. |
+| 11 | One label with space reserved for permissions and PTT. |
+| 12 | Show the saved name even when its worker goes away. |
+| 13 | PR-18.picker lists the alternatives. |
+| 14 | Reject an old address before resolving the stored selection. |
+| 15 | Show Choose model… during the initial read. |
+| 16 | Keep the draft editable when there is no generator. |
+| 17 | Opening the list can request an inventory refresh. |
+| 18 | Do not imply administrator rights from a readable session. |
+| 19 | The button reads the saved model. Picking a row alone does not change it. |
+| 20 | Update with the picker cadence. No scrolling in the button. |
+| 21 | Check Tab order from the composer and Enter to open. |
+| 22 | D-pad moves among the controls. Back from the list restores chat. |
+| 23 | Keep the touch target separate from permission and context controls. |
+| 24 | chat-model choose resolves by checkout and thread. |
+| 25 | Check caption truncation beside PTT and the permission icon. |
+| 26 | Use the full choice in the list. Do not log project names. |
+| 27 | TestPlanningModelPickerReturnsToDraft and TestModelPickerTarget. |
+| 28 | V20. Packaged project placeholder passed. Verify saved caption after a physical reconnect. |
+
+## PR-09.permissions · Review terminal authority
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-09.permissions r1. |
+| 2 | Chat permissions with a lock, magnifier or eagle. |
+| 3 | Project conversation → permissions modal. |
+| 4 | Chat permissions opens the current mode list. Back to chat returns. |
+| 5 | Choose how the agent may use the terminal in this conversation. |
+| 6 | Requires an agent thread with a terminal pane. |
+| 7 | Recheck terminal selection, host, environment and existing permission. Global also requires terminal ownership. |
+| 8 | Read chat-terminal-permissions from the session owner. |
+| 9 | chat-terminal-permission-set changes the mode. It does not approve a pending command. |
+| 10 | Recheck the reviewed target when a pending read finishes. |
+| 11 | Read-Only, Always Ask and Yolo each include a consequence. |
+| 12 | Lock denotes read-only. Always Ask exposes separate command review. |
+| 13 | The modal starts with Back to chat and a heading. |
+| 14 | If a deferred change loses its target, review the new terminal again. |
+| 15 | An outstanding read may delay a permission write. |
+| 16 | Without a pane the permission icon is absent. |
+| 17 | Check a changed host and a delayed read before retrying. |
+| 18 | Disable Global choices on a display without terminal ownership. |
+| 19 | A mode change is separate from exact command exceptions. |
+| 20 | Scroll within the modal. No paged results. |
+| 21 | Focus Back first and restore focus to the permission button. |
+| 22 | Verify D-pad reaches all choices and Back leaves the mode unchanged. |
+| 23 | A dismissed or replaced modal cannot issue a delayed write. |
+| 24 | chat-terminal permissions opens review. The directory Back action exits it. |
+| 25 | Compare 390 and 1280 layouts and check that consequence text wraps. |
+| 26 | Preserve mode names alongside icons. Do not capture terminal content. |
+| 27 | TestPermissionTarget and TestTerminalPermissionRefresh. |
+| 28 | V20. Linux modal review passed. Test physical handoff and denial delivery separately. |
+
+## PR-09.thinking · Conversation reasoning control
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-09.thinking r1. |
+| 2 | Thinking. |
+| 3 | Project conversation → composer control strip. |
+| 4 | Open Thinking and return after choosing or dismissing. |
+| 5 | Identify whether this model advertises reasoning options. |
+| 6 | Shared HUD with worker capability reports. |
+| 7 | Match the selected project model exactly and require fresh offerings. |
+| 8 | thinkingLevels collects distinct valid values from current offerings. |
+| 9 | thinking-picker opens the choice list without saving. |
+| 10 | Refresh visibility after an inventory or model change. |
+| 11 | One button beside context controls. |
+| 12 | Hide for only false or no levels unless a prior override needs clearing. |
+| 13 | PR-18.thinking describes the level menu. |
+| 14 | Verify a delayed opener still targets the current model. |
+| 15 | No separate request. Wait for the shared model listing. |
+| 16 | Check unsupported and partially reported offerings. |
+| 17 | Exclude stale worker choices. |
+| 18 | Require the current chat and leave the model picker before opening. |
+| 19 | No composer mutation on open. |
+| 20 | Rebuild on capability changes. No pagination. |
+| 21 | Tab to Thinking and open with Enter. |
+| 22 | D-pad reaches the button. Back dismisses the menu. |
+| 23 | Avoid overlap with the usage meter. |
+| 24 | thinking-picker binds project, session and exact model. |
+| 25 | Check bounds at compact and desktop widths. |
+| 26 | Use a text label and explain the cost of higher levels. |
+| 27 | TestThinkingButtonInRenderedChat and TestThinkingTarget. |
+| 28 | V20. Synthetic worker capabilities checked. Mobile large type remains open. |
+
+## PR-18.thinking · Choose a reasoning level
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-18.thinking r1. |
+| 2 | Thinking with Use global default and advertised levels. |
+| 3 | PR-09.thinking → selection menu. |
+| 4 | Select a level or dismiss back to the invoking composer. |
+| 5 | Apply a supported level to subsequent turns in this chat. |
+| 6 | Agent chat with a selected model or an existing override. |
+| 7 | Require a current address, model and advertised level for explicit selection. |
+| 8 | Use the global preference when the session override is empty. |
+| 9 | agent-thinking persists a saved project choice. An unsent chat changes locally. |
+| 10 | A changed model digest invalidates the old action even with the same name. |
+| 11 | List inherited preference first, then distinct worker values. |
+| 12 | A check mark identifies the override or inheritance. |
+| 13 | No extra dialog. Settings manages the global preference. |
+| 14 | Keep boolean false distinct from a string named false. |
+| 15 | Show the current level when opening the menu. |
+| 16 | Allow restoration of inheritance if an override is no longer supported. |
+| 17 | Remove expired explicit options on refresh. |
+| 18 | Block a stale choice on chat switch or withdrawal of its offering. |
+| 19 | Preserve text and existing turn snapshots. |
+| 20 | Refresh the inherited caption when the global preference changes. |
+| 21 | Check Enter on Off and reverse traversal to inheritance. |
+| 22 | Back exits without changing the override. |
+| 23 | Tap one row and verify one change. |
+| 24 | chat-thinking uses a model-specific key and the typed level. |
+| 25 | Contain the menu within chat at both widths. |
+| 26 | Explain longer response times without recording prompt content. |
+| 27 | TestThinkingTarget and TestThinkingButtonInRenderedChat. |
+| 28 | V20. Fresh and expired offering tests passed. Verify synchronization on physical clients. |
+
+## PR-09.context · Open the token window selector
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-09.context r1. |
+| 2 | Context size · Model maximum, a numeric size or compact Max. |
+| 3 | Project conversation → composer controls. |
+| 4 | Use Context size to open PR-18.context and return to chat. |
+| 5 | Show the effective token window for the next turn. |
+| 6 | HUD context picker beside the usage meter. |
+| 7 | An active agent thread supplies the model address. |
+| 8 | Resolve chat override before the project default. |
+| 9 | context-size-picker opens a local list. |
+| 10 | Recalculate the caption when inheritance or selection changes. |
+| 11 | Show K units in multiples of 1024. |
+| 12 | Compact labels retain Context size metadata. |
+| 13 | Window selection is separate from the usage breakdown. |
+| 14 | Check that zero inherits and explicit maximum does not. |
+| 15 | Build from the current model report without another query. |
+| 16 | Model maximum remains meaningful without numeric limits. |
+| 17 | Do not advertise a positive size beyond known capacity. |
+| 18 | Validate a current session before accepting a choice. |
+| 19 | Opening the picker leaves the draft untouched. |
+| 20 | Refresh on model inventory or context change. One caption. |
+| 21 | Check focus from neighboring model and permissions controls. |
+| 22 | D-pad opens the same window list. Back dismisses. |
+| 23 | Use a distinct target from the meter. |
+| 24 | Open context-size-picker by project and session. |
+| 25 | Check compact behavior below 600 available pixels. |
+| 26 | Keep units and current value available in the menu. |
+| 27 | TestRenderedContextSelection and TestContextTarget. |
+| 28 | V20. Packaged Linux inherited maximum passed. Check compact Pixel with keyboard open. |
+
+## PR-18.context · Save or inherit the context window
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | PR-18.context r1. |
+| 2 | Context size, Use project default, Model maximum and supported K sizes. |
+| 3 | Project composer → Context size → save scope. |
+| 4 | Choose inheritance directly or a window then its scope. |
+| 5 | Apply the chosen window for subsequent turns. |
+| 6 | Project or Global agent chat with context settings. |
+| 7 | Only CanDefault or CanDefaultContext exposes a default write. |
+| 8 | Use the observed model, current capacity and default revision. |
+| 9 | agent-context stores an override. SaveChatModel writes a default and clears the saved override on success. |
+| 10 | Re-read scope settings after acknowledgement. |
+| 11 | List inheritance, maximum and eligible sizes from 8K through 1024K. |
+| 12 | The current override carries a check. Offer Save for this chat independently. |
+| 13 | Explicit choices open a second list of eligible scopes. |
+| 14 | Recheck the selected model, default and capacity at invocation. |
+| 15 | Read the current meter limits when building options. |
+| 16 | Omit numeric choices when no limit is available. |
+| 17 | A falling limit invalidates a previously visible oversized selection. |
+| 18 | Recheck scope authority and reject a replaced chat. |
+| 19 | A draft override stays local until submission. Preserve composer text. |
+| 20 | Refresh the meter after a successful selection. No remote cursor. |
+| 21 | Focus the initial choice and check Tab through both lists. |
+| 22 | Verify Back from the scope decision does not save. |
+| 23 | Consume the selecting tap without touching underlying controls. |
+| 24 | chat-context-save and chat-context-default bind the model and observed default. |
+| 25 | Keep the chooser within the chat bounds at phone and desktop widths. |
+| 26 | Explain token units and scope without exposing the underlying prompt. |
+| 27 | TestRenderedContextSelection and TestContextTarget. |
+| 28 | V20. Simulated capacity drop and default changes passed. Verify a real two-display default race. |

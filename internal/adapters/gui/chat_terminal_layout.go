@@ -21,6 +21,7 @@ func (g *Game) closeChatPermissionPage() bool {
 		return false
 	}
 	t.permissionPage = false
+	t.permissionReview = nil
 	if t.modal != nil {
 		t.modal.Close()
 	}
@@ -371,6 +372,7 @@ func (g *Game) openChatPermissionModal(a modelAddress, t *chatTerminalPane) {
 		g.modalScroll = nil
 		t.modal = nil
 		t.permissionPage = false
+		t.permissionReview = nil
 		if t.permissionButton != nil {
 			g.ui.SetFocusedWidget(t.permissionButton)
 		}

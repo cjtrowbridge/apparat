@@ -620,3 +620,5 @@ Check PR-14 history and branch row parity through V19 action discovery. Resolve 
 [Git history recovery](../../journal/2026-12-25.md#git-history-and-selected-commit-recovery) passed runtime and in-memory checks for PR-14 detail. Check the packaged display separately. A successful path summary does not qualify other Git operations.
 
 PR-11 directory and file controls now have individual records. Total 195 of 309. Check platform-specific storage and physical controls separately.
+
+M0, V20 and Stage 0.5 · [Delayed chat settings](../../journal/2026-12-25.md#delayed-chat-settings) covers PR-09 and PR-18 at two widths. Keep physical permission changes and terminal handoff open.

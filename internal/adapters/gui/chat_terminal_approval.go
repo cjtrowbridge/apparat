@@ -210,6 +210,8 @@ func (g *Game) chatPermissionButton(row *widget.Container, a modelAddress, t *ch
 }
 
 func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTerminalPane) {
+	target, permission := t.liveTarget(a), t.permission
+	t.permissionReview = c
 	c.AddChild(g.planningIcon("1f519", "Back to chat", func() {
 		g.closeChatPermissionPage()
 	}), g.detailText("Chat permissions"))
@@ -220,6 +222,9 @@ func (g *Game) chatPermissionPage(c *widget.Container, a modelAddress, t *chatTe
 	} {
 		row := controlRow(c)
 		b := g.planningIcon(o.icon, o.label, func() {
+			if !t.permissionPage || t.permissionReview != c || !g.permissionCurrent(t, target, permission) {
+				return
+			}
 			g.requestChatTerminal(a, t, "permission-set", "", o.mode)
 			g.closeChatPermissionPage()
 		})

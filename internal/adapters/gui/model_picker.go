@@ -31,6 +31,7 @@ type modelReply struct {
 	contextDefault bool
 }
 type modelPicker struct {
+	opDefault               bool
 	expected                domain.ModelDefault
 	address                 modelAddress
 	settings                domain.ModelSettings
@@ -257,13 +258,17 @@ func (g *Game) addModelButton(c *widget.Container, permission bool) {
 		g.planning.modelButton = b
 	}
 }
-func (g *Game) saveModel(asDefault bool) {
+func (g *Game) saveModel(t pickerTarget, asDefault bool) {
 	p := &g.planning.picker
 	store, ok := g.runtimeInfo.Queries.(modelStore)
-	if !ok || p.saving || !p.loaded || !p.available(p.selected) || asDefault && !p.settings.CanDefault {
+	if !g.pickerCurrent(t) || p.selected != t.Selected || p.settings.Session != t.Session || asDefault && t.Default != p.settings.Default {
 		return
 	}
-	if p.op == "" {
+	if !ok || !p.loaded || !p.available(p.selected) || asDefault && !p.settings.CanDefault {
+		return
+	}
+	if p.op == "" || p.opDefault != asDefault || p.expected != p.settings.Default {
+		p.opDefault = asDefault
 		p.expected = p.settings.Default
 		p.op, _ = domain.NewID(time.Now(), nil)
 	}
@@ -284,20 +289,23 @@ func (g *Game) saveModel(asDefault bool) {
 }
 func (g *Game) modelCards(body *widget.Container) {
 	p := &g.planning.picker
+	t := p.target()
 	actions, models := g.detailCard(), g.detailCard()
 	scope := "global"
 	if p.address.project != "" {
 		scope = "project"
 	}
 	save := g.projectButton(actions, "Save for this chat", func() {
-		g.saveModel(false)
+		g.saveModel(t, false)
 	})
-	save.GetWidget().Disabled = p.saving || !p.available(p.selected)
+	save.GetWidget().Disabled = !p.loaded || p.saving || !p.available(p.selected)
 	def := g.projectButton(actions, "Set as "+scope+" default", func() {
-		g.saveModel(true)
+		g.saveModel(t, true)
 	})
 	def.GetWidget().Disabled = save.GetWidget().Disabled || !p.settings.CanDefault
-	cancel := g.projectButton(actions, "Cancel", g.closeModels)
+	cancel := g.projectButton(actions, "Cancel", func() {
+		g.cancelPicker(t)
+	})
 	cancel.GetWidget().Disabled = p.saving
 	if p.loaded && !p.settings.CanDefault {
 		actions.AddChild(g.hudText("Only cluster administrators can change defaults."))
@@ -323,14 +331,10 @@ func (g *Game) modelCards(body *widget.Container) {
 			label += " · Selected"
 		}
 		b := g.projectButton(models, wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, max(80, width)), func() {
-			p.selected = o.Model
-			p.changed = true
-			p.op = ""
-			p.notice = ""
-			g.layoutDirty = true
+			g.pickModel(t, o.Model)
 		}, widget.ButtonOpts.TextPosition(widget.TextPositionStart, widget.TextPositionCenter))
 		b.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true}
-		b.GetWidget().Disabled = p.saving || !p.available(o.Model)
+		b.GetWidget().Disabled = !p.loaded || p.saving || !p.available(o.Model)
 		if o.Model == p.selected {
 			img := tabButtonImage()
 			img.Idle = img.Pressed

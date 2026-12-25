@@ -20,6 +20,7 @@ type chatTerminalStore interface {
 }
 
 type chatTerminalPane struct {
+	permissionReview                                     *widget.Container
 	decision                                             terminalDecisionState
 	decisionPending                                      chan workspaceReply
 	denialJob, denialDraft, denialError                  string
@@ -50,13 +51,25 @@ type chatTerminalPane struct {
 	next                                                 time.Time
 }
 
+func (g *Game) permissionCurrent(t *chatTerminalPane, target terminalOutputID, permission string) bool {
+	a, pane := g.currentChatTerminal()
+	return t == pane && !g.modelPageOpen() && t.liveTarget(a) == target && t.permission == permission && (a.project != "" || g.ownsPlanningTerminal())
+}
+
 func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, id, arg string) {
 	dispatch := action == "approved" || action == "remember-command" || action == "repeat-command"
 	if t.pending != nil && t.deferred == nil && !dispatch && action != "result" && action != "observe" {
 		target := t.liveTarget(a)
 		state := t.state
+		permission := t.permission
 		t.deferred = func() {
 			switch action {
+			case "permission-set":
+				if !g.permissionCurrent(t, target, permission) {
+					t.notice = "Terminal or permission changed. Review Chat permissions again."
+					g.layoutDirty = true
+					return
+				}
 			case "input", "resize", "take", "stop", "history":
 				if t.liveTarget(a) != target || t.state != state || t.selected != id {
 					t.notice = "Terminal changed. Review the selected terminal and try again."
