@@ -1962,3 +1962,234 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Verify accessible labels include the operation and owner. |
 | 27 | TestMeshPolicyRecovery, TestPoolSelectionSaveAndCancel, TestMeshPoolGrants, TestPoolOrderingNavigation, TestAttachedPoolReviewLifetime |
 | 28 | Policy owner and HUD maintainer. Isolated tests cover the named paths. Live permission changes remain open. |
+
+## CL-10.routing · Routing
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.routing r1 |
+| 2 | Routing. |
+| 3 | Cluster / Routing. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Select the pool that owns the work. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | Read DefaultPools and authorized custom names from WorkerDirectory. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Heading followed by four default priorities and any visible custom pools. |
+| 12 | The heading is explanatory. Select a pool to open it. |
+| 13 | Opening the route must leave order and membership intact. |
+| 14 | Verify custom names disappear after withdrawal. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose routing. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestClusterSelectorHeadingsAreTextAndTasksOwnsTheContentPanel, TestDeviceDirectoryPoolNavigation |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-10.queues · Pool task lists
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.queues r1 |
+| 2 | Pool task lists. |
+| 3 | Cluster / Routing / pool / Tasks. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Compare hash and inference history on the same personal display. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | PoolOverview merges local queue snapshots and signed-in inference reads. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Devices, Tasks and Authorized users retain separate selections. |
+| 12 | Tasks starts on Completed with the newest records first. |
+| 13 | Do not treat a missing response as completion. |
+| 14 | Use an approved second reader to compare visible IDs after a policy change. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose pool task lists. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestMeshAgreement, TestMeshPoolGrants, TestPoolOverviewWithdrawal |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-10.work · Pool tasks on a worker
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.work r1 |
+| 2 | Pool tasks on a worker. |
+| 3 | Cluster / worker / Pool tasks. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Visit the selected worker and submit a bounded hash only when explicitly requested. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | The work route synchronizes the replica. The tasks route reads successive owner revisions. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Show authorized pools, Submit hash task and the reader’s prior results. |
+| 12 | Entering text alone cannot submit. |
+| 13 | Use the original request ID to reconcile an ambiguous reply. |
+| 14 | Deny submission without the service grant and keep active leases fenced after restart. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose pool tasks on a worker. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestMeshHashRecovery, TestDeviceJobFencing, TestQueueHistoryWindow |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-10.filters · Filter by task state
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.filters r1 |
+| 2 | Filter by task state. |
+| 3 | Cluster / Routing / pool / Tasks. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Limit visible rows and discoverable commands to the selected state. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | Match the worker-reported state with poolTaskMatches. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Completed, Queued, Running, Cancelled and All. |
+| 12 | Completed includes succeeded and finished. Running includes owned and dispatching. |
+| 13 | Open the choice list once. Selecting a choice closes it. |
+| 14 | Verify filtered tasks cannot open from an older command. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose filter by task state. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestPoolTabsAndDirectoryReturn, TestPoolTaskAddresses |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-10.order · Sort by time
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.order r1 |
+| 2 | Sort by time. |
+| 3 | Cluster / Routing / pool / Tasks. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Compare the same set of task IDs in both directions. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | Sort by change time, then worker and task ID. Reverse a copy for oldest first. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Newest first or Oldest first appears alongside the filter. |
+| 12 | The default is newest first. Changing the order leaves the filter intact. |
+| 13 | Order changes affect presentation only. |
+| 14 | Return from details after an update and verify stable ordering for equal timestamps. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose sort by time. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestPoolTabsAndDirectoryReturn, TestPoolTaskAddresses |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-10.recent · Task rows
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.recent r1 |
+| 2 | Task rows. |
+| 3 | Cluster / Routing / pool / Tasks. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Identify the reporting worker, task type, state and timestamp before opening details. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | Hash rows use the local replica. Inference reads use the worker cursor and deduplicate job IDs. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Show the change time, state, kind, ID and device label. |
+| 12 | List rows without request or response bodies. |
+| 13 | Check duplicate device names and matching task IDs in separate queues. |
+| 14 | Compare history after a lost reply and a new relay. Read back one result per job. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose task rows. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestPoolTaskAddresses, TestMeshTaskHistory, TestMeshAgreement |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |
+
+## CL-10.detail · Task detail
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-10.detail r1 |
+| 2 | Task detail. |
+| 3 | Cluster / Routing / pool / Tasks. |
+| 4 | Enter via the selector or the matching catalog entry. Return to the previous selection. |
+| 5 | Verify a hash receipt or inspect the selected inference input and output. |
+| 6 | Authenticated display with access to the selected worker and pool. |
+| 7 | Use the current reader and worker grant. A relay has no independent right to task data. |
+| 8 | Use task or inference-task with the original worker and ID. |
+| 9 | Bind the route to the selected pool and worker. For task destinations retain the kind and durable ID. |
+| 10 | Refresh through the current owner. A read never repeats an earlier write. |
+| 11 | Check hash state and verified digest or inference model, session, executor and job. |
+| 12 | Only pending hash work offers Cancel task. |
+| 13 | Require explicit confirmation before cancellation. Back must leave the receipt unchanged. |
+| 14 | Verify the authorized reader and the complete digest after reconnect. Never reroute to an arbitrary worker. |
+| 15 | While loading, keep submissions single-use and ignore late replies after leaving the scope. |
+| 16 | Exercise an empty queue and an empty filter separately. |
+| 17 | Distinguish a cached observation from current owner progress. Do not infer a result while offline. |
+| 18 | After demotion or denial discard the previous owner view and any delayed selection. |
+| 19 | Protect text composition during input. Other queue navigation must leave task bodies unchanged. |
+| 20 | Back retains the selected pool, order and filter. Check both directions after Refresh. |
+| 21 | Use Tab and Enter to choose task detail. Escape returns one level. |
+| 22 | Check directional focus and A to activate. B must cancel a confirmation. |
+| 23 | Scroll long rows without activation. Tap the intended row once. |
+| 24 | Re-resolve the current target before invocation. Dictation owns focused text. |
+| 25 | Check narrow and wide bounds with long identifiers and duplicate host labels. |
+| 26 | Use visible text for state, worker and operation. Preserve focus and readable contrast. |
+| 27 | TestPoolIdentifierBounds, TestPoolTaskAddresses, TestMeshHashRecovery |
+| 28 | Queue owner and HUD maintainer. Listed tests provide partial coverage. Physical cross-device acceptance is open. |

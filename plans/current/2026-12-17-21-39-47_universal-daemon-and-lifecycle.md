@@ -434,3 +434,11 @@ Phase 10, Stage 0.4–0.7, M0 and V21 · CL-09. Trace pool views and reviewed el
 Phase 10, Stage 0.5 and 0.7, M0 and V21 · [Packaged pool and control timing](../../journal/2026-12-25.md#packaged-pool-and-control-timing) verified 0.2.72. For CL-09, keep both model descriptions separate during wrapping and explain the ordering prerequisite on an authorized policy read. Point to the existing Synchronization review without changing authority. Verify attached and direct reads, command expiry, narrow and wide layouts.
 
 [Ordering prerequisite on both clients](../../journal/2026-12-25.md#ordering-prerequisite-on-both-clients) passed with disposable stores. Verify the packaged navigation and model captions separately. No production policy change.
+
+Phase 10, Stage 0.4–0.7 and M0 / V21 · CL-09 and CL-10. Exercise a combined pool overview while roles, membership and grant visibility change, including a delayed first page and stale commands. Discard private controls and data on withdrawal. Preserve unrelated views. Verify at phone and desktop widths.
+
+Phase 10, V21, CL-09 and CL-10 · [0.2.73 policy review](../../journal/2026-12-25.md#0273-delivery-and-policy-review) clipped the ordering fingerprint. Preserve complete identifiers and line boundaries in the narrow policy and queue details, check wide rendering, and keep the route and payload intact. [Combined pool withdrawal](../../journal/2026-12-25.md#combined-pool-withdrawal) passed isolated checks.
+
+Stage 0.5–0.7 and M0 / CL-10 · Verify task navigation by worker, pool, task kind and ID when the hash and inference queues report the same ID. Preserve user filters, sort and narrow layout. Ensure an expired task choice cannot open another record.
+
+[Task identity and narrow records](../../journal/2026-12-25.md#stage-05-and-v21--task-identity-and-narrow-records) documents isolated checks for duplicate task routes, filtering and identifier layout. Keep the live lifecycle and package verification distinct.

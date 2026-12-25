@@ -185,9 +185,22 @@ func (g *Game) dismissWithdrawnPages(next ServiceProjection) {
 		editingProvider := slices.ContainsFunc(g.cluster.stack, func(f clusterFrame) bool {
 			return f.route.Worker == id && f.route.Page == "ollama"
 		})
+		// Aggregate pools include every reader-visible worker. Their first
+		// response may still be in flight, before any rows exist to inspect.
+		poolPage := func(f clusterFrame) bool {
+			return f.route.Pool != "" && (f.route.Worker == id || f.route.Worker == "" && f.route.Page == "pool")
+		}
 		retained := slices.ContainsFunc(next.Devices, func(d domain.ClusterDevice) bool {
-			return d.Fingerprint == id && d.Cluster == prior.Cluster &&
-				(!editingProvider || canConfigureProvider(d)) &&
+			if d.Fingerprint != id || d.Cluster != prior.Cluster || d.AccessDenied && !prior.AccessDenied {
+				return false
+			}
+			for _, f := range g.cluster.stack {
+				if poolPage(f) && (d.Paused && !prior.Paused ||
+					slices.Contains(prior.PoolNames, f.route.Pool) && !slices.Contains(d.PoolNames, f.route.Pool)) {
+					return false
+				}
+			}
+			return (!editingProvider || canConfigureProvider(d)) &&
 				(!prior.Admin || d.Admin) && (prior.ReplicaRevision == 0 || d.ReplicaRevision != 0)
 		})
 		if retained && next.identity == g.serviceProjection.identity {
@@ -197,7 +210,7 @@ func (g *Game) dismissWithdrawnPages(next ServiceProjection) {
 			g.closeActionScreen()
 		}
 		for _, f := range g.cluster.stack {
-			affected := f.route.Worker == id || f.form != nil && f.form.Route.Worker == id
+			affected := poolPage(f) || f.route.Worker == id || f.form != nil && f.form.Route.Worker == id
 			if !affected && !slices.ContainsFunc(f.page.Options, func(o domain.ClusterOption) bool {
 				return o.Route.Worker == id
 			}) {

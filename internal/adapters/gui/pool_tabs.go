@@ -159,12 +159,13 @@ func (g *Game) poolTaskRows(c *widget.Container, f *clusterFrame) {
 		slices.Reverse(tasks)
 	}
 	count := 0
+	names := g.serviceProjection.deviceNames()
 	for _, t := range tasks {
 		if !poolTaskMatches(t.State, filter) {
 			continue
 		}
 		count++
-		label := time.UnixMilli(t.Changed).Local().Format("2006-01-02 15:04") + " · " + t.State + " · " + t.Host + " · " + t.ID
+		label := time.UnixMilli(t.Changed).Local().Format("2006-01-02 15:04") + " · " + t.State + " · " + poolTaskLabel(t, names)
 		g.projectButton(c, wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, max(1, g.detailPanePreferredWidth()-52)), func() {
 			g.clusterOpen(domain.ClusterRoute{Page: poolTaskPage(t), Pool: f.route.Pool, Worker: t.Worker, Target: t.ID})
 		})
@@ -232,14 +233,23 @@ func (g *Game) poolActions(add registerAction, index int, f *clusterFrame) {
 			f.oldestFirst = !f.oldestFirst
 			g.layoutDirty = true
 		})
+		names := g.serviceProjection.deviceNames()
 		for _, t := range p.Tasks {
 			if poolTaskMatches(t.State, f.taskFilter) {
-				nav("pool-task", t.Worker+"/"+t.ID, "Task "+t.ID, func() {
+				nav("pool-task", t.Worker+"/"+poolTaskPage(t)+"/"+t.ID, poolTaskLabel(t, names), func() {
 					g.clusterOpen(domain.ClusterRoute{Page: poolTaskPage(t), Worker: t.Worker, Pool: f.route.Pool, Target: t.ID})
 				})
 			}
 		}
 	}
+}
+
+func poolTaskLabel(t domain.PoolTaskRow, names map[string]string) string {
+	kind := "Hash task"
+	if t.Inference {
+		kind = "Inference task"
+	}
+	return kind + " " + t.ID + " · " + cmp.Or(names[t.Worker], t.Host, t.Worker)
 }
 
 func poolTaskPage(t domain.PoolTaskRow) string {

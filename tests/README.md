@@ -81,4 +81,4 @@ In daemon_inventory_test.py, test_detailed_surface_records checks the explicit 2
 
 The desktop inventory test also validates the child keys after each arrow in the catalog sections against docs/ui/surface-register.md. Review the handler and its scope before updating a mapping. Include bulleted, tabular and standalone family IDs when extending the page hierarchy. A static match does not exercise a runtime action.
 
-The daemon inventory test requires all eight CL-09 pool records. Its declaration check cannot establish that a physical device or worker accepted a policy change.
+The daemon inventory test requires all eight CL-09 pool records and seven CL-10 queue records. Its declaration check cannot establish that a physical device or worker accepted a policy change.

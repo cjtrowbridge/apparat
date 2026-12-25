@@ -374,3 +374,5 @@ TestClusterConnectionStates checks that live_services.go reports Pause pending w
 TestPoolCommandDirection checks the pool enrollment command at 390 and 1280 pixels. The address includes the original eligibility state so a command for a previous direction expires when the row changes.
 
 TestPoolOrderingNavigation checks the existing cluster-page action for Synchronization, including Back and stale selection. In pool_tabs.go each Chat Pool model caption wraps independently so the two defaults remain distinguishable on a narrow display.
+
+TestPoolOverviewWithdrawal checks device_directory.go for loss of one worker or pool while a combined page loads. TestPoolTaskAddresses checks matching task IDs across queue types and same-name hosts in pool_tabs.go. TestPoolIdentifierBounds checks that layout_bounds.go preserves source data and bounds long digests and device keys in the synchronization, hash and inference views.

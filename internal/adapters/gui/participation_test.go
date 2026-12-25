@@ -172,3 +172,154 @@ func TestPoolOrderingNavigation(t *testing.T) {
 		}
 	}
 }
+
+func TestPoolOverviewWithdrawal(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		updates := make(chan ServiceProjection, 1)
+		g.serviceUpdates = updates
+		worker := g.serviceProjection.Devices[0]
+		worker.ReplicaRevision = 3
+		worker.PoolNames = []string{"Project Pool", "Other"}
+		publish := func(items ...domain.ClusterDevice) {
+			next := g.serviceProjection
+			next.Devices = items
+			updates <- next
+			g.receiveServices()
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+		}
+		route := domain.ClusterRoute{Page: "pool", Pool: "Project Pool"}
+		option := domain.ClusterOption{Label: "Pool settings", Route: domain.ClusterRoute{Page: "pool-policy", Worker: worker.Fingerprint, Pool: route.Pool}}
+		page := domain.ClusterPage{Title: route.Pool, Overview: &domain.PoolOverview{
+			Policy: []domain.ClusterOption{option}, Users: []string{"Fixture"},
+			Tasks: []domain.PoolTaskRow{{ID: "sample", Worker: worker.Fingerprint}},
+		}}
+		for _, change := range []string{"demoted", "denied", "paused", "removed", "pool lost", "pending first read"} {
+			publish(worker)
+			g.clusterPush(clusterFrame{route: route, page: page, poolTab: "Authorized users"})
+			next := worker
+			next.ReplicaRevision++
+			next.PoolNames = []string{route.Pool}
+			publish(next)
+			if g.clusterTop() == nil {
+				t.Fatal("unrelated update dismissed active pool")
+			}
+			var address hud.ActionAddress
+			for _, a := range g.actionCatalog() {
+				if a.Address.Kind == "pool-policy" {
+					address = a.Address
+				}
+			}
+			if address.Target == "" {
+				t.Fatal("missing authorized command")
+			}
+			late := make(chan clusterResponse, 1)
+			g.cluster.pending = late
+			switch change {
+			case "demoted":
+				next.Admin = false
+			case "denied":
+				next.AccessDenied = true
+			case "paused":
+				next.Paused = true
+			case "removed":
+				next.Fingerprint = "other"
+			case "pool lost":
+				next.PoolNames = nil
+			case "pending first read":
+				g.clusterTop().page = domain.ClusterPage{}
+				next.Admin = false
+			}
+			publish(next)
+			late <- clusterResponse{page: page}
+			g.pollCluster()
+			if g.clusterTop() != nil || g.cluster.pending != nil {
+				t.Fatalf("%s left a stale aggregate page at width %d", change, width)
+			}
+			g.invokeAction(address)
+			if g.clusterTop() != nil || g.actions.mode == "" {
+				t.Fatal("obsolete policy link survived", change)
+			}
+			g.closeActionScreen()
+		}
+		g.Close()
+	}
+}
+
+func TestPoolIdentifierBounds(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		for _, sample := range []struct{ page, text string }{
+			{"sync", "Ordering device: " + strings.Repeat("W", 43)},
+			{"task", strings.Repeat("a", 26) + "\nVerified SHA-256 result\n" + strings.Repeat("e", 64)},
+			{"inference-task", "Executor " + strings.Repeat("M", 43) + "\nInput\n" + strings.Repeat("Δ  data", 32)},
+		} {
+			route := domain.ClusterRoute{Worker: "fixture", Page: sample.page}
+			f := clusterFrame{route: route, page: domain.ClusterPage{Detail: sample.text}}
+			label := g.clusterPageDetail(&f)
+			label.Validate()
+			w, _ := label.PreferredSize()
+			if w > int(g.detailTextMaxWidth())+1 {
+				t.Error("clipped identifier", sample.page, width, w)
+			}
+			if strings.ReplaceAll(label.Label, "\n", "") != strings.ReplaceAll(sample.text, "\n", "") ||
+				f.page.Detail != sample.text || f.route != route {
+				t.Fatal("render changed data or owner")
+			}
+		}
+		g.Close()
+	}
+}
+
+func TestPoolTaskAddresses(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := inventoryGame(t, width, 844)
+		hash := domain.PoolTaskRow{ID: strings.Repeat("1", 26), Worker: "fixture", Host: "Worker", State: "queued", Changed: 101}
+		model := hash
+		model.Inference = true
+		other := hash
+		other.Worker = "other"
+		g.serviceProjection.Devices = []domain.ClusterDevice{{Host: hash.Host, Fingerprint: hash.Worker}, {Host: other.Host, Fingerprint: other.Worker}}
+		p := &domain.PoolOverview{Tasks: []domain.PoolTaskRow{hash, model, other}}
+		route := domain.ClusterRoute{Page: "pool", Pool: "Chat Pool"}
+		g.clusterPush(clusterFrame{route: route, page: domain.ClusterPage{Title: route.Pool, Overview: p}, poolTab: "Tasks", taskFilter: "Queued", oldestFirst: true})
+		commands := func() []catalogAction {
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			var out []catalogAction
+			for _, a := range g.actionCatalog() {
+				if a.Address.Kind == "pool-task" {
+					out = append(out, a)
+				}
+			}
+			return out
+		}
+		choices := commands()
+		if len(choices) != 3 || choices[0].Address == choices[1].Address || choices[0].Path == choices[1].Path ||
+			choices[0].Address == choices[2].Address || choices[0].Path == choices[2].Path {
+			t.Fatal("separate queue records share one command")
+		}
+		p.Tasks = p.Tasks[1:]
+		g.invokeAction(choices[0].Address)
+		if g.actions.mode == "" || g.clusterTop().route != route {
+			t.Fatal("old hash task opened the inference record")
+		}
+		g.closeActionScreen()
+		g.invokeAction(choices[1].Address)
+		got := g.clusterTop().route
+		if got.Page != "inference-task" || got.Pool != route.Pool || got.Worker != hash.Worker || got.Target != hash.ID {
+			t.Fatal("changed task identity")
+		}
+		g.clusterBack()
+		f := g.clusterTop()
+		if f == nil || f.taskFilter != "Queued" || !f.oldestFirst || f.poolTab != "Tasks" {
+			t.Fatal("lost task selection")
+		}
+		f.taskFilter = "Completed"
+		if len(commands()) != 0 {
+			t.Fatal("hidden task retained its command")
+		}
+		g.Close()
+	}
+}

@@ -312,7 +312,8 @@ func (g *Game) clusterPageTitle(f *clusterFrame) *widget.Text {
 }
 
 func (g *Game) clusterPageDetail(f *clusterFrame) *widget.Text {
-	if f.route.Page != "performance" || f.route.Target == "" {
+	records := f.route.Page == "performance" && f.route.Target != ""
+	if !records && f.route.Page != "sync" && f.route.Page != "task" && f.route.Page != "inference-task" {
 		return g.detailText(f.page.Detail)
 	}
 	face := g.theme.ButtonTheme.TextFace
@@ -320,7 +321,7 @@ func (g *Game) clusterPageDetail(f *clusterFrame) *widget.Text {
 	return widget.NewText(widget.TextOpts.Text(value, face, color.White))
 }
 
-// Bound unbroken JSON before the widget scans the lines. Keep source bytes and
+// Bound unbroken fingerprints, digests and JSON before layout. Keep source bytes and
 // continuation offsets on the frame, independent of the current display width.
 func wrapCaptureRecords(value string, face ebitentext.Face, width int) string {
 	var out strings.Builder
