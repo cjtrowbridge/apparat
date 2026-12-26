@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
+	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -17,6 +18,7 @@ func TestTransitWithdrawal(t *testing.T) {
 	defer cancel()
 	const loop = "lo/loopback/local/127.0.0.1"
 	active := map[string]bool{loop: true}
+	grants := map[string]string{loop: "original"}
 	address := ""
 	listen := func(c context.Context, key, port string) (net.Listener, error) {
 		l, err := discovery.ListenProfile(c, key, port)
@@ -32,15 +34,15 @@ func TestTransitWithdrawal(t *testing.T) {
 	if s.reconcile(ctx, nil, active) != "transit_disabled" || address != "" {
 		t.Fatal("bound without permission")
 	}
-	if s.reconcile(ctx, active, nil) != "transit_unavailable" || address != "" {
+	if s.reconcile(ctx, grants, nil) != "transit_unavailable" || address != "" {
 		t.Fatal("bound without a profile")
 	}
 	for _, withdraw := range []bool{true, false} {
-		if s.reconcile(ctx, active, active) != "transit_listening" {
+		if s.reconcile(ctx, grants, active) != "transit_listening" {
 			t.Fatal("missing listener")
 		}
 		existing := address
-		if s.reconcile(ctx, active, active) != "transit_listening" || existing != address {
+		if s.reconcile(ctx, grants, active) != "transit_listening" || existing != address {
 			t.Fatal("unnecessary listener churn")
 		}
 		c, err := net.DialTimeout("tcp4", address, time.Second)
@@ -48,7 +50,7 @@ func TestTransitWithdrawal(t *testing.T) {
 		if withdraw {
 			s.reconcile(ctx, nil, active)
 		} else {
-			s.reconcile(ctx, active, nil)
+			s.reconcile(ctx, grants, nil)
 		}
 		_ = c.SetReadDeadline(time.Now().Add(time.Second))
 		var b [1]byte
@@ -66,7 +68,7 @@ func TestTransitWithdrawal(t *testing.T) {
 	}
 	for _, key := range []string{"lo/id/local/0.0.0.0", "lo/id/local/::", "lo/id/local/192.0.2.7", "/id/local/127.0.0.1"} {
 		profiles := map[string]bool{key: true}
-		if s.reconcile(ctx, profiles, profiles) != "transit_bind_failed" {
+		if s.reconcile(ctx, map[string]string{key: "original"}, profiles) != "transit_bind_failed" {
 			t.Fatal("unsafe listener", key)
 		}
 	}
@@ -86,8 +88,9 @@ func TestTransitListenerFailureAtCapacity(t *testing.T) {
 	s := transitSupervisor{node: &Runtime{Keys: fixtureDevice(t)}, live: map[string]transitListener{}, listen: listen}
 	defer s.stop()
 	profiles := map[string]bool{"test": true}
+	grants := map[string]string{"test": "original"}
 	start := func() {
-		if s.reconcile(ctx, profiles, profiles) != "transit_listening" {
+		if s.reconcile(ctx, grants, profiles) != "transit_listening" {
 			t.Fatal("transit did not start")
 		}
 	}
@@ -124,7 +127,63 @@ func TestTransitListenerFailureAtCapacity(t *testing.T) {
 		expectClosed(c)
 	}
 	start()
+	pending = nil
+	for range 16 {
+		pending = append(pending, dial())
+	}
+	expectClosed(dial())
+	grants["test"] = "reinstated"
+	start()
+	for _, c := range pending {
+		expectClosed(c)
+	}
 	c := dial()
 	s.stop()
 	expectClosed(c)
+}
+
+// Revoke through the embedded CLI between two desktop reads. The unaffected
+// listener must keep its original ID even as the policy changes writers.
+func TestTransitMixedWriters(t *testing.T) {
+	ctx := t.Context()
+	path := t.TempDir() + "/node.db"
+	db, err := persistence.Open(ctx, path)
+	mustInference(t, err)
+	defer func() {
+		_ = db.Close()
+	}()
+	mustInference(t, db.Migrate(ctx))
+	active := map[string]bool{"a": true, "b": true}
+	selectBoth := func() {
+		edit, e := db.InterfaceSelection(ctx, active, nil)
+		mustInference(t, e)
+		edit.Selected = []string{"a", "b"}
+		edit.Transit = edit.Selected
+		_, e = db.InterfaceSelection(ctx, active, &edit)
+		mustInference(t, e)
+	}
+	ids := func(mesh bool) map[string]string {
+		got, e := db.ListenerGrants(ctx, mesh)
+		mustInference(t, e)
+		return got
+	}
+	selectBoth()
+	incoming, transit := ids(false), ids(true)
+	stale, err := db.InterfaceSelection(ctx, active, nil)
+	mustInference(t, err)
+	mustInference(t, discovery.Command(ctx, "revoke", path, "a").Run())
+	if ids(false)["a"] != "" || ids(true)["a"] != "" {
+		t.Fatal("CLI withdrawal ignored")
+	}
+	selectBoth()
+	_, err = db.InterfaceSelection(ctx, active, &stale)
+	if err == nil {
+		t.Fatal("accepted a stale selection after CLI withdrawal")
+	}
+	for mesh, previous := range map[bool]map[string]string{false: incoming, true: transit} {
+		current := ids(mesh)
+		if current["a"] == "" || current["a"] == previous["a"] || current["b"] == "" || current["b"] != previous["b"] {
+			t.Fatal("unexpected listener change after CLI and desktop edits")
+		}
+	}
 }

@@ -52,13 +52,41 @@ def transit(db):
     return json.loads(row[0]) if row else []
 
 
+# The grant lists remain authoritative. The per-listener IDs distinguish a new
+# approval from one that was withdrawn between two supervisor polls.
+def listener_ids(db):
+    rows = dict(db.execute("SELECT key,value FROM local_runtime WHERE key IN (?, 'bootstrap_enabled','mesh_transit','listener_ids_v1')", (KEY,)))
+    if rows.get("bootstrap_enabled","1") != "1":
+        return {}
+    def selection(key):
+        items = json.loads(rows.get(key,"[]"))
+        if not isinstance(items,list) or not all(isinstance(item,str) for item in items):
+            raise ValueError("Invalid network selection")
+        return set(items)
+    incoming = selection(KEY)
+    forwarding = incoming.intersection(selection("mesh_transit"))
+    ids = json.loads(rows.get("listener_ids_v1","{}"))
+    if not isinstance(ids,dict) or not all(isinstance(item,str) and item for item in ids.values()):
+        raise ValueError("Invalid listener IDs")
+    keys = {"in:"+key for key in incoming} | {"mesh:"+key for key in forwarding}
+    return {key:ids.get(key,"legacy") for key in keys}
+
+
+def save_listener_ids(db, rules, forward):
+    previous = listener_ids(db)
+    keys = {"in:"+key for key in rules} | {"mesh:"+key for key in set(rules).intersection(forward)}
+    fresh = os.urandom(16).hex()
+    ids = {key:previous.get(key,fresh) for key in keys}
+    db.execute("INSERT OR REPLACE INTO local_runtime VALUES('listener_ids_v1',?,0)", (json.dumps(ids,sort_keys=True),))
+
+
 def interfaces(db, selection=None):
     available = profiles()
     db.execute("BEGIN IMMEDIATE" if selection is not None else "BEGIN")
     with db:
         active = grants(db)
         current = saved(db)
-        version = hashlib.sha256(json.dumps([active, current, transit(db)]).encode()).hexdigest()
+        version = hashlib.sha256(json.dumps([active, current, transit(db), listener_ids(db)],sort_keys=True).encode()).hexdigest()
         if selection is not None:
             if selection["Revision"] != version:
                 raise ValueError("Interface settings changed, reload")

@@ -245,3 +245,7 @@ Stage 0.2–0.8 · [Physical worker interface audit](../../journal/2026-12-25.md
 Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.
 
 Phase 10 · [Public REST on the workers](../../journal/2026-12-25.md#public-worker-rest-over-physical-lan) matched the independent public pins and anonymous denial on both bridges. [Exact-name discovery](../../journal/2026-12-25.md#physical-discovery-on-overlapping-interfaces) verified Ethernet replies, wrong-interface rejection and scoped Chromebase Avahi results. Distinct physical LANs with overlapping ranges and a moved endpoint remain open.
+
+Phase 10 · Verify loopback authority during rapid network withdrawal and reinstatement, including a pending diagnostic approval and an issued token. Reuse the listener lifetime in Stage 0.4. No new grants or production policy edits.
+
+[Linux diagnostic approval and regrant](../../journal/2026-12-25.md#linux-listener-continuity-after-reinstatement) reproduced an interrupted review issuing a token and verified rejection after the correction. This exercises private Linux roots, without changing live grants.

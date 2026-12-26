@@ -73,45 +73,13 @@ func (db *DB) TransitDirectory(ctx context.Context, user, device, cluster string
 // TransitGrants reads the legacy selections in a single snapshot. A missing
 // transit grant never inherits the broader bootstrap permission.
 func (db *DB) TransitGrants(ctx context.Context) (map[string]bool, error) {
-	rows, err := db.sql.QueryContext(ctx, "SELECT key,value FROM local_runtime WHERE key IN ('bootstrap_grants_v1','bootstrap_enabled','mesh_transit')")
+	ids, err := db.ListenerGrants(ctx, true)
 	if err != nil {
 		return nil, err
 	}
-	defer func() {
-		_ = rows.Close()
-	}()
-	var saved, transit []string
-	enabled := true
-	for rows.Next() {
-		var key, value string
-		err = rows.Scan(&key, &value)
-		if err != nil {
-			return nil, err
-		}
-		switch key {
-		case "bootstrap_enabled":
-			enabled = value == "1"
-		case "bootstrap_grants_v1":
-			err = json.Unmarshal([]byte(value), &saved)
-		case "mesh_transit":
-			err = json.Unmarshal([]byte(value), &transit)
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-	if rows.Err() != nil || !enabled {
-		return nil, rows.Err()
-	}
-	inbound := map[string]bool{}
-	for _, key := range saved {
-		inbound[key] = true
-	}
-	grants := map[string]bool{}
-	for _, key := range transit {
-		if key != "" && inbound[key] {
-			grants[key] = true
-		}
+	grants := make(map[string]bool, len(ids))
+	for key := range ids {
+		grants[key] = true
 	}
 	return grants, nil
 }

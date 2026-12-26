@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02104). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check Global approval recovery, independent provider execution count, endpoint changes and concurrent transfer costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02105). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check Global approval recovery, independent provider execution count, endpoint changes and concurrent transfer costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -199,7 +199,7 @@ The post-release isolated suite exercises alternate GUI and headless paths, lock
 
 The owner requested all corrections in the [regression review](../../docs/cluster-regression-review.md) and completion of the interrupted plan. Execute these corrections as part of 0.2, 0.5, 0.7 and 0.8, bringing forward the corresponding UI and setup work from stages 3–5. Preserve the explicit on-screen retirement gate.
 
-- [ ] Reconcile a second GUI's authenticated worker directory and distinguish transient outages. Verify direct and routed reads on the authorized test phone. Its initial view showed one freshly authenticated routed worker and two unnamed hardware entries.
+- [x] Reconcile a second GUI's authenticated worker directory and distinguish transient outages. Verify direct and routed reads on the authorized test phone. Its initial view showed one freshly authenticated routed worker and two unnamed hardware entries. [Three direct and routed sign-ins](../../journal/2026-12-24.md#three-worker-lan-return), [the same Research result](../../journal/2026-12-25.md#same-research-result-across-physical-networks) and [two displays and an outage](../../journal/2026-12-25.md#physical-inventory-outage-on-02102) verified this correction. The workers retained their addresses.
 - [ ] Restore performance, one value per cell, and equal desktop and mobile tables. Each inference page shows installation, prefill and eval directly. Restore device detail tables. Keep stale aliases out of active inventory and permit supported missing downloads. Persist setup outcomes without a manual Verify action.
 - [ ] Use one navigable interface page with a single choice per network, preserve prior grants on upgrade, label and space Project navigation and verify PTT drag lock with real gesture inputs.
 - [ ] Verify the native defaults and recovery paths, update human and embedded guidance, run focused and broad checks, and qualify and publish through the canonical pipeline.
@@ -999,3 +999,15 @@ Stage 0.4 and 0.6 · [Locked phone and provider evidence](../../journal/2026-12-
 Phase 13 and Stage 0.5–0.6. The product contract keeps the session home independent of the relay and executor. Verify the terminal outbox and history rename on a restarted console whose current roster would select a different writer. Use only temporary workers and signed-in fixture clients.
 
 Stage 0.5 and 0.6 · [Reconnected Global home](../../journal/2026-12-25.md#reconnected-global-terminal-results-and-renames) recovered a pending terminal result and rename in direct and routed fixtures after a reader restart. The callback test supplies a completed result. It requires no production grant.
+
+[0.2.105 delivery](../../journal/2026-12-25.md#02105-delivery) · Stage 0.5–0.8 · Preserved all eight hash results, 24 transitions and worker grants. Keep the physical Global terminal, model transfer and changed endpoint checks open.
+
+Stage 0.6 · [Provider listener check](../../journal/2026-12-25.md#matching-provider-logs-to-physical-handoffs) excluded both readable R720 logs. A count at the configured provider remains open for physical handoffs.
+
+### Stage 0.4 · Withdrawal between listener polls
+
+Phase 10 requires active-stream shutdown on withdrawal. Re-enabling the same Linux interface between polls must not revive old requests. Keep independent incoming and forwarding lifetimes per profile in the existing local transaction. Prove a continuing grant keeps its listener, a replaced grant needs a fresh connection, and a full listener recovers on both Linux paths. Retain the physical gate.
+
+[Reinstatement at capacity](../../journal/2026-12-25.md#linux-listener-continuity-after-reinstatement) passed with 16 synthetic streams, CLI and desktop changes, separate incoming permission and supervisor loss. Keep existing physical grant boundaries and Stage 0.8 open.
+
+Stage 0.4 and 0.7 · [Linux forwarding lifetime and backpressure](../../journal/2026-12-25.md#linux-forwarding-lifetime-and-backpressure) verified slot reuse after five minutes, the outer byte limit and isolation of a stalled reader. The API and overlay now separate limits at the two layers.

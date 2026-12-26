@@ -76,6 +76,7 @@ type Runtime struct {
 	claimServer                 *httpapi.Server
 	server                      *httpapi.Server
 	localAccess                 *httpapi.LocalAccess
+	diagnosticID                string
 	state                       string
 	cancel                      context.CancelFunc
 	stopped                     chan struct{}

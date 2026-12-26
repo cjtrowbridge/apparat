@@ -52,6 +52,25 @@ class BootstrapTest(unittest.TestCase):
                 bind.assert_called_once()
                 activate.assert_not_called()
 
+    def test_replaced_grant_before_listen(self):
+        rule = "lo/loopback/local/127.0.0.1"
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            db.execute("create table local_runtime(key text primary key, value text, rev integer)")
+            discovery.save(db,[rule],forward=[rule])
+            base = discovery.http.server.ThreadingHTTPServer
+            def replace_grant():
+                discovery.save(db,[rule])
+                discovery.save(db,[rule],forward=[rule])
+            with patch.object(discovery,"profiles",return_value={rule:("lo","127.0.0.1")}), \
+                 patch.object(base,"server_bind",side_effect=replace_grant), \
+                 patch.object(base,"server_activate") as activate:
+                initial = discovery.listener_ids(db)
+                discovery.serve(db,rule,headless=True,mesh=True)
+                activate.assert_not_called()
+                current = discovery.listener_ids(db)
+                self.assertEqual(initial["in:"+rule],current["in:"+rule])
+                self.assertNotEqual(initial["mesh:"+rule],current["mesh:"+rule])
+
     def test_scoped_responder_and_revocation(self):
         rule = "lo/loopback/local/127.0.0.1"
         ready = queue.Queue()
@@ -216,6 +235,11 @@ class FirstStartTest(unittest.TestCase):
                     self.assertEqual(discovery.grants(db),[self.lan])
                     self.assertEqual(view()["Transit"],[self.lan])
                 discovery.save(db,both,forward=both)
+                stale = view()
+                edit("revoke",self.overlay)
+                discovery.save(db,both,forward=both)
+                with self.assertRaises(ValueError):
+                    discovery.interfaces(db,stale)
                 edit("disable")
                 self.assertEqual(view()["Selected"],[])
                 self.assertEqual(view()["Transit"],[])

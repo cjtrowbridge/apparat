@@ -117,6 +117,8 @@ Migration 29 indexes cached transcripts with an unanswered turn. Background sync
 
 The local_runtime key cpu_fp32_per_second retains the first successful CPU benchmark for the node. Both application entrypoints reuse it when opening the same database.
 
+Linux stores a local JSON object under `listener_ids_v1` alongside `bootstrap_enabled`, `bootstrap_grants_v1` and `mesh_transit`. Each active profile has an `in:` entry and, when forwarding is approved, a `mesh:` entry. Only the enabled grant lists authorize listeners. The IDs let a listener detect a withdrawal and reapproval between checks. A save keeps IDs for continuing permissions, drops withdrawn ones and assigns a fresh value to new permissions in the same transaction. Previously selected rules without IDs use the stable value `legacy` until withdrawn. The IDs stay local and provide no authentication. See [Linux listener recovery](cluster-overlay.md#changing-one-linux-listener).
+
 A snapshot taken after a planned inference withdrawal retains its generation and voting restriction. On restart, the worker must contact the remaining roster, reconcile missing results and receive release acknowledgements before voting. TestWithdrawnSnapshotRecovery verifies this with an interrupted restart and changed peer address. A copy of the same withdrawal cannot repeat recovery once peers have released that generation. A backup that predates withdrawal, newer grants or revocations needs independent reconciliation before activation.
 
 ### What current queue cleanup retains

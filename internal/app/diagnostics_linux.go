@@ -4,7 +4,6 @@ package app
 
 import (
 	"context"
-	"slices"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
@@ -16,22 +15,33 @@ import (
 
 const diagnosticProfile = "lo/loopback/local/127.0.0.1"
 
-func diagnosticGrant(ctx context.Context, db *persistence.DB) bool {
-	state, err := db.InterfaceSelection(ctx, nil, nil)
-	return err == nil && slices.Contains(state.Selected, diagnosticProfile)
+func diagnosticGrant(ctx context.Context, db *persistence.DB) string {
+	if db == nil {
+		return ""
+	}
+	grants, err := db.ListenerGrants(ctx, false)
+	if err != nil {
+		return ""
+	}
+	return grants[diagnosticProfile]
 }
 
 // LocalDiagnostics is called by the account-checked Unix service. The address
 // remains useful while locked. Issuance requires an unlocked signing session.
 func (n *Runtime) LocalDiagnostics(ctx context.Context, issue bool) (string, string, error) {
-	return n.localDiagnostics(ctx, issue, 0, 0)
+	return n.localDiagnostics(ctx, issue, 0, 0, "")
 }
 
-func (n *Runtime) localDiagnostics(ctx context.Context, issue bool, device, owner uint64) (string, string, error) {
+func (n *Runtime) localDiagnostics(ctx context.Context, issue bool, device, owner uint64, reviewed string) (string, string, error) {
+	n.checkDiagnostics(ctx)
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	db := n.database
-	if n.state != "ready" || db == nil || n.config.OutboundOnly || (!n.config.DesktopService && !n.config.ManagedWorker) || !diagnosticGrant(ctx, db) {
+	if n.state != "ready" || db == nil || n.config.OutboundOnly || (!n.config.DesktopService && !n.config.ManagedWorker) {
+		return "", "", domain.ErrUnavailable
+	}
+	grant := diagnosticGrant(ctx, db)
+	if grant == "" || reviewed != "" && grant != reviewed || n.server != nil && n.diagnosticID != grant {
 		return "", "", domain.ErrUnavailable
 	}
 	if n.server == nil {
@@ -40,7 +50,7 @@ func (n *Runtime) localDiagnostics(ctx context.Context, issue bool, device, owne
 			return "", "", domain.ErrUnavailable
 		}
 		access := httpapi.NewLocalAccess(n.Keys, n.Personal, func(ctx context.Context) bool {
-			return diagnosticGrant(ctx, db)
+			return diagnosticGrant(ctx, db) == grant
 		})
 		srv, err := httpapi.ServeLocal(l, n, access)
 		if err != nil {
@@ -48,6 +58,7 @@ func (n *Runtime) localDiagnostics(ctx context.Context, issue bool, device, owne
 			return "", "", err
 		}
 		n.server = srv
+		n.diagnosticID = grant
 		n.localAccess = access
 	}
 	if !issue {
@@ -62,7 +73,7 @@ func (n *Runtime) localDiagnostics(ctx context.Context, issue bool, device, owne
 
 func (n *Runtime) checkDiagnostics(ctx context.Context) {
 	n.mu.Lock()
-	if n.server == nil || n.state != "ready" || diagnosticGrant(ctx, n.database) {
+	if n.server == nil || n.state != "ready" || diagnosticGrant(ctx, n.database) == n.diagnosticID {
 		n.mu.Unlock()
 		return
 	}
@@ -101,7 +112,8 @@ func (n *Runtime) ReviewDiagnosticToken(ctx context.Context, dialog identity.Dia
 		return domain.ErrUnavailable
 	}
 	n.mu.Lock()
-	allowed := n.state == "ready" && n.database != nil && !n.config.OutboundOnly && (n.config.DesktopService || n.config.ManagedWorker) && diagnosticGrant(ctx, n.database)
+	grant := diagnosticGrant(ctx, n.database)
+	allowed := n.state == "ready" && n.database != nil && !n.config.OutboundOnly && (n.config.DesktopService || n.config.ManagedWorker) && grant != ""
 	n.mu.Unlock()
 	if !allowed {
 		nativeQuestion(dialog, "notice", title, "Select and save IPv4 loopback in Network interfaces before requesting local access.")
@@ -114,7 +126,7 @@ func (n *Runtime) ReviewDiagnosticToken(ctx context.Context, dialog identity.Dia
 	if ctx.Err() != nil || owner != n.Personal.UnlockEpoch() {
 		return domain.ErrUnavailable
 	}
-	address, token, err := n.localDiagnostics(ctx, true, device, owner)
+	address, token, err := n.localDiagnostics(ctx, true, device, owner, grant)
 	if err != nil || ctx.Err() != nil {
 		return domain.ErrUnavailable
 	}

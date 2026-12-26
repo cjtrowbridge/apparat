@@ -55,6 +55,26 @@ func TestInterfaceSelection(t *testing.T) {
 	if err != nil || grants["lan"] || !grants["vpn"] {
 		t.Fatal(grants, err)
 	}
+	id := func(mesh bool) string {
+		t.Helper()
+		ids, e := db.ListenerGrants(ctx, mesh)
+		if e != nil || ids["vpn"] == "" {
+			t.Fatal("missing active listener", e)
+		}
+		return ids["vpn"]
+	}
+	incoming, forwarding := id(false), id(true)
+	stale := read()
+	noTransit := read()
+	noTransit.Transit = nil
+	save(noTransit, true)
+	renew := read()
+	renew.Transit = []string{"vpn"}
+	save(renew, true)
+	save(stale, false)
+	if id(false) != incoming || id(true) == forwarding {
+		t.Fatal("replacing transit must preserve only the incoming listener")
+	}
 	delete(active, "lan")
 	v = read()
 	v.Transit = append(v.Transit, "lan")

@@ -12,6 +12,7 @@ import (
 )
 
 type transitListener struct {
+	grant  string
 	cancel context.CancelFunc
 	done   chan struct{}
 }
@@ -30,7 +31,7 @@ func (node *Runtime) superviseTransit(ctx context.Context, note func(string)) {
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
 	for ctx.Err() == nil {
-		grants, err := node.database.TransitGrants(ctx)
+		grants, err := node.database.ListenerGrants(ctx, true)
 		if err != nil || node.Keys.State() != "unlocked" {
 			s.stop()
 			note("transit_grant_error")
@@ -47,7 +48,7 @@ func (node *Runtime) superviseTransit(ctx context.Context, note func(string)) {
 			} else {
 				// Re-read after OS discovery so a change during the probe cannot
 				// open a listener using an older permission snapshot.
-				grants, err = node.database.TransitGrants(ctx)
+				grants, err = node.database.ListenerGrants(ctx, true)
 				if err != nil {
 					s.stop()
 					note("transit_grant_error")
@@ -74,9 +75,9 @@ func (s *transitSupervisor) stop() {
 	}
 }
 
-func (s *transitSupervisor) reconcile(ctx context.Context, grants, active map[string]bool) string {
+func (s *transitSupervisor) reconcile(ctx context.Context, grants map[string]string, active map[string]bool) string {
 	for key, l := range s.live {
-		if !grants[key] || !active[key] {
+		if grants[key] != l.grant || !active[key] {
 			l.cancel()
 			<-l.done
 			delete(s.live, key)
@@ -92,7 +93,7 @@ func (s *transitSupervisor) reconcile(ctx context.Context, grants, active map[st
 	failed := false
 	for key := range grants {
 		_, running := s.live[key]
-		if !grants[key] || !active[key] || running || ctx.Err() != nil {
+		if grants[key] == "" || !active[key] || running || ctx.Err() != nil {
 			continue
 		}
 		listener, err := s.listen(ctx, key, s.port)
@@ -102,7 +103,7 @@ func (s *transitSupervisor) reconcile(ctx context.Context, grants, active map[st
 		}
 		session, cancel := context.WithCancel(ctx)
 		done := make(chan struct{})
-		s.live[key] = transitListener{cancel: cancel, done: done}
+		s.live[key] = transitListener{grant: grants[key], cancel: cancel, done: done}
 		go func() {
 			defer close(done)
 			defer cancel()

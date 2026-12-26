@@ -71,6 +71,9 @@ def grants(db):
 
 def save(db, rules, on=True, forward=()):
     with db:
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        save_listener_ids(db, rules if on else [], forward)
         db.execute("insert or replace into local_runtime values('mesh_transit',?,0)", (json.dumps(forward),))
         db.execute("insert or replace into local_runtime values(?,?,0)", (KEY, json.dumps(rules)))
         db.execute("insert or replace into local_runtime values(?,?,0)", ("bootstrap_enabled", "1" if on and rules else "0"))
@@ -169,11 +172,13 @@ def serve(db, rule, headless=False, mesh=False, managed=False):
     def local_db():
         return getattr(connections, "db", db)
 
+    key = ("mesh:" if mesh else "in:") + rule
+    grant = listener_ids(db).get(key)
     valid_until = 0
 
     def permitted():
         nonlocal valid_until
-        if rule not in grants(local_db()) or (mesh and rule not in transit(local_db())):
+        if not grant or listener_ids(local_db()).get(key) != grant:
             return False
         now = time.monotonic()
         if now >= valid_until:

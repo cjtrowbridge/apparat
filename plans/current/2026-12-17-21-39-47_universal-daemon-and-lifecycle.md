@@ -662,3 +662,9 @@ M0, V06 and V17 · [Locked 0.2.104 Pixel](../../journal/2026-12-25.md#locked-pix
 M4–M5, V14 · [Global outbox recovery](../../journal/2026-12-25.md#reconnected-global-terminal-results-and-renames) exercised a restored transcript without the originating send record. Replaying the queued operations after reconnect preserved the revision. The test uses the runtime and worker API. Display and physical access evidence remain separate.
 
 M7 · V13–15 · [Cross-version terminal recovery](../../journal/2026-12-25.md#v1315--cross-version-terminal-callback-recovery) proved both mixed display pairings for 0.2.19 and 0.2.24 with 0.2.104, including a persistent outbox and offline backup rehearsals. The signed downgrade was refused. Starting 0.2.19 manually on a newer completed callback changed success to timeout in isolation. Keep forward repair and check record compatibility separately from schema.
+
+[0.2.105 delivery](../../journal/2026-12-25.md#02105-delivery) · M4 and M7 · Verified pending Global outbox continuity through both mixed display pairings, five offline restore rehearsals and two history widths.
+
+M7 · V13–14 · [Four interruption points](../../journal/2026-12-25.md#interrupted-linux-selection-with-a-newer-acknowledgement) passed with unchanged state, a later acknowledgement and a committed WAL. Offline selection remains separate from live health and power loss.
+
+M1 and M7 · V13 · [Release history and staging recovery](../../journal/2026-12-25.md#signed-linux-release-history-and-lost-staging) verified 105 signed catalogs and 420 Linux files. Four missing-generation recoveries required the original transaction ID. Keep legacy trust distribution, independent review and physical power loss open.

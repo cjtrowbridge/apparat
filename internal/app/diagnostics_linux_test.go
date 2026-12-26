@@ -207,6 +207,14 @@ func TestLocalDiagnosticReview(t *testing.T) {
 	}
 	grant(true)
 	beforeApproval = func() {
+		grant(false)
+		grant(true)
+	}
+	err = n.ReviewDiagnosticToken(ctx, dialog)
+	if err == nil || token != "" || n.Address() != "" {
+		t.Fatal("approval survived loopback replacement")
+	}
+	beforeApproval = func() {
 		n.Personal.Lock()
 		mustInference(t, n.Personal.Unlock(password))
 	}
@@ -230,6 +238,17 @@ func TestLocalDiagnosticReview(t *testing.T) {
 			t.Fatal("unexpected read status", response.StatusCode)
 		}
 	}
+	read(200)
+	grant(false)
+	grant(true)
+	n.checkDiagnostics(ctx)
+	if n.Address() != "" {
+		t.Fatal("listener survived loopback replacement")
+	}
+	_, _, err = n.LocalDiagnostics(ctx, false)
+	mustInference(t, err)
+	read(401)
+	mustInference(t, n.ReviewDiagnosticToken(ctx, dialog))
 	read(200)
 	display := &diagnosticDisplay{&fixtureConsent{Runtime: n}, make(chan bool, 2)}
 	display.approved.Store(true)

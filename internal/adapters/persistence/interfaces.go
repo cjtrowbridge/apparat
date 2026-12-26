@@ -4,6 +4,7 @@ package persistence
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -13,16 +14,17 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
-func (db *DB) InterfaceSelection(ctx context.Context, available map[string]bool, edit *domain.NetworkInterfaces) (domain.NetworkInterfaces, error) {
-	var state domain.NetworkInterfaces
-	tx, err := db.sql.BeginTx(ctx, nil)
-	if err != nil {
-		return state, err
-	}
-	defer func() {
-		_ = tx.Rollback()
-	}()
-	rows, err := tx.QueryContext(ctx, "SELECT key,value FROM local_runtime WHERE key IN ('bootstrap_grants_v1','bootstrap_enabled','mesh_transit')")
+const listenerIDs = "listener_ids_v1"
+
+type interfacePolicy struct {
+	domain.NetworkInterfaces
+	values map[string]string
+	ids    map[string]string
+}
+
+func readInterfaces(ctx context.Context, tx directoryReader) (interfacePolicy, error) {
+	var state interfacePolicy
+	rows, err := tx.QueryContext(ctx, "SELECT key,value FROM local_runtime WHERE key IN ('bootstrap_grants_v1','bootstrap_enabled','mesh_transit','listener_ids_v1')")
 	if err != nil {
 		return state, err
 	}
@@ -41,15 +43,7 @@ func (db *DB) InterfaceSelection(ctx context.Context, available map[string]bool,
 	if rows.Err() != nil {
 		return state, rows.Err()
 	}
-	data, _ := json.Marshal(values)
-	hash := sha256.Sum256(data)
-	state.Revision = hex.EncodeToString(hash[:])
-	for key, active := range available {
-		if active {
-			state.Available = append(state.Available, key)
-		}
-	}
-	slices.Sort(state.Available)
+	state.values = values
 	enabled, present := values["bootstrap_enabled"]
 	if !present || enabled == "1" {
 		for key, target := range map[string]*[]string{"bootstrap_grants_v1": &state.Selected, "mesh_transit": &state.Transit} {
@@ -62,6 +56,88 @@ func (db *DB) InterfaceSelection(ctx context.Context, available map[string]bool,
 			return !slices.Contains(state.Selected, key)
 		})
 	}
+	raw, ok := values[listenerIDs]
+	if ok {
+		if json.Unmarshal([]byte(raw), &state.ids) != nil || state.ids == nil {
+			return state, errors.New("invalid listener IDs")
+		}
+	}
+	return state, nil
+}
+
+// Match the Linux helper. IDs never authorize a profile on their own.
+// Unchanged legacy selections keep running across the first scoped edit.
+func (p interfacePolicy) grants(mesh bool) map[string]string {
+	keys, prefix := p.Selected, "in:"
+	if mesh {
+		keys, prefix = p.Transit, "mesh:"
+	}
+	grants := make(map[string]string, len(keys))
+	for _, key := range keys {
+		if key == "" {
+			continue
+		}
+		id, found := p.ids[prefix+key]
+		if !found {
+			id = "legacy"
+		}
+		if id != "" {
+			grants[key] = id
+		}
+	}
+	return grants
+}
+
+func (db *DB) ListenerGrants(ctx context.Context, mesh bool) (map[string]string, error) {
+	state, err := readInterfaces(ctx, db.sql)
+	if err != nil {
+		return nil, err
+	}
+	return state.grants(mesh), nil
+}
+
+func (p interfacePolicy) nextIDs(edit *domain.NetworkInterfaces) string {
+	ids := make(map[string]string)
+	fresh := rand.Text()
+	keep := func(keys []string, prefix string, previous map[string]string) {
+		for _, key := range keys {
+			id := previous[key]
+			if id == "" {
+				id = fresh
+			}
+			ids[prefix+key] = id
+		}
+	}
+	keep(edit.Selected, "in:", p.grants(false))
+	keep(edit.Transit, "mesh:", p.grants(true))
+	raw, _ := json.Marshal(ids)
+	return string(raw)
+}
+
+func (db *DB) InterfaceSelection(ctx context.Context, available map[string]bool, edit *domain.NetworkInterfaces) (domain.NetworkInterfaces, error) {
+	var state domain.NetworkInterfaces
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return state, err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	policy, err := readInterfaces(ctx, tx)
+	if err != nil {
+		return state, err
+	}
+	state = policy.NetworkInterfaces
+	values := policy.values
+	data, _ := json.Marshal(values)
+	hash := sha256.Sum256(data)
+	state.Revision = hex.EncodeToString(hash[:])
+	for key, active := range available {
+		if active {
+			state.Available = append(state.Available, key)
+		}
+	}
+	slices.Sort(state.Available)
 	if edit == nil {
 		return state, nil
 	}
@@ -78,6 +154,7 @@ func (db *DB) InterfaceSelection(ctx context.Context, available map[string]bool,
 			return state, errors.New("invalid transit grant")
 		}
 	}
+	values[listenerIDs] = policy.nextIDs(edit)
 	values["bootstrap_enabled"] = "0"
 	if len(edit.Selected) > 0 {
 		values["bootstrap_enabled"] = "1"
