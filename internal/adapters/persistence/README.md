@@ -51,7 +51,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `claimed_workers.go`: Preserves migration 12 and stores the authenticated worker fingerprint and address for reconnection. RouteWorkers projects active pins, endpoints and the local reader’s roster for one cluster. It shares the retirement filter with WorkerSummaries and never loads presentation counters.
 - `admission.go`: Migration 13 and dual-key user registration. Unknown users start pending on open nodes. Blocked users and revoked device keys cannot obtain service access.
 - `pool_tasks.go`: Migration 14 creates one task table across pools, an attempt history, artifact references and ordered per-pool revisions. Hash-text admission checks membership, dispatch rechecks current grants, and stale or cancelled leases cannot commit results.
-- `pool_task_views.go`: Checks current admission and device authorization before returning a creator's task revisions or artifact reference.
+- `pool_task_views.go`: Checks current admission and device authorization before returning a creator's task revisions or artifact reference. PendingHashCluster checks for queued or expired local jobs without opening an idle write transaction. LeaseHash checks current authority again under the queue lock.
 - `pool_tasks_test.go`: Covers denied pool access, duplicate submissions, expired leases, stale completion, result integrity and cross-user visibility. TestSignedCompletionAfterRestart reopens SQLite, retries a signed completion after lease expiry and checks both current and stale cursors after device revocation. TestQueueSnapshotWithdrawalDuringCatchup interleaves a newly cached page with withdrawal and checks a subsequent grant starts fresh.
 - `queue_heads.go`: Hydrates per-user pool cursors on startup and publishes new heads after commit. A synchronized reader checks its current grant and cached cursor without reading the event journal.
 - `governance_view.go`: Reads the current cluster authority, admission switch, signed user profiles and pool memberships for a currently approved administrator in a single read transaction.
@@ -103,7 +103,7 @@ Keep the cancellation marker and immutable job separate. Exclude cancelled queue
 - `interfaces_test.go`: Exercises narrow legacy selections, stale edits, lost interfaces, unauthorized transit and revocation in a disposable database.
 
 - `managed_update.go`: Atomically check jobs, fence dispatch and recover a managed installation.
-- `pool_update_test.go`: TestPriorityClaimsAcrossPools and TestUpdateAcrossPools share an isolated four-pool backlog. Verify priority, worker-wide update exclusion, idempotent retry, lease resumption and deferral while any pool has work in flight. These tests do not install software.
+- `pool_update_test.go`: TestPriorityClaimsAcrossPools and TestUpdateAcrossPools share an isolated four-pool backlog. Verify priority, worker-wide update exclusion, idempotent retry, lease resumption and deferral while any pool has work in flight. These tests do not install software. TestHashRecoveryEligibility checks the owner pin and withdrawal of user and service access between lookup and lease.
 
 preferences.go commits a caller-bound admission digest with initial setup progress. Superseded IDs cannot become new transfers. TestMeshModelRetry exercises lost replies and conflicting retries. It also keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.
 

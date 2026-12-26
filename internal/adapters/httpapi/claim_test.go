@@ -56,7 +56,8 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := serveWorkerClaims(listener, &tls.Config{MinVersion: tls.VersionTLS13, ClientAuth: tls.RequestClientCert, Certificates: []tls.Certificate{cert}}, db, worker, filepath.Join(t.TempDir(), "artifacts", "pool"), WorkerSurface{Inventory: &inventoryFixture{}})
+	artifacts := filepath.Join(t.TempDir(), "artifacts", "pool")
+	server := serveWorkerClaims(listener, &tls.Config{MinVersion: tls.VersionTLS13, ClientAuth: tls.RequestClientCert, Certificates: []tls.Certificate{cert}}, db, worker, artifacts, WorkerSurface{Inventory: &inventoryFixture{}})
 	defer func() {
 		_ = server.Close()
 	}()
@@ -250,10 +251,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil || len(reply) != 0 {
 		t.Fatal("unchanged sync disclosed payload", err)
 	}
-	_, err = other.Result(ctx, "interactive", "sync-test")
-	if err != nil {
-		t.Fatal("artifact verification failed", err)
-	}
+	checkArtifactRecovery(t, artifacts, db, other, session, secondAdmin)
 	var timings []time.Duration
 	done := make(chan error, 1)
 	go func() {
@@ -282,8 +280,8 @@ func TestPinnedWorkerClaim(t *testing.T) {
 		return timings[i] < timings[j]
 	})
 	body, _ := json.Marshal(reply)
-	t.Logf("unchanged JSON object %d bytes before HTTP encoder newline, new TLS connection per request, concurrent full policy reads: median %v, p95 %v", len(body), timings[10], timings[18])
-	checkQueueCatchup(t, other, db, cached, owner, phone, &page.Head)
+	t.Logf("unchanged JSON object %d bytes, new TLS connection per request, concurrent full policy reads: median %v, p95 %v", len(body), timings[10], timings[18])
+	checkQueueCatchup(t, other, session, db, cached, owner, phone, &page.Head)
 	checkWorkerContract(t, other, db, owner, phone)
 	for _, kind := range []string{"gui_pool", "device_pools"} {
 		value := "add"

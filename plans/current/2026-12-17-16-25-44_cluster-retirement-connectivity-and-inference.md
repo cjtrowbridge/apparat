@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02109). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02110). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -1074,6 +1074,14 @@ Stage 0.3 · [Pixel Cluster refresh traffic](../../journal/2026-12-26.md#pixel-c
 
 - [x] Phase 10 and 13, V09. Reopen each disposable console's durable directory before and after it learns about a block and after authorized readmission. Compare direct and attached Linux views. Require historical inventory and transfer progress only while locally authorized, preserve the worker pin and reject stale administrative state. Keep the offline reader distinct from the synchronized one.
 
-- [?] Restore last contact and retry state over the private Linux directory call. Preserve unnegotiated response shapes and public JSON. Check current and stale reports with equal observation times, a missing contact, access denial and older clients before canonical delivery.
+- [x] Restore last contact and retry state over the private Linux directory call. Preserve unnegotiated response shapes and public JSON. Check current and stale reports with equal observation times, a missing contact, access denial and older clients before canonical delivery.
 
 [Linux inventory contact after withdrawal](../../journal/2026-12-26.md#linux-inventory-contact-after-withdrawal) reproduced an attached-only loss of contact state. The corrected direct and attached fixtures passed the normal and extended queue cases. Production role changes remain open.
+
+[0.2.110 delivery](../../journal/2026-12-26.md#02110-delivery) verified the contact fix on authenticated main and preserved worker records. [Released Linux attachment](../../journal/2026-12-26.md#released-linux-attachment) passed two setup-only cycles. Personal contact reporting passed in fixtures. Physical role withdrawal remains open.
+
+### Stage 0.5–0.6 · Local hash recovery
+
+[Offline local hash assignment](../../journal/2026-12-26.md#offline-local-hash-assignment) passed after an isolated worker database restart. No request or subscription drove dispatch. The direct-device and model execution paths have separate acceptance requirements.
+
+[Private topology and queue replay](../../journal/2026-12-26.md#private-topology-and-queue-replay) covered changed ports and addresses under race detection. [Locked Pixel activity](../../journal/2026-12-26.md#locked-pixel-activity-on-02110) measured the foreground and background control. Physical endpoint change and power isolation remain open.

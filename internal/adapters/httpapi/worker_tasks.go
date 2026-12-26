@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"errors"
 	"io"
@@ -41,11 +42,11 @@ func (a *workerAuth) tasks(w http.ResponseWriter, r *http.Request, access persis
 		if err == nil {
 			// The first capability is bounded and local. Resume queued work when the
 			// submitter retries or checks its pool after a worker restart.
-			_ = a.runOne(ctx, access.Cluster, keys)
+			_ = runHash(ctx, a.db, a.artifacts, access.Cluster, keys)
 		}
 	case "/v1/tasks/changes":
 		if a.db.MayDispatch(ctx, access, q.Pool, worker) {
-			_ = a.runOne(ctx, access.Cluster, keys)
+			_ = runHash(ctx, a.db, a.artifacts, access.Cluster, keys)
 		}
 		result, err = a.db.QueueAfter(ctx, access, q.Pool, q.After)
 	case "/v1/tasks/cancel":
@@ -55,7 +56,7 @@ func (a *workerAuth) tasks(w http.ResponseWriter, r *http.Request, access persis
 		digest, err = a.db.ResultReference(ctx, access, q.Pool, q.ID)
 		if err == nil {
 			var body []byte
-			body, err = a.readArtifact(digest)
+			body, err = readHashArtifact(a.artifacts, digest)
 			if err == nil {
 				receipt, receiptErr := a.db.ResultReceipt(ctx, access, q.Pool, q.ID, digest)
 				result = map[string]any{"sha256": digest, "text": string(body)}
@@ -72,9 +73,27 @@ func (a *workerAuth) tasks(w http.ResponseWriter, r *http.Request, access persis
 	respond(w, 200, result)
 }
 
-func (a *workerAuth) runOne(ctx context.Context, cluster string, keys *identity.Session) error {
+// ResumeLocalHash lets the worker finish previously admitted work without
+// a client poll. A concurrent request can win the lease before this tick.
+func ResumeLocalHash(ctx context.Context, db *persistence.DB, artifacts string, keys *identity.Session) error {
+	pub := keys.Public()
+	if len(pub) == 0 || artifacts == "" {
+		return nil
+	}
+	cluster, err := db.PendingHashCluster(ctx, identity.Fingerprint(pub), time.Now())
+	if err != nil || cluster == "" {
+		return err
+	}
+	err = runHash(ctx, db, artifacts, cluster, keys)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	return err
+}
+
+func runHash(ctx context.Context, db *persistence.DB, artifacts, cluster string, keys *identity.Session) error {
 	worker := identity.Fingerprint(keys.Public())
-	task, err := a.db.LeaseHash(ctx, cluster, worker, time.Now())
+	task, err := db.LeaseHash(ctx, cluster, worker, time.Now())
 	if err != nil {
 		return err
 	}
@@ -82,11 +101,11 @@ func (a *workerAuth) runOne(ctx context.Context, cluster string, keys *identity.
 	body := []byte(hex.EncodeToString(sum[:]) + "\n")
 	hash := sha256.Sum256(body)
 	digest := hex.EncodeToString(hash[:])
-	err = os.MkdirAll(a.artifacts, 0700)
+	err = os.MkdirAll(artifacts, 0700)
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(a.artifacts, ".pool-result-")
+	f, err := os.CreateTemp(artifacts, ".pool-result-")
 	if err != nil {
 		return err
 	}
@@ -102,24 +121,24 @@ func (a *workerAuth) runOne(ctx context.Context, cluster string, keys *identity.
 		err = closeErr
 	}
 	if err == nil {
-		err = os.Rename(f.Name(), filepath.Join(a.artifacts, digest))
+		err = os.Rename(f.Name(), filepath.Join(artifacts, digest))
 	}
 	if err != nil {
 		return err
 	}
-	stored, err := a.readArtifact(digest)
+	stored, err := readHashArtifact(artifacts, digest)
 	if err != nil || !bytes.Equal(stored, body) {
 		return errors.New("worker result failed integrity check")
 	}
-	return a.db.CommitResult(ctx, task, keys, digest, time.Now())
+	return db.CommitResult(ctx, task, keys, digest, time.Now())
 }
 
-func (a *workerAuth) readArtifact(digest string) ([]byte, error) {
+func readHashArtifact(artifacts, digest string) ([]byte, error) {
 	hash, err := hex.DecodeString(digest)
 	if err != nil || len(hash) != 32 {
 		return nil, errors.New("invalid artifact reference")
 	}
-	file, err := os.Open(filepath.Join(a.artifacts, digest))
+	file, err := os.Open(filepath.Join(artifacts, digest))
 	if err != nil {
 		return nil, err
 	}

@@ -4,8 +4,10 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"net"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -190,5 +192,91 @@ func TestMeshDeviceJobs(t *testing.T) {
 	mustInference(t, err)
 	if status.State != "succeeded" || status.Fence != 1 {
 		t.Fatal("enrolled executor failed to complete job", status.State)
+	}
+}
+
+// The requester vanishes after admission. No change poll may drive execution.
+func TestOfflineHashAssignment(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	target := workerFixture(t, actor.person, actor.device, provider.port)
+	origin, relay := routeFixtureClients(t, actor.person, actor.device, provider.port, &target)
+	reader := target.c
+	access := reader.Access
+	db := target.p.db
+	node := target.p.runtime
+	node.config.WorkerService = true
+	const pool = "offline"
+	var head persistence.PolicyCursor
+	for _, edit := range []identity.PolicyEdit{
+		{Kind: "order_on_worker", Target: target.peer.ID, Value: access.User, Service: access.Device},
+		{Kind: "add_pool", Pool: pool},
+		{Kind: "pool_service", Pool: pool, Target: target.peer.ID, Service: persistence.HashService, Value: "add"},
+	} {
+		edit.Cluster, edit.Base, edit.ID = access.Cluster, head.Revision, edit.Kind
+		event, err := reader.ChangePolicy(ctx, actor.person, actor.device, edit, head.Hash)
+		mustInference(t, err)
+		head = persistence.PolicyCursor{Revision: edit.Base + 1, Hash: event.Hash()}
+	}
+	mustInference(t, db.SubmitHash(ctx, access, pool, "expired", "first"))
+	old, err := db.LeaseHash(ctx, access.Cluster, target.peer.ID, time.Now().Add(-2*time.Minute))
+	mustInference(t, err)
+	mustInference(t, db.SubmitHash(ctx, access, pool, "pending", "second"))
+	relay.Keys.Lock()
+	target.stop()
+	node.Keys.Lock()
+	mustInference(t, db.Close())
+	restored := target.store.reopen(t)
+	db = restored.db
+	node = &Runtime{database: db, inference: restored, Keys: restored.keys, config: node.config, state: "ready"}
+	artifacts := filepath.Join(node.config.ArtifactsDir, "pool")
+	node.Keys.Lock()
+	mustInference(t, httpapi.ResumeLocalHash(ctx, db, artifacts, node.Keys))
+	mustInference(t, node.Keys.Unlock(""))
+	rows, err := db.QueueAfter(ctx, access, pool, 0)
+	mustInference(t, err)
+	if len(rows) != 3 {
+		t.Fatal("locked worker attempted recovery")
+	}
+	work, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go node.supervise(work, NewServices(db, nil, time.Now, nil), done)
+	defer func() {
+		cancel()
+		<-done
+	}()
+	deadline := time.Now().Add(14 * time.Second)
+	for {
+		rows, err := db.QueueAfter(ctx, access, pool, 0)
+		mustInference(t, err)
+		if len(rows) == 7 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no offline recovery, got %d of 7 transitions", len(rows))
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	body := fmt.Sprintf("%x\n", sha256.Sum256([]byte(old.Prompt)))
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(body)))
+	if db.CommitResult(ctx, old, node.Keys, digest, time.Now()) == nil {
+		t.Fatal("expired attempt completed after recovery")
+	}
+	listener, err := net.Listen("tcp", target.peer.Address)
+	mustInference(t, err)
+	server := httpapi.ServeWorkerListener(listener, artifacts, db, node.Keys)
+	defer func() {
+		_ = server.Close()
+	}()
+	mustInference(t, relay.Keys.Unlock(""))
+	reader, err = origin.openWorkerPaths(ctx, domain.ClusterDevice{Address: "127.0.0.1:1", Fingerprint: target.peer.ID, Cluster: access.Cluster})
+	mustInference(t, err)
+	for id, prompt := range map[string]string{"expired": "first", "pending": "second"} {
+		result, err := reader.Result(ctx, pool, id)
+		mustInference(t, err)
+		if result != fmt.Sprintf("%x\n", sha256.Sum256([]byte(prompt))) {
+			t.Fatal("wrong recovered result")
+		}
 	}
 }

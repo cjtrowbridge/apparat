@@ -716,3 +716,5 @@ M0, V21 and Stage 0.4–0.7 · Exercise both rename pages through the rendered C
 [Rendered rename and readmission](../../journal/2026-12-25.md#rendered-rename-and-readmission) · V21 and Stage 0.4–0.7. Both widths dropped the two worker-scoped forms on demotion. Direct and attached clients rejected previously opened worker rename commands after a new sync. Physical input and administration remain open.
 
 M4–M5 and V09 · [Linux inventory contact after withdrawal](../../journal/2026-12-26.md#linux-inventory-contact-after-withdrawal) checks negotiation, stored progress, denial and readmission on direct and attached displays. Verify the released pair separately.
+
+[0.2.110 delivery](../../journal/2026-12-26.md#02110-delivery) verified the contact fix on authenticated main and preserved worker records. [Released Linux attachment](../../journal/2026-12-26.md#released-linux-attachment) passed two setup-only cycles. Personal contact reporting passed in fixtures. Physical role withdrawal remains open.

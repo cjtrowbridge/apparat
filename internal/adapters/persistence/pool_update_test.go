@@ -145,3 +145,36 @@ func TestUpdateAcrossPools(t *testing.T) {
 		}
 	}
 }
+
+func TestHashRecoveryEligibility(t *testing.T) {
+	ctx := t.Context()
+	db, _ := starterQueue(t)
+	now := time.Now()
+	check := func(worker, want string) {
+		t.Helper()
+		cluster, err := db.PendingHashCluster(ctx, worker, now)
+		if err != nil || cluster != want {
+			t.Fatal(worker, cluster, err)
+		}
+	}
+	check("other", "")
+	check("w", "c")
+	for _, change := range []string{
+		"UPDATE cluster_users SET admin=0",
+		"DELETE FROM pool_services WHERE worker='w'",
+	} {
+		_, err := db.sql.ExecContext(ctx, change)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = db.LeaseHash(ctx, "c", "w", now)
+		if !errors.Is(err, sql.ErrNoRows) {
+			t.Fatal("stale recovery hint bypassed withdrawal", err)
+		}
+		_, err = db.sql.ExecContext(ctx, "UPDATE cluster_users SET admin=1")
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	check("w", "")
+}

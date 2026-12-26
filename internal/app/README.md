@@ -17,7 +17,7 @@ Every initialized runtime must create or replace `last_run.log` at `config.LastR
 
 ## Source inventory
 
-- `runtime.go`: Initializes and coordinates shared local application runtime resources.
+- `runtime.go`: Initializes and coordinates shared local application runtime resources. Every five seconds the initialized Linux worker supervisor allows three seconds for one local hash recovery attempt outside maintenance. Check hash_recovery_failed if work stalls.
 - `runtime_test.go`: Checks runtime setup and routed device renames. TestRoutedDeviceRenameRecovery interrupts the relay after form selection and checks the local result, policy revisions and a stale submission using disposable devices.
 
 - `queries.go`: Exposes transport-neutral node and service inspection plus local commands.
@@ -226,7 +226,7 @@ The knowledge declaration comes first in `chat_tools.go` and points to setup, me
 - `relay_grant.go`: restricts a device-only relay to approved callers and pinned final workers.
 - `mesh_hints.go`: carries a signed, expiring alternate hop on compatible connections. A hint cannot authorize service access.
 - `device_requests_linux_test.go`: verifies single-use Cluster decisions, exact expiry, restart-safe blocks and real TLS enrollment with isolated accounts. TestDeviceRequestExchange cuts each approved response, rejects partial data and requires a new decision. TestMeshSearchRecovery checks the four-attempt cap and authentication through a fifth candidate on retry. TestMeshRouteCache checks expiry-ordered eviction at 256 entries and delayed failure handling.
-- `mesh_device_jobs_test.go`: TestMeshDeviceJobs runs the owner job and lease protocol over authenticated transit, checking withdrawal, wrong executor, retry, signature, cancellation and read recovery with isolated stores.
+- `mesh_device_jobs_test.go`: TestMeshDeviceJobs runs the owner job and lease protocol over authenticated transit, checking withdrawal, wrong executor, retry, signature, cancellation and read recovery with isolated stores. TestOfflineHashAssignment reopens the worker database with a disconnected requester, checks locked keys, observes two supervisor ticks without HTTP and retrieves both results over transit.
 - `device_jobs.go`: polls explicitly enrolled hash owners on the active roster. Stops on shutdown, skips withdrawn peers and retries a lost response with the original identity. TestMeshDeviceJobs checks route and permission failures.
 
 Inventory and model watches pass successful status replies through observeWorkerStatus. Protocol 2 is required to use the report. A different version replaces the display with an incompatibility marker and leaves the last durable progress untouched. Roster hints require a compatible response before promotion. TestMeshModelRetry covers a higher incompatible revision then a delayed compatible report.

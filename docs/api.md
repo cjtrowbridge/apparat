@@ -35,6 +35,8 @@ Send JSON POST requests to the pinned worker over the direct or transit connecti
 | `/v1/tasks/cancel` | Pool and ID | Accepted for a pending or running task owned by the caller. Check changes for the cancelled state. |
 | `/v1/tasks/result` | Pool and ID | The submitting user receives text, sha256 and receipt. Verify the artifact digest and signed receipt against the pinned worker, cluster, user, pool and task. |
 
+TestOfflineHashAssignment verifies that the Linux worker can resume one eligible local hash task per five-second supervision tick after restart without a client poll. Running tasks become candidates when their one-minute leases expire. The worker rechecks authorization, service enrollment, pause, cancellation and update state before assigning work.
+
 After an interruption, reconnect to the same owner and check changes and result with the original ID. A missing response leaves completion unknown. HTTP 400 indicates an invalid request envelope or missing artifact configuration, 401 requires renewed authentication, 403 covers denied or unavailable tasks including conflicting IDs, and 423 indicates paused or unavailable participation. TestMeshHashRecovery exercises these routes against an isolated worker.
 
 ## Queue history retention

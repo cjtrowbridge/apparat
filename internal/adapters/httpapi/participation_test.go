@@ -3,13 +3,20 @@
 package httpapi
 
 import (
+	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/adapters/telemetry"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 )
 
 func checkPoolDirectoryUpgrade(t *testing.T, worker *identity.Session, other *WorkerClient, replicaDB *persistence.DB, cached persistence.SignedReplica, cursor persistence.SyncCursor) {
@@ -44,7 +51,7 @@ func checkPoolDirectoryUpgrade(t *testing.T, worker *identity.Session, other *Wo
 
 // Only the temporary TestPinnedWorkerClaim owner is compacted. Keep the
 // highest revision of each task, including tasks whose first event was lost.
-func checkQueueCatchup(t *testing.T, c *WorkerClient, owner *persistence.DB, cached persistence.SignedReplica, person *identity.Personal, phone *identity.Session, head *persistence.PolicyCursor) {
+func checkQueueCatchup(t *testing.T, c, behind *WorkerClient, owner *persistence.DB, cached persistence.SignedReplica, person *identity.Personal, phone *identity.Session, head *persistence.PolicyCursor) {
 	t.Helper()
 	ctx := t.Context()
 	check := func(err error) {
@@ -148,11 +155,142 @@ func checkQueueCatchup(t *testing.T, c *WorkerClient, owner *persistence.DB, cac
 			t.Fatal("incorrect restored state")
 		}
 	}
+	t.Run("ConcurrentQueueCatchup", func(t *testing.T) {
+		checkQuietQueue(t, *c, *behind, cached.Key, start, final)
+	})
 	legacy := *c
 	legacy.queuePages = false
 	var old persistence.SyncPage
 	check(legacy.call(ctx, "POST", "/v1/sync", start, &old))
 	if len(old.QueueSignature) != 0 || len(old.Queues[pool]) != 64 {
 		t.Fatal("legacy response changed")
+	}
+}
+
+// Pair one up-to-date read with each signed backlog page. Use the transport's
+// received byte counts so encoder whitespace is included in the measurement.
+func checkQuietQueue(t *testing.T, current, behind WorkerClient, key ed25519.PublicKey, start, final persistence.SyncCursor) {
+	t.Helper()
+	ctx := t.Context()
+	const pool = "interactive"
+	if current.Access.Device == behind.Access.Device || current.Access.User != behind.Access.User || current.Worker != behind.Worker {
+		t.Fatal("need two devices of one reader on the same owner")
+	}
+	current.metrics = &telemetry.Ring{}
+	type observation struct {
+		begin, end time.Time
+		body       json.RawMessage
+		err        error
+	}
+	var durations []time.Duration
+	for range 10 {
+		cursor := start
+		for _, count := range []int{64, 2} {
+			done := make(chan observation, 1)
+			go func() {
+				value := observation{begin: time.Now()}
+				value.err = current.call(ctx, "POST", "/v1/sync", final, &value.body)
+				value.end = time.Now()
+				done <- value
+			}()
+			var page persistence.SyncPage
+			begin := time.Now()
+			err := behind.call(ctx, "POST", "/v1/sync", cursor, &page)
+			end := time.Now()
+			quiet := <-done
+			if quiet.err != nil || string(quiet.body) != "{}" {
+				t.Fatal("current reader received changes", quiet.err)
+			}
+			if quiet.begin.Before(end) && quiet.end.After(begin) {
+				durations = append(durations, quiet.end.Sub(quiet.begin))
+			}
+			if err != nil || len(page.Queues[pool]) != count || verifyQueuePage(key, behind.Access, cursor, page) != nil {
+				t.Fatal("invalid catch-up page", count, err)
+			}
+			if verifyQueuePage(key, current.Access, cursor, page) == nil {
+				t.Fatal("queue signature crossed devices")
+			}
+			cursor.Queues = map[string]int64{pool: page.Queues[pool][count-1].Revision}
+		}
+		if cursor.Queues[pool] != final.Queues[pool] {
+			t.Fatal("catch-up missed final revision")
+		}
+	}
+	events := current.metrics.Snapshot("display", "fixture", 0).Events
+	if len(events) != 20 || len(durations) == 0 {
+		t.Fatal("missing concurrent measurements")
+	}
+	for _, event := range events {
+		if event.Operation != "http-sync" || event.Failed || event.Received != 2 {
+			t.Fatal("unexpected quiet HTTP response", event.Received)
+		}
+	}
+	slices.Sort(durations)
+	n := len(durations)
+	median := (durations[(n-1)/2] + durations[n/2]) / 2
+	t.Logf("quiet sync during signed queue catch-up: %d/20 overlapping calls, 2 body bytes, median %v, p95 %v", n, median, durations[(95*n-1)/100])
+}
+
+// Manipulate only the fixture owner's result file. Neither recovery from
+// storage loss nor another administrator may create a second execution.
+func checkArtifactRecovery(t *testing.T, artifacts string, db *persistence.DB, submitter, paired, other *WorkerClient) {
+	t.Helper()
+	ctx := t.Context()
+	const pool, task, prompt = "interactive", "sync-test", "Apparat"
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	access, err := other.WhoAmI(ctx)
+	check(err)
+	if !access.Admin || access.User == submitter.Access.User || paired.Access.User != submitter.Access.User || paired.Access.Device == submitter.Access.Device {
+		t.Fatal("need two authorized submitter devices and an independent administrator")
+	}
+	want := fmt.Sprintf("%x\n", sha256.Sum256([]byte(prompt)))
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(want)))
+	path := filepath.Join(artifacts, digest)
+	receipt, err := db.ResultReceipt(ctx, submitter.Access, pool, task, digest)
+	check(err)
+	if !receipt.Valid(submitter.Worker) || receipt.Fence != 1 {
+		t.Fatal("missing initial signed attempt")
+	}
+	visible := func() {
+		t.Helper()
+		for _, c := range []*WorkerClient{submitter, paired} {
+			got, err := c.Result(ctx, pool, task)
+			if err != nil || got != want {
+				t.Fatal("authorized result unavailable", err)
+			}
+		}
+		got, err := other.Result(ctx, pool, task)
+		if !errors.Is(err, ErrDenied) || got != "" {
+			t.Fatal("administrator received another user's result")
+		}
+	}
+	visible()
+	check(os.Rename(path, path+".saved"))
+	for _, damaged := range []string{"", "short", want + "x", "x" + want[1:]} {
+		if damaged != "" {
+			check(os.WriteFile(path, []byte(damaged), 0600))
+		}
+		check(paired.SubmitHash(ctx, pool, task, prompt))
+		for _, c := range []*WorkerClient{submitter, paired} {
+			got, err := c.Result(ctx, pool, task)
+			if !errors.Is(err, ErrDenied) || got != "" {
+				t.Fatal("missing or invalid output was returned")
+			}
+		}
+	}
+	check(os.Remove(path))
+	check(os.Rename(path+".saved", path))
+	visible()
+	after, err := db.ResultReceipt(ctx, submitter.Access, pool, task, digest)
+	check(err)
+	changes, err := paired.QueueChanges(ctx, pool, 3)
+	check(err)
+	if len(changes) != 0 || !after.Valid(submitter.Worker) || !slices.Equal(receipt.Signature, after.Signature) {
+		t.Fatal("retry changed signed result or advanced queue")
 	}
 }

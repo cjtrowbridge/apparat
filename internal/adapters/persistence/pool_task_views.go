@@ -133,3 +133,19 @@ func (db *DB) QueueHealth(ctx context.Context, now time.Time) (domain.QueueHealt
  FROM rows`, HashService, h.ObservedMS, h.ObservedMS).Scan(&h.Queued, &h.Eligible, &h.Running, &h.Expired, &h.OldestEligibleMS, &h.Draining)
 	return h, err
 }
+
+// PendingHashCluster avoids a write transaction on idle supervision ticks.
+// This is a hint only. LeaseHash rechecks eligibility under the queue lock.
+func (db *DB) PendingHashCluster(ctx context.Context, worker string, now time.Time) (string, error) {
+	var cluster string
+	err := db.sql.QueryRowContext(ctx, `SELECT w.cluster FROM worker_cluster w
+ JOIN pool_services s ON s.cluster=w.cluster AND s.worker=w.worker
+ WHERE w.worker=? AND s.service=? AND EXISTS (
+ SELECT 1 FROM pool_tasks t WHERE t.cluster=s.cluster AND t.pool=s.pool AND t.service=s.service
+ AND t.state IN ('queued','running') AND (t.state='queued' OR t.lease_until<=?))
+ LIMIT 1`, worker, HashService, now.UnixMilli()).Scan(&cluster)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return cluster, err
+}

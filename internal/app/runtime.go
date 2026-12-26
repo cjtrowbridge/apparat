@@ -286,6 +286,14 @@ func (node *Runtime) supervise(ctx context.Context, services *Services, done cha
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
+			if node.config.WorkerService && node.inference != nil && !node.config.Maintenance() {
+				call, cancel := context.WithTimeout(ctx, 3*time.Second)
+				err := httpapi.ResumeLocalHash(call, node.database, filepath.Join(node.config.ArtifactsDir, "pool"), node.Keys)
+				cancel()
+				if err != nil && ctx.Err() == nil {
+					_ = node.RecordLastRun("error", "queue", "hash_recovery_failed", "hash recovery failed", nil)
+				}
+			}
 			err := services.Refresh(ctx)
 			if err != nil && ctx.Err() == nil {
 				_ = node.RecordLastRun("error", "services", "refresh_failed", "service refresh failed", nil)
