@@ -334,8 +334,17 @@ func checkColdDirectory(t *testing.T, source *Runtime, connect func(*Runtime) po
 		t.Fatal("offline reader lost its registration or recovered administrator rights")
 	}
 	w := rows[0]
+	if w.AccessDenied == authorized {
+		t.Error("cold directory did not retain membership outcome", authorized, w.AccessDenied)
+	}
 	saved := db.TransferReplica(ctx, source.Personal.Fingerprint(), pin, tag)
 	if !authorized {
+		user := source.Personal.Fingerprint()
+		reads := cold.beginWorkerReads()
+		reads.rememberStatus(ctx, user, pin, domain.InferenceStatus{Setups: map[string]domain.ModelSetup{tag: progress}})
+		if reads.rememberInventory(ctx, user, pin, domain.WorkerInventory{Observed: 9}) || db.TransferReplica(ctx, user, pin, tag).Revision != 0 {
+			t.Error("cold denial allowed progress or inventory before a fresh sync")
+		}
 		if w.Inventory != nil || w.Inference != nil || w.ReplicaRevision != 0 || len(w.Roster) != 0 || len(w.PoolNames) != 0 || saved.Revision != 0 {
 			t.Fatal("offline reader recovered data after explicit denial")
 		}
@@ -346,5 +355,46 @@ func checkColdDirectory(t *testing.T, source *Runtime, connect func(*Runtime) po
 	}
 	if saved != progress || w.Inference.Setups[tag] != progress {
 		t.Fatal("restored transfer differs from the last authorized observation")
+	}
+}
+
+func TestRestoredReaderReadmission(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	worker := workerFixture(t, actor.person, actor.device, provider.port)
+	path := filepath.Join(t.TempDir(), "reader.db")
+	open := func() *persistence.DB {
+		t.Helper()
+		db, err := persistence.Open(ctx, path)
+		mustInference(t, err)
+		mustInference(t, db.Migrate(ctx))
+		return db
+	}
+	db := open()
+	a, pin := worker.c.Access, worker.peer.ID
+	mustInference(t, db.SaveWorkerAccess(ctx, "fixture", worker.peer.Address, pin, a))
+	mustInference(t, db.ForgetReplica(ctx, pin, a))
+	mustInference(t, db.Close())
+	n := &Runtime{database: open(), Personal: actor.person, Keys: actor.device}
+	t.Cleanup(func() {
+		mustInference(t, n.database.Close())
+	})
+	rows, err := n.KnownWorkers(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || !rows[0].AccessDenied {
+		t.Fatal("denied registration unavailable for retry")
+	}
+	delayed := n.beginWorkerReads()
+	_, err = n.syncOne(ctx, n.database, rows[0], a.User)
+	mustInference(t, err)
+	report := domain.WorkerInventory{Observed: 42}
+	if delayed.rememberInventory(ctx, a.User, pin, report) || !n.beginWorkerReads().rememberInventory(ctx, a.User, pin, report) {
+		t.Fatal("readmission did not separate older and fresh observations")
+	}
+	rows, err = n.WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].AccessDenied || !rows[0].Admin || rows[0].ReplicaRevision == 0 || rows[0].Inventory == nil || rows[0].Inventory.Observed != 42 {
+		t.Fatal("signed sync did not restore access")
 	}
 }

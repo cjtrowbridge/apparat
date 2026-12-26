@@ -313,7 +313,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Render at 390 and 1280 pixels wide. Hardware font scaling and safe insets still require observation. |
 | 26 | Text distinguishes confirmation without color. Keep private checkout names and outputs out of evidence. |
 | 27 | TestTaskOutputControls checks visibility, focus, double activation, stale identity, Back and a synthetic request. TestWorkspaceFileAndArtifactProtection checks retention. |
-| 28 | V10 and V20, project owner. Physical input, accessibility and interrupted removal remain open. |
+| 28 | V10 and V20, project owner. TestInterruptedOutputRemoval checks restart after failed removal and preservation of shared bytes. TestOutputRemovalBoundaries checks expiry and transaction failures. Physical input and accessibility remain open. |
 
 ## CL-02.route · Last successful worker sign-in
 

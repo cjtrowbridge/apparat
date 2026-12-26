@@ -231,6 +231,8 @@ func TestDeviceRequestExchange(t *testing.T) {
 			if reply.Grant != nil || len(reply.Identity) == 0 {
 				t.Fatal("missing isolated identity response")
 			}
+			checkApprovedIdentity(t, client, admin, reply.Identity, worker)
+			clear(reply.Identity)
 			continue
 		}
 		if reply.Grant == nil || len(reply.Identity) != 0 || !reply.Grant.valid(pin, admin) {

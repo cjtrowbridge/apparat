@@ -78,7 +78,9 @@ func (p *inferencePool) tryInference(ctx context.Context, roster domain.Inferenc
 	if e != nil || !allowed {
 		return false
 	}
-	if r.State == "queued" && j.Owner == p.self && !p.confirmParticipation(ctx, roster) {
+	// A local ownership grant can survive a restart before provider start.
+	// Its only voter is this worker, so check membership on resume too.
+	if j.Owner == p.self && !p.confirmParticipation(ctx, roster) {
 		return false
 	}
 	provider, e := chatprovider.NewCompletions(fmt.Sprintf("http://127.0.0.1:%d/api/chat", inventory.Port), local.Name, "")

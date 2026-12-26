@@ -282,6 +282,17 @@ func TestQueueSnapshotWithdrawalDuringCatchup(t *testing.T) {
 		check(err)
 		check(db.ApplyReplica(ctx, worker, reader, cursor, SyncPage{Snapshot: &SignedReplica{View: v, Key: keys.Public(), Signature: sig}}))
 	}
+	check(db.SaveWorkerAccess(ctx, "main", "127.0.0.1:1", worker, reader))
+	check(db.SaveWorkerAccess(ctx, "other", "127.0.0.1:2", "other", reader))
+	assertReader := func(device string, denied bool) {
+		t.Helper()
+		rows, e := db.WorkerSummaries(ctx, reader.User, device)
+		check(e)
+		if len(rows) != 2 || rows[0].Fingerprint != worker || rows[0].AccessDenied != denied || rows[1].AccessDenied {
+			t.Fatal("denial must match only the withdrawn reader and worker", device, denied)
+		}
+	}
+	assertReader(reader.Device, false)
 	snapshot(SyncCursor{}, 1, "shared", "kept")
 	_, before, err := db.LocalReplica(ctx, worker, reader)
 	check(err)
@@ -328,4 +339,15 @@ func TestQueueSnapshotWithdrawalDuringCatchup(t *testing.T) {
 		t.Fatal("fresh task view missing after re-grant")
 	}
 	checkDelayedInitialView(t, db, worker, reader)
+	assertReader(reader.Device, false)
+	signed, _, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	check(db.ForgetReplica(ctx, worker, reader))
+	assertReader(reader.Device, true)
+	assertReader("other-device", false)
+	assertReader("", false)
+	_, empty, err := db.LocalReplica(ctx, worker, reader)
+	check(err)
+	check(db.ApplyReplica(ctx, worker, reader, empty, SyncPage{Snapshot: &signed}))
+	assertReader(reader.Device, false)
 }

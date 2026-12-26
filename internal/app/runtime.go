@@ -59,6 +59,7 @@ type Runtime struct {
 	reviewedPins                map[string]string
 	claimMu                     sync.Mutex
 	workspaceMu                 sync.Mutex
+	artifactMu                  sync.Mutex
 	pages                       projectgit.DirectoryPages
 	observations                telemetry.Ring
 	recording                   captureSession
@@ -225,6 +226,10 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	result = node.stage("identity")
 	if result != nil {
 		return result
+	}
+	cfg := node.config
+	if !cfg.Doctor && !cfg.Inspect && !cfg.SmokeTest && cfg.Backup == "" && cfg.Restore == "" {
+		node.resumeOutputRemoval(ctx)
 	}
 	node.serviceManager = NewServices(node.database, node.drivers, time.Now, func() (string, error) {
 		return domain.NewID(time.Now(), nil)

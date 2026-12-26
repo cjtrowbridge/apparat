@@ -17,7 +17,7 @@ Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` clo
 - [?] Serve paged directories, reads and conditional saves on the owner with operation-specific grants. Preserve private drafts and retry receipts. Exercise concurrent edits, lost acknowledgement and reconnect on Pixel and Linux.
 - [x] Share one optional authenticated connection per active client/owner, replay from cursors, handle compaction, backpressure and revocation, and release idle subscriptions.
 - [x] Group Apparat tasks, VS Code tasks and launch configurations. Report unsupported execution requirements and preserve verified artifacts. Page history and measure invocation and completion separately.
-- [?] Qualify a restricted Linux PTY and VT emulator, screen checkpoints and chunked scrollback, explicit single-controller transfer and independent read/control permissions. Validate interactive and full-screen programs, slow consumers and restart.
+- [x] Qualify a restricted Linux PTY and VT emulator, screen checkpoints and chunked scrollback, explicit single-controller transfer and independent read/control permissions. Validate interactive and full-screen programs, slow consumers and restart.
 - [?] Run the full canonical pipeline and record eligible platform and real-device acceptance. Use disposable working files in an authorized checkout for destructive test cases. Automated performance analysis and tuning remain deferred.
 
 ### Verification checkpoint
@@ -152,7 +152,7 @@ Use an in-memory Git fixture for lost acknowledgements of index and branch publi
 
 The workspace screen offers Delete output on remote runs even though the worker protocol excludes it. Check the rendered remote and local views at both widths. Keep deletion local, bind confirmation to the selected project and run and make the catalog review-only. Verify stale actions and Back without deleting user data.
 
-[Rendered task controls](../../journal/2026-12-22.md#v20--local-output-deletion) passed at 390 and 1280 pixels. The local control binds confirmation to project and run. The remote API and its permissions are unchanged. Physical input and interrupted deletion checks remain open.
+[Rendered task controls](../../journal/2026-12-22.md#v20--local-output-deletion) passed at 390 and 1280 pixels. The local control binds confirmation to project and run. The remote API and its permissions are unchanged. Physical input remains open. See the later interrupted output recovery check below.
 
 [0.2.52 qualification](../../journal/2026-12-22.md#0252-delivery-and-task-controls) includes local output review, Git acknowledgement loss and task interruption. Hardware control acceptance remains separate.
 
@@ -281,3 +281,21 @@ Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/202
 - [x] Check the session clock, saturation, segment and total byte limits, finalization, write failure and recovery on a fresh runtime. Combine with prior Android and peer evidence when evaluating the recording requirement.
 
 [Recording limits](../../journal/2026-12-25.md#recording-limits-and-reopening) and [paired Android export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) satisfy the capture requirement. The [two physical Files readers](../../journal/2026-12-25.md#two-physical-files-observers-and-withdrawal-on-02102) shared five revisions. A signed role change during a live terminal and Files watch remains separate.
+
+### Phase 11C and Stage 0.5 · Slow terminal reader
+
+- [x] Verify a live restricted PTY on a disposable owner with one blocked runtime consumer and one responsive attached Linux display sharing the same routed watch. Require each interactive update on the responsive display, only the newest pending screen on release, then live delivery to both. Use this alongside independent control, withdrawal, editor, scrollback, restart and relay tests to assess the Linux PTY row. Keep physical handoff separate.
+
+[Slow terminal reader and attached display](../../journal/2026-12-26.md#slow-terminal-reader-and-attached-display) passed three times. Two runs of the 19 terminal and workspace cases passed without skips, including Vim, independent read and control withdrawal, takeover, resize, restart, Unicode scrollback and eight readers after bridge loss. These are Linux fixture results. Retain physical handoff and Pixel save acknowledgement loss as separate checks.
+
+### Phase 11C, Stage 0.5 and V03 · Owner commit without a reply
+
+- [x] Withhold the actual routed response on a synthetic checkout once a successful conditional save reaches disk. Check the durable pending ID and owner receipt, then replace the relay and display, change the file independently, retry explicitly and require the same receipt without another write. Cover both runtime and attached entry points. Keep physical Pixel acknowledgement loss separate.
+
+[Lost save response](../../journal/2026-12-26.md#owner-committed-but-the-save-response-was-lost) passed twice through both Linux interfaces. The retry recovered the original receipt without overwriting a later edit. The separate Pixel check stays open.
+
+### Phase 11C · PR-16.delete · V10 and V20 · Recovery of interrupted output removal
+
+- [x] Interrupt a confirmed local task deletion after the history update and before file removal in a disposable owner. Restart with the same store. Keep the deleted history, remove only verified unreferenced bytes and preserve the checkout and any later completed run with identical output. Verify lost replies, repeated startup, expiration and failure before the history commit. Coordinate publication with cleanup without changing permissions, project UI or worker operations. Update recovery guidance and qualification evidence.
+
+[Interrupted removal](../../journal/2026-12-26.md#interrupted-project-task-output-removal) reproduced a stranded output and passed three shuffled race runs after the fix. [0.2.114 candidate checks](../../journal/2026-12-26.md#packaged-output-cleanup-and-release-retry) passed for both Linux workers. Physical input and delivery remain open.

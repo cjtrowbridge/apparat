@@ -29,7 +29,7 @@ CREATE TABLE revoked_devices(cluster TEXT NOT NULL REFERENCES worker_cluster(clu
 func (db *DB) Login(ctx context.Context, l identity.Login) (Access, error) {
 	var a Access
 	if !l.Valid() {
-		return a, errors.New("invalid login proof")
+		return a, domain.ErrWorkerDenied
 	}
 	db.policyMu.Lock()
 	defer db.policyMu.Unlock()
@@ -72,8 +72,11 @@ func (db *DB) Login(ctx context.Context, l identity.Login) (Access, error) {
 	}
 	var revoked bool
 	err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM revoked_devices WHERE cluster=? AND device=?)", a.Cluster, a.Device).Scan(&revoked)
-	if err != nil || revoked {
-		return a, errors.New("device unavailable")
+	if err != nil {
+		return Access{}, err
+	}
+	if revoked {
+		return Access{}, domain.ErrWorkerDenied
 	}
 	err = tx.QueryRowContext(ctx, "SELECT admission,admin FROM cluster_users WHERE cluster=? AND user_id=?", a.Cluster, a.User).Scan(&a.Admission, &a.Admin)
 	if errors.Is(err, sql.ErrNoRows) && open {
@@ -81,8 +84,11 @@ func (db *DB) Login(ctx context.Context, l identity.Login) (Access, error) {
 		a.Admission = "pending"
 		_, err = tx.ExecContext(ctx, "INSERT INTO cluster_users(cluster,user_id,public_profile,admission,admin) VALUES(?,?,?,'pending',0)", a.Cluster, a.User, profile)
 	}
-	if err != nil || a.Admission == "blocked" {
-		return Access{}, errors.New("registration unavailable")
+	if err != nil {
+		return Access{}, err
+	}
+	if a.Admission == "blocked" {
+		return Access{}, domain.ErrWorkerDenied
 	}
 	var previous []byte
 	err = tx.QueryRowContext(ctx, "SELECT public_profile FROM cluster_users WHERE cluster=? AND user_id=?", a.Cluster, a.User).Scan(&previous)
@@ -96,7 +102,7 @@ func (db *DB) Login(ctx context.Context, l identity.Login) (Access, error) {
 	}
 	current, _ := json.Marshal(l.Profile)
 	if old.Profile.Revision == l.Profile.Profile.Revision && !bytes.Equal(previous, current) {
-		return Access{}, errors.New("conflicting signed profile")
+		return Access{}, domain.ErrWorkerDenied
 	}
 	if old.Profile.Revision < l.Profile.Profile.Revision {
 		_, err = tx.ExecContext(ctx, "UPDATE cluster_users SET public_profile=? WHERE cluster=? AND user_id=?", current, a.Cluster, a.User)

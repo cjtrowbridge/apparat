@@ -330,3 +330,43 @@ func TestInferenceExpandedReceipt(t *testing.T) {
 		t.Fatal("late receipt replayed work")
 	}
 }
+
+func admitRestoredJob(t *testing.T, owner inferenceFixture, old domain.InferenceRoster, seal bool) domain.InferenceClaim {
+	t.Helper()
+	ctx := t.Context()
+	id, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	model := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}
+	packet := domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: model, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}
+	job := domain.InferenceJob{Owner: owner.peer.ID, User: owner.c.Access.User, Revision: old.Revision(), Pool: "Chat Pool", Packet: packet}
+	mustInference(t, owner.p.admit(ctx, job))
+	if seal {
+		return sealLocalGrant(t, owner, old, job)
+	}
+	return domain.InferenceClaim{}
+}
+
+// The survivor refuses the removed fingerprint. An unanswered request
+// cannot authorize even a local grant that predates the removal.
+func checkRemovedOwner(t *testing.T, p *inferencePool, store receiptStore, sealed domain.InferenceClaim, provider *priorityProvider) {
+	t.Helper()
+	ctx := t.Context()
+	for attempt := range 2 {
+		if attempt == 1 {
+			p = store.reopen(t)
+		}
+		for range 2 {
+			if p.dispatchNext(ctx) || provider.calls.Load() != 0 {
+				t.Fatal("removed owner dispatched a local grant")
+			}
+		}
+		row, err := p.db.InferenceRecord(ctx, sealed.Job)
+		mustInference(t, err)
+		if row.State != "owned" || row.Claim != sealed || row.Output != nil {
+			t.Fatal("unconfirmed grant was replaced or completed")
+		}
+		mustInference(t, p.db.Integrity(ctx))
+		mustInference(t, p.db.Close())
+		p.keys.Lock()
+	}
+}

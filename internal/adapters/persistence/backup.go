@@ -30,12 +30,28 @@ func (db *DB) Integrity(ctx context.Context) error {
 	}
 	return nil
 }
+
+// SQLite can replay or discard these files when the main file is opened.
+// Require an unused name in the caller's offline destination directory.
+func createSnapshotFile(destination string) (*os.File, error) {
+	for _, suffix := range []string{"-wal", "-shm", "-journal"} {
+		_, err := os.Lstat(destination + suffix)
+		if err == nil {
+			return nil, fmt.Errorf("SQLite recovery file already present (%s): %w", suffix, os.ErrExist)
+		}
+		if !os.IsNotExist(err) {
+			return nil, err
+		}
+	}
+	return os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+}
+
 func (db *DB) Backup(ctx context.Context, destination string) error {
 	err := db.Integrity(ctx)
 	if err != nil {
 		return err
 	}
-	file, err := os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	file, err := createSnapshotFile(destination)
 	if err != nil {
 		return err
 	}
@@ -117,7 +133,7 @@ func RestoreBackup(ctx context.Context, source, destination string) error {
 		return errors.New("backup checksum mismatch")
 	}
 	// Never overwrite an authoritative destination; validate a new disposable copy.
-	file, err := os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	file, err := createSnapshotFile(destination)
 	if err != nil {
 		return err
 	}

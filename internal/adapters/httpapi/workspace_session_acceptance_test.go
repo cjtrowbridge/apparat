@@ -150,4 +150,21 @@ func TestWorkspaceSessionBoundary(t *testing.T) {
 			})
 		}
 	}
+	// The same authenticated reader can lose contact with the membership
+	// store. Neither the current token nor a fresh login may imply revocation.
+	retry, err := owner.SignLogin(enrolled, pin, auth.challenge())
+	must(err)
+	body, err := json.Marshal(retry)
+	must(err)
+	must(db.Close())
+	for _, path := range []string{"/v1/auth", "/v1/sync", "/v1/inventory"} {
+		r := httptest.NewRequest("POST", path, bytes.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Authorization", "Bearer active")
+		r.TLS = valid
+		w := httptest.NewRecorder()
+		if !auth.route(w, r, worker) || w.Code != 503 || strings.TrimSpace(w.Body.String()) != `{"error":"membership_unavailable"}` {
+			t.Errorf("%s returned %d when the membership store was unavailable", path, w.Code)
+		}
+	}
 }

@@ -79,6 +79,9 @@ func (db *DB) ReadReplica(ctx context.Context, a Access, w string, after uint64,
 	db.policyMu.RLock()
 	defer db.policyMu.RUnlock()
 	now, err := db.CurrentAccess(ctx, a.Cluster, a.User, a.Device)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, domain.ErrWorkerDenied
+	}
 	if err != nil {
 		return nil, err
 	}

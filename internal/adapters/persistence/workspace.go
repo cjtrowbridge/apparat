@@ -189,3 +189,53 @@ func (db *DB) PendingFileSaves(ctx context.Context, project, path string) ([]dom
 	}
 	return items, rows.Err()
 }
+
+// Keep cleanup independent of the registration, which may disappear before restart.
+// Repeated retirements of shared bytes need only one reference check.
+const pendingOutput = "pending_output/"
+
+func (db *DB) MarkOutputRemoved(ctx context.Context, project, id, digest, body string) error {
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	result, err := tx.ExecContext(ctx, `UPDATE project_entries SET body=? WHERE project=? AND id=? AND kind='run'
+ AND json_extract(body,'$.Digest')=? AND json_extract(body,'$.State')='completed'`, body, project, id, digest)
+	err = changedProject(result, err)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "INSERT INTO local_runtime(key,value,updated_at_ms) VALUES(?,'',unixepoch()*1000) ON CONFLICT(key) DO NOTHING", pendingOutput+digest)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (db *DB) PendingOutputs(ctx context.Context, after string) ([]string, error) {
+	rows, err := db.sql.QueryContext(ctx, "SELECT key FROM local_runtime WHERE key GLOB 'pending_output/*' AND key>? ORDER BY key LIMIT 64", pendingOutput+after)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	var list []string
+	for rows.Next() {
+		var key string
+		err = rows.Scan(&key)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, strings.TrimPrefix(key, pendingOutput))
+	}
+	return list, rows.Err()
+}
+
+func (db *DB) FinishOutputRemoval(ctx context.Context, digest string) error {
+	_, err := db.sql.ExecContext(ctx, "DELETE FROM local_runtime WHERE key=?", pendingOutput+digest)
+	return err
+}

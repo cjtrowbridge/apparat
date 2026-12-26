@@ -289,7 +289,7 @@ Stage 0.4–0.6. Expand the synthetic signed queue fixture past the eight-call r
 
 [Missing admission](../../journal/2026-12-25.md#missing-admission-during-an-active-route) covers Stage 0.6 progress for an absent client voter packet and an absent owner packet. Both checks withheld dispatch until admission. The client case also recovered Stop through the alternate and checked the same cancelled attempt on three workers. Physical acceptance remains separate.
 
-Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.
+Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. [Live enrollment](../../journal/2026-12-26.md#physical-executor-assignment-scope) showed no assigned direct executor on any of the three workers. Physical role changes and independent inference counts remain open.
 
 Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.
 
@@ -339,8 +339,28 @@ Stage 0.4 and 0.6 · [Two queue cycles with live stream withdrawal](../../journa
 
 [Two packaged sessions](../../journal/2026-12-26.md#signed-role-withdrawal-on-two-packaged-sessions) lost administrative detail and queue access on signed policy changes. [Two creators across history compaction](../../journal/2026-12-26.md#two-creators-across-history-compaction) recovered distinct pages, cursors and the original receipt after restart. Both tests used synthetic identities.
 
+[0.2.113 delivery](../../journal/2026-12-26.md#02113-delivery) verified both maximum inputs and denial of one extra byte on all three packaged submission routes. All nine physical receipts matched after qualification.
+
 ### Phase 10 and 13 · Hash task submission envelopes
 
-- [?] Stage 0.4–0.6. The released worker rejected valid 4,096-byte hash inputs on all three submission routes when the standard JSON encoding exceeded 16 KiB. Allow the escaped envelope on those authenticated submissions only. Retain the decoded limit, strict parsing, scope checks, other request limits, duplicate detection, result verification and lease fencing. Verify both services over transit and the packaged worker in isolated storage.
+- [x] Stage 0.4–0.6. The released worker rejected valid 4,096-byte hash inputs on all three submission routes when the standard JSON encoding exceeded 16 KiB. Allow the escaped envelope on those authenticated submissions only. Retain the decoded limit, strict parsing, scope checks, other request limits, duplicate detection, result verification and lease fencing. Verify both services over transit and the packaged worker in isolated storage.
 
 V04, V14 and Stage 0.6 · [Partial history across three worker versions](../../journal/2026-12-26.md#mixed-versions-with-a-partial-queue-read) retained denial across process replacement and recovered each signed result check after regrant. Apply the history policy only after updating older workers. These were disposable upgrades.
+
+Stage 0.5–0.6 · [Quota, device scope and five-pool exclusion](../../journal/2026-12-26.md#capacity-visibility-and-delegated-work-on-02113) passed on a disposable packaged worker. [Physical Project cancellation timing](../../journal/2026-12-26.md#provider-timing-for-the-physical-project-cancellation) matched one provider completion. Independent start counts remain open.
+
+### Phase 10 · Approved identity through first worker login
+
+- [x] Outcomes 1–3 and Stage 0.2. Carry the actual approved identity response from TestDeviceRequestExchange into the stopped receiver. Check password and destination restrictions, reopen the receiver, read the transferred directory and authenticate to the pinned worker with the new installation key. Use only disposable keys and databases. Leave physical transfer separate.
+
+Phase 10 · [Approval through first login](../../journal/2026-12-26.md#approved-transfer-through-first-login) passed with a restored personal identity, distinct installation and transferred worker pin in fixtures. [Concurrent first startup](../../journal/2026-12-26.md#concurrent-first-startup-across-worker-packages) installed one identity per root and refused partial or incorrectly permissioned state. Physical enrollment remains separate.
+
+Phase 10 · Reader recovery · [Denied readers after restart](../../journal/2026-12-26.md#denied-readers-after-restart) passed on two isolated consoles through both APIs. A fresh signed view restored access on a reopened reader. Delivery remains pending.
+
+### Phase 10 and 13 · Reader ahead of a restored queue
+
+- [x] Stage 0.4–0.6 and V04/V14. Test an older owner backup with an unchanged signed authorization view after a task has moved forward. Reopen under the same pin with the original process stopped, exercise normal reconciliation and return to the current owner. Distinguish an authorized reader ahead of the worker from actual withdrawal. Keep the existing denial cleanup, never reset a cursor to hide rollback, disclose no unauthorized history, and document status and recovery in API, OpenAPI and operator guidance.
+
+Include the shared worker login and per-request membership check. An unavailable SQLite store cannot establish withdrawal. Fail closed without issuing a new credential, returning data or discarding a reader's local history. Check genuine revocation, expired sessions, malformed cursors and pool access independently. Keep login and sync response contracts consistent.
+
+Stage 0.4–0.6, V04 and V14 · [Reader ahead of the owner](../../journal/2026-12-26.md#a-console-ahead-of-its-restored-queue-owner) reproduced a false denial and loss of cancellation history after an isolated rollback. Conflict, unavailable storage and genuine denial now have separate checks. [Packaged Linux checks](../../journal/2026-12-26.md#packaged-queue-recovery-and-membership-failures) passed on native amd64 and emulated ARM64, including two devices and three independent storage faults. Pixel Projects and publication remain pending.

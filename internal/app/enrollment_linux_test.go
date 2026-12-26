@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/localclient"
 	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -192,5 +193,52 @@ func TestIdentitySaveReceipt(t *testing.T) {
 	mustInference(t, err)
 	if len(rows) != 0 {
 		t.Fatal("nonmatching receipt left a partial registration")
+	}
+}
+
+// Consume the actual Cluster approval using only the receiver's installation
+// key, its local password input and the worker directory carried by the reply.
+func checkApprovedIdentity(t *testing.T, receiver *identity.Session, sender string, raw []byte, worker inferenceFixture) {
+	t.Helper()
+	ctx := t.Context()
+	path, _ := windowFixture(t)
+	db := openWindow(t, path).database
+	dir := t.TempDir()
+	pass := []byte("acceptance fixture password")
+	device := identity.Fingerprint(receiver.Public())
+	if bytes.Contains(raw, pass) || device == sender {
+		t.Fatal("unexpected identity transfer contents or receiver")
+	}
+	if receiveStoppedIdentity(ctx, db, dir, fixtureDevice(t), sender, raw, pass) == nil ||
+		receiveStoppedIdentity(ctx, db, dir, receiver, sender, raw, []byte("wrong")) == nil {
+		t.Fatal("identity accepted by another device or with wrong password")
+	}
+	file := filepath.Join(dir, "user.json")
+	_, err := os.Lstat(file)
+	if !os.IsNotExist(err) {
+		t.Fatal("rejected transfer wrote personal identity")
+	}
+	mustInference(t, receiveStoppedIdentity(ctx, db, dir, receiver, sender, raw, pass))
+	mustInference(t, db.Close())
+	db = openWindow(t, path).database
+	saved, err := os.ReadFile(file)
+	mustInference(t, err)
+	if bytes.Contains(saved, pass) || receiveStoppedIdentity(ctx, db, dir, receiver, sender, raw, pass) == nil {
+		t.Fatal("stored plaintext password or accepted completed transfer again")
+	}
+	person := identity.NewPersonal(dir)
+	defer person.Lock()
+	mustInference(t, person.Unlock(pass))
+	rows, err := db.KnownWorkers(ctx, person.Fingerprint())
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].Fingerprint != worker.peer.ID || rows[0].Address != worker.peer.Address || person.Fingerprint() != worker.c.Access.User {
+		t.Fatal("approved identity or worker registration missing after reopen")
+	}
+	client, err := httpapi.OpenWorker(ctx, rows[0].Address, rows[0].Fingerprint, person, receiver)
+	mustInference(t, err)
+	who, err := client.WhoAmI(ctx)
+	mustInference(t, err)
+	if who.User != worker.c.Access.User || who.Device != device || who.Cluster != worker.c.Access.Cluster {
+		t.Fatal("wrong identity on first authenticated worker read")
 	}
 }

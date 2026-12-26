@@ -134,7 +134,8 @@ The desktop master-detail divider captures the mouse through the shared pointer 
 Selector buttons wrap their labels to the pane's inner width as the divider moves. Projects rows reserve space for the configured-action icon, and wrapped buttons grow vertically within the scrollable list. Project paths use the smaller muted description face and wrap within the same selectable button.
 
 - `preferences.go`: Loads preferences before layout, saves asynchronously, and applies confirmed changes.
-- `window_state.go`: Restores desktop placement and coalesces geometry writes until shutdown.
+- `window_state.go`: Restores desktop placement and coalesces geometry writes until shutdown. On a placement conflict, settlePlacement reads the current revision for the next change. A failed read leaves the placement unresolved. The open window keeps its geometry.
+- `window_state_test.go`: TestPlacementConflict models stale writes from two attached displays. Under Xvfb check the winning placement, the next deliberate resize and shutdown using a disposable revisioned store.
 
 Tab rails share the same buttons and selection handlers as the top strip. The side gutter narrows the available content area, including STMPCK gallery rendering and hit testing. An active game uses the full viewport.
 

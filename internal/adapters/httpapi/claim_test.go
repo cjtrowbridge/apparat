@@ -251,6 +251,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil || len(reply) != 0 {
 		t.Fatal("unchanged sync disclosed payload", err)
 	}
+	checkSyncCursorErrors(t, worker, db, other.Access, cursor)
 	checkArtifactRecovery(t, artifacts, db, other, session, secondAdmin)
 	var timings []time.Duration
 	done := make(chan error, 1)

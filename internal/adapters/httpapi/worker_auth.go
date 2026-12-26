@@ -7,8 +7,10 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
+	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
 	"github.com/cjtrowbridge/apparat/internal/adapters/telemetry"
 	"io"
@@ -142,6 +144,16 @@ func boundedJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 	return in.Decode(v) == nil && in.Decode(new(any)) == io.EOF
 }
 
+// Both outcomes refuse the request. Only an explicit refusal or absent
+// membership is grounds for a console to remove previously synced data.
+func membershipError(w http.ResponseWriter, err error, denied string) {
+	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, ErrDenied) {
+		respond(w, http.StatusForbidden, map[string]string{"error": denied})
+		return
+	}
+	respond(w, http.StatusServiceUnavailable, map[string]string{"error": "membership_unavailable"})
+}
+
 func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identity.Session) bool {
 	if strings.HasPrefix(r.URL.Path, registryPrefix) {
 		a.modelRegistry(w, r)
@@ -177,7 +189,7 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		}
 		access, err := a.db.Login(r.Context(), l)
 		if err != nil {
-			respond(w, 403, map[string]string{"error": "login_denied"})
+			membershipError(w, err, "login_denied")
 			return true
 		}
 		token := ""
@@ -203,7 +215,7 @@ func (a *workerAuth) route(w http.ResponseWriter, r *http.Request, keys *identit
 		}
 		access, err := a.db.CurrentAccess(r.Context(), record.access.Cluster, record.access.User, record.access.Device)
 		if err != nil {
-			respond(w, 403, map[string]string{"error": "membership_required"})
+			membershipError(w, err, "membership_required")
 			return true
 		}
 		if r.URL.Path == "/v1/participation" {

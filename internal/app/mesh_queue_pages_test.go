@@ -6,11 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -134,5 +137,96 @@ func checkDivergentQueues(t *testing.T, consoles []*Runtime, target inferenceFix
 	for _, n := range consoles {
 		refresh(n, false)
 		read(n, 0)
+	}
+}
+
+// Only one disposable owner serves at a time. Restore the queue before
+// cancellation while the reader still has the later signed transition.
+func TestWorkerBehindReader(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	target := workerFixture(t, actor.person, actor.device, provider.port)
+	a, pin := target.c.Access, target.peer.ID
+	const pool = "fixture"
+	var head persistence.PolicyCursor
+	change := func(edit identity.PolicyEdit) {
+		t.Helper()
+		edit.Cluster, edit.Base, edit.ID = a.Cluster, head.Revision, fmt.Sprint("owner-", head.Revision)
+		event, err := target.c.ChangePolicy(ctx, actor.person, actor.device, edit, head.Hash)
+		mustInference(t, err)
+		head = persistence.PolicyCursor{Revision: edit.Base + 1, Hash: event.Hash()}
+	}
+	change(identity.PolicyEdit{Kind: "order_on_worker", Target: pin, Value: a.User, Service: a.Device})
+	change(identity.PolicyEdit{Kind: "add_pool", Pool: pool})
+	change(identity.PolicyEdit{Kind: "pool_service", Pool: pool, Target: pin, Service: persistence.HashService, Value: "add"})
+	mustInference(t, target.p.db.SubmitHash(ctx, a, pool, "task", "fixture"))
+	snapshot := filepath.Join(t.TempDir(), "before.db")
+	mustInference(t, target.p.db.Backup(ctx, snapshot))
+	mustInference(t, target.p.db.CancelTask(ctx, a, pool, "task"))
+	db, err := persistence.Open(ctx, filepath.Join(t.TempDir(), "reader.db"))
+	mustInference(t, err)
+	t.Cleanup(func() {
+		mustInference(t, db.Close())
+	})
+	mustInference(t, db.Migrate(ctx))
+	n := &Runtime{database: db, Keys: actor.device, Personal: actor.person}
+	syncAt := func(address string) error {
+		t.Helper()
+		mustInference(t, db.SaveWorkerAccess(ctx, "fixture", address, pin, a))
+		rows, e := n.WorkerDirectory(ctx)
+		mustInference(t, e)
+		_, e = n.syncOne(ctx, db, rows[0], a.User)
+		return e
+	}
+	check := func() {
+		t.Helper()
+		rows, e := n.WorkerDirectory(ctx)
+		mustInference(t, e)
+		tasks, e := db.LocalPoolTasks(ctx, pin, a, pool)
+		mustInference(t, e)
+		h, e := db.ReplicaPolicyCursor(ctx, pin, a)
+		mustInference(t, e)
+		if len(rows) != 1 || rows[0].AccessDenied || !rows[0].Admin || rows[0].Inventory == nil || len(tasks) != 1 || tasks[0].Revision != 2 || tasks[0].State != "cancelled" || h != head {
+			t.Fatal("lost current reader state", len(tasks), h.Revision)
+		}
+	}
+	mustInference(t, syncAt(target.peer.Address))
+	n.beginWorkerReads().rememberInventory(ctx, a.User, pin, domain.WorkerInventory{Observed: 42})
+	check()
+	// Keep TLS up while the membership store is unavailable. Check
+	// both a new login and an existing session before restoring the owner.
+	mustInference(t, target.p.db.Close())
+	_, inventoryErr := target.c.Inventory(ctx)
+	_, syncErr := target.c.Sync(ctx, db)
+	for _, failure := range []error{inventoryErr, syncErr, syncAt(target.peer.Address)} {
+		if !errors.Is(failure, domain.ErrUnavailable) || errors.Is(failure, httpapi.ErrDenied) {
+			t.Fatal("storage outage reported as a membership decision", failure)
+		}
+	}
+	n.refreshInventoryCycle(ctx)
+	check()
+	target.stop()
+	target.p.keys.Lock()
+	old := target.store
+	old.Database = filepath.Join(t.TempDir(), "older.db")
+	mustInference(t, persistence.RestoreBackup(ctx, snapshot, old.Database))
+	for i, store := range []receiptStore{old, target.store} {
+		p := store.reopen(t)
+		l, e := net.Listen("tcp", "127.0.0.1:0")
+		mustInference(t, e)
+		server := httpapi.ServeWorkerListener(l, t.TempDir(), p.db, p.keys)
+		e = syncAt(l.Addr().String())
+		mustInference(t, server.Close())
+		mustInference(t, p.db.Close())
+		p.keys.Lock()
+		if i == 0 {
+			if !errors.Is(e, persistence.ErrQueueAhead) || errors.Is(e, httpapi.ErrDenied) {
+				t.Error("expected queue disagreement without membership denial", e)
+			}
+		} else {
+			mustInference(t, e)
+		}
+		check()
 	}
 }

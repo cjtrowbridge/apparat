@@ -10,7 +10,8 @@ Persistence code must expose application-level repositories and must not leak ra
 
 - `dependencies.go`: Records the package dependency boundary.
 
-- `backup.go`: Produces consistent SQLite snapshots and validates disposable restores.
+- `backup.go`: Produces consistent SQLite snapshots and validates disposable restores. Both operations require an unused database path without existing SQLite recovery files.
+- `backup_test.go`: TestBackupDestinationRecoveryFiles verifies refusal and preservation of WAL, shared memory and rollback journals for both operations in disposable directories. TestRestoreWithCommittedWAL leaves conflicting pages intact and verifies the original value in a clean restore.
 
 - `cluster.go`: Persists cluster device profiles, change records and cursors in SQLite.
 
@@ -38,7 +39,7 @@ Persistence code must expose application-level repositories and must not leak ra
 
 - `projects.go`: owns the schema-v6 registry and account preferences. Removing a registration only deletes its SQLite row.
 
-workspace.go owns migration 7 and stores project-scoped drafts, local pending messages and run outcomes. Unregistering a project cascades to its workspace records.
+workspace.go owns migration 7 and stores project-scoped drafts, local pending messages and run outcomes. Unregistering a project cascades to its workspace records. MarkOutputRemoved commits a conditional completed-run transition and local_runtime cleanup marker together. PendingOutputs reads 64 markers at a time independent of registration. FinishOutputRemoval clears one after the owner has checked all completed references. TestOutputRemovalBoundaries in internal/app exercises both transaction failures.
 
 - `workspace.go`: Stores owner-local drafts, pending chat messages and manual run outcomes.
 
@@ -48,14 +49,14 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `claim_test.go`: Verifies target substitution fails and competing first claims produce one approved admin.
 - `policy.go`: Migration 11 and signed administrative policy transactions. Replicas verify the authority, actor, revision and previous hash before applying changes. The last administrator cannot be removed.
 - `policy_sync.go`: Rebuilds committed policy heads from SQLite on startup, checks admin visibility on every request and pages at most 64 events. An up-to-date authorized caller avoids reading the event table. A backlog must progress through contiguous stored revisions, receipt hashes and the advertised head. TestOnlyOneOwner hides and restores the disposable event table and simulates a missing receipt.
-- `claimed_workers.go`: Preserves migration 12 and stores the authenticated worker fingerprint and address for reconnection. RouteWorkers projects active pins, endpoints and the local reader’s roster for one cluster. It shares the retirement filter with WorkerSummaries and never loads presentation counters.
-- `admission.go`: Migration 13 and dual-key user registration. Unknown users start pending on open nodes. Blocked users and revoked device keys cannot obtain service access.
+- `claimed_workers.go`: Preserves migration 12 and stores the authenticated worker fingerprint and address for reconnection. WorkerSummaries joins the reader’s reset marker with its signed replica to distinguish denied access from first contact. TestQueueSnapshotWithdrawalDuringCatchup in pool_tasks_test.go checks the worker and device boundaries and a replacement snapshot. RouteWorkers projects active pins, endpoints and the local reader’s roster for one cluster. It shares the retirement filter with WorkerSummaries and never loads presentation counters.
+- `admission.go`: Login keeps explicit denial and missing registration distinct from SQLite failure. TestWorkspaceSessionBoundary exercises the HTTP boundary. Migration 13 and dual-key user registration. Unknown users start pending on open nodes. Blocked users and revoked device keys cannot obtain service access.
 - `pool_tasks.go`: Migration 14 creates one task table across pools, an attempt history, artifact references and ordered per-pool revisions. Hash-text admission checks membership, dispatch rechecks current grants, and stale or cancelled leases cannot commit results.
-- `pool_task_views.go`: Checks current admission and device authorization before returning a creator's task revisions or artifact reference. PendingHashCluster checks for queued or expired local jobs without opening an idle write transaction. LeaseHash checks current authority again under the queue lock.
+- `pool_task_views.go`: QueueAfter reports ErrQueueAhead only after verifying pool access. The sync handler returns a conflict so the console retains its signed history. Checks current admission and device authorization before returning a creator's task revisions or artifact reference. PendingHashCluster checks for queued or expired local jobs without opening an idle write transaction. LeaseHash checks current authority again under the queue lock.
 - `pool_tasks_test.go`: Covers denied pool access, duplicate submissions, expired leases, stale completion, result integrity and cross-user visibility. TestSignedCompletionAfterRestart reopens SQLite, retries a signed completion after lease expiry and checks both current and stale cursors after device revocation. TestQueueSnapshotWithdrawalDuringCatchup interleaves a newly cached page with withdrawal and checks a subsequent grant starts fresh.
-- `queue_heads.go`: Hydrates per-user pool cursors on startup and publishes new heads after commit. A synchronized reader checks its current grant and cached cursor without reading the event journal.
+- `queue_heads.go`: Preserve read errors separately from an explicit refusal before consulting the per-user cursor. Hydrates per-user pool cursors on startup and publishes new heads after commit. A synchronized reader checks its current grant and cached cursor without reading the event journal.
 - `governance_view.go`: Reads the current cluster authority, admission switch, signed user profiles and pool memberships for a currently approved administrator in a single read transaction.
-- `replica.go`: Builds reader-specific governance snapshots, checks device signatures, hydrates the in-memory view revision, and reads per-pool local cursors.
+- `replica.go`: ReadReplica maps absent membership to denial and propagates failed reads separately. Builds reader-specific governance snapshots, checks device signatures, hydrates the in-memory view revision, and reads per-pool local cursors.
 - `replica_apply.go`: Applies signed snapshots and reader-specific queue pages in SQLite transactions. Cursors and data advance together. A changed role replaces the cached view and removes inaccessible pools. Pool removal uses the signed pool list against all committed rows for this worker, user and device, including rows added after the request began. ForgetReplica clears per-reader transfer projections along with policy, queue and inventory. TestTransferReplicaAndMaintenance in database_test.go checks literal fingerprint matching and independent scopes. A local reset marker in SyncCursor is omitted from JSON. TestQueueSnapshotWithdrawalDuringCatchup in pool_tasks_test.go and checkDelayedInitialView in database_test.go exercise requests crossing withdrawal while the reader is empty and after reapproval at the same revision.
 - `replica_policy.go`: Verifies proposal signatures, authority signatures, owner handoff, revision ordering, and chain hashes before committing a page of admin receipts locally.
 - `groups.go`: Applies signed group creation and membership changes. Pool access queries use the same expanded grants for individual and group principals.

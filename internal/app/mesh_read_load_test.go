@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net"
 	"os"
 	"slices"
@@ -321,4 +322,60 @@ func TestMeshPendingWithdrawal(t *testing.T) {
 			change(bridge, last.DeviceFingerprint(), "active")
 		}
 	}
+}
+
+// Check both receiving relays independently. Every connection goes to a
+// disposable listener, including when a target is not a worker fingerprint.
+func checkHopAdmission(t *testing.T, from, to *Runtime, w domain.ClusterDevice, addr net.Addr, previous []string) {
+	t.Helper()
+	_, binding, err := from.Personal.Credentials(from.Keys.Public())
+	mustInference(t, err)
+	_, different, err := from.Personal.Credentials(to.Keys.Public())
+	mustInference(t, err)
+	local := from.DeviceFingerprint()
+	peer := to.DeviceFingerprint()
+	d := from.meshDirectory(t.Context(), w.Cluster)
+	sequence := 0
+	request := func() meshRequest {
+		sequence++
+		return meshRequest{
+			Version: 1, Cluster: w.Cluster, Target: w.Fingerprint,
+			Path: append(slices.Clone(previous), local), Binding: binding,
+			Nonce:   fmt.Sprintf("%016x%016x", len(previous)+1, sequence),
+			Expires: time.Now().Unix() + 9,
+		}
+	}
+	check := func(label string, q meshRequest, allowed bool) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)
+		defer cancel()
+		conn, err := from.meshHop(ctx, q, d, peer, addr.String(), "test")
+		if conn != nil {
+			_ = conn.Close()
+		}
+		if ctx.Err() != nil || (err == nil) != allowed || (conn != nil) != allowed {
+			t.Fatalf("hop %d %s expected admission %t, got %v", len(previous)+1, label, allowed, err)
+		}
+	}
+	initial := request()
+	check("original", initial, true)
+	check("duplicate", initial, false)
+	for _, target := range []string{"other", "127.0.0.1", "127.0.0.1:11434", "http://localhost", peer, local} {
+		q := request()
+		q.Target = target
+		check("destination", q, false)
+	}
+	q := request()
+	q.Binding = different
+	check("different device", q, false)
+	q = request()
+	q.Cluster = "other"
+	check("other cluster", q, false)
+	q = request()
+	q.Path = []string{peer, local}
+	check("cycle", q, false)
+	q = request()
+	q.Path = []string{w.Fingerprint}
+	check("wrong sender", q, false)
+	check("fresh", request(), true)
 }

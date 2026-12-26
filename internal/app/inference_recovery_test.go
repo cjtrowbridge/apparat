@@ -357,3 +357,27 @@ func TestModelWatchMigration(t *testing.T) {
 	newPool.observer.slot(false)
 	wait(false, 3*time.Second)
 }
+
+// Stop between the durable local ownership grant and the first provider call.
+func sealLocalGrant(t *testing.T, owner inferenceFixture, roster domain.InferenceRoster, job domain.InferenceJob) domain.InferenceClaim {
+	t.Helper()
+	id := job.Packet.Job
+	c := domain.InferenceClaim{Job: id, Revision: roster.Revision(), Digest: domain.InferenceDigest(job), Executor: owner.peer.ID, Attempt: id}
+	voters := claimVoters(roster, job.Owner, owner.peer.ID)
+	for _, step := range []struct{ op, state string }{{"confirm", "reserved"}, {"own", "owned"}} {
+		replies := owner.p.fanout(t.Context(), voters, domain.InferenceCommand{Operation: step.op, Claim: c})
+		if !allReplies(voters, replies, c, step.state) {
+			t.Fatal("missing local grant", step.op)
+		}
+	}
+	return c
+}
+
+func checkRestoredGrant(t *testing.T, p *inferencePool, claim domain.InferenceClaim) {
+	t.Helper()
+	row, err := p.db.InferenceRecord(t.Context(), claim.Job)
+	mustInference(t, err)
+	if row.Claim != claim || row.Output == nil || row.Output.Text != "OK" {
+		t.Fatal("restored owner lost the sealed grant or result", row.State)
+	}
+}

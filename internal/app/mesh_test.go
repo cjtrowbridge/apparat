@@ -135,6 +135,8 @@ func TestMeshReconnect(t *testing.T) {
 		t.Fatal("two-hop device mismatch")
 	}
 	checkDistance(t, &n, w.Cluster, w.Fingerprint, b.peer.ID, 2)
+	checkHopAdmission(t, &n, &first, w, replacement.Addr(), nil)
+	checkHopAdmission(t, &first, &relay, w, next.Addr(), []string{n.DeviceFingerprint()})
 	n.mesh.fixture[b.peer.ID] = next.Addr().String()
 	_, err = client.WhoAmI(ctx)
 	if err == nil {
@@ -236,8 +238,7 @@ func routeFixtureClients(t *testing.T, user *identity.Personal, key *identity.Se
 	return &n, &b
 }
 
-// An offline GUI directory must not become a device grant by accident.
-// A separately authorized daemon path can later satisfy the positive case.
+// An offline GUI directory grants no transit.
 func TestMeshNoImplicitTransit(t *testing.T) {
 	node := &Runtime{}
 	directory := node.meshDirectory(t.Context(), "cluster")
@@ -249,8 +250,7 @@ func TestMeshNoImplicitTransit(t *testing.T) {
 	}
 }
 
-// Reopen the worker on a different port with the original database and keys.
-// Only the discovery answer is simulated. Both endpoints require pinned TLS.
+// Only discovery is simulated. The reopened worker retains its keys and database.
 func TestMeshWorkerPortRecovery(t *testing.T) {
 	ctx := t.Context()
 	user := identity.NewPersonal(t.TempDir())

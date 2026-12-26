@@ -11,6 +11,9 @@ import (
 	"time"
 )
 
+// ErrQueueAhead indicates an authorized reader has seen a later transition.
+var ErrQueueAhead = errors.New("saved queue position is ahead of this worker. Check the owner database before retrying")
+
 type QueueChange struct {
 	Revision, Fence, Changed int64
 	ID, State                string
@@ -38,7 +41,7 @@ func (db *DB) QueueAfter(ctx context.Context, a Access, pool string, after int64
 		return []QueueChange{}, nil
 	}
 	if after > head {
-		return nil, errors.New("unknown queue cursor")
+		return nil, ErrQueueAhead
 	}
 	rows, err := tx.QueryContext(ctx, `SELECT revision,task,state,fence,changed_ms FROM pool_queue_events
 	WHERE cluster=? AND pool=? AND creator=? AND revision>? ORDER BY revision LIMIT 64`, a.Cluster, pool, a.User, after)

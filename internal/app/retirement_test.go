@@ -3,8 +3,11 @@
 package app
 
 import (
+	"context"
+	"encoding/json"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -190,5 +193,208 @@ func checkOfflineMarker(t *testing.T, a, b inferenceFixture, r domain.InferenceR
 			mustInference(t, db.Integrity(ctx))
 			mustInference(t, db.Close())
 		}
+	}
+}
+
+// Only the surviving peer sees the signed change while the owner is down.
+// Start the owner's normal participation watcher without exposing a listener.
+func TestStaleOwnerParticipation(t *testing.T) {
+	for _, state := range []string{"watcher", "queued", "owned", "removed-owner"} {
+		t.Run(state, func(t *testing.T) {
+			checkStaleOwner(t, state)
+		})
+	}
+}
+
+func checkStaleOwner(t *testing.T, state string) {
+	t.Helper()
+	hasJob := state != "watcher"
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	owner := workerFixture(t, actor.person, actor.device, provider.port)
+	witness := workerFixture(t, actor.person, actor.device, provider.port)
+	gone := workerFixture(t, actor.person, actor.device, provider.port)
+	old := domain.InferenceRoster{Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer, witness.peer, gone.peer}}
+	mustInference(t, owner.p.install(ctx, old))
+	mustInference(t, witness.p.install(ctx, old))
+	var sealed domain.InferenceClaim
+	if hasJob {
+		provider.release()
+		sealed = admitRestoredJob(t, owner, old, state != "queued")
+	}
+	owner.stop()
+	gone.stop()
+	snapshot := filepath.Join(t.TempDir(), "owner.db")
+	mustInference(t, owner.p.db.Backup(ctx, snapshot))
+	mustInference(t, owner.p.db.Close())
+	owner.p.keys.Lock()
+
+	target := gone.peer.ID
+	if state == "removed-owner" {
+		target = owner.peer.ID
+	}
+	edit := identity.PolicyEdit{Kind: "device_participation", Cluster: old.Cluster, Target: target, ID: commandID(), Base: 1, Value: "retired"}
+	change, err := actor.person.Propose(actor.device, edit)
+	mustInference(t, err)
+	_, err = witness.c.Participation(ctx, &change)
+	mustInference(t, err)
+	current := witness.p.votingRoster()
+	if len(current.Peers) != 2 || current.Revision() == old.Revision() {
+		t.Fatal("witness did not record the new membership")
+	}
+
+	store := owner.store
+	store.Database = filepath.Join(t.TempDir(), "recovered.db")
+	mustInference(t, persistence.RestoreBackup(ctx, snapshot, store.Database))
+	p := store.reopen(t)
+	if p.votingRoster().Revision() != old.Revision() {
+		t.Fatal("expected a stale snapshot")
+	}
+	if state == "removed-owner" {
+		checkRemovedOwner(t, p, store, sealed, provider)
+		return
+	}
+	var starts int32
+	if hasJob {
+		isolated := old
+		isolated.Peers = []domain.InferencePeer{owner.peer, witness.peer, gone.peer}
+		isolated.Peers[1].Address = owner.peer.Address
+		mustInference(t, p.install(ctx, isolated))
+		if p.dispatchNext(ctx) || provider.calls.Load() != 0 || p.votingRoster().Revision() != old.Revision() {
+			t.Fatal("isolated owner provider calls and membership change", provider.calls.Load(), p.votingRoster().Revision() != old.Revision())
+		}
+		mustInference(t, p.install(ctx, old))
+		if p.dispatchNext(ctx) || provider.calls.Load() != 0 || p.votingRoster().Revision() != current.Revision() {
+			t.Fatal("expected membership refresh without execution")
+		}
+		if !p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+			t.Fatal("expected one start after convergence")
+		}
+		starts = 1
+	} else {
+		watch, cancel := context.WithTimeout(ctx, 10*time.Second)
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			p.watchParticipation(watch)
+		}()
+		for watch.Err() == nil && p.votingRoster().Revision() != current.Revision() {
+			time.Sleep(10 * time.Millisecond)
+		}
+		cancel()
+		<-done
+	}
+	for attempt := range 2 {
+		if attempt == 1 {
+			p = store.reopen(t)
+		}
+		if p.votingRoster().Revision() != current.Revision() {
+			t.Fatal("membership failed to converge", attempt)
+		}
+		changes, err := p.db.DeviceParticipation(ctx, old.Cluster)
+		mustInference(t, err)
+		if len(changes) != 1 || changes[0].Edit != edit || !changes[0].Valid() {
+			t.Fatal("signed withdrawal did not survive recovery")
+		}
+		mustInference(t, p.install(ctx, old))
+		if p.votingRoster().Revision() != current.Revision() || p.dispatchNext(ctx) || provider.calls.Load() != starts {
+			t.Fatal("an old registration revived a withdrawn peer or ran work")
+		}
+		if state == "owned" {
+			checkRestoredGrant(t, p, sealed)
+		}
+		mustInference(t, p.db.Integrity(ctx))
+		mustInference(t, p.db.Close())
+		p.keys.Lock()
+	}
+}
+
+// Catch up a recovered replica before activating it. Only the original owner serves.
+func TestRestoredReplicaRejoin(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	provider.release()
+	owner := workerFixture(t, actor.person, actor.device, provider.port)
+	replica := workerFixture(t, actor.person, actor.device, provider.port)
+	r := domain.InferenceRoster{Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer, replica.peer}}
+	id, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	model := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}
+	packet := domain.ChatRequest{ChatAddress: domain.ChatAddress{Session: id, Turn: id}, Job: id, Model: model, MaxOutputTokens: 128, Messages: []domain.ChatMessage{{Role: "user", Text: "Reply OK."}}}
+	job := domain.InferenceJob{Owner: owner.peer.ID, User: actor.person.Fingerprint(), Revision: r.Revision(), Pool: "Chat Pool", Packet: packet}
+	for _, w := range []inferenceFixture{owner, replica} {
+		mustInference(t, w.p.install(ctx, r))
+		mustInference(t, w.p.admit(ctx, job))
+	}
+	replica.stop()
+	snapshot := filepath.Join(t.TempDir(), "old.db")
+	mustInference(t, replica.p.db.Backup(ctx, snapshot))
+	mustInference(t, replica.p.db.Close())
+	replica.p.keys.Lock()
+	change := identity.PolicyEdit{Kind: "device_participation", Cluster: r.Cluster, Target: replica.peer.ID, ID: commandID(), Base: 1, Value: "paused"}
+	pause, err := actor.person.Propose(actor.device, change)
+	mustInference(t, err)
+	_, err = owner.c.Participation(ctx, &pause)
+	mustInference(t, err)
+	if !owner.p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("owner did not finish alone")
+	}
+	original, err := owner.p.db.InferenceRecord(ctx, id)
+	mustInference(t, err)
+	peers, err := json.Marshal([]domain.InferencePeer{owner.peer})
+	mustInference(t, err)
+	change.ID, change.Base, change.Value, change.Service = commandID(), 2, "joining", string(peers)
+	join, err := actor.person.Propose(actor.device, change)
+	mustInference(t, err)
+	_, err = owner.c.Participation(ctx, &join)
+	mustInference(t, err)
+	change.ID, change.Base, change.Value, change.Service = "play-"+join.Edit.ID, 3, "active", join.Edit.ID
+	play, err := actor.person.Propose(actor.device, change)
+	mustInference(t, err)
+	store := replica.store
+	store.Database = filepath.Join(t.TempDir(), "recovered.db")
+	mustInference(t, persistence.RestoreBackup(ctx, snapshot, store.Database))
+	p := store.reopen(t)
+	mustInference(t, p.db.SaveParticipation(ctx, join, true))
+	mustInference(t, p.RefreshParticipation(ctx))
+	owner.p.keys.Lock()
+	if p.PrepareRejoin(ctx, play) == nil || p.db.SaveParticipation(ctx, play, true) == nil || p.dispatchNext(ctx) {
+		t.Fatal("replica activated without the ledger")
+	}
+	mustInference(t, p.db.Close())
+	p.keys.Lock()
+	mustInference(t, owner.p.keys.Unlock(""))
+	p = store.reopen(t)
+	pending, err := p.db.InferenceRecord(ctx, id)
+	mustInference(t, err)
+	if pending.State != "queued" || pending.Output != nil || p.db.SaveParticipation(ctx, play, true) == nil {
+		t.Fatal("interrupted catch-up lost the job or permitted activation after reopen")
+	}
+	mustInference(t, p.PrepareRejoin(ctx, play))
+	for step := range 3 {
+		if step > 0 {
+			p = store.reopen(t)
+		}
+		if step == 1 {
+			mustInference(t, p.db.SaveParticipation(ctx, play, true))
+			mustInference(t, p.RefreshParticipation(ctx))
+			_, err = owner.c.Participation(ctx, &play)
+			mustInference(t, err)
+		}
+		paused, e := p.db.IsPaused(ctx, r.Cluster, replica.peer.ID)
+		mustInference(t, e)
+		if paused != (step == 0) || step > 0 && p.votingRoster().Revision() != owner.p.votingRoster().Revision() {
+			t.Fatal("unexpected participation after catch-up", step)
+		}
+		row, e := p.db.InferenceRecord(ctx, id)
+		mustInference(t, e)
+		if row.State != "finished" || row.Claim != original.Claim || row.Output == nil || domain.InferenceDigest(row.Output) != domain.InferenceDigest(original.Output) || p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+			t.Fatal("recovered receipt lost or replayed", step)
+		}
+		mustInference(t, p.db.Integrity(ctx))
+		mustInference(t, p.db.Close())
+		p.keys.Lock()
 	}
 }

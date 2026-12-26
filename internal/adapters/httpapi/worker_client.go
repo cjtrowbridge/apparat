@@ -178,6 +178,12 @@ func (c *WorkerClient) call(ctx context.Context, method, path string, input, out
 		}
 		return ErrDenied
 	}
+	if path == "/v1/sync" && resp.StatusCode == http.StatusConflict {
+		return persistence.ErrQueueAhead
+	}
+	if resp.StatusCode == http.StatusServiceUnavailable && (path == "/v1/sync" || path == "/v1/auth" || path == "/v1/inventory") {
+		return domain.ErrUnavailable
+	}
 	if resp.StatusCode == http.StatusLocked {
 		return errors.New("worker participation is paused or could not be verified. Check Cluster → Devices before retrying")
 	}

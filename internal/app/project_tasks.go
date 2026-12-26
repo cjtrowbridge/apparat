@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -53,8 +54,10 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 		if !domain.ValidID(q.ID) {
 			return v, errors.New("choose a valid run ID")
 		}
+		n.artifactMu.Lock()
 		kind, data, lookup := n.database.ProjectEntry(ctx, q.ProjectID, q.ID)
 		if lookup == nil && kind == "run" {
+			defer n.artifactMu.Unlock()
 			var run artifactRun
 			err = json.Unmarshal([]byte(data), &run)
 			if err != nil {
@@ -66,7 +69,7 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 			if run.State != "completed" {
 				return v, errors.New("run state: " + run.State)
 			}
-			if len(run.Digest) != 64 || strings.ContainsAny(run.Digest, "/\\") {
+			if !validOutputDigest(run.Digest) {
 				return v, errors.New("invalid artifact metadata")
 			}
 			if q.Action == "delete-artifact" || run.Expires > 0 && time.Now().Unix() >= run.Expires {
@@ -75,19 +78,13 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 					run.State = "deleted"
 				}
 				data, _ := json.Marshal(run)
-				err = n.database.UpdateRun(ctx, q.ProjectID, q.ID, string(data))
+				err = n.database.MarkOutputRemoved(ctx, q.ProjectID, q.ID, run.Digest, string(data))
 				if err != nil {
 					return v, err
 				}
-				used, err := n.database.ArtifactInUse(ctx, run.Digest)
+				err = n.finishOutputRemoval(ctx, run.Digest)
 				if err != nil {
-					return v, err
-				}
-				if !used {
-					err = os.Remove(filepath.Join(n.config.ArtifactsDir, run.Digest))
-					if err != nil && !errors.Is(err, os.ErrNotExist) {
-						return v, err
-					}
+					return v, errors.New("output retired, cleanup pending. Reopen Run history and restart the owner to retry cleanup")
 				}
 				v.Report = "Artifact " + run.State
 				return v, nil
@@ -107,6 +104,7 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 			v.Report = "Verified " + run.Path + "\n" + string(b)
 			return v, nil
 		}
+		n.artifactMu.Unlock()
 		if lookup != nil && !errors.Is(lookup, sql.ErrNoRows) {
 			return v, lookup
 		}
@@ -203,6 +201,9 @@ func (n *Runtime) projectTask(ctx context.Context, location string, q domain.Wor
 	} else {
 		file, err = n.workspaceFile(ctx, location, read)
 	}
+	// A new reference must become durable before cleanup can inspect it.
+	n.artifactMu.Lock()
+	defer n.artifactMu.Unlock()
 	if err == nil {
 		err = ctx.Err()
 	}
@@ -269,4 +270,73 @@ func publishArtifact(dir, digest, body string) error {
 	}
 	// The runtime owns this private directory and serializes workspace writes.
 	return os.Rename(f.Name(), target)
+}
+
+func validOutputDigest(digest string) bool {
+	if len(digest) != 64 || strings.ToLower(digest) != digest {
+		return false
+	}
+	_, err := hex.DecodeString(digest)
+	return err == nil
+}
+
+// Called under artifactMu or during exclusive startup before serving requests.
+func (n *Runtime) finishOutputRemoval(ctx context.Context, digest string) error {
+	if !validOutputDigest(digest) {
+		return errors.New("invalid pending output")
+	}
+	used, err := n.database.ArtifactInUse(ctx, digest)
+	if err != nil {
+		return err
+	}
+	if !used {
+		path := filepath.Join(n.config.ArtifactsDir, digest)
+		info, err := os.Lstat(path)
+		if err == nil {
+			if !info.Mode().IsRegular() || info.Size() > domain.WorkspaceTextLimit {
+				return errors.New("unexpected output file")
+			}
+			f, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			data, err := io.ReadAll(io.LimitReader(f, domain.WorkspaceTextLimit+1))
+			err = errors.Join(err, f.Close())
+			if err != nil || projectgit.Digest(string(data)) != digest {
+				return errors.New("unexpected output contents")
+			}
+			err = os.Remove(path)
+			if err != nil && !errors.Is(err, os.ErrNotExist) {
+				return err
+			}
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+	}
+	return n.database.FinishOutputRemoval(ctx, digest)
+}
+
+func (n *Runtime) resumeOutputRemoval(ctx context.Context) {
+	failed := false
+	after := ""
+	for {
+		list, err := n.database.PendingOutputs(ctx, after)
+		if err != nil {
+			failed = true
+			break
+		}
+		for _, digest := range list {
+			err = n.finishOutputRemoval(ctx, digest)
+			if err != nil {
+				failed = true
+			}
+			after = digest
+		}
+		if len(list) < 64 {
+			break
+		}
+	}
+	if failed {
+		_ = n.RecordLastRun("error", "workspace", "output_cleanup_pending", "task output cleanup pending", nil)
+	}
 }

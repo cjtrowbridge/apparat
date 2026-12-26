@@ -6,13 +6,21 @@
 package app
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/localclient"
+	"github.com/cjtrowbridge/apparat/internal/adapters/projectgit"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
@@ -163,5 +171,169 @@ func TestAttachedPagedHistoryHandoff(t *testing.T) {
 	other, err := second.SavedPlanningView(ctx, "foreign", selected, true)
 	if err == nil || other.Session != nil || len(other.Headers) != 0 {
 		t.Fatal("different owner received saved history")
+	}
+}
+
+// Stall a runtime reader while an attached display follows the same PTY.
+// The next update on release must be the latest screen, never a backlog.
+func TestAttachedTerminalSlowReader(t *testing.T) {
+	requireMeshTerminal(t)
+	n, _, _, id, _, _ := meshWorkspace(t)
+	display, _ := attachFixture(t, n, displayRoot(t))
+	session, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
+	var wg sync.WaitGroup
+	defer func() {
+		cancel()
+		wg.Wait()
+	}()
+	call := func(action, arg string) {
+		t.Helper()
+		_, e := n.Workspace(ctx, domain.WorkspaceRequest{ProjectID: id, ID: session, Path: ".", Action: action, Argument: arg})
+		mustInference(t, e)
+	}
+	call("terminal-start", "")
+	slow, fast := make(chan string), make(chan string)
+	release := make(chan struct{})
+	send := func(ch chan string, frame *domain.WorkspaceView) {
+		if frame == nil {
+			return
+		}
+		select {
+		case ch <- frame.Report:
+		case <-ctx.Done():
+		}
+	}
+	next := func(ch chan string) string {
+		t.Helper()
+		select {
+		case report := <-ch:
+			return report
+		case <-ctx.Done():
+			t.Fatal("reader stalled")
+			return ""
+		}
+	}
+	wg.Go(func() {
+		_ = n.WatchDirectory(ctx, id, ".", session, func(v *domain.WorkspaceView) {
+			send(slow, v)
+			select {
+			case <-release:
+			case <-ctx.Done():
+			}
+		})
+	})
+	next(slow)
+	wg.Go(func() {
+		_ = display.WatchDirectory(ctx, id, ".", session, func(v *domain.WorkspaceView) {
+			send(fast, v)
+		})
+	})
+	next(fast)
+	step := func(i int) {
+		t.Helper()
+		call("terminal-input", "printf 'screen-%d\\n' $((++seen))\r")
+		for !strings.Contains(next(fast), fmt.Sprintf("screen-%d", i)) {
+		}
+	}
+	for i := 1; i <= 5; i++ {
+		step(i)
+	}
+	close(release)
+	if !strings.Contains(next(slow), "screen-5") {
+		t.Fatal("slow reader received superseded output")
+	}
+	step(6)
+	for !strings.Contains(next(slow), "screen-6") {
+	}
+	call("terminal-stop", "")
+}
+
+// Drop the first response bytes after the fixture file changes. The
+// connection carries TLS throughout and no request content is inspected.
+type lostSaveReply struct {
+	net.Conn
+	file    string
+	dropped *atomic.Bool
+}
+
+func (c *lostSaveReply) Read(buf []byte) (int, error) {
+	n, err := c.Conn.Read(buf)
+	if n > 0 {
+		data, e := os.ReadFile(c.file)
+		if e == nil && string(data) == "applied" {
+			c.dropped.Store(true)
+			_ = c.Close()
+			return 0, net.ErrClosed
+		}
+	}
+	return n, err
+}
+
+func TestWorkspaceReplyAfterCommit(t *testing.T) {
+	for _, mode := range []string{"runtime", "attached"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx := t.Context()
+			n, primary, owner, id, checkout, dir := meshWorkspace(t)
+			file := filepath.Join(checkout, "marker")
+			mustInference(t, os.WriteFile(file, []byte("initial"), 0600))
+			call, disconnect := workspaceConnection(t, n, mode == "attached", displayRoot(t))
+			read := domain.WorkspaceRequest{Action: "read", ProjectID: id, Path: "marker"}
+			before, err := call(ctx, read)
+			mustInference(t, err)
+			var dropped atomic.Bool
+			dial := func(ctx context.Context, _, _ string) (net.Conn, error) {
+				conn, e := n.meshDial(ctx, owner.c.Access.Cluster, owner.peer.ID)
+				if e != nil {
+					return nil, e
+				}
+				return &lostSaveReply{conn, file, &dropped}, nil
+			}
+			client, err := httpapi.OpenRoutedWorker(ctx, "127.0.0.1:1", owner.peer.ID, n.Personal, n.Keys, dial)
+			mustInference(t, err)
+			cache := &n.workspaceConnection
+			cache.mu.Lock()
+			for key, item := range cache.entries {
+				if item.client.Worker == owner.peer.ID {
+					item.client = client
+					cache.entries[key] = item
+				}
+			}
+			cache.mu.Unlock()
+			save := read
+			save.Action, save.Base, save.Text = "save", before.Base, "applied"
+			save.ID, err = domain.NewID(time.Now(), nil)
+			mustInference(t, err)
+			_, err = call(ctx, save)
+			if err == nil || !dropped.Load() {
+				t.Fatal("expected lost reply after owner write")
+			}
+			disconnect()
+			user := client.Access.User
+			_, body, op, found, err := n.database.RemoteDraft(ctx, user, id, read.Path)
+			mustInference(t, err)
+			if !found || body != save.Text || op != save.ID {
+				t.Fatal("lost pending save")
+			}
+			retry, closeRetry := workspaceConnection(t, n, mode == "attached", displayRoot(t))
+			defer closeRetry()
+			n.invalidateWorkerClient(client)
+			primary.Keys.Lock()
+			backup := addBackupRelay(t, n, owner, n.Personal, dir)
+			defer backup.Keys.Lock()
+			mustInference(t, os.WriteFile(file, []byte("independent"), 0600))
+			save.ID, err = domain.NewID(time.Now(), nil)
+			mustInference(t, err)
+			reply, err := retry(ctx, save)
+			mustInference(t, err)
+			data, err := os.ReadFile(file)
+			mustInference(t, err)
+			_, _, _, found, err = n.database.RemoteDraft(ctx, user, id, read.Path)
+			mustInference(t, err)
+			if found || string(data) != "independent" || reply.Base != projectgit.Digest(save.Text) {
+				t.Fatal("pending, changed, wrong receipt digest", found, string(data) != "independent", reply.Base != projectgit.Digest(save.Text))
+			}
+		})
 	}
 }

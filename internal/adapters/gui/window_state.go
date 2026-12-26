@@ -6,6 +6,7 @@ package gui
 
 import (
 	"context"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/hajimehoshi/ebiten/v2"
 	"log/slog"
@@ -18,7 +19,7 @@ type geometryStore interface {
 }
 type windowTracker struct {
 	store           geometryStore
-	latest, saved   domain.WindowState
+	latest, settled domain.WindowState
 	changed         time.Time
 	pending         chan error
 	writing         domain.WindowState
@@ -59,7 +60,7 @@ func (g *Game) restoreWindow() {
 	ebiten.SetWindowPosition(max(0, min(w.X, mw-w.Width)), max(0, min(w.Y, mh-w.Height)))
 	g.window.maximizeOnStart = w.Maximized
 	g.window.latest = w
-	g.window.saved = w
+	g.window.settled = w
 }
 func (g *Game) resetWindow() {
 	if ebiten.IsWindowMaximized() {
@@ -105,36 +106,54 @@ func (g *Game) trackWindow() {
 	case err := <-t.pending:
 		t.pending = nil
 		if err == nil {
-			t.saved = t.writing
+			t.settled = t.writing
 		} else {
 			slog.Warn("window placement save failed")
 			t.changed = time.Now()
 		}
 	default:
 	}
-	if t.pending != nil || w == t.saved || time.Since(t.changed) < 500*time.Millisecond {
+	if t.pending != nil || w == t.settled || time.Since(t.changed) < 500*time.Millisecond {
 		return
 	}
+	t.startSave(w)
+}
+
+func (t *windowTracker) startSave(w domain.WindowState) {
 	result := make(chan error, 1)
 	t.pending = result
 	t.writing = w
 	store := t.store
 	go func() {
-		result <- store.SaveWindowState(context.Background(), w)
+		result <- settlePlacement(store, w)
 	}()
 }
+
+// A second display won this revision. Refresh the base for a future move
+// without moving either open window or retrying the losing rectangle.
+func settlePlacement(store geometryStore, w domain.WindowState) error {
+	ctx := context.Background()
+	err := store.SaveWindowState(ctx, w)
+	if errors.Is(err, domain.ErrWindowConflict) {
+		_, err = store.WindowState(ctx)
+	}
+	return err
+}
+
 func (g *Game) flushPlacement() {
 	t := &g.window
 	if t.pending != nil {
 		err := <-t.pending
 		if err == nil {
-			t.saved = t.writing
+			t.settled = t.writing
 		}
 		t.pending = nil
 	}
-	if t.store != nil && t.latest.Width > 0 && t.latest != t.saved {
-		err := t.store.SaveWindowState(context.Background(), t.latest)
-		if err != nil {
+	if t.store != nil && t.latest.Width > 0 && t.latest != t.settled {
+		err := settlePlacement(t.store, t.latest)
+		if err == nil {
+			t.settled = t.latest
+		} else {
 			slog.Warn("final window placement save failed")
 		}
 	}

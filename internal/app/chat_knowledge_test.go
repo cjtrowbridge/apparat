@@ -93,6 +93,7 @@ func TestKnowledge(t *testing.T) {
 			"lifecycle":                                "offline generation selection",
 			"nodes/mesh":                               "One selection per interface enables incoming connections and authenticated Apparat transit",
 			"nodes/troubleshooting":                    "setup from scratch",
+			"networking/troubleshooting":               "The warning survives restart",
 			"queues":                                   "eligible executor",
 			"queues/recovery":                          "Do not duplicate",
 		} {

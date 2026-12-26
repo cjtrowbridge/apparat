@@ -49,15 +49,34 @@ func boundQueueReply(queues map[string][]persistence.QueueChange) error {
 	return nil
 }
 
+// A 403 purges the console's authorized replica. A worker behind the
+// reader or unable to read storage cannot establish a withdrawal.
+func syncReadError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, ErrDenied):
+		respond(w, http.StatusForbidden, map[string]string{"error": "access_denied"})
+	case errors.Is(err, persistence.ErrQueueAhead):
+		respond(w, http.StatusConflict, map[string]string{"error": "queue_cursor_ahead"})
+	default:
+		respond(w, http.StatusServiceUnavailable, map[string]string{"error": "sync_unavailable"})
+	}
+}
+
 func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access persistence.Access, keys *identity.Session) {
 	var cursor persistence.SyncCursor
 	if r.Method != http.MethodPost || !boundedJSON(w, r, &cursor) || len(cursor.Queues) > 32 {
 		respond(w, 400, map[string]string{"error": "invalid_sync_request"})
 		return
 	}
+	for _, after := range cursor.Queues {
+		if after < 0 {
+			respond(w, http.StatusBadRequest, map[string]string{"error": "invalid_sync_request"})
+			return
+		}
+	}
 	view, err := a.db.ReadReplica(r.Context(), access, identity.Fingerprint(keys.Public()), cursor.Revision, r.Header.Get("Apparat-Device-Directory") == "1")
 	if err != nil {
-		respond(w, 403, map[string]string{"error": "access_denied"})
+		syncReadError(w, err)
 		return
 	}
 	page := persistence.SyncPage{}
@@ -88,7 +107,7 @@ func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access pe
 		for pool, after := range cursor.Queues {
 			changes, err := a.db.QueueAfter(r.Context(), access, pool, after)
 			if err != nil {
-				respond(w, 403, map[string]string{"error": "access_denied"})
+				syncReadError(w, err)
 				return
 			}
 			if len(changes) > 0 {

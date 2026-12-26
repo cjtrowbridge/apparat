@@ -655,7 +655,7 @@ Stage 0.4–0.8 · [Six-minute Files watch](../../journal/2026-12-25.md#six-minu
 
 Stage 0.2–0.8 · [Two physical Files observers](../../journal/2026-12-25.md#two-physical-files-observers-and-withdrawal-on-02102) verified recovery in a fresh display on the existing desktop service. [Physical inventory outage](../../journal/2026-12-25.md#physical-inventory-outage-on-02102) covered loss and return of both transit services.
 
-Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.
+Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. [Live enrollment](../../journal/2026-12-26.md#physical-executor-assignment-scope) showed no assigned direct executor on any of the three workers. Physical role changes and independent inference counts remain open.
 
 M0, V06 and V17 · [Locked 0.2.104 Pixel](../../journal/2026-12-25.md#locked-pixel-and-project-pool-evidence-limits) averaged 0.80% of one core over 598 seconds. [Physical discovery](../../journal/2026-12-25.md#physical-discovery-on-overlapping-interfaces) distinguished same-subnet ambiguity from wrong-interface replies. No battery discharge or endpoint movement was measured.
 
@@ -722,3 +722,41 @@ M4–M5 and V09 · [Linux inventory contact after withdrawal](../../journal/2026
 V04, V14 and Stage 0.6 · [Partial history across three worker versions](../../journal/2026-12-26.md#mixed-versions-with-a-partial-queue-read) retained denial across process replacement and recovered each signed result check after regrant. Apply the history policy only after updating older workers. These were disposable upgrades.
 
 V07, V17 and Stage 0.2 · [Repeated Pixel discovery](../../journal/2026-12-26.md#pixel-discovery-across-repeated-background-transitions) withdrew the listener on Home and reopened it on six returns with the same process. The foreground and background controls used a locked personal identity.
+
+V07, V17 and Stage 0.2 · [Pixel screen sleep and locked wake](../../journal/2026-12-26.md#pixel-screen-sleep-and-locked-wake) removed discovery at both Dozing samples and kept it closed behind Android’s lock screen. Verify foreground recovery separately.
+
+M0, V07 and V17–21 · [Pixel baseline follow-up](../../docs/ui/pixel-baseline.md#follow-up-on-the-upgraded-pixel-4a) maps the original Projects, Cluster and Settings observations to subsequent physical checks. It separates registration changes from role changes and retains the fresh-install and post-unlock cases.
+
+### V04 and V14 · SQLite recovery destination
+
+- [x] ROADMAP Phase 8 backup and restore, daemon M7 and Stage 0.6 receipt recovery. A previously absent database can still have a prior transaction journal beside it. The released restore applied an unrelated committed WAL over a verified snapshot. Both backup and restore removed pre-existing rollback journals. Refuse destinations with a WAL, shared-memory file or rollback journal before SQLite opens them. Preserve every existing file, source digest and exclusive destination creation. Exercise released binaries, a real committed WAL, clean recovery, collisions and database checks. Update the database procedure and operator instructions. No changes to deployed data, schema or trust.
+
+### V04 and Stage 0.4–0.6 · Return from an older membership snapshot
+
+- [x] Restore one offline queue owner from before a peer withdrawal. Retain its original keys and shut down the original copy first. Check whether the production participation watcher learns the signed removal from the surviving worker without a client or manual replay, filters the old roster and retains the marker after reopening. Limit this check to private fixtures. Distinguish watcher recovery from a startup barrier.
+
+- [x] V04 and Stage 0.6. Exercise a queued local job before the watcher runs. Check isolation, a signed disagreement, one execution after convergence and no second execution on reopen.
+
+V04, V14 and Stage 0.4–0.6 · [Restored queue owner](../../journal/2026-12-26.md#stale-queue-owner-before-its-first-dispatch) learned a signed removal automatically and delayed queued local work until agreement. Other requests before reconciliation remain open. [SQLite recovery destinations](../../journal/2026-12-26.md#sqlite-recovery-files-at-an-otherwise-empty-destination) refused orphan recovery files in fixtures. [Both Linux candidates](../../journal/2026-12-26.md#02114-candidate-and-locked-projects-screen) passed all collision and cross-version checks. Pixel Projects remains blocked by the Android lock screen. Publication pending.
+
+- [x] Phase 10, V04 and Stage 0.6. Restore a queued replica from before a pause after the owner has finished locally. Verify the signed rejoin requires a reachable ledger, survives interruption and recovers the original receipt before activation without another provider start. Use isolated stores only.
+
+V04 and Stage 0.6 · [Signed rejoin after restore](../../journal/2026-12-26.md#restored-replica-with-an-interrupted-signed-rejoin) refused early activation across restart and recovered the original completion before readmission in isolation.
+
+M2–M3 and V01–03 · [Mixed Linux owner replacement](../../journal/2026-12-26.md#mixed-versions-during-desktop-owner-replacement) passed 36 concurrent status, exclusion and setup checks across two abrupt exits in isolation. The [complete candidate handbook](../../journal/2026-12-26.md#complete-candidate-handbook) matched all five binaries.
+
+### M2 and M4 · V03 placement after a second display writes
+
+- [x] ROADMAP universal daemon M2/M4, A04 and V03. Two attached Linux candidate windows twice left the second unable to save a later deliberate resize, even after closing the first. In internal/adapters/gui/window_state.go, settle a conflicting geometry write by rereading the current revision and dropping the superseded placement. Leave the owner's winning state untouched. Save only a subsequent change. Exercise delayed saves, reread failure, shutdown and two actual attached displays. Keep the daemon, public wire, action catalog and controls unchanged. Document in the GUI guide, private attachment procedure and journal.
+
+[Attached placement recovery](../../journal/2026-12-26.md#placement-rebuild-and-second-pixel-check) preserved the winning edit, accepted a later resize and restored it after restart on native amd64 and emulated ARM64. Pixel Projects and publication remain pending.
+
+V03 · [Pending resize across mixed-version owner loss](../../journal/2026-12-26.md#pending-resize-across-mixed-version-owner-loss) recovered on the still-open client after replacing a disposable 0.2.113 daemon with the candidate.
+
+V04 · [Denied readers after restart](../../journal/2026-12-26.md#denied-readers-after-restart) passed on two isolated consoles through both APIs. A fresh signed view restored access on a reopened reader. Delivery remains pending.
+
+V04, V14 and Stage 0.6 · [Restored local grant](../../journal/2026-12-26.md#restored-local-grant-before-provider-start) waited for membership agreement and ran once. A removed owner made zero provider calls across two starts. Both checks used disposable workers. Delivery remains pending.
+
+Stage 0.4–0.6, V04 and V14 · [Reader ahead of the owner](../../journal/2026-12-26.md#a-console-ahead-of-its-restored-queue-owner) reproduced a false denial and loss of cancellation history after an isolated rollback. Conflict, unavailable storage and genuine denial now have separate checks. [Packaged Linux checks](../../journal/2026-12-26.md#packaged-queue-recovery-and-membership-failures) passed on native amd64 and emulated ARM64, including two devices and three independent storage faults. Pixel Projects and publication remain pending.
+
+M0 and V01–02 · [Two relay states and local owner recovery](../../journal/2026-12-26.md#two-installed-relay-states-and-local-owner-recovery) checked installed Linux status with and without the device key available. Both stayed below the 50 ms p95 budget. Both amd64 clients met the budget against both owners in isolation. Three-client stale locator recovery passed across three abrupt exits in a disposable installation. Physical key recovery and candidate deployment remain open.
