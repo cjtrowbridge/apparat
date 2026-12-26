@@ -109,3 +109,7 @@ Global chat shows a checklist under each pending turn and a Show progress contro
 When the host provides offline message speech, the selected conversation row includes Play or Stop in the same focus sequence as Copy. Check TestChatSpeech and the controller map.
 
 The Verify row in content.go describes contributor checks requiring a development checkout. Viewing that row never runs a command. TestSettingsContentIncludesAllSections in the GUI package checks its rendered text.
+
+The Cluster inference tables keep attempt source and byte counts in the destination cell as read-only text. Progress updates do not add focus stops or command addresses. See TestMatrixAttemptDetails in the GUI adapter.
+
+Short Global conversations retain the session header in a scroll area and reserve the bottom row for the editor, Send and PTT. The existing actions and permission checks still own activation. Review the [controller map](../../docs/controller-map.md) for command review and terminal navigation.

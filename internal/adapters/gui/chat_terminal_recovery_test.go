@@ -7,11 +7,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
 	"io"
+	"os"
 	"testing"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 func TestTerminalRouteRecovery(t *testing.T) {
@@ -118,4 +121,84 @@ func TestTerminalRouteRecovery(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestGlobalTerminalViewport(t *testing.T) {
+	g := renderedChatFixture(t, 390, "")
+	a, pane := g.currentChatTerminal()
+	pane.selected, pane.state, pane.screen = "trial", "Running", "fixture output"
+	pane.host = "worker-0123456789012345678901234567890123456789012/01M7QZQGAVAVCRGVB7ET1A5QGV"
+	draft := g.composerDraft(a)
+	*draft = "keep draft"
+	for _, view := range []string{"terminal", "split"} {
+		pane.view = view
+		for _, size := range [][2]int{{736, 336}, {390, 462}, {360, 520}, {390, 844}} {
+			g.Layout(size[0], size[1])
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			rect := pane.surface.GetWidget().Rect
+			if rect.Dy() < 44 || rect.Dx() < 44 || rect.Min.Y < 0 || rect.Max.Y > g.globalField.GetWidget().Rect.Min.Y {
+				t.Errorf("%s %v terminal %v input %v", view, size, rect, g.globalField.GetWidget().Rect)
+			}
+			path := os.Getenv("APPARAT_GLOBAL_TERMINAL_PNG")
+			if path != "" && os.Getenv("APPARAT_GLOBAL_TERMINAL_VIEW") == view && size[1] == 336 {
+				capture := &inventoryCapture{g: g, path: path}
+				err := ebiten.RunGame(capture)
+				if err != nil || capture.err != nil {
+					t.Fatal(err, capture.err)
+				}
+				return
+			}
+			if size[1] < 590 {
+				for _, label := range []string{"Terminal sessions", "Terminal controls", "Paste", "Split chat and terminal"} {
+					checkProjectBarFocus(t, g, label)
+				}
+			}
+			if *draft != "keep draft" || pane.selected != "trial" {
+				t.Fatal("resize changed draft or terminal")
+			}
+		}
+	}
+}
+
+func TestCompactCommandReview(t *testing.T) {
+	g := renderedChatFixture(t, 390, "")
+	a, pane := g.currentChatTerminal()
+	pane.selected, pane.state, pane.screen, pane.permission = a.session, "Running", "ready", "always-ask"
+	w := &domain.ChatTerminalWait{Job: "first", CallID: "call", Command: "echo trial", TimeoutSeconds: 10}
+	g.planning.current.Turns = []domain.ChatTurn{{ID: "turn", Input: "test", Steps: []domain.ChatStep{{Job: w.Job, Wait: w}}}}
+	for _, view := range []string{"", "terminal", "split"} {
+		pane.view = view
+		for _, size := range [][2]int{{736, 336}, {390, 462}} {
+			g.Layout(size[0], size[1])
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			approval := g.planning.reviewScroll.pane
+			if approval == nil || approval.ViewRect().Dy() < 72 || approval.ViewRect().Max.Y > g.globalField.GetWidget().Rect.Min.Y || pane.approveButton == nil {
+				t.Fatal("missing or overlapping command review", size, view)
+			}
+			checkProjectBarFocus(t, g, "Approve once")
+			path := os.Getenv("APPARAT_GLOBAL_REVIEW_PNG")
+			if path != "" && view == "terminal" && size[1] == 336 {
+				capture := &inventoryCapture{g: g, path: path}
+				err := ebiten.RunGame(capture)
+				if err != nil || capture.err != nil {
+					t.Fatal(err, capture.err)
+				}
+				return
+			}
+			if pane.decisionPending != nil {
+				t.Fatal("focus approved a command")
+			}
+		}
+	}
+}
+
+func (g *Game) composerPTTAligned(draft image.Rectangle, cx, cy int) bool {
+	if g.height < 590 && !g.desktopPlanning() {
+		send := g.planning.send.GetWidget().Rect
+		return draft.Max.X <= send.Min.X && send.Max.X <= cx-pttRadius &&
+			send.Min.Y == cy-pttRadius && send.Max.Y == cy+pttRadius
+	}
+	return draft.Max.Y <= cy-pttRadius && draft.Max.X <= cx
 }

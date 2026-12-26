@@ -183,3 +183,17 @@ func (g *Game) restoreChatReadingPosition() {
 		}
 	}
 }
+
+// A short Global review already scrolls. Keep the exact command immediately
+// above its decision buttons so the outer pane can reveal both together.
+func (g *Game) showApprovalTool(c *widget.Container, a modelAddress, block *widget.Container) {
+	if a.project == "" && !g.desktopPlanning() && g.height < 590 {
+		c.AddChild(block)
+		return
+	}
+	command := planningColumn()
+	command.AddChild(block)
+	pane := g.planningScroll(command)
+	pane.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: max(48, g.height/7)}
+	c.AddChild(pane)
+}

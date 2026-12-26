@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02106). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check Global approval recovery, independent provider execution count, endpoint changes and concurrent transfer costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02107). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -1023,3 +1023,21 @@ Phase 10 and V06. Restart the same isolated worker on another private IPv4 netwo
 [Cold locked relay](../../journal/2026-12-25.md#cold-locked-relay-after-a-worker-ip-change) · Recovered the same worker after a subnet move with empty route history. Rejected wrong identity and concurrent rename. Repeat on approved physical networks.
 
 Stage 0.7d · [Optional model replay](../../journal/2026-12-25.md#optional-model-replay-with-the-locked-relay-guidance) passed 14 of 17. Preserve the failed Project route read and both compatibility misses independently of the deterministic checks.
+
+[0.2.107 delivery](../../journal/2026-12-25.md#02107-delivery) · Stage 0.8 remains open. The release contains the personal relay fix. Neither a live relay upgrade nor a physical address change was part of worker qualification.
+
+Stage 0.8 · [Steam Machine now runs 0.2.107](../../journal/2026-12-25.md#steam-machine-relay-upgrade-to-02107). Backup path and dedicated targets checked. No worker IP or grant changed.
+
+Stage 0.3 and 0.4 · [Relay measurements](../../journal/2026-12-25.md#locked-relay-measurements-on-02107) verified all three alternate hints, disconnected CPU, memory and descriptor counts. Repeat under authenticated transit.
+
+Stage 0.2–0.5 and 0.7 · [Chromebase namespace runs](../../journal/2026-12-25.md#chromebase-isolated-ip-changes) and [installed Pixel reads](../../journal/2026-12-25.md#pixel-authenticated-reads-through-steam-machine-on-02107) passed. The personal relay was locked for the installed read. Real worker migration is still outstanding.
+
+Stage 0.4 and 0.7 · [Pixel presentation timestamps](../../journal/2026-12-25.md#pixel-frame-pacing-on-02107) showed the change from 9.85 to 59.10 and back to 9.82 fps. Connected process CPU and RSS include rendering. Battery discharge and transport-only costs remain open.
+
+Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and cancellation](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed across Pixel and attached Steam Machine on 0.2.107. Both observed the V100 interruption, retry and cancellation without manual refresh. Four durable records agreed. Delayed replies were tested in isolation.
+
+Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/2026-12-25.md#global-shell-handoff-on-02107) complements [Project approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102). On the Pixel one pending approval crossed to Chromebase and produced one matching command receipt in each scope. Temporary Global access was revoked, denial observed, and the disposable project removed. Global clipboard on a live Pixel shell remains unverified.
+
+Stage 0.3–0.4 and 0.7 · [Six-minute connection sample](../../journal/2026-12-25.md#connected-terminal-and-inventory-measurements-on-02107) separates matched socket deltas from process cost. All three workers have one LAN binding each. Only the bridges provide alternate paths.
+
+Stage 0.2 and 0.7 · [Pixel discovery suspension](../../journal/2026-12-25.md#physical-discovery-suspension-on-02107) verified listener withdrawal and distinct new registrations across Home and Projects on 0.2.107. Screen-off sleep, denied multicast and movement to another physical worker address remain separate.

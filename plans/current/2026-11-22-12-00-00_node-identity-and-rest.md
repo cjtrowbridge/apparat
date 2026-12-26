@@ -253,3 +253,5 @@ Phase 10 · Verify loopback authority during rapid network withdrawal and reinst
 [0.2.106 packaged withdrawal and upgrade](../../journal/2026-12-25.md#packaged-loopback-withdrawal-and-recovery) · The Linux managed worker preserved its public key and inbound-only rule while rejecting the previous service token. All three reinstatements rejected the old token.
 
 Phase 10 and Stage 0.2 · [Chromebase Apparat resolver](../../journal/2026-12-25.md#physical-apparat-discovery-on-chromebase) passed 18 address and pin comparisons on its single matching network. Worker movement and physical overlapping subnets remain open.
+
+Stage 0.2 and 0.7 · [Pixel discovery suspension](../../journal/2026-12-25.md#physical-discovery-suspension-on-02107) verified listener withdrawal and distinct new registrations across Home and Projects on 0.2.107. Screen-off sleep, denied multicast and movement to another physical worker address remain separate.

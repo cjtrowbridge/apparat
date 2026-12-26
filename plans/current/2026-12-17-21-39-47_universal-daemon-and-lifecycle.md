@@ -60,7 +60,7 @@ See [measured baseline, ownership register and test evidence](../../docs/verific
 
 ### M0 · Freeze the baseline before replacing ownership
 
-- [ ] Record published 0.1.181 hashes, version codes, checkout state, current verification failures and platform availability. Capture 0.1.180 regression evidence separately. Inventory `cmd` entry points, `internal/app` mode flags and contexts, GUI callbacks, SQLite access, background workers, network ownership, scripts, service units, key custody, roots, current updater and all platform hooks.
+- [x] Record published 0.1.181 hashes, version codes, checkout state, current verification failures and platform availability. Capture 0.1.180 regression evidence separately. Inventory `cmd` entry points, `internal/app` mode flags and contexts, GUI callbacks, SQLite access, background workers, network ownership, scripts, service units, key custody, roots, current updater and all platform hooks.
 - [ ] Trace each operation from user input, action provider or background trigger through caller, authority, storage, side effects, cancellation and result. Give every page, menu, modal, native prompt, setting and game its 28-field record. Generate route and action coverage checks. Resolve missing coverage against baseline renders before porting.
 - [ ] Seed disposable legacy fixtures, measure V01–23 baselines, freeze budgets and reproduce the GUI-dependent relay failure. Define independent dev/test isolation and a fail-closed release gate for intermediate commits on designated main before executable changes can reach delivery. Preserve the single no-flag build path.
 - [ ] Exit with reviewable inventory, current failures, measurement protocol, affected versions, recovery rehearsal plan and traceability. No unexplained live path or missing ownership decision.
@@ -678,3 +678,23 @@ M5 and V06 · Exercise fresh Projects, inventory and queue status over a cold lo
 M0, M4 and V02 · Audit GUI service assertions through local variables in addition to RuntimeInfo. Compare the named and inline dependencies to the attached personal and display-only clients, including optional directory, catalog and planning readers. Keep this declaration check separate from rendering.
 
 [Attached GUI method coverage](../../journal/2026-12-25.md#attached-gui-method-coverage) · Nine previously missed client reads are now checked. Display and enrollment expose only their listed methods. Retain M0 platform and M4 live recovery gates.
+
+M5 and V06 · [0.2.107 delivery](../../journal/2026-12-25.md#02107-delivery) verified five packaged handbooks and the Pixel locked route. The installed Steam Machine service still predates the change.
+
+M5, M7, V06 and V15 · The owner approved a checkpoint and a brief Steam Machine interruption for the signed 0.2.107 GUI and daemon. The existing user service points to regular files in ~/.local/bin. Preserve the unit, original selection layout, system credential, node, permissions and network grants. Check backup connectivity, idle state, both catalogs and space. Require an independently verified offline checkpoint before replacing the pair and adjacent catalog. Compare service readiness and identity on return. Keep data recovery separate from software rollback.
+
+M5, M7 and V15 · [Steam Machine relay upgrade](../../journal/2026-12-25.md#steam-machine-relay-upgrade-to-02107) verified offline recovery and the signed 0.2.19 to 0.2.107 pair in the installed standalone layout. Keep the managed updater, power failure and external credential recovery cases distinct.
+
+M0, V02 and V06 · [Populated installation](../../journal/2026-12-25.md#locked-relay-measurements-on-02107) answered 300 authenticated status reads after upgrade. This baseline includes process startup on each call and excludes live work.
+
+V06 and V21 · [Physical Pixel relay reads](../../journal/2026-12-25.md#pixel-authenticated-reads-through-steam-machine-on-02107) showed Via 1 for every worker. [Both decision displays](../../journal/2026-12-25.md#decision-tables-on-pixel-and-desktop-02107) agreed after upgrading the Steam Machine service.
+
+M0, V17 and V21 · [Pixel frame pacing](../../journal/2026-12-25.md#pixel-frame-pacing-on-02107) measured connected idle, touch activity and quiet recovery on the installed release. Keep charging and battery-only observations separate.
+
+Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and cancellation](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed across Pixel and attached Steam Machine on 0.2.107. Both observed the V100 interruption, retry and cancellation without manual refresh. Four durable records agreed. Delayed replies were tested in isolation.
+
+M0 · [Baseline process and storage inventory](../../docs/verification/migration-baseline.md#baseline-process-and-storage-inventory) records the published tree, entry points, helper writes, credentials and platform boundaries. This closes the first inventory item only. Complete runtime traces, V01–23 budgets and M1 decisions separately.
+
+M1 · [Linux contract in use](../../docs/architecture/daemon-client.md#linux-contract-in-use) reconciles local framing and lease bounds, the schema and release floor, device-only transit and the existing family matrix. Preserve the separate legacy trust, encrypted-home and platform qualification gates.
+
+Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/2026-12-25.md#global-shell-handoff-on-02107) complements [Project approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102). On the Pixel one pending approval crossed to Chromebase and produced one matching command receipt in each scope. Temporary Global access was revoked, denial observed, and the disposable project removed. Global clipboard on a live Pixel shell remains unverified.

@@ -72,8 +72,8 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 		}
 		contentLayout.Padding = inset
 	}
-	gallery := snapshot.ActiveTab().ID() == "stmpck"
-	if gallery {
+	omitHeading := snapshot.ActiveTab().ID() == "stmpck" || snapshot.ActiveTab().ID() == hud.TabGlobalSession && !game.desktopPlanning() && game.height < 590 && game.planning.page == ""
+	if omitHeading {
 		titleRow := 0
 		if rail == "" && !bottom {
 			titleRow = 1
@@ -99,7 +99,7 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 		strip.GetWidget().LayoutData = anchor
 		root.AddChild(strip)
 	}
-	if !gallery {
+	if !omitHeading {
 		game.addHeading(shell, title, snapshot.ActiveTab().ID())
 	}
 	game.projects.wizard.focusControl = nil

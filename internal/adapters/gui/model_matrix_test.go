@@ -6,6 +6,7 @@ package gui
 
 import (
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -14,6 +15,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/widget"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 func selectMatrix(t *testing.T, g *Game, kind string) {
@@ -270,5 +272,109 @@ func TestDisconnectedTransferOutcome(t *testing.T) {
 			}
 		}
 		g.Close()
+	}
+}
+
+func TestMatrixAttemptDetails(t *testing.T) {
+	const tag = "nemotron-3.5-decision:latest"
+	const kind = "decision-generation"
+	for _, width := range []int{1500, 390} {
+		g := inventoryGame(t, width, 844)
+		g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+		d := g.serviceProjection.Devices[0]
+		d.Cluster = "cluster"
+		d.Inference = &domain.InferenceStatus{Setups: map[string]domain.ModelSetup{}}
+		peer := d
+		peer.Host = "origin"
+		peer.Fingerprint = "source-pin"
+		peer.Inference = &domain.InferenceStatus{}
+		state := domain.ModelSetup{ID: "attempt", Source: peer.Fingerprint, Phase: "Copying", Completed: 406847608, Total: 8860081280}
+		check := func(source, counts bool) {
+			t.Helper()
+			d.Inference.Setups[tag] = state
+			g.serviceProjection.Devices = []domain.ClusterDevice{d, peer}
+			selectMatrix(t, g, kind)
+			pane := g.setupCell(d, tag, kind, g.serviceProjection.deviceNames(), g.detailText)
+			body := strings.Join(strings.Fields(strings.Join(collectTextLabels(pane), " ")), " ")
+			if state.Source == "" && !strings.Contains(body, "From registry") {
+				t.Fatalf("lost download source %q", body)
+			}
+			if counts && !strings.Contains(body, state.Phase) {
+				t.Fatalf("lost attempt outcome %q", body)
+			}
+			if strings.Contains(body, "From origin") != source || strings.Contains(body, "406847608 of 8860081280 bytes") != counts || strings.Contains(body, "source-pin") {
+				t.Fatalf("%d %s unexpected details %q", width, state.Phase, body)
+			}
+		}
+		check(true, true)
+		d.Admin = false
+		d.Inventory.Retrying = true
+		check(true, true)
+		d.Inventory.Retrying = false
+		for _, phase := range []string{"Interrupted", "Cancelled", "Import failed"} {
+			state.Phase = phase
+			check(true, true)
+		}
+		d.Admin = true
+		d.Inference.Installer = true
+		d.Inference.Setups["laya:latest"] = domain.ModelSetup{ID: "other", Phase: "Copying"}
+		state.Phase = "Cancelled"
+		check(true, true)
+		delete(d.Inference.Setups, "laya:latest")
+		d.Admin = false
+		peer.AccessDenied = true
+		check(false, true)
+		peer.AccessDenied = false
+		peer.Cluster = "other"
+		check(false, true)
+		peer.Cluster = d.Cluster
+		d.AccessDenied = true
+		check(false, false)
+		d.AccessDenied = false
+		state.Source = ""
+		check(false, true)
+		state.Phase = "Downloading"
+		check(false, true)
+		state.Source = peer.Fingerprint
+		state.Phase = "Copying"
+		state.Total = 1
+		check(true, false)
+		state.Total = 8860081280
+		state.Phase = "Ready"
+		check(false, false)
+		state.Phase = "Copying"
+		state.Digest = "old"
+		d.Inventory.Models = []domain.InventoryModel{{Name: tag, Decision: true, Digest: "new"}}
+		check(false, false)
+		g.Close()
+	}
+}
+
+func TestCaptureMatrixAttempt(t *testing.T) {
+	path := os.Getenv("APPARAT_ATTEMPT_PNG")
+	if path == "" {
+		t.Skip("optional rendered evidence")
+	}
+	w, h := 1280, 800
+	if strings.Contains(path, "narrow") {
+		w, h = 390, 844
+	}
+	g := inventoryGame(t, w, h)
+	g.runtimeInfo.Queries = &matrixSetupFixture{projectionSource: &projectionSource{}}
+	d := g.serviceProjection.Devices[0]
+	peer := d
+	peer.Fingerprint, peer.Host = "peer", "origin"
+	peer.Inference = &domain.InferenceStatus{}
+	d.Inference = &domain.InferenceStatus{Installer: true, Setups: map[string]domain.ModelSetup{
+		"laya:latest": {ID: "first", Phase: "Copying", Source: "peer", Completed: 406847608, Total: 8860081280},
+		"clef:latest": {ID: "second", Phase: "Cancelled", Source: "peer", Completed: 257949816, Total: 8860081280},
+	}}
+	g.serviceProjection.Devices = []domain.ClusterDevice{d, peer}
+	selectMatrix(t, g, "decision-generation")
+	ebiten.SetWindowSize(w, h)
+	c := &inventoryCapture{g: g, path: path}
+	err := ebiten.RunGame(c)
+	if err != nil || c.err != nil {
+		t.Fatal(err, c.err)
 	}
 }

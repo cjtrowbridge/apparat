@@ -44,19 +44,25 @@ func matrixTags(devices []domain.ClusterDevice, kind string) []string {
 	return slices.Compact(tags)
 }
 func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain.ModelRef) {
+	label, action, ref, _ := observedModelCell(d, tag, kind)
+	return label, action, ref
+}
+
+// Return an attempt only when its phase is eligible for this inventory row.
+func observedModelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain.ModelRef, domain.ModelSetup) {
 	ref := domain.ModelRef{Provider: "ollama", Name: tag, Worker: d.Fingerprint}
 	v := d.Inventory
 	if d.Paused {
-		return "Paused", "", ref
+		return "Paused", "", ref, domain.ModelSetup{}
 	}
 	if !providerVisible(d) {
-		return "Unavailable", "", ref
+		return "Unavailable", "", ref, domain.ModelSetup{}
 	}
 	if d.Joining || d.ParticipationPending || v == nil || v.Retrying || !v.Fresh(time.Now()) || v.Problem != "" || v.Version == "" || d.Inference == nil || d.Inference.OfflineSince != 0 {
 		if d.Inference != nil && d.Inference.Setups[tag].LastSeenTransfer() {
-			return "Last seen · " + transferLabel(d.Inference.Setups[tag]), "", ref
+			return "Last seen · " + transferLabel(d.Inference.Setups[tag]), "", ref, d.Inference.Setups[tag]
 		}
-		return "Unknown", "", ref
+		return "Unknown", "", ref, domain.ModelSetup{}
 	}
 	status := d.Inference.Setups[tag]
 	action := ""
@@ -76,7 +82,7 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 			continue
 		}
 		if m.Decision != (kind == "decision-generation") || !m.Decision && !m.Text {
-			return "Incompatible", "", ref
+			return "Incompatible", "", ref, domain.ModelSetup{}
 		}
 		ref.Digest = m.Digest
 		label = "✓ Ready"
@@ -90,25 +96,25 @@ func modelCell(d domain.ClusterDevice, tag, kind string) (string, string, domain
 
 	}
 	if ref.Digest != "" && status.Digest != "" && ref.Digest != status.Digest {
-		return label, action, ref
+		return label, action, ref, domain.ModelSetup{}
 	}
 	if status.Active() {
 		action = ""
 		if d.Admin && status.ID != "" {
 			action = "Cancel setup"
 		}
-		return transferLabel(status), action, ref
-	}
-	if status.Phase != "" && status.Phase != "Ready" {
-		label = status.Phase
+		return transferLabel(status), action, ref, status
 	}
 	if d.Admin && d.Inference.RepairTextCopy && d.Inference.CanInstall(tag, kind) && status.RetryTextCopy(ref, kind) {
 		action = "Download"
 	}
 	if status.Phase == "Ready" && ref.Digest == "" && status.Revision > time.Now().Add(-15*time.Second).UnixMilli() {
-		return "Refreshing inventory", "", ref
+		return "Refreshing inventory", "", ref, domain.ModelSetup{}
 	}
-	return label, action, ref
+	if status.Phase != "" && status.Phase != "Ready" {
+		return status.Phase, action, ref, status
+	}
+	return label, action, ref, domain.ModelSetup{}
 }
 
 func transferLabel(state domain.ModelSetup) string {
@@ -153,6 +159,10 @@ func (g *Game) matrixChoice(d domain.ClusterDevice, tag, kind string) (string, d
 
 func (g *Game) namedMatrixChoice(d domain.ClusterDevice, tag, kind string, names map[string]string) (string, domain.ClusterOption) {
 	label, action, ref := modelCell(d, tag, kind)
+	return g.matrixAction(d, tag, kind, names, label, action, ref)
+}
+
+func (g *Game) matrixAction(d domain.ClusterDevice, tag, kind string, names map[string]string, label, action string, ref domain.ModelRef) (string, domain.ClusterOption) {
 	if action == "" {
 		return label, domain.ClusterOption{}
 	}
@@ -317,16 +327,7 @@ func (g *Game) modelMatrix(c *widget.Container, r domain.ClusterRoute) {
 					row = append(row, text(matrixRate(d, tag, r.Pool, phase)))
 					continue
 				}
-				label, opt := g.namedMatrixChoice(d, tag, r.Pool, names)
-				cell := planningColumn()
-				if opt.Run != nil {
-					g.projectButton(cell, opt.Label, func() {
-						g.activateModel(d, tag, r.Pool, opt)
-					})
-				}
-				if label != "Missing" {
-					cell.AddChild(text(label))
-				}
+				cell := g.setupCell(d, tag, r.Pool, names, text)
 				row = append(row, cell)
 			}
 			rows = append(rows, row)
@@ -360,4 +361,29 @@ func matrixRate(d domain.ClusterDevice, tag, kind string, phase int) string {
 		}
 	}
 	return "—"
+}
+
+func (g *Game) setupCell(d domain.ClusterDevice, tag, kind string, names map[string]string, text func(string) *widget.Text) *widget.Container {
+	base, action, ref, state := observedModelCell(d, tag, kind)
+	label, opt := g.matrixAction(d, tag, kind, names, base, action, ref)
+	cell := planningColumn()
+	if opt.Run != nil {
+		g.projectButton(cell, opt.Label, func() {
+			g.activateModel(d, tag, kind, opt)
+		})
+	}
+	if label != "Missing" {
+		cell.AddChild(text(label))
+	}
+
+	if state.ID != "" {
+		if label != base && label != base+" · No source" {
+			cell.AddChild(text(base))
+		}
+		detail := g.attemptDetails(d, state, names)
+		if detail != "" {
+			cell.AddChild(text(detail))
+		}
+	}
+	return cell
 }

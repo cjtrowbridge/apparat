@@ -55,8 +55,8 @@ func TestPlanningSessionNavigation(t *testing.T) {
 		pane := g.planning.pane
 		composer := g.globalField.GetWidget().Rect
 		cx, cy := g.pttCenter()
-		if composer.Max.Y > cy-pttRadius || cx < composer.Max.X {
-			t.Fatal("PTT must sit below and to the right of the draft", size, composer, cx, cy)
+		if !g.composerPTTAligned(composer, cx, cy) {
+			t.Fatal("PTT overlaps or misses its composer row", size, composer, cx, cy)
 		}
 		modelWidth, _ := g.planning.modelButton.PreferredSize()
 		if g.planning.modelButton.GetWidget().Rect.Dx() != modelWidth {

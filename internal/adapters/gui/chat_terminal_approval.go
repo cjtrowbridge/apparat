@@ -363,11 +363,7 @@ func (g *Game) approvalControls(c *widget.Container, a modelAddress, t *chatTerm
 		terminal = w.Terminal
 	}
 	c.AddChild(g.detailText(host + " · " + terminal))
-	command := planningColumn()
-	command.AddChild(g.toolBlock(w.Explanation, tool, body, g.chatSplitAvailable(a)-32))
-	pane := g.planningScroll(command)
-	pane.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: max(48, g.height/7)}
-	c.AddChild(pane)
+	g.showApprovalTool(c, a, g.toolBlock(w.Explanation, tool, body, g.chatSplitAvailable(a)-32))
 	if t.tracking == w.Job || w.Dispatched {
 		c.AddChild(g.detailText("Waiting for command exit"))
 		return

@@ -273,3 +273,5 @@ The 360-pixel packaged reproduction also clipped the checkout address above the 
 [0.2.103 delivery](../../journal/2026-12-25.md#02103-delivery) proved complete heading and digest visibility, including confirmed local output deletion and cancellation. Keep short values such as the byte count intact by breaking only long words in task metadata. Preserve literal output as recorded.
 
 [0.2.104 packaged output](../../journal/2026-12-25.md#packaged-task-output-on-02104) passed the byte count, encoding, digest, keyboard and resize checks in a disposable Linux installation. Check the same output through a personal Pixel session.
+
+Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/2026-12-25.md#global-shell-handoff-on-02107) complements [Project approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102). On the Pixel one pending approval crossed to Chromebase and produced one matching command receipt in each scope. Temporary Global access was revoked, denial observed, and the disposable project removed. Global clipboard on a live Pixel shell remains unverified.

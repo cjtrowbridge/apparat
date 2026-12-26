@@ -215,3 +215,15 @@ Phase 10 and 12, V09 and CL-12. [Two packaged transfer displays](../../journal/2
 [Shuffled transfer replay](../../journal/2026-12-25.md#shuffled-withdrawal-and-transfer-replay) repeated cancellation across two process replacements, first-poll inventory renewal and persisted results on two displays. Physical concurrent observers remain outstanding.
 
 Stage 0.2–0.8 · [Physical inventory outage](../../journal/2026-12-25.md#physical-inventory-outage-on-02102) matched all twelve cells on two devices. The phone suppressed copy offers during loss of both bridges and recovered automatically. A transfer in progress remains unverified on hardware.
+
+Stage 0.5 · V09 and V21 · [Decision tables](../../journal/2026-12-25.md#decision-tables-on-pixel-and-desktop-02107) matched on both 0.2.107 displays including the pending source check. The source was still hashing the large layer. Keep physical cancellation and destination restart separate.
+
+V21 and UI-CL-DG-013–014 · [Text rates](../../journal/2026-12-25.md#text-rate-comparison-on-02107) matched all twelve populated values against worker samples on both installed displays. No one-sided sample occurred.
+
+V09 and UI-CL-DG-006 · [Source verification on hardware](../../journal/2026-12-25.md#simultaneous-source-verification-on-hardware) reached Copy on both displays automatically after a large package scan on trashcan0. The earlier process restart preceded the scan. A live destination restart during transfer remains separate.
+
+Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and cancellation](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed across Pixel and attached Steam Machine on 0.2.107. Both observed the V100 interruption, retry and cancellation without manual refresh. Four durable records agreed. Delayed replies were tested in isolation.
+
+- [x] D · UI-CL-DG-009. Show the recorded source and valid byte counters as read-only text in the Cluster Models by Host table. Check narrow and wide layouts, access withdrawal, stale observations, cancellation and replacement attempts without changing controls.
+
+[Rendered counters](../../journal/2026-12-25.md#model-cell-evidence-before-delivery) passed for two fixture layouts. Check the signed Pixel display against the retained cancellation before completing D.

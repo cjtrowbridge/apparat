@@ -156,3 +156,25 @@ func (g *Game) modelActions(add registerAction) {
 		})
 	}
 }
+
+// Show the observed attempt independently of the next eligible Copy source.
+func (g *Game) attemptDetails(d domain.ClusterDevice, state domain.ModelSetup, names map[string]string) string {
+	valid := state.Total > 0 && state.Completed >= 0 && state.Completed <= state.Total
+	var parts []string
+	if state.Source != "" {
+		source := "LAN peer"
+		for _, peer := range g.serviceProjection.Devices {
+			if peer.Cluster == d.Cluster && peer.Fingerprint == state.Source && providerVisible(peer) && !peer.Joining && !peer.ParticipationPending && names[state.Source] != "" {
+				source = names[state.Source]
+				break
+			}
+		}
+		parts = append(parts, "From "+source)
+	} else if state.Phase == "Downloading" || state.Phase == "Download failed" || valid && (state.Phase == "Interrupted" || state.Phase == "Cancelled") {
+		parts = append(parts, "From registry")
+	}
+	if valid {
+		parts = append(parts, fmt.Sprintf("%d of %d bytes", state.Completed, state.Total))
+	}
+	return strings.Join(parts, " ")
+}

@@ -162,10 +162,7 @@ func (g *Game) workspaceChatPane(scroll *widget.ScrollContainer, header *widget.
 		g.bindComposer(a, post, &w.message, canSend, field.submit)
 	}
 	if short {
-		row := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Spacing(8, 0), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}))))
-		row.AddChild(c)
-		g.chatPTTSlot(row)
-		box.AddChild(row)
+		box.AddChild(g.shortChatComposer(c))
 	} else {
 		box.AddChild(c)
 	}
@@ -307,4 +304,11 @@ func (g *Game) terminalHeading(a modelAddress, pane *chatTerminalPane) *widget.T
 		host += " · " + pane.environment
 	}
 	return g.chatTerminalLabel(a, pane, host)
+}
+
+func (g *Game) shortChatComposer(c *widget.Container) *widget.Container {
+	row := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2), widget.GridLayoutOpts.Spacing(8, 0), widget.GridLayoutOpts.Stretch([]bool{true, false}, []bool{false}))))
+	row.AddChild(c)
+	g.chatPTTSlot(row)
+	return row
 }

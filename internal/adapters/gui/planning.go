@@ -29,6 +29,8 @@ type planningSession struct {
 	loading          bool
 }
 type planningUI struct {
+	reviewScroll               rememberedScroll
+	toolbar                    rememberedScroll
 	speech                     messageSpeech
 	control                    composerControl
 	refreshComposer            func()

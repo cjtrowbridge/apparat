@@ -227,7 +227,8 @@ func (g *Game) planningChatBody() *widget.Container {
 		workspace = g.chatTranscript(p.pane)
 	}
 	form := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
-	if t != nil {
+	short := compact && t != nil && !g.desktopPlanning()
+	if t != nil && !short {
 		g.approvalControls(form, a, t)
 	}
 	surface, send := g.chatInput(form, "", "Send", &g.globalDraft)
@@ -251,16 +252,47 @@ func (g *Game) planningChatBody() *widget.Container {
 	g.bindComposer(a, send, &g.globalDraft, func() bool {
 		return !s.loading && g.chatModelReady()
 	}, surface.submit)
-	g.chatComposerButtons(form, a, t)
-	g.updatePlanningControls()
+	if !short {
+		g.chatComposerButtons(form, a, t)
+	}
 	header := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewRowLayout(widget.RowLayoutOpts.Direction(widget.DirectionVertical), widget.RowLayoutOpts.Spacing(gap))))
 	header.AddChild(g.planningHeader(s))
 	if t != nil && !g.desktopPlanning() {
 		g.chatViewButtons(header, t)
 	}
+	if short {
+		g.chatOptions(header, a, t)
+		review := planningColumn()
+		g.approvalControls(review, a, t)
+		key := s.ID
+		if len(review.Children()) > 0 {
+			// Keep the live shell above review. Scroll the session tools and
+			// shell together while the command needs the remaining space.
+			workspace.GetWidget().MinHeight = max(144, g.height/3)
+			workspace.GetWidget().LayoutData = widget.RowLayoutData{Stretch: true, MaxHeight: workspace.GetWidget().MinHeight}
+			header.AddChild(workspace)
+			check := g.planningScroll(review)
+			key += "/" + g.currentTerminalWait(a).Job
+			p.reviewScroll.restore(key+"/"+t.denialJob, check, g)
+			workspace = check
+		} else {
+			p.reviewScroll = rememberedScroll{}
+		}
+		bar := g.planningScroll(header)
+		bar.GetWidget().LayoutData = widget.GridLayoutData{MaxHeight: g.terminalBarHeight(6)}
+		if p.reviewScroll.pane != nil {
+			bar.GetWidget().LayoutData = widget.GridLayoutData{MaxHeight: max(72, g.height/4)}
+			bar.ScrollTop = 1
+		}
+		p.toolbar.restore(key, bar, g)
+		body.AddChild(bar, workspace, g.shortChatComposer(form))
+	} else {
+		p.reviewScroll, p.toolbar = rememberedScroll{}, rememberedScroll{}
+		body.AddChild(header, workspace, form)
+	}
+	g.updatePlanningControls()
 	p.meter.column = body.GetWidget()
 	p.meter.transcript = p.pane.GetWidget()
-	body.AddChild(header, workspace, form)
 	return body
 }
 
