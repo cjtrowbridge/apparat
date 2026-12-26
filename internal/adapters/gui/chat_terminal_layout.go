@@ -12,6 +12,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"image"
+	"strings"
 	"time"
 )
 
@@ -127,6 +128,12 @@ func (game *Game) chatLayoutInsets(snapshot hud.Snapshot, title string) (string,
 		}
 		if game.projects.workspace.mode == "conversation" {
 			title = game.projectChatTitle(title)
+		} else {
+			wrapped := wrapCaptureRecords(title, *game.pageTitleFace, game.hudPreferredWidth()-2)
+			if strings.Count(wrapped, "\n") > 1 {
+				wrapped = game.projectChatTitle(title)
+			}
+			title = wrapped
 		}
 		if !game.debugOverlayOpen {
 			bottomInset = windowMargin

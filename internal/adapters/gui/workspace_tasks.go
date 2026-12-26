@@ -70,8 +70,8 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			goTo("Run history", "runs", "runs")
 		}
 	case "task":
-		c.AddChild(g.detailText(w.selected.Label))
-		c.AddChild(g.detailText(w.selected.Detail))
+		c.AddChild(g.recordText(w.selected.Label))
+		c.AddChild(g.recordText(w.selected.Detail))
 		if w.selected.State == "definition" {
 			return
 		}
@@ -84,9 +84,9 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		})
 		button.GetWidget().CustomData = "Run"
 	case "result":
-		c.AddChild(g.detailText(w.selected.Label))
+		c.AddChild(g.recordText(w.selected.Label))
 		if w.selected.Detail != "" {
-			c.AddChild(g.detailText(w.selected.Detail))
+			c.AddChild(g.recordText(w.selected.Detail))
 		}
 		if w.selected.State == "completed" || w.selected.State == "" {
 			g.projectButton(c, "Open output", func() {
@@ -95,11 +95,11 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			})
 		}
 	case "output":
-		c.AddChild(g.detailText(w.report))
+		c.AddChild(g.recordText(w.report))
 		goTo("Output details", "output-options", "")
 		return
 	case "output-options":
-		c.AddChild(g.detailText(w.outputDetails))
+		c.AddChild(g.recordText(w.outputDetails))
 		g.taskOutputDelete(c, w)
 	case "chat":
 		message, busy := g.projectChatStatus()
@@ -248,7 +248,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		return
 	}
 	if w.report != "" && w.readIssue == "" {
-		c.AddChild(g.detailText(w.report))
+		c.AddChild(g.recordText(w.report))
 	}
 }
 

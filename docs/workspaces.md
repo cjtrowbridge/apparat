@@ -22,6 +22,8 @@ Tasks lists built-in Apparat actions and definitions from VS Code JSONC tasks.js
 
 Open Projects → checkout → Tasks, select an Apparat entry and check the action and input path. Press Run to authorize one attempt. The command “Review task run” only focuses the button. A VS Code definition has no Run control.
 
+Long identifiers, output and SHA-256 digests can wrap across lines on narrow screens. Read the digest continuously across those lines. The stored output and its checksum stay unchanged.
+
 If a reply is lost, use Run again from that same review. The owner checks the original ID first and can return its verified output even if the input file or task definition has changed since completion. When the run is already pending, failed or expired, check Run history. Leaving the review and selecting the entry again prepares a different run. Check history first to avoid doing the work twice.
 
 When both ends support task revision checks, an edit anywhere in .apparat/tasks.json after selection requires a new review before the owner reserves the ID. That includes edits elsewhere in the file. The input file itself is read at execution. Older clients omit this check and older owners can ignore it. Reopen Tasks before approving a run against an older installation.

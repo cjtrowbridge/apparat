@@ -288,3 +288,7 @@ Stage 0.4–0.6. Expand the synthetic signed queue fixture past the eight-call r
 [Two reconciliation cycles](../../journal/2026-12-25.md#two-reconciliation-cycles) passed both the 65-task default and the opt-in 577-task check on direct and attached projections. This closes the multi-cycle synthetic queue exercise. The production permissions and end-user task checks remain open.
 
 [Missing admission](../../journal/2026-12-25.md#missing-admission-during-an-active-route) covers Stage 0.6 progress for an absent client voter packet and an absent owner packet. Both checks withheld dispatch until admission. The client case also recovered Stop through the alternate and checked the same cancelled attempt on three workers. Physical acceptance remains separate.
+
+Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.
+
+Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.

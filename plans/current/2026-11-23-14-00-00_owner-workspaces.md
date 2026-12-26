@@ -253,3 +253,19 @@ After [physical trial cleanup](../../journal/2026-12-25.md#physical-project-shel
 [Rendered disappearance test](../../journal/2026-12-25.md#screen-and-project-list-recovery) passed at both widths. Repeat removal while the phone shows another tab and verify the refreshed selector.
 
 [Packaged project removal on 0.2.101](../../journal/2026-12-25.md#packaged-project-removal-on-02101) passed with a local trial. The phone still needs a refreshed owner catalog after remote removal.
+
+Stage 0.4–0.8 · [Pixel Project recovery](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102) restored the selector and Refresh after remote removal while viewing Cluster. The refreshed catalog excluded the trial.
+
+Stage 0.4–0.8 · [Repeated Pixel conflict](../../journal/2026-12-25.md#pixel-repeated-draft-review-on-02102) passed with two successive owner changes. The open Editor holds a local snapshot until a new owner operation. The next Files check returned to the selector.
+
+Stage 0.4–0.8 · [Six-minute Files watch](../../journal/2026-12-25.md#six-minute-files-watch-on-02102) covered 180 owner changes, a second directory page and automatic removal. Process totals include rendering. Concurrent client load and model transfer remain separate.
+
+Stage 0.2–0.8 · [Two physical Files observers](../../journal/2026-12-25.md#two-physical-files-observers-and-withdrawal-on-02102) recorded matching revisions and concurrent registration withdrawal. The old Linux catalog needed Refresh.
+
+### Phase 11C and Stage 0.5–0.7 · Task digest visibility
+
+PR-16.runs and V20. The Pixel on 0.2.102 correctly rejected a changed definition, then recorded a reviewed snapshot once. Both the completion report and Output details cut off the SHA-256 digest. Use the existing bounded record layout for project task metadata and output. Keep the original ID, verified output, task definition, stored digest and available actions unchanged. Exercise long tokens at narrow and wide widths, test the packaged result and retain the remote deletion restriction.
+
+[Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) verified stale review rejection, one reservation and output reopening. Width checks reproduced the digest clipping and passed after the shared layout change. Verify the installed result.
+
+The 360-pixel packaged reproduction also clipped the checkout address above the task. Keep the owner and checkout identifiable in the workspace heading. Preserve the complete address when it fits in two lines and bound longer headings using the existing compact display. Keep the one-line conversation layout.

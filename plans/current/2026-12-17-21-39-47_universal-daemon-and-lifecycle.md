@@ -644,3 +644,15 @@ M0, V01, V02 and V06 · [Connected idle](../../journal/2026-12-25.md#physical-pr
 V02/V03 and V20, Phase 11C and Stage 0.4–0.5 · Follow the terminal plan to preserve typed temporary errors across the attached Linux client. Test through the private socket with separate authorization and route failures in both scopes.
 
 [Attached screen recovery](../../journal/2026-12-25.md#attached-terminal-screen-recovery) passed both race cases with disposable shells. The administrator lost Project access on registration removal and Global access on host-account withdrawal. Physical recovery remains open.
+
+[0.2.102](../../journal/2026-12-25.md#02102-delivery) passed the mixed 0.2.19 display and service checks.
+
+Stage 0.4–0.8 · [Pixel Project recovery](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102) passed on the current Android package through two 0.2.19 bridges. The private Linux transport checks use isolated daemons.
+
+Stage 0.4–0.8 · [Six-minute idle check](../../journal/2026-12-25.md#six-minute-foreground-sample-on-02102) measured foreground Android and both bridges over six minutes. Keep rendering, energy and transport attribution separate.
+
+Stage 0.4–0.8 · [Six-minute Files watch](../../journal/2026-12-25.md#six-minute-files-watch-on-02102) covered 180 owner changes, a second directory page and automatic removal. Process totals include rendering. Concurrent client load and model transfer remain separate.
+
+Stage 0.2–0.8 · [Two physical Files observers](../../journal/2026-12-25.md#two-physical-files-observers-and-withdrawal-on-02102) verified recovery in a fresh display on the existing desktop service. [Physical inventory outage](../../journal/2026-12-25.md#physical-inventory-outage-on-02102) covered loss and return of both transit services.
+
+Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.

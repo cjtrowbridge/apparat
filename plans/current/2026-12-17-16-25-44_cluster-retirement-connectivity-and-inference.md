@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02101). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check approval recovery in both scopes, independent provider execution count, endpoint changes and sustained connected idle costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02102). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check Global approval recovery, independent provider execution count, endpoint changes and concurrent transfer costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -972,3 +972,15 @@ Stage 0.3 and 0.8 · [Physical expiry](../../journal/2026-12-25.md#signed-altern
 Stage 0.5–0.8 · [Second console](../../journal/2026-12-25.md#relay-renewal-and-second-console-on-02100) matched both Project Pool results and recorded executors on all three replicas. The same dedicated relay scope was renewed.
 
 Stage 0.4–0.8 · [0.2.101 delivery](../../journal/2026-12-25.md#02101-delivery) retained the physical Project Pool records. Verify the new recovery paths on the authenticated phone.
+
+Stage 0.4–0.8 · [Pixel Project recovery](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102) verified both physical Project shell handoffs and a pending command through the alternate. No host-account grant changed.
+
+Stage 0.4–0.8 · [Six-minute idle check](../../journal/2026-12-25.md#six-minute-foreground-sample-on-02102) sampled a transition between bridges. [Repeated Pixel conflict](../../journal/2026-12-25.md#pixel-repeated-draft-review-on-02102) verified explicit comparison after the second owner change. Sustained active traffic and model transfer remain open.
+
+Stage 0.4–0.8 · [Six-minute Files watch](../../journal/2026-12-25.md#six-minute-files-watch-on-02102) covered 180 owner changes, a second directory page and automatic removal. Process totals include rendering. Concurrent client load and model transfer remain separate.
+
+Stage 0.2–0.8 · [Two physical Files observers](../../journal/2026-12-25.md#two-physical-files-observers-and-withdrawal-on-02102) and [Physical inventory outage](../../journal/2026-12-25.md#physical-inventory-outage-on-02102) covered concurrent reads, loss of registration and both bridges offline. [Physical worker interface audit](../../journal/2026-12-25.md#physical-worker-interface-audit-on-02102) found no alternate physical binding. Keep the live endpoint and transfer gates open.
+
+Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.
+
+Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.

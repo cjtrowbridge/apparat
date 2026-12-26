@@ -239,3 +239,7 @@ Phase 10 and Stage 0.2 · [Same address on a different prefix](../../journal/202
 [Network review after an uncertain save](../../journal/2026-12-25.md#network-review-after-an-uncertain-save) requires a fresh owner read before further edits after a failed response. Verified with a synthetic source at both widths. Physical policy withdrawal remains separate.
 
 Phase 10 · [Upgraded Pixel socket census](../../journal/2026-12-25.md#locked-pixel-on-0298) covered the locked foreground process only. Fresh startup and active identity coverage remain separate.
+
+Stage 0.2–0.8 · [Physical worker interface audit](../../journal/2026-12-25.md#physical-worker-interface-audit-on-02102) verified three device-scoped bindings, one per worker. Physical movement remains open.
+
+Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.

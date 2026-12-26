@@ -340,8 +340,12 @@ func (g *Game) clusterPageDetail(f *clusterFrame) *widget.Text {
 	if !records && f.route.Page != "sync" && f.route.Page != "task" && f.route.Page != "inference-task" {
 		return g.detailText(f.page.Detail)
 	}
+	return g.recordText(f.page.Detail)
+}
+
+func (g *Game) recordText(source string) *widget.Text {
 	face := g.theme.ButtonTheme.TextFace
-	value := wrapCaptureRecords(f.page.Detail, *face, int(g.detailTextMaxWidth()))
+	value := wrapCaptureRecords(source, *face, int(g.detailTextMaxWidth()))
 	return widget.NewText(widget.TextOpts.Text(value, face, color.White))
 }
 
