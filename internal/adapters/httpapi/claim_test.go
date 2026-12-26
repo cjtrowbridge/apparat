@@ -390,5 +390,8 @@ func TestPinnedWorkerClaim(t *testing.T) {
 			t.Fatal("directory exposed over plaintext or expired session")
 		}
 	}
+	t.Run("WideQueue", func(t *testing.T) {
+		checkWideQueue(t, session, db, owner, client, page.Head)
+	})
 	checkWorkerDenials(t, session, other, owner, client)
 }

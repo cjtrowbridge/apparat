@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02110). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02111). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -1085,3 +1085,13 @@ Stage 0.3 · [Pixel Cluster refresh traffic](../../journal/2026-12-26.md#pixel-c
 [Offline local hash assignment](../../journal/2026-12-26.md#offline-local-hash-assignment) passed after an isolated worker database restart. No request or subscription drove dispatch. The direct-device and model execution paths have separate acceptance requirements.
 
 [Private topology and queue replay](../../journal/2026-12-26.md#private-topology-and-queue-replay) covered changed ports and addresses under race detection. [Locked Pixel activity](../../journal/2026-12-26.md#locked-pixel-activity-on-02110) measured the foreground and background control. Physical endpoint change and power isolation remain open.
+
+[0.2.111 delivery](../../journal/2026-12-26.md#02111-delivery) preserved all nine local results. The [published worker without a requester](../../journal/2026-12-26.md#published-worker-without-a-requester) completed queued and expired work in isolation. The physical R720s still run 0.2.7.
+
+[Published worker eligibility controls](../../journal/2026-12-26.md#published-worker-eligibility-controls) and [natural lease expiry](../../journal/2026-12-26.md#natural-expiry-after-artifact-failure) passed in temporary stores. The [queue handbook replay](../../journal/2026-12-26.md#queue-handbook-replay-on-02111) passed all four selected Global and Project cases.
+
+[Wide queue responses](../../journal/2026-12-26.md#wide-queue-responses) verified all 2,048 task IDs across 32 disposable pools in one reader round and bounded signed replies for older request widths.
+
+### Stage 0.5 · Administrative service matrix
+
+- [x] [Stage 0 model and administrative operations](../../journal/2026-12-26.md#stage-0-model-and-administrative-operations) passed in disposable stores. Verified benchmark and configuration reads, installation, cancellation, policy change, pause, removal and stale or repeated operations. Production role changes, physical provider counts and the Stage 0.8 gate remain open.

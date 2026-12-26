@@ -715,7 +715,7 @@ The connection layer uses TLS 1.3 mutual device authentication. Mutating request
 
 In **Cluster → a pool → Tasks**, a row identifies the task type, ID and reporting worker. Choose the matching hash or inference record. A matching ID on another worker can refer to different work. When a participating worker is removed, paused or loses access, the combined pool view closes. Reopen it for a fresh authorized view.
 
-Queue owners retain every transition by default. An administrator can opt into [per-pool history compaction](docs/api.md#queue-history-retention). The latest state of every task remains available to authorized devices.
+Queue owners retain every transition by default. An administrator can opt into [per-pool history compaction](docs/api.md#queue-history-retention). The latest state of every task remains available to authorized devices. A large backlog can take several refreshes to appear. If many pools fail to synchronize together, update the reader first and refresh using the same worker. The [queue synchronization limits](docs/api.md#pinned-worker-api) apply over LAN and through relays.
 
 The pinned worker supports [direct device jobs](docs/api.md#direct-device-jobs) for bounded text hashing. Signed pool policy must explicitly enroll the executor. The owner records one job, issues a time-limited lease and verifies the signed result. When disconnected, a requester can inspect its last confirmed status and retry the original ID after reconnecting. This API is separate from chat inference.
 

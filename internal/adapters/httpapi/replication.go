@@ -17,6 +17,38 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
+// At most 16 full pools fit even when every byte of each 128-byte task
+// identifier expands to a six-byte JSON escape. Keep the public limit at 32.
+const syncBatchPools = 16
+
+// Older readers can ask for 32 pools. When their response would overflow,
+// give every pool an ordered prefix. Keep one full page when possible so
+// existing readers know to poll again immediately. Sign only the final rows.
+func boundQueueReply(queues map[string][]persistence.QueueChange) error {
+	count := 0
+	full := ""
+	for pool, rows := range queues {
+		count += len(rows)
+		if len(rows) == 64 && (full == "" || pool < full) {
+			full = pool
+		}
+	}
+	if count <= syncBatchPools*64 {
+		return nil
+	}
+	raw, err := json.Marshal(queues)
+	// Reserve room for the envelope, signature and two usage counters.
+	if err != nil || len(raw) <= (1<<20)-512 {
+		return err
+	}
+	for pool, rows := range queues {
+		if pool != full && len(rows) > 32 {
+			queues[pool] = rows[:32]
+		}
+	}
+	return nil
+}
+
 func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access persistence.Access, keys *identity.Session) {
 	var cursor persistence.SyncCursor
 	if r.Method != http.MethodPost || !boundedJSON(w, r, &cursor) || len(cursor.Queues) > 32 {
@@ -64,6 +96,13 @@ func (a *workerAuth) reconcile(w http.ResponseWriter, r *http.Request, access pe
 			}
 		}
 	}
+	if len(page.Queues) > syncBatchPools {
+		err = boundQueueReply(page.Queues)
+		if err != nil {
+			respond(w, 500, map[string]string{"error": "snapshot_unavailable"})
+			return
+		}
+	}
 	if len(page.Queues) > 0 && r.Header.Get("Apparat-Queue-Pages") == "1" {
 		body, err := queuePageBody(access, cursor, page)
 		if err != nil {
@@ -98,7 +137,7 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 	pools := append([]string(nil), r.View.Pools...)
 	sort.Strings(pools)
 	more := false
-	for start := 0; start == 0 || start < len(pools); start += 32 {
+	for start := 0; start == 0 || start < len(pools); start += syncBatchPools {
 		batch := persistence.SyncCursor{Revision: cursor.Revision, Queues: map[string]int64{}}
 		batch.UsageHead = cursor.UsageHead
 		if batch.UsageHead == "" {
@@ -110,7 +149,7 @@ func (c *WorkerClient) Sync(ctx context.Context, db *persistence.DB) (int, error
 		if c.ParticipationSupported && !hasControls || c.directory && len(r.View.Devices) == 0 {
 			batch.Revision = 0
 		}
-		for _, pool := range pools[start:min(start+32, len(pools))] {
+		for _, pool := range pools[start:min(start+syncBatchPools, len(pools))] {
 			batch.Queues[pool] = cursor.Queues[pool]
 		}
 		var page persistence.SyncPage

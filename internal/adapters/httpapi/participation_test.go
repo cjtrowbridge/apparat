@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -292,5 +293,104 @@ func checkArtifactRecovery(t *testing.T, artifacts string, db *persistence.DB, s
 	check(err)
 	if len(changes) != 0 || !after.Valid(submitter.Worker) || !slices.Equal(receipt.Signature, after.Signature) {
 		t.Fatal("retry changed signed result or advanced queue")
+	}
+}
+
+// A valid 128-byte ID may expand sixfold when encoded as JSON. An older
+// requester can send all 32 cursors at once even after the owner upgrades.
+func checkWideQueue(t *testing.T, c *WorkerClient, db *persistence.DB, owner *identity.Personal, device *identity.Session, head persistence.PolicyCursor) {
+	t.Helper()
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	pools := map[string]int64{}
+	for i := range 32 {
+		pool := fmt.Sprintf("wide-%02d", i)
+		for _, edit := range []identity.PolicyEdit{
+			{Kind: "add_pool", Pool: pool},
+			{Kind: "pool_service", Pool: pool, Target: c.Worker, Service: persistence.HashService, Value: "add"},
+		} {
+			edit.Cluster, edit.Base, edit.ID = c.Access.Cluster, head.Revision, pool+edit.Kind
+			event, err := c.ChangePolicy(ctx, owner, device, edit, head.Hash)
+			check(err)
+			head = persistence.PolicyCursor{Revision: edit.Base + 1, Hash: event.Hash()}
+		}
+		pools[pool] = 0
+		for j := range 64 {
+			id := fmt.Sprintf("%s%02d", strings.Repeat("&", 126), j)
+			check(db.SubmitHash(ctx, c.Access, pool, id, "fixture"))
+		}
+	}
+	reader, err := persistence.Open(ctx, t.TempDir()+"/wide.db")
+	check(err)
+	defer func() {
+		_ = reader.Close()
+	}()
+	check(reader.Migrate(ctx))
+	_, err = c.Sync(ctx, reader)
+	check(err)
+	view, cursor, err := reader.LocalReplica(ctx, c.Worker, c.Access)
+	check(err)
+	cursor.Queues = pools
+	full := persistence.SyncPage{Queues: map[string][]persistence.QueueChange{}}
+	for pool := range pools {
+		full.Queues[pool], err = db.QueueAfter(ctx, c.Access, pool, 0)
+		check(err)
+	}
+	payload, err := json.Marshal(full)
+	check(err)
+	if len(payload) <= 1<<20 {
+		t.Fatal("fixture must exceed the response bound")
+	}
+	t.Logf("unbounded response before signature %d bytes", len(payload))
+	for pass := range 2 {
+		var page persistence.SyncPage
+		err = c.call(ctx, "POST", "/v1/sync", cursor, &page)
+		if err != nil {
+			t.Fatal("wide reader failed", pass, err)
+		}
+		check(verifyQueuePage(view.Key, c.Access, cursor, page))
+		raw, err := json.Marshal(page)
+		check(err)
+		t.Logf("pass %d, signed response %d bytes", pass, len(raw))
+		for pool, after := range pools {
+			rows := page.Queues[pool]
+			if after == 64 && len(rows) == 0 {
+				continue
+			}
+			want := 32
+			if pool == "wide-00" {
+				want = 64
+			}
+			if len(rows) != want || rows[0].Revision != after+1 || rows[want-1].Revision != after+int64(want) {
+				t.Fatal("incomplete or out-of-order pool", pool, after, len(rows))
+			}
+			pools[pool] += int64(want)
+		}
+	}
+	var empty persistence.SyncPage
+	check(c.call(ctx, "POST", "/v1/sync", cursor, &empty))
+	if len(empty.Queues) != 0 || len(empty.QueueSignature) != 0 {
+		t.Fatal("caught-up reader received extra rows")
+	}
+	// Current clients must advance all pools in a single reconciliation
+	// round even with an owner that cannot shrink a 32-pool response.
+	wait, err := c.Sync(ctx, reader)
+	check(err)
+	if wait != 0 {
+		t.Fatal("full queues did not schedule immediate catch-up")
+	}
+	_, saved, err := reader.LocalReplica(ctx, c.Worker, c.Access)
+	check(err)
+	for pool := range pools {
+		rows, err := reader.LocalPoolTasks(ctx, c.Worker, c.Access, pool)
+		check(err)
+		if len(rows) != 64 || saved.Queues[pool] != 64 {
+			t.Fatal("reader lost a task or cursor", pool)
+		}
 	}
 }

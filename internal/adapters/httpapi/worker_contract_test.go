@@ -343,3 +343,45 @@ func TestDocumentedRecovery(t *testing.T) {
 		}
 	}
 }
+
+func TestQueueWireBounds(t *testing.T) {
+	const max = 1<<63 - 1
+	cursor := persistence.SyncCursor{Revision: 1<<64 - 1, Queues: map[string]int64{}}
+	page := persistence.SyncPage{Queues: map[string][]persistence.QueueChange{}, QueueSignature: make([]byte, 64),
+		Usage: &domain.DeviceUsage{Prompts: 1<<64 - 1, Tokens: 1<<64 - 1}}
+	for i := range 32 {
+		pool := strings.Repeat("&", 127) + string(rune('A'+i))
+		if i < syncBatchPools {
+			cursor.Queues[pool] = max
+		}
+		for j := range 64 {
+			row := persistence.QueueChange{ID: strings.Repeat("<", 127) + string(rune('0'+j)), State: "succeeded", Changed: max, Fence: max, Revision: max - 63 + int64(j)}
+			page.Queues[pool] = append(page.Queues[pool], row)
+		}
+	}
+	body, err := json.Marshal(cursor)
+	if err != nil || len(body) > 16384 {
+		t.Fatal("cursor exceeds request limit", len(body), err)
+	}
+	err = boundQueueReply(page.Queues)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reply, err := json.Marshal(page)
+	if err != nil || len(reply) > 1<<20 {
+		t.Fatal("queue reply exceeds response limit", len(reply), err)
+	}
+	t.Logf("escaped request %d bytes, bounded reply %d bytes", len(body), len(reply))
+	for pool := range page.Queues {
+		page.Queues[pool] = make([]persistence.QueueChange, 64)
+	}
+	err = boundQueueReply(page.Queues)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rows := range page.Queues {
+		if len(rows) != 64 {
+			t.Fatal("ordinary page unnecessarily shortened")
+		}
+	}
+}

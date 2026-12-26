@@ -320,3 +320,15 @@ Stage 0.4 and 0.6 · [Two queue cycles with live stream withdrawal](../../journa
 - [x] Stage 0.5–0.6. A local hash task can miss the synchronous HTTP assignment if the worker exits after admission. Its lease may also expire with no requester online. Reproduce both cases. Reuse the existing worker supervision tick and the same fenced dispatch path for bounded recovery. Keep maintenance, disabled service, user withdrawal, pause, cancellation and update drain in force. Verify the original result through an authenticated route after reconnection. Exclude other workloads, admission changes and new network permissions.
 
 [Offline local hash assignment](../../journal/2026-12-26.md#offline-local-hash-assignment) passed with an isolated worker restart and two signed results received after reconnection.
+
+[0.2.111 delivery](../../journal/2026-12-26.md#02111-delivery) preserved all nine local results. The [published worker without a requester](../../journal/2026-12-26.md#published-worker-without-a-requester) completed queued and expired work in isolation. The physical R720s still run 0.2.7.
+
+[Published worker eligibility controls](../../journal/2026-12-26.md#published-worker-eligibility-controls) and [natural lease expiry](../../journal/2026-12-26.md#natural-expiry-after-artifact-failure) passed in temporary stores. The [queue handbook replay](../../journal/2026-12-26.md#queue-handbook-replay-on-02111) passed all four selected Global and Project cases.
+
+[Physical receipt verification on 0.2.111](../../journal/2026-12-26.md#physical-receipt-verification-on-02111) matched nine worker signatures and 24 retained transitions across the older Linux display and upgraded owner.
+
+### Phase 10 and 13 · Bounded queue responses across pools
+
+- [x] Stage 0.4–0.6. Verify that a reader can catch up every authorized pool with maximum-size escaped task IDs within the 1 MiB response bound. Test current and legacy request widths, signed page integrity, continued progress in the last pool and unchanged replies. Keep existing service grants, queue history, cursor and policy checks, limit each queue to 64 transitions per call and leave other workloads untouched.
+
+[Wide queue responses](../../journal/2026-12-26.md#wide-queue-responses) verified all 2,048 task IDs across 32 disposable pools in one reader round and bounded signed replies for older request widths.
