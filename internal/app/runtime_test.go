@@ -115,3 +115,81 @@ func TestEffectivePoolUserList(t *testing.T) {
 		t.Fatal("included blocked account")
 	}
 }
+
+// A local save and a worker policy edit have separate commit points.
+func TestRoutedDeviceRenameRecovery(t *testing.T) {
+	checkRoutedDeviceRename(t, func(n *Runtime) workerControlPages {
+		return n
+	})
+}
+
+func checkRoutedDeviceRename(t *testing.T, connect func(*Runtime) workerControlPages) {
+	t.Helper()
+	ctx := t.Context()
+	owner := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	target := workerFixture(t, owner.person, owner.device, provider.port)
+	pin := target.peer.ID
+	direct := target.c
+	n, relay := routeFixtureClients(t, owner.person, owner.device, provider.port, &target)
+	refresh := func() {
+		t.Helper()
+		_, err := target.c.Sync(ctx, n.database)
+		mustInference(t, err)
+	}
+	refresh()
+	display := connect(n)
+	id := n.LocalClusterDevice().ID
+	option := func(page, device string) domain.ClusterOption {
+		t.Helper()
+		view, err := display.ClusterPage(ctx, domain.ClusterRoute{Page: page, Worker: pin, Target: device})
+		mustInference(t, err)
+		if len(view.Options) != 1 || view.Options[0].Run == nil {
+			t.Fatal("missing policy action", page)
+		}
+		return view.Options[0]
+	}
+	mustInference(t, option("sync", "").Run(ctx, ""))
+	refresh()
+	read := func() persistence.GovernanceView {
+		t.Helper()
+		view, err := direct.Governance(ctx)
+		mustInference(t, err)
+		return view
+	}
+	before := read()
+	save := option("rename-local", id)
+	relay.Keys.Lock()
+	err := save.Run(ctx, "Local console")
+	if err != domain.ErrClusterNameUnconfirmed || domain.ContactInterrupted(err) || n.LocalClusterDevice().Host != "Local-console" {
+		t.Fatal("lost the distinction between local save and remote failure", err)
+	}
+	if read().Head != before.Head {
+		t.Fatal("unreachable policy changed")
+	}
+	mustInference(t, relay.Keys.Unlock(""))
+	mustInference(t, option("rename-local", id).Run(ctx, "Local console"))
+	refresh()
+	check := func(device, host string, revision int) {
+		t.Helper()
+		view := read()
+		if view.Head.Revision != before.Head.Revision+uint64(revision) {
+			t.Fatal("unexpected policy edit count")
+		}
+		for _, row := range view.Devices {
+			if row.ID == device && row.Host == host {
+				return
+			}
+		}
+		t.Fatal("wrong device label")
+	}
+	check(id, "Local-console", 1)
+	stale := option("rename", pin)
+	mustInference(t, option("rename", pin).Run(ctx, "Fixture-worker"))
+	refresh()
+	if stale.Run(ctx, "Stale-worker") == nil {
+		t.Fatal("stale rename accepted")
+	}
+	check(pin, "Fixture-worker", 2)
+	check(id, "Local-console", 2)
+}

@@ -357,13 +357,13 @@ func (n *Runtime) localRenamePage(r domain.ClusterRoute) (domain.ClusterPage, er
 		page, err := n.ClusterPage(ctx, remote)
 		if err == nil {
 			if len(page.Options) != 1 || page.Options[0].Run == nil {
-				return errors.New("name saved locally, cluster rename unavailable")
+				return domain.ErrClusterNameUnconfirmed
 			}
 			name, _ := n.Keys.Hostname()
 			err = page.Options[0].Run(ctx, name)
 		}
 		if err != nil {
-			return fmt.Errorf("name saved on this device; retry to publish the cluster name: %w", err)
+			return domain.ErrClusterNameUnconfirmed
 		}
 		return nil
 	}

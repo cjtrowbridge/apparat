@@ -19,6 +19,8 @@ import (
 )
 
 type DB struct {
+	routeMu      sync.Mutex
+	routes       map[*routeWatch]struct{}
 	managed      bool
 	sql          *sql.DB
 	queueMu      sync.RWMutex
@@ -65,7 +67,9 @@ func Open(ctx context.Context, path string) (*DB, error) {
 }
 
 func (db *DB) Close() error {
-	return db.sql.Close()
+	err := db.sql.Close()
+	db.interruptRoutes("", "")
+	return err
 }
 
 func (db *DB) ApplyMigrations(ctx context.Context, migrations []Migration) error {

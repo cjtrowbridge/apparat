@@ -34,7 +34,7 @@ func (n *Runtime) sendHopAck(ctx context.Context, c *tls.Conn, q meshRequest, d 
 	if (protocol == httpapi.MeshHints || protocol == httpapi.MeshRoutes) && d.user != "" && q.Binding.Valid() && d.user == identity.Fingerprint(q.Binding.Binding.User) && d.allowed == nil {
 		raw := n.database.RelayHint(ctx, hintKey(d.user, q.Cluster, q.Target))
 		var h identity.RelayHint
-		if len(raw) <= 1024 && json.Unmarshal([]byte(raw), &h) == nil && h.Valid(d.user, q.Cluster, q.Target) {
+		if len(raw) <= 1024 && json.Unmarshal([]byte(raw), &h) == nil && h.Valid(d.user, q.Cluster, q.Target) && !d.inactive[h.Device] {
 			hint = []byte(raw)
 		}
 	}

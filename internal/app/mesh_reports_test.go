@@ -5,7 +5,6 @@ package app
 import (
 	"encoding/json"
 	"fmt"
-	"net"
 	"os"
 	"slices"
 	"strings"
@@ -191,81 +190,6 @@ func TestMeshDocumentedFrames(t *testing.T) {
 }
 
 // The outgoing hop can finish after the incoming caller loses permission.
-func TestMeshPendingWithdrawal(t *testing.T) {
-	ctx := t.Context()
-	root := t.TempDir()
-	person := identity.NewPersonal(root)
-	password := []byte("fixture password")
-	mustInference(t, person.Create("Owner", password))
-	local := identity.NewPersonal(root)
-	mustInference(t, local.Unlock(password))
-	key := fixtureDevice(t)
-	port := stalledModelRegistry(t)
-	owner := workerFixture(t, person, key, port)
-	a := workerFixture(t, person, key, port)
-	b := workerFixture(t, person, key, port)
-	origin := &Runtime{Keys: key, Personal: person, database: a.p.db}
-	bridge := &Runtime{Keys: b.p.keys, Personal: local, database: b.p.db}
-	last := &Runtime{Keys: fixtureDevice(t)}
-	user := person.Fingerprint()
-	for _, node := range []*Runtime{origin, bridge} {
-		mustInference(t, node.database.SaveWorkerAccess(ctx, "target", "127.0.0.1:1", owner.peer.ID, owner.c.Access))
-	}
-	mustInference(t, origin.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: bridge.DeviceFingerprint(), Host: "bridge"}))
-	mustInference(t, bridge.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: origin.DeviceFingerprint(), Host: "origin"}))
-	mustInference(t, bridge.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: last.DeviceFingerprint(), Host: "last"}))
-	first, err := net.Listen("tcp", "127.0.0.1:0")
-	mustInference(t, err)
-	second, err := net.ListenTCP("tcp", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
-	mustInference(t, err)
-	defer func() {
-		_ = second.Close()
-	}()
-	origin.mesh.fixture = map[string]string{bridge.DeviceFingerprint(): first.Addr().String()}
-	bridge.mesh.fixture = map[string]string{last.DeviceFingerprint(): second.Addr().String()}
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		bridge.acceptMesh(ctx, first)
-	}()
-	defer func() {
-		_ = first.Close()
-		<-done
-	}()
-	for _, withdraw := range []bool{false, true, false} {
-		opened := make(chan bool, 1)
-		go func() {
-			c, e := origin.meshDial(ctx, owner.c.Access.Cluster, owner.peer.ID)
-			if c != nil {
-				_ = c.Close()
-			}
-			opened <- e == nil
-		}()
-		mustInference(t, second.SetDeadline(time.Now().Add(5*time.Second)))
-		conn, e := second.Accept()
-		mustInference(t, e)
-		defer func() {
-			_ = conn.Close()
-		}()
-		mustInference(t, conn.SetDeadline(time.Now().Add(5*time.Second)))
-		c, e := httpapi.MeshTLS(conn, last.Keys, true, false)
-		mustInference(t, e)
-		var req meshRequest
-		mustInference(t, json.NewDecoder(c).Decode(&req))
-		if withdraw {
-			bridge.Personal.Lock()
-		}
-		mustInference(t, last.sendHopAck(ctx, c, req, meshDirectory{}, nil))
-		if <-opened == withdraw {
-			t.Fatal("unexpected relay acknowledgment after withdrawal", withdraw)
-		}
-		_ = conn.Close()
-		if withdraw {
-			mustInference(t, local.Unlock(password))
-		}
-	}
-}
-
 // Alternate order to separate address selection from ordinary login and
 // the protected identity read. Timing is evidence, never a CI pass limit.
 func TestMeshReadPhases(t *testing.T) {

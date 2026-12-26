@@ -4,8 +4,12 @@ package domain
 
 import (
 	"context"
+	"errors"
 	"strings"
 )
+
+// The local hostname is durable even when the worker receipt is missing.
+var ErrClusterNameUnconfirmed = errors.New("name saved on this device. Check the cluster name before publishing again")
 
 type ClusterRoute struct {
 	Worker, Page, Pool, Target string

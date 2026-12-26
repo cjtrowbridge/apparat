@@ -68,3 +68,100 @@ func TestClusterReviewReplacement(t *testing.T) {
 		}
 	}
 }
+
+func TestDeviceNameReviewWithdrawal(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, page := range []string{"rename-local", "rename"} {
+			g := inventoryGame(t, width, 844)
+			defer g.Close()
+			worker := g.serviceProjection.Devices[0]
+			worker.ReplicaRevision = 1
+			local := domain.PoolDevice{ID: "local", Host: "Local"}
+			worker.Roster = []domain.PoolDevice{local, {ID: worker.Fingerprint, Worker: true, Host: "Worker"}}
+			g.serviceProjection.LocalDevice = local
+			updates := make(chan ServiceProjection, 1)
+			g.serviceUpdates = updates
+			draw := func() {
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+			}
+			publish := func() {
+				next := g.serviceProjection
+				next.Devices = []domain.ClusterDevice{worker}
+				updates <- next
+				g.receiveServices()
+				draw()
+			}
+			publish()
+			action := "worker-" + worker.Fingerprint
+			if page == "rename-local" {
+				action = "gui-" + local.ID
+			}
+			var route domain.ClusterRoute
+			for _, opt := range g.deviceManagementLinks(action) {
+				if opt.Route.Page == page {
+					route = opt.Route
+				}
+			}
+			if route.Worker != worker.Fingerprint {
+				t.Fatal("missing worker-scoped command", page)
+			}
+			calls := make(chan string, 2)
+			save := domain.ClusterOption{Label: "Save name", Input: "Device hostname", Run: func(_ context.Context, name string) error {
+				calls <- name
+				return domain.ErrClusterNameUnconfirmed
+			}}
+			g.clusterPush(clusterFrame{route: route})
+			g.cluster.pending = make(chan clusterResponse, 1)
+			g.cluster.pending <- clusterResponse{page: domain.ClusterPage{Title: "Rename fixture", Options: []domain.ClusterOption{save}}}
+			g.pollCluster()
+			f := g.clusterTop()
+			f.draft = "Fixture-name"
+			draw()
+			button := func() *widget.Button {
+				t.Helper()
+				for _, target := range g.bodyTargets() {
+					if focusLabel(target.w) == save.Label {
+						return target.w.(*widget.Button)
+					}
+				}
+				t.Fatal("missing rendered Save", width, page)
+				return nil
+			}
+			if page == "rename-local" {
+				before := button().GetWidget().Rect
+				button().Click()
+				event.ExecuteDeferred()
+				end := time.Now().Add(time.Second)
+				for g.cluster.pending != nil && time.Now().Before(end) {
+					g.pollCluster()
+					time.Sleep(time.Millisecond)
+				}
+				draw()
+				if len(calls) != 1 || <-calls != f.draft || f.draft != "Fixture-name" || f.notice != domain.ErrClusterNameUnconfirmed.Error() || !f.retryAt.IsZero() {
+					t.Fatal("lost local save confirmation or draft", width)
+				}
+				// The scrolling pane does not expose its widget tree. Check
+				// the same content builder and the live layout independently.
+				after := button().GetWidget().Rect
+				if after.Min.Y <= before.Min.Y || !after.In(g.cluster.pane.ViewRect()) {
+					t.Fatal("notice did not move Save within the visible pane", width, before, after, g.cluster.pane.ViewRect())
+				}
+				pane := widget.NewContainer()
+				g.clusterContent(pane)
+				if !containsLabel(collectTextLabels(pane), f.notice) {
+					t.Fatal("partial result missing from form", width)
+				}
+			}
+			held := button()
+			worker.Admin = false
+			worker.ReplicaRevision++
+			publish()
+			held.Click()
+			event.ExecuteDeferred()
+			if g.clusterTop() != nil || g.cluster.pending != nil || len(calls) != 0 {
+				t.Fatal("demoted review submitted a name", width, page)
+			}
+		}
+	}
+}

@@ -16,7 +16,7 @@ Persistence code must expose application-level repositories and must not leak ra
 
 - `cluster_test.go`: Verifies persists cluster device profiles, change records and cursors in SQLite. TestRouteWorkers checks isolation across devices, owners and clusters, participation changes and malformed route versus inventory data.
 
-- `database.go`: Opens and initializes SQLite storage.
+- `database.go`: Opens and initializes SQLite storage. Closing a handle interrupts all remaining local route watchers after the SQLite close.
 
 - `database_test.go`: Verifies opens and initializes SQLite storage.
 
@@ -44,6 +44,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 
 - `user_devices.go`: Migration 9 records signed public profiles by user fingerprint and device authorizations by user and device fingerprint. Profile revisions never regress; equal conflicting revisions fail. SQLite receives public records only.
 - `claim.go`: Preserves migration 10 for existing databases. First authentication now creates ownership in the login transaction.
+- `authority_recovery_test.go`: Runs TestLostOrderingDeviceRecovery on a disposable database with separate installation keys. It checks signed handoff, revocation and restart. A fresh login by the retired installation must fail while the replacement retains admin access and the same policy head. The personal key remains intact. TestRouteWithdrawalScope checks stale or invalid state, release, other clusters, reactivation and shutdown cleanup.
 - `claim_test.go`: Verifies target substitution fails and competing first claims produce one approved admin.
 - `policy.go`: Migration 11 and signed administrative policy transactions. Replicas verify the authority, actor, revision and previous hash before applying changes. The last administrator cannot be removed.
 - `policy_sync.go`: Rebuilds committed policy heads from SQLite on startup, checks admin visibility on every request and pages at most 64 events. An up-to-date authorized caller avoids reading the event table. A backlog must progress through contiguous stored revisions, receipt hashes and the advertised head. TestOnlyOneOwner hides and restores the disposable event table and simulates a missing receipt.
@@ -90,7 +91,7 @@ Schema revision 34 records the local Ollama model when a worker starts inference
 - `planning_checks.go`: persists observed host checklist items by user, session, turn, inference job and operation. Refresh updates each row in place.
 
 - `recent_benchmarks.go`: Timestamps completed jobs once and summarizes the five most recent successful tasks per user and executor. Older rows retain measurements without a completion time.
-- `participation.go`: Persists worker execution preferences and validates signed settings. InferenceDelivered changes deferred recipients only with an exact finished claim. TestTransferReplicaAndMaintenance checks rollback and repeated confirmation.
+- `participation.go`: Persists worker execution preferences and validates signed settings. InferenceDelivered changes deferred recipients only with an exact finished claim. TestTransferReplicaAndMaintenance checks rollback and repeated confirmation. InactiveRoutePeers reads only inactive device IDs in the requested cluster. A query failure leaves no usable route directory. WatchRoute registers a release callback per open hop and checks the local, adjacent and target identities in the same cluster. Only committed exclusions that changed a row interrupt watchers. Existing control requests may omit the destination only on the originating connection.
 
 The model_setups local_runtime entry holds the latest completed operation per tag. A failed write must surface in setup status. Check persistence with TestDecisionAgreement.
 
@@ -102,6 +103,7 @@ Keep the cancellation marker and immutable job separate. Exclude cancelled queue
 - `interfaces_test.go`: Exercises narrow legacy selections, stale edits, lost interfaces, unauthorized transit and revocation in a disposable database.
 
 - `managed_update.go`: Atomically check jobs, fence dispatch and recover a managed installation.
+- `pool_update_test.go`: TestPriorityClaimsAcrossPools and TestUpdateAcrossPools share an isolated four-pool backlog. Verify priority, worker-wide update exclusion, idempotent retry, lease resumption and deferral while any pool has work in flight. These tests do not install software.
 
 preferences.go commits a caller-bound admission digest with initial setup progress. Superseded IDs cannot become new transfers. TestMeshModelRetry exercises lost replies and conflicting retries. It also keeps the latest destination transfer revision per scope and tag. TestTransferReplicaAndMaintenance covers stale writes and safe maintenance with paused recipients.
 

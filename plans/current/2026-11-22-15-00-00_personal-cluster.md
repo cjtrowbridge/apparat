@@ -181,13 +181,13 @@ Reconcile the original scope above with the current Cluster approval flow. The [
 
 | Outcome | Accepted evidence | Still required |
 | --- | --- | --- |
-| 1. Personal identity | Portable profile, setup continuity, device naming, interrupted save and native Linux restart | Lost-device and compromise recovery across installations |
+| 1. Personal identity | Portable profile, setup continuity, device naming, interrupted save and native Linux restart | [Revocation through restart](../../journal/2026-12-25.md#device-revocation-through-restart) passed on disposable installations. Physical recovery and compromised personal key rotation remain open |
 | 2. Pairing | Five-minute inbox, both request kinds, [timed block](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block), independent device keys and fresh approval after interrupted save | Physical identity transfer and recovery on current versions |
 | 3. Claim | Pinned claim, authenticated scope, claim restart, replacement persistence and independent administrator recheck | Complete identity and listener matrix in the node plan |
 | 4. Policy | Signed admin changes and [receipt continuity](../../journal/2026-12-22.md#policy-receipt-continuity) | [Ordering recovery](../../journal/2026-12-24.md#routed-ordering-recovery-and-review-lifetime) passed in isolation. Physical administration remains open |
-| 5. Replication | Stale snapshots rejected on withdrawal, [two-reader recovery](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles) and restart | Physical job history converged after interruption. Verify policy convergence separately |
-| 6. Queue | [Active leases through compaction](../../journal/2026-12-22.md#stage-06--retention-with-an-active-lease), signed results and reader withdrawal | Physical Chat Pool cancellation passed. Verify the separate harmless job lifecycle and retention outside the transition window. |
-| 7. GUI and hardware | [Verified Pixel installation and Linux terminals](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) | Both bridges carried active global chat. Project chat and remaining input checks stay open |
+| 5. Replication | Stale snapshots rejected on withdrawal, [two-reader recovery](../../journal/2026-12-22.md#stage-04-and-05--readmission-on-two-consoles) and restart | [Policy and queue continuity](../../journal/2026-12-25.md#policy-and-queue-continuity-on-the-active-bridges) matched the complete retained histories on Steam Machine. Verify catch-up after an authorized policy change on two personal devices separately |
+| 6. Queue | [Active leases through compaction](../../journal/2026-12-22.md#stage-06--retention-with-an-active-lease), signed results and reader withdrawal | [Eight physical hash tasks](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) completed. [Two reconciliation cycles](../../journal/2026-12-25.md#two-reconciliation-cycles) passed outside the retention window in fixtures. [Four-pool update checks](../../journal/2026-12-25.md#managed-updates-across-four-hash-pools) passed in isolation. [Legacy scheduling](../../journal/2026-12-25.md#linux-scheduler-and-hash-pools) passed separately in memory. |
+| 7. GUI and hardware | [Verified Pixel installation and Linux terminals](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) | Both bridges carried Global and [Project chat](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100). Remaining input and second-admin checks stay open |
 
 ### December 24 · Physical Chat Pool recovery
 
@@ -294,3 +294,15 @@ Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12
 Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.
 
 Phase 13 · [Global outbox home selection](../../journal/2026-12-25.md#reconnected-global-terminal-results-and-renames) now preserves the original writer across partial membership and reader restart. The storage test isolates users and keeps an unreadable session from falling back to a new writer.
+
+### Phase 10 · Revocation after worker restart
+
+- [x] Outcomes 1 and 4, Stage 0.4. Reopen the migrated disposable worker after recovery and revocation. Check current access and a fresh signed login for both device keys. Verify the successor, original device, epoch and policy head. This exercises device loss with an intact personal key.
+
+### Phase 13 · Update admission across the starter pools
+
+- [x] Outcome 6, V15 and Stage 0.6. In an isolated queue with all four starter pools, fence the worker, retry accepted IDs, reject new work and lease acquisition, restore admission and verify each pool can independently hold off installation. Distinguish the managed update transaction from legacy drain requests and live rollout.
+
+- [x] Check the separate Linux scheduler for each pool. Defer automatic checks on queued work, recheck before installation, and distinguish a manual request from explicit drain. Preserve live leases and clear the marker after a failed update. Use only in-memory state.
+
+Stage 0.4 and 0.6 · [Two queue cycles with live stream withdrawal](../../journal/2026-12-25.md#route-cost-and-recovery-with-stream-watches) passed on both kinds of isolated clients with 577 tasks. Production administration remains separate.

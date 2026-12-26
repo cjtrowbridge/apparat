@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"slices"
 
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
@@ -141,12 +142,92 @@ func (db *DB) saveParticipation(ctx context.Context, p identity.Proposal, worker
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO device_participation VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,target) DO UPDATE SET generation=excluded.generation,id=excluded.id,paused=excluded.paused,body=excluded.body WHERE json_extract(excluded.body,'$.Edit.Value')='retired' OR (excluded.generation,excluded.id)>(device_participation.generation,device_participation.id)`, e.Cluster, e.Target, e.Base, e.ID, e.Value != "active", raw)
+	result, err := tx.ExecContext(ctx, `INSERT INTO device_participation VALUES(?,?,?,?,?,?) ON CONFLICT(cluster,target) DO UPDATE SET generation=excluded.generation,id=excluded.id,paused=excluded.paused,body=excluded.body WHERE json_extract(excluded.body,'$.Edit.Value')='retired' OR (excluded.generation,excluded.id)>(device_participation.generation,device_participation.id)`, e.Cluster, e.Target, e.Base, e.ID, e.Value != "active", raw)
 	if err != nil {
 		return err
 	}
-	return tx.Commit()
+	written, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	err = tx.Commit()
+	if err == nil && written > 0 && e.Value != "active" {
+		db.interruptRoutes(e.Cluster, e.Target)
+	}
+	return err
 }
+
+type routeWatch struct {
+	cluster   string
+	peers     [3]string
+	interrupt func()
+}
+
+// WatchRoute registers before checking durable state so an exclusion
+// committed during setup cannot be missed. The caller releases on close.
+func (db *DB) WatchRoute(ctx context.Context, cluster string, peers [3]string, interrupt func()) (func(), error) {
+	w := &routeWatch{cluster, peers, interrupt}
+	db.routeMu.Lock()
+	if db.routes == nil {
+		db.routes = make(map[*routeWatch]struct{})
+	}
+	db.routes[w] = struct{}{}
+	db.routeMu.Unlock()
+	release := func() {
+		db.routeMu.Lock()
+		delete(db.routes, w)
+		db.routeMu.Unlock()
+	}
+	var inactive bool
+	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND paused=1 AND target IN (?,?,?))", cluster, peers[0], peers[1], peers[2]).Scan(&inactive)
+	if err != nil || inactive {
+		release()
+		return nil, domain.ErrUnavailable
+	}
+	return release, nil
+}
+
+// Never invoke the transport while holding the registry lock or SQL transaction.
+func (db *DB) interruptRoutes(cluster, peer string) {
+	db.routeMu.Lock()
+	var affected []*routeWatch
+	for w := range db.routes {
+		if cluster == "" || w.cluster == cluster && slices.Contains(w.peers[:], peer) {
+			affected = append(affected, w)
+			delete(db.routes, w)
+		}
+	}
+	db.routeMu.Unlock()
+	for _, w := range affected {
+		w.interrupt()
+	}
+}
+
+// InactiveRoutePeers selects only the exclusion keys for one cluster.
+// SaveParticipation marks paused, joining and retired installations inactive.
+func (db *DB) InactiveRoutePeers(ctx context.Context, cluster string) (map[string]bool, error) {
+	rows, err := db.sql.QueryContext(ctx, "SELECT target FROM device_participation WHERE cluster=? AND paused=1", cluster)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	var inactive map[string]bool
+	for rows.Next() {
+		var id string
+		err = rows.Scan(&id)
+		if err != nil {
+			return nil, err
+		}
+		if inactive == nil {
+			inactive = make(map[string]bool)
+		}
+		inactive[id] = true
+	}
+	return inactive, rows.Err()
+}
+
 func (db *DB) IsPaused(ctx context.Context, cluster, target string) (bool, error) {
 	var paused bool
 	err := db.sql.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM device_participation WHERE cluster=? AND target=? AND paused=1)", cluster, target).Scan(&paused)

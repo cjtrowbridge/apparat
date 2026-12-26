@@ -18,6 +18,8 @@ Use this with the [page requirements](page-hierarchy.md), [28 field definitions]
 
 ## Controls and owners
 
+Settings and literal page references in the [desktop inventory](../verification/desktop-inventory.md) name the same records as their action providers. A legacy capture reference may arrive from an older daemon. The models-by-host renderer has no literal launcher in the scanned sources. Neither reference establishes current reachability.
+
 Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-provider-registrations) connect declarations to the child keys below. Shared constructors can cover several controls. The direct construction in actionCatalog builds the command directory entry for each registration. For dynamic destinations, check the selected instance and authority at activation. These links establish static coverage only.
 
 | Family | Stable child keys | Authority and observable effect |
@@ -51,7 +53,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 | PR-18 | picker save default thinking context cancel | AvailableChatModels and session settings. Recheck administrator rights for a scope default and keep the previous choice on cancellation or refusal. |
 | PR-19 | select copy paste send interrupt navigation scroll | [Live Paste](#pr-19paste--input-to-a-live-chat-terminal). Client clipboard and scroll state. Check the terminal control lease before input. Workspace paste stages a draft while live chat paste sends input. |
 | CL-01 | hardware capacity totals | Inventory and peer observations. Count physical hosts once. |
-| CL-02 | devices connection route availability usage | WorkerDirectory and GUIPeers. Check stale and current samples separately. TestDeniedDirectoryProjection covers explicit denial. |
+| CL-02 | devices connection route availability usage localname clustername | WorkerDirectory and GUIPeers. Check stale and current samples separately. TestDeniedDirectoryProjection covers explicit denial. |
 | CL-03 | performance samples | Worker measurements. Assert the qualifying sample count and units. |
 | CL-04 | settings people groups person group access | [ClusterPage with current administrator access](#cl-04settings--ordering-authority). Recheck effective roles. |
 | CL-05 | add discovery manual pairing send receive trust replacement alert | [Discovery](#cl-05discovery--nearby-worker-candidates), [worker trust](#cl-05trust--first-worker-fingerprint) and [pairing](#cl-05pairing--personal-device-pairing-entry) have separate authorization paths. [Inline device requests](#cl-05alert--cluster-device-requests) use the approving owner’s inbox. Discovery supplies no authority. |
@@ -245,7 +247,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Test all decisions at 390 and 1280 pixels. Check large text, the keyboard and command visibility above the composer separately. |
 | 26 | Status text accompanies the icons. Keep commands, denial bodies and session labels out of diagnostics. |
 | 27 | TestTerminalPermissionRefresh, TestChatTerminalFocus, TestMeshAgreement and TestAttachedTerminalReconnect exercise rendering, focus and isolated recovery. |
-| 28 | V10 and V20, workspace and chat owners. The physical two-bridge approval, clipboard, controller and assistive input checks remain open. |
+| 28 | V10 and V20, workspace and chat owners. [Pixel approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102) crossed to Chromebase with one receipt. Controller and assistive input checks remain open. |
 
 ## AG-02.terminal · Global terminal decisions
 
@@ -278,7 +280,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Test 390 × 844 and 1280 × 844. Inspect safe insets, readable shell details and the denial keyboard on hardware. |
 | 26 | The transcript labels manual, automatic and denied decisions. Keep terminal content and typed replies private. |
 | 27 | TestDenyWithMessage, TestExactCommandApproval, TestTerminalPermissionRefresh and TestAttachedTerminalReconnect cover distinct parts of the flow. |
-| 28 | V10 and V20, planning writer and terminal host. Hardware acceptance still requires a pending approval during physical alternate delivery. |
+| 28 | V10 and V20, planning writer and terminal host. [Pixel approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) crossed to Chromebase with one receipt. [Compact review](../../journal/2026-12-25.md#compact-global-terminal-and-review) used a fixture. Verify the installed landscape view separately. |
 
 ## PR-16.delete · Local output deletion
 
@@ -376,8 +378,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Planning session history and Resume use planningActions. Text focus owns dictation. Check ambiguous titles. |
 | 25 | Paired packaged Linux displays at 1280×800. Verify narrow history, scaling and safe insets on hardware. |
 | 26 | Title and date identify the row. Check non-color status and spoken labels. Record no real transcripts. |
-| 27 | TestPlanningUnsentHistory, TestDesktopPlanningSessionSelectionAndResize, TestPersonalSessionBoundary and TestPersonalHistoryLimit. |
-| 28 | V03 and V20, planning owner. [Packaged selection](../../journal/2026-12-22.md#m4--first-history-selection-correction) passed with local fixtures. Live handoff remains open. |
+| 27 | TestPlanningUnsentHistory, TestDesktopPlanningSessionSelectionAndResize, TestPersonalSessionBoundary, TestPersonalHistoryLimit and TestAttachedPagedHistoryHandoff. |
+| 28 | V03 and V20, planning owner. [Packaged selection](../../journal/2026-12-22.md#m4--first-history-selection-correction) passed with local fixtures. [Attached history in both relay directions](../../journal/2026-12-25.md#attached-history-in-both-relay-directions) passed with isolated services. Physical display handoff remains open. |
 
 ## CL-02.devices · Saved device directory
 
@@ -525,7 +527,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 8 | Compare projected inventory, setup ID, phase and byte counts with the destination. Historical observations have no active controls. |
 | 9 | ModelOperation carries install-model or cancel-model. Check the destination, selected source, version and setup ID at invocation. |
 | 10 | Poll local requests and follow the worker watch. Discard pending local state on role loss, worker removal or replacement. |
-| 11 | Keep installation, prefill and evaluation separate. Unknown totals show the phase alone. Check reported percentages against transferred bytes. |
+| 11 | Keep installation, prefill and evaluation separate. Keep the phase and recorded source visible. Show byte counts only for a matching attempt with valid totals. Check reported percentages against transferred bytes. |
 | 12 | Prefer a verified peer. Inspect the cost before confirming internet transfer. Reject a changed source or attempt. |
 | 13 | A busy destination suppresses another install. A second click during cancellation cannot issue a second request. |
 | 14 | Confirm cancellation only from the destination. A timeout requires a fresh check before retry. |
@@ -541,8 +543,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Resolve the current operation address including ModelRevision. Check a stale cancellation after a retry and distinct hosts with matching names. |
 | 25 | Compare 390 and 1500 pixel layouts. Verify large text, inset clearance and the last row on hardware. |
 | 26 | Show status in text independently of color. Keep private names and credentials out of diagnostics. |
-| 27 | TestClusterModelMatrix, TestModelActionInline, TestModelProgressRecovery, TestModelPendingWithdrawal and TestMeshModelRetry cover controls and worker observations. |
-| 28 | V09 and V21. See the [decision audit](../verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [pending cancellation](../../journal/2026-12-22.md#v21--pending-cancellation). Physical simultaneous observation remains open. |
+| 27 | TestClusterModelMatrix, TestMatrixAttemptDetails, TestModelActionInline, TestModelProgressRecovery, TestModelPendingWithdrawal and TestMeshModelRetry cover controls and worker observations. |
+| 28 | V09 and V21. See the [decision audit](../verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [pending cancellation](../../journal/2026-12-22.md#v21--pending-cancellation). [Pixel and Steam Machine](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) agreed during a V100 restart, retry and cancellation. Verify installed source and byte labels separately. |
 
 ## PR-12.conflict · Repeated changes during draft review
 
@@ -1003,8 +1005,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Check both performance-command addresses across replacement and an expired attached command. |
 | 25 | Wrap the time and size guidance without hiding Stop on narrow layouts. |
 | 26 | Check the visible completion or failure text. Keep diagnostic records in private storage. |
-| 27 | TestAttachedCaptureWithdrawal and TestMeshWorkspaceCapture. |
-| 28 | V21. [Packaged session handoff](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) passed. Runtime owner verifies size rollover, expiry and physical input separately. |
+| 27 | TestRecordingLimits, TestAttachedCaptureWithdrawal and TestMeshWorkspaceCapture. |
+| 28 | V21. [Packaged session handoff](../../journal/2026-12-24.md#0266-delivery-and-capture-across-display-replacement) passed. [Recording limits](../../journal/2026-12-25.md#recording-limits-and-reopening) passed under a simulated clock with real files. Verify physical input separately. |
 
 ## CL-14.records · Review saved records
 
@@ -6317,7 +6319,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Verify long hash wrapping and multiline text on the phone. |
 | 26 | Keep commit messages and author names private. |
 | 27 | TestWorkspaceGitActions checks an existing commit by full ID. |
-| 28 | V20 Git owner. TestWorkspaceCommitPaths and TestWorkspaceGitSelection cover path limits and colliding prefixes. Verify the shipped detail page separately. |
+| 28 | V20 Git owner. TestWorkspaceCommitPaths and TestWorkspaceGitSelection cover path limits and colliding prefixes. [Packaged 0.2.98](../../journal/2026-12-25.md#packaged-commit-detail-on-0298) showed the full ID and one added path. Phone wrapping remains open. |
 
 ## PR-14.branches · Local branches
 
@@ -10278,3 +10280,69 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 26 | Avoid exposing private preference contents in diagnostic output. |
 | 27 | TestSettingsUpdateButtonAppliesExternalStatus and TestReleaseDiscovery. |
 | 28 | V19. Compare phone and desktop focus, accessibility and controller behavior. |
+
+## CL-02.localname · Rename this installation
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.localname r1. |
+| 2 | Rename the current device. Check the accessible name including the selected worker when present. |
+| 3 | Cluster → Cluster Devices → this installation → Rename. |
+| 4 | Use the device link or rename-device catalog entry. Return to the same installation. |
+| 5 | Change the installation hostname. Publish to one worker only when the route names it. |
+| 6 | Compare a direct console and an attached personal display with and without worker administration. |
+| 7 | Match the selected target against the local device ID on entry and again on submission. |
+| 8 | [Local rename](../../internal/app/cluster_pages.go) uses the [installation hostname store](../../internal/identity/device_name.go). The worker has a separate policy record. |
+| 9 | Save name writes the local value atomically before attempting a cluster edit. Back before Save must leave both stores unchanged. |
+| 10 | Observe the service notification and requested sync. Reopen independently of any worker reply. |
+| 11 | Show Device hostname, Save name and the selected installation. Keep fingerprints stable. |
+| 12 | Verify an empty draft cannot accidentally erase the saved name. |
+| 13 | Use a synthetic name containing spaces. Check whitespace folding to hyphens and the 63-character limit. |
+| 14 | Reject invalid names and a changed local ID without a write. |
+| 15 | Compare pending, local success and worker publication separately. |
+| 16 | With no administering worker, allow the current installation to change its local label. |
+| 17 | If publication fails, report that the local name was saved. Recheck the roster before retrying. |
+| 18 | A revoked worker role must not publish the change. Test the local result separately. |
+| 19 | Check draft retention while refreshing. Reopen after success to verify the local label. |
+| 20 | No paging in the form. Restore the device selection by ID after resorting. |
+| 21 | Check initial field focus, Tab to Save and reverse traversal. Back must not submit. |
+| 22 | Traverse using the D-pad and verify no navigation consumes editor input. |
+| 23 | Tap Save once. Check keyboard dismissal and label visibility on a short screen. |
+| 24 | Resolve rename-device against the current route and device. Focused speech edits the field. |
+| 25 | Check narrow and wide labels with duplicate worker names and enlarged text. |
+| 26 | Use synthetic labels. Exclude real device names and key material from captures. |
+| 27 | TestRenameLocalWithoutWorker, TestDeviceNameSetupPersists and TestDeviceDirectoryPoolNavigation cover local persistence and route selection. |
+| 28 | V21, identity and Cluster owners. TestRoutedDeviceRenameRecovery and TestAttachedDeviceRenameRecovery verify partial save and retry. TestDeviceNameReviewWithdrawal checks the draft, message, Save position and demotion at two widths. Physical input remains open. |
+
+## CL-02.clustername · Rename a device in cluster policy
+
+| Field | Observation or acceptance check |
+| --- | --- |
+| 1 | CL-02.clustername r1. |
+| 2 | Rename followed by the device name and, for multiple workers, the selected worker. |
+| 3 | Cluster → Cluster Devices → another device → Rename. |
+| 4 | Select a roster entry through the device card or command directory. Return by device ID. |
+| 5 | Change the cluster label without changing the other installation’s local hostname. |
+| 6 | Exercise an administrative console and attached personal display against the same worker. |
+| 7 | Require current worker administration, matching review revision and an eligible worker or approved device. |
+| 8 | [Cluster page](../../internal/app/cluster_pages.go) captures the policy base. [Directory persistence](../../internal/adapters/persistence/device_directory.go) updates the cluster and device pair. |
+| 9 | Save name submits rename_device. Verify a single policy receipt and unchanged membership. |
+| 10 | Compare the refreshed roster on both displays. An older reply must not replace the current name. |
+| 11 | Show the chosen worker, target name, Device hostname field and Save name. |
+| 12 | Check Back before submission and a single explicit Save. |
+| 13 | Enter a valid hyphenated hostname and an invalid value. Check worker validation independently from local normalization. |
+| 14 | Reject an empty value, removed target or obsolete policy revision. |
+| 15 | Wait for the worker result. A pending review is not evidence of a committed name. |
+| 16 | With no eligible target, do not offer an editable replacement for a different device. |
+| 17 | After a lost reply, refresh the policy and check its receipt before another edit. |
+| 18 | Remove the administrator role during review. Require a new review before any later submission. |
+| 19 | Preserve the draft during an unrelated refresh. Never apply it to another worker. |
+| 20 | No paging inside the form. Verify selection after the roster resorts. |
+| 21 | Verify initial focus and forward and reverse traversal. Enter from the field must respect editor ownership. |
+| 22 | D-pad selection must stay within the form until Back or submission. |
+| 23 | Tap the intended worker among duplicate labels. Check the keyboard leaves Save reachable. |
+| 24 | Resolve rename-device by owner and route. Reject a stale command after the target leaves. |
+| 25 | Test long labels on narrow and wide displays with the keyboard visible. |
+| 26 | Expose worker context without relying on color. Use synthetic names and redact identifiers. |
+| 27 | TestDeviceDirectoryPoolNavigation covers link selection. TestMeshPolicyRecovery exercises policy recovery separately. |
+| 28 | V21, policy and Cluster owners. TestRoutedDeviceRenameRecovery and TestAttachedDeviceRenameRecovery check policy revisions and stale refusal. TestDeviceNameReviewWithdrawal checks demotion. TestPolicyReviewWithdrawal and TestAttachedPolicyWithdrawal reject old reviews after readmission. Physical return remains open. |

@@ -227,3 +227,5 @@ Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and c
 - [x] D · UI-CL-DG-009. Show the recorded source and valid byte counters as read-only text in the Cluster Models by Host table. Check narrow and wide layouts, access withdrawal, stale observations, cancellation and replacement attempts without changing controls.
 
 [Rendered counters](../../journal/2026-12-25.md#model-cell-evidence-before-delivery) passed for two fixture layouts. Check the signed Pixel display against the retained cancellation before completing D.
+
+[0.2.108 delivery](../../journal/2026-12-25.md#02108-delivery) verified authenticated main and Pixel Projects. The trashcan0 restart preserved worker state and all four copies of the V100 cancellation.

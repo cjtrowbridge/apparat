@@ -26,7 +26,7 @@ Domain code defines identity, projects, queues, tasks, capabilities, workload cl
 
 project.go also defines the project-scoped workspace request and bounded text view shared by the runtime and UI.
 
-- `cluster_page.go`: Defines the initial routing pools, detail routes and explicit worker commands.
+- `cluster_page.go`: Defines the initial routing pools, detail routes and explicit worker commands. ErrClusterNameUnconfirmed means the installation saved its name but the worker result requires review.
 
 - `device_name.go`: validates Apparat host labels and resolves display names without changing endpoint selection.
 

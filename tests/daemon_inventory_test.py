@@ -10,6 +10,28 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / 'docs/verification/desktop-inventory.md'
 
 
+def cluster_routes():
+    """Collect gofmt page literals on both sides of the Linux display boundary."""
+    pages = set()
+    for package in ('app', 'adapters/gui', 'adapters/localclient'):
+        for source in (ROOT / 'internal' / package).glob('*.go'):
+            if source.name.endswith('_test.go'):
+                continue
+            body = source.read_text()
+            pages.update(re.findall(r'(?:\bPage:\s*|\.Page\s*[!=]?=\s*)"([^"]+)"', body))
+            for switch in re.finditer(r'^(\t*)switch [\w.]+\.Page {\n(.*?)^\1}', body, re.M | re.S):
+                for cases in re.findall('^'+switch[1]+r'case (.*):$', switch[2], re.M):
+                    pages.update(re.findall(r'"([^"]+)"', cases))
+            if 'ClusterRoute{' in body:
+                pages.update(re.findall(r'\blink\([^,\n]+, "([^"]+)"', body))
+                pages.update(re.findall(r'\blabel, operation :?= "[^"]+", "([^"]+)"', body))
+                pages.update(re.findall(r'\bpage :?= "([^"]+)"', body))
+            pages.update(re.findall(r'\.workerPage\([^,\n]+, "([^"]+)"', body))
+            for helper in re.findall(r'^func poolTaskPage\(.*?\n}', body, re.M | re.S):
+                pages.update(re.findall(r'return "([^"]+)"', helper))
+    return sorted(pages)
+
+
 def inventory():
     gui = ROOT / 'internal/adapters/gui'
     hud = ROOT / 'internal/hud'
@@ -25,7 +47,9 @@ def inventory():
 
     tabs = (hud / 'tabs.go').read_text()
     section('Top-level navigation', re.findall(r'{ID: ([^,]+, Label: "[^"]+")', tabs))
-    section('Settings', re.findall(r'ActionID: "([^"]+)", Title:', (hud / 'content.go').read_text()))
+    settings = re.findall(r'ActionID: "([^"]+)", Title:', (hud / 'content.go').read_text())
+    attached = re.search(r'^func [^\n]* desktopSettings\(.*?^}', (gui / 'live_services.go').read_text(), re.M | re.S)
+    section('Settings', settings + re.findall(r'ActionID: "([^"]+)"', attached[0]))
     catalog = (ROOT / 'third_party/stmpck/internal/menu/state.go').read_text()
     names = re.search(r'var Names = .*?string({[^}]+})', catalog)[1]
     games = json.loads('[' + names[1:-1] + ']')
@@ -34,7 +58,6 @@ def inventory():
     actions = []
     direct = []
     interfaces = []
-    routes = set()
     for source in sources:
         body = source.read_text()
         for name, methods in re.findall(r'type (\w+) interface {\n(.*?)\n}', body, re.S):
@@ -65,10 +88,9 @@ def inventory():
             count = fn.count('catalogAction{')
             if count:
                 direct.append(f'{site} / {count}')
-        routes.update(re.findall(r'\bPage: "([^"]+)"', body))
     section('Action provider registrations', actions)
     section('Direct catalog construction sites and counts', direct)
-    section('Literal page references', sorted(routes))
+    section('Literal page references', cluster_routes())
     section('Client interfaces', sorted(interfaces))
     fields = re.search(r'type RuntimeInfo struct {\n(.*?)\n}', (gui / 'shell.go').read_text(), re.S)
     section('Composition dependencies', [' '.join(line.split()) for line in fields[1].splitlines()])
@@ -80,14 +102,17 @@ class InventoryTest(unittest.TestCase):
 
     def test_desktop_surface(self):
         snapshot = FIXTURE.read_text()
-        before, actions = snapshot.split('## Action provider registrations')
-        actions, after = actions.split('## Literal page references')
         register = (ROOT/'docs/ui/surface-register.md').read_text()
         rows = re.findall(r'^\| ([A-Z]{2}-\d\d) \| ([^|]+) \| .+ \|$', register, re.M)
         children = {family+'.'+name for family,names in rows for name in names.split()}
         declarations = []
-        for line in actions.splitlines(keepends=True):
-            if line.startswith('- '):
+        section = ''
+        mapped = {'Settings', 'Action provider registrations',
+                  'Direct catalog construction sites and counts', 'Literal page references'}
+        for line in snapshot.splitlines(keepends=True):
+            if line.startswith('## '):
+                section = line[3:].strip()
+            if line.startswith('- ') and section in mapped:
                 declaration, _, refs = line.partition(' → ')
                 keys = refs.split()
                 self.assertTrue(keys, 'Missing surface for '+declaration)
@@ -95,9 +120,8 @@ class InventoryTest(unittest.TestCase):
                 self.assertFalse(set(keys)-children, line)
                 line = declaration+'\n'
             declarations.append(line)
-        actual = (before+'## Action provider registrations'+''.join(declarations)
-                  +'## Literal page references'+after)
-        self.assertEqual(actual, inventory())
+        self.assertEqual(''.join(declarations), inventory())
+        actions = snapshot.split('## Action provider registrations')[1].split('## Literal page references')[0]
         commands = [line.split(' → ')[1].split() for line in actions.splitlines()
                     if 'registerSectionActions / "performance-command"' in line]
         self.assertEqual(len(commands), 1)

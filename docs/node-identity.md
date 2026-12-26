@@ -6,6 +6,12 @@ The GUI inspects the active signing identity on startup. If keys are missing, th
 
 Apparat verifies a new pair before switching a private `identity/active.json` pointer to its generation. The previously active files remain available for recovery. A surviving valid manifest constrains which key can be restored. The current implementation protects the private key with the existing Argon2id/XChaCha20-Poly1305 format. System enrollment uses a randomly generated secret protected by the selected OS facility. Save a password-protected portable recovery copy when offered, especially with device-bound protection. Moving the active directory alone may not transfer access to its system credential.
 
+## Checking a device rename
+
+In Cluster Devices compare the target fingerprint and, if several workers administer the same device, select the intended worker. Rename on this installation writes the local hostname first. With no worker selected that ends the operation. With a worker selected, Apparat then requests a signed change to that cluster’s directory. Renaming another device edits the directory only.
+
+If the local save succeeds and the worker result is uncertain, keep the local name. Reopen the directory and compare the worker label before submitting another change. A disconnected display that received no result must check both names. Reopen the form for a new review if the role, device or revision changed. Neither operation rotates keys or changes membership.
+
 ## Linux terminal setup
 
 Stop the node and use the service account in a terminal. Set `APPARAT_RUNTIME_DIR` to the same absolute installation root for every command. Run `apparatd identity-setup`. Confirm the device name if asked. Restore the original key on a returning installation. On a new root, confirm generation and enter the same password twice at the hidden prompts. Keep the recovery copy private. The separate unattended generation flag writes an owner-only unencrypted key.
@@ -33,6 +39,20 @@ Show the consequence of unencrypted storage at setup and in Settings. Anyone who
 Use a versioned authenticated envelope. Encrypt the signing key with a random data key using XChaCha20-Poly1305. Wrap that data key with a passphrase-derived Argon2id key using a fresh salt and independent nonce. Bind the node identity and format version to the authenticated data. Optional OS unlock protects another copy of the same data key. The password path remains usable after OS credential loss. For legacy files, unlock with the existing passphrase, derive the public key, and compare it with the manifest before migration. For changes of format, verify the staged replacement and its fingerprint before atomic promotion. Reject unknown formats. An incorrect password, cancelled prompt or crash must never generate a new identity.
 
 Offer encryption and passphrase changes locally. Removing encryption requires a successful unlock and explicit confirmation. Retire superseded OS entries after the replacement is durable. Changing local protection cannot revoke copies already made of a plaintext key. An explicit lock or shutdown clears the active signing session and invalidates its tokens. Android retains the unlocked session while switching apps. Finishing the activity or ending the process releases it. When both identities use Android unlock, one device-key authentication unlocks both at launch. Previously independent Keystore credentials require one final separate personal unlock to migrate. Remote API requests cannot open an unlock dialog.
+
+### Current native unlock coverage
+
+Keep the Apparat passphrase available. A new OS account, a locked collection or a missing credential can prevent automatic unlock. Restore the original identity when recovering a returning installation.
+
+| Platform | Implementation and evidence | Remaining checks |
+| --- | --- | --- |
+| Android | The [Keystore adapter](../android/apparat/src/com/cjtrowbridge/apparat/AndroidKeyProtection.java) offers device unlock from API 30 when strong biometrics or the device credential are available. Earlier supported versions use the passphrase. The [Pixel resumed at the prompt](../journal/2026-12-22.md#v17--android-background-eviction-and-update-eligibility) after background process loss. | A prompt verifies entry to authentication only. Test invalidation and passphrase recovery on a disposable identity. |
+| Linux desktop | [Secret Service](../internal/adapters/keydialog/linux.py) supports interactive unlock. Background lookup requires one matching unlocked item in the unlocked default collection. [Packaged tests](../journal/2026-12-22.md#stage-07a--cli-and-linux-system-credentials) used a private collection. | Qualify Steam Deck Gaming Mode and real logout independently. |
+| Linux headless | [Terminal setup](#linux-terminal-setup) supports passphrase entry. An offline unlock ends with the process. Unattended plaintext generation requires a separate choice. | Test boot with the target account and home storage available. |
+| Windows | The [WinForms helper](../internal/adapters/keydialog/windows.ps1) labels current-user DPAPI as **Use Windows sign-in**. It does not request a Windows Hello gesture. | Source reviewed only. Verify account isolation, file permissions, restart and recovery on Windows. |
+| macOS | The [Security.framework adapter](../internal/adapters/keydialog/mac_security.go) requests user presence with a device-only item. The [non-cgo stub](../internal/adapters/keydialog/mac_stub.go) supplies no native credential. | Source reviewed only. Verify packaged signing, user presence, cancellation and upgrade on macOS. |
+
+### Native unlock design targets
 
 | Platform | Proposed integration and fallback |
 | --- | --- |

@@ -6,8 +6,12 @@ package app
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
+	"testing/synctest"
+	"time"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/telemetry"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
@@ -78,5 +82,77 @@ func TestCaptureNames(t *testing.T) {
 	workers[1].Admin = false
 	if pairedCaptureLabel(a, workers) != "Save capture with lab" {
 		t.Fatal("ineligible worker affected command")
+	}
+}
+
+func TestRecordingLimits(t *testing.T) {
+	for _, mode := range []string{"time", "size", "failure"} {
+		t.Run(mode, func(t *testing.T) {
+			root := t.TempDir()
+			synctest.Test(t, func(t *testing.T) {
+				n := new(Runtime)
+				n.config.RootDir = root
+				if mode == "failure" {
+					mustInference(t, os.WriteFile(n.captureDir(), nil, 0600))
+				}
+				start := time.Now()
+				mustInference(t, n.changeRecording(0, false))
+				synctest.Wait()
+				if mode == "size" {
+					for range 60 {
+						for range 1200 {
+							n.observations.Observe(telemetry.Event{Operation: "read"})
+						}
+						time.Sleep(5 * time.Second)
+						synctest.Wait()
+						select {
+						case <-n.recording.done:
+							if n.recording.message != "Recording complete" {
+								t.Fatal(n.recording.message)
+							}
+							return
+						default:
+						}
+					}
+					t.Fatal("saturated recorder did not stop before timeout")
+				}
+				<-n.recording.done
+				if mode == "failure" {
+					if n.recording.message != "Could not create capture directory" {
+						t.Fatal("write failure was hidden")
+					}
+					mustInference(t, os.Remove(n.captureDir()))
+					mustInference(t, n.changeRecording(1, false))
+					n.stopCapture()
+				} else if time.Since(start) != 15*time.Minute {
+					t.Fatal("wrong capture lifetime", time.Since(start))
+				}
+				if n.recording.message != "Recording complete" {
+					t.Fatal(n.recording.message)
+				}
+			})
+			reopened := new(Runtime)
+			reopened.config.RootDir = root
+			files, err := os.ReadDir(reopened.captureDir())
+			mustInference(t, err)
+			var total int64
+			for _, file := range files {
+				info, err := file.Info()
+				mustInference(t, err)
+				if filepath.Ext(file.Name()) != ".ndjson" || info.Mode().Perm() != 0600 || info.Size() > 1<<20 {
+					t.Fatal("partial, exposed or oversized capture")
+				}
+				total += info.Size()
+				rows, _, err := telemetry.ReadPage(filepath.Join(reopened.captureDir(), file.Name()), 0)
+				mustInference(t, err)
+				if len(rows) == 0 {
+					t.Fatal("empty capture after restart")
+				}
+			}
+			if total == 0 || total > 4<<20 || mode == "size" && total < 3<<20 {
+				t.Fatal("wrong session size", total)
+			}
+			t.Log("completed segments", len(files), "bytes", total)
+		})
 	}
 }

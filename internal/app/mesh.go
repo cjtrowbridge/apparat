@@ -131,6 +131,27 @@ func (m *meshState) admit(q meshRequest, caller, self string) bool {
 	return true
 }
 
+// Filter all local sources together, including independently paired peers.
+// A signed alternate loaded later must respect the same exclusions.
+func (n *Runtime) activeRoutes(ctx context.Context, cluster string, d meshDirectory) meshDirectory {
+	inactive, err := n.database.InactiveRoutePeers(ctx, cluster)
+	if err != nil || inactive[n.DeviceFingerprint()] {
+		return meshDirectory{}
+	}
+	d.db = n.database
+	d.inactive = inactive
+	for id := range inactive {
+		delete(d.gui, id)
+		delete(d.workers, id)
+	}
+	return d
+}
+
+func (d meshDirectory) permitsNext(next net.Conn) bool {
+	hop, ok := next.(*reportedStream)
+	return !ok || !d.inactive[hop.peer]
+}
+
 func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	defer func() {
 		_ = raw.Close()
@@ -161,6 +182,13 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	if !n.permitMesh(ctx, q, caller, directory) {
 		return
 	}
+	release, err := directory.db.WatchRoute(ctx, q.Cluster, [3]string{self, caller, q.Target}, func() {
+		_ = raw.Close()
+	})
+	if err != nil {
+		return
+	}
+	defer release()
 	call, cancel := context.WithDeadline(ctx, time.Unix(q.Expires, 0))
 	next, err := n.meshConnect(call, q, directory, true)
 	cancel()
@@ -173,7 +201,7 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	// The next hop may have taken the entire dial budget. Refresh permission
 	// before returning a route report or starting the forwarding loop.
 	current := n.meshDirectory(ctx, q.Cluster)
-	if ctx.Err() != nil || time.Now().Unix() >= q.Expires || identity.Fingerprint(n.Keys.Public()) != self || !n.permitMesh(ctx, q, caller, current) {
+	if ctx.Err() != nil || time.Now().Unix() >= q.Expires || identity.Fingerprint(n.Keys.Public()) != self || !current.permitsNext(next) || !n.permitMesh(ctx, q, caller, current) {
 		return
 	}
 	err = n.sendHopAck(ctx, c, q, current, next)
@@ -181,7 +209,8 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 		return
 	}
 	pumpMesh(ctx, raw, c, next, 2*time.Minute, func() bool {
-		return identity.Fingerprint(n.Keys.Public()) == self && n.permitMesh(ctx, q, caller, n.meshDirectory(ctx, q.Cluster))
+		fresh := n.meshDirectory(ctx, q.Cluster)
+		return identity.Fingerprint(n.Keys.Public()) == self && fresh.permitsNext(next) && n.permitMesh(ctx, q, caller, fresh)
 	})
 }
 
@@ -261,16 +290,44 @@ func (n *Runtime) meshWorkerDial(ctx context.Context, cluster, target string, pa
 	call, cancel := context.WithTimeout(ctx, 7*time.Second)
 	defer cancel()
 	q := meshRequest{Version: 1, Cluster: cluster, Target: target, Expires: time.Now().Unix() + 9, Nonce: hex.EncodeToString(nonce[:])}
-	return n.meshConnect(call, q, n.routeDirectory(call, cluster, participation), false)
+	d := n.routeDirectory(call, cluster, participation)
+	if d.inactive[target] && !participation {
+		return nil, domain.ErrUnavailable
+	}
+	d.control = participation
+	return n.meshConnect(call, q, d, false)
 }
 
-func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address, scope string) (net.Conn, error) {
+type watchedHop struct {
+	net.Conn
+	release func()
+}
+
+func (h *watchedHop) Close() error {
+	h.release()
+	return h.Conn.Close()
+}
+
+func (n *Runtime) meshHop(ctx context.Context, q meshRequest, directory meshDirectory, id, address, scope string) (net.Conn, error) {
 	started := time.Now()
 	d := net.Dialer{Timeout: 1200 * time.Millisecond}
-	raw, err := d.DialContext(ctx, "tcp", address)
+	socket, err := d.DialContext(ctx, "tcp", address)
 	if err != nil {
 		return nil, err
 	}
+	peers := [3]string{n.DeviceFingerprint(), id, q.Target}
+	if directory.control {
+		// A pending pause or rejoin can still reach the affected worker.
+		peers[2] = ""
+	}
+	release, err := directory.db.WatchRoute(ctx, q.Cluster, peers, func() {
+		_ = socket.Close()
+	})
+	if err != nil {
+		_ = socket.Close()
+		return nil, err
+	}
+	raw := &watchedHop{Conn: socket, release: release}
 	stop := context.AfterFunc(ctx, func() {
 		_ = raw.Close()
 	})
@@ -287,7 +344,12 @@ func (n *Runtime) meshHop(ctx context.Context, q meshRequest, id, address, scope
 		stream, ackErr := n.receiveHopAck(ctx, c, q, id, scope, started)
 		if ackErr == nil {
 			_ = raw.SetDeadline(time.Time{})
-			return stream, nil
+			report, ok := stream.(*reportedStream)
+			if !ok {
+				report = &reportedStream{Conn: stream}
+			}
+			report.peer = id
+			return report, nil
 		}
 	}
 	_ = raw.Close()

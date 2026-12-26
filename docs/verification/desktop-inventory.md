@@ -14,17 +14,18 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 
 ## Settings
 
-- `updates`
-- `personal-identity`
-- `api-configuration`
-- `command-directory`
-- `thinking-default`
-- `session-names`
-- `hud-configuration`
-- `navigation-layout`
-- `speech-recognition`
-- `bindings`
-- `diagnostics`
+- `updates` → SE-01.check
+- `personal-identity` → SE-02.name
+- `api-configuration` → SE-03.card
+- `command-directory` → SE-04.directory
+- `thinking-default` → SE-05.thinking
+- `session-names` → SE-05.naming
+- `hud-configuration` → SE-06.appearance
+- `navigation-layout` → SE-06.navigation SE-06.window
+- `speech-recognition` → SE-06.speech
+- `bindings` → SE-06.bindings
+- `diagnostics` → SE-09.doctor SE-09.smoke SE-09.logs SE-09.verify
+- `local-daemon` → SE-07.status SE-07.startup SE-07.activity SE-07.diagnostics SE-07.repair
 
 ## Game setup destinations
 
@@ -64,7 +65,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `action_catalog.go / registerSectionActions / "project-github-account", w.host, o.id, o.label, "Projects / New Project / GitHub account / "+o.label` → PR-03.account
 - `action_catalog.go / registerSectionActions / "project-host-clone", w.host, g.projects.repo, action.label, "Projects / New Project / "+action.label, action.run` → PR-03.checkout
 - `action_catalog.go / registerSectionActions / "project-setup-"+choice.step, g.projects.wizard.host, choice.id, choice.label, "Projects / New Project / "+choice.label` → PR-01.new PR-02.device PR-02.search PR-04.folder
-- `action_catalog.go / registerSectionActions / kind, owner, string(key), opt.Label+" for "+s.Title, path+" / "+opt.Label` → CL-09.devices CL-08.remove CL-07.alternate CL-06.providers CL-14.overview CL-07.registration
+- `action_catalog.go / registerSectionActions / kind, owner, string(key), opt.Label+" for "+s.Title, path+" / "+opt.Label` → CL-09.devices CL-08.remove CL-07.alternate CL-06.providers CL-14.overview CL-02.localname CL-02.clustername
 - `action_catalog.go / registerSectionActions / "device-participation", owner, opt.address, opt.Label+" "+s.Title, path+" / "+opt.Label` → CL-07.pause CL-07.rejoin
 - `action_catalog.go / registerSectionActions / "check-worker-access", owner, s.ActionID, "Check my access to "+s.Title, path+" / Check my access", check` → CL-04.access
 - `action_catalog.go / registerSectionActions / "worker-pool-tasks", owner, s.ActionID, "Pool tasks on "+s.Title, path+" / Pool tasks"` → CL-10.work
@@ -145,16 +146,39 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 
 ## Literal page references
 
-- `device-detail`
-- `device-participation`
-- `device-pools`
-- `ollama`
-- `performance`
-- `pool`
-- `remove-worker`
-- `rename-local`
-- `settings`
-- `worker-endpoint`
+- `access` → CL-04.access
+- `capture-export` → CL-14.export
+- `capture-legacy` → CL-14.overview
+- `capture-pair` → CL-14.paired
+- `capture-save` → CL-14.recent
+- `capture-start` → CL-14.recording
+- `capture-stop` → CL-14.recording
+- `device-detail` → CL-06.hardware CL-06.providers CL-06.models CL-06.resources CL-06.usage
+- `device-participation` → CL-07.pause CL-07.rejoin
+- `device-pools` → CL-09.devices
+- `group` → CL-04.group
+- `inference-task` → CL-10.detail
+- `machine` → CL-07.registration CL-07.update
+- `models-by-host` → CL-06.models
+- `network-interfaces` → CL-07.network
+- `ollama` → CL-06.providers
+- `people` → CL-04.people CL-04.groups
+- `performance` → CL-14.overview CL-14.records
+- `pool` → CL-09.chat CL-09.project CL-09.comrade CL-09.research CL-09.custom
+- `pool-add-user` → CL-09.users
+- `pool-policy` → CL-09.policy
+- `pools` → CL-09.custom
+- `remove-worker` → CL-08.remove CL-08.confirmation CL-08.cancel CL-08.retired
+- `rename` → CL-02.clustername
+- `rename-local` → CL-02.localname
+- `settings` → CL-04.settings
+- `sync` → CL-04.settings
+- `task` → CL-10.detail
+- `tasks` → CL-10.queues
+- `user` → CL-04.person
+- `work` → CL-10.work
+- `worker-endpoint` → CL-07.alternate
+- `worker-settings` → CL-07.registration CL-07.update CL-07.network CL-07.alternate CL-08.remove
 
 ## Client interfaces
 

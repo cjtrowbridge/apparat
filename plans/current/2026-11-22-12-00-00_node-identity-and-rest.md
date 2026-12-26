@@ -255,3 +255,5 @@ Phase 10 · Verify loopback authority during rapid network withdrawal and reinst
 Phase 10 and Stage 0.2 · [Chromebase Apparat resolver](../../journal/2026-12-25.md#physical-apparat-discovery-on-chromebase) passed 18 address and pin comparisons on its single matching network. Worker movement and physical overlapping subnets remain open.
 
 Stage 0.2 and 0.7 · [Pixel discovery suspension](../../journal/2026-12-25.md#physical-discovery-suspension-on-02107) verified listener withdrawal and distinct new registrations across Home and Projects on 0.2.107. Screen-off sleep, denied multicast and movement to another physical worker address remain separate.
+
+Phase 10 · [Current native unlock coverage](../../docs/node-identity.md#current-native-unlock-coverage) distinguishes platform code from [tested sessions](../../journal/2026-12-25.md#phase-10-native-unlock-coverage). Keep the outstanding hardware rows open.

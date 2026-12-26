@@ -617,7 +617,7 @@ V19–20 action parity for those confirmations. Reuse the active page controls f
 
 Check PR-14 history and branch row parity through V19 action discovery. Resolve full commit IDs and branch names against the current local page before opening detail. Leave checkout changes behind the existing explicit review and confirmation.
 
-[Git history recovery](../../journal/2026-12-25.md#git-history-and-selected-commit-recovery) passed runtime and in-memory checks for PR-14 detail. Check the packaged display separately. A successful path summary does not qualify other Git operations.
+[Git history recovery](../../journal/2026-12-25.md#git-history-and-selected-commit-recovery) passed runtime and in-memory checks for PR-14 detail. [Packaged commit detail](../../journal/2026-12-25.md#packaged-commit-detail-on-0298) verified the full commit ID, author, message and one added path with two other files left unstaged. A successful path summary does not qualify other Git operations.
 
 PR-11 directory and file controls now have individual records. Total 195 of 309. Check platform-specific storage and physical controls separately.
 
@@ -698,3 +698,19 @@ M0 · [Baseline process and storage inventory](../../docs/verification/migration
 M1 · [Linux contract in use](../../docs/architecture/daemon-client.md#linux-contract-in-use) reconciles local framing and lease bounds, the schema and release floor, device-only transit and the existing family matrix. Preserve the separate legacy trust, encrypted-home and platform qualification gates.
 
 Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/2026-12-25.md#global-shell-handoff-on-02107) complements [Project approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102). On the Pixel one pending approval crossed to Chromebase and produced one matching command receipt in each scope. Temporary Global access was revoked, denial observed, and the disposable project removed. Global clipboard on a live Pixel shell remains unverified.
+
+[0.2.108 delivery](../../journal/2026-12-25.md#02108-delivery) verified authenticated main and Pixel Projects. The trashcan0 restart preserved worker state and all four copies of the V100 cancellation.
+
+M0 and V20–21 · [Current surface evidence](../../journal/2026-12-25.md#current-surface-evidence-on-02108) updates PR-10.approve, AG-02.terminal, CL-12.decision and CL-14.recording. Field 28 distinguishes installed, simulated and pending checks.
+
+M0 and V21 · Trace the two Rename destinations exposed by the device action provider. Check a local hostname save with failed cluster publication, retry against the selected policy owner, stale review refusal and durable receipt counts in a private routed fixture. Map Settings and Cluster route declarations to the surface register. Keep rendered comparisons separate.
+
+[M0 rename recovery and route coverage](../../journal/2026-12-25.md#m0-rename-recovery-and-route-coverage) · V21. The 311 records include separate local and policy rename paths. A distinct partial result survives a worker outage through both the direct runtime and Linux display in isolated tests. Compare rendered recovery, denial during review and physical input separately.
+
+M4–M5, V03 and V20 · Verify attached Global history across a 32-header page boundary, loss of the sole relay, an owner change while disconnected and a replacement display lease through a second relay. Check cached and live reads separately and reject reuse of the old display.
+
+[Attached history in both relay directions](../../journal/2026-12-25.md#attached-history-in-both-relay-directions) passed three times under race detection with 33 to 35 owner sessions. The selected draft and physical history still need comparison on hardware.
+
+M0, V21 and Stage 0.4–0.7 · Exercise both rename pages through the rendered Cluster navigation stack. Check the partial local result, draft retention, role withdrawal during review and refusal of a delayed Save button at phone and desktop widths. Keep all actions on inert controls.
+
+[Rendered rename and readmission](../../journal/2026-12-25.md#rendered-rename-and-readmission) · V21 and Stage 0.4–0.7. Both widths dropped the two worker-scoped forms on demotion. Direct and attached clients rejected previously opened worker rename commands after a new sync. Physical input and administration remain open.

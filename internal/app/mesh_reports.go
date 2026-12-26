@@ -19,6 +19,7 @@ const maxRouteReport = 2048
 
 type reportedStream struct {
 	net.Conn
+	peer  string
 	hops  int
 	stale bool
 }

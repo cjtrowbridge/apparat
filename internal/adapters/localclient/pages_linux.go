@@ -10,6 +10,15 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/domain"
 )
 
+const localNameSaved = "local_name_saved"
+
+func pageNotice(err error) string {
+	if err == domain.ErrClusterNameUnconfirmed {
+		return localNameSaved
+	}
+	return ""
+}
+
 type pageCommands struct {
 	sync.Mutex
 	entries map[string]pageCommand
@@ -130,7 +139,10 @@ func (p *Personal) ClusterPage(ctx context.Context, route domain.ClusterRoute) (
 				item.Route = domain.ClusterRoute{Page: "capture-legacy", Target: editID()}
 			}
 			item.Run = func(call context.Context, value string) error {
-				_, err := p.call(call, personalRequest{Action: "page-action", ID: o.Handle, Name: value})
+				result, err := p.call(call, personalRequest{Action: "page-action", ID: o.Handle, Name: value})
+				if err != nil && route.Page == "rename-local" && result.Notice == localNameSaved {
+					return domain.ErrClusterNameUnconfirmed
+				}
 				if route.Page == "device-participation" && err == nil {
 					p.participationChanged()
 				}

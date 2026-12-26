@@ -13,7 +13,7 @@ Key: `[ ]` pending task, `[x]` completed task, `[?]` needs validation, `[-]` clo
 [Phase 11C](../../ROADMAP.md#phase-11c-operate-a-workspace-on-its-owning-device) builds on Phase 9A and Phase 10. Keep local checkouts usable offline, preserve Changes and verified artifacts, and scope all remote operations by stable owner and registration ID. The chat destination operates on the selected owner under the linked chat terminal plan.
 
 - [x] Show hostname-qualified project titles and five emoji destinations, including explicit availability. Exercise keyboard, controller and narrow layouts.
-- [?] Measure bounded operations in memory. Export recent NDJSON and record capped diagnostic sessions off the request path. Provide historical inspection, Android export and correlated authorized peer capture. Exercise write failure, saturation and restart.
+- [x] Measure bounded operations in memory. Export recent NDJSON and record capped diagnostic sessions off the request path. Provide historical inspection, Android export and correlated authorized peer capture. Exercise write failure, saturation and restart.
 - [?] Serve paged directories, reads and conditional saves on the owner with operation-specific grants. Preserve private drafts and retry receipts. Exercise concurrent edits, lost acknowledgement and reconnect on Pixel and Linux.
 - [x] Share one optional authenticated connection per active client/owner, replay from cursors, handle compaction, backpressure and revocation, and release idle subscriptions.
 - [x] Group Apparat tasks, VS Code tasks and launch configurations. Report unsupported execution requirements and preserve verified artifacts. Page history and measure invocation and completion separately.
@@ -275,3 +275,9 @@ The 360-pixel packaged reproduction also clipped the checkout address above the 
 [0.2.104 packaged output](../../journal/2026-12-25.md#packaged-task-output-on-02104) passed the byte count, encoding, digest, keyboard and resize checks in a disposable Linux installation. Check the same output through a personal Pixel session.
 
 Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/2026-12-25.md#global-shell-handoff-on-02107) complements [Project approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102). On the Pixel one pending approval crossed to Chromebase and produced one matching command receipt in each scope. Temporary Global access was revoked, denial observed, and the disposable project removed. Global clipboard on a live Pixel shell remains unverified.
+
+### Phase 11C and Stage 0.5 · Recording limits
+
+- [x] Check the session clock, saturation, segment and total byte limits, finalization, write failure and recovery on a fresh runtime. Combine with prior Android and peer evidence when evaluating the recording requirement.
+
+[Recording limits](../../journal/2026-12-25.md#recording-limits-and-reopening) and [paired Android export](../../journal/2026-12-24.md#live-withdrawal-and-android-export) satisfy the capture requirement. The [two physical Files readers](../../journal/2026-12-25.md#two-physical-files-observers-and-withdrawal-on-02102) shared five revisions. A signed role change during a live terminal and Files watch remains separate.

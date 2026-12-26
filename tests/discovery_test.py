@@ -305,11 +305,49 @@ class FirstStartTest(unittest.TestCase):
 
 
 class ScheduleTest(unittest.TestCase):
-    def test_request_cadence_and_owner_controls(self):
+    def schedule_db(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.execute("create table local_runtime(key text primary key,value text,rev integer)")
         db.execute("create table project_entries(kind text, body text)")
+        return db
+
+    @patch.object(discovery.time, "time", return_value=100)
+    def test_each_pool_delays_installation(self, _clock):
+        for pool in ("Chat Pool", "Project Pool", "Comrade Pool", "Research Pool"):
+            with self.subTest(pool=pool):
+                db = self.schedule_db()
+                db.execute("create table pool_tasks(pool text, state text, lease_until integer)")
+                with db:
+                    db.execute("insert into pool_tasks values(?, 'queued', 0)", (pool,))
+                self.assertFalse(discovery.claim_update(db))
+                with db:
+                    db.execute("update pool_tasks set state='succeeded'")
+                self.assertTrue(discovery.claim_update(db))
+                with db:
+                    db.execute("insert into pool_tasks values(?, 'queued', 0)", (pool,))
+                with self.assertRaises(SystemExit):
+                    discovery.update_command(db, "drain", [])
+                discovery.update_command(db, "check", [])
+                self.assertFalse(discovery.claim_update(db, manual=True))
+                with db:
+                    discovery.put(db, "drain_requested", 1)
+                    db.execute("update pool_tasks set state='running', lease_until=100001 where state='queued'")
+                self.assertFalse(discovery.claim_update(db, manual=True))
+                with self.assertRaises(SystemExit):
+                    discovery.update_command(db, "drain", ["manual"])
+                self.assertEqual(discovery.value(db, "installing", "0"), "0")
+                with db:
+                    db.execute("update pool_tasks set lease_until=100000")
+                self.assertTrue(discovery.claim_update(db, manual=True))
+                discovery.update_command(db, "drain", ["manual"])
+                self.assertEqual(discovery.value(db, "installing", "0"), "1")
+                discovery.update_command(db, "result", ["failed"])
+                for flag in ("drain_requested", "installing", "manual"):
+                    self.assertEqual(discovery.value(db, flag, "missing"), "0")
+
+    def test_request_cadence_and_owner_controls(self):
+        db = self.schedule_db()
         self.assertTrue(discovery.claim_update(db, now=100))
         self.assertFalse(discovery.claim_update(db, now=3699))
         self.assertTrue(discovery.claim_update(db, now=3700))

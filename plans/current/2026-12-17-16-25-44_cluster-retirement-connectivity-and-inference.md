@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02107). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02108). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -1041,3 +1041,27 @@ Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/202
 Stage 0.3–0.4 and 0.7 · [Six-minute connection sample](../../journal/2026-12-25.md#connected-terminal-and-inventory-measurements-on-02107) separates matched socket deltas from process cost. All three workers have one LAN binding each. Only the bridges provide alternate paths.
 
 Stage 0.2 and 0.7 · [Pixel discovery suspension](../../journal/2026-12-25.md#physical-discovery-suspension-on-02107) verified listener withdrawal and distinct new registrations across Home and Projects on 0.2.107. Screen-off sleep, denied multicast and movement to another physical worker address remain separate.
+
+[0.2.108 delivery](../../journal/2026-12-25.md#02108-delivery) verified authenticated main and Pixel Projects. The trashcan0 restart preserved worker state and all four copies of the V100 cancellation.
+
+### Stage 0.3 and 0.4 · Per-request route under load
+
+- [x] Run concurrent authenticated reads through two temporary GUI listeners. Attribute each dial to the actual first hop at challenge, login and protected read. Require caller continuity, refusal with no relay and a return to the original relay after reversal. Keep controlled and production counts separate.
+
+- [x] In the same fixture force opposite relay changes between the worker challenge, signed login and first authorized request. Verify the same caller at the pinned destination across all three connections.
+
+[Concurrent route attribution](../../journal/2026-12-25.md#concurrent-route-attribution) passed five race runs with isolated listeners. Physical route attribution and endpoint movement remain separate.
+
+### Stage 0.3 and 0.4 · Participation and saved relay candidates
+
+- [x] Verify that a current local exclusion wins over an old GUI pairing, worker roster, warm route and alternate announcement. Check the actual first hop, a pending pause aimed at the last worker and recovery after reinstatement. Use disposable identities only. No changes to the retirement workflow or live participation.
+
+- [x] Exercise an already open connection when only the originating console records a relay exclusion. Ensure rapid reinstatement cannot keep the old connection alive. An unrelated participation edit must leave it usable. Verify fresh dialing independently.
+
+- [x] Apply the same stream lifecycle to the local device, immediate caller and final target. Exempt only the originating participation control's target from that local pause check. Repeat rapid pause and resume while real bytes cross a disposable two-hop stream.
+
+[Inactive relay selection and stream withdrawal](../../journal/2026-12-25.md#inactive-relay-selection-and-stream-withdrawal) reproduced stale next hops and a missed origin-only exclusion. Two race runs passed after both changes. Remote nodes must receive the policy to apply it. This does not establish a live role change or permit retirement.
+
+[Route cost and recovery](../../journal/2026-12-25.md#route-cost-and-recovery-with-stream-watches) records three 24-run comparisons, five-second TCP idle samples, two natural expiries and the Linux namespace restart. Keep immediate invalidation despite the observed first-read cost. Live endpoint movement remains open.
+
+Stage 0.3–0.4 · [Interrupted directory reads](../../journal/2026-12-25.md#interrupted-directory-reads) now discard the partial directory before relay hint lookup. Seven isolated cases passed twice under race detection. Keep physical changes of address and role separate from these tests.

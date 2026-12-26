@@ -17,11 +17,14 @@ import (
 )
 
 type meshDirectory struct {
-	allowed map[string][]string
-	binding identity.SignedBinding
-	workers map[string]string
-	gui     map[string]string
-	user    string
+	db       *persistence.DB
+	control  bool
+	inactive map[string]bool
+	allowed  map[string][]string
+	binding  identity.SignedBinding
+	workers  map[string]string
+	gui      map[string]string
+	user     string
 }
 
 func (n *Runtime) meshDirectory(ctx context.Context, cluster string) meshDirectory {
@@ -42,7 +45,7 @@ func (n *Runtime) routeDirectory(ctx context.Context, cluster string, participat
 				d.workers[p.ID] = p.Address
 			}
 		}
-		return d
+		return n.activeRoutes(ctx, cluster, d)
 	}
 	if n.Personal == nil {
 		return d
@@ -53,7 +56,7 @@ func (n *Runtime) routeDirectory(ctx context.Context, cluster string, participat
 			return d
 		}
 		if err != nil || user == "" {
-			return n.relayDirectory(ctx, cluster)
+			return n.activeRoutes(ctx, cluster, n.relayDirectory(ctx, cluster))
 		}
 		if cluster == "" {
 			return d
@@ -62,7 +65,8 @@ func (n *Runtime) routeDirectory(ctx context.Context, cluster string, participat
 		if err != nil || len(directory.Workers) == 0 && !participation {
 			return d
 		}
-		return meshDirectory{user: user, binding: directory.Binding, workers: directory.Workers, gui: directory.Peers}
+		d = meshDirectory{user: user, binding: directory.Binding, workers: directory.Workers, gui: directory.Peers}
+		return n.activeRoutes(ctx, cluster, d)
 	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
@@ -75,7 +79,7 @@ func (n *Runtime) routeDirectory(ctx context.Context, cluster string, participat
 	}
 	workers, err := n.database.RouteWorkers(ctx, d.user, n.DeviceFingerprint(), cluster)
 	if err != nil {
-		return d
+		return meshDirectory{}
 	}
 	for _, w := range workers {
 		d.workers[w.Fingerprint] = w.Address
@@ -94,11 +98,11 @@ func (n *Runtime) routeDirectory(ctx context.Context, cluster string, participat
 			d.gui[p.ID] = p.Host
 		}
 	}
-	return d
+	return n.activeRoutes(ctx, cluster, d)
 }
 
 func (n *Runtime) permitMesh(ctx context.Context, q meshRequest, caller string, d meshDirectory) bool {
-	if d.workers[q.Target] == "" {
+	if d.workers[q.Target] == "" || d.inactive[caller] {
 		return false
 	}
 	if n.inference != nil {
@@ -147,6 +151,9 @@ func stableAddress(address, port string) string {
 }
 
 func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirectory, forward bool) (net.Conn, error) {
+	if d.db == nil {
+		return nil, domain.ErrUnavailable
+	}
 	if forward {
 		address := stableAddress(d.workers[q.Target], "44571")
 		if n.mesh.fixture != nil {
@@ -190,10 +197,10 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 		}
 	}
 	slices.Sort(ids)
-	if d.user != "" && n.database != nil {
+	if d.user != "" {
 		var h identity.RelayHint
-		raw := n.database.RelayHint(ctx, hintKey(d.user, q.Cluster, q.Target))
-		if json.Unmarshal([]byte(raw), &h) == nil && h.Valid(d.user, q.Cluster, q.Target) && hosts[h.Device] == "" {
+		raw := d.db.RelayHint(ctx, hintKey(d.user, q.Cluster, q.Target))
+		if json.Unmarshal([]byte(raw), &h) == nil && h.Valid(d.user, q.Cluster, q.Target) && !d.inactive[h.Device] && hosts[h.Device] == "" {
 			hosts[h.Device] = net.JoinHostPort(h.Host, "44572")
 			ids = append(ids, h.Device)
 		}
@@ -261,7 +268,7 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 		}
 		last = hop.id
 		started := time.Now()
-		c, err := n.meshHop(call, q, hop.id, hop.address, key)
+		c, err := n.meshHop(call, q, d, hop.id, hop.address, key)
 		cancel()
 		if err == nil {
 			report, ok := c.(*reportedStream)

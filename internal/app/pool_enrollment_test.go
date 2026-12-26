@@ -337,17 +337,37 @@ func checkPolicyReviewWithdrawal(t *testing.T, attach func(*testing.T, *Runtime)
 		mustInference(t, e)
 		return page.Options[0]
 	}
+	reconnect := func() {
+		t.Helper()
+		_ = n.beginWorkerReads().syncFailure(ctx, w.peer.ID, w.c.Access, httpapi.ErrDenied)
+		rows, err := n.WorkerDirectory(ctx)
+		mustInference(t, err)
+		_, err = n.syncOne(ctx, n.database, rows[0], owner.person.Fingerprint())
+		mustInference(t, err)
+	}
 	old := review()
-	_ = n.beginWorkerReads().syncFailure(ctx, w.peer.ID, w.c.Access, httpapi.ErrDenied)
-	rows, err := n.WorkerDirectory(ctx)
-	mustInference(t, err)
-	_, err = n.syncOne(ctx, n.database, rows[0], owner.person.Fingerprint())
-	mustInference(t, err)
+	reconnect()
 	if old.Run(ctx, "") == nil {
 		t.Fatal("readmission revived a withdrawn ordering review")
 	}
 	active := review()
 	mustInference(t, active.Run(ctx, ""))
+	rename, err := display.ClusterPage(ctx, domain.ClusterRoute{Page: "rename", Worker: w.peer.ID, Target: w.peer.ID})
+	mustInference(t, err)
+	if len(rename.Options) != 1 || rename.Options[0].Run == nil {
+		t.Fatal("missing worker rename action")
+	}
+	reconnect()
+	before, err := w.c.Governance(ctx)
+	mustInference(t, err)
+	if rename.Options[0].Run(ctx, "Stale-review") == nil {
+		t.Fatal("readmission revived a withdrawn rename")
+	}
+	after, err := w.c.Governance(ctx)
+	mustInference(t, err)
+	if after.Head != before.Head {
+		t.Fatal("withdrawn name reached policy")
+	}
 	interval := review()
 	devices, e := display.ClusterPage(ctx, domain.ClusterRoute{Page: "device-pools", Worker: w.peer.ID, Target: w.peer.ID})
 	mustInference(t, e)

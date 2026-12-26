@@ -118,6 +118,7 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 		}
 	case "page-action":
 		err = session.pages.invoke(ctx, q)
+		r.Notice = pageNotice(err)
 	case "save-personal-display":
 		if q.PreferenceEdit == nil {
 			return personalResult{Failed: true}
