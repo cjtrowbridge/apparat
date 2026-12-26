@@ -272,10 +272,18 @@ func (p *inferencePool) resumeOwned(ctx context.Context, active domain.Inference
 		return false
 	}
 	voters := claimVoters(old, row.Job.Owner, p.self)
-	for _, peer := range voters.Peers {
-		if !slices.Contains(active.IDs(), peer.ID) {
+	// The claim fixes voter identities. Roster history keeps the first
+	// address seen in a revision, which can predate a listener restart.
+	current := make(map[string]domain.InferencePeer, len(active.Peers))
+	for _, peer := range active.Peers {
+		current[peer.ID] = peer
+	}
+	for i, voter := range voters.Peers {
+		peer, ok := current[voter.ID]
+		if !ok {
 			return false
 		}
+		voters.Peers[i] = peer
 	}
 	replies := p.fanout(ctx, voters, domain.InferenceCommand{Operation: "sealed-receipt", Claim: row.Claim})
 	if len(replies) != len(voters.Peers) {

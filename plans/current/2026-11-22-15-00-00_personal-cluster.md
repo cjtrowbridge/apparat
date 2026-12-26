@@ -355,7 +355,7 @@ Stage 0.5–0.6 · [Quota, device scope and five-pool exclusion](../../journal/2
 
 Phase 10 · [Approval through first login](../../journal/2026-12-26.md#approved-transfer-through-first-login) passed with a restored personal identity, distinct installation and transferred worker pin in fixtures. [Concurrent first startup](../../journal/2026-12-26.md#concurrent-first-startup-across-worker-packages) installed one identity per root and refused partial or incorrectly permissioned state. Physical enrollment remains separate.
 
-Phase 10 · Reader recovery · [Denied readers after restart](../../journal/2026-12-26.md#denied-readers-after-restart) passed on two isolated consoles through both APIs. A fresh signed view restored access on a reopened reader. Delivery remains pending.
+Phase 10 · Reader recovery · [Denied readers after restart](../../journal/2026-12-26.md#denied-readers-after-restart) passed on two isolated consoles through both APIs. A fresh signed view restored access on a reopened reader. [0.2.114 delivery](../../journal/2026-12-26.md#02114-delivery) passed.
 
 ### Phase 10 and 13 · Reader ahead of a restored queue
 
@@ -363,4 +363,4 @@ Phase 10 · Reader recovery · [Denied readers after restart](../../journal/2026
 
 Include the shared worker login and per-request membership check. An unavailable SQLite store cannot establish withdrawal. Fail closed without issuing a new credential, returning data or discarding a reader's local history. Check genuine revocation, expired sessions, malformed cursors and pool access independently. Keep login and sync response contracts consistent.
 
-Stage 0.4–0.6, V04 and V14 · [Reader ahead of the owner](../../journal/2026-12-26.md#a-console-ahead-of-its-restored-queue-owner) reproduced a false denial and loss of cancellation history after an isolated rollback. Conflict, unavailable storage and genuine denial now have separate checks. [Packaged Linux checks](../../journal/2026-12-26.md#packaged-queue-recovery-and-membership-failures) passed on native amd64 and emulated ARM64, including two devices and three independent storage faults. Pixel Projects and publication remain pending.
+Stage 0.4–0.6, V04 and V14 · [Reader ahead of the owner](../../journal/2026-12-26.md#a-console-ahead-of-its-restored-queue-owner) reproduced a false denial and loss of cancellation history after an isolated rollback. Conflict, unavailable storage and genuine denial now have separate checks. [Packaged Linux checks](../../journal/2026-12-26.md#packaged-queue-recovery-and-membership-failures) passed on native amd64 and emulated ARM64, including two devices and three independent storage faults. [0.2.114 delivery](../../journal/2026-12-26.md#02114-delivery) passed on the Pixel and trashcan0.
