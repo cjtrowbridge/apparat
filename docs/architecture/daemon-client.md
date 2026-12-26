@@ -174,3 +174,5 @@ The [lifecycle specification](../lifecycle.md) governs activation, mixed version
 ### Private worker sign-in measurements
 
 On Linux a personal directory read can request Variant `worker-status-v1` with Name `login-metrics-v1`. Each worker view may include LoginMicros and LoginRelays. Ignore a missing duration and treat a missing mesh count as unknown. Direct paths have zero relays. Suppress both measurements when paused or denied. Older clients requesting only status retain their original response. These observations grant no access and have no public REST fields.
+
+On a worker-status-v1 directory read the independent Source selector inventory-contact-v1 requests the daemon's contact state. A fresh worker report can still be cached after disconnection. Preserve Observed from the worker and use the daemon's LastContact and Retrying fields for the connection state. Omit Contact on denial or without inventory. A new display treats missing Contact as retrying with unknown time. Keep the original response shape for earlier clients.

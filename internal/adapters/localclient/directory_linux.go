@@ -21,11 +21,20 @@ type directoryService interface {
 const directoryStatus = "worker-status-v1"
 const directoryLogin = "login-metrics-v1"
 
+const directoryContact = "inventory-contact-v1"
+
+// Contact belongs to the observing console, never to a worker's public report.
+type inventoryContact struct {
+	LastContact int64
+	Retrying    bool
+}
+
 type workerView struct {
-	LoginMicros                                       int64 `json:",omitempty"`
-	LoginRelays                                       int   `json:",omitempty"`
-	AccessDenied                                      bool  `json:",omitempty"`
-	Incompatible                                      bool  `json:",omitempty"`
+	Contact                                           *inventoryContact `json:",omitempty"`
+	LoginMicros                                       int64             `json:",omitempty"`
+	LoginRelays                                       int               `json:",omitempty"`
+	AccessDenied                                      bool              `json:",omitempty"`
+	Incompatible                                      bool              `json:",omitempty"`
 	Device                                            domain.ClusterDevice
 	Alternate, Path                                   string
 	RosterUsage                                       map[string]domain.DeviceUsage
@@ -50,7 +59,7 @@ type directoryView struct {
 	Peers      []domain.PoolDevice
 }
 
-func loadDirectory(ctx context.Context, n directoryService, withStatus, withLogin bool) (*directoryView, error) {
+func loadDirectory(ctx context.Context, n directoryService, q personalRequest) (*directoryView, error) {
 	workers, err := n.WorkerDirectory(ctx)
 	if err != nil {
 		return nil, err
@@ -65,10 +74,13 @@ func loadDirectory(ctx context.Context, n directoryService, withStatus, withLogi
 			w = w.DeniedRegistration()
 		}
 		v.Workers = append(v.Workers, workerView{Device: w, Alternate: w.Alternate, Path: w.Path, RosterUsage: w.RosterUsage, Usage: w.Usage, RosterHardware: w.RosterHardware, Hardware: w.Hardware, Inference: w.Inference, Inventory: w.Inventory, PoolNames: w.PoolNames, Roster: w.Roster, ReplicaRevision: w.ReplicaRevision, PolicyRevision: w.PolicyRevision, ThinkingRevision: w.ThinkingRevision, Admin: w.Admin, PoolCount: w.PoolCount, PollSeconds: w.PollSeconds, SystemThinking: w.SystemThinking})
-		if withStatus {
+		if q.Variant == directoryStatus {
 			view := &v.Workers[len(v.Workers)-1]
 			view.AccessDenied, view.Incompatible = w.AccessDenied, w.Incompatible
-			if withLogin && !w.AccessDenied && !w.Paused {
+			if q.Source == directoryContact && w.Inventory != nil && !w.AccessDenied {
+				view.Contact = &inventoryContact{LastContact: w.Inventory.LastContact, Retrying: w.Inventory.Retrying}
+			}
+			if q.Name == directoryLogin && !w.AccessDenied && !w.Paused {
 				view.LoginMicros, view.LoginRelays = w.LoginMicros, w.LoginRelays
 			}
 		}
@@ -84,7 +96,7 @@ func (p *Personal) DirectoryOwner() string {
 }
 
 func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice, error) {
-	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus, Name: directoryLogin})
+	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus, Name: directoryLogin, Source: directoryContact})
 	if err != nil || r.Directory == nil {
 		return nil, ErrUnavailable
 	}
@@ -101,7 +113,15 @@ func (v *directoryView) devices() []domain.ClusterDevice {
 		w.Alternate, w.Path = row.Alternate, row.Path
 		w.RosterUsage, w.Usage = row.RosterUsage, row.Usage
 		w.RosterHardware, w.Hardware = row.RosterHardware, row.Hardware
-		w.Inference, w.Inventory = row.Inference, row.Inventory
+		w.Inference = row.Inference
+		if row.Inventory != nil {
+			inventory := *row.Inventory
+			inventory.LastContact, inventory.Retrying = 0, true
+			if row.Contact != nil {
+				inventory.LastContact, inventory.Retrying = row.Contact.LastContact, row.Contact.Retrying
+			}
+			w.Inventory = &inventory
+		}
 		w.PoolNames, w.Roster = row.PoolNames, row.Roster
 		w.ReplicaRevision, w.PolicyRevision = row.ReplicaRevision, row.PolicyRevision
 		w.ThinkingRevision, w.SystemThinking = row.ThinkingRevision, row.SystemThinking

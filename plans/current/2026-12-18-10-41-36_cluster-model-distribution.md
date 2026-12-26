@@ -17,7 +17,7 @@ Approved by the operator on 2026-12-18. [Product](../../README.md) · [Roadmap P
 - [x] A. Reproduce GUI failure from the ordinary launch path and menu. Preserve the sole daemon, Tailscale transit, device key and personal unlock prompt. Exercise open, close, reopen and unavailable service. Never launch a second owner, bypass approval or reset identity.
 - [x] B. Acquire the [exact Clef-2 file](https://huggingface.co/ggml-org/Clef-2-GGUF/blob/main/Clef-2-Q4_K_M.gguf) over the internet on trashcan0 only. Verify source manifest, installed digest, architecture, decision capability, native window, available memory and a synthetic System One result separately. Report runner limitations. No unapproved replacement, independent weight downloads or user payloads.
 - [x] C. Publish canonical recommendations and authenticated per-worker source availability. Select among exact verified versions. Implement bounded peer transfer, verification, native import and destination-owned setup. Test missing, corrupt, unauthorized, changed and unavailable sources.
-- [?] D. Persist and replicate transfer state. Expose source, bytes, percentage, cancellation, failure, retry and readiness on every authorized GUI. Confirm convergence after restart and verify that a cancelled attempt cannot be revived by delayed messages.
+- [x] D. Persist and replicate transfer state. Expose source, bytes, percentage, cancellation, failure, retry and readiness on every authorized GUI. Confirm convergence after restart and verify that a cancelled attempt cannot be revived by delayed messages.
 - [x] E. Qualify the controlled rollout, push the actual grid buttons, capture progress and cancellation, repeat to completion and verify usable inference on one named recipient. Leave another eligible host missing the test model for operator acceptance. Publish and verify through the ordinary build and document results, including gaps.
 
 ## Transfer contract
@@ -226,6 +226,10 @@ Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and c
 
 - [x] D · UI-CL-DG-009. Show the recorded source and valid byte counters as read-only text in the Cluster Models by Host table. Check narrow and wide layouts, access withdrawal, stale observations, cancellation and replacement attempts without changing controls.
 
-[Rendered counters](../../journal/2026-12-25.md#model-cell-evidence-before-delivery) passed for two fixture layouts. Check the signed Pixel display against the retained cancellation before completing D.
+[Rendered counters](../../journal/2026-12-25.md#model-cell-evidence-before-delivery) passed for two fixture layouts. [Signed Pixel counters](../../journal/2026-12-26.md#signed-pixel-transfer-counters) matched the retained cancellation after the destination restart and retry.
 
 [0.2.108 delivery](../../journal/2026-12-25.md#02108-delivery) verified authenticated main and Pixel Projects. The trashcan0 restart preserved worker state and all four copies of the V100 cancellation.
+
+### Phase 12 after delivery checks A–E
+
+- [ ] After Stage 0.8, resolve the remaining transfer contract for simultaneous cold misses, cache retention, permitted routes beyond direct LAN and broader providers. The two checked roadmap rows cover direct peer distribution and installed Ollama packages. Keep the current restrictions on registry acquisition and bulk traffic until separately qualified.

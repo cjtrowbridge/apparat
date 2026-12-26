@@ -125,7 +125,7 @@ func (s *Server) handlePersonal(ctx context.Context, session *lease, q personalR
 		}
 		err = n.ChangePersonalDisplay(ctx, *q.PreferenceEdit)
 	case "directory":
-		r.Directory, err = loadDirectory(ctx, n, q.Variant == directoryStatus, q.Name == directoryLogin)
+		r.Directory, err = loadDirectory(ctx, n, q)
 	case "refresh":
 		n.RequestSync()
 	case "catalog":

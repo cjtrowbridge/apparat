@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02108). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02109). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. [Global approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) and [physical transfer restart](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) passed. Check independent provider execution count, changed physical endpoints, concurrent transfer costs and remaining platform and permission cases. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -1065,3 +1065,15 @@ Stage 0.2 and 0.7 · [Pixel discovery suspension](../../journal/2026-12-25.md#ph
 [Route cost and recovery](../../journal/2026-12-25.md#route-cost-and-recovery-with-stream-watches) records three 24-run comparisons, five-second TCP idle samples, two natural expiries and the Linux namespace restart. Keep immediate invalidation despite the observed first-read cost. Live endpoint movement remains open.
 
 Stage 0.3–0.4 · [Interrupted directory reads](../../journal/2026-12-25.md#interrupted-directory-reads) now discard the partial directory before relay hint lookup. Seven isolated cases passed twice under race detection. Keep physical changes of address and role separate from these tests.
+
+[0.2.109 delivery](../../journal/2026-12-26.md#02109-delivery) verified authenticated main, five executables, Pixel Projects and retained worker state. [Signed Pixel counters](../../journal/2026-12-26.md#signed-pixel-transfer-counters) matched the four cancellation records. [Pixel landscape on 0.2.109](../../journal/2026-12-26.md#compact-global-on-pixel) passed for the empty Terminal and Split chooser. The [relay check](../../journal/2026-12-26.md#relay-check-after-unlock) found only Steam Machine listening.
+
+Stage 0.3 · [Pixel Cluster refresh traffic](../../journal/2026-12-26.md#pixel-cluster-refresh-traffic) increased on all three worker paths twice. Background traffic prevents per-request attribution.
+
+### Stage 0.4–0.6 · Offline displays across permission withdrawal
+
+- [x] Phase 10 and 13, V09. Reopen each disposable console's durable directory before and after it learns about a block and after authorized readmission. Compare direct and attached Linux views. Require historical inventory and transfer progress only while locally authorized, preserve the worker pin and reject stale administrative state. Keep the offline reader distinct from the synchronized one.
+
+- [?] Restore last contact and retry state over the private Linux directory call. Preserve unnegotiated response shapes and public JSON. Check current and stale reports with equal observation times, a missing contact, access denial and older clients before canonical delivery.
+
+[Linux inventory contact after withdrawal](../../journal/2026-12-26.md#linux-inventory-contact-after-withdrawal) reproduced an attached-only loss of contact state. The corrected direct and attached fixtures passed the normal and extended queue cases. Production role changes remain open.

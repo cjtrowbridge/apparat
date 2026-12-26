@@ -310,3 +310,41 @@ func TestMeshOrderingRecovery(t *testing.T) {
 	syncReader()
 	checkOwnerKeyBoundary(t, target, recovered, second, v)
 }
+
+// Inspect each console without a worker connection or its in-memory denial map.
+// Capture the database only after the corresponding sync has returned.
+func checkColdDirectory(t *testing.T, source *Runtime, connect func(*Runtime) policyDirectory, pin, tag string, progress domain.ModelSetup, authorized bool) {
+	t.Helper()
+	ctx := t.Context()
+	root := t.TempDir()
+	image := filepath.Join(root, "snapshot.db")
+	path := filepath.Join(root, "reader.db")
+	mustInference(t, source.database.Backup(ctx, image))
+	mustInference(t, persistence.RestoreBackup(ctx, image, path))
+	db, err := persistence.Open(ctx, path)
+	mustInference(t, err)
+	t.Cleanup(func() {
+		mustInference(t, db.Close())
+	})
+	mustInference(t, db.Migrate(ctx))
+	cold := &Runtime{Keys: source.Keys, Personal: source.Personal, database: db}
+	rows, err := connect(cold).WorkerDirectory(ctx)
+	mustInference(t, err)
+	if len(rows) != 1 || rows[0].Fingerprint != pin || rows[0].Admin {
+		t.Fatal("offline reader lost its registration or recovered administrator rights")
+	}
+	w := rows[0]
+	saved := db.TransferReplica(ctx, source.Personal.Fingerprint(), pin, tag)
+	if !authorized {
+		if w.Inventory != nil || w.Inference != nil || w.ReplicaRevision != 0 || len(w.Roster) != 0 || len(w.PoolNames) != 0 || saved.Revision != 0 {
+			t.Fatal("offline reader recovered data after explicit denial")
+		}
+		return
+	}
+	if w.Inventory == nil || !w.Inventory.Retrying || w.Inventory.Observed != 1 || w.Inference == nil || w.Inference.OfflineSince == 0 {
+		t.Fatal("offline reader lost historical state or reported current contact")
+	}
+	if saved != progress || w.Inference.Setups[tag] != progress {
+		t.Fatal("restored transfer differs from the last authorized observation")
+	}
+}

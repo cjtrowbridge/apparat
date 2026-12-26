@@ -165,7 +165,7 @@ func checkMeshPolicyRecovery(t *testing.T, connect func(*Runtime) policyDirector
 		return rows[0]
 	}
 	const tag = "laya:latest"
-	progress := domain.InferenceStatus{Setups: map[string]domain.ModelSetup{tag: {ID: commandID(), Phase: "Downloading", Revision: 7}}}
+	progress := domain.InferenceStatus{Setups: map[string]domain.ModelSetup{tag: {ID: commandID(), Phase: "Downloading", Revision: 7, Completed: 41, Total: 123}}}
 	refresh := func(n *Runtime, wantAdmin bool) {
 		t.Helper()
 		_, e := n.syncOne(ctx, n.database, row(n), user)
@@ -201,6 +201,7 @@ func checkMeshPolicyRecovery(t *testing.T, connect func(*Runtime) policyDirector
 	role("blocked")
 	closed()
 	for _, n := range consoles {
+		checkColdDirectory(t, n, connect, pin, tag, progress.Setups[tag], true)
 		_, err = n.syncOne(ctx, n.database, row(n), user)
 		if !errors.Is(err, httpapi.ErrDenied) {
 			t.Fatal("expected explicit denial", err)
@@ -212,11 +213,13 @@ func checkMeshPolicyRecovery(t *testing.T, connect func(*Runtime) policyDirector
 		if !w.AccessDenied || w.ReplicaRevision != 0 || w.Inventory != nil || w.Inference != nil || n.database.TransferReplica(ctx, user, pin, tag).Revision != 0 {
 			t.Error("denied console retained worker data", w.ReplicaRevision, w.Inventory != nil, w.Inference != nil)
 		}
+		checkColdDirectory(t, n, connect, pin, tag, progress.Setups[tag], false)
 	}
 	role("approved")
 	for _, n := range consoles {
 		refresh(n, false)
 		checkReadmission(t, pendingReads[n], user, pin, tag, row)
+		checkColdDirectory(t, n, connect, pin, tag, progress.Setups[tag], true)
 	}
 	checkPauseWithdrawal(t, consoles, user, pin, role, refresh, row)
 }

@@ -266,13 +266,13 @@ Stage 0.2–0.8 · [Two physical Files observers](../../journal/2026-12-25.md#tw
 
 PR-16.runs and V20. The Pixel on 0.2.102 correctly rejected a changed definition, then recorded a reviewed snapshot once. Both the completion report and Output details cut off the SHA-256 digest. Use the existing bounded record layout for project task metadata and output. Keep the original ID, verified output, task definition, stored digest and available actions unchanged. Exercise long tokens at narrow and wide widths, test the packaged result and retain the remote deletion restriction.
 
-[Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) verified stale review rejection, one reservation and output reopening. Width checks reproduced the digest clipping and passed after the shared layout change. Verify the installed result.
+[Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) verified stale review rejection, one reservation and output reopening. Width checks reproduced the digest clipping and passed after the shared layout change. See the installed comparison below.
 
 The 360-pixel packaged reproduction also clipped the checkout address above the task. Keep the owner and checkout identifiable in the workspace heading. Preserve the complete address when it fits in two lines and bound longer headings using the existing compact display. Keep the one-line conversation layout.
 
 [0.2.103 delivery](../../journal/2026-12-25.md#02103-delivery) proved complete heading and digest visibility, including confirmed local output deletion and cancellation. Keep short values such as the byte count intact by breaking only long words in task metadata. Preserve literal output as recorded.
 
-[0.2.104 packaged output](../../journal/2026-12-25.md#packaged-task-output-on-02104) passed the byte count, encoding, digest, keyboard and resize checks in a disposable Linux installation. Check the same output through a personal Pixel session.
+[0.2.104 packaged output](../../journal/2026-12-25.md#packaged-task-output-on-02104) passed the byte count, encoding, digest, keyboard and resize checks in a disposable Linux installation. [Pixel task output on 0.2.109](../../journal/2026-12-26.md#pixel-task-output-on-02109) verified the heading and full digest in both views. The report wrapped before the unit. Output details kept the size and unit together. Verified one run and complete trial cleanup.
 
 Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/2026-12-25.md#global-shell-handoff-on-02107) complements [Project approval](../../journal/2026-12-25.md#physical-project-shell-and-approval-on-02102). On the Pixel one pending approval crossed to Chromebase and produced one matching command receipt in each scope. Temporary Global access was revoked, denial observed, and the disposable project removed. Global clipboard on a live Pixel shell remains unverified.
 

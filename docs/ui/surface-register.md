@@ -148,7 +148,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Verify long reasons and details at both widths and large text size. |
 | 26 | State and executor requirements use text. [Performance captures](../workspaces.md#reading-task-timings) contain durations and correlation IDs without private labels, file names or output. |
 | 27 | TestMeshTaskHistory, TestMeshProjectTaskRecovery, TestWorkspaceFileAndArtifactProtection and TestTaskTiming exercise owner behavior. |
-| 28 | Workspace owner, V20. [Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) exercised touch, stale definitions, reopening verified output and the absence of remote deletion. The [narrow packaged result](../../journal/2026-12-25.md#02103-delivery) included the full digest and verified local confirmation and Escape. Check the updated Pixel, controller, accessibility and end-to-end load. |
+| 28 | Workspace owner, V20. [Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) exercised touch, stale definitions, reopening verified output and the absence of remote deletion. The [narrow packaged result](../../journal/2026-12-25.md#02103-delivery) included the full digest and verified local confirmation and Escape. [Pixel task output on 0.2.109](../../journal/2026-12-26.md#pixel-task-output-on-02109) showed the full digest twice. Check controller, accessibility and end-to-end load. |
 
 ## PR-11.directory · Files and owner changes
 
@@ -280,7 +280,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Test 390 × 844 and 1280 × 844. Inspect safe insets, readable shell details and the denial keyboard on hardware. |
 | 26 | The transcript labels manual, automatic and denied decisions. Keep terminal content and typed replies private. |
 | 27 | TestDenyWithMessage, TestExactCommandApproval, TestTerminalPermissionRefresh and TestAttachedTerminalReconnect cover distinct parts of the flow. |
-| 28 | V10 and V20, planning writer and terminal host. [Pixel approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) crossed to Chromebase with one receipt. [Compact review](../../journal/2026-12-25.md#compact-global-terminal-and-review) used a fixture. Verify the installed landscape view separately. |
+| 28 | V10 and V20, planning writer and terminal host. [Pixel approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) crossed to Chromebase with one receipt. [Compact review](../../journal/2026-12-25.md#compact-global-terminal-and-review) used a fixture. [Pixel landscape](../../journal/2026-12-26.md#compact-global-on-pixel) showed both host choosers and the composer. Live compact approval remains open. |
 
 ## PR-16.delete · Local output deletion
 
@@ -544,7 +544,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Compare 390 and 1500 pixel layouts. Verify large text, inset clearance and the last row on hardware. |
 | 26 | Show status in text independently of color. Keep private names and credentials out of diagnostics. |
 | 27 | TestClusterModelMatrix, TestMatrixAttemptDetails, TestModelActionInline, TestModelProgressRecovery, TestModelPendingWithdrawal and TestMeshModelRetry cover controls and worker observations. |
-| 28 | V09 and V21. See the [decision audit](../verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [pending cancellation](../../journal/2026-12-22.md#v21--pending-cancellation). [Pixel and Steam Machine](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) agreed during a V100 restart, retry and cancellation. Verify installed source and byte labels separately. |
+| 28 | V09 and V21. See the [decision audit](../verification/migration-baseline.md#v21--decision-generation-checks-on-0245) and [pending cancellation](../../journal/2026-12-22.md#v21--pending-cancellation). [Pixel and Steam Machine](../../journal/2026-12-25.md#physical-transfer-restart-and-cancellation-on-02107) agreed during a V100 restart, retry and cancellation. [Signed Pixel counters](../../journal/2026-12-26.md#signed-pixel-transfer-counters) agreed with all four records. |
 
 ## PR-12.conflict · Repeated changes during draft review
 

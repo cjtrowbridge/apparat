@@ -714,3 +714,5 @@ M4–M5, V03 and V20 · Verify attached Global history across a 32-header page b
 M0, V21 and Stage 0.4–0.7 · Exercise both rename pages through the rendered Cluster navigation stack. Check the partial local result, draft retention, role withdrawal during review and refusal of a delayed Save button at phone and desktop widths. Keep all actions on inert controls.
 
 [Rendered rename and readmission](../../journal/2026-12-25.md#rendered-rename-and-readmission) · V21 and Stage 0.4–0.7. Both widths dropped the two worker-scoped forms on demotion. Direct and attached clients rejected previously opened worker rename commands after a new sync. Physical input and administration remain open.
+
+M4–M5 and V09 · [Linux inventory contact after withdrawal](../../journal/2026-12-26.md#linux-inventory-contact-after-withdrawal) checks negotiation, stored progress, denial and readmission on direct and attached displays. Verify the released pair separately.
