@@ -10,6 +10,7 @@ import (
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 	"image"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -41,6 +42,15 @@ type personalHUD interface {
 	chatTerminalStore
 	sharedDecisionStore
 	speech.Selection
+	DirectoryOwner() string
+	GUIPeers(context.Context) ([]domain.PoolDevice, error)
+	LocalClusterDevice() domain.PoolDevice
+	LocalInventory() domain.WorkerInventory
+	PlanningDesktopView(context.Context, string, string) (domain.PlanningView, error)
+	ProjectCatalog(context.Context) ([]domain.Project, domain.CatalogStatus, error)
+	ProjectHostname() string
+	ScreenName() string
+	WorkerDirectory(context.Context) ([]domain.ClusterDevice, error)
 	DeviceFingerprint() string
 	ChatTerminalDevice() string
 	ControlChat(context.Context, domain.ChatAddress, string, string, domain.ThinkingLevel, int) error
@@ -54,10 +64,22 @@ type personalHUD interface {
 var _ personalHUD = (*localclient.Personal)(nil)
 
 func TestDisplayOnlyCapabilities(t *testing.T) {
-	var client ServiceQueries = new(localclient.Display)
-	switch client.(type) {
-	case diagnosticSource, networkSource, clusterSource, requestSource, projectStore, workspaceStore, modelStore, setupSource, previewReader, planningStore, chatTerminalStore, sharedDecisionStore, speech.Selection:
-		t.Fatal("display grant exposes personal operations")
+	// An individual optional method can expose a capability even if the
+	// receiver does not satisfy the entire feature interface.
+	display := []string{"List", "Changed", "LocalStatus", "Preferences", "SavePreferences", "WindowState", "SaveWindowState", "Unlock"}
+	for _, client := range []ServiceQueries{new(localclient.Display), new(localclient.Enrollment)} {
+		allowed := display
+		_, enrollment := client.(*localclient.Enrollment)
+		if enrollment {
+			allowed = slices.Concat(display, []string{"TakePairingDiscoveryRequest", "PairPersonal", "Paired"})
+		}
+		typ := reflect.TypeOf(client)
+		for i := range typ.NumMethod() {
+			name := typ.Method(i).Name
+			if !slices.Contains(allowed, name) {
+				t.Errorf("unexpected %T capability %s", client, name)
+			}
+		}
 	}
 }
 

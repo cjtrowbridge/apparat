@@ -173,12 +173,21 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `inline.ControlChat(context.Context, domain.ChatAddress, string, string, domain.ThinkingLevel, int) error`
 - `inline.DeviceFingerprint() string`
 - `inline.DeviceFingerprint() string`
+- `inline.DirectoryOwner() string`
 - `inline.ForkChat(context.Context, domain.ChatAddress, string) (domain.ChatHeader, error)`
+- `inline.GUIPeers(context.Context) ([]domain.PoolDevice, error)`
+- `inline.LocalClusterDevice() domain.PoolDevice`
+- `inline.LocalInventory() domain.WorkerInventory`
+- `inline.PlanningDesktopView(context.Context, string, string) (domain.PlanningView, error)`
+- `inline.ProjectCatalog(context.Context) ([]domain.Project, domain.CatalogStatus, error)`
+- `inline.ProjectHostname() string`
 - `inline.RequestSync()`
 - `inline.RequestSync()`
 - `inline.SaveSystemThinking(context.Context, domain.ThinkingLevel) error`
+- `inline.ScreenName() string`
 - `inline.TakeNetworkSetupRequest() bool`
 - `inline.TakePairingDiscoveryRequest() bool`
+- `inline.WorkerDirectory(context.Context) ([]domain.ClusterDevice, error)`
 - `modelStore.AvailableChatModels(context.Context) ([]domain.ModelOption, error)`
 - `modelStore.ChatModelSettings(context.Context, string, string, domain.ModelRef, ...domain.ModelOption) (domain.ModelSettings, error)`
 - `modelStore.SaveChatModel(context.Context, domain.ModelEdit) (domain.ModelSettings, error)`

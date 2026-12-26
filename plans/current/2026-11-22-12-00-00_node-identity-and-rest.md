@@ -249,3 +249,7 @@ Phase 10 · [Public REST on the workers](../../journal/2026-12-25.md#public-work
 Phase 10 · Verify loopback authority during rapid network withdrawal and reinstatement, including a pending diagnostic approval and an issued token. Reuse the listener lifetime in Stage 0.4. No new grants or production policy edits.
 
 [Linux diagnostic approval and regrant](../../journal/2026-12-25.md#linux-listener-continuity-after-reinstatement) reproduced an interrupted review issuing a token and verified rejection after the correction. This exercises private Linux roots, without changing live grants.
+
+[0.2.106 packaged withdrawal and upgrade](../../journal/2026-12-25.md#packaged-loopback-withdrawal-and-recovery) · The Linux managed worker preserved its public key and inbound-only rule while rejecting the previous service token. All three reinstatements rejected the old token.
+
+Phase 10 and Stage 0.2 · [Chromebase Apparat resolver](../../journal/2026-12-25.md#physical-apparat-discovery-on-chromebase) passed 18 address and pin comparisons on its single matching network. Worker movement and physical overlapping subnets remain open.

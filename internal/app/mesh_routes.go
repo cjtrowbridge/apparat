@@ -162,6 +162,10 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 			if err == nil {
 				return c, nil
 			}
+			c = n.movedTransitWorker(ctx, q, d, &dialer)
+			if c != nil {
+				return c, nil
+			}
 		}
 	}
 	if d.allowed != nil || len(q.Path) >= 4 {
@@ -327,4 +331,60 @@ func (p *inferencePool) peerRoute(peer domain.InferencePeer) httpapi.RouteDial {
 		}
 		return nil, err
 	}
+}
+
+// A personal desktop can retry its own registration without a user login.
+// A dedicated relay's signed grant covers only its exact endpoints.
+func (n *Runtime) movedTransitWorker(ctx context.Context, q meshRequest, d meshDirectory, dialer *net.Dialer) net.Conn {
+	if !n.config.DesktopService || d.allowed != nil || n.inference != nil || n.mesh.fixture != nil || ctx.Err() != nil || d.user == "" {
+		return nil
+	}
+	call, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	w := domain.ClusterDevice{Cluster: q.Cluster, Fingerprint: q.Target, Address: d.workers[q.Target]}
+	w.Host = n.database.TransitWorkerName(call, d.user, q.Cluster, q.Target, w.Address)
+	if !domain.ValidDeviceName(w.Host) || !n.database.WorkerEndpointCurrent(call, w, d.user) {
+		return nil
+	}
+	lookup := n.workerNameLookup
+	if lookup == nil {
+		lookup = workerNameAddresses
+	}
+	addresses := lookup(call, w.Host)
+	limit := min(4, len(addresses))
+	end, _ := call.Deadline()
+	for i, addr := range addresses[:limit] {
+		if !privateWorkerCandidate(addr, w.Address) {
+			continue
+		}
+		if call.Err() != nil {
+			break
+		}
+		attempt, release := context.WithTimeout(call, time.Until(end)/time.Duration(limit-i))
+		pin, err := httpapi.ProbeWorker(attempt, addr)
+		if err != nil || pin != q.Target {
+			release()
+			continue
+		}
+		conn, err := dialer.DialContext(attempt, "tcp", addr)
+		release()
+		if err != nil {
+			continue
+		}
+		if n.database.WorkerEndpointCurrent(call, w, d.user) {
+			return conn
+		}
+		_ = conn.Close()
+		return nil
+	}
+	return nil
+}
+
+func privateWorkerCandidate(candidate, saved string) bool {
+	ap, err := netip.ParseAddrPort(candidate)
+	if err != nil || ap.Port() != 44571 || !ap.Addr().IsPrivate() || ap.Addr().Zone() != "" {
+		return false
+	}
+	old, err := netip.ParseAddrPort(saved)
+	return err == nil && old.Addr().Unmap() != ap.Addr().Unmap()
 }

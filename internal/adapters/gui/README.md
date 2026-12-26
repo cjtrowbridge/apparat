@@ -327,7 +327,7 @@ One selection per interface enables incoming connections and authenticated Appar
 - `cluster_tables.go`: Preserves cell borders and column widths on narrow screens. Horizontal drags and arrow controls move columns. Verify vertical scrolling, focus recovery and touch release in the rendered Cluster views.
 
 TestSlideLockSurvivesReleaseUntilDraggedHome holds the pointer on the overlapping boundary before overshooting Lock. Use absolute press coordinates for return motion. TestDisabledPoolModelLabel checks the global model picker warning for a version with no enabled worker.
-- `attached_linux_test.go`: Linux GUI build contract for personal client method coverage and display-only privilege separation. TestDiagnosticReviewSettings exercises focus, activation, retry and stale command selection at two widths.
+- `attached_linux_test.go`: Linux GUI build contract for personal client method coverage including optional directory, catalog and history readers. TestDisplayOnlyCapabilities checks each exported method on the display and enrollment clients against their separate allowlists. TestDiagnosticReviewSettings exercises focus, activation, retry and stale command selection at two widths.
 
 The narrow Cluster and Projects lists and Cluster detail panes include trailing space for the floating microphone. Scroll the last row clear before selecting its rightmost control. TestMatrixClearance draws both top and bottom placements. Keep fixed action toolbars and chat anchoring independent of list clearance.
 

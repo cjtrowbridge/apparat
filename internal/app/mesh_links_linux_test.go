@@ -137,30 +137,19 @@ func TestMeshPrivateLinks(t *testing.T) {
 	mustInference(t, err)
 	go b.acceptMesh(ctx, listener)
 	start := func() linkNode {
-		// Peer namespace cleanup may lag process exit. Reuse the name only
-		// after the kernel has removed the previous veth and its connected route.
-		deadline := time.Now().Add(3 * time.Second)
-		for {
-			_, err := net.InterfaceByName("workers")
-			if err != nil {
-				break
-			}
-			if time.Now().After(deadline) {
-				t.Fatal("worker link survived namespace teardown")
-			}
-			time.Sleep(10 * time.Millisecond)
-		}
+		waitLinkRemoval(t, "workers")
 		n := spawnLink(t, ctx, "worker", setup)
-		connect(n, "workers", "192.0.2.5/30")
+		gateway := "192.0.2.5/30"
+		if setup.Endpoint == movedWorker {
+			gateway = "10.213.57.5/30"
+		}
+		connect(n, "workers", gateway)
 		return n
 	}
 	old := start()
 	readLink(t, ctx, b, setup, "legacy direct")
 	client.exchange(t, "absent")
-	old.exchange(t, "stop")
-	for old.replies.Scan() {
-	}
-	mustInference(t, old.cmd.Wait())
+	finishLink(t, old)
 	client.exchange(t, "absent")
 	setup.Endpoint = linkCurrent
 	current := start()
@@ -184,8 +173,16 @@ func TestMeshPrivateLinks(t *testing.T) {
 	mustInference(t, listener.Close())
 	client.exchange(t, "direct")
 	client.exchange(t, "watch")
-	client.exchange(t, "stop")
-	current.exchange(t, "stop")
+	finishLink(t, client)
+	finishLink(t, current)
+	setup.Endpoint = movedWorker
+	current = start()
+	waitLinkRemoval(t, "wan")
+	client = spawnLink(t, ctx, "client", setup)
+	connect(client, "wan", "198.51.100.1/30")
+	coldLinkRelay(t, ctx, setup, relay.store, user, client)
+	finishLink(t, client)
+	finishLink(t, current)
 }
 
 func serveLink(t *testing.T, ctx context.Context, role string) {
@@ -204,10 +201,7 @@ func serveLink(t *testing.T, ctx context.Context, role string) {
 		case "ready":
 		case "online":
 			if role == "worker" {
-				linkIP(t, "addr", "add", "192.0.2.6/30", "dev", "edge")
-				linkIP(t, "link", "set", "edge", "up")
-				setup.Store.Port = newPriorityProvider(t, "fixture", "chosen").port
-				p := setup.Store.reopen(t)
+				p := startLinkWorker(t, ctx, setup)
 				l, err := net.Listen("tcp", setup.Endpoint)
 				mustInference(t, err)
 				server := httpapi.ServeWorkerListener(l, t.TempDir(), p.db, p.keys, httpapi.WorkerSurface{Inventory: p.inventory, Inference: p})
@@ -232,6 +226,8 @@ func serveLink(t *testing.T, ctx context.Context, role string) {
 				mustInference(t, db.RememberGUIPeer(ctx, n.Personal.Fingerprint(), domain.PoolDevice{ID: setup.Bridge, Host: "bridge", OS: "linux"}))
 				n.mesh.fixture = map[string]string{setup.Bridge: linkBridge}
 			}
+		case "cold":
+			coldLinkRead(t, ctx, setup, &n)
 		case "watch":
 			lost = watchLink(t, ctx, &n)
 			// Exclude delayed TCP acknowledgements after the first signal.

@@ -115,3 +115,14 @@ func (db *DB) TransitCaller(ctx context.Context, target, caller string, a Access
 	}
 	return false
 }
+
+// TransitWorkerName takes a name only from the same saved endpoint that failed.
+// Callers must recheck eligibility before forwarding after a network lookup.
+func (db *DB) TransitWorkerName(ctx context.Context, user, cluster, worker, address string) string {
+	var host string
+	err := db.sql.QueryRowContext(ctx, "SELECT host FROM claimed_workers WHERE owner=? AND cluster=? AND worker=? AND address=?", user, cluster, worker, address).Scan(&host)
+	if err != nil {
+		return ""
+	}
+	return host
+}

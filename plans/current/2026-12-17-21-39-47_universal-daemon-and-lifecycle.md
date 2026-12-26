@@ -668,3 +668,13 @@ M7 · V13–15 · [Cross-version terminal recovery](../../journal/2026-12-25.md#
 M7 · V13–14 · [Four interruption points](../../journal/2026-12-25.md#interrupted-linux-selection-with-a-newer-acknowledgement) passed with unchanged state, a later acknowledgement and a committed WAL. Offline selection remains separate from live health and power loss.
 
 M1 and M7 · V13 · [Release history and staging recovery](../../journal/2026-12-25.md#signed-linux-release-history-and-lost-staging) verified 105 signed catalogs and 420 Linux files. Four missing-generation recoveries required the original transaction ID. Keep legacy trust distribution, independent review and physical power loss open.
+
+V05 and V15 · [Mixed Linux upgrade and recovery](../../journal/2026-12-25.md#packaged-loopback-withdrawal-and-recovery) proved managed loopback continuity and credential expiry across the 0.2.105 to 0.2.106 change. [Physical qualification](../../journal/2026-12-25.md#02106-delivery) restarted only trashcan0.
+
+M5 and V06 · Exercise fresh Projects, inventory and queue status over a cold locked personal relay after a worker IP move in isolated namespaces. Retain the approved physical migration and locked hardware checks as distinct gates.
+
+[Cold locked relay](../../journal/2026-12-25.md#cold-locked-relay-after-a-worker-ip-change) · V06 passed with a fresh console, synthetic resolution and an isolated locked desktop. Physical migration remains open.
+
+M0, M4 and V02 · Audit GUI service assertions through local variables in addition to RuntimeInfo. Compare the named and inline dependencies to the attached personal and display-only clients, including optional directory, catalog and planning readers. Keep this declaration check separate from rendering.
+
+[Attached GUI method coverage](../../journal/2026-12-25.md#attached-gui-method-coverage) · Nine previously missed client reads are now checked. Display and enrollment expose only their listed methods. Retain M0 platform and M4 live recovery gates.

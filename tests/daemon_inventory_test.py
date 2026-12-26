@@ -41,8 +41,13 @@ def inventory():
             for signature in methods.splitlines():
                 if re.match(r'\s*[A-Z]\w*\(', signature):
                     interfaces.append(f'{name}.{signature.strip()}')
-        for operations in re.findall(r'Queries\.\(interface\s*{([^}]+)}', body):
-            interfaces.append('inline.' + operations.strip())
+        # Include local aliases. Widgets and the native picker are separate
+        # from the daemon client.
+        for methods in re.findall(r'\.\(interface\s*{([^}]+)}', body):
+            for method in methods.strip().splitlines():
+                signature = method.strip()
+                if signature not in {'Text() *widget.Text', 'GetFocusers() []widget.Focuser', 'GitHubLogin(string)'}:
+                    interfaces.append('inline.' + signature)
         if 'Queries.(speech.Selection)' in body:
             interfaces.append('speech.Selection')
         # Inspect gofmt top-level functions, not a fixed list of filenames.

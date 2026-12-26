@@ -260,6 +260,8 @@ For a saved node, open **Worker settings**. **Alternate endpoint** verifies a se
 
 When a saved address and its alternate stop responding, Apparat retries the saved IP on port 44571. It can then ask the system resolver for the active worker’s saved name, which may send that name to your configured DNS service. Apparat checks the worker key before signing in at a new address. If lookup fails it can still try the mesh and local discovery. A changed key at a configured address or a denied login needs attention.
 
+A personal desktop can relay a connection while your personal identity is locked. If the worker’s saved IP stops responding on port 44571, the desktop can send its saved worker name to the system resolver. It checks the worker key at private addresses only and keeps the saved IP unchanged. A dedicated relay needs an updated grant when the approved address changes.
+
 **Remove from cluster** requires a separate confirmation and a reachable surviving administrator-accessible worker. Use Pause for a temporary absence. Removal blocks the old identity permanently, including when the target is offline. Set the node up from scratch with a new identity to return. Historical work and files remain. Unconfirmed work can remain pending. Other workers synchronize when reachable.
 
 Pull down from the top of Projects or another supported remote list and release when prompted, or activate Refresh. The gesture leaves transcripts, terminal sessions and editors alone. See [list coverage](docs/controller-map.md#pull-to-refresh).
