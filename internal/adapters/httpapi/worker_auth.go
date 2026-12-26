@@ -123,7 +123,21 @@ func boundedJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 	if r.Header.Get("Content-Type") != "application/json" {
 		return false
 	}
-	in := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384))
+	// A valid 4096-byte hash input may need 24 KiB of JSON escapes.
+	// Only submission routes get the extra space. The owner and executor
+	// still enforce the decoded byte limits and the original job identity.
+	limit := int64(16 << 10)
+	switch v.(type) {
+	case *TaskRequest:
+		if r.URL.Path == "/v1/tasks/submit" {
+			limit = 32 << 10
+		}
+	case *persistence.DeviceJob:
+		if parseJobRoute(r.URL.Path).action == "jobs" {
+			limit = 32 << 10
+		}
+	}
+	in := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit))
 	in.DisallowUnknownFields()
 	return in.Decode(v) == nil && in.Decode(new(any)) == io.EOF
 }

@@ -472,6 +472,8 @@ CRDT-based multi-writer editing is a long-term possibility, not an MVP requireme
 
 Direct-device queues and the current hash-service proof have one authoritative owner device. Requesters retain durable outbound submissions and authorized cached status or result snapshots, not a full mirrored authoritative queue.
 
+Hash tasks accept up to 4,096 bytes of UTF-8 text. Workers through 0.2.112 can reject a valid input when JSON escaping expands it beyond the request limit. Update the queue owner and retry with the same task ID and unchanged text.
+
 An unlocked Linux worker can finish an accepted local hash task while the requester is offline. Every five seconds outside maintenance, it tries one eligible queued task or one whose one-minute lease expired. On reconnect, check the original task ID before retrying. A lost reply leaves completion unknown.
 
 For hash tasks, current clients and workers negotiate signed [queue updates](docs/api.md#pinned-worker-api). When a pool becomes inaccessible, applying the new permissions clears its local task history. If access returns, the client fetches a fresh copy. Older peers continue using the existing pinned connection.

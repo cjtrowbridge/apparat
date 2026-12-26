@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -192,6 +193,33 @@ func TestMeshDeviceJobs(t *testing.T) {
 	mustInference(t, err)
 	if status.State != "succeeded" || status.Fence != 1 {
 		t.Fatal("enrolled executor failed to complete job", status.State)
+	}
+	// The HTTP client escapes ampersands and control bytes as six ASCII
+	// bytes each. Hash the full decoded value, including its final byte.
+	client = target.c
+	for _, input := range []string{strings.Repeat("&", 4096), strings.Repeat("\x00", 4093) + "雪"} {
+		id := next()
+		mustInference(t, client.SubmitHash(ctx, pool, id, input))
+		mustInference(t, client.SubmitHash(ctx, pool, id, input))
+		body, err := client.Result(ctx, pool, id)
+		mustInference(t, err)
+		want := fmt.Sprintf("%x", sha256.Sum256([]byte(input)))
+		if body != want+"\n" || client.SubmitHash(ctx, pool, next(), input+"x") == nil {
+			t.Fatal("local hash input limit or result mismatch")
+		}
+		j.ID, j.Input = next(), input
+		mustInference(t, submit(j))
+		mustInference(t, submit(j))
+		runner.p.pollDirectJobs(ctx)
+		status, err = client.DeviceJobStatus(ctx, origin.database, j.ID, false)
+		mustInference(t, err)
+		if status.Result == nil || status.Result.Hash != want || status.Fence != 1 {
+			t.Fatal("direct hash result mismatch")
+		}
+		j.ID, j.Input = next(), input+"x"
+		if submit(j) == nil {
+			t.Fatal("oversized direct input accepted")
+		}
 	}
 }
 

@@ -257,3 +257,5 @@ Phase 10 and Stage 0.2 · [Chromebase Apparat resolver](../../journal/2026-12-25
 Stage 0.2 and 0.7 · [Pixel discovery suspension](../../journal/2026-12-25.md#physical-discovery-suspension-on-02107) verified listener withdrawal and distinct new registrations across Home and Projects on 0.2.107. Screen-off sleep, denied multicast and movement to another physical worker address remain separate.
 
 Phase 10 · [Current native unlock coverage](../../docs/node-identity.md#current-native-unlock-coverage) distinguishes platform code from [tested sessions](../../journal/2026-12-25.md#phase-10-native-unlock-coverage). Keep the outstanding hardware rows open.
+
+V07, V17 and Stage 0.2 · [Repeated Pixel discovery](../../journal/2026-12-26.md#pixel-discovery-across-repeated-background-transitions) withdrew the listener on Home and reopened it on six returns with the same process. The foreground and background controls used a locked personal identity.

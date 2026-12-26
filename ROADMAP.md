@@ -2166,7 +2166,7 @@ The [owner-hosted Go harness plan](plans/future/2026-11-23-21-00-00_owner-agent-
 
 ### Queue definitions and admission
 
-- [x] Implement the [direct-hash-text worker API](docs/api.md#direct-device-jobs) with explicit executor enrollment, durable owner leases, signed receipts and a separate requester outbox.
+- [x] Implement the [direct-hash-text worker API](docs/api.md#direct-device-jobs) with explicit executor enrollment, durable owner leases, signed receipts and a separate requester outbox. See [packaged withdrawal and recovery](journal/2026-12-26.md#packaged-executor-withdrawal-and-owner-restart) and [escaped inputs](journal/2026-12-26.md#escaped-hash-submissions).
 - [ ] Implement direct-device, pool-owner, single-class, and explicit multi-class queue definitions.
 - [ ] Persist owner, membership policy, workload allowlist, priorities, deadlines, concurrency, quotas, retries, retention, and enabled state.
 - [ ] Direct every remote submission to the queue owner by authenticated REST.

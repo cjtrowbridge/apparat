@@ -332,3 +332,15 @@ Stage 0.4 and 0.6 · [Two queue cycles with live stream withdrawal](../../journa
 - [x] Stage 0.4–0.6. Verify that a reader can catch up every authorized pool with maximum-size escaped task IDs within the 1 MiB response bound. Test current and legacy request widths, signed page integrity, continued progress in the last pool and unchanged replies. Keep existing service grants, queue history, cursor and policy checks, limit each queue to 64 transitions per call and leave other workloads untouched.
 
 [Wide queue responses](../../journal/2026-12-26.md#wide-queue-responses) verified all 2,048 task IDs across 32 disposable pools in one reader round and bounded signed replies for older request widths.
+
+[0.2.112 delivery](../../journal/2026-12-26.md#02112-delivery) preserved all nine physical worker receipts. [Packaged multi-device queue withdrawal](../../journal/2026-12-26.md#packaged-multi-device-queue-withdrawal) denied the removed reader between pages and after restart while its sibling retrieved all 2,048 tasks. The two devices used isolated credentials.
+
+[Executor withdrawal and owner restart](../../journal/2026-12-26.md#packaged-executor-withdrawal-and-owner-restart) exercised live lease expiry and readmission in an isolated worker. [Escaped hash submissions](../../journal/2026-12-26.md#escaped-hash-submissions) passed routed tests at the 4,096-byte input limit.
+
+[Two packaged sessions](../../journal/2026-12-26.md#signed-role-withdrawal-on-two-packaged-sessions) lost administrative detail and queue access on signed policy changes. [Two creators across history compaction](../../journal/2026-12-26.md#two-creators-across-history-compaction) recovered distinct pages, cursors and the original receipt after restart. Both tests used synthetic identities.
+
+### Phase 10 and 13 · Hash task submission envelopes
+
+- [?] Stage 0.4–0.6. The released worker rejected valid 4,096-byte hash inputs on all three submission routes when the standard JSON encoding exceeded 16 KiB. Allow the escaped envelope on those authenticated submissions only. Retain the decoded limit, strict parsing, scope checks, other request limits, duplicate detection, result verification and lease fencing. Verify both services over transit and the packaged worker in isolated storage.
+
+V04, V14 and Stage 0.6 · [Partial history across three worker versions](../../journal/2026-12-26.md#mixed-versions-with-a-partial-queue-read) retained denial across process replacement and recovered each signed result check after regrant. Apply the history policy only after updating older workers. These were disposable upgrades.

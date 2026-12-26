@@ -718,3 +718,7 @@ M0, V21 and Stage 0.4–0.7 · Exercise both rename pages through the rendered C
 M4–M5 and V09 · [Linux inventory contact after withdrawal](../../journal/2026-12-26.md#linux-inventory-contact-after-withdrawal) checks negotiation, stored progress, denial and readmission on direct and attached displays. Verify the released pair separately.
 
 [0.2.110 delivery](../../journal/2026-12-26.md#02110-delivery) verified the contact fix on authenticated main and preserved worker records. [Released Linux attachment](../../journal/2026-12-26.md#released-linux-attachment) passed two setup-only cycles. Personal contact reporting passed in fixtures. Physical role withdrawal remains open.
+
+V04, V14 and Stage 0.6 · [Partial history across three worker versions](../../journal/2026-12-26.md#mixed-versions-with-a-partial-queue-read) retained denial across process replacement and recovered each signed result check after regrant. Apply the history policy only after updating older workers. These were disposable upgrades.
+
+V07, V17 and Stage 0.2 · [Repeated Pixel discovery](../../journal/2026-12-26.md#pixel-discovery-across-repeated-background-transitions) withdrew the listener on Home and reopened it on six returns with the same process. The foreground and background controls used a locked personal identity.
