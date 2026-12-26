@@ -14,6 +14,11 @@ import (
 	"time"
 )
 
+// Keep ordinary numbers and words together. Only split identifiers wider than the pane.
+func (g *Game) taskMetadata(value string) *widget.Text {
+	return g.detailText(fitPolicyWords(value, *g.theme.ButtonTheme.TextFace, int(g.detailTextMaxWidth())))
+}
+
 func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 	goTo := func(label, mode, action string) {
 		g.projectButton(c, label, func() {
@@ -70,8 +75,8 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			goTo("Run history", "runs", "runs")
 		}
 	case "task":
-		c.AddChild(g.recordText(w.selected.Label))
-		c.AddChild(g.recordText(w.selected.Detail))
+		c.AddChild(g.taskMetadata(w.selected.Label))
+		c.AddChild(g.taskMetadata(w.selected.Detail))
 		if w.selected.State == "definition" {
 			return
 		}
@@ -84,9 +89,9 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		})
 		button.GetWidget().CustomData = "Run"
 	case "result":
-		c.AddChild(g.recordText(w.selected.Label))
+		c.AddChild(g.taskMetadata(w.selected.Label))
 		if w.selected.Detail != "" {
-			c.AddChild(g.recordText(w.selected.Detail))
+			c.AddChild(g.taskMetadata(w.selected.Detail))
 		}
 		if w.selected.State == "completed" || w.selected.State == "" {
 			g.projectButton(c, "Open output", func() {
@@ -99,7 +104,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		goTo("Output details", "output-options", "")
 		return
 	case "output-options":
-		c.AddChild(g.recordText(w.outputDetails))
+		c.AddChild(g.taskMetadata(w.outputDetails))
 		g.taskOutputDelete(c, w)
 	case "chat":
 		message, busy := g.projectChatStatus()
@@ -248,7 +253,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 		return
 	}
 	if w.report != "" && w.readIssue == "" {
-		c.AddChild(g.recordText(w.report))
+		c.AddChild(g.taskMetadata(w.report))
 	}
 }
 

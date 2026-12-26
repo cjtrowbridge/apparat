@@ -77,7 +77,7 @@ Use these boundaries to distinguish an unreachable listener, an expired login, a
 | Session home | [Intake](../internal/app/inference_intake.go) accepts a global turn into the receiving store. applyReceipts calls forwardedTurn locally or relayTurn sends forward-turn to the exact home. Only the home applies global-post. | A blocked turn holds subsequent receipts for that user and session. The receiving worker records applied only after home confirmation. Project Chat and Task execution do not use this forwarding shortcut. |
 | Live data | [Workspace watches](../internal/adapters/httpapi/live_workspace.go) and [model or inference notices](../internal/adapters/httpapi/model_live.go) share dialSocket with [previews](../internal/adapters/httpapi/preview.go). A nil route dialer uses the direct WebSocket configuration. Explicit routes use the authenticated worker transport. | [Workspace reconnect](../internal/app/workspace_live.go) backs off on loss. Use the last revision, owner status or committed transcript to recover. |
 
-Compare the [five private LAN and relay runs](../journal/2026-12-25.md#five-private-lan-controls) with [earlier connection counts](../journal/2026-12-24.md#stage-01-and-04--tcp-activity-on-private-links). Physical endpoint movement is a separate [release check](verification/current-plans-2026-12-19.md#stage-0-audit-through-02102).
+Compare the [five private LAN and relay runs](../journal/2026-12-25.md#five-private-lan-controls) with [earlier connection counts](../journal/2026-12-24.md#stage-01-and-04--tcp-activity-on-private-links). Physical endpoint movement is a separate [release check](verification/current-plans-2026-12-19.md#stage-0-audit-through-02103).
 
 ### Discovery, connections and subscriptions
 

@@ -146,7 +146,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Verify long reasons and details at both widths and large text size. |
 | 26 | State and executor requirements use text. [Performance captures](../workspaces.md#reading-task-timings) contain durations and correlation IDs without private labels, file names or output. |
 | 27 | TestMeshTaskHistory, TestMeshProjectTaskRecovery, TestWorkspaceFileAndArtifactProtection and TestTaskTiming exercise owner behavior. |
-| 28 | Workspace owner, V20. [Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) exercised touch, stale definitions, reopening verified output and the absence of remote deletion. Check the released digest layout, keyboard, controller, accessibility and end-to-end load. |
+| 28 | Workspace owner, V20. [Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) exercised touch, stale definitions, reopening verified output and the absence of remote deletion. The [narrow packaged result](../../journal/2026-12-25.md#02103-delivery) included the full digest and verified local confirmation and Escape. Check the updated Pixel, controller, accessibility and end-to-end load. |
 
 ## PR-11.directory · Files and owner changes
 

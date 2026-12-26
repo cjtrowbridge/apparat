@@ -20,13 +20,13 @@ func TestProjectTaskDigestBounds(t *testing.T) {
 		g := inventoryGame(t, width, 844)
 		for _, mode := range []string{"task", "result", "output", "output-options"} {
 			w := &workspacePanel{id: "worker-fixture/test", mode: mode, runID: run}
-			value := "text/plain · 39 bytes\nSHA-256 " + digest
+			value := "text/plain; charset=utf-8 · 39 bytes\nSHA-256 " + digest
 			switch mode {
 			case "task":
 				value = strings.Repeat("界", 43) + "  .txt"
 				w.selected.Detail = value
 			case "result":
-				value = "Completed snapshot · 39 bytes\nRun " + run + "\nSHA-256 " + digest
+				value = "Completed snapshot · 20 bytes\nRun " + run + "\nSHA-256 " + digest
 				w.report = value
 			case "output":
 				value = "Verified sample.txt\n" + strings.Repeat("W", 120) + "  end\n"
@@ -41,6 +41,12 @@ func TestProjectTaskDigestBounds(t *testing.T) {
 				label, ok := item.(*widget.Text)
 				if !ok || strings.ReplaceAll(label.Label, "\n", "") != strings.ReplaceAll(value, "\n", "") {
 					continue
+				}
+				if mode == "result" && !strings.Contains(label.Label, "20 bytes") {
+					t.Error("split size in completion report", width)
+				}
+				if mode == "output-options" && !strings.Contains(label.Label, "charset=utf-8") {
+					t.Error("split encoding in metadata", width)
 				}
 				found = true
 				label.Validate()

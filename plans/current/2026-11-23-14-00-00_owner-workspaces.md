@@ -269,3 +269,5 @@ PR-16.runs and V20. The Pixel on 0.2.102 correctly rejected a changed definition
 [Pixel task review](../../journal/2026-12-25.md#project-task-review-and-clipped-digest) verified stale review rejection, one reservation and output reopening. Width checks reproduced the digest clipping and passed after the shared layout change. Verify the installed result.
 
 The 360-pixel packaged reproduction also clipped the checkout address above the task. Keep the owner and checkout identifiable in the workspace heading. Preserve the complete address when it fits in two lines and bound longer headings using the existing compact display. Keep the one-line conversation layout.
+
+[0.2.103 delivery](../../journal/2026-12-25.md#02103-delivery) proved complete heading and digest visibility, including confirmed local output deletion and cancellation. Keep short values such as the byte count intact by breaking only long words in task metadata. Preserve literal output as recorded.
