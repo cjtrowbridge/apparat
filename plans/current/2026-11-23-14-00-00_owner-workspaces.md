@@ -271,3 +271,5 @@ PR-16.runs and V20. The Pixel on 0.2.102 correctly rejected a changed definition
 The 360-pixel packaged reproduction also clipped the checkout address above the task. Keep the owner and checkout identifiable in the workspace heading. Preserve the complete address when it fits in two lines and bound longer headings using the existing compact display. Keep the one-line conversation layout.
 
 [0.2.103 delivery](../../journal/2026-12-25.md#02103-delivery) proved complete heading and digest visibility, including confirmed local output deletion and cancellation. Keep short values such as the byte count intact by breaking only long words in task metadata. Preserve literal output as recorded.
+
+[0.2.104 packaged output](../../journal/2026-12-25.md#packaged-task-output-on-02104) passed the byte count, encoding, digest, keyboard and resize checks in a disposable Linux installation. Check the same output through a personal Pixel session.

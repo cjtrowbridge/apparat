@@ -100,3 +100,14 @@ func (db *DB) MarkPlanningReceived(ctx context.Context, user string, seq int64) 
 	_, err := db.sql.ExecContext(ctx, "UPDATE planning_outbox SET received=1,acknowledged_ms=unixepoch('subsec')*1000 WHERE user=? AND seq=? AND received=0", user, seq)
 	return err
 }
+
+// PlanningHome resolves queued edits without loading a transcript into the client.
+// Preserve a locally pinned writer. Readers that never posted use the replica's home.
+func (db *DB) PlanningHome(ctx context.Context, user, id string) (string, error) {
+	var home string
+	err := db.sql.QueryRowContext(ctx, `SELECT coalesce(
+		(SELECT worker FROM session_homes WHERE user=?1 AND session=?2),
+		(SELECT json_extract(CAST(body AS TEXT),'$.Home') FROM global_chats WHERE user=?1 AND session=?2),
+		'')`, user, id).Scan(&home)
+	return home, err
+}

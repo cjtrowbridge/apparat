@@ -243,3 +243,5 @@ Phase 10 · [Upgraded Pixel socket census](../../journal/2026-12-25.md#locked-pi
 Stage 0.2–0.8 · [Physical worker interface audit](../../journal/2026-12-25.md#physical-worker-interface-audit-on-02102) verified three device-scoped bindings, one per worker. Physical movement remains open.
 
 Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.
+
+Phase 10 · [Public REST on the workers](../../journal/2026-12-25.md#public-worker-rest-over-physical-lan) matched the independent public pins and anonymous denial on both bridges. [Exact-name discovery](../../journal/2026-12-25.md#physical-discovery-on-overlapping-interfaces) verified Ethernet replies, wrong-interface rejection and scoped Chromebase Avahi results. Distinct physical LANs with overlapping ranges and a moved endpoint remain open.

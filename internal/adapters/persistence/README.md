@@ -73,7 +73,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 
 - `global_artifact.go`: Revisioned private global transcript replicas and publication receipts.
 
-- `planning_outbox.go`: Stores signed-in planning commands until acknowledged. The greatest removed sequence stays in local_runtime so a late replica cannot acknowledge a new message after the queue empties. TestPlanningOutboxDelayedReceipt in messaging_test.go checks legacy entries, duplicate sends, user isolation, transaction rollback, restart and offline backup restoration.
+- `planning_outbox.go`: Stores signed-in planning commands until acknowledged. The greatest removed sequence stays in local_runtime so a late replica cannot acknowledge a new message after the queue empties. TestPlanningOutboxDelayedReceipt in messaging_test.go checks legacy entries, duplicate sends, user isolation, transaction rollback, restart and offline backup restoration. PlanningHome reads the pinned writer or the Home field of the same user’s session in one query. TestPlanningHome covers absent, legacy, replicated and conflicting records and malformed JSON. BenchmarkPlanningHome compares reading the writer with decoding a synthetic one MiB transcript.
 
 - `inference_intake.go`: Stores authenticated global turn receipts on the receiving worker and tracks delivery to the session home. Repeated identical sends reuse the receipt; conflicting bodies fail.
 - `inference_maintenance.go`: Persists update generations and recovery phases, and restores missed jobs and completion receipts before the worker resumes.

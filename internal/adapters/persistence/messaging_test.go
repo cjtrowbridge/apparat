@@ -4,6 +4,7 @@ package persistence
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
@@ -150,4 +151,101 @@ func TestPlanningOutboxDelayedReceipt(t *testing.T) {
 	if read().Seq <= first.Seq {
 		t.Fatal("restore reused an acknowledged sequence")
 	}
+}
+
+func TestPlanningHome(t *testing.T) {
+	ctx := t.Context()
+	db, err := Open(ctx, t.TempDir()+"/reader.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = db.Close()
+	}()
+	err = db.Migrate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(user, session, want string) {
+		t.Helper()
+		got, e := db.PlanningHome(ctx, user, session)
+		if e != nil || got != want {
+			t.Fatal("incorrect session home", got, e)
+		}
+	}
+	check("reader", "chat", "")
+	a := domain.GlobalArtifact{User: "reader", Version: 1}
+	a.Session.ID = "chat"
+	err = db.PutGlobalArtifact(ctx, a, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("reader", "chat", "")
+	a.Version++
+	a.Session.Home = "writer"
+	err = db.PutGlobalArtifact(ctx, a, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("reader", "chat", "writer")
+	check("reader", "other", "")
+	check("other", "chat", "")
+	_, err = db.SessionHome(ctx, "reader", "chat", "pinned")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("reader", "chat", "pinned")
+	_, err = db.sql.ExecContext(ctx, "UPDATE global_chats SET pending=1, body='broken'")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("reader", "chat", "pinned")
+	_, err = db.sql.ExecContext(ctx, "DELETE FROM session_homes")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.PlanningHome(ctx, "reader", "chat")
+	if err == nil {
+		t.Fatal("corrupt transcript allowed roster fallback")
+	}
+}
+
+func BenchmarkPlanningHome(b *testing.B) {
+	ctx := b.Context()
+	db, err := Open(ctx, b.TempDir()+"/reader.db")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer func() {
+		_ = db.Close()
+	}()
+	err = db.Migrate(ctx)
+	if err != nil {
+		b.Fatal(err)
+	}
+	a := domain.GlobalArtifact{User: "reader", Version: 1}
+	a.Session.ID, a.Session.Home = "chat", "writer"
+	for range 64 {
+		a.Session.Turns = append(a.Session.Turns, domain.ChatTurn{Reply: strings.Repeat("x", 16384)})
+	}
+	err = db.PutGlobalArtifact(ctx, a, false)
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Run("transcript", func(b *testing.B) {
+		for b.Loop() {
+			got, e := db.GlobalArtifact(ctx, a.User, a.Session.ID)
+			if e != nil || got.Session.Home != a.Session.Home {
+				b.Fatal("transcript lookup failed", e)
+			}
+		}
+	})
+	b.Run("home", func(b *testing.B) {
+		for b.Loop() {
+			got, e := db.PlanningHome(ctx, a.User, a.Session.ID)
+			if e != nil || got != a.Session.Home {
+				b.Fatal("writer lookup failed", e)
+			}
+		}
+	})
 }

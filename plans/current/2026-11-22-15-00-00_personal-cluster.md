@@ -292,3 +292,5 @@ Stage 0.4–0.6. Expand the synthetic signed queue fixture past the eight-call r
 Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.
 
 Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.
+
+Phase 13 · [Global outbox home selection](../../journal/2026-12-25.md#reconnected-global-terminal-results-and-renames) now preserves the original writer across partial membership and reader restart. The storage test isolates users and keeps an unreadable session from falling back to a new writer.

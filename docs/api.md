@@ -169,6 +169,8 @@ On an explicitly enabled interface the selected worker issues a short-lived chal
 
 ### Pinned worker API
 
+For ordinary worker HTTP calls open a fresh pinned TLS connection per request. The [worker listener](../internal/adapters/httpapi/claim_server.go) and [client](../internal/adapters/httpapi/worker_client.go) disable HTTP keep-alive. Session credentials can still be reused within their lifetime on the same device. [Public reads over LAN](../journal/2026-12-25.md#public-worker-rest-over-physical-lan) verified both the device key and anonymous denial on the three workers.
+
 The pinned worker and loopback API have different error bodies. For worker calls, check the HTTP status first. A locked worker key returns 503 with `{"error":"worker_locked"}` if the request reaches the handler. TLS can fail earlier. Other service failures also use 503.
 
 | Worker session response | Meaning and recovery |

@@ -149,7 +149,7 @@ func checkClusterTerminalToolContinuation(t *testing.T, nodes []inferenceFixture
 		checkSlot(w)
 		if global {
 			g.Turn, g.Input = job, "/project"
-			_, err = w.c.Inference(ctx, domain.InferenceCommand{Operation: "global-terminal-result", Global: g})
+			checkTerminalOutboxHome(t, nodes, w, g)
 		} else {
 			q.Action, q.ID, q.Argument, q.Approved = "agent-terminal-result", job, "/project", true
 			_, err = w.c.Workspace(ctx, q)

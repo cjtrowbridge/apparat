@@ -20,7 +20,7 @@ The [daemon migration plan](../../plans/current/2026-12-17-21-39-47_universal-da
 
 The December 17 direction supersedes the previous order after planning commit 06d9fb0 and delivery 5a28e47. Keep stages 1–6 on hold until 0.8 passes. Their existing test and delivery procedures also apply to Stage 0. Reuse their components where required to prove the mesh, including reconnect, interface permissions, retirement fencing and model eligibility. Do not resume the live retirement, model changes, remaining feature work or unrelated rollout while any mesh acceptance check is open. If live testing is blocked, continue independent mesh tests and document the blocker. This revision is planning only.
 
-**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02103). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check Global approval recovery, independent provider execution count, endpoint changes and concurrent transfer costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
+**Current Stage 0 checkpoint.** Follow the [row audit](../../docs/verification/current-plans-2026-12-19.md#stage-0-audit-through-02104). The [physical Chat Pool job and cancellation](../../journal/2026-12-24.md#physical-chat-handoff-and-cancellation) reached both bridges, and three workers returned to LAN. [Live Project Pool completion and cancellation](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) also passed across both bridges. Check Global approval recovery, independent provider execution count, endpoint changes and concurrent transfer costs. Keep physical model-transfer restart and the remaining platform and permission checks open. The dated matrices below describe their original checkpoints.
 
 ## Baseline and contracts
 
@@ -984,3 +984,18 @@ Stage 0.2–0.8 · [Two physical Files observers](../../journal/2026-12-25.md#tw
 Phase 13 and Stage 0.5–0.8 · [Four physical hash pools](../../journal/2026-12-25.md#four-physical-hash-pools-and-replica-recovery-on-02102) verified eight tasks on two independent consoles, alternate retrieval in both directions and 24 matching transitions after a new desktop session. No direct executor assignment exists. Physical role changes and independent inference counts remain open.
 
 Phase 10 and 13, Stage 0.2–0.8 · [Research receipt and socket checks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) recovered the same result on LAN and after return to Azula. The upgraded Pixel had no sampled inbound listener. This did not move the worker.
+
+
+### Stage 0.1 and 0.5 · December 25
+
+[Direct LAN setup](../../journal/2026-12-25.md#direct-physical-lan-setup-times) measured both bridges in both orders. Keep the full application comparison and physical address change open. [0.2.104](../../journal/2026-12-25.md#02104-delivery) retained all eight task results after the worker restart. Personal phone review remains pending.
+
+Stage 0.2–0.3 and Phase 10. Run the production saved-worker resolver on Steam Machine for the three approved workers and verify the TLS pin independently. Use the exact current address as the only allowed destination, with an optional older address solely for selecting the previous subnet. Exclude HTTP, writes, unrelated names and network changes. Keep this test opt-in and distinguish same-address verification from endpoint movement.
+
+[Overlapping interfaces](../../journal/2026-12-25.md#physical-discovery-on-overlapping-interfaces) confirmed ambiguous subnet and wrong-interface rejection on Steam Machine. Explicit Ethernet resolved all three identities. Chromebase had matching scoped Avahi results. Keep changed addresses and two distinct physical networks with identical host addresses open.
+
+Stage 0.4 and 0.6 · [Locked phone and provider evidence](../../journal/2026-12-25.md#locked-pixel-and-project-pool-evidence-limits) measures a charging phone at the biometric prompt and bounds what the Project Pool journals show. Keep battery and independent provider counts open.
+
+Phase 13 and Stage 0.5–0.6. The product contract keeps the session home independent of the relay and executor. Verify the terminal outbox and history rename on a restarted console whose current roster would select a different writer. Use only temporary workers and signed-in fixture clients.
+
+Stage 0.5 and 0.6 · [Reconnected Global home](../../journal/2026-12-25.md#reconnected-global-terminal-results-and-renames) recovered a pending terminal result and rename in direct and routed fixtures after a reader restart. The callback test supplies a completed result. It requires no production grant.

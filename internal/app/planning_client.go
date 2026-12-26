@@ -55,17 +55,6 @@ func (n *Runtime) syncPlanning(ctx context.Context, user string, entries []persi
 	blocked := map[string]bool{}
 	for _, e := range entries {
 		id := e.Request.Session
-		home, _ := n.database.SessionHome(ctx, user, id, "")
-		if home == "" && (e.Operation == "global-thinking" || e.Operation == "global-context") {
-			artifact, err := n.database.GlobalArtifact(ctx, user, id)
-			if err == nil {
-				home = artifact.Session.Home
-			}
-		}
-		if home == "" {
-			home = roster.GlobalWriter(user, id)
-		}
-		c := clients[home]
 		if blocked[id] {
 			continue
 		}
@@ -130,6 +119,17 @@ func (n *Runtime) syncPlanning(ctx context.Context, user string, entries []persi
 			blocked[id] = !accepted || err != nil
 			continue
 		}
+		// A reader may have the replicated session but no locally submitted turn.
+		// A new roster must not redirect its queued changes to a different writer.
+		home, err := n.database.PlanningHome(ctx, user, id)
+		if err != nil {
+			blocked[id] = true
+			continue
+		}
+		if home == "" {
+			home = roster.GlobalWriter(user, id)
+		}
+		c := clients[home]
 		if c == nil {
 			continue
 		}

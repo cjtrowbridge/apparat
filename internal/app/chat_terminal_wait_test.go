@@ -1,8 +1,9 @@
 // Exercises owner-side validation, the deadline and single-delivery tool continuation.
-// Tests use an inert command string and never open a terminal or network connection.
+// Callback recovery uses disposable databases and the agreement tests’ pinned workers.
 package app
 
 import (
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"strings"
 	"testing"
@@ -172,5 +173,68 @@ func TestTerminalInputHandoff(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "terminal host changed") {
 			t.Fatal("stale local request reached a new binding", action)
 		}
+	}
+}
+
+// A restored reader can have a replicated session without a local send record.
+// Its current roster can rank another worker first while the home reconnects.
+func checkTerminalOutboxHome(t *testing.T, nodes []inferenceFixture, home inferenceFixture, result domain.GlobalRequest) {
+	t.Helper()
+	ctx := t.Context()
+	user := home.c.Access.User
+	other := nodes[0]
+	if other.peer.ID == home.peer.ID {
+		other = nodes[1]
+	}
+	roster := domain.InferenceRoster{Cluster: home.c.Access.Cluster, Peers: []domain.InferencePeer{other.peer}}
+	clients := map[string]*httpapi.WorkerClient{other.peer.ID: other.c}
+	view, err := home.c.Inference(ctx, domain.InferenceCommand{Operation: "global-get", Global: result})
+	mustInference(t, err)
+	if view.Artifact == nil || view.Artifact.Session.Home != home.peer.ID {
+		t.Fatal("missing original session home")
+	}
+	path := t.TempDir() + "/reader.db"
+	open := func() *persistence.DB {
+		db, e := persistence.Open(ctx, path)
+		mustInference(t, e)
+		mustInference(t, db.Migrate(ctx))
+		return db
+	}
+	db := open()
+	mustInference(t, db.PutGlobalArtifact(ctx, *view.Artifact, false))
+	rename := domain.GlobalRequest{Session: result.Session, Base: view.Artifact.Session.Description, Title: "Recovered terminal"}
+	mustInference(t, db.SavePlanning(ctx, user, "global-terminal-result", result))
+	mustInference(t, db.SavePlanning(ctx, user, "global-rename", rename))
+	mustInference(t, db.Close())
+	db = open()
+	defer func() {
+		mustInference(t, db.Close())
+	}()
+	reader := &Runtime{database: db}
+	entries, err := db.PlanningEntries(ctx, user)
+	mustInference(t, err)
+	reader.syncPlanning(ctx, user, entries, roster, clients)
+	waiting, err := db.PlanningEntries(ctx, user)
+	mustInference(t, err)
+	if len(waiting) != 2 {
+		t.Fatal("session mutations acknowledged while home unavailable")
+	}
+	clients[home.peer.ID] = home.c
+	reader.syncPlanning(ctx, user, waiting, roster, clients)
+	left, err := db.PlanningEntries(ctx, user)
+	mustInference(t, err)
+	if len(left) != 0 {
+		t.Fatal("reconnected session home missed queued operations", len(left))
+	}
+	saved, err := db.GlobalArtifact(ctx, user, result.Session)
+	mustInference(t, err)
+	if saved.Session.Description != rename.Title || saved.Session.TerminalWait() != nil {
+		t.Fatal("reader lost rename or completion")
+	}
+	reader.syncPlanning(ctx, user, entries, roster, clients)
+	again, err := db.GlobalArtifact(ctx, user, result.Session)
+	mustInference(t, err)
+	if again.Version != saved.Version {
+		t.Fatal("late delivery created another revision")
 	}
 }
