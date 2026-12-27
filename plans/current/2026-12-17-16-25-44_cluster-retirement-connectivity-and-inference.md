@@ -1248,3 +1248,15 @@ Correlate native executor HTTP writes and first response bytes with the sealed j
 [Executor and provider comparison](../../journal/2026-12-27.md#correlating-a-provider-write-with-a-queue-attempt) passed under race detection on both Linux consoles and twice in the Pixel shell. The isolated installed-model check counted one request. [0.2.126 package baseline](../../journal/2026-12-27.md#packaged-request-count-baseline) covers replay after success, interruption and log failure. Production counts during physical failover remain open.
 
 Stage 0.4–0.8 · [0.2.127 delivery and counted package restarts](../../journal/2026-12-27.md#02127-delivery-and-counted-package-restarts) verified upgrade and rollback in isolation, the amd64 worker on both Linux consoles, Pixel installation, both relay controls and three direct timeouts. Keep production handoff counts, authenticated foreground checks, R720 compatibility and the physical endpoint move open.
+
+Stage 0.4–0.8 · [0.2.128 delivery](../../journal/2026-12-27.md#02128-delivery-and-historical-snapshot-replay) preserved live grants, receipts and migration digests. Both Pixel relay controls and three direct timeouts passed. The installed foreground session remains locked.
+
+Stage 0.2, 0.4 and 0.8 · [Physical port and relay audit](../../journal/2026-12-27.md#physical-worker-ports-and-current-relay-targets) confirms the historical three-worker desktop LAN port migration, current voter and bridge destinations and 120 bounded final-hop connects. The Pixel endpoint move remains open.
+
+Stage 0.6 · [R720 queue recovery](../../journal/2026-12-27.md#r720-recovery-with-four-queue-states) verified the exact cancellation on all three production replicas and the four-state upgrade on both R720s in isolation. Production handoff counts remain open.
+
+### Stage 0.4–0.5 and 0.8 · V15 · Forwarded streams during voluntary update
+
+ROADMAP daemon M5 and M7, Phase 10. Exercise an authenticated relay with the personal session locked during managed and legacy update preparation. Refuse to drain an active path, prevent admission during a successful drain and restore transit on refusal or cancelled installation. Keep grant withdrawal effective. Confirm package, inactive peer and quorum regressions. An idle node still needs an operator check of alternate routes.
+
+[Voluntary shutdown with a live relay stream](../../journal/2026-12-27.md#voluntary-shutdown-with-a-live-relay-stream) reproduced an unsafe shutdown on 0.2.128. The corrected admission and withdrawal checks passed on Steam Machine and the Pixel shell. During a real Chromebase outage the Pixel could still reach Steam Machine. Authenticated application recovery remains unverified for this event.

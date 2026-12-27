@@ -29,11 +29,13 @@ type meshRequest struct {
 }
 
 type meshState struct {
-	mu       sync.Mutex
-	seen     map[string]int64
-	routes   map[string]meshHint
-	observed map[string]meshObservation
-	sequence int64
+	mu         sync.Mutex
+	seen       map[string]int64
+	routes     map[string]meshHint
+	observed   map[string]meshObservation
+	sequence   int64
+	forwarding int
+	draining   bool
 	// Isolated integration tests use disposable ports on loopback.
 	fixture map[string]string
 }
@@ -152,6 +154,23 @@ func (d meshDirectory) permitsNext(next net.Conn) bool {
 	return !ok || !d.inactive[hop.peer]
 }
 
+// Reserve a permitted hop before dialing. No mesh lock spans network I/O.
+func (m *meshState) beginForward() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.draining {
+		return false
+	}
+	m.forwarding++
+	return true
+}
+
+func (m *meshState) endForward() {
+	m.mu.Lock()
+	m.forwarding--
+	m.mu.Unlock()
+}
+
 func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 	defer func() {
 		_ = raw.Close()
@@ -179,9 +198,10 @@ func (n *Runtime) forwardMesh(ctx context.Context, raw net.Conn) {
 		return
 	}
 	directory := n.meshDirectory(ctx, q.Cluster)
-	if !n.permitMesh(ctx, q, caller, directory) {
+	if !n.permitMesh(ctx, q, caller, directory) || !n.mesh.beginForward() {
 		return
 	}
+	defer n.mesh.endForward()
 	release, err := directory.db.WatchRoute(ctx, q.Cluster, [3]string{self, caller, q.Target}, func() {
 		_ = raw.Close()
 	})

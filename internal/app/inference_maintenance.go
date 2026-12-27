@@ -82,6 +82,27 @@ func (p *inferencePool) maintenance(ctx context.Context, caller string, q domain
 
 // PrepareInferenceUpdate is called immediately before installation after the updater drains.
 func (n *Runtime) PrepareInferenceUpdate(ctx context.Context) bool {
+	n.mesh.mu.Lock()
+	if n.mesh.forwarding != 0 || n.mesh.draining {
+		n.mesh.mu.Unlock()
+		return false
+	}
+	n.mesh.draining = true
+	n.mesh.mu.Unlock()
+	if !n.withdrawForUpdate(ctx) {
+		n.mesh.resumeForwarding()
+		return false
+	}
+	return true
+}
+
+func (m *meshState) resumeForwarding() {
+	m.mu.Lock()
+	m.draining = false
+	m.mu.Unlock()
+}
+
+func (n *Runtime) withdrawForUpdate(ctx context.Context) bool {
 	p := n.inference
 	if p == nil {
 		return true
@@ -124,6 +145,7 @@ func (n *Runtime) PrepareInferenceUpdate(ctx context.Context) bool {
 
 // An unsuccessful installation resumes the current binary. A successful one resumes on restart.
 func (n *Runtime) CancelInferenceUpdate(ctx context.Context) {
+	defer n.mesh.resumeForwarding()
 	if n.inference == nil {
 		return
 	}

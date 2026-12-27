@@ -121,6 +121,30 @@ func exerciseDesktopRelay(t *testing.T, synced, stop bool) {
 	if who.Device != identity.Fingerprint(key.Public()) || relay.Personal.Fingerprint() != "" || relay.inference != nil {
 		t.Fatal("wrong caller, personal unlock or accidental compute enrollment")
 	}
+	stream, err := n.meshDial(ctx, cluster, target)
+	mustInference(t, err)
+	if relay.PrepareManagedUpdate(ctx) {
+		_ = stream.Close()
+		t.Fatal("managed upgrade accepted during active transit")
+	}
+	if relay.PrepareInferenceUpdate(ctx) {
+		_ = stream.Close()
+		t.Fatal("worker upgrade accepted during active transit")
+	}
+	mustInference(t, stream.Close())
+	deadline := time.Now().Add(3 * time.Second)
+	for !relay.PrepareInferenceUpdate(ctx) {
+		if time.Now().After(deadline) {
+			t.Fatal("relay did not drain after stream closed")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	denied, err := n.meshDial(ctx, cluster, target)
+	if err == nil {
+		_ = denied.Close()
+		t.Fatal("accepted a new hop while draining")
+	}
+	relay.CancelInferenceUpdate(ctx)
 	_, err = client.RemoteProjects(ctx)
 	mustInference(t, err)
 	if len(relay.meshDirectory(ctx, "other").workers) > 0 {

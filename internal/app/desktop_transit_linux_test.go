@@ -10,6 +10,7 @@ import (
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/discovery"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -186,4 +187,53 @@ func TestTransitMixedWriters(t *testing.T) {
 			t.Fatal("unexpected listener change after CLI and desktop edits")
 		}
 	}
+}
+
+func TestTransitUpdateAdmission(t *testing.T) {
+	ctx := t.Context()
+	var relay Runtime
+	for range 500 {
+		start := make(chan struct{})
+		admitted := make(chan bool, 1)
+		go func() {
+			<-start
+			admitted <- relay.mesh.beginForward()
+		}()
+		close(start)
+		drained := relay.PrepareInferenceUpdate(ctx)
+		forward := <-admitted
+		if forward == drained {
+			t.Fatal("idle relay must admit exactly one of stream and update")
+		}
+		if forward {
+			relay.mesh.endForward()
+		} else {
+			relay.CancelInferenceUpdate(ctx)
+		}
+	}
+}
+
+func TestTransitUpdateMissingVoter(t *testing.T) {
+	ctx := t.Context()
+	user := identity.NewPersonal(t.TempDir())
+	mustInference(t, user.Create("Fixture", []byte("fixture password")))
+	device := fixtureDevice(t)
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	relay := workerWithUpdateMode(t, user, device, provider.port, true)
+	voter := workerFixture(t, user, device, provider.port)
+	r := domain.InferenceRoster{Cluster: relay.c.Access.Cluster, Peers: []domain.InferencePeer{relay.peer, voter.peer}}
+	mustInference(t, relay.p.install(ctx, r))
+	mustInference(t, voter.p.install(ctx, r))
+	voter.stop()
+	n := relay.p.runtime
+	n.config.ManagedWorker = true
+	if n.PrepareManagedUpdate(ctx) {
+		t.Fatal("accepted update without the other voter")
+	}
+	if !n.mesh.beginForward() {
+		t.Fatal("failed withdrawal left relay disabled")
+	}
+	n.mesh.endForward()
+	mustInference(t, n.database.FenceManagedUpdate(ctx))
+	mustInference(t, n.database.ResumeManagedUpdate(ctx))
 }

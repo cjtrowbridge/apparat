@@ -100,7 +100,11 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-02125"></a>
 
-### Stage 0 audit through 0.2.127
+### Stage 0 audit through 0.2.128
+
+The [port and relay audit](../../journal/2026-12-27.md#physical-worker-ports-and-current-relay-targets) separates the historical LAN port migration on desktop from the pending live Pixel endpoint move. The [four-state upgrade](../../journal/2026-12-27.md#r720-recovery-with-four-queue-states) passed on both R720 hosts in temporary workers. All three production replicas have the same cancellation for the lone stored queued row.
+
+[0.2.128 delivery](../../journal/2026-12-27.md#02128-delivery-and-historical-snapshot-replay) preserved worker state and verified synthetic backup recovery from all 128 signed Linux amd64 releases. The Pixel reached both bridges from Azula and timed out on direct worker paths. Biometric authentication is still pending. [V09 on both R720s](../../journal/2026-12-27.md#qwen-placement-on-both-r720-workers) verified Qwen placement with a 4096-token window.
 
 [0.2.127 delivery and counted package restarts](../../journal/2026-12-27.md#02127-delivery-and-counted-package-restarts) verified the published build, both relay controls and one provider request across isolated restarts and version changes. The installed Pixel remains at biometric authentication. Both R720 workers still run 0.2.7. Production counts across a relay interruption and a physical endpoint move remain open.
 
