@@ -27,9 +27,13 @@ func TestLostOrderingDeviceRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 	nodes := []*identity.Session{}
-	for range 3 {
+	for _, name := range []string{"worker-fixture", "original-fixture", "replacement-fixture"} {
 		keys := identity.NewSession(t.TempDir())
 		err = keys.Install(nil, "", "plain", "", "", true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = keys.SetHostname(name)
 		if err != nil {
 			t.Fatal(err)
 		}

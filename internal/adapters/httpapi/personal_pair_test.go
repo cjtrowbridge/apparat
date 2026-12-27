@@ -56,14 +56,8 @@ func TestTransferPortableIdentityAndWorkerPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	receiver := identity.NewPersonal(t.TempDir())
-	deviceA := identity.NewSession(t.TempDir())
-	deviceB := identity.NewSession(t.TempDir())
-	for _, keys := range []*identity.Session{deviceA, deviceB} {
-		err = keys.Install(nil, "", "plain", "", "", true)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
+	deviceA := namedTestDevice(t, "deviceA-fixture")
+	deviceB := namedTestDevice(t, "deviceB-fixture")
 	a, b := net.Pipe()
 	send, err := PairTLS(a, deviceA, true)
 	if err != nil {
@@ -114,15 +108,8 @@ func TestPairCodeFormat(t *testing.T) {
 }
 
 func TestMeshNegotiation(t *testing.T) {
-	device := func() *identity.Session {
-		k := identity.NewSession(t.TempDir())
-		err := k.Install(nil, "", "plain", "", "", true)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return k
-	}
-	server, client := device(), device()
+	server := namedTestDevice(t, "server-fixture")
+	client := namedTestDevice(t, "client-fixture")
 	for _, mode := range []string{"current", "legacy-client", "legacy-server", "join", "no-extension"} {
 		t.Run(mode, func(t *testing.T) {
 			a, b := net.Pipe()
@@ -168,4 +155,19 @@ func TestMeshNegotiation(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Generic system hostnames require an explicit installation name before login.
+func namedTestDevice(t *testing.T, name string) *identity.Session {
+	t.Helper()
+	keys := identity.NewSession(t.TempDir())
+	err := keys.Install(nil, "", "plain", "", "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = keys.SetHostname(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return keys
 }

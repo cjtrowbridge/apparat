@@ -136,7 +136,7 @@ func applyEdit(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
 		}
 		result, err = tx.ExecContext(ctx, query, e.Cluster, e.Pool, e.Target, e.Service)
 		if err == nil && e.Kind == "pool_service" && e.Value == "remove" && e.Service == DirectHash {
-			_, err = tx.ExecContext(ctx, `UPDATE pool_tasks SET lease_until=0 WHERE cluster=? AND pool=? AND lease_worker=? AND service=? AND state='running'`, e.Cluster, e.Pool, e.Target, DirectHash)
+			err = expireDirectLeases(ctx, tx, e)
 		}
 	default:
 		return errors.New("unknown policy edit")

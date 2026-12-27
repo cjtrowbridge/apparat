@@ -309,3 +309,7 @@ Phase 11C and V20 · The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-
 Phase 11C · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified rejected saves, retained read-only content, Project terminal watch withdrawal at demotion and file watch withdrawal at blocking on both Linux clients. The [Physical repeat](../../journal/2026-12-26.md#two-physical-readers-on-a-running-shell) confirmed command output on both clients before demotion. The isolated worker used pinned TLS over SSH. Production roles stayed unchanged.
 
 Phase 11C · [Natural expiry with a running Project shell](../../journal/2026-12-26.md#natural-expiry-with-a-running-project-shell) restored subscriptions, the file digest and an active shell without replay. The streams ended with TLS read errors at expiry.
+
+Phase 11C · V03 · Verify client draft isolation, pending operation retention, owner receipt replay after restart and a late acknowledgement after further editing on the Pixel and Linux using disposable SQLite stores. Keep this separate from authenticated UI and physical route interruption.
+
+- [x] Phase 11C · V03 · [Android and Linux persistence](../../journal/2026-12-26.md#native-android-persistence-and-identity-on-02118-sources) preserved a pending save through restart, rejected mismatched replay and kept private drafts across a late acknowledgement. Verify the installed phone UI under actual reply loss separately.

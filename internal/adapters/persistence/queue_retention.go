@@ -38,6 +38,34 @@ func setQueueHistory(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) err
 	return compactQueue(ctx, tx, e.Cluster, e.Pool)
 }
 
+// Each changed task appends one contiguous revision in the same transaction.
+// A batch can cross a retention boundary without ending exactly on it.
+func expireDirectLeases(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
+	result, err := tx.ExecContext(ctx, `UPDATE pool_tasks SET lease_until=0
+ WHERE cluster=? AND pool=? AND lease_worker=? AND service=? AND state='running' AND lease_until<>0`,
+		e.Cluster, e.Pool, e.Target, DirectHash)
+	if err != nil {
+		return err
+	}
+	changed, err := result.RowsAffected()
+	if err != nil || changed == 0 {
+		return err
+	}
+	var head int64
+	err = tx.QueryRowContext(ctx, "SELECT MAX(revision) FROM pool_queue_events WHERE cluster=? AND pool=?", e.Cluster, e.Pool).Scan(&head)
+	if err != nil {
+		return err
+	}
+	return compactQueueBatch(ctx, tx, e.Cluster, e.Pool, head, changed)
+}
+
+func compactQueueBatch(ctx context.Context, tx *sql.Tx, cluster, pool string, head, changed int64) error {
+	if head%64 >= changed {
+		return nil
+	}
+	return compactQueue(ctx, tx, cluster, pool)
+}
+
 func compactQueue(ctx context.Context, tx *sql.Tx, cluster, pool string) error {
 	var keep int
 	err := tx.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key=?", queueHistoryKey(cluster, pool)).Scan(&keep)

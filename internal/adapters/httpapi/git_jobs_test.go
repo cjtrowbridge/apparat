@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -38,6 +39,23 @@ func (f fixtureTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func exerciseWorkerGit(t *testing.T, admin, other, pending *WorkerClient) {
+	t.Helper()
+	ctx := context.Background()
+	for _, op := range []string{"install", "enroll", "clone", "status", "cancel"} {
+		_, err := pending.GitOperation(ctx, domain.GitRequest{Operation: op, ID: "01HF7YAT000000000000000000", Provider: "github"})
+		if !errors.Is(err, ErrDenied) {
+			t.Fatal("denied session accepted", op, err)
+		}
+	}
+	t.Run("worker-clone", func(t *testing.T) {
+		if runtime.GOOS == "android" {
+			t.Skip("requires the host Git CLI, git-http-backend and a POSIX shell fixture")
+		}
+		exerciseWorkerClone(t, admin, other)
+	})
+}
+
+func exerciseWorkerClone(t *testing.T, admin, other *WorkerClient) {
 	t.Helper()
 	ctx := context.Background()
 	root := t.TempDir()
@@ -94,12 +112,6 @@ func exerciseWorkerGit(t *testing.T, admin, other, pending *WorkerClient) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	for _, op := range []string{"install", "enroll", "clone", "status", "cancel"} {
-		_, err := pending.GitOperation(ctx, domain.GitRequest{Operation: op, ID: "01HF7YAT000000000000000000", Provider: "github"})
-		if !errors.Is(err, ErrDenied) {
-			t.Fatal("denied session accepted", op, err)
-		}
-	}
 	for _, account := range []string{"", "bob", "alice"} {
 		id, err := domain.NewID(time.Now(), nil)
 		if err != nil {

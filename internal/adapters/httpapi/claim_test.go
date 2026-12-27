@@ -23,14 +23,8 @@ import (
 
 func TestPinnedWorkerClaim(t *testing.T) {
 	ctx := context.Background()
-	worker := identity.NewSession(t.TempDir())
-	client := identity.NewSession(t.TempDir())
-	for _, session := range []*identity.Session{worker, client} {
-		err := session.Install(nil, "", "plain", "", "", true)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
+	worker := namedTestDevice(t, "worker-fixture")
+	client := namedTestDevice(t, "client-fixture")
 	owner := identity.NewPersonal(t.TempDir())
 	err := owner.Create("Fixture", []byte("test password"))
 	if err != nil {
@@ -118,11 +112,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 		t.Fatal("unexpected account directory", err)
 	}
 	cluster := access.Cluster
-	phone := identity.NewSession(t.TempDir())
-	err = phone.Install(nil, "", "plain", "", "", true)
-	if err != nil {
-		t.Fatal(err)
-	}
+	phone := namedTestDevice(t, "phone-fixture")
 	other, err := OpenWorker(ctx, address, pin, owner, phone)
 	if err != nil || !other.Access.Admin || other.Access.Device == access.Device {
 		t.Fatal("same user could not authenticate on a distinct device", err)
@@ -132,11 +122,7 @@ func TestPinnedWorkerClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	guestDevice := identity.NewSession(t.TempDir())
-	err = guestDevice.Install(nil, "", "plain", "", "", true)
-	if err != nil {
-		t.Fatal(err)
-	}
+	guestDevice := namedTestDevice(t, "guestDevice-fixture")
 	unapproved, err := OpenWorker(ctx, address, pin, guest, guestDevice)
 	if err != nil || unapproved.Access.Admission != "pending" {
 		t.Fatal("guest registration should be pending", err)

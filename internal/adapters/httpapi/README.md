@@ -79,3 +79,7 @@ Both HTTP servers use a fixed transport error event because standard handshake d
 - `local_access_test.go`: TestLocalCredentials checks anonymous, malformed, expired, locked, re-unlocked and insufficient-scope requests with a synthetic identity. TestContractRoutes runs the diagnostic projections through authenticated requests.
 
 TestDocumentedRecovery decodes each line of the API guide’s lost-reply example through decodeInference. The job ID stays fixed and the command with an unsupported destination is rejected.
+
+For Android and other systems with generic hostnames, namedTestDevice in personal_pair_test.go assigns an explicit name after installing each disposable test identity. The worker claim, identity transfer, mesh negotiation and workspace session tests use that shared setup. Run the package from its usual directory hierarchy with docs/api.md and docs/openapi/apparat-v1.yaml available for the contract checks. Missing device names prevent authentication before the target behavior can be tested.
+
+The worker-clone subtest in TestPinnedWorkerClaim requires desktop Git, git-http-backend and the test credential helper. It reports a skip on Android. The parent still tests all five Git operation denials for a pending user, the workspace subscription, worker authorization and later claim recovery. Run the host clone subtest on Linux before accepting worker coverage.

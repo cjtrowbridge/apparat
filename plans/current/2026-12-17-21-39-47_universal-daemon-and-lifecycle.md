@@ -768,3 +768,7 @@ Stage 0.2 and 0.4 · V05–07 · [Chromebase LAN listener recovery](../../journa
 M0, M3 and V01–04 · Verify legacy worker startup against immediate signed policy and queue requests. Keep managed and legacy update ownership separate. Test the discovery helper with configured networks and check the published package with fresh disposable stores.
 
 V02, V03 and V10 · [Attached history and terminal checks](../../journal/2026-12-26.md#terminal-watch-correction-and-live-shell-proof) passed two shuffled race rounds. [Natural expiry with a running Project shell](../../journal/2026-12-26.md#natural-expiry-with-a-running-project-shell) covered worker credential expiry separately from display timeout.
+
+M0, M3 and V01–04 · [0.2.118 startup recovery](../../journal/2026-12-26.md#02118-delivery) passed all 64 fast admissions in fresh roots and refused startup when the update flag write failed. The post-recovery login used the same identity.
+
+M0 · V08–V09 · [Interrupted chat turns](../../journal/2026-12-26.md#interrupted-chat-turns-on-02118) recovered through two successive owner crashes in both scopes. [Native provider capacity](../../journal/2026-12-26.md#native-provider-capacity-after-staging) passed in isolation on trashcan0. Physical worker reboot with pending obligations and placement on additional hosts remain open.

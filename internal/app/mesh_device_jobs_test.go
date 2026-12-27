@@ -182,6 +182,47 @@ func TestMeshDeviceJobs(t *testing.T) {
 	if status.State != "queued" {
 		t.Fatal("executor polled before local enrollment")
 	}
+	// A policy write can itself cross the ordinary 64-event retention boundary.
+	previous := j
+	j.Pool, j.ID = "withdrawal history", next()
+	change(identity.PolicyEdit{Kind: "add_pool", Pool: j.Pool})
+	change(identity.PolicyEdit{Kind: "pool_service", Pool: j.Pool, Target: j.Owner, Service: persistence.HashService, Value: "add"})
+	withdrawal := grant
+	withdrawal.Pool = j.Pool
+	change(withdrawal)
+	change(identity.PolicyEdit{Kind: "pool_history", Pool: j.Pool, Target: j.Owner, Value: "1"})
+	mustInference(t, submit(j))
+	held, err := peer.Claim(ctx, j.Pool, next())
+	mustInference(t, err)
+	for i := int64(1); i <= 61; i++ {
+		mustInference(t, peer.Update(ctx, held, held.Until+i, nil))
+	}
+	withdrawal.Value = "remove"
+	change(withdrawal)
+	history, err := client.QueueChanges(ctx, j.Pool, 0)
+	mustInference(t, err)
+	if len(history) != 1 || history[0].Revision != 64 || history[0].ID != j.ID {
+		t.Error("withdrawal missed retention boundary", len(history))
+	}
+	withdrawal.Value = "add"
+	change(withdrawal)
+	withdrawal.Value = "remove"
+	change(withdrawal)
+	extra, err := client.QueueChanges(ctx, j.Pool, 64)
+	mustInference(t, err)
+	if len(extra) != 0 {
+		t.Error("unchanged expired lease advanced history", len(extra))
+	}
+	withdrawal.Value = "add"
+	change(withdrawal)
+	reclaimed, err := peer.Claim(ctx, j.Pool, next())
+	mustInference(t, err)
+	if reclaimed.Fence != held.Fence+1 || reclaimed.Job != j {
+		t.Fatal("withdrawal lost the fenced assignment")
+	}
+	_, err = client.DeviceJobStatus(ctx, origin.database, j.ID, true)
+	mustInference(t, err)
+	j = previous
 	client = runner.c
 	head = persistence.PolicyCursor{}
 	change(identity.PolicyEdit{Kind: "order_on_worker", Target: executor, Value: access.User, Service: access.Device})

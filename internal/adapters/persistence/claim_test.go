@@ -29,6 +29,10 @@ func TestOnlyOneOwner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	err = device.SetHostname("claim-fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
 	personal := identity.NewPersonal(t.TempDir())
 	err = personal.Create("Test owner", []byte("test password"))
 	if err != nil {

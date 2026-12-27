@@ -277,3 +277,11 @@ Stage 0.2 · V05–07 · [Saved worker discovery on Chromebase](../../journal/20
 Stage 0.2 and 0.4 · V05–07 · [Chromebase LAN listener recovery](../../journal/2026-12-26.md#chromebase-lan-listener-recovery) retained the overlay listener through two physical carrier losses. The LAN listener returned on the original address. A worker endpoint change and in-flight recovery require separate evidence.
 
 Phase 10 · [Natural expiry with a running Project shell](../../journal/2026-12-26.md#natural-expiry-with-a-running-project-shell) verified two abrupt stream closures at 300 seconds and denial of the expired token on three protected reads. Fresh login recovered the same resource. Keep this worker credential distinct from the local diagnostic token.
+
+Phase 10 · V01 and V04 · The Pixel shell persistence suite exposed two fixture logins relying on a usable system hostname. Assign names to disposable installations through SetHostname and rerun the Android and Linux suites. Preserve the actual hostname prompt and existing phone identity.
+
+- [x] Phase 10 · V01 and V04 · [Android persistence and identity](../../journal/2026-12-26.md#native-android-persistence-and-identity-on-02118-sources) passed the two previously failing login fixtures and twelve portable identity cases. Desktop keyring policy was skipped on Android. Native biometric recovery remains separate.
+
+Phase 10 and Stage 0.2–0.4 · Apply the same synthetic hostname setup to portable worker claim, workspace session, identity transfer and mesh negotiation tests. Run the complete Android HTTP suite with its API contracts on the authorized phone and Linux under race detection. Preserve normal setup, authentication and transport rules.
+
+- [x] Phase 10 · [Android worker API and session boundaries](../../journal/2026-12-26.md#android-worker-api-and-session-boundaries) passed 26 top-level cases on the Pixel. The desktop Git backend subtest ran separately on Linux. These fixtures used isolated stores and local transports.

@@ -235,3 +235,11 @@ Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and c
 - [ ] After Stage 0.8, resolve the remaining transfer contract for simultaneous cold misses, cache retention, permitted routes beyond direct LAN and broader providers. The two checked roadmap rows cover direct peer distribution and installed Ollama packages. Keep the current restrictions on registry acquisition and bulk traffic until separately qualified.
 
 Phase 12 · V09 · [Loaded model allocation](../../journal/2026-12-26.md#loaded-model-allocation-on-trashcan0) confirmed native context and 27 of 34 layers offloaded across both Vulkan devices on trashcan0. This observation covers qwen3.5:4b during a synthetic replay. Other models, hosts and provider volume pressure remain open.
+
+Phase 12 · Stage 0.5 and V09 · Extend the existing Linux staging test to exercise a disposable native provider with insufficient capacity after staging succeeds. Require a private network and small tmpfs, fail before model creation, reopen the cache and retry without a source read. Preserve production provider settings and the existing import failure categories. Verify the real blob digest and absence of a published tag. Stop at the provider boundary without touching live volumes.
+
+- [x] Phase 12 · V09 · [Native provider capacity after staging](../../journal/2026-12-26.md#native-provider-capacity-after-staging) passed with Ollama 0.40.21 and two independent disposable tmpfs volumes. The retry reused verified bytes and deliberately stopped before creating a model.
+
+[Native tag publication under pressure](../../journal/2026-12-26.md#native-tag-publication-under-pressure) verified failure before publication, retained uploads, retry and duplicate creation across restarts with a metadata-only fixture. Hardware placement remains separate.
+
+Phase 12 · V09 · [Android store tests](../../journal/2026-12-26.md#pixel-discovery-domain-and-model-store) passed all four cases three times on the Pixel shell using synthetic fixtures. The private Linux Ollama checks remain separate.

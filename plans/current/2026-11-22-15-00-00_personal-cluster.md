@@ -370,3 +370,11 @@ Phase 10 · Outcomes 1, 4 and 5 · [Reverified physical policy signatures](../..
 Phase 10 and 13 · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified role changes and task visibility on existing sessions. [Direct executor on Chromebase](../../journal/2026-12-26.md#direct-executor-on-chromebase) verified signed completion and late-result rejection across two owner restarts. Both used disposable identities over SSH.
 
 Phase 13 · [Direct hash lease across Pause and restart](../../journal/2026-12-26.md#direct-hash-lease-across-pause-and-restart) verified the current and expired attempt on the 0.2.117 package. Signed participation and executor requests used disposable identities.
+
+Phase 10 and Phase 13 · [Pixel persistence and identity](../../journal/2026-12-26.md#native-android-persistence-and-identity-on-02118-sources) verified restored ordering and queue records with disposable identities. [Worker sessions](../../journal/2026-12-26.md#android-worker-api-and-session-boundaries) exercised authorization and quiet reads during catch-up on the same phone. No live role or ordering device changed.
+
+### Phase 10 and 13 · History during signed executor withdrawal
+
+Stage 0.4–0.6, V04 and V14. Check a signed direct executor removal at the 64th transition with a one-revision window. Regrant and remove again before a new claim. Require a single expiration, no extra transition for unchanged lease state, preservation of the latest task and a new fence on reassignment. Exercise the public paths over a disposable relay. Keep the default unlimited, preserve policy replay, and leave production grants unchanged.
+
+[Signed withdrawal at the retention boundary](../../journal/2026-12-26.md#signed-withdrawal-at-the-retention-boundary) reproduced both errors and passed the local and Android regression cases after correction. Keep the package replay open through delivery.

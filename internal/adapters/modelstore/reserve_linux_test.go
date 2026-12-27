@@ -140,6 +140,17 @@ func TestModelStagingPressure(t *testing.T) {
 	if err != nil || reads != 1 || store.Offers()[tag] != pack.Size() {
 		t.Fatal("resumed transfer failed", err)
 	}
+	volume := os.Getenv("APPARAT_TEST_OLLAMA_TMPFS")
+	if volume != "" {
+		testProviderPressure(t, store, volume, tag, model)
+		store = New(root)
+		store.Scan(ctx)
+		err = store.Receive(ctx, tag, get, ignore)
+		if err != nil || reads != 1 || store.Offers()[tag] != pack.Size() {
+			t.Fatal("provider failure invalidated verified staging", err)
+		}
+		testProviderRetry(t, store, volume, tag, model, weights)
+	}
 	var uploads, creates atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -178,4 +189,60 @@ func TestModelStagingPressure(t *testing.T) {
 	if err != nil || creates.Load() != 1 {
 		t.Fatal("provider retry failed", err)
 	}
+}
+
+// The test runner starts a disposable Ollama on a private loopback interface.
+// Stop after the blob upload. Synthetic bytes must never reach model creation.
+func importBlobOnly(t *testing.T, store *Store, tag string, want error) {
+	t.Helper()
+	checks := 0
+	err := store.Import(t.Context(), 17341, tag, func() bool {
+		checks++
+		return checks == 1
+	})
+	if err != want {
+		t.Fatalf("blob import returned %v, expected %v", err, want)
+	}
+}
+
+func testProviderPressure(t *testing.T, store *Store, volume, tag string, model Layer) {
+	t.Helper()
+	links, err := net.Interfaces()
+	if err != nil || len(links) != 1 || links[0].Flags&net.FlagLoopback == 0 {
+		t.Fatal("expected isolated loopback network")
+	}
+	var fs unix.Statfs_t
+	err = unix.Statfs(volume, &fs)
+	if err != nil || fs.Type != unix.TMPFS_MAGIC || fs.Blocks*uint64(fs.Bsize) != 4<<20 {
+		t.Fatal("expected private 4 MiB provider tmpfs")
+	}
+	dir, err := os.MkdirTemp(volume, "pressure-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		err := os.RemoveAll(dir)
+		if err != nil {
+			t.Error(err)
+		}
+	}()
+	err = os.WriteFile(filepath.Join(dir, "padding"), make([]byte, 3<<20), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	importBlobOnly(t, store, tag, ErrBlobImport)
+	_, err = os.Stat(filepath.Join(volume, "blobs", model.name()))
+	if !os.IsNotExist(err) {
+		t.Fatal("failed upload left a published blob", err)
+	}
+}
+
+func testProviderRetry(t *testing.T, store *Store, volume, tag string, model Layer, weights []byte) {
+	t.Helper()
+	importBlobOnly(t, store, tag, ErrAdmission)
+	got, err := os.ReadFile(filepath.Join(volume, "blobs", model.name()))
+	if err != nil || !bytes.Equal(got, weights) {
+		t.Fatal("provider retry failed to restore the exact blob", err)
+	}
+	t.Log("provider rejected upload under pressure and recovered from verified staging")
 }

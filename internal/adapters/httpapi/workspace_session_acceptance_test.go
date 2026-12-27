@@ -37,14 +37,9 @@ func TestWorkspaceSessionBoundary(t *testing.T) {
 		_ = db.Close()
 	}()
 	must(db.Migrate(ctx))
-	device := func() *identity.Session {
-		d := identity.NewSession(t.TempDir())
-		must(d.Install(nil, "", "plain", "", "", true))
-		return d
-	}
-	worker := device()
-	enrolled := device()
-	other := device()
+	worker := namedTestDevice(t, "worker-fixture")
+	enrolled := namedTestDevice(t, "enrolled-fixture")
+	other := namedTestDevice(t, "other-fixture")
 	owner := identity.NewPersonal(t.TempDir())
 	must(owner.Create("Owner", []byte("fixture password")))
 	pin := identity.Fingerprint(worker.Public())

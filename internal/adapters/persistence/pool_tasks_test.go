@@ -351,3 +351,42 @@ func TestQueueSnapshotWithdrawalDuringCatchup(t *testing.T) {
 	check(db.ApplyReplica(ctx, worker, reader, empty, SyncPage{Snapshot: &signed}))
 	assertReader(reader.Device, false)
 }
+
+// A restored pool may contain multiple outstanding rows for one executor.
+// Start at revision 63 and expire two leases in a single policy transaction.
+func TestWithdrawalAcrossWindow(t *testing.T) {
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := Open(ctx, t.TempDir()+"/history.db")
+	check(err)
+	defer func() {
+		check(db.Close())
+	}()
+	check(db.Migrate(ctx))
+	tx, err := db.sql.BeginTx(ctx, nil)
+	check(err)
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	_, err = tx.ExecContext(ctx, `INSERT INTO worker_cluster(singleton,cluster,worker,owner_user,authority_device) VALUES(1,'c','w','u','d');
+ INSERT INTO cluster_pools VALUES('c','p');
+ INSERT INTO pool_tasks VALUES('c','p','one','u',?1,'',0,0,'running',1,'executor',1),
+ ('c','p','two','v',?1,'',0,0,'running',1,'executor',2)`, DirectHash)
+	check(err)
+	check(setQueueHistory(ctx, tx, identity.PolicyEdit{Cluster: "c", Target: "w", Pool: "p", Value: "1"}))
+	for range 61 {
+		_, err = tx.ExecContext(ctx, "UPDATE pool_tasks SET lease_until=lease_until+1 WHERE id='one'")
+		check(err)
+	}
+	check(expireDirectLeases(ctx, tx, identity.PolicyEdit{Cluster: "c", Pool: "p", Target: "executor"}))
+	var count, first, last int
+	check(tx.QueryRowContext(ctx, "SELECT count(*),min(revision),max(revision) FROM pool_queue_events").Scan(&count, &first, &last))
+	if count != 2 || first != 64 || last != 65 {
+		t.Fatal("expected both latest revisions", count, first, last)
+	}
+}

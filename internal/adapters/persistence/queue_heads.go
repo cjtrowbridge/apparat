@@ -43,8 +43,8 @@ func (db *DB) commitQueue(ctx context.Context, tx *sql.Tx, v queueView) error {
 	if err != nil {
 		return err
 	}
-	if head%64 == 0 && db.queueHeads[v] != head {
-		err = compactQueue(ctx, tx, v.cluster, v.pool)
+	if db.queueHeads[v] != head {
+		err = compactQueueBatch(ctx, tx, v.cluster, v.pool, head, 1)
 		if err != nil {
 			return err
 		}
