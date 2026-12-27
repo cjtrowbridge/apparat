@@ -1308,3 +1308,9 @@ Stage 0.3–0.5 · [Worker sign-in lost after relay acknowledgement](../../journ
 Stage 0.3–0.8 · [0.2.135 delivery and relay controls](../../journal/2026-12-27.md#02135-delivery-and-relay-controls) verified the fix in isolation on three devices. Live Chromebase reachability remains intermittent and the installed Pixel requires biometric sign-in.
 
 Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified policy changes between consecutive progress checks. The Pixel tested device isolation with disposable records.
+
+Stage 0.4–0.8 · [0.2.136 delivery and preserved worker state](../../journal/2026-12-27.md#02136-delivery-and-preserved-worker-state) verified the Pixel and worker package versions, signatures and history. [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) passed in isolation on Steam Machine and trashcan0. The Pixel requires biometric authentication.
+
+Stage 0.4–0.5 · V09 · [Two physical observers after rapid readmission](../../journal/2026-12-27.md#two-physical-observers-after-rapid-readmission) agreed in both directions through private SSH with a simulated registry.
+
+[Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. Stage 0.5 and 0.7 covered two Linux owners through isolated forwards. Check compact save recovery before accepting this editor case. Live mesh acceptance remains open.

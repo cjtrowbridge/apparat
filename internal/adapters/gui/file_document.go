@@ -6,8 +6,10 @@ package gui
 
 import (
 	"crypto/sha256"
+	"errors"
 	"strings"
 
+	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/ebitenui/ebitenui/widget"
 )
@@ -24,6 +26,23 @@ func (d documentSave) matches(q domain.WorkspaceRequest) bool {
 
 func (w *workspacePanel) rememberSave(q domain.WorkspaceRequest) {
 	w.unconfirmed = documentSave{q.ID, q.ProjectID, q.Path, q.Base, sha256.Sum256([]byte(q.Text))}
+}
+
+func documentSaveFailure(project string, err error) string {
+	switch {
+	case errors.Is(err, domain.ErrSaveUnconfirmed):
+		return "Save unconfirmed. Compare with the saved file or retry the same edit."
+	case !strings.HasPrefix(project, "worker-"), errors.Is(err, httpapi.ErrDenied):
+		return err.Error()
+	case errors.Is(err, httpapi.ErrWorkspaceConflict):
+		return "The saved file changed. Compare it with your draft before saving."
+	default:
+		return "Could not confirm the remote save. Compare with the saved file before retrying."
+	}
+}
+
+func (w *workspacePanel) inlineDocumentError() bool {
+	return w.mode == "file" && w.editing && w.chatError && w.report != ""
 }
 
 func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
@@ -49,6 +68,9 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 			g.externalDocumentControls(c, w)
 		}
 	} else {
+		if w.inlineDocumentError() {
+			c.AddChild(g.detailText(w.report))
+		}
 		label := "Save"
 		for _, p := range g.projects.rows {
 			if p.ID == w.id && p.RemoteHost != "" {

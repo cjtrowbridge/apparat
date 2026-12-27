@@ -263,3 +263,7 @@ M0–M3 and V09 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#n
 Under Stage 0.4–0.5 and V09, use signed policy edits on an isolated worker with a stalled registry. Withdraw and restore the initiating administrator before dispatch and while waiting for bytes. Verify that reauthorization permits a fresh attempt while the original stays withdrawn. Keep unrelated approvals and retained progress intact. Do not change production policy.
 
 Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified queued and active withdrawal, preserved progress and a fresh order in isolation on Steam Machine and Chromebase.
+
+Phase 12 · Check D · [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) verified device withdrawal, administrator readmission, retry and retained cancellation in the published worker with a private registry. The R720s still run older versions.
+
+Stage 0.4–0.5 · V09 · [Two physical observers after rapid readmission](../../journal/2026-12-27.md#two-physical-observers-after-rapid-readmission) agreed in both directions through private SSH with a simulated registry.

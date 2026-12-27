@@ -359,3 +359,5 @@ Phase 11C, M2 and V03 · [Lost response between the daemon and editor](../../jou
 Stage 0.5–0.8 · V03 and V20 · [0.2.134 delivery and worker continuity](../../journal/2026-12-27.md#02134-delivery-and-worker-continuity) verified the release, Pixel local Projects, both relay listeners and three worker histories. Installed authenticated displays remain a separate check.
 
 Phase 11C · V03 and V20 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#native-arm64-daemon-on-xavier) and [Terminal and access recovery on Xavier](../../journal/2026-12-27.md#terminal-and-access-recovery-on-xavier) verified lost responses, two project owners and draft recovery with private stores.
+
+[Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. Phase 11C V03/V20 verified independent save receipts, stale revisions and mixed availability in packaged Linux trials. Show failed save guidance beside Save in compact and wide layouts, retaining the draft and existing explicit retry rules.

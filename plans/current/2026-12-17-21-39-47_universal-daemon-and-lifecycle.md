@@ -850,3 +850,7 @@ M0 V02 · [Linux device recovery after losing the system credential](../../journ
 Phase 10 · V02 · [Personal backup between Steam Machine and Chromebase](../../journal/2026-12-27.md#personal-backup-between-steam-machine-and-chromebase) and [Lost Linux personal unlock entry](../../journal/2026-12-27.md#lost-linux-personal-unlock-entry) verified approved attachment and relock on 0.2.135. Keep Android Keystore and live user recovery separate.
 
 Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified device-specific cancellation and Linux attached admission. Keep live administrator testing separate.
+
+M0 V04, V09 and V15 · [0.2.136 delivery and preserved worker state](../../journal/2026-12-27.md#02136-delivery-and-preserved-worker-state) and [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) verified restart and observer agreement with the installed destination executable in an isolated root.
+
+[Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. V20 covered attached Linux Projects and Files with alternating availability. Android and the other child surfaces remain open.

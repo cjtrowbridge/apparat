@@ -225,8 +225,8 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 			}
 		}
 		w.report = r.err.Error()
-		if errors.Is(r.err, domain.ErrSaveUnconfirmed) {
-			w.report = "Save unconfirmed. Compare with the saved file or retry the same edit."
+		if r.request.Action == "save" {
+			w.report = documentSaveFailure(r.request.ProjectID, r.err)
 		}
 		if review || r.request.Action == "save" {
 			w.compared = ""

@@ -219,7 +219,7 @@ func (g *Game) workspaceScreen(c *widget.Container, w *workspacePanel) {
 		g.taskChatScreen(c, w)
 		return
 	}
-	if w.report != "" {
+	if w.report != "" && !w.inlineDocumentError() {
 		c.AddChild(g.detailText(w.report))
 	}
 }

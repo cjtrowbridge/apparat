@@ -424,3 +424,5 @@ Phase 10 and 13 · [Queue and history recovery on Xavier](../../journal/2026-12-
 Phase 10 · [Personal backup between Steam Machine and Chromebase](../../journal/2026-12-27.md#personal-backup-between-steam-machine-and-chromebase) verified the same encrypted user with independent device keys and credential references. [Lost Linux personal unlock entry](../../journal/2026-12-27.md#lost-linux-personal-unlock-entry) verified denial, password fallback and disconnect on the published pair.
 
 Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified distinct same-user device grants after a rejected edit and a committed revocation.
+
+Phase 10 · [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) verified that the revoked installation lost its session and could not log back in. A different device could not reuse its transfer ID. All identities were disposable.
