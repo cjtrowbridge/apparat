@@ -100,6 +100,8 @@ After unlocking the device identity, create a personal identity with a screen na
 
 The private file is `user-identity/user.json` under the app data root. Optional system unlock stores the password through the native credential adapter and keeps its local reference separately. Restoring a portable backup requires the original password. SQLite stores the signed public profile and a user-signed binding to this installation's device key. A screen name is a display label and does not identify an administrator. The headless runtime never starts this personal setup.
 
+On Linux, choose **Join my existing cluster** and **Restore a backup** to open a personal recovery file on a device with its own installation key. Enter the original personal password and choose whether to save it in this installation’s keyring. If only the personal keyring entry disappears, approve the personal display you launched and enter the original password when prompted. A successful password login leaves the missing entry absent. Expect another password prompt on a later login. See [two-host backup recovery](../journal/2026-12-27.md#personal-backup-between-steam-machine-and-chromebase) and [password fallback](../journal/2026-12-27.md#lost-linux-personal-unlock-entry).
+
 Selecting a discovered worker authenticates the already configured user and device with a fresh signed challenge. SQLite admits the personal identity explicitly confirmed through the worker console as the first admin. Compare the displayed worker fingerprint before accepting. A known worker must present its saved key on subsequent connections.
 
 ## Personal device pairing

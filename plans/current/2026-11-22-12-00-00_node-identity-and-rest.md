@@ -323,3 +323,7 @@ Stage 0.2, 0.5 and 0.7 · [0.2.132 delivery and physical controls](../../journal
 Stage 0.2–0.4, V05–07 · [Intermittent Chromebase gateway and VPN reachability](../../journal/2026-12-27.md#intermittent-chromebase-gateway-and-vpn-reachability) affected LAN and VPN while the daemon remained active. Reconfirm listener and path health independently before the next physical test.
 
 Phase 10 · [Missing and incorrect Linux keyring entries](../../journal/2026-12-27.md#missing-and-incorrect-linux-keyring-entries) verified device-only recovery in one running Linux daemon and after restart with an isolated GNOME collection. Native mobile recovery remains open.
+
+Phase 10 · [Linux device recovery after losing the system credential](../../journal/2026-12-27.md#linux-device-recovery-after-losing-the-system-credential) passed for the published 0.2.135 GUI and daemon with an empty collection, wrong recovery password and correct retry. Keep mobile recovery separate.
+
+Phase 10 · V02 · [Personal backup between Steam Machine and Chromebase](../../journal/2026-12-27.md#personal-backup-between-steam-machine-and-chromebase) and [Lost Linux personal unlock entry](../../journal/2026-12-27.md#lost-linux-personal-unlock-entry) verified approved attachment and relock on 0.2.135. Keep Android Keystore and live user recovery separate.

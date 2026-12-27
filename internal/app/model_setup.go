@@ -26,6 +26,8 @@ type setupQueue struct {
 	pending *domain.InferenceCommand
 	access  persistence.Access
 	cancel  context.CancelFunc
+	grant   context.Context
+	release func()
 }
 
 func (s *setupQueue) snapshot() map[string]domain.ModelSetup {
@@ -112,10 +114,16 @@ func (p *inferencePool) orderModel(ctx context.Context, a persistence.Access, q 
 	state.Revision = max(old.Revision+1, time.Now().UnixMilli())
 	results := maps.Clone(s.results)
 	results[name] = state
-	err := p.db.AdmitModelSetup(ctx, old.ID, q.ID, digest, results)
+	grant, release, err := p.db.WatchModelSetup(ctx, a, p.self)
 	if err != nil {
 		return err
 	}
+	err = p.db.AdmitModelSetup(ctx, old.ID, q.ID, digest, results)
+	if err != nil {
+		release()
+		return err
+	}
+	s.grant, s.release = grant, release
 	s.results = results
 	p.observer.pulse()
 	s.pending = &request
@@ -130,9 +138,17 @@ func (p *inferencePool) cancelQueuedSetup(ctx context.Context, name string, old 
 	old.Phase = "Cancelled"
 	err := p.saveProgress(ctx, name, &old)
 	if err == nil {
-		p.setup.pending = nil
+		p.setup.clearPending()
 	}
 	return err
+}
+
+// Caller holds setup.mu. A failed queued cancellation retains its watch.
+func (s *setupQueue) clearPending() {
+	s.release()
+	s.grant, s.release = nil, nil
+	s.pending, s.cancel = nil, nil
+	s.access = persistence.Access{}
 }
 
 // A registry or peer can stop sending bytes. Check authority without waiting
@@ -156,7 +172,7 @@ func (p *inferencePool) watchSetupAccess(ctx context.Context, a persistence.Acce
 func (p *inferencePool) nextSetup(parent context.Context) bool {
 	s := &p.setup
 	s.mu.Lock()
-	q, a := s.pending, s.access
+	q, a, grant := s.pending, s.access, s.grant
 	if q == nil || s.cancel != nil {
 		s.mu.Unlock()
 		return false
@@ -176,15 +192,22 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 		s.mu.Unlock()
 	}
 	run, stop := context.WithCancelCause(ctx)
+	stopWatch := context.AfterFunc(grant, func() {
+		stop(domain.ErrSetupDenied)
+	})
+	defer stopWatch()
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
 		p.watchSetupAccess(run, a, stop)
 	}()
-	phase := p.executeSetup(run, a, *q, &result, progress)
+	phase := "Access withdrawn"
+	if grant.Err() == nil {
+		phase = p.executeSetup(run, a, *q, &result, progress)
+	}
 	stop(nil)
 	<-done
-	if errors.Is(context.Cause(run), domain.ErrSetupDenied) || ctx.Err() == nil && !p.setupAllowed(ctx, a) {
+	if grant.Err() != nil || errors.Is(context.Cause(run), domain.ErrSetupDenied) || ctx.Err() == nil && !p.setupAllowed(ctx, a) {
 		phase = "Access withdrawn"
 	}
 	s.mu.Lock()
@@ -202,8 +225,7 @@ func (p *inferencePool) nextSetup(parent context.Context) bool {
 		result.Phase = "Cannot save setup"
 		s.results[name] = result
 	}
-	s.pending = nil
-	s.cancel = nil
+	s.clearPending()
 	return true
 }
 func installed(v domain.WorkerInventory, name string) domain.InventoryModel {

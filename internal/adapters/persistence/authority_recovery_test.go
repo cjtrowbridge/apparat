@@ -93,6 +93,18 @@ func TestLostOrderingDeviceRecovery(t *testing.T) {
 	if err == nil {
 		t.Fatal("stale epoch accepted")
 	}
+	original := access
+	original.Device = identity.Fingerprint(nodes[1].Public())
+	oldGrant, releaseOld, err := db.WatchModelSetup(ctx, original, worker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseOld()
+	currentGrant, releaseCurrent, err := db.WatchModelSetup(ctx, access, worker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer releaseCurrent()
 	epoch = 1
 	edit.Kind = "revoke_device"
 	edit.ID = "revoke-retired-device"
@@ -101,9 +113,24 @@ func TestLostOrderingDeviceRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	_, err = db.CommitPolicy(ctx, proposal, nodes[1])
+	if err == nil || oldGrant.Err() != nil || currentGrant.Err() != nil {
+		t.Fatal("rejected proposal changed setup authorization")
+	}
 	event, err = db.CommitPolicy(ctx, proposal, nodes[0])
 	if err != nil {
 		t.Fatal("revoking retired device", err)
+	}
+	if oldGrant.Err() == nil || currentGrant.Err() != nil {
+		t.Fatal("revocation must stop only the affected device's setup")
+	}
+	_, _, err = db.WatchModelSetup(ctx, original, worker)
+	if !errors.Is(err, domain.ErrSetupDenied) {
+		t.Fatal("revoked device acquired another setup watch", err)
+	}
+	releaseCurrent()
+	if len(db.routes) != 0 {
+		t.Fatal("setup watch leaked")
 	}
 	_, err = db.CurrentAccess(ctx, access.Cluster, access.User, edit.Target)
 	if err == nil {

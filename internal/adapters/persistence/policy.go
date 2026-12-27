@@ -300,6 +300,7 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 		db.queueHeads[view] = head
 	}
 	db.policyHeads[p.Edit.Cluster] = PolicyCursor{revision + 1, event.Hash()}
+	db.interruptSetups(p.Edit)
 	return event, nil
 }
 

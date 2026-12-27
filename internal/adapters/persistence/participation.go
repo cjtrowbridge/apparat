@@ -158,15 +158,42 @@ func (db *DB) saveParticipation(ctx context.Context, p identity.Proposal, worker
 }
 
 type routeWatch struct {
-	cluster   string
-	peers     [3]string
-	interrupt func()
+	cluster                string
+	peers                  [3]string
+	interrupt              func()
+	setupUser, setupDevice string
 }
 
 // WatchRoute registers before checking durable state so an exclusion
 // committed during setup cannot be missed. The caller releases on close.
 func (db *DB) WatchRoute(ctx context.Context, cluster string, peers [3]string, interrupt func()) (func(), error) {
-	w := &routeWatch{cluster, peers, interrupt}
+	return db.watchRoute(ctx, &routeWatch{cluster: cluster, peers: peers, interrupt: interrupt})
+}
+
+// WatchModelSetup keeps withdrawal sticky from admission through completion.
+// The request may disconnect without cancelling the worker's accepted attempt.
+func (db *DB) WatchModelSetup(ctx context.Context, a Access, worker string) (context.Context, func(), error) {
+	grant, cancel := context.WithCancel(context.Background())
+	w := &routeWatch{cluster: a.Cluster, peers: [3]string{worker}, interrupt: cancel, setupUser: a.User, setupDevice: a.Device}
+	release, err := db.watchRoute(ctx, w)
+	if err != nil {
+		cancel()
+		return nil, nil, err
+	}
+	closeGrant := func() {
+		release()
+		cancel()
+	}
+	current, err := db.CurrentAccess(ctx, a.Cluster, a.User, a.Device)
+	if err != nil || !a.Admin || !current.Admin || grant.Err() != nil {
+		closeGrant()
+		return nil, nil, domain.ErrSetupDenied
+	}
+	return grant, closeGrant, nil
+}
+
+func (db *DB) watchRoute(ctx context.Context, w *routeWatch) (func(), error) {
+	cluster, peers := w.cluster, w.peers
 	db.routeMu.Lock()
 	if db.routes == nil {
 		db.routes = make(map[*routeWatch]struct{})
@@ -189,10 +216,34 @@ func (db *DB) WatchRoute(ctx context.Context, cluster string, peers [3]string, i
 
 // Never invoke the transport while holding the registry lock or SQL transaction.
 func (db *DB) interruptRoutes(cluster, peer string) {
+	db.interruptMatching(func(w *routeWatch) bool {
+		return cluster == "" || w.cluster == cluster && slices.Contains(w.peers[:], peer)
+	})
+}
+
+// Called after the signed policy transaction commits. Only setup cancellation
+// functions can match. Transit sockets do not carry administrator identity.
+func (db *DB) interruptSetups(edit identity.PolicyEdit) {
+	demoted := edit.Kind == "user_role" && edit.Value != "admin"
+	if !demoted && edit.Kind != "revoke_device" {
+		return
+	}
+	db.interruptMatching(func(w *routeWatch) bool {
+		if w.cluster != edit.Cluster || w.setupUser == "" {
+			return false
+		}
+		if demoted {
+			return w.setupUser == edit.Target
+		}
+		return w.setupDevice == edit.Target
+	})
+}
+
+func (db *DB) interruptMatching(matches func(*routeWatch) bool) {
 	db.routeMu.Lock()
 	var affected []*routeWatch
 	for w := range db.routes {
-		if cluster == "" || w.cluster == cluster && slices.Contains(w.peers[:], peer) {
+		if matches(w) {
 			affected = append(affected, w)
 			delete(db.routes, w)
 		}

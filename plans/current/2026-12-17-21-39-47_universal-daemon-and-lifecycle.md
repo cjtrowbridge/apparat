@@ -844,3 +844,9 @@ M0–M3 and V09 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#n
 Stage 0.2–0.4, V05–07 · [Intermittent Chromebase gateway and VPN reachability](../../journal/2026-12-27.md#intermittent-chromebase-gateway-and-vpn-reachability) affected LAN and VPN while the daemon remained active. Reconfirm listener and path health independently before the next physical test.
 
 M0 V02 · [Missing and incorrect Linux keyring entries](../../journal/2026-12-27.md#missing-and-incorrect-linux-keyring-entries) exercised the actual Linux Secret Service with a disposable desktop. V05–07 · [Worker sign-in lost after relay acknowledgement](../../journal/2026-12-27.md#worker-sign-in-lost-after-relay-acknowledgement) verified recovery on the next login in isolation.
+
+M0 V02 · [Linux device recovery after losing the system credential](../../journal/2026-12-27.md#linux-device-recovery-after-losing-the-system-credential) verified GTK backup, rejection, restore and device-only restart. V05–07 · [0.2.135 delivery and relay controls](../../journal/2026-12-27.md#02135-delivery-and-relay-controls) confirmed the signed packages and retained worker data.
+
+Phase 10 · V02 · [Personal backup between Steam Machine and Chromebase](../../journal/2026-12-27.md#personal-backup-between-steam-machine-and-chromebase) and [Lost Linux personal unlock entry](../../journal/2026-12-27.md#lost-linux-personal-unlock-entry) verified approved attachment and relock on 0.2.135. Keep Android Keystore and live user recovery separate.
+
+Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified device-specific cancellation and Linux attached admission. Keep live administrator testing separate.

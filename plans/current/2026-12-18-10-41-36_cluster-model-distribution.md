@@ -257,3 +257,9 @@ Phase 12 · [Android model worker admission](../../journal/2026-12-27.md#android
 M0, Phase 12, V09 and V21 · [Loaded windows and physical memory on both R720s](../../journal/2026-12-27.md#loaded-windows-and-physical-memory-on-both-r720s), [Six placement checks on trashcan0](../../journal/2026-12-27.md#six-placement-checks-on-trashcan0), [Remaining decision tags and larger text windows on trashcan0](../../journal/2026-12-27.md#remaining-decision-tags-and-larger-text-windows-on-trashcan0) and [Qwen4 at the architecture limit on both R720s](../../journal/2026-12-27.md#qwen4-at-the-architecture-limit-on-both-r720s) distinguish allocation from inference results. All tested text windows responded. Clef failed on two hosts. Clef-2 and Nemotron were incompatible with the tested runner. The 125B tag remains untested for placement on three hosts.
 
 M0–M3 and V09 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#native-arm64-daemon-on-xavier) passed two private restarts. Xavier and OrangePi6Plus are reachable but neither has a verified Apparat enrollment. The ARM64 GUI requires a newer C library than Xavier provides. OrangePi6Plus remains reserved for operator tests.
+
+### Phase 12 · Check D · Administrator readmission before the next progress check
+
+Under Stage 0.4–0.5 and V09, use signed policy edits on an isolated worker with a stalled registry. Withdraw and restore the initiating administrator before dispatch and while waiting for bytes. Verify that reauthorization permits a fresh attempt while the original stays withdrawn. Keep unrelated approvals and retained progress intact. Do not change production policy.
+
+Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified queued and active withdrawal, preserved progress and a fresh order in isolation on Steam Machine and Chromebase.

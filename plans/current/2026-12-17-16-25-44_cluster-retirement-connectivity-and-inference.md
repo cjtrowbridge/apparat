@@ -1304,3 +1304,7 @@ Stage 0.2–0.4, V05–07 · [Intermittent Chromebase gateway and VPN reachabili
 Stage 0.3–0.5 · Phase 10, V05–07 · Test a paired relay that acknowledges a route but loses the worker during pinned sign-in. Check the next explicit read with a second healthy relay. Keep denials, pin checks, concurrent successes and caller cancellation authoritative. Never replay application writes.
 
 Stage 0.3–0.5 · [Worker sign-in lost after relay acknowledgement](../../journal/2026-12-27.md#worker-sign-in-lost-after-relay-acknowledgement) reproduced repeated failed logins and verified alternate selection on Linux and Android. This is separate from physical relay availability.
+
+Stage 0.3–0.8 · [0.2.135 delivery and relay controls](../../journal/2026-12-27.md#02135-delivery-and-relay-controls) verified the fix in isolation on three devices. Live Chromebase reachability remains intermittent and the installed Pixel requires biometric sign-in.
+
+Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmission](../../journal/2026-12-27.md#model-setup-after-rapid-administrator-readmission) verified policy changes between consecutive progress checks. The Pixel tested device isolation with disposable records.
