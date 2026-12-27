@@ -1228,3 +1228,7 @@ Stages 0.1 and 0.3–0.7 · [Linux package energy](../../journal/2026-12-27.md#p
 - [x] Exercise the matching in-flight window by pausing a different peer during a blocked provider call. The restored owner must see the original active executor across the generation boundary, leave the job pending and accept only its original completion.
 
 [Completed and active attempts](../../journal/2026-12-27.md#completed-and-active-attempts-across-an-executor-pause) reproduced a repeated run after the executor left the active roster. The isolated checks passed on Android and both Linux hosts. Existing workers need the recovery change before relying on the historical receipt after a pause.
+
+Stage 0.4–0.8 · [0.2.124 delivery](../../journal/2026-12-27.md#02124-delivery-and-android-status-controls) verified trashcan0 and the locked Pixel. The live R720s still require a coordinated update. The physical endpoint move, provider counts during failover and signed-in foreground checks remain open.
+
+Stage 0.4–0.6 · [ARM64 reader and device recovery](../../journal/2026-12-27.md#emulated-arm64-reader-and-device-recovery) verified both chat handoffs, cancellation, model withdrawal and retry, queue readmission and policy recovery under Linux emulation. Keep these observations separate from physical provider counts.

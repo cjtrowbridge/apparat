@@ -22,7 +22,8 @@ import (
 )
 
 const terminalDialog = `
-import base64,getpass,json,os,sys
+import base64,getpass,json,os,sys,warnings
+warnings.simplefilter("error",getpass.GetPassWarning)
 from pathlib import Path
 r=json.load(sys.stdin)
 def ask():
@@ -47,12 +48,13 @@ def ask():
             with open(Path(prompt('New backup path:')).expanduser(),'xb',opener=lambda p,f:os.open(p,f,0o600)) as out:out.write(base64.b64decode(r['Value']))
             return ''
 try:print(json.dumps(ask()))
-except (EOFError,OSError,KeyboardInterrupt):print('null')
+except (EOFError,OSError,KeyboardInterrupt,getpass.GetPassWarning):print('null')
 `
 
 func setupIdentity(args []string) int {
 	generate := len(args) > 0 && args[0] == "--generate-if-missing"
-	if generate {
+	change := len(args) > 0 && args[0] == "--change-password"
+	if generate || change {
 		args = args[1:]
 	}
 	cfg, err := config.Load(config.Options{Args: args, DefaultMode: config.ModeHeadless, BinaryName: "apparatd"})
@@ -77,6 +79,15 @@ func setupIdentity(args []string) int {
 			return "null"
 		}
 		return string(out)
+	}
+	if change {
+		err := session.ChangePassword(dialog)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Device password unchanged.", err)
+			return 1
+		}
+		fmt.Println("Device password changed. Existing recovery copies still use their original passwords.")
+		return 0
 	}
 	if !session.SetupHostname(dialog) {
 		fmt.Fprintln(os.Stderr, "Set a recognizable device hostname with apparatd identity-setup from a terminal.")

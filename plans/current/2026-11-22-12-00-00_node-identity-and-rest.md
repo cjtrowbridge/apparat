@@ -174,10 +174,10 @@ Use the [release race selection](../../journal/2026-12-22.md#phase-10--identity-
 
 | Boundary | Verified | Open |
 | --- | --- | --- |
-| Device identity | Missing pointer, malformed state, failed write cleanup and recovery tests. [Linux native restart and credential loss](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) | Protection conversion and recovery across actual OS entry points. Native Steam Deck, Windows and macOS qualification. |
+| Device identity | Missing pointer, malformed state, failed write cleanup and recovery tests. [Linux native restart and credential loss](../../journal/2026-12-22.md#v01-and-v11--recovery-after-native-linux-unlock) [Linux GUI and terminal continuity, missing pointer and portable recovery](../../journal/2026-12-27.md#offline-password-change-and-native-linux-recovery) | Protection conversion and recovery across remaining OS entry points. Native Steam Deck, Windows and macOS qualification. |
 | Anonymous discovery | Browser cancellation, expiry, goodbye and duplicate suppression. [Two Linux networks](../../journal/2026-12-22.md#phase-10--bootstrap-and-dns-on-two-linux-networks) and [foreground Pixel browsing](../../journal/2026-12-22.md#pixel-4a--foreground-discovery-on-0241) | [Locked wake](../../journal/2026-12-26.md#pixel-screen-sleep-and-locked-wake) confirmed listener withdrawal. Verify unlocked resume, roaming with the same address, denied multicast, reverse hosting and native platform scope. |
 | Authenticated network | Pinned claim, expired workspace sessions, denied implicit transit and grant withdrawal. [Separate Wi-Fi control](../../journal/2026-12-22.md#0256-delivery-and-terminal-handoff) | Changed physical endpoint, overlapping interfaces and full platform ingress matrix. A successful TCP connection cannot prove session authentication. |
-| Loopback diagnostics | Locked manifest lookup, protected owner reads, credential rotation, restart and [observed expiry](../../journal/2026-12-22.md#phase-9--signed-linux-diagnostic-expiry) | Fresh Windows and Android listener census, native local issuance and OS credential recovery. |
+| Loopback diagnostics | Locked manifest lookup, protected owner reads, credential rotation, restart and [observed expiry](../../journal/2026-12-22.md#phase-9--signed-linux-diagnostic-expiry) | [Android shell and Linux client runtime](../../journal/2026-12-27.md#fresh-client-and-disabled-worker-sockets) sampled. Fresh Windows and installed Android Activity listener census, native local issuance and OS credential recovery. |
 | Private local client | [Two Linux accounts](../../journal/2026-12-22.md#v02--two-linux-accounts-on-0246), enrollment confinement and [mixed Linux clients](../../journal/2026-12-22.md#0256--model-replay-and-mixed-linux-clients) | Other native clients and remaining M3/M5 session and listener checks. A display lease is separate from an HTTP credential. |
 
 ### Phase 10 · Ordering recovery after device loss
@@ -289,3 +289,15 @@ Phase 10 and Stage 0.2–0.4 · Apply the same synthetic hostname setup to porta
 Phase 10 · [Real five-minute join](../../journal/2026-12-26.md#real-five-minute-join-between-steam-machine-and-chromebase) verified a distinct receiving device, restored worker pin and authenticated first worker read on Chromebase. Native production credentials and live cluster configuration stayed unchanged.
 
 Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.
+
+### Phase 10 · Fresh client listener checks
+
+- [x] [Sampled client sockets](../../journal/2026-12-27.md#fresh-client-and-disabled-worker-sockets) · Measure the fresh packaged GUI runtime from inside its own process on the Pixel. Use disposable roots, include a positive listener control and a separate pinned worker process, verify authenticated outbound inventory, close and reopen the owner and check foreground and paused states. Check Linux with hosting explicitly disabled. Keep the Android shell test distinct from the installed Activity, Keystore, Windows and the full platform matrix.
+
+### Phase 10 · Offline device password change
+
+- [x] [Offline terminal checks](../../journal/2026-12-27.md#offline-password-change-and-native-linux-recovery) · Under the existing owner lock, authenticate the active password-protected device key and confirm a replacement locally. Verify the staged file against the same signing challenge and manifest before atomic replacement. Preserve recovery copies and network configuration. Test cancellation, failed authentication, collision with another owner, legacy roots, restart and the actual terminal. Keep unattended and OS-protected modes separate from this operation.
+
+### Phase 10 · Pixel unlock cost
+
+- [x] [Android and Linux measurements](../../journal/2026-12-27.md#pixel-password-unlock-cost) · Measure the current password unlock with a synthetic saved identity and verify the public key at each restart. Record elapsed times, allocations and process memory on the Pixel. Compare a Linux control. Keep biometric, user input and Activity costs separate.

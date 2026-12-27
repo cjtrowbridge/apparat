@@ -96,7 +96,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-02121"></a>
 
-### Stage 0 audit through 0.2.123
+### Stage 0 audit through 0.2.124
+
+[0.2.124 publication and Android controls](../../journal/2026-12-27.md#02124-delivery-and-android-status-controls) verified five packages, the locked Pixel, both bridge paths and preserved worker history. Both R720s passed isolated recovery and package startup. Their live 0.2.7 workers still omit completed attempts from inactive executors when rebuilding the queue. The protection needs rollout before it covers the whole cluster.
 
 Stage 0.6 · [Completed and active attempts](../../journal/2026-12-27.md#completed-and-active-attempts-across-an-executor-pause) cover a restored owner after an executor pause and a membership change during execution. Active peers must retain completed receipts even when the executor is no longer a voter. The checks used isolated workers on the Pixel and both Linux consoles.
 
@@ -313,6 +315,8 @@ Roadmap Phase 10 lines 1788–1802, Phases 11–14 and M5. The plan still names 
 
 ### 3. [Node identity and REST](../../plans/current/2026-11-22-12-00-00_node-identity-and-rest.md) · Narrow to remaining identity and listener checks
 
+[Linux entry points](../../journal/2026-12-27.md#offline-password-change-and-native-linux-recovery) reopened each other's password-protected keys and recovered a portable copy. [Pixel unlock measurements](../../journal/2026-12-27.md#pixel-password-unlock-cost) cover saved password protection. Native biometric recovery and switching protection modes remain open.
+
 Phase 10 lines 1772–1786 still makes this a prerequisite to enrollment, yet installer reservation, claim withdrawal and paired clients already exist. Discovery placement and all five selector routes passed at both widths in [rendered tests](../../journal/2026-12-22.md#phase-10--discovery-selector). Its original local API language also predates the [private daemon API](../api.md) and managed listener lifetime.
 
 **Next step** — Separate anonymous discovery, authenticated network access and private local client access in the checklist. For fresh, locked, restored and damaged identities, verify stable fingerprints, denied reads, opt-in binds, credential expiry and active-stream withdrawal after a grant change. Exercise Linux and Pixel cancellation and recovery, and list other OS unlock options by actual support. Close the original discovery and startup work against that matrix. Assign listener lifetime to M3/M5 and user policy to plan 4.
@@ -408,3 +412,5 @@ Phase 4 line 1032 covers wrapping preferences broadly. The plan specifically req
 - Compared the current plan inventory, later narrative checkpoints, [release report](../../releases/verified.json), [December 18 journal](../../journal/2026-12-18.md), [December 19 journal](../../journal/2026-12-19.md), roadmap and README. All five local 0.2.9 binary hashes matched the release report. The Android headless target is outside the supported matrix.
 - Re-ran eight top-level HUD/GUI tests through the build gate with Xvfb and an uncached run, including all 18 game subtests. Re-ran 16 isolated app tests covering mesh, relay, grants, workspace roles, terminal waits, model endpoints, decision dispatch, retirement and knowledge. All passed. Ten mocked Ollama setup tests passed.
 - No new device, provider, live network topology, migration or destructive tests were run for this review. Historical results are scoped to the versions and surfaces cited. The original review made no lifecycle changes. The December 20 checklist records subsequent moves.
+
+[Fresh client and disabled worker sockets](../../journal/2026-12-27.md#fresh-client-and-disabled-worker-sockets) covers the Android shell runtime, two Linux clients and the published Linux worker in ordinary and managed mode. Installed Activity and Windows checks remain open.

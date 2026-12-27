@@ -18,6 +18,10 @@ Stop the node and use the service account in a terminal. Set `APPARAT_RUNTIME_DI
 
 Cancelling key selection or failing to unlock leaves setup incomplete and returns a nonzero status. Retry with the original key. Unlock here lasts for the offline command only. A fresh interactive installation then asks for interfaces. Choosing an interface grants both incoming connections and authenticated transit on that selection. Enter `none` for client-only operation.
 
+For an existing password-protected device key, run `apparatd identity-setup --change-password` with the node stopped. Use the same service account and runtime directory. Enter the current device password, then enter a different one twice. Each prompt requires hidden input from the controlling terminal. Never put passwords on the command line. Press Enter at an empty prompt to cancel. For a missing key, a damaged identity, an unattended key or OS unlock, the command exits without converting the key.
+
+Apparat verifies the replacement on disk against the original signing identity before switching files. A failed check leaves the original in place. Repeat ordinary identity setup with the new password to verify access, then restart the node. The fingerprint, network settings and personal identity stay the same. Recovery copies and older generations retain their original protection. A password change cannot invalidate a copy someone already holds.
+
 If the key was saved and network selection failed, keep the key. Check that the account can write the runtime directory. Run `apparatd network-setup none` on that same root to finish client-only setup even without profile discovery tools. A valid identity permits creation of a missing private data directory. Existing network selections take precedence. With network utilities available, inspect `apparatd api-list` and verify both incoming and transit lists before starting the service. To change an existing selection follow [network grant instructions](cluster-overlay.md).
 
 The following sections describe the wider Phase 10 design, including additional protection management, authenticated HTTP and enrollment.

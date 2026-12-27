@@ -103,6 +103,10 @@ func readManifest(path string) (Manifest, error) {
 	return manifest, err
 }
 func atomicWrite(path string, data []byte, mode os.FileMode) error {
+	return atomicWriteChecked(path, data, mode, nil)
+}
+
+func atomicWriteChecked(path string, data []byte, mode os.FileMode, check func(string) error) error {
 	err := os.MkdirAll(filepath.Dir(path), 0700)
 	if err != nil {
 		return err
@@ -127,6 +131,12 @@ func atomicWrite(path string, data []byte, mode os.FileMode) error {
 	}
 	if err != nil {
 		return err
+	}
+	if check != nil {
+		err = check(file.Name())
+		if err != nil {
+			return err
+		}
 	}
 	err = os.Rename(file.Name(), path)
 	if err != nil {

@@ -784,3 +784,5 @@ M0 · V09 and V10 · [R720 hardware and provider check](../../journal/2026-12-27
 V04, V08 and V14 · [0.2.123 delivery](../../journal/2026-12-27.md#02123-delivery-and-worker-continuity) preserved the three worker histories after trashcan0 restarted. Both R720s passed isolated smoke checks only. [Owner rollback](../../journal/2026-12-27.md#owner-rollback-after-delivery) passed on temporary stores.
 
 V03, V04 and V20 · [Display controls and consent](../../journal/2026-12-27.md#attached-controls-and-display-lifetime) passed seven cases on both Linux hosts and natural 30-minute expiry on Steam Machine. Both used isolated display owners.
+
+V04, V08 and V14 · [0.2.124 worker continuity](../../journal/2026-12-27.md#02124-delivery-and-android-status-controls) preserved the existing receipts and grants. The older R720s passed both isolated executor cases and candidate startup only.

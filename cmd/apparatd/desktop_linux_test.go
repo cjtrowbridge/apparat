@@ -18,10 +18,11 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/config"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
+	"github.com/cjtrowbridge/apparat/internal/platform"
 )
 
 func TestDesktopCLI(t *testing.T) {
-	if len(os.Args) == 6 && os.Args[2] == "--" {
+	if (len(os.Args) == 6 || len(os.Args) == 7) && os.Args[2] == "--" {
 		os.Args = append([]string{"apparatd"}, os.Args[3:]...)
 		os.Exit(run())
 	}
@@ -153,11 +154,12 @@ func TestTerminalIdentitySetup(t *testing.T) {
 	}
 	const password = "disposable-test-input"
 	type reply struct{ prompt, value string }
+	operation := "identity-setup"
 	runSetup := func(want int, answers ...reply) {
 		t.Helper()
 		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, "script", "-qec", `exec "$TEST_APPARATD" '-test.run=^TestDesktopCLI$' -- identity-setup --runtime-dir "$APPARAT_RUNTIME_DIR"`, "/dev/null")
+		cmd := exec.CommandContext(ctx, "script", "-qec", `exec "$TEST_APPARATD" '-test.run=^TestDesktopCLI$' -- `+operation+` --runtime-dir "$APPARAT_RUNTIME_DIR"`, "/dev/null")
 		cmd.Env = append(os.Environ(), "PATH="+tools, "SHELL=/bin/sh", "GORACE=atexit_sleep_ms=0", "TEST_APPARATD="+os.Args[0], "APPARAT_RUNTIME_DIR="+root)
 		cmd.WaitDelay = time.Second
 		input, e := cmd.StdinPipe()
@@ -215,6 +217,24 @@ func TestTerminalIdentitySetup(t *testing.T) {
 	runSetup(1, reply{ask, "wrong-" + password})
 	runSetup(1, reply{ask, ""})
 	runSetup(0, reply{ask, password})
+	operation = "identity-setup --change-password"
+	lock, e := platform.Acquire(root, "apparatd", "fixture")
+	if e != nil {
+		t.Fatal(e)
+	}
+	runSetup(1)
+	e = lock.Close()
+	if e != nil {
+		t.Fatal(e)
+	}
+	const replacement = "next-" + password
+	runSetup(1, reply{ask, "wrong-" + password})
+	runSetup(1, reply{ask, password}, reply{ask, replacement}, reply{ask, ""})
+	runSetup(1, reply{ask, password}, reply{ask, replacement}, reply{ask, password})
+	runSetup(0, reply{ask, password}, reply{ask, replacement}, reply{ask, replacement})
+	operation = "identity-setup"
+	runSetup(1, reply{ask, password})
+	runSetup(0, reply{ask, replacement})
 	after, e := identity.DeviceFingerprint(filepath.Join(root, "identity"))
 	if e != nil || before != after {
 		t.Fatal("unlock changed the node")
