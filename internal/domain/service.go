@@ -69,12 +69,31 @@ func ValidateService(service Service) error {
 	return nil
 }
 
-// ClusterDevice is the last authenticated worker record saved by this user.
+// RestrictHardware removes hidden entries from a private map before publication.
+// The reporting worker and the reader are known independently of the optional
+// device directory. Other GUI reports require a visible directory entry.
+func RestrictHardware(reports map[string]HardwareCapacity, worker, reader string, devices []PoolDevice) {
+	if len(reports) == 0 {
+		return
+	}
+	visible := map[string]bool{worker: true, reader: true}
+	for _, d := range devices {
+		visible[d.ID] = true
+	}
+	for id := range reports {
+		if !visible[id] {
+			delete(reports, id)
+		}
+	}
+}
+
+// RosterInventory contains indirect observations of other workers.
 type RosterInventory struct {
 	Hardware map[string]HardwareCapacity
 	Usage    map[string]DeviceUsage
 }
 
+// ClusterDevice is the last authenticated worker record saved by this user.
 type ClusterDevice struct {
 	LoginMicros          int64                       `json:"-"`
 	LoginRelays          int                         `json:"-"`

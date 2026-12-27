@@ -812,3 +812,7 @@ M5 and M7, V15 · [Active transit deferral](../../journal/2026-12-27.md#voluntar
 V15 · [0.2.129 delivery](../../journal/2026-12-27.md#02129-delivery-and-isolated-worker-recovery) passed with queue continuity and both isolated R720 rehearsals. The Pixel reached Steam Machine while Chromebase was unavailable. The live relay pair and R720s remain on earlier versions. Keep the physical gate open.
 
 V08, V14 and V15 · [Relay binary compatibility and executor readmission](../../journal/2026-12-27.md#relay-binary-compatibility-and-executor-readmission) covered both installed desktop predecessors, two-way status, clean shutdown and a synthetic store across replacement and reversal. Distributed recovery remains open.
+
+M0 V04 and V06 · [Cached capacity after directory withdrawal](../../journal/2026-12-27.md#cached-capacity-after-directory-withdrawal) verified attached policy changes on Chromebase and filtering a broader hardware response from an older daemon. Tests used disposable state.
+
+V03, V10 and V20 · [Chromebase display history and terminal sandbox](../../journal/2026-12-27.md#chromebase-display-history-and-terminal-sandbox) passed seven isolated checks with the systemd user bus, including paged selection, draft recovery and both terminal scopes. Keep the live editor and Pixel keyboard checks separate.

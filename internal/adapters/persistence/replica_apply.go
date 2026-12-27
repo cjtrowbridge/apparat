@@ -47,6 +47,10 @@ func (db *DB) ApplyReplica(ctx context.Context, w string, a Access, cursor SyncC
 		if !r.Valid(w, a) || r.View.Revision < stored || r.View.Admin != a.Admin {
 			return errors.New("invalid worker snapshot")
 		}
+		err = pruneHardware(ctx, tx, w, a, r.View.Devices)
+		if err != nil {
+			return err
+		}
 		raw, err = json.Marshal(r)
 		if err != nil {
 			return err

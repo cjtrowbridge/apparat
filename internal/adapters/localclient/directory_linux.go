@@ -100,8 +100,22 @@ func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice,
 	if err != nil || r.Directory == nil {
 		return nil, ErrUnavailable
 	}
+	r.Directory.scopeHardware()
 	p.view.Store(r.Directory)
 	return r.Directory.devices(), nil
+}
+
+// Older daemons can return hardware from a previous role alongside a newer
+// roster. Filter the decoded response before sharing it with the display.
+func (v *directoryView) scopeHardware() {
+	for i := range v.Workers {
+		w := &v.Workers[i]
+		if w.AccessDenied {
+			w.Hardware = nil
+		} else if w.ReplicaRevision != 0 {
+			domain.RestrictHardware(w.Hardware, w.Device.Fingerprint, v.Local.ID, w.Roster)
+		}
+	}
 }
 
 func (v *directoryView) devices() []domain.ClusterDevice {

@@ -69,7 +69,7 @@ model_setup.go owns recommendation order, exact admission and progress states. C
 
 ClusterDevice.AccessDenied and Incompatible are local directory observations. InferenceStatus.Incompatible is a local marker for unsupported status replies. None is part of public JSON or an authorization input. Verify with TestDirectoryStatusNegotiation and TestMeshModelRetry.
 
-In service.go, ClusterDevice.LoginMicros and LoginRelays describe the last successful worker sign-in on this runtime. A missing duration means no sample. A zero count on a mesh route means unknown. Both fields stay out of public JSON. TestDirectoryStatusNegotiation verifies that boundary.
+In service.go, ClusterDevice.LoginMicros and LoginRelays describe the last successful worker sign-in on this runtime. A missing duration means no sample. A zero count on a mesh route means unknown. Both fields stay out of public JSON. TestDirectoryStatusNegotiation verifies that boundary. RestrictHardware in service.go filters a private report map using the worker, reader and visible device roster. Callers must copy shared maps before filtering. TestCachedHardwareScope and TestDirectoryHardwareScope cover disk and display use.
 
 ClusterDevice.DeniedRegistration in service.go preserves the saved worker pin, address choices, cluster and local participation state after explicit denial. Use it before projecting an older snapshot. TestDeniedDirectoryProjection and TestDirectoryStatusNegotiation exercise the GUI and Linux display boundaries.
 

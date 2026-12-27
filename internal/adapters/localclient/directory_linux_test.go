@@ -132,3 +132,32 @@ func TestDirectoryInventoryContact(t *testing.T) {
 		}
 	}
 }
+
+func TestDirectoryHardwareScope(t *testing.T) {
+	v := directoryView{Local: domain.PoolDevice{ID: "self"}, Workers: []workerView{{
+		Device: domain.ClusterDevice{Fingerprint: "worker"}, ReplicaRevision: 4,
+		Roster: []domain.PoolDevice{{ID: "peer"}},
+		Hardware: map[string]domain.HardwareCapacity{
+			"worker": {Threads: 8}, "self": {Threads: 2}, "peer": {Threads: 4}, "removed": {Threads: 16},
+		},
+	}}}
+	data, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var received directoryView
+	err = json.Unmarshal(data, &received)
+	if err != nil {
+		t.Fatal(err)
+	}
+	received.scopeHardware()
+	h := received.devices()[0].Hardware
+	if len(h) != 3 || h["worker"].Threads != 8 || h["self"].Threads != 2 || h["peer"].Threads != 4 {
+		t.Fatal("display retained the wrong hardware reports")
+	}
+	received.Workers[0].AccessDenied = true
+	received.scopeHardware()
+	if received.Workers[0].Hardware != nil {
+		t.Fatal("denied display cached capacity")
+	}
+}

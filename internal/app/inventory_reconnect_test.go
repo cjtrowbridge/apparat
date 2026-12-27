@@ -165,3 +165,49 @@ func TestInventoryRestoredAcrossDevices(t *testing.T) {
 	}
 	t.Fatal("failed to reconnect to restarted worker on its new port")
 }
+
+// A narrower signed directory must take effect before the next hardware poll.
+// Deliver an old administrator response again after the new view is installed.
+func checkCapacityDemotion(t *testing.T, consoles []*Runtime, admin *httpapi.WorkerClient, row func(*Runtime) domain.ClusterDevice, demote func(), refresh func(*Runtime, bool)) {
+	t.Helper()
+	ctx := t.Context()
+	pin, owner := admin.Worker, admin.Access.Device
+	_, err := admin.MemberHardware(ctx, domain.HardwareCapacity{Threads: 24})
+	mustInference(t, err)
+	var late []func()
+	for _, n := range consoles {
+		client, err := n.workspaceClient(ctx, "worker-"+pin)
+		mustInference(t, err)
+		a := client.Access
+		reports, err := client.MemberHardware(ctx, domain.HardwareCapacity{Threads: 8})
+		mustInference(t, err)
+		reports[pin] = domain.HardwareCapacity{Threads: 16}
+		save := func() {
+			mustInference(t, n.database.SaveHardware(ctx, pin, a, reports))
+		}
+		save()
+		if row(n).Hardware[owner].Threads != 24 {
+			t.Fatal("administrator did not receive the other user's report")
+		}
+		late = append(late, func() {
+			check := func() {
+				h := row(n).Hardware
+				_, found := h[owner]
+				if found {
+					t.Error("demoted reader kept another user's capacity")
+				}
+				if h[pin].Threads != 16 || h[a.Device].Threads != 8 {
+					t.Fatal("lost worker or reader report")
+				}
+			}
+			check()
+			save()
+			check()
+		})
+	}
+	demote()
+	for i, n := range consoles {
+		refresh(n, false)
+		late[i]()
+	}
+}

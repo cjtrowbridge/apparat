@@ -251,3 +251,5 @@ Phase 12 · V09 · [R720 hardware and provider check](../../journal/2026-12-27.m
 V09 · [Laya placement on r720-v100-0](../../journal/2026-12-27.md#laya-placement-on-the-second-r720) verified the installed digest, full GPU residency and natural expiry on four synthetic calls. Other model placements remain separate.
 
 V09 and V21 · [Qwen placement on both R720 workers](../../journal/2026-12-27.md#qwen-placement-on-both-r720-workers) verified full GPU residency at 4096 tokens, natural expiry and unchanged digests. The architecture maximum and remaining model placements are separate checks.
+
+Phase 12 · [Android model worker admission](../../journal/2026-12-27.md#android-model-worker-admission) identified the volume threshold that stops the extra Android worker fixture. Linux withdrawal passed on Chromebase and emulated ARM64.

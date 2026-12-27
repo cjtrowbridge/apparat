@@ -1267,6 +1267,14 @@ V15 · [0.2.129 delivery](../../journal/2026-12-27.md#02129-delivery-and-isolate
 
 Phase 10 signed policy and Phase 13 direct-device queues, V08. A private 0.2.129 owner accepted the old executor result after removing and restoring its own hash-text service. Require both explicit service edits and device pool selection to expire every affected direct lease in the policy transaction. Preserve active leases in retained pools and when a different owner changes. Check ordered reader progress, rollback, retry, new fences and retention with synthetic keys. Preserve Pause semantics and avoid production grant edits.
 
-Phase 10 and Phase 13 · [Owner assignment withdrawal](../../journal/2026-12-27.md#owner-assignment-withdrawal-during-direct-execution) corrected direct lease expiry for both owner policy paths. TestMeshDeviceJobs and TestOwnerPoolWithdrawal cover retained pools, stale results and atomic reader updates. Verify the packaged owner across restart and a real lease renewal before closing this check.
+- [x] Phase 10 and Phase 13 · [Owner assignment withdrawal](../../journal/2026-12-27.md#owner-assignment-withdrawal-during-direct-execution) corrected direct lease expiry for both owner policy paths. TestMeshDeviceJobs and TestOwnerPoolWithdrawal cover retained pools, stale results and atomic reader updates. [0.2.130 delivery and signed owner withdrawal](../../journal/2026-12-27.md#02130-delivery-and-signed-owner-withdrawal) passed on both Linux packages and two physical Linux clients using disposable identities over SSH. Keep live mesh acceptance separate.
 
 Stage 0.7d · [All 19 bounded handbook cases](../../journal/2026-12-27.md#all-19-handbook-cases-on-the-v100) passed with qwen3.8:27b at 8192 tokens. [Lease guidance](../../journal/2026-12-27.md#direct-lease-guidance-in-both-chat-scopes) reached both scopes on qwen3.5:4b but the model still selected stale work. Keep the optional model results separate from application enforcement.
+
+### Stage 0.4–0.5 · Cached capacity after a narrower directory
+
+Phase 10 membership and the Stage 0 directory matrix, M0 V04 and V06. Compare the raw directory supplied to two readers, including Linux attached displays, after an administrator becomes an ordinary user. The hardware endpoint scopes GUI capacity to the caller’s visible approved devices. Verify saved reports obey that scope after synchronization, delayed results and reopening the database. Keep the worker’s own report and the reader’s visible devices. Preserve observations through ordinary connection loss. Exercise only disposable roles and worker databases.
+
+- [x] [Cached capacity after directory withdrawal](../../journal/2026-12-27.md#cached-capacity-after-directory-withdrawal) passed with two isolated readers, including a late response, storage rollback, an older daemon and reopening. Production role changes remain untested.
+
+Stage 0.7d · [Lease guidance after assignment recovery](../../journal/2026-12-27.md#lease-guidance-after-assignment-recovery) passed 19 of 19 cases with the rebuilt article on qwen3.8:27b. The smaller qwen3.5:4b missed three of four lease questions after retrieval.

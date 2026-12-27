@@ -337,3 +337,5 @@ V03 · [Real display expiry on 0.2.123](../../journal/2026-12-27.md#attached-con
 [Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.
 
 V03 · [0.2.126](../../journal/2026-12-27.md#02126-delivery-and-discovery-replay) passed delivery and locked Projects. The authenticated installed editor still needs a lost reply check.
+
+V03, V10 and V20 · [Chromebase display history and terminal sandbox](../../journal/2026-12-27.md#chromebase-display-history-and-terminal-sandbox) passed seven isolated checks with the systemd user bus, including paged selection, draft recovery and both terminal scopes. Keep the live editor and Pixel keyboard checks separate.

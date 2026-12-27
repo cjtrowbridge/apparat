@@ -191,10 +191,9 @@ func checkMeshPolicyRecovery(t *testing.T, connect func(*Runtime) policyDirector
 			}
 		}
 	}
-	role("approved")
-	for _, n := range consoles {
-		refresh(n, false)
-	}
+	checkCapacityDemotion(t, consoles, admin, row, func() {
+		role("approved")
+	}, refresh)
 	checkDivergentQueues(t, consoles, target, pool, role, change, refresh)
 	pendingReads := pendingWorkerReads(consoles)
 	closed := idleModelStreams(t, reader)

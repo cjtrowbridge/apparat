@@ -5,10 +5,13 @@ package persistence
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"maps"
 	"slices"
 	"testing"
 
+	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
@@ -216,4 +219,92 @@ func TestRouteWithdrawalScope(t *testing.T) {
 	if !slices.Equal(called, []string{"old", "new", "other peer"}) || len(db.routes) != 0 {
 		t.Fatal("wrong routes at shutdown", called)
 	}
+}
+
+// Device removal also narrows a directory when the administrator role is
+// unchanged. Check the stored map separately from the display projection.
+func TestCachedHardwareScope(t *testing.T) {
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	path := t.TempDir() + "/reader.db"
+	db, err := Open(ctx, path)
+	check(err)
+	defer func() {
+		check(db.Close())
+	}()
+	check(db.Migrate(ctx))
+	key := identity.NewSession(t.TempDir())
+	check(key.Install(nil, "", "plain", "", "", true))
+	worker := identity.Fingerprint(key.Public())
+	a := Access{Cluster: "c", User: "owner", Device: "reader", Admin: true}
+	check(db.SaveWorkerAccess(ctx, "worker", "127.0.0.1:1", worker, a))
+	view := func(extra ...string) SyncPage {
+		t.Helper()
+		_, cursor, err := db.LocalReplica(ctx, worker, a)
+		check(err)
+		r := Replica{Domain: "apparat/worker-replica/v1", Worker: worker, Cluster: a.Cluster, User: a.User, Device: a.Device, Admin: a.Admin, Revision: cursor.Revision + 1}
+		for _, id := range append([]string{a.Device, "visible"}, extra...) {
+			r.Devices = append(r.Devices, domain.PoolDevice{ID: id})
+		}
+		body, err := json.Marshal(r)
+		check(err)
+		sig, err := key.Sign(body)
+		check(err)
+		return SyncPage{Snapshot: &SignedReplica{Key: key.Public(), View: r, Signature: sig}}
+	}
+	check(db.ApplyReplica(ctx, worker, a, SyncCursor{}, view("removed")))
+	keep := map[string]domain.HardwareCapacity{worker: {Threads: 4}, a.Device: {Threads: 6}, "visible": {Threads: 8}}
+	before := maps.Clone(keep)
+	before["removed"] = domain.HardwareCapacity{Threads: 12}
+	check(db.SaveHardware(ctx, worker, a, before))
+	stored := func(want map[string]domain.HardwareCapacity) {
+		t.Helper()
+		var raw []byte
+		check(db.sql.QueryRowContext(ctx, "SELECT hardware FROM claimed_workers WHERE worker=?", worker).Scan(&raw))
+		var got map[string]domain.HardwareCapacity
+		if raw != nil {
+			check(json.Unmarshal(raw, &got))
+		}
+		if !maps.Equal(got, want) {
+			t.Fatal("stored capacity does not match signed visibility")
+		}
+	}
+	stored(before)
+	_, cursor, err := db.LocalReplica(ctx, worker, a)
+	check(err)
+	broken := view()
+	broken.Queues = map[string][]QueueChange{"unexpected": {{ID: "task", Revision: 1}}}
+	if db.ApplyReplica(ctx, worker, a, cursor, broken) == nil {
+		t.Fatal("invalid queue page replaced the directory")
+	}
+	stored(before)
+	check(db.ApplyReplica(ctx, worker, a, cursor, view()))
+	stored(keep)
+	check(db.SaveHardware(ctx, worker, a, before))
+	stored(keep)
+	if len(before) != 4 {
+		t.Fatal("mutated the caller's delayed sample")
+	}
+	// Simulate an older release retaining a broader map after synchronization.
+	raw, err := json.Marshal(before)
+	check(err)
+	_, err = db.sql.ExecContext(ctx, "UPDATE claimed_workers SET hardware=?", raw)
+	check(err)
+	check(db.Close())
+	db, err = Open(ctx, path)
+	check(err)
+	check(db.Migrate(ctx))
+	rows, err := db.WorkerSummaries(ctx, a.User, a.Device)
+	check(err)
+	if len(rows) != 1 || !maps.Equal(rows[0].Hardware, keep) {
+		t.Fatal("reopened directory exposed a withdrawn device")
+	}
+	check(db.ForgetReplica(ctx, worker, a))
+	check(db.SaveHardware(ctx, worker, a, before))
+	stored(nil)
 }

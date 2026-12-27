@@ -106,6 +106,10 @@ func (db *DB) WorkerSummaries(ctx context.Context, user, device string) ([]domai
 			if err != nil {
 				return nil, err
 			}
+			// Older caches can contain reports from a previous administrator view.
+			if d.ReplicaRevision != 0 || device == "" {
+				domain.RestrictHardware(d.Hardware, d.Fingerprint, device, d.Roster)
+			}
 		}
 		if len(inventory) > 0 {
 			var v domain.WorkerInventory
