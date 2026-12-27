@@ -293,6 +293,7 @@ func TestWorkerSchemaFields(t *testing.T) {
 		}
 	}
 	for name, value := range map[string]any{
+		"InferenceClaim": domain.InferenceClaim{}, "ClaimAnswer": domain.ClaimAnswer{},
 		"GlobalChunk": domain.GlobalChunk{},
 		"DeviceJob":   persistence.DeviceJob{}, "JobStatus": persistence.JobStatus{},
 		"DeviceResult": persistence.DeviceResult{}, "DeviceLease": persistence.DeviceLease{},
@@ -314,8 +315,18 @@ func TestWorkerSchemaFields(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("PolicyProposal.Edit", identity.PolicyEdit{}, edit.Properties)
+	checkRef := func(raw json.RawMessage, name string) {
+		t.Helper()
+		var ref map[string]string
+		if json.Unmarshal(raw, &ref) != nil || ref["$ref"] != "#/components/schemas/"+name {
+			t.Errorf("missing schema reference to %s", name)
+		}
+	}
+	checkRef(doc.Components.Schemas["ClaimAnswer"].Properties["Holder"], "InferenceClaim")
 	for _, path := range []string{"/v1/inference", "/v1/inference/peer"} {
 		op := doc.Paths[path].Post
+		checkRef(op.RequestBody.Content["application/json"].Schema.Properties["Claim"], "InferenceClaim")
+		checkRef(op.Responses["200"].Content["application/json"].Schema.Properties["Answer"], "ClaimAnswer")
 		check(path+" request", domain.InferenceCommand{}, op.RequestBody.Content["application/json"].Schema.Properties)
 		check(path+" reply", domain.InferenceReply{}, op.Responses["200"].Content["application/json"].Schema.Properties)
 	}

@@ -61,6 +61,26 @@ func (t *ClaimTable) Admit(job, digest string) error {
 	return nil
 }
 
+// RestoreClaim loads a local ledger entry before voting opens. A completion
+// survives its executor leaving the roster. It never grants membership.
+func (t *ClaimTable) RestoreClaim(job string, c InferenceClaim, finished bool) error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	r := t.jobs[job]
+	if t.ready || r == nil || r.state != "" || job != c.Job || r.digest != c.Digest ||
+		c.Executor == "" || c.Revision == "" || !ValidID(c.Attempt) {
+		return errors.New("invalid stored inference claim")
+	}
+	if finished {
+		c.Revision = t.revision
+		r.claim, r.state = c, "finished"
+	} else if t.Member(c.Executor) && c.Revision == t.revision {
+		// Older seals require their original voters through sealed-receipt.
+		r.claim, r.state = c, "owned"
+	}
+	return nil
+}
+
 // Recovered is called after the durable dispatch ledger and peer reservations are reconciled.
 func (t *ClaimTable) Recovered() {
 	t.mu.Lock()

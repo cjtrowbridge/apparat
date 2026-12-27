@@ -41,12 +41,12 @@ The canonical delivery allocates the number in release.txt before compilation. R
 
 - `model_choice.go`: Identifies a chat model independently of the worker chosen to serve a turn. Each catalog entry carries ordered, worker-specific offerings with their identity, freshness, context sizes and thinking settings.
 
-- `inference_claim.go`: binds jobs and digests to an inference roster and arbitrates in-memory reservations. The table starts in recovery. Authenticated transitions reject conflicting claims, stale withdrawals and attempts to withdraw an owned job.
+- `inference_claim.go`: binds jobs and digests to an inference roster and arbitrates in-memory reservations. The table starts in recovery. RestoreClaim loads admitted, matching ledger entries before voting opens. Finished attempts remain visible even when the executor is no longer a member. A malformed receipt stops recovery. Authenticated transitions reject conflicting claims, stale withdrawals and attempts to withdraw an owned job.
 - `inference_timing.go`: records bounded full-roster confirmation and applied-event timing samples. Failed rounds have a separate counter. Five samples of each type enable a three-times-p99 recheck interval, with a 250 ms floor and gradual decreases.
 - `inference_job.go`: defines roster identities, model-step records, canonical digests and the four-priority ordering.
 
 - `global_artifact.go`: Global session replica envelope and deterministic transcript writer.
-- `inference_claim_test.go`: Checks adaptive timing, cold-start votes, withdrawal replay and owner fencing. TestInferenceWithdrawalOrder sends a newer withdrawal before releasing an older live reservation. The later attempt stays fenced.
+- `inference_claim_test.go`: Checks adaptive timing, cold-start votes, withdrawal replay and owner fencing. TestInferenceWithdrawalOrder sends a newer withdrawal before releasing an older live reservation. The later attempt stays fenced. TestHistoricalExecutorClaim verifies recovery-only writes, malformed records and denial of votes from an inactive historical executor.
 
 - `chat_terminal.go`: Defines a pending terminal observation or command and consumes a result for its matching model job. TerminalTransportInterrupted recognizes temporary transport failures and excludes cancellation and access denial.
 

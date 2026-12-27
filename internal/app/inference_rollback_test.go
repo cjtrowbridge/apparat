@@ -11,6 +11,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
 func TestDeliveredOwnerRollback(t *testing.T) {
@@ -72,6 +73,14 @@ func TestDeliveredOwnerRollback(t *testing.T) {
 
 // The only safe retry is delivery of the original executor's sealed output.
 func TestRollbackRemoteDelivery(t *testing.T) {
+	checkRemoteRollback(t, false)
+}
+
+func TestRollbackPausedExecutor(t *testing.T) {
+	checkRemoteRollback(t, true)
+}
+
+func checkRemoteRollback(t *testing.T, paused bool) {
 	ctx := t.Context()
 	actor := fixtureActor(t, "Owner")
 	provider := newPriorityProvider(t, "fixture", "chosen")
@@ -100,6 +109,12 @@ func TestRollbackRemoteDelivery(t *testing.T) {
 	row, err := executor.p.db.InferenceRecord(ctx, job.Packet.Job)
 	mustInference(t, err)
 	checkRestoredGrant(t, owner.p, row.Claim)
+	if paused {
+		if !executor.p.deliverPendingResults(ctx) {
+			t.Fatal("executor did not deliver to the surviving replica")
+		}
+		checkRestoredGrant(t, spare.p, row.Claim)
+	}
 	owner.stop()
 	mustInference(t, owner.p.db.Close())
 	owner.p.keys.Lock()
@@ -107,6 +122,43 @@ func TestRollbackRemoteDelivery(t *testing.T) {
 	store.Database = filepath.Join(t.TempDir(), "restored.db")
 	mustInference(t, persistence.RestoreBackup(ctx, backup, store.Database))
 	p := store.reopen(t)
+	if paused {
+		pause, err := actor.person.Propose(actor.device, identity.PolicyEdit{Kind: "device_participation", Cluster: r.Cluster, Target: executor.peer.ID, ID: commandID(), Base: 1, Value: "paused"})
+		mustInference(t, err)
+		for _, node := range []*inferencePool{p, spare.p} {
+			mustInference(t, node.db.SaveParticipation(ctx, pause, true))
+			mustInference(t, node.RefreshParticipation(ctx))
+			if len(node.votingRoster().Peers) != 2 || node.table.Member(executor.peer.ID) {
+				t.Fatal("paused executor still active")
+			}
+		}
+		for pass := range 2 {
+			if pass == 1 {
+				mustInference(t, p.db.Close())
+				p.keys.Lock()
+				p = store.reopen(t)
+			}
+			if !p.confirmParticipation(ctx, p.votingRoster()) {
+				t.Fatal("active peers did not agree")
+			}
+			if p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+				t.Fatal("delivered job executed after the executor paused", provider.calls.Load())
+			}
+			pending, err := p.db.InferenceRecord(ctx, row.Claim.Job)
+			mustInference(t, err)
+			if pending.State != "queued" || pending.Output != nil {
+				t.Fatal("surviving replica replaced the owner's missing result")
+			}
+			checkRestoredGrant(t, spare.p, row.Claim)
+		}
+		owner.p = p
+		fresh := admitRestoredJob(t, owner, p.votingRoster(), true)
+		if !p.dispatchNext(ctx) || provider.calls.Load() != 2 {
+			t.Fatal("historical claim prevented unrelated work")
+		}
+		checkRestoredGrant(t, p, fresh)
+		return
+	}
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	mustInference(t, err)
 	server := httpapi.ServeWorkerListener(l, t.TempDir(), p.db, p.keys, httpapi.WorkerSurface{Inference: p, Inventory: p.inventory})
@@ -175,4 +227,79 @@ func TestRollbackPeerUnavailable(t *testing.T) {
 		t.Fatal("did not recover the old local job after the peer returned")
 	}
 	checkRestoredGrant(t, p, old)
+}
+
+// A roster revision must not hide an active provider from an older owner.
+func TestRollbackActiveExecutor(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	provider := newPriorityProvider(t, "fixture", "chosen")
+	owner := workerFixture(t, actor.person, actor.device, provider.port)
+	executor := workerFixture(t, actor.person, actor.device, provider.port)
+	spare := workerFixture(t, actor.person, actor.device, provider.port)
+	r := domain.InferenceRoster{Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer, executor.peer, spare.peer}}
+	for _, w := range []inferenceFixture{owner, executor, spare} {
+		mustInference(t, w.p.install(ctx, r))
+	}
+	admitRestoredJob(t, owner, r, false)
+	var job domain.InferenceJob
+	mustInference(t, owner.p.db.InferenceRecords(ctx, func(row domain.InferenceRecord) error {
+		job = row.Job
+		return nil
+	}))
+	mustInference(t, executor.p.admit(ctx, job))
+	backup := filepath.Join(t.TempDir(), "before.db")
+	mustInference(t, owner.p.db.Backup(ctx, backup))
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		executor.p.dispatchNext(ctx)
+	}()
+	defer func() {
+		provider.release()
+		<-done
+	}()
+	select {
+	case <-provider.entered:
+	case <-time.After(10 * time.Second):
+		t.Fatal("provider did not start")
+	}
+	row, err := executor.p.db.InferenceRecord(ctx, job.Packet.Job)
+	mustInference(t, err)
+	if row.State != "dispatching" {
+		t.Fatal("missing active dispatch")
+	}
+	owner.stop()
+	mustInference(t, owner.p.db.Close())
+	owner.p.keys.Lock()
+	store := owner.store
+	store.Database = filepath.Join(t.TempDir(), "restored.db")
+	mustInference(t, persistence.RestoreBackup(ctx, backup, store.Database))
+	p := store.reopen(t)
+	pause, err := actor.person.Propose(actor.device, identity.PolicyEdit{Kind: "device_participation", Cluster: r.Cluster, Target: spare.peer.ID, ID: commandID(), Base: 1, Value: "paused"})
+	mustInference(t, err)
+	for _, node := range []*inferencePool{p, executor.p} {
+		mustInference(t, node.db.SaveParticipation(ctx, pause, true))
+	}
+	mustInference(t, p.RefreshParticipation(ctx))
+	if executor.p.RefreshParticipation(ctx) == nil || executor.p.votingRoster().Revision() != r.Revision() {
+		t.Fatal("changed the executor's roster during dispatch")
+	}
+	if p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("restored owner raced the running provider", provider.calls.Load())
+	}
+	provider.release()
+	<-done
+	mustInference(t, executor.p.RefreshParticipation(ctx))
+	if !p.confirmParticipation(ctx, p.votingRoster()) || p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("lost the completion while applying the deferred pause")
+	}
+	finished, err := executor.p.db.InferenceRecord(ctx, job.Packet.Job)
+	mustInference(t, err)
+	_, err = p.InferencePeer(ctx, executor.peer.ID, domain.InferenceCommand{Operation: "restore-result", Claim: row.Claim, Job: job, Output: finished.Output})
+	mustInference(t, err)
+	checkRestoredGrant(t, p, row.Claim)
+	if p.dispatchNext(ctx) || provider.calls.Load() != 1 {
+		t.Fatal("retried after accepting the original completion")
+	}
 }

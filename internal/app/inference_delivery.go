@@ -40,7 +40,6 @@ func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRos
 	if err != nil {
 		return err
 	}
-	table.Recovered()
 	recheck := map[string]bool{}
 	owners := map[string]bool{}
 	err = p.db.InferenceRecords(ctx, func(row domain.InferenceRecord) error {
@@ -57,22 +56,14 @@ func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRos
 			if !table.Member(row.Job.Owner) {
 				recheck[row.Job.Packet.Job] = true
 			}
-		} else {
-			c := row.Claim
-			if row.State == "finished" {
-				c.Revision = r.Revision()
-			}
-			table.Transition(c.Executor, "confirm", c)
-			table.Transition(c.Executor, "own", c)
-			if row.State == "finished" {
-				table.Transition(c.Executor, "finish", c)
-			}
+			return nil
 		}
-		return nil
+		return table.RestoreClaim(row.Job.Packet.Job, row.Claim, row.State == "finished")
 	})
 	if err != nil {
 		return err
 	}
+	table.Recovered()
 	p.recheckJobs = recheck
 	p.recoveredOwners = owners
 	p.waitingVotes.Clear()

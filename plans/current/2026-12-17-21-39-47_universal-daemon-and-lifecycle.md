@@ -780,3 +780,7 @@ V04, V06 and V17 · [Native Android mesh checks](../../journal/2026-12-26.md#nat
 M1, V03 and V14 · [Restored editor and owner stores](../../journal/2026-12-27.md#save-receipt-lifetime-after-restore) verified the documented [receipt boundary](../../docs/database.md#remote-save-recovery) in isolation. [Android callback restart](../../journal/2026-12-27.md#android-callback-and-binding-recovery) passed twice.
 
 M0 · V09 and V10 · [R720 hardware and provider check](../../journal/2026-12-27.md#r720-hardware-and-provider-check) confirmed GPU placement on a second host. [Scheduled task recovery](../../journal/2026-12-27.md#scheduled-task-acceptance-dependency) depends on the separate Phase 15 trigger workflow. Manual run recovery does not close that row.
+
+V04, V08 and V14 · [0.2.123 delivery](../../journal/2026-12-27.md#02123-delivery-and-worker-continuity) preserved the three worker histories after trashcan0 restarted. Both R720s passed isolated smoke checks only. [Owner rollback](../../journal/2026-12-27.md#owner-rollback-after-delivery) passed on temporary stores.
+
+V03, V04 and V20 · [Display controls and consent](../../journal/2026-12-27.md#attached-controls-and-display-lifetime) passed seven cases on both Linux hosts and natural 30-minute expiry on Steam Machine. Both used isolated display owners.

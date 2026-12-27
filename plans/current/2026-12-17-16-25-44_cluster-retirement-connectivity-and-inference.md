@@ -1216,3 +1216,15 @@ Stage 0.4–0.8 · [0.2.122 delivery](../../journal/2026-12-27.md#02122-delivery
 - [x] In internal/app, snapshot queued and sealed work before dispatch. Complete it on the owner, deliver to a surviving peer, stop the original and recover to an empty path. Check that the surviving receipt prevents a second provider start before or after another restart. Keep owner and client voting rules, permissions, and ordinary offline replica delivery intact. Exercise the earlier membership recovery tests under race detection.
 
 [Owner rollback after delivery](../../journal/2026-12-27.md#owner-rollback-after-delivery) reproduced a second provider start in both cases before the fix. Isolated recovery passed on the Pixel and both Linux consoles. The [counted Ollama run](../../journal/2026-12-27.md#counted-provider-call-and-recovery-guidance) verified one agreed job outside production. Live failover counts and physical worker endpoint movement remain open.
+
+Stage 0.6–0.8 · [0.2.123 delivery](../../journal/2026-12-27.md#02123-delivery-and-worker-continuity) passed with the Pixel locked, unchanged grants and receipts, two reachable bridges and three direct timeouts. [Only one eligible address](../../journal/2026-12-27.md#available-worker-addresses) per worker. The physical endpoint change and authenticated recovery remain open.
+
+Stages 0.1 and 0.3–0.7 · [Linux package energy](../../journal/2026-12-27.md#package-energy-during-direct-and-routed-refresh) compared 16 pairs after a noisy first sample. [Android route expiry](../../journal/2026-12-27.md#extended-reconciliation-and-natural-route-expiry-on-the-pixel) preserved eight agreed jobs and bounded reconciliation. These isolated cases leave live traffic attribution and phone energy open.
+
+### Phase 13 and 14 · Stage 0.6 · Recovery after a change of executor membership
+
+- [x] Back up a queued owner before remote execution. Deliver the result, pause that executor with signed fixture policy and restore the old owner. Verify that another active peer's receipt still prevents dispatch without granting the paused executor a vote or copying the output into the owner. Check active peers, unrelated work, restart and original delivery.
+
+- [x] Exercise the matching in-flight window by pausing a different peer during a blocked provider call. The restored owner must see the original active executor across the generation boundary, leave the job pending and accept only its original completion.
+
+[Completed and active attempts](../../journal/2026-12-27.md#completed-and-active-attempts-across-an-executor-pause) reproduced a repeated run after the executor left the active roster. The isolated checks passed on Android and both Linux hosts. Existing workers need the recovery change before relying on the historical receipt after a pause.

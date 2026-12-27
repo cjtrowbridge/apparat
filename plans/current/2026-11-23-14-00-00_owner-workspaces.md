@@ -325,3 +325,5 @@ M1, V03, V14 and Phase 11C · Verify separate client and owner backup recovery a
 Phase 11C and V14 · [Save receipt lifetime after restore](../../journal/2026-12-27.md#save-receipt-lifetime-after-restore) passed for independent editing and owner databases on Linux and Android. The registered checkout itself needs separate reconciliation.
 
 Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed delayed and missing replies on the second Linux console.
+
+V03 · [Real display expiry on 0.2.123](../../journal/2026-12-27.md#attached-controls-and-display-lifetime) preserved draft and base on the replacement display, required renewed consent and refused a stale save. The disposable checkout stayed unchanged.

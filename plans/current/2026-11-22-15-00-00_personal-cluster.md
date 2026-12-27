@@ -408,3 +408,5 @@ Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-1
 ### Phase 10 · Outcome 5 · Activity during reconciliation
 
 - [x] Verify a [signed policy change just after the previous reconciliation](../../journal/2026-12-27.md#refresh-after-a-recent-poll). Cluster entry and pull to refresh request sync through the same channel. Coalesce a burst within five seconds into one pending read, preserve earlier deadlines, paused controls and failure backoff. Check a routed worker with a long polling interval and verify the signed cursor without another request.
+
+Phase 10 · [Extended Android queue reconciliation](../../journal/2026-12-27.md#extended-reconciliation-and-natural-route-expiry-on-the-pixel) exercised 577 synthetic tasks, 1154 revisions, withdrawal and readmission with two isolated readers. [Chromebase review checks](../../journal/2026-12-27.md#attached-controls-and-display-lifetime) covered policy recovery and stale controls on the Linux display protocol.

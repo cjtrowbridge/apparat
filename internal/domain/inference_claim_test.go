@@ -97,3 +97,65 @@ func TestInferenceWithdrawalOrder(t *testing.T) {
 		t.Fatal("delayed withdrawal resurrected the later attempt")
 	}
 }
+
+func TestHistoricalExecutorClaim(t *testing.T) {
+	job, err := NewID(time.Now(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	current := InferenceClaim{Revision: "now", Job: job, Digest: "packet", Executor: "active", Attempt: job}
+	old := current
+	old.Executor = "paused"
+	old.Revision = "before"
+	table, err := NewClaimTable(current.Revision, []string{current.Executor})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if table.RestoreClaim(job, old, true) == nil {
+		t.Fatal("accepted an unknown job")
+	}
+	err = table.Admit(job, current.Digest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := []InferenceClaim{old, old, old, old, old}
+	bad[0].Executor = ""
+	bad[1].Attempt = ""
+	bad[2].Digest = "other"
+	bad[3].Job = "other"
+	bad[4].Revision = ""
+	for _, wrong := range bad {
+		if table.RestoreClaim(job, wrong, true) == nil {
+			t.Fatal("accepted malformed receipt")
+		}
+	}
+	err = table.RestoreClaim(job, old, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if table.RestoreClaim(job, current, false) == nil {
+		t.Fatal("overwrote a terminal receipt")
+	}
+	if table.Transition(current.Executor, "inspect", current).State != "recovering" {
+		t.Fatal("opened voting during recovery")
+	}
+	table.Recovered()
+	old.Revision = current.Revision
+	for _, op := range []string{"inspect", "confirm", "own", "finish"} {
+		if table.Transition(old.Executor, op, old).State != "invalid" {
+			t.Fatal("historical executor gained access", op)
+		}
+		got := table.Transition(current.Executor, op, current)
+		if got.State != "finished" || got.Holder != old {
+			t.Fatal("lost historical completion", op)
+		}
+	}
+	other, err := NewID(time.Now(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	current.Job = other
+	if table.Admit(other, current.Digest) != nil || table.RestoreClaim(other, current, true) == nil {
+		t.Fatal("live table accepted a recovery write")
+	}
+}
