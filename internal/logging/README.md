@@ -8,7 +8,7 @@ Logging APIs must redact secrets, tokens, private keys, passphrases, prompts, mo
 
 ## Source inventory
 
-- `logging.go`: Configures structured logging and redacts sensitive fields.
+- `logging.go`: Configures structured logging and redacts sensitive fields. Copies from one constructor share a lock across rotation and append. TestRotationConcurrentCopies verifies retained entries with simultaneous writers. Independent processes must use separate paths for this guarantee.
 - `logging_test.go`: Verifies configures structured logging and redacts sensitive fields.
 
 - `redaction.go`: Recursively projects log fields into bounded JSON-safe redacted values.

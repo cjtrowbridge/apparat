@@ -335,3 +335,5 @@ V03 · [Real display expiry on 0.2.123](../../journal/2026-12-27.md#attached-con
 - [x] Exercise a committed write with an intentionally dropped response between two physical processes. Use a dedicated private fixture socket with an independently exchanged pin. Reopen the editing database, recover the pending operation, then replay it after the owner makes a second edit. Require the original receipt, preservation of the second edit and a clean draft on the client. Run on the Android shell and both Linux devices. Do not infer GUI or automatic relay acceptance from a private forward.
 
 [Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.
+
+V03 · [0.2.126](../../journal/2026-12-27.md#02126-delivery-and-discovery-replay) passed delivery and locked Projects. The authenticated installed editor still needs a lost reply check.

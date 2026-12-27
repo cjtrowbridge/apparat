@@ -1,4 +1,4 @@
-// Checks enrollment through a synthetic GH executable without contacting GitHub.
+// Checks enrollment with a synthetic CLI and opt-in worker clones against GitHub.
 // The fixture verifies code relay, preservation of existing users, and rejection of insecure storage.
 package projectgit
 
@@ -87,11 +87,18 @@ func TestLockedWorkerCloneAccess(t *testing.T) {
 	if provider.Reason != "" || provider.CanEnroll || !strings.Contains(provider.EnrollmentReason, "keyring is locked") || !slices.Contains(provider.Accounts, account) {
 		t.Fatal("expected a saved account and an independent locked-keyring enrollment status", provider.Reason, provider.EnrollmentReason)
 	}
-	for _, user := range []string{"", account} {
+	check := func(t *testing.T, user string) {
+		t.Helper()
 		root := t.TempDir()
 		p, err := Clone(ctx, root, "", repo, user)
 		if err != nil || !p.Available || p.Account != user || p.Revision == "" {
-			t.Fatal("disposable worker clone failed", err)
+			t.Fatal("disposable worker clone failed")
 		}
 	}
+	t.Run("public", func(t *testing.T) {
+		check(t, "")
+	})
+	t.Run("saved-account", func(t *testing.T) {
+		check(t, account)
+	})
 }

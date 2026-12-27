@@ -1238,3 +1238,11 @@ Stage 0.4–0.8 · Both transit controls passed and all three direct worker path
 Stage 0.2 and Phase 10 · On a disposable Linux interface the portable browser republished a candidate after multicast was disabled. Check portable lookup and browse plus the separate Linux Avahi callback path, including loss during idle and a late callback. Preserve unicast worker access, approved profiles and direct connections.
 
 Stage 0.2 and 0.5 · [Multicast withdrawal](../../journal/2026-12-27.md#multicast-withdrawal-on-an-active-link) passed on independent private links and a real Avahi pair. [Physical lookup](../../journal/2026-12-27.md#physical-discovery-with-two-linux-consoles) verified current pins on both Linux consoles. [Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.
+
+[0.2.126 delivery](../../journal/2026-12-27.md#02126-delivery-and-discovery-replay) verified the embedded Linux discovery programs on private links, all five published packages, both physical bridge paths, worker continuity and the locked Pixel. The installed editor, live provider count during failover and physical worker address change are still open.
+
+### Phase 13 and 14 · Stage 0.6 · Provider traffic during handoff
+
+Correlate native executor HTTP writes and first response bytes with the sealed job and attempt in local bounded logs. Exercise routed completion and Stop in both chat scopes against an independent provider counter, including failed writes, unavailable logs and redaction. Keep physical counting open until corroborated on the installed executor. Diagnostics cannot authorize retries.
+
+[Executor and provider comparison](../../journal/2026-12-27.md#correlating-a-provider-write-with-a-queue-attempt) passed under race detection on both Linux consoles and twice in the Pixel shell. The isolated installed-model check counted one request. [0.2.126 package baseline](../../journal/2026-12-27.md#packaged-request-count-baseline) covers replay after success, interruption and log failure. Production counts during physical failover remain open.

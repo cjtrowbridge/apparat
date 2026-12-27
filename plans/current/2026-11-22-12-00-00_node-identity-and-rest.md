@@ -309,3 +309,5 @@ Phase 10 · The prior and current GTK clients accepted the same updated device p
 - [x] On isolated Linux links, withdraw multicast without changing the IPv4 address, mask, name or device index. Check an existing browse, fresh browse and explicit worker lookup. Require no candidate after withdrawal, retain independent discovery on the other link and verify recovery after an explicit new selection. Preserve cancellation and loopback packet tests. Keep this distinct from silent network filters and the Android native service browser.
 
 [Multicast withdrawal](../../journal/2026-12-27.md#multicast-withdrawal-on-an-active-link) passed on independent private links and a real Avahi pair. [Physical lookup](../../journal/2026-12-27.md#physical-discovery-with-two-linux-consoles) verified current pins on both Linux consoles.
+
+Phase 10 · [Published discovery helper](../../journal/2026-12-27.md#02126-delivery-and-discovery-replay) terminated after multicast withdrawal. No Android native discovery behavior changed.

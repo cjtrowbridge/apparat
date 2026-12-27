@@ -4,6 +4,7 @@ package logging
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -96,5 +97,40 @@ func TestNestedSecretRedaction(t *testing.T) {
 	}
 	if strings.Contains(string(data), "hidden") || !strings.Contains(string(data), "visible") {
 		t.Fatal(string(data))
+	}
+}
+
+func TestRotationConcurrentCopies(t *testing.T) {
+	const writes = 12
+	path := t.TempDir() + "/events"
+	logger := New(path, 1, writes-1)
+	done := make(chan error, writes)
+	for i := range writes {
+		go func(copy Logger) {
+			done <- copy.Write(Event{Component: "test", Event: fmt.Sprint(i)})
+		}(logger)
+	}
+	for range writes {
+		err := <-done
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	seen := map[string]bool{}
+	for i := range writes {
+		name := path
+		if i > 0 {
+			name += fmt.Sprintf(".%d", i)
+		}
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var event Event
+		err = json.Unmarshal(data, &event)
+		if err != nil || seen[event.Event] {
+			t.Fatal("invalid or duplicated rotation entry", err)
+		}
+		seen[event.Event] = true
 	}
 }

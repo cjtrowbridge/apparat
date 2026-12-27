@@ -102,6 +102,8 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `workspace_agent_chat.go`: creates and reads project-scoped repository transcripts and accepts model-bound turns through the local and authorized remote workspace command. Filesystem checkouts support these sessions. Legacy threads and document-provider checkouts retain their existing workspace records.
 - `inference_pool.go`: handles authenticated inference commands, worker roster installation, RAM claim checks and durable ownership/result transitions.
+- `inference_trace.go`: Records local native HTTP writes and response starts after durable ownership. Missing logs leave execution uncertain.
+- `inference_trace_test.go`: Checks job and attempt correlation during mesh handoffs, invalid identifiers, failed writes and unavailable log storage.
 - `inference_worker.go`: Selects compatible work and confirms the required voters before dispatch through loopback Ollama. When owner and executor are the same worker, it checks participation before starting queued work or resuming a sealed grant. A lost provider result seals the original job as indeterminate. The chat owner can then schedule a new model attempt from its frozen packet.
 
 - `chat_work.go`: Reconciles pending owner turns and delivers correlated results.

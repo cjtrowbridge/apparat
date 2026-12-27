@@ -38,7 +38,7 @@ workspace_files.go bounds UTF-8 files to 64 KiB and compares draft base digests 
 - `install_darwin.go`: Uses exclusive macOS checkout rename.
 
 - `install_unsupported.go`: Rejects clone publication on unsupported targets.
-- `enroll_test.go`: Validates code relay, active account preservation, cleanup, revoked enrollment and plaintext fallback rejection with a CLI fixture.
+- `enroll_test.go`: Validates code relay, active account preservation, cleanup, revoked enrollment and plaintext fallback rejection with a CLI fixture. TestLockedWorkerCloneAccess uses APPARAT_LOCKED_WORKER_TEST_REPO and APPARAT_LOCKED_WORKER_TEST_ACCOUNT on the designated worker. With a locked keyring and an existing account, run the public and saved-account subtests separately to distinguish anonymous network or checkout failure from login failure. Each uses a private temporary checkout and removes it on return.
 
 - `pages.go`: Streams one directory through short-lived, caller-bound page cursors.
 

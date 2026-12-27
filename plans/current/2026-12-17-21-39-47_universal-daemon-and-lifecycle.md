@@ -790,3 +790,7 @@ V04, V08 and V14 · [0.2.124 worker continuity](../../journal/2026-12-27.md#0212
 V01 and V04 · Verified mixed desktop versions, ARM64 terminal interoperability under QEMU and unchanged production worker aggregates. [0.2.125 qualification](../../journal/2026-12-27.md#02125-delivery-and-desktop-continuity)
 
 V03 and V07 · [Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.
+
+M0 · V20 · PR-01 through PR-03. Separate anonymous and saved-account results for the designated worker fixture. Verify public cloning with the keyring locked and retain the login prerequisite for authenticated access.
+
+[Public clone with a locked worker keyring](../../journal/2026-12-27.md#public-clone-with-a-locked-worker-keyring) passed on trashcan0. Saved-account verification still needs an authenticated worker login.

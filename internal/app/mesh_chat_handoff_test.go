@@ -62,6 +62,7 @@ func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
 		exerciseClientVotes(t, nodes, roster, provider, relay, backup, id, ref)
 		return
 	}
+	verifyTraffic := traceHandoff(t, nodes)
 	if pool == "Chat Pool" {
 		q := domain.GlobalRequest{Session: id, Turn: id, Title: "Handoff", Input: "Reply OK.", Model: ref}
 		_, err = home.c.Inference(ctx, domain.InferenceCommand{Operation: "global-post", Global: q})
@@ -178,6 +179,7 @@ func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
 	}
 	session, err = n.Chat(ctx, work[0].Project, id)
 	mustInference(t, err)
+	verifyTraffic(running.Claim, stop)
 	if len(session.Turns) != 1 || session.Turns[0].Reply != wantText || session.Turns[0].Stopped != wantStop || provider.calls.Load() != 1 {
 		t.Fatal("unexpected transcript or provider count", provider.calls.Load())
 	}

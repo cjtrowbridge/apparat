@@ -42,7 +42,6 @@ func workerFixture(t *testing.T, owner *identity.Personal, device *identity.Sess
 	t.Helper()
 	return workerWithUpdateMode(t, owner, device, port, false)
 }
-
 func workerWithUpdateMode(t *testing.T, owner *identity.Personal, device *identity.Session, port int, managed bool) inferenceFixture {
 	t.Helper()
 	ctx := t.Context()
@@ -90,7 +89,6 @@ func TestInferenceAgreement(t *testing.T) {
 func TestMeshAgreement(t *testing.T) {
 	exerciseAgreement(t, true)
 }
-
 func exerciseAgreement(t *testing.T, routed bool) {
 	var starts atomic.Int32
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -140,6 +138,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 		origin, bridge = routeFixtureClients(t, user, device, port, &a, &b)
 	}
 	nodes := []inferenceFixture{a, b}
+	verifyLive := traceLiveAgreement(t, nodes, live)
 	r := domain.InferenceRoster{Cluster: a.c.Access.Cluster, Peers: []domain.InferencePeer{a.peer, b.peer}}
 	for _, w := range nodes {
 		_, err := w.c.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: r})
@@ -187,6 +186,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 			}
 		}
 		if live != "" {
+			verifyLive(j.Packet.Job)
 			t.Log("live ordered completion", j.Pool)
 			break
 		}

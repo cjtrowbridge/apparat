@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 )
 
 type Logger struct {
+	mu        *sync.Mutex
 	path      string
 	maxBytes  int64
 	retention int
@@ -39,7 +41,7 @@ func New(path string, maxBytes int64, retention int) Logger {
 	if retention <= 0 {
 		retention = 3
 	}
-	return Logger{path: path, maxBytes: maxBytes, retention: retention}
+	return Logger{mu: new(sync.Mutex), path: path, maxBytes: maxBytes, retention: retention}
 }
 
 func (logger Logger) Write(event Event) error {
@@ -47,6 +49,11 @@ func (logger Logger) Write(event Event) error {
 		event.Time = time.Now().UTC().Format(time.RFC3339Nano)
 	}
 	event.Fields = Redact(event.Fields)
+	// Copies share the rotation lock, including concurrent HTTP callbacks.
+	if logger.mu != nil {
+		logger.mu.Lock()
+		defer logger.mu.Unlock()
+	}
 	{
 		err := os.MkdirAll(filepath.Dir(logger.path), 0o700)
 		if err != nil {

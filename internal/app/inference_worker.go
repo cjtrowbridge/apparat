@@ -301,7 +301,8 @@ func (p *inferencePool) runOwned(ctx context.Context, roster domain.InferenceRos
 	defer p.observer.slot(false)
 	// Translate only the transport copy, after confirming the immutable job.
 	r.Job.Packet.Model = served
-	output, err := p.dispatchCancellable(ctx, r, provider)
+	dispatchCtx := p.providerTrace(ctx, c, provider)
+	output, err := p.dispatchCancellable(dispatchCtx, r, provider)
 	if err != nil || output == nil {
 		var cause domain.ModelInterruption
 		errors.As(err, &cause)
