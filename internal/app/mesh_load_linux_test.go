@@ -311,3 +311,69 @@ func TestMeshTerminalFanout(t *testing.T) {
 	t.Log("eight readers received output after primary lock", time.Since(start))
 	call("terminal-stop", "")
 }
+
+func TestMeshDuplexWithdrawal(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a, left := net.Pipe()
+		right, b := net.Pipe()
+		defer func() {
+			_ = a.Close()
+			_ = b.Close()
+		}()
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		start := time.Now()
+		done := make(chan struct{})
+		var checks atomic.Int32
+		go func() {
+			defer close(done)
+			pumpMesh(ctx, left, left, right, 2*time.Minute, func() bool {
+				checks.Add(1)
+				return false
+			})
+		}()
+		// Consume one second of traffic in each direction, then stop
+		// reading while both senders still have outstanding data.
+		const budget = (8 << 20) + (256 << 10)
+		sent := make(chan int, 2)
+		received := make(chan time.Duration, 2)
+		for _, end := range []net.Conn{a, b} {
+			go func() {
+				n, _ := end.Write(make([]byte, budget+(128<<10)))
+				sent <- n
+			}()
+			go func() {
+				_, err := io.CopyN(io.Discard, end, budget)
+				if err != nil {
+					t.Error(err)
+				}
+				received <- time.Since(start)
+			}()
+		}
+		for range 2 {
+			if <-received != time.Second {
+				t.Error("incorrect per-direction bandwidth or burst")
+			}
+		}
+		synctest.Wait()
+		if len(sent) != 0 || checks.Load() != 0 {
+			t.Fatal("expected both senders blocked before withdrawal")
+		}
+		time.Sleep(time.Second)
+		synctest.Wait()
+		select {
+		case <-done:
+		default:
+			t.Fatal("withdrawal left a blocked stream")
+		}
+		if len(sent) != 2 || checks.Load() != 1 {
+			t.Fatal("withdrawal did not release both senders at the first check")
+		}
+		for range 2 {
+			n := <-sent
+			if n <= budget || n > budget+(32<<10) {
+				t.Error("unexpected read ahead", n-budget)
+			}
+		}
+	})
+}

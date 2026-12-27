@@ -176,6 +176,44 @@ A restore drill uses a **different offline destination**. Do not launch a clone 
 
 The managed shutdown marker and `worker_update_installing` are written together only after checking work in the same transaction. A managed restart removes the installation fence associated with its own marker. A legacy fence without that marker remains a separate recovery problem. On a legacy worker restart, the runtime clears the installation flag and restores a pending manual drain in a single statement before opening the worker claim socket. An error prevents the listener from starting. Running the same write in the discovery process after startup can block a queue transaction between its first read and write. `managed_update_requested` stores the latest ordered legacy request ID on its target. It is a local notification. It does not order a binary replacement.
 
+### Schema 43 recovery inventory
+
+Use the family rules above with this [migration list](../internal/adapters/persistence/schema.go). The numbers identify creation of the tables on each line. The migration ledger itself precedes version 1. Only the installation runtime migrates its local database. Worker and display are roles on that installation. A display receives a projection and never takes over the writer lock. The regression tests exercise related operations. They do not cover every listed table or every restore scenario. They do not authorize replay of an operation just because its record survived.
+
+| Migration | Tables | Authority and restore check | Regression test |
+| --- | --- | --- | --- |
+| Ledger | `schema_migrations` | Verify the entire ordered prefix and checksums before migration or restore. Reject gaps and newer schemas. | TestRestoreMigrationHistory |
+| 1 | `local_runtime` | Installation owner. Keep isolation markers, high-water marks and pending cleanup. Recheck saved interfaces and current grants before binding. | TestInterfaceSelection, TestPlanningOutboxDelayedReceipt |
+| 2 | `cluster_devices`, `cluster_changes`, `cluster_cursors` | Transitional directory. Restore changes with their cursors. A saved profile cannot admit a peer. | TestProfileAndChangeRollbackTogether |
+| 2 | `messages`, `replay_seen`, `event_cursors` | Transitional messaging. Preserve pending delivery and replay state together for the original installation. | TestMessagingPersistenceReplayAndRetry |
+| 3 | `services`, `service_observations`, `service_capabilities` | Local service owner. Consumers need the corresponding service revision. Recheck health after restore. | TestServiceTransactionsFenceStaleResults |
+| 4 | `preferences`, `desktop_window` | Local profile and window owner. Migrate existing choices and validate placement against available displays. | TestDesktopPlacement, TestSpokenChoicesUpgrade |
+| 6 | `project_registry` | Registered owner. Check the original root and project ID before offering workspace operations. | TestOwnerWorkspaceLifecycle |
+| 7 | `project_drafts`, `project_entries` | Local editor and checkout owner. Compare pending edits with checkout bytes and operation receipts. | TestLocalWorkspaceOffline |
+| 9 | `personal_profiles`, `personal_device_bindings` | Personal identity owner. Verify the binding against the recovered device and current policy before exposing personal state. | TestIdentitySaveReceipt, TestInterruptedIdentitySave |
+| 10 | `worker_claim_invitation`, `worker_cluster`, `cluster_users`, `cluster_devices_authorized` | Worker claim and membership authority. Recheck the owner, epoch and current device admission on recovery. | TestAttachedClaimOutcome, TestMeshPolicyRecovery |
+| 11 | `cluster_pools`, `pool_services`, `pool_grants`, `policy_events` | Policy authority. Preserve the signed chain and require current assignments before dispatch. | TestOwnerPoolWithdrawal |
+| 12 | `claimed_workers`, `claim_receipts` | Claiming installation. Match the worker pin and receipt. Limit cached reports to the current directory. | TestCachedHardwareScope, TestAttachedClaimOutcome |
+| 13 | `revoked_devices` | Worker authority. Reconcile withdrawals before accepting a returning device. | TestLostOrderingDeviceRecovery |
+| 14 | `pool_tasks`, `pool_task_attempts`, `pool_task_artifacts`, `pool_queue_events` | Hash queue owner. Apply the pool history window only to superseded events. Verify the active fence and receipt before retry. | TestQueueHistoryWindow, TestDeviceJobFencing |
+| 16 | `cluster_groups`, `cluster_group_members`, `pool_limits`, `view_revision` | Worker policy and scoped projections. Recompute effective grants against the current revision. | TestMeshPolicyRecovery, TestPriorityClaimsAcrossPools |
+| 16 | `replica_policy`, `worker_replicas`, `replica_queue` | Authorized reader. Reconcile policy and queue cursors per worker and device. Explicit denial invalidates the private projection. | TestQueueSnapshotWithdrawalDuringCatchup |
+| 17, 18 | `paired_gui_devices`, `gui_pool_devices`, `cluster_device_names` | Personal pairing and device directory. Preserve identities across renames. Verify current eligibility before routing. | TestAttachedDeviceRenameRecovery |
+| 20 | `workspace_grants`, `remote_drafts`, `remote_saves` | Owner grants and receipts, private editor drafts. Follow [remote save recovery](#remote-save-recovery). | TestPendingSaveAfterRestart, TestSaveReceiptRestore |
+| 21 | `chat_model_defaults`, `chat_session_models`, `project_chat_turn_models` | Authorized session and checkout. Keep model choices scoped to the original session and turn. Recheck provider availability. | TestModelScopeAndSessionIsolation |
+| 23, 28 | `inference_membership`, `inference_jobs` | Inference owner and validators. Migration 28 renamed inference_roster to inference_membership. Reconcile the historical roster and attempt before serving work. | TestClientClaimRestart, TestMeshRosterCompatibility |
+| 24 | `chat_work`, `chat_packets` | Chat origin. Retain the immutable packet and admission status through interruption. | TestInterruptedWorkUpgrade |
+| 25, 26 | `global_chats`, `planning_outbox` | Session home and originating client. Preserve pending submissions and acknowledged sequence across restore. | TestPlanningOutboxDelayedReceipt |
+| 28 | `inference_withdrawals`, `session_homes`, `inference_intake` | Worker and session home. Reconcile intake with known owners and withdrawals before forwarding. | TestPlanningHome, TestGlobalChatSkipsUnreachableReplica |
+| 32 | `inference_usage` | Executing device. Check rebuilt successful completion counters independently of contact freshness. | TestClusterStatusCards, TestModelSpeed |
+| 33 | `terminal_callbacks`, `chat_terminal_hosts` | Initiating device. Recheck the original terminal host and approved request before accepting completion. | TestTerminalCallbackRestart |
+| 35, 36 | `session_titles`, `planning_checks` | Session home and local planning checks. Compare title revisions and reread the current reachable home. | TestAttachedPagedHistoryHandoff |
+| 38 | `generation_cancel` | Requesting runtime. Reconcile cancellation with the original owner and job before accepting a delayed result. | TestCancelledUnservedRequest, TestClientClaimRestart |
+| 42 | `inference_pool_settings`, `roster_history`, `deferred_results` | Inference owner. Preserve the applicable roster and outstanding deliveries through a change of executor. | TestInferenceExpandedReceipt, TestRestoredReplicaRejoin |
+| 42 | `rejoin_ready`, `participation_ack`, `device_participation` | Participation authority and acknowledging workers. Confirm current generation before readmission. | TestRestoredReplicaRejoin, TestStaleOwnerParticipation |
+
+Migrations 5, 8, 15, 19, 22, 27, 29–31, 34, 37, 39–41 and 43 change existing records, columns, indexes or triggers. They still require ledger entries. Compare the effective_pool_grants view, six explicit indexes and eleven triggers with the expected catalog. SQLite internal tables and automatic indexes are outside the count. The [cross-architecture check](../journal/2026-12-27.md#schema-43-cross-architecture-recovery) compares database state only. It cannot restore external files or prove that a recovered identity still has authority.
+
 ### Remote save recovery
 
 [The two databases](../internal/adapters/persistence/remote_workspace.go) can reflect different points in a save. A completed receipt confirms the earlier operation. A later edit on the owner may already have changed the file. A prepared receipt alone cannot prove that the file was written. On retry [the owner](../internal/app/owner_workspace.go) checks the current file digest against the original base and the prepared result before completing an interrupted save. Treat a missing receipt after registration removal or a stale restore as an unknown outcome. Never recreate an old registration to force a retry. Reopen the authorized checkout and compare against the private draft.

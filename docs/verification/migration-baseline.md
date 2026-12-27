@@ -73,6 +73,8 @@ The static inventory covers tab declarations, Settings IDs, game IDs, source reg
 
 ## M1 decisions for isolated client qualification
 
+[Schema 43 cross-architecture recovery](../../journal/2026-12-27.md#schema-43-cross-architecture-recovery) matched the [70-table inventory](../database.md#schema-43-recovery-inventory) against eight release databases. All 24 private restores passed across Linux amd64 and emulated ARM64. Eight included inert rows in every application table. These comparisons verify storage, independently of application authorization.
+
 Use the existing OS account and installation root. The daemon holds the sole writer lock. An absent or locked key blocks device networking. Never silently change a passphrase-protected key into an unattended credential. Retain an authorized machine-level grant only when device storage allows it. Legacy personal-only grants need independent enrollment before unattended access.
 
 The first private transport experiment uses Linux Unix sockets, both peer UIDs, private directory and socket permissions, installation binding, a fresh epoch, protocol 1, bounded messages and one authenticated operation per connection. Only local display state is eligible for the OS-account role. This authority cannot access cluster operations, personal records or secrets. GUI credentials, mobile identity and privileged methods need their own grants before widening the allowlist. Use a revisioned complete snapshot for replaceable state and a durable operation record for reconnect. Probe mismatched versions, stale writers, restart and dropped replies. This experiment must not enable a new production listener until review.
@@ -129,7 +131,7 @@ A separate adoption drill verified the published 0.1.181 worker digest, initiali
 
 ## Remaining qualification by acceptance case
 
-[Surface test execution on 0.2.116](../../journal/2026-12-26.md#surface-test-execution-on-02116) exercised all 287 named tests. Of 311 records, 310 have passing results for every cited test. The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-private-checkout-prerequisite) needs a valid worker account. Field 27 tracks named tests only.
+[Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) passed 288 of 289 named tests. Of 311 records, 310 have passing results for every cited test. PR-02.private still needs a valid saved worker login. Field 27 tracks named tests only.
 
 Keep this table alongside [the full procedures](daemon-migration.md). V03–V10 include the [December 19–22 recovery checks](current-plans-2026-12-19.md#recovery-checks-shared-across-plans). Partial evidence does not close a case. A locally passing candidate remains ineligible for deployment while the migration hold is active.
 

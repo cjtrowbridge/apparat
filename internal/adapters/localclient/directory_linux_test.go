@@ -161,3 +161,53 @@ func TestDirectoryHardwareScope(t *testing.T) {
 		t.Fatal("denied display cached capacity")
 	}
 }
+
+type partialPeers struct {
+	directoryFixture
+}
+
+func (*partialPeers) GUIPeers(context.Context) ([]domain.PoolDevice, error) {
+	return []domain.PoolDevice{{ID: "partial"}}, domain.ErrUnavailable
+}
+
+func TestDirectoryDenialDuringPeerFailure(t *testing.T) {
+	server := Server{service: &partialPeers{}}
+	q := personalRequest{Action: "directory", Variant: directoryStatus, ID: "peer-status-v1"}
+	r := server.handlePersonal(t.Context(), nil, q)
+	if r.Failed || r.Directory == nil {
+		t.Fatal("peer failure suppressed a worker denial")
+	}
+	rows := r.Directory.devices()
+	if len(rows) != 2 || !rows[0].AccessDenied || rows[0].Admin || rows[0].Inventory != nil {
+		t.Fatal("lost denial or retained worker data")
+	}
+	p := &Personal{session: t.Context()}
+	read := func(reply personalResult) ([]domain.PoolDevice, error) {
+		wire, err := json.Marshal(reply.Directory)
+		if err != nil || reply.Failed || bytes.Contains(wire, []byte("partial")) {
+			t.Fatal("published incomplete peers or lost directory")
+		}
+		var v directoryView
+		if json.Unmarshal(wire, &v) != nil {
+			t.Fatal("invalid directory")
+		}
+		p.view.Store(&v)
+		return p.GUIPeers(t.Context())
+	}
+	peers, err := read(r)
+	if err != ErrUnavailable || peers != nil {
+		t.Fatal("did not signal a retry")
+	}
+	legacy := q
+	legacy.ID = ""
+	old := server.handlePersonal(t.Context(), nil, legacy)
+	wire, err := json.Marshal(old.Directory)
+	if err != nil || old.Failed || old.Directory == nil || !old.Directory.devices()[0].AccessDenied || bytes.Contains(wire, []byte("PeersUnavailable")) {
+		t.Fatal("legacy reply lost denial or added unsupported fields")
+	}
+	server.service = &directoryFixture{}
+	peers, err = read(server.handlePersonal(t.Context(), nil, q))
+	if err != nil || len(peers) != 0 {
+		t.Fatal("successful empty peer read did not clear the failure")
+	}
+}

@@ -816,3 +816,13 @@ V08, V14 and V15 · [Relay binary compatibility and executor readmission](../../
 M0 V04 and V06 · [Cached capacity after directory withdrawal](../../journal/2026-12-27.md#cached-capacity-after-directory-withdrawal) verified attached policy changes on Chromebase and filtering a broader hardware response from an older daemon. Tests used disposable state.
 
 V03, V10 and V20 · [Chromebase display history and terminal sandbox](../../journal/2026-12-27.md#chromebase-display-history-and-terminal-sandbox) passed seven isolated checks with the systemd user bus, including paged selection, draft recovery and both terminal scopes. Keep the live editor and Pixel keyboard checks separate.
+
+M0 V19–V22 · [Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) verified 310 of 311 records by named tests. Only PR-02.private still lacks its worker login. Run inventory captures in separate processes.
+
+M1, M7 and V14 · [Schema 43 cross-architecture recovery](../../journal/2026-12-27.md#schema-43-cross-architecture-recovery) reconciled the [70-table recovery inventory](../../docs/database.md#schema-43-recovery-inventory) with the released GUI and daemon stores. All 24 private restores matched across architectures, including eight with placeholders in every table. Keep semantic recovery and method checks open.
+
+### M0 and M1 · Linux method coverage after 0.2.132
+
+ROADMAP daemon transition, V02–V03, Stage 0.4–0.5. Match the Linux local API catalog to dispatcher entries. Measure which handlers execute, then check missing methods with two scopes on the real private socket. Use disposable settings and synthetic service responses where real requests would require a native dialog, provider, personal account, network change or remote side effect. Verify approval, field forwarding, wrong-user refusal and stale leases. Keep handler coverage distinct from platform and production qualification.
+
+- [x] [Linux private method coverage](../../journal/2026-12-27.md#linux-private-method-coverage-on-02132) matched the 53-operation catalog and exercised all 52 dispatch sites with private fixtures. All 119 adapter functions ran. Native effects and complete failure parity remain open.

@@ -22,6 +22,7 @@ const directoryStatus = "worker-status-v1"
 const directoryLogin = "login-metrics-v1"
 
 const directoryContact = "inventory-contact-v1"
+const directoryPeers = "peer-status-v1"
 
 // Contact belongs to the observing console, never to a worker's public report.
 type inventoryContact struct {
@@ -52,11 +53,12 @@ type workerView struct {
 }
 
 type directoryView struct {
-	Local      domain.PoolDevice
-	Inventory  domain.WorkerInventory
-	Name, Host string
-	Workers    []workerView
-	Peers      []domain.PoolDevice
+	PeersUnavailable bool `json:",omitempty"`
+	Local            domain.PoolDevice
+	Inventory        domain.WorkerInventory
+	Name, Host       string
+	Workers          []workerView
+	Peers            []domain.PoolDevice
 }
 
 func loadDirectory(ctx context.Context, n directoryService, q personalRequest) (*directoryView, error) {
@@ -66,9 +68,11 @@ func loadDirectory(ctx context.Context, n directoryService, q personalRequest) (
 	}
 	peers, err := n.GUIPeers(ctx)
 	if err != nil {
-		return nil, err
+		// Never discard an observed worker denial or publish a partial peer list.
+		peers = nil
 	}
 	v := &directoryView{Local: n.LocalClusterDevice(), Inventory: n.LocalInventory(), Name: n.ScreenName(), Host: n.ProjectHostname(), Peers: peers}
+	v.PeersUnavailable = err != nil && q.ID == directoryPeers
 	for _, w := range workers {
 		if w.AccessDenied {
 			w = w.DeniedRegistration()
@@ -96,7 +100,7 @@ func (p *Personal) DirectoryOwner() string {
 }
 
 func (p *Personal) WorkerDirectory(ctx context.Context) ([]domain.ClusterDevice, error) {
-	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus, Name: directoryLogin, Source: directoryContact})
+	r, err := p.call(ctx, personalRequest{Action: "directory", Variant: directoryStatus, Name: directoryLogin, Source: directoryContact, ID: directoryPeers})
 	if err != nil || r.Directory == nil {
 		return nil, ErrUnavailable
 	}
@@ -160,7 +164,11 @@ func (p *Personal) GUIPeers(ctx context.Context) ([]domain.PoolDevice, error) {
 	if p.session.Err() != nil || ctx.Err() != nil {
 		return nil, ErrPeer
 	}
-	return p.cached().Peers, nil
+	v := p.cached()
+	if v.PeersUnavailable {
+		return nil, ErrUnavailable
+	}
+	return v.Peers, nil
 }
 
 func (p *Personal) LocalClusterDevice() domain.PoolDevice {

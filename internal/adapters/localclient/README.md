@@ -24,7 +24,7 @@ For an operation inventory see [the private API](../../../docs/api.md#experiment
 
 Only a personal lease can list device requests or decide a specific request ID. The enrollment lease remains receive-only. Pair and receive operations allow eight minutes for local verification, the independent five-minute server deadline and local unlock. Other call deadlines stay unchanged. Exercise lease restrictions with the Linux enrollment tests.
 
-The personal directory request accepts Variant worker-status-v1. Only that variant receives optional AccessDenied and Incompatible flags. An older server ignores the variant. Absent flags give no positive access or version guarantee. TestDirectoryStatusNegotiation checks both shapes and route preservation through JSON.
+The personal directory request accepts Variant worker-status-v1. Only that variant receives optional AccessDenied and Incompatible flags. An older server ignores the variant. Absent flags give no positive access or version guarantee. TestDirectoryStatusNegotiation checks both shapes and route preservation through JSON. TestDirectoryDenialDuringPeerFailure checks the [optional peer error indicator](../../../docs/api.md#experimental-linux-local-api-v1), including older response shapes. Apply the worker result even if GUIPeers needs a retry.
 
 The api-address and api-token exchanges use the same account check, private capability and authenticated single-request frame as desktop status. They require a running service and an explicit loopback grant. A token reply is secret. Never log the reply or retry issuance automatically. TestLocalDiagnosticService in internal/app exercises the channel through a disposable Linux service.
 

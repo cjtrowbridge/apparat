@@ -101,6 +101,8 @@ The [storage family matrix](../database.md#daemon-migration-ownership-and-recove
 
 ### Contract coverage
 
+[Linux private method coverage](../../journal/2026-12-27.md#linux-private-method-coverage-on-02132) matches 53 documented operations to 52 Linux dispatch sites. Diagnostics and model setup each share a handler between two operations. Planning has two read paths. [TestAttachedMethodScope](../../internal/app/attached_methods_linux_test.go) verifies a temporary display and authorized personal session, including both shared pairs, wrong-owner refusal and stale session calls. Its synthetic handlers verify forwarding. Confirm real platform effects separately. To repeat the coverage check, run the localclient, app and apparatd package tests under the build gate with `-covermode=atomic -coverpkg=./internal/adapters/localclient` and a private coverage output path. Review handler branches as well as the total.
+
 - System and setup cover readiness, installation, identity, preferences, diagnostics, versions, recovery and background policy.
 - Cluster covers directory, peers, admission, devices, route observations, policy, pools, access, retire/rejoin, administration and updates.
 - Execution covers inventory, provider configuration, model setup, claims, queue history, metrics, Tasks, approvals, artifacts and cancellation.

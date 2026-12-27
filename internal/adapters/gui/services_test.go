@@ -197,13 +197,38 @@ type withdrawnDirectory struct {
 }
 
 func (s *withdrawnDirectory) WorkerDirectory(context.Context) ([]domain.ClusterDevice, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return []domain.ClusterDevice{s.worker}, nil
+}
+
+func (s *withdrawnDirectory) GUIPeers(ctx context.Context) ([]domain.PoolDevice, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.fail {
+		return nil, domain.ErrUnavailable
+	}
+	return s.directorySource.GUIPeers(ctx)
 }
 
 func TestDeniedDirectoryProjection(t *testing.T) {
 	d := domain.ClusterDevice{AccessDenied: true, Fingerprint: "fixture", Host: "saved", Cluster: "cluster", Paused: true, ParticipationPending: true, Admin: true, Usage: &domain.DeviceUsage{Prompts: 11}, Inventory: &domain.WorkerInventory{Observed: 1}, Inference: &domain.InferenceStatus{Installer: true}, Roster: []domain.PoolDevice{{ID: "peer"}}, PoolNames: []string{"cached"}, ReplicaRevision: 9}
 	source := &withdrawnDirectory{&directorySource{projectionSource: &projectionSource{changed: make(chan struct{}, 1)}, reader: "one", next: "one"}, d}
-	p := receiveProjection(t, WatchServices(t.Context(), source))
+	source.worker.AccessDenied = false
+	updates := WatchServices(t.Context(), source)
+	initial := receiveProjection(t, updates)
+	if len(initial.Devices) != 1 || !initial.Devices[0].Admin || len(initial.Peers) != 1 {
+		t.Fatal("missing initial authorized directory")
+	}
+	source.mu.Lock()
+	source.worker.AccessDenied = true
+	source.fail = true
+	source.mu.Unlock()
+	source.changed <- struct{}{}
+	p := receiveProjection(t, updates)
+	if p.directoryNotice() == "" || len(p.Peers) != 1 || p.Peers[0].ID != "peer" {
+		t.Fatal("peer failure lost the retry notice or the previous peer")
+	}
 	if len(p.Devices) != 1 {
 		t.Fatal("registration lost after denial")
 	}

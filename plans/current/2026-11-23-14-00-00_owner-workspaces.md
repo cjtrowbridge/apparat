@@ -345,3 +345,5 @@ V03, V10 and V20 · [Chromebase display history and terminal sandbox](../../jour
 Stage 0.5, README owner-qualified remote edits. Exercise clipboard, selection, undo and redo after an editor closes, the selected document changes or its display loses write access. Match the existing file review checks. Require stale controls to leave the clipboard, current selection and draft alone. Exercise current controls at narrow and wide widths with synthetic clipboard data.
 
 - [x] [Document toolbar after editor replacement](../../journal/2026-12-27.md#document-toolbar-after-editor-replacement) reproduced a stale selection. The rendered controls passed at both widths, including same-file replacement, denied paste and closed editor checks.
+
+Stage 0.2, 0.5 and 0.7 · [0.2.132 delivery and physical controls](../../journal/2026-12-27.md#02132-delivery-and-physical-controls) verified both listeners, worker continuity, the locked Pixel and five packaged handbooks. [Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) passed 288 of 289 named tests. Keep the authenticated editor, physical endpoint move and saved-account clone separate.

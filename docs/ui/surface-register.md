@@ -2,7 +2,7 @@
 
 Use this with the [page requirements](page-hierarchy.md), [28 field definitions](README.md), [declared interfaces](../verification/desktop-inventory.md) and [verification matrix](../verification/daemon-migration.md). Each space-separated child key represents a distinct r1 record. Append it to its family with a dot. Each child inherits the exact family acceptance text and the field rules below. The family remains a separate parent record. Stable child keys are independent of display names. Nested keys include the return path. Instantiate per host fingerprint, project ID, session, provider or other durable entity in the fixture. Never publish real private identifiers.
 
-[Surface test execution on 0.2.116](../../journal/2026-12-26.md#surface-test-execution-on-02116) found passing results for all named tests on 310 of 311 records. The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-private-checkout-prerequisite) failed. Device and interaction requirements remain separate.
+[Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) passed 288 of 289 named tests. Of 311 records, 310 have passing results for every cited test. PR-02.private still needs a valid saved worker login. Field 27 tracks named tests only.
 
 ## Field resolution for revision 1
 

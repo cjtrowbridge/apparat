@@ -1282,3 +1282,13 @@ Stage 0.7d · [Lease guidance after assignment recovery](../../journal/2026-12-2
 Stage 0.4–0.8 · [0.2.131 delivery and directory verification](../../journal/2026-12-27.md#02131-delivery-and-directory-verification) verified all five artifacts, Pixel Projects and worker continuity. Only Steam Machine answered the post-release relay checks. Authenticated Pixel and live membership changes remain unverified.
 
 Stage 0.2, 0.5 and 0.7 · [Discovery expiry after a clock change](../../journal/2026-12-27.md#discovery-expiry-after-a-clock-change) and [Document toolbar after editor replacement](../../journal/2026-12-27.md#document-toolbar-after-editor-replacement) verified isolated network and rendered control behavior. [Chromebase listener recovery on 0.2.131](../../journal/2026-12-27.md#chromebase-listener-recovery-on-02131) verified TCP reachability while the Pixel was locked.
+
+Stage 0.2, 0.5 and 0.7 · [0.2.132 delivery and physical controls](../../journal/2026-12-27.md#02132-delivery-and-physical-controls) verified both listeners, worker continuity, the locked Pixel and five packaged handbooks. [Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) passed 288 of 289 named tests. Keep the authenticated editor, physical endpoint move and saved-account clone separate.
+
+Stage 0.4 and 0.5 · M1, V02 and V07 · Check the Linux directory when a worker denial arrives alongside a failed paired-device query. Apply the worker change independently, discard partial peer rows and report the peer failure to the existing display retry path. Preserve strict older frame shapes and session isolation.
+
+Stage 0.4–0.5 · [Worker withdrawal during a peer read failure](../../journal/2026-12-27.md#worker-withdrawal-during-a-peer-read-failure) passed on two Linux hosts and emulated ARM64. Live role changes remain separate.
+
+Stage 0.4 · M5 and V07 · Exercise simultaneous forward and return traffic with both destinations stalled at the next permission check. Verify both rate budgets and release of the blocked readers when transit is withdrawn.
+
+Stage 0.4 · [Withdrawing a relay under simultaneous load](../../journal/2026-12-27.md#withdrawing-a-relay-under-simultaneous-load) passed on Steam Machine and Chromebase with virtual time. Both senders stopped at the first authorization check.
