@@ -86,7 +86,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 			}
 			next = now.Add(5 * time.Second)
 		}
-		err = conn.SetReadDeadline(now.Add(time.Second))
+		err = conn.SetReadDeadline(time.Now().Add(time.Second))
 		if err != nil {
 			return err
 		}
@@ -102,7 +102,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		if err == nil && selectedReply(iface.Index, received, from, network) {
 			reply = buf[:n]
 		}
-		names := expires.refresh(time.Now().Round(0), name, reply)
+		names := expires.refresh(time.Now(), name, reply)
 		if !slices.Equal(previous, names) {
 			if len(names) > 0 && !interfaceActive(iface, local, network.Mask) {
 				return errors.New("selected network changed")
@@ -143,11 +143,24 @@ type browseRecord struct {
 	expiry time.Time
 }
 
-type browseRecords map[string]browseRecord
+type browseRecords struct {
+	lastWall time.Time
+	entries  map[string]browseRecord
+}
 
-func (records browseRecords) refresh(now time.Time, service dnsmessage.Name, data []byte) []string {
+func (b *browseRecords) refresh(now time.Time, service dnsmessage.Name, data []byte) []string {
+	// The monotonic clock bounds elapsed time across clock corrections.
+	// Wall time also includes sleep. A backward step invalidates old ages.
+	wall := now.Round(0)
+	if b.entries == nil {
+		b.entries = make(map[string]browseRecord)
+	} else if wall.Before(b.lastWall) {
+		clear(b.entries)
+	}
+	b.lastWall = wall
+	records := b.entries
 	for key, entry := range records {
-		if !now.Before(entry.expiry) {
+		if !now.Before(entry.expiry) || !wall.Before(entry.expiry.Round(0)) {
 			delete(records, key)
 		}
 	}

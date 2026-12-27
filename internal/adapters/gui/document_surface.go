@@ -352,7 +352,7 @@ func (e *documentSurface) keys() {
 }
 
 func (e *documentSurface) editable() bool {
-	return e.draft != nil || e.panel.editing && !e.panel.readOnly && e.game.projects.pending == nil
+	return e.draft != nil || e.panel.surface == e && e.panel.editing && !e.panel.readOnly && e.game.projects.pending == nil
 }
 
 // The multiline surface owns edits directly, including IME and undo.

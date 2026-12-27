@@ -311,3 +311,9 @@ Phase 10 · The prior and current GTK clients accepted the same updated device p
 [Multicast withdrawal](../../journal/2026-12-27.md#multicast-withdrawal-on-an-active-link) passed on independent private links and a real Avahi pair. [Physical lookup](../../journal/2026-12-27.md#physical-discovery-with-two-linux-consoles) verified current pins on both Linux consoles.
 
 Phase 10 · [Published discovery helper](../../journal/2026-12-27.md#02126-delivery-and-discovery-replay) terminated after multicast withdrawal. No Android native discovery behavior changed.
+
+### Phase 10 and Stage 0.2 · Portable discovery expiry
+
+ROADMAP first deliverable, browse nearby Apparat hosts. Verify the 30-second maximum in docs/node-identity.md when a clock adjustment moves time backward during a record lifetime and after a long sleep. Use synthetic times without changing device clocks. Preserve duplicate refresh, goodbye, capacity, interface scope and separate authentication. Keep Linux Avahi and mobile Activity qualification separate.
+
+- [x] [Discovery expiry after a clock change](../../journal/2026-12-27.md#discovery-expiry-after-a-clock-change) verified the portable browser across sleep, backward samples and overlapping isolated links. Native macOS and Windows listener checks remain open.

@@ -1278,3 +1278,7 @@ Phase 10 membership and the Stage 0 directory matrix, M0 V04 and V06. Compare th
 - [x] [Cached capacity after directory withdrawal](../../journal/2026-12-27.md#cached-capacity-after-directory-withdrawal) passed with two isolated readers, including a late response, storage rollback, an older daemon and reopening. Production role changes remain untested.
 
 Stage 0.7d · [Lease guidance after assignment recovery](../../journal/2026-12-27.md#lease-guidance-after-assignment-recovery) passed 19 of 19 cases with the rebuilt article on qwen3.8:27b. The smaller qwen3.5:4b missed three of four lease questions after retrieval.
+
+Stage 0.4–0.8 · [0.2.131 delivery and directory verification](../../journal/2026-12-27.md#02131-delivery-and-directory-verification) verified all five artifacts, Pixel Projects and worker continuity. Only Steam Machine answered the post-release relay checks. Authenticated Pixel and live membership changes remain unverified.
+
+Stage 0.2, 0.5 and 0.7 · [Discovery expiry after a clock change](../../journal/2026-12-27.md#discovery-expiry-after-a-clock-change) and [Document toolbar after editor replacement](../../journal/2026-12-27.md#document-toolbar-after-editor-replacement) verified isolated network and rendered control behavior. [Chromebase listener recovery on 0.2.131](../../journal/2026-12-27.md#chromebase-listener-recovery-on-02131) verified TCP reachability while the Pixel was locked.

@@ -220,8 +220,8 @@ In workspace_tasks.go, taskMetadata wraps only oversized words before laying out
 
 - `project_pages.go`: Keeps one registry page per host and exposes continuations through the selector.
 
-- `file_document.go`: Owns view, edit, cancel and save controls for the selected document.
-- `document_surface.go`: Renders multiline UTF-8 text, selection and caret and receives keyboard, touch and IME edits inside the workspace.
+- `file_document.go`: Owns view, edit, cancel and save controls for the selected document. Toolbar actions check the current project, path, revision and editor instance. Paste checks edit access before reading the clipboard.
+- `document_surface.go`: Renders multiline UTF-8 text, selection and caret and receives keyboard, touch and IME edits inside the workspace. A replaced file editor cannot write a draft to its successor.
 - `document_exchange.go`: Exchanges text with the clipboard and imports optional Linux external working copies as scoped drafts.
 - `file_document_test.go`: Verifies view-first opening, draft cancellation and undo, checkout-bound saves and external text validation. TestDocumentReviewRetry checks that failed saves and rebases restore comparison, delayed replies cannot select a different file and a fresh review preserves live edits. TestDocumentReviewDemotion checks read-only transition and withdrawal of edit controls during review at both widths. Its output recorder also verifies exactly one request for a confirmed local run without touching real artifacts.
 
@@ -266,7 +266,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `clipboard_android.go`: handles an unavailable Android bridge. The foreground Activity supplies native text clipboard operations.
 - `bubble_selection.go`: arbitrates mouse drag, stationary touch hold and swipe-to-scroll in completed chat messages. Tap Copy selection after a long press or use Ctrl+C.
 - `markdown_selection.go`: maps rendered positions to UTF-8 offsets and highlights ranges. Wrapping does not insert line breaks in copied text.
-- `clipboard_test.go`: verifies field edits, selection boundaries, failure recovery and Markdown copying.
+- `clipboard_test.go`: verifies field edits, selection boundaries, failure recovery and Markdown copying. TestDocumentControlLifetime uses a synthetic clipboard and verifies the active toolbar at two widths, delayed events, reopening and write withdrawal.
 
 - `terminal_output.go`: Displays literal screen and history text, freezes the selected revision during updates and routes explicitly activated clipboard operations to the current terminal. The shared gesture owner handles drag, long press and scrolling. Copy uses displayed UTF-8 ranges and live paste enters the existing session queue.
 - `terminal_output_test.go`: Checks selection freeze, exact text, shortcut ownership, session changes, rendered clipboard controls and the live input queue.

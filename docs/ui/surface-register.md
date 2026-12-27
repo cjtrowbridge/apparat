@@ -5891,7 +5891,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | The workspace-edit address uses project ID and path. Dictation belongs to the focused editor. |
 | 25 | Check wrapping, long lines, desktop resize and keyboard-height layout. |
 | 26 | Avoid logging input text, external copy locations and clipboard contents. |
-| 27 | TestDocumentViewEditSave covers undo and redo. TestExternalDocumentRoundTrip covers the returned copy. |
+| 27 | TestDocumentViewEditSave covers undo and redo. TestDocumentControlLifetime checks rendered keyboard and D-pad activation and delayed clicks after replacement or closure. TestExternalDocumentRoundTrip covers the returned copy. |
 | 28 | Workspace owner. Verify physical IME, controller and grant loss during editing separately. |
 
 ## PR-12.save · Save an edited file

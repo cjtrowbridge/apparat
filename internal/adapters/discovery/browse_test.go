@@ -51,11 +51,20 @@ func TestBrowseRecords(t *testing.T) {
 	for i := range 129 {
 		records.refresh(start, service, pack(fmt.Sprintf("host%d", i), 999))
 	}
-	if len(records) != 128 {
+	if len(records.entries) != 128 {
 		t.Fatal("wrong capacity")
 	}
 	check(30, pack("fresh", 10), "fresh")
 	check(3600, nil)
+	// The clock can step back while still later than the original reply.
+	// Drop old candidates but process the fresh packet on that same read.
+	check(3601, pack("old", 30), "old")
+	check(3629, nil, "old")
+	check(3602, pack("new", 5), "new")
+	check(3606, nil, "new")
+	check(3607, nil)
+	check(3610, pack("again", 10), "again")
+	check(1, nil)
 }
 
 func loopbackMask(iface *net.Interface) net.IPMask {

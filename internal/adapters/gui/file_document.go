@@ -79,23 +79,33 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 	tools := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(widget.GridLayoutOpts.Columns(2))))
 	c.AddChild(tools)
 	g.projectButton(tools, "Select all", func() {
-		w.surface.anchor = 0
-		w.surface.caret = len(w.surface.body)
-		w.surface.syncIME()
+		if current() {
+			surface.anchor = 0
+			surface.caret = len(surface.body)
+			surface.syncIME()
+		}
 	})
 	g.projectButton(tools, "Copy selection", func() {
-		s := w.surface
-		g.copyDocument(s.body[min(s.anchor, s.caret):max(s.anchor, s.caret)])
+		if current() {
+			a, b := surface.anchor, surface.caret
+			g.copyDocument(surface.body[min(a, b):max(a, b)])
+		}
 	})
 	if w.editing {
 		g.projectButton(tools, "Undo", func() {
-			w.surface.history(&w.surface.undo, &w.surface.redo)
+			if current() {
+				surface.history(&surface.undo, &surface.redo)
+			}
 		})
 		g.projectButton(tools, "Redo", func() {
-			w.surface.history(&w.surface.redo, &w.surface.undo)
+			if current() {
+				surface.history(&surface.redo, &surface.undo)
+			}
 		})
 		g.projectButton(tools, "Paste", func() {
-			g.pasteInto(w.surface.insert)
+			if current() && surface.editable() {
+				g.pasteInto(surface.insert)
+			}
 		})
 	}
 }

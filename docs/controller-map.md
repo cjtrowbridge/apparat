@@ -105,6 +105,8 @@ New Project exposes the selected host’s provider choices, install, enroll, and
 
 ### Owner workspaces
 
+In Files, open a document and choose Edit. Focus Select all, Copy selection, Paste, Undo and Redo using the shared keyboard or D-pad controls. After switching or reopening a file, use its current toolbar. A delayed click from a previous editor must leave the new selection, clipboard and draft unchanged. If write access changes, verify Paste stops before reading the clipboard.
+
 Open Tasks and select an Apparat entry. “Review task run” must focus Run without dispatch. Verify the focused button with Tab, Shift+Tab, arrows and a D-pad. Back returns to Tasks. Reopening must invalidate the earlier button and command address. Test two quick activations and a lost reply against a disposable owner. Require one history entry. A VS Code definition cannot expose the command.
 
 For matching host names, compare the public fingerprints in the project list and command paths. Select a host-qualified project, then navigate the five spaced text-and-icon buttons in order: Chat, Files, Editor, Terminal and Tasks. Files opens one directory at a time. Back returns to its parent. Save returns to Files after owner acknowledgement. Terminal input belongs to the text field until Send is activated. Take control transfers input between the same user's devices. Task history and retained terminal output each have explicit continuation controls.
