@@ -1260,3 +1260,13 @@ Stage 0.6 · [R720 queue recovery](../../journal/2026-12-27.md#r720-recovery-wit
 ROADMAP daemon M5 and M7, Phase 10. Exercise an authenticated relay with the personal session locked during managed and legacy update preparation. Refuse to drain an active path, prevent admission during a successful drain and restore transit on refusal or cancelled installation. Keep grant withdrawal effective. Confirm package, inactive peer and quorum regressions. An idle node still needs an operator check of alternate routes.
 
 [Voluntary shutdown with a live relay stream](../../journal/2026-12-27.md#voluntary-shutdown-with-a-live-relay-stream) reproduced an unsafe shutdown on 0.2.128. The corrected admission and withdrawal checks passed on Steam Machine and the Pixel shell. During a real Chromebase outage the Pixel could still reach Steam Machine. Authenticated application recovery remains unverified for this event.
+
+V15 · [0.2.129 delivery](../../journal/2026-12-27.md#02129-delivery-and-isolated-worker-recovery) passed with queue continuity and both isolated R720 rehearsals. The Pixel reached Steam Machine while Chromebase was unavailable. The live relay pair and R720s remain on earlier versions. Keep the physical gate open.
+
+### Stage 0.4–0.6 · Owner assignment withdrawal
+
+Phase 10 signed policy and Phase 13 direct-device queues, V08. A private 0.2.129 owner accepted the old executor result after removing and restoring its own hash-text service. Require both explicit service edits and device pool selection to expire every affected direct lease in the policy transaction. Preserve active leases in retained pools and when a different owner changes. Check ordered reader progress, rollback, retry, new fences and retention with synthetic keys. Preserve Pause semantics and avoid production grant edits.
+
+Phase 10 and Phase 13 · [Owner assignment withdrawal](../../journal/2026-12-27.md#owner-assignment-withdrawal-during-direct-execution) corrected direct lease expiry for both owner policy paths. TestMeshDeviceJobs and TestOwnerPoolWithdrawal cover retained pools, stale results and atomic reader updates. Verify the packaged owner across restart and a real lease renewal before closing this check.
+
+Stage 0.7d · [All 19 bounded handbook cases](../../journal/2026-12-27.md#all-19-handbook-cases-on-the-v100) passed with qwen3.8:27b at 8192 tokens. [Lease guidance](../../journal/2026-12-27.md#direct-lease-guidance-in-both-chat-scopes) reached both scopes on qwen3.5:4b but the model still selected stale work. Keep the optional model results separate from application enforcement.

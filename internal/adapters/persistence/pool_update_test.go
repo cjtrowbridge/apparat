@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
 func starterQueue(t *testing.T) (*DB, Access) {
@@ -213,4 +214,84 @@ func TestLegacyUpdateRecovery(t *testing.T) {
 	}
 	check(db.ResumeManagedUpdate(ctx))
 	flags("1", "1", "1")
+}
+
+// One signed selection drops two pools at once. A failed expiry must leave
+// both assignments, every reader head and the signed command retryable.
+func TestOwnerPoolWithdrawal(t *testing.T) {
+	ctx := t.Context()
+	db := serviceDB(t)
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	device := identity.NewSession(t.TempDir())
+	check(device.Install(nil, "", "plain", "", "", true))
+	check(device.SetHostname("pool-editor"))
+	person := identity.NewPersonal(t.TempDir())
+	check(person.Create("Owner", []byte("fixture password")))
+	key, err := identity.Generate()
+	check(err)
+	worker := identity.Fingerprint(key.Public)
+	check(db.ConfirmOwner(ctx, worker, person.Fingerprint()))
+	login, err := person.SignLogin(device, worker, identity.ClaimDigest("challenge"))
+	check(err)
+	a, err := db.Login(ctx, login)
+	check(err)
+	pools := []string{"Chat Pool", "Project Pool", "Research Pool"}
+	for _, pool := range pools {
+		_, err = db.sql.ExecContext(ctx, "INSERT INTO pool_services VALUES(?,?,?,?)", a.Cluster, pool, worker, HashService)
+		check(err)
+		for _, user := range []string{"one", "two"} {
+			_, err = db.sql.ExecContext(ctx, `INSERT INTO pool_tasks VALUES(?,?,?,?,?,'',0,0,'running',1,?,100)`, a.Cluster, pool, user, user, DirectHash, user)
+			check(err)
+		}
+	}
+	check(db.loadQueueHeads(ctx))
+	edit := identity.PolicyEdit{ID: "drop-two", Cluster: a.Cluster, Kind: "device_pools", Target: worker, Value: `["Research Pool"]`}
+	proposal, err := person.Propose(device, edit)
+	check(err)
+	inspect := func(removed bool) {
+		t.Helper()
+		for _, pool := range pools {
+			var assigned, active int
+			check(db.sql.QueryRowContext(ctx, "SELECT count(*) FROM pool_services WHERE pool=?", pool).Scan(&assigned))
+			check(db.sql.QueryRowContext(ctx, "SELECT count(*) FROM pool_tasks WHERE pool=? AND lease_until>0", pool).Scan(&active))
+			want := 1
+			if removed && pool != "Research Pool" {
+				want = 0
+			}
+			if assigned != want || active != 2*want {
+				t.Fatalf("assignment=%d active=%d in %s", assigned, active, pool)
+			}
+			for _, user := range []string{"one", "two"} {
+				var head int64
+				check(db.sql.QueryRowContext(ctx, "SELECT max(revision) FROM pool_queue_events WHERE pool=? AND creator=?", pool, user).Scan(&head))
+				if db.queueHeads[queueView{a.Cluster, pool, user}] != head || (head > 2) != (want == 0) {
+					t.Fatal("unexpected reader progress", pool, user, head)
+				}
+			}
+		}
+	}
+	_, err = db.sql.ExecContext(ctx, `CREATE TRIGGER fail_expiry BEFORE UPDATE OF lease_until ON pool_tasks
+ WHEN NEW.pool='Project Pool' BEGIN SELECT RAISE(ABORT,'expiry failed'); END`)
+	check(err)
+	_, err = db.CommitPolicy(ctx, proposal, device)
+	if err == nil {
+		t.Fatal("committed a partial withdrawal")
+	}
+	inspect(false)
+	_, err = db.sql.ExecContext(ctx, "DROP TRIGGER fail_expiry")
+	check(err)
+	event, err := db.CommitPolicy(ctx, proposal, device)
+	check(err)
+	inspect(true)
+	again, err := db.CommitPolicy(ctx, proposal, device)
+	check(err)
+	if event.Hash() != again.Hash() {
+		t.Fatal("retry changed the policy receipt")
+	}
+	inspect(true)
 }

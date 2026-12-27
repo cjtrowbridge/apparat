@@ -68,7 +68,7 @@ func TestPermissionProfilesInBothChatPrompts(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, rule := range []string{"Read-Only allows terminal_screen", "Always Ask lets the user approve or deny", "Yolo automatically permits", "Ask them to select Always Ask", "Changing profiles does not grant host-account access", "call knowledge alone first", "Wait for the article before answering", "knowledge/apparat/networking/troubleshooting", "knowledge/apparat/nodes/troubleshooting", "knowledge/apparat/queues/recovery", "Reconcile the original job ID"} {
+		for _, rule := range []string{"Read-Only allows terminal_screen", "Always Ask lets the user approve or deny", "Yolo automatically permits", "Ask them to select Always Ask", "Changing profiles does not grant host-account access", "call knowledge alone first", "Wait for the article before answering", "knowledge/apparat/networking/troubleshooting", "knowledge/apparat/nodes/troubleshooting", "direct-hash-text leases or pool assignments read knowledge/apparat/queues.", "knowledge/apparat/queues/recovery", "Reconcile the original job ID"} {
 			if !strings.Contains(packet.System, rule) {
 				t.Fatalf("%s prompt missing %q", project, rule)
 			}
@@ -86,7 +86,7 @@ func TestSharedChatPrefixFingerprint(t *testing.T) {
 	}
 	t.Logf("shared system, tools and ready reply use %d JSON bytes", len(prefix))
 	got := fmt.Sprintf("%x", sha256.Sum256(prefix))
-	if got != "df7dc00ec0d7820763b4ca861b84eb71df19d18e62fa5d6ec5b1bdeb07efadb3" {
+	if got != "1deacd23d399ba9dd1b244b061253ef1332ddf3dc80976a939376298d7e558fa" {
 		t.Fatalf("shared prefix changed: %s", got)
 	}
 }

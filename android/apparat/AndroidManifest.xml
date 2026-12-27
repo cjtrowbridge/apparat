@@ -2,8 +2,8 @@
 <manifest
     xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.cjtrowbridge.apparat"
-    android:versionCode="311"
-    android:versionName="0.2.129">
+    android:versionCode="312"
+    android:versionName="0.2.130">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.INTERNET" />

@@ -5,6 +5,7 @@ package persistence
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"strconv"
 
@@ -38,25 +39,75 @@ func setQueueHistory(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) err
 	return compactQueue(ctx, tx, e.Cluster, e.Pool)
 }
 
+func changesLeaseAssignments(e identity.PolicyEdit) bool {
+	return e.Kind == "device_pools" || e.Kind == "pool_service" && e.Value == "remove" &&
+		(e.Service == DirectHash || e.Service == HashService)
+}
+
+// Capture the difference before device_pools replaces the owner's entire list.
+// Removing another worker's local hash service has no effect on our leases.
+func leaseWithdrawals(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit, owner string) ([]identity.PolicyEdit, error) {
+	if !changesLeaseAssignments(e) {
+		return nil, nil
+	}
+	if e.Kind == "pool_service" && e.Service == DirectHash {
+		return []identity.PolicyEdit{e}, nil
+	}
+	if e.Target != owner {
+		return nil, nil
+	}
+	if e.Kind == "pool_service" {
+		return []identity.PolicyEdit{e}, nil
+	}
+	var selected []string
+	err := json.Unmarshal([]byte(e.Value), &selected)
+	if err != nil {
+		return nil, err
+	}
+	keep := make(map[string]bool, len(selected))
+	for _, pool := range selected {
+		keep[pool] = true
+	}
+	rows, err := tx.QueryContext(ctx, "SELECT pool FROM pool_services WHERE cluster=? AND worker=? AND service=?", e.Cluster, owner, HashService)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	var removed []identity.PolicyEdit
+	for rows.Next() {
+		var pool string
+		err = rows.Scan(&pool)
+		if err != nil {
+			return nil, err
+		}
+		if !keep[pool] {
+			removed = append(removed, identity.PolicyEdit{Cluster: e.Cluster, Pool: pool, Target: owner, Service: HashService})
+		}
+	}
+	return removed, rows.Err()
+}
+
 // Each changed task appends one contiguous revision in the same transaction.
 // A batch can cross a retention boundary without ending exactly on it.
-func expireDirectLeases(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
+func expireDirectLeases(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) (bool, error) {
 	result, err := tx.ExecContext(ctx, `UPDATE pool_tasks SET lease_until=0
- WHERE cluster=? AND pool=? AND lease_worker=? AND service=? AND state='running' AND lease_until<>0`,
-		e.Cluster, e.Pool, e.Target, DirectHash)
+ WHERE cluster=? AND pool=? AND (? OR lease_worker=?) AND service=? AND state='running' AND lease_until<>0`,
+		e.Cluster, e.Pool, e.Service == HashService, e.Target, DirectHash)
 	if err != nil {
-		return err
+		return false, err
 	}
 	changed, err := result.RowsAffected()
 	if err != nil || changed == 0 {
-		return err
+		return false, err
 	}
 	var head int64
 	err = tx.QueryRowContext(ctx, "SELECT MAX(revision) FROM pool_queue_events WHERE cluster=? AND pool=?", e.Cluster, e.Pool).Scan(&head)
 	if err != nil {
-		return err
+		return false, err
 	}
-	return compactQueueBatch(ctx, tx, e.Cluster, e.Pool, head, changed)
+	return true, compactQueueBatch(ctx, tx, e.Cluster, e.Pool, head, changed)
 }
 
 func compactQueueBatch(ctx context.Context, tx *sql.Tx, cluster, pool string, head, changed int64) error {

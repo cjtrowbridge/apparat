@@ -220,6 +220,40 @@ func TestMeshDeviceJobs(t *testing.T) {
 	if reclaimed.Fence != held.Fence+1 || reclaimed.Job != j {
 		t.Fatal("withdrawal lost the fenced assignment")
 	}
+	ownerGrant := identity.PolicyEdit{Kind: "pool_service", Target: j.Owner, Pool: j.Pool, Service: persistence.HashService, Value: "add"}
+	selection := identity.PolicyEdit{Kind: "device_pools", Target: j.Owner, Value: `["direct jobs","withdrawal history"]`}
+	change(selection)
+	unrelated := ownerGrant
+	unrelated.Target = executor
+	change(unrelated)
+	unrelated.Value = "remove"
+	change(unrelated)
+	mustInference(t, peer.Update(ctx, reclaimed, reclaimed.Until, nil))
+	for i, restore := range []identity.PolicyEdit{ownerGrant, selection} {
+		stale, err := reclaimed.Execute(keys)
+		mustInference(t, err)
+		remove := restore
+		remove.Value = "remove"
+		if remove.Kind == "device_pools" {
+			remove.Value = `["direct jobs"]`
+		}
+		change(remove)
+		change(restore)
+		if peer.Update(ctx, reclaimed, 0, &stale) == nil || peer.Update(ctx, reclaimed, reclaimed.Until, nil) == nil {
+			t.Fatal("restoring owner assignment revived lease", restore.Kind)
+		}
+		rows, err := client.QueueChanges(ctx, j.Pool, int64(65+2*i))
+		mustInference(t, err)
+		if len(rows) != 1 || rows[0].Revision != int64(66+2*i) {
+			t.Fatal("owner withdrawal lost queue progress", restore.Kind, len(rows))
+		}
+		fence := reclaimed.Fence
+		reclaimed, err = peer.Claim(ctx, j.Pool, next())
+		mustInference(t, err)
+		if reclaimed.Job != j || reclaimed.Fence != fence+1 {
+			t.Fatal("owner withdrawal failed to advance fence")
+		}
+	}
 	_, err = client.DeviceJobStatus(ctx, origin.database, j.ID, true)
 	mustInference(t, err)
 	j = previous

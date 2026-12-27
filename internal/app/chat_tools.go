@@ -21,7 +21,7 @@ type chatTool struct {
 
 // Read-only tools may be rerun if the owner crashes before the result is committed.
 var chatTools = []chatTool{
-	{"knowledge", "Read the Apparat handbook or list available sources. Use this first for procedures and troubleshooting. For mesh routes, bridge reachability or retirement read knowledge/apparat/nodes/troubleshooting. For worker setup read knowledge/apparat/nodes/how-to-add-a-node. For offline owners or missing replies read knowledge/apparat/queues/recovery. Use cursor for project pages.", []string{"operation", "path", "cursor"}, readKnowledge},
+	{"knowledge", "Read the Apparat handbook or list available sources. Use this first for procedures and troubleshooting. For mesh routes, bridge reachability or retirement read knowledge/apparat/nodes/troubleshooting. For worker setup read knowledge/apparat/nodes/how-to-add-a-node. For direct-hash-text leases or pool assignments read knowledge/apparat/queues. For offline owners or missing replies read knowledge/apparat/queues/recovery. Use cursor for project pages.", []string{"operation", "path", "cursor"}, readKnowledge},
 	decisionTool,
 	{"terminal_open", "When the selected terminal has ended, call this tool alone to open and select a fresh shell on the same host (host-account shell in global chat). After it succeeds, continue with terminal_command.", nil, nil},
 	{"terminal_screen", "Request the current chat terminal screen from its host. Call this tool alone.", nil, nil},

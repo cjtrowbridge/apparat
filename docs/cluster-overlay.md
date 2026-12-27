@@ -155,7 +155,7 @@ From outside the LAN with Wi-Fi disabled, test the approved address and port, th
 
 ## Targeted hash jobs
 
-A requester sends a stable job ID to its pinned owner over direct HTTPS or the authenticated tunnel. An enrolled worker polls that owner separately and signs the hash result. The requester can lose its relay without changing the executor or owner. Reconnect to the same owner and inspect the same ID. An earlier local observation cannot establish current progress. See [device job recovery](api.md#direct-device-jobs) for permissions, lease expiry and retries.
+A requester sends a stable job ID to its pinned owner over direct HTTPS or the authenticated tunnel. An enrolled worker polls that owner separately and signs the hash result. The requester can lose its relay without changing the executor or owner. Reconnect to the same owner and inspect the same ID. An earlier local observation cannot establish current progress. If the owner or executor lost its required pool assignment, a replacement route cannot revive the lease. After re-enrollment the executor must poll again. See [device job recovery](api.md#direct-device-jobs) for permissions, lease expiry and retries.
 
 ### Reading Cluster Status
 

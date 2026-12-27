@@ -383,7 +383,11 @@ func TestWithdrawalAcrossWindow(t *testing.T) {
 		_, err = tx.ExecContext(ctx, "UPDATE pool_tasks SET lease_until=lease_until+1 WHERE id='one'")
 		check(err)
 	}
-	check(expireDirectLeases(ctx, tx, identity.PolicyEdit{Cluster: "c", Pool: "p", Target: "executor"}))
+	changed, err := expireDirectLeases(ctx, tx, identity.PolicyEdit{Cluster: "c", Pool: "p", Target: "executor", Service: DirectHash})
+	check(err)
+	if !changed {
+		t.Fatal("neither lease expired")
+	}
 	var count, first, last int
 	check(tx.QueryRowContext(ctx, "SELECT count(*),min(revision),max(revision) FROM pool_queue_events").Scan(&count, &first, &last))
 	if count != 2 || first != 64 || last != 65 {

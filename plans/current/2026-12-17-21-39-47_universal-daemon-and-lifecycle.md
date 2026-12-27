@@ -808,3 +808,7 @@ M1, M7, V14 · [Published migration replay](../../journal/2026-12-27.md#02128-de
 V08, V14 and V15 · [R720 recovery with four queue states](../../journal/2026-12-27.md#r720-recovery-with-four-queue-states) passed on both actual hosts using private workers and synthetic jobs, including a stopped job across replacement. Continue to require the coordinated production upgrade and quorum checks.
 
 M5 and M7, V15 · [Active transit deferral](../../journal/2026-12-27.md#voluntary-shutdown-with-a-live-relay-stream) covers managed and legacy preparation. A failed voter agreement restored forwarding. This addresses active traffic, with idle alternate-path checks and live coordinated deployment still required.
+
+V15 · [0.2.129 delivery](../../journal/2026-12-27.md#02129-delivery-and-isolated-worker-recovery) passed with queue continuity and both isolated R720 rehearsals. The Pixel reached Steam Machine while Chromebase was unavailable. The live relay pair and R720s remain on earlier versions. Keep the physical gate open.
+
+V08, V14 and V15 · [Relay binary compatibility and executor readmission](../../journal/2026-12-27.md#relay-binary-compatibility-and-executor-readmission) covered both installed desktop predecessors, two-way status, clean shutdown and a synthetic store across replacement and reversal. Distributed recovery remains open.

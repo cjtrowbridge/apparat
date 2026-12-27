@@ -9,6 +9,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"maps"
 	"slices"
 	"strconv"
 
@@ -135,9 +136,6 @@ func applyEdit(ctx context.Context, tx *sql.Tx, e identity.PolicyEdit) error {
 			query = "DELETE FROM " + table + " WHERE cluster=? AND pool=? AND " + column + "=? AND service=?"
 		}
 		result, err = tx.ExecContext(ctx, query, e.Cluster, e.Pool, e.Target, e.Service)
-		if err == nil && e.Kind == "pool_service" && e.Value == "remove" && e.Service == DirectHash {
-			err = expireDirectLeases(ctx, tx, e)
-		}
 	default:
 		return errors.New("unknown policy edit")
 	}
@@ -175,8 +173,7 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	}
 	db.policyMu.Lock()
 	defer db.policyMu.Unlock()
-	expire := p.Edit.Kind == "pool_service" && p.Edit.Value == "remove" && p.Edit.Service == DirectHash
-	if expire || p.Edit.Kind == "pool_history" {
+	if changesLeaseAssignments(p.Edit) || p.Edit.Kind == "pool_history" {
 		db.queueMu.Lock()
 		defer db.queueMu.Unlock()
 	}
@@ -262,6 +259,10 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	if signer != nil && domain.RetiredPool(p.Edit.Pool) {
 		return empty, errors.New("personal pool is retired")
 	}
+	withdrawals, err := leaseWithdrawals(ctx, tx, p.Edit, worker)
+	if err != nil {
+		return empty, err
+	}
 	if db.managed && p.Edit.Kind == "update_worker" && p.Edit.Target == worker {
 		// Preserve ordered policy history without activating the old binary updater.
 		_, err = tx.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime VALUES('managed_update_requested',?,0)", p.Edit.ID)
@@ -276,12 +277,20 @@ func (db *DB) recordPolicy(ctx context.Context, event PolicyEvent, signer *ident
 	if err != nil {
 		return empty, err
 	}
-	var affected map[queueView]int64
-	if expire {
-		affected, err = poolHeads(ctx, tx, p.Edit.Cluster, p.Edit.Pool)
+	affected := make(map[queueView]int64)
+	for _, removal := range withdrawals {
+		changed, err := expireDirectLeases(ctx, tx, removal)
 		if err != nil {
 			return empty, err
 		}
+		if !changed {
+			continue
+		}
+		heads, err := poolHeads(ctx, tx, removal.Cluster, removal.Pool)
+		if err != nil {
+			return empty, err
+		}
+		maps.Copy(affected, heads)
 	}
 	err = db.commitView(ctx, tx)
 	if err != nil {
