@@ -280,3 +280,36 @@ func TestLandscapeChatKeyboard(t *testing.T) {
 		}
 	}
 }
+
+func TestWorkspaceTerminalFailure(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		g := renderedChatFixture(t, width, "p")
+		w := &g.projects.workspace
+		for _, op := range []string{"screen", "history", "input"} {
+			*w = workspacePanel{id: "p", mode: "terminal-session", runID: "first", terminalDraft: "draft", report: "prior"}
+			if op == "history" {
+				w.mode = "terminal-history"
+			}
+			q := domain.WorkspaceRequest{Action: "terminal-" + op, ProjectID: "p", ID: "first"}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			old := g.terminalOutput
+			if old == nil {
+				t.Fatal("missing initial output")
+			}
+			g.applyWorkspace(&workspaceReply{request: q, err: errors.New("local operation unavailable")})
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			if old.current() || g.terminalOutput != nil || w.report == "" || w.report == "local operation unavailable" || w.terminalDraft != "draft" || g.projects.pending != nil {
+				t.Fatal("failed operation exposed stale output or replayed input", width, op)
+			}
+			q.Action = "terminal-screen"
+			g.applyWorkspace(&workspaceReply{request: q, view: domain.WorkspaceView{Detail: "Running", Report: "fresh"}})
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			if g.terminalOutput == nil || old.current() || w.report != "fresh" || w.terminalDraft != "draft" {
+				t.Fatal("refresh lost draft or reused selection", width, op)
+			}
+		}
+	}
+}

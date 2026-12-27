@@ -210,7 +210,7 @@ The embedded gallery starts with one 48-unit toolbar containing STMPCK, the star
 
 - `provider_jobs.go`: Polls host setup jobs, presents device codes, and selects registered remote checkouts.
 
-- `workspace_terminal.go`: Routes terminal lifecycle, controller handoff and bounded input via workspace operations.
+- `workspace_terminal.go`: Routes terminal lifecycle, controller handoff and bounded input via workspace operations. Failed reads display recovery guidance outside the copyable transcript. TestWorkspaceTerminalFailure checks draft retention and fresh output after retry.
 
 - `workspace_tasks.go`: Presents project tasks, artifacts and local chat in the workspace detail pane. acknowledgePost consumes only the submitted text and matching attachment after a successful agent-post or post. TestProjectDraftDuringPost in chat_context_picker_test.go simulates a timeout and a later reply with and without new edits. Only verified local run details offer deletion. The review action focuses the button without approving deletion. TestTaskOutputControls covers the two layouts and stale requests.
 

@@ -100,9 +100,11 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-02125"></a>
 
-### Stage 0 audit through 0.2.136
+### Stage 0 audit through 0.2.137
 
-[Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) verified Linux mixed availability and independent saves in isolated trials. [Save guidance](../../journal/2026-12-27.md#editor-save-recovery-guidance) passed widget tests. Packaged rendering remains open.
+[Two Project shells](../../journal/2026-12-27.md#two-project-shells-on-02137) checked independent Linux owners, interrupted sessions and retained output using disposable projects. Failure guidance and clean history need a packaged repeat.
+
+[Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) verified Linux mixed availability and independent saves in isolated trials. [Save guidance](../../journal/2026-12-27.md#editor-save-recovery-guidance) passed widget tests. [0.2.137 delivery and two-owner recovery](../../journal/2026-12-27.md#02137-delivery-and-two-owner-recovery) verified both Linux layouts, installed packages and worker continuity. Android showed local results with a locked identity.
 
 [0.2.136 delivery and preserved worker state](../../journal/2026-12-27.md#02136-delivery-and-preserved-worker-state) confirmed all five artifacts. [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) verified the installed worker in isolation. Both relays answered from Azula, and the phone still required biometric sign-in.
 
@@ -301,7 +303,7 @@ On 0.2.19 a fresh trial chat completed one control turn on the original bridge. 
 
 ### Stage 0 service coverage on 0.2.17
 
-The original 0.2.17 matrix below includes follow-up through 0.2.136. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
+The original 0.2.17 matrix below includes follow-up through 0.2.137. The [attached Linux check](../../journal/2026-12-24.md#mixed-linux-display-and-route-qualification) distinguished retained usage from current contact. The table separates isolated tests from physical observations. A relay accepting TCP connections cannot establish that a particular UI operation used that relay.
 
 | Service | Demonstrated behavior | Remaining proof |
 | --- | --- | --- |

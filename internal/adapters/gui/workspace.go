@@ -225,6 +225,10 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 			}
 		}
 		w.report = r.err.Error()
+		if strings.HasPrefix(r.request.Action, "terminal-") {
+			g.terminalOutput = nil
+			w.report = workspaceTerminalFailure(r.request.Action, r.err)
+		}
 		if r.request.Action == "save" {
 			w.report = documentSaveFailure(r.request.ProjectID, r.err)
 		}

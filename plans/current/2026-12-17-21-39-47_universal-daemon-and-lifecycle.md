@@ -854,3 +854,5 @@ Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmis
 M0 V04, V09 and V15 · [0.2.136 delivery and preserved worker state](../../journal/2026-12-27.md#02136-delivery-and-preserved-worker-state) and [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) verified restart and observer agreement with the installed destination executable in an isolated root.
 
 [Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. V20 covered attached Linux Projects and Files with alternating availability. Android and the other child surfaces remain open.
+
+[0.2.137 delivery and two-owner recovery](../../journal/2026-12-27.md#02137-delivery-and-two-owner-recovery). V20 verified display release and reattachment, two owner pins and save recovery on the attached Linux client.

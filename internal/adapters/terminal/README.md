@@ -10,7 +10,7 @@ Global chats open and recover Linux host-account PTYs under a separate device-sc
 
 - `terminal_linux_test.go`: Exercises the isolated PTY through the same session actions used by the GUI.
 
-- `history.go`: Persists terminal bytes in numbered chunks under the session's private directory.
+- `history.go`: Persists terminal bytes in numbered chunks under the session's private directory. Retained text omits Bash bracketed-paste mode switches even across page and chunk boundaries. TestTerminalPasteHistory checks the raw byte cursors and literal lookalikes.
 
 Chat-scoped workspace actions use the `chat-terminal-` prefix and require a canonical chat session ID in `Thread`. The host stores these sessions under the user and project terminal directory in `chats/<thread>/<terminal>`. The original project terminal actions retain their existing directories. Each scope has independent paging, live control and retained screens.
 

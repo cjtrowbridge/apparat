@@ -1314,3 +1314,5 @@ Stage 0.4–0.8 · [0.2.136 delivery and preserved worker state](../../journal/2
 Stage 0.4–0.5 · V09 · [Two physical observers after rapid readmission](../../journal/2026-12-27.md#two-physical-observers-after-rapid-readmission) agreed in both directions through private SSH with a simulated registry.
 
 [Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. Stage 0.5 and 0.7 covered two Linux owners through isolated forwards. Check compact save recovery before accepting this editor case. Live mesh acceptance remains open.
+
+[0.2.137 delivery and two-owner recovery](../../journal/2026-12-27.md#02137-delivery-and-two-owner-recovery). Stage 0.5–0.8 verified released files, retained records, both network controls and packaged Linux editor recovery. Android identity was locked. Keep the physical gate open.

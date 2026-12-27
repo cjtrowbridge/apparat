@@ -17,6 +17,12 @@ import (
 const chunkSize = 32768
 const chunkLimit = 256
 
+// Readline toggles bracketed paste around each prompt. Keep literal printable text.
+const pasteOn = "\x1b[?2004h"
+const pasteOff = "\x1b[?2004l"
+
+var pasteModes = strings.NewReplacer(pasteOn, "", pasteOff, "")
+
 type scrollback struct {
 	dir    string
 	offset int64
@@ -81,10 +87,10 @@ func readOutput(dir, cursor string) (string, string, error) {
 	if end <= first*chunkSize {
 		return "End of retained output", "", nil
 	}
-	// Read up to three preceding bytes to detect a character spanning the
-	// page boundary. A read can cross at most one storage chunk boundary.
+	// Look back far enough to keep a UTF-8 rune or paste switch on one
+	// page. A read can cross at most one storage chunk boundary.
 	start := max(first*chunkSize, end-4096)
-	base := max(first*chunkSize, start-(utf8.UTFMax-1))
+	base := max(first*chunkSize, start-int64(len(pasteOn)-1))
 	data := make([]byte, end-base)
 	for pos := base; pos < end; {
 		size := min(end-pos, chunkSize-pos%chunkSize)
@@ -99,7 +105,14 @@ func readOutput(dir, cursor string) (string, string, error) {
 		}
 		pos += size
 	}
+	// A split switch belongs entirely to the preceding page, like a split rune.
+	window := string(data)
 	for pos := base; pos < start; pos++ {
+		tail := window[pos-base:]
+		if (strings.HasPrefix(tail, pasteOn) || strings.HasPrefix(tail, pasteOff)) && pos+int64(len(pasteOn)) > start {
+			start = pos + int64(len(pasteOn))
+			break
+		}
 		_, size := utf8.DecodeRune(data[pos-base:])
 		if pos+int64(size) > start {
 			start = pos + int64(size)
@@ -112,7 +125,7 @@ func readOutput(dir, cursor string) (string, string, error) {
 			return r
 		}
 		return -1
-	}, string(data[start-base:]))
+	}, pasteModes.Replace(window[start-base:]))
 	next := ""
 	if start > first*chunkSize {
 		next = strconv.FormatInt(start, 10)

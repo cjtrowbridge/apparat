@@ -36,6 +36,8 @@ A change of conversation clears the selection. A timeout keeps the draft and sel
 
 ### Terminals and subscriptions
 
+In **Projects → Terminal**, a failed screen read or history request clears the copy selection. Choose **Refresh screen** to check the session. For a history error, go back and reopen **Retained output**. If input delivery is uncertain, check what ran before sending anything again. Updated owners omit Bash bracketed-paste mode switches from retained text while keeping the original stored bytes.
+
 An isolated Linux terminal host needs Bubblewrap with user namespaces, prlimit and a working systemd user manager. Its shell sees the checkout read-only, private temporary storage and a separate network namespace. Only one device controls a session. Other devices belonging to that user can view it and explicitly take control. Android can operate a Linux terminal. Reopening a running terminal resumes its screen. After the process ends, the owner retains the last screen and up to 8 MiB of recent output per session. History reads backward in pages of up to 4 KiB of source data. Valid UTF-8 characters stay together across pages and storage chunks. History filters control characters except tabs and newlines. Use the screen view for full-screen programs. Retiring old session directories is an operator responsibility.
 
 With updated peers, workers recheck access every two seconds even during idle periods. An explicit denial clears the watched directory or terminal and discards a pending reply. After access returns, reopen the directory or session. A connection failure alone does not signal revocation. Older workers may only close the connection.

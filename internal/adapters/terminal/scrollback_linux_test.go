@@ -147,3 +147,29 @@ func TestTerminalFullScreen(t *testing.T) {
 		t.Fatal("checkout changed")
 	}
 }
+
+func TestTerminalPasteHistory(t *testing.T) {
+	for split := 1; split < len(pasteOn); split++ {
+		b := scrollback{dir: t.TempDir()}
+		prefix := strings.Repeat("a", chunkSize-split)
+		suffix := strings.Repeat("b", 4096-len(pasteOff)+split)
+		data := "literal [?2004h" + pasteOn
+		_, err := b.Write([]byte(prefix + pasteOff + suffix + data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		cursor := strconv.Itoa(len(prefix) + len(pasteOff) + len(suffix))
+		page, next, err := readOutput(b.dir, cursor)
+		if err != nil || page != suffix || next != strconv.Itoa(len(prefix)+len(pasteOff)) {
+			t.Fatal("split prompt", split, err)
+		}
+		older, _, err := readOutput(b.dir, next)
+		if err != nil || older != strings.Repeat("a", 4096-len(pasteOff)) {
+			t.Fatal("older page", split, err)
+		}
+		last, _, err := readOutput(b.dir, "")
+		if err != nil || !strings.HasSuffix(last, "literal [?2004h") {
+			t.Fatal("literal changed", split, err)
+		}
+	}
+}

@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"errors"
 	"strings"
 	"time"
 
@@ -13,8 +14,23 @@ import (
 	"github.com/ebitenui/ebitenui/widget"
 )
 
+func workspaceTerminalFailure(action string, err error) string {
+	if errors.Is(err, domain.ErrWorkerDenied) {
+		return err.Error()
+	}
+	switch action {
+	case "terminal-screen":
+		return "Could not read the terminal. Check the owner connection and choose Refresh screen."
+	case "terminal-history":
+		return "Could not read retained output. Go back and reopen Retained output."
+	case "terminal-input":
+		return "Input delivery unknown. Refresh the screen before sending anything again."
+	}
+	return err.Error()
+}
+
 func (g *Game) terminalScreen(c *widget.Container, w *workspacePanel) {
-	if w.mode == "terminal-session" || w.mode == "terminal-history" {
+	if !w.chatError && (w.mode == "terminal-session" || w.mode == "terminal-history") {
 		id := terminalOutputID{chat: modelAddress{project: w.id}, session: w.runID, page: w.mode}
 		if w.mode == "terminal-history" {
 			id.cursor = w.cursor
