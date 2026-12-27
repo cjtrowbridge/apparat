@@ -17,23 +17,23 @@ import (
 func TestMeshChatHandoff(t *testing.T) {
 	for _, pool := range []string{"Chat Pool", "Project Pool", "Client cancellation"} {
 		t.Run(pool, func(t *testing.T) {
-			exerciseChatHandoff(t, pool, false)
+			exerciseChatHandoff(t, pool, false, false)
 		})
 		if pool == "Client cancellation" {
 			continue
 		}
 		t.Run(pool+" Stop", func(t *testing.T) {
-			exerciseChatHandoff(t, pool, true)
+			exerciseChatHandoff(t, pool, true, false)
 		})
 	}
 }
 
-func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
+func exerciseChatHandoff(t *testing.T, pool string, stop, installed bool) {
 	ctx := t.Context()
 	dir := t.TempDir()
 	user := workspaceActor{person: identity.NewPersonal(dir), device: fixtureDevice(t)}
 	mustInference(t, user.person.Create("Owner", []byte("fixture password")))
-	provider := newPriorityProvider(t, "fixture", "chosen")
+	provider, ref, timeout, completed := handoffProvider(t, installed)
 	var nodes []inferenceFixture
 	var roster domain.InferenceRoster
 	for range 3 {
@@ -56,7 +56,6 @@ func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
 		_, err = node.c.Inference(ctx, domain.InferenceCommand{Operation: "status", Roster: roster})
 		mustInference(t, err)
 	}
-	ref := domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}
 	if pool == "Client cancellation" {
 		backup := addBackupRelay(t, origin, *executor, user.person, dir)
 		exerciseClientVotes(t, nodes, roster, provider, relay, backup, id, ref)
@@ -96,7 +95,7 @@ func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
 	case <-provider.entered:
 	case <-done:
 		t.Fatal("no provider start")
-	case <-time.After(10 * time.Second):
+	case <-time.After(timeout):
 		t.Fatal("provider timed out")
 	}
 	running, err := executor.p.db.InferenceRecord(ctx, job)
@@ -132,6 +131,12 @@ func exerciseChatHandoff(t *testing.T, pool string, stop bool) {
 		}
 		n.reconcileChatWork(ctx, work[0])
 		n.reconcileChatWork(ctx, work[0])
+	}
+	if installed {
+		result := completed(t, stop)
+		if !stop {
+			wantText, label = result, result
+		}
 	}
 	transcript := func() {
 		t.Helper()

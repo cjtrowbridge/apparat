@@ -267,3 +267,5 @@ Stage 0.4–0.5 · V04 and V09 · [Model setup after rapid administrator readmis
 Phase 12 · Check D · [Two observers after rapid permission changes](../../journal/2026-12-27.md#two-observers-after-rapid-permission-changes-on-02136) verified device withdrawal, administrator readmission, retry and retained cancellation in the published worker with a private registry. The R720s still run older versions.
 
 Stage 0.4–0.5 · V09 · [Two physical observers after rapid readmission](../../journal/2026-12-27.md#two-physical-observers-after-rapid-readmission) agreed in both directions through private SSH with a simulated registry.
+
+Stage 0.5, V09/V13/V15 · [Model progress without the staging cache](../../journal/2026-12-27.md#model-progress-without-the-staging-cache) verified that counters may survive without the partial file. Both R720 fixtures retained cancellation after reopening twice. Live caches were untouched.

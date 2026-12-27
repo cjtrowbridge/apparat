@@ -2657,7 +2657,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
 | 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
 | 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
-| 27 | TestChatTerminalFocus and TestTerminalControlTarget. |
+| 27 | TestChatTerminalFocus, TestTerminalControlTarget and TestChatTerminalPicker. |
 | 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
 
 ## PR-19.scroll · Read retained terminal output

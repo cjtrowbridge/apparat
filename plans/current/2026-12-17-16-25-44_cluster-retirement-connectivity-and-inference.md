@@ -1316,3 +1316,25 @@ Stage 0.4–0.5 · V09 · [Two physical observers after rapid readmission](../..
 [Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. Stage 0.5 and 0.7 covered two Linux owners through isolated forwards. Check compact save recovery before accepting this editor case. Live mesh acceptance remains open.
 
 [0.2.137 delivery and two-owner recovery](../../journal/2026-12-27.md#02137-delivery-and-two-owner-recovery). Stage 0.5–0.8 verified released files, retained records, both network controls and packaged Linux editor recovery. Android identity was locked. Keep the physical gate open.
+
+[0.2.138 delivery and retained terminal output](../../journal/2026-12-27.md#02138-delivery-and-retained-terminal-output). Stage 0.5–0.8 confirmed artifact delivery, worker records, relay controls and packaged Project terminal recovery. Android remained at biometric authentication. Keep the physical gate open.
+
+- [x] Stage 0.4 and 0.6, V04/V14. Extend TestStaleOwnerParticipation with a client-owned submission before the restored voter starts its watcher. Exercise duplicate submissions, readback, isolation, changed membership, restart and one provider result. Repeat with the restored voter removed. Use generated identities only.
+
+Stage 0.4 and 0.6 · [Client submissions before voter reconciliation](../../journal/2026-12-27.md#client-submissions-before-voter-reconciliation) passed on the Pixel 4a, Chromebase and Steam Machine. Each used generated workers. The active voter completed once after agreement and the withdrawn voter never started. Live provider counts remain separate.
+
+Stage 0.4 and 0.6, V04/V14 · [Restored voter over pinned HTTPS](../../journal/2026-12-27.md#restored-voter-over-pinned-https) passed on the same three devices. Direct submit, relay retry and direct result used independent test networks and fresh listeners. Locked relay and wrong device checks failed closed.
+
+- [x] Stage 0.6, V08 · Count native model requests during the controlled Global and Project relay interruptions using an opt-in installed provider. Delay the first streaming response before the interruption. Require one request per attempt and verify Stop separately from completion. Use private generated roles only.
+
+Stage 0.6 and V08 · [Installed model under controlled relay interruption](../../journal/2026-12-27.md#installed-model-under-controlled-relay-interruption) verified one native request each for Global and Project completion and Stop on the P40. Relay loss and worker address changes used isolated fixtures. Production counts remain open.
+
+Stage 0.4–0.6, V04/V08. Exercise a submitter, device-only relay, session home, executor and third voter in five separate Linux installations on different hosts. Use temporary namespaces, private socket forwards, generated identities, signed fixture relay grants and a counted provider. Compare sealed claims and outputs after interruption. Keep the independent hardware and installed topology gates separate.
+
+Stage 0.4–0.6 · [Five separate queue hosts in both directions](../../journal/2026-12-27.md#five-separate-queue-hosts-in-both-directions). The sender, transit device, Global home, executor and third worker ran on different hosts. Two initial connection failures preceded six passing scenarios. The signed production path, its provider counts and endpoint change remain separate.
+
+Stage 0.4–0.8, V07/V08/V15/V23 · [Sustained reads after recovery on both relays](../../journal/2026-12-27.md#sustained-reads-after-recovery-on-both-relays) verified 940 additional protected reads after controlled lock. [Five-host verification and installed service inventory](../../journal/2026-12-27.md#five-host-verification-and-installed-service-inventory) confirmed each running release. [Handbook replay on 0.2.138](../../journal/2026-12-27.md#handbook-replay-on-02138) passed 18/19 on the installed 27B model. Global lease advice varied even after correct retrieval. Current owner fencing passed three race rounds. Keep physical endpoint migration, installed counts and fleet qualification open.
+
+Stage 0.5, V09/V13/V15 · [Signed update previews on four installations](../../journal/2026-12-27.md#signed-update-previews-on-four-installations) checked activation eligibility without stopping a service. [Model progress without the staging cache](../../journal/2026-12-27.md#model-progress-without-the-staging-cache) preserved interrupted and cancelled attempts across the isolated version change. The production upgrade and endpoint gates remain open.
+
+Phase 11C, Stage 0.5–0.7 and V20 · [Two attached Global terminal displays](../../journal/2026-12-27.md#two-attached-global-terminal-displays-on-02138) verified two-way local shell input, interruption and one display exiting. [Split chat control checks](../../journal/2026-12-27.md#split-chat-control-checks) cover session and worker choices in both layouts. Authenticated Android and the physical gate remain open.

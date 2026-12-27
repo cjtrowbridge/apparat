@@ -856,3 +856,21 @@ M0 V04, V09 and V15 · [0.2.136 delivery and preserved worker state](../../journ
 [Two physical project owners](../../journal/2026-12-27.md#two-physical-project-owners-on-02136) on 0.2.136. V20 covered attached Linux Projects and Files with alternating availability. Android and the other child surfaces remain open.
 
 [0.2.137 delivery and two-owner recovery](../../journal/2026-12-27.md#02137-delivery-and-two-owner-recovery). V20 verified display release and reattachment, two owner pins and save recovery on the attached Linux client.
+
+[0.2.138 delivery and retained terminal output](../../journal/2026-12-27.md#02138-delivery-and-retained-terminal-output). V20 verified attached Linux Project terminal reads and recovery with two worker restarts.
+
+V04 and V14 · [Client submissions before voter reconciliation](../../journal/2026-12-27.md#client-submissions-before-voter-reconciliation) passed on the Pixel 4a, Chromebase and Steam Machine. Each used generated workers. The active voter completed once after agreement and the withdrawn voter never started. Live provider counts remain separate.
+
+Stage 0.4 and 0.6, V04/V14 · [Restored voter over pinned HTTPS](../../journal/2026-12-27.md#restored-voter-over-pinned-https) passed on the same three devices. Direct submit, relay retry and direct result used independent test networks and fresh listeners. Locked relay and wrong device checks failed closed.
+
+Stage 0.6 and V08 · [Installed model under controlled relay interruption](../../journal/2026-12-27.md#installed-model-under-controlled-relay-interruption) verified one native request each for Global and Project completion and Stop on the P40. Relay loss and worker address changes used isolated fixtures. Production counts remain open.
+
+V04 and V08 · [Five separate queue hosts in both directions](../../journal/2026-12-27.md#five-separate-queue-hosts-in-both-directions). All three workers agreed after loss of fixture transit, duplicate admission and repeated Stop. Physical reboot with outstanding work remains open.
+
+Stage 0.4–0.8, V07/V08/V15/V23 · [Sustained reads after recovery on both relays](../../journal/2026-12-27.md#sustained-reads-after-recovery-on-both-relays) verified 940 additional protected reads after controlled lock. [Five-host verification and installed service inventory](../../journal/2026-12-27.md#five-host-verification-and-installed-service-inventory) confirmed each running release. [Handbook replay on 0.2.138](../../journal/2026-12-27.md#handbook-replay-on-02138) passed 18/19 on the installed 27B model. Global lease advice varied even after correct retrieval. Current owner fencing passed three race rounds. Keep physical endpoint migration, installed counts and fleet qualification open.
+
+V09, V13–15 and Stage 0.5 · Check the signed updater preview on installed Linux layouts. Compare the offline recovery inventory against model transfer storage. On a disposable worker check active and cancelled receipts through checkpoint, offline rehearsal and restart with the cache absent. Keep stopped-state proof separate from the live inventory estimate.
+
+Stage 0.5, V09/V13/V15 · [Signed update previews on four installations](../../journal/2026-12-27.md#signed-update-previews-on-four-installations) verified the managed path on Chromebase and refusal on the three standalone layouts. [Model progress without the staging cache](../../journal/2026-12-27.md#model-progress-without-the-staging-cache) verified the stopped snapshots and two private restarts per host.
+
+Phase 11C, Stage 0.5–0.7 and V20 · [Two attached Global terminal displays](../../journal/2026-12-27.md#two-attached-global-terminal-displays-on-02138) verified two-way local shell input, interruption and one display exiting. [Split chat control checks](../../journal/2026-12-27.md#split-chat-control-checks) cover session and worker choices in both layouts. Authenticated Android and the physical gate remain open.

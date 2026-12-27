@@ -10,10 +10,13 @@ import (
 	"image"
 	"io"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -309,6 +312,86 @@ func TestWorkspaceTerminalFailure(t *testing.T) {
 			renderNavigation(g)
 			if g.terminalOutput == nil || old.current() || w.report != "fresh" || w.terminalDraft != "draft" {
 				t.Fatal("refresh lost draft or reused selection", width, op)
+			}
+		}
+	}
+}
+
+func TestChatTerminalPicker(t *testing.T) {
+	for _, project := range []string{"", "p"} {
+		for _, width := range []int{360, 390, 720, 1280} {
+			g := renderedChatFixture(t, width, project)
+			store := &terminalControlRecorder{planningTestStore: attachPlanningTestStore(g)}
+			g.runtimeInfo.Queries = store
+			a, pane := g.currentChatTerminal()
+			pane.view = "split"
+			for _, hosts := range []bool{false, true} {
+				if hosts && project != "" {
+					continue
+				}
+				pane.hosts, pane.chooser = hosts, !hosts
+				const id = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+				first := domain.WorkspaceChoice{ID: "01ARZ3NDEKTSV4RRFFQ69G5FAW", Label: "01ARZ3NDEKTSV4RRFFQ69G5FAW · Ended"}
+				last := domain.WorkspaceChoice{ID: id, Label: id + " · Running"}
+				action, target, arg := "chat-terminal-screen", id, "select"
+				if hosts {
+					first.Label = "First worker / Short project"
+					last.Label = "Second worker / Long-project-name-without-any-spaces"
+					action, target, arg = "chat-terminal-bind", "", id
+				}
+				pane.choices = []domain.WorkspaceChoice{first, last}
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				if project != "" {
+					checkProjectBarFocus(t, g, "Refresh conversation")
+				}
+				if g.planning.meter.GetWidget().Rect.Overlaps(g.planning.pttSlot.Rect) {
+					t.Errorf("meter %v overlaps PTT %v", g.planning.meter.GetWidget().Rect, g.planning.pttSlot.Rect)
+				}
+				checkProjectBarFocus(t, g, first.Label)
+				g.moveFocus(image.Pt(0, 1))
+				renderNavigation(g)
+				focus := g.nav.target
+				if focusLabel(focus.w) != last.Label || focus.pane == nil {
+					t.Fatalf("missing next choice at %d project=%v hosts=%v", width, project != "", hosts)
+				}
+				b := focus.w.(*widget.Button)
+				if strings.Join(strings.Fields(b.Text().Label), "") != strings.Join(strings.Fields(last.Label), "") {
+					t.Fatal("terminal choice lost text")
+				}
+				w, h := b.PreferredSize()
+				r := b.GetWidget().Rect
+				if w > g.terminalPaneWidth(a, pane) || r.Dy() < max(44, h) || !r.In(focus.pane.ViewRect().Inset(-1)) {
+					t.Errorf("choice %d×%d at %v outside %v", w, h, r, focus.pane.ViewRect())
+				}
+				if width == 360 && hosts {
+					g.tabScroll.ScrollLeft = 0
+					g.scrollTabStripBy(-80)
+					renderNavigation(g)
+					if g.tabScroll.ScrollLeft <= 0 {
+						t.Fatal("terminal chooser blocked the overflowing tab strip")
+					}
+				}
+				path := os.Getenv("APPARAT_PICKER_PNG")
+				if path != "" && os.Getenv("APPARAT_PICKER_CASE") == fmt.Sprintf("%d-%s-%t", width, project, hosts) {
+					capture := &inventoryCapture{g: g, path: path}
+					err := ebiten.RunGame(capture)
+					if err != nil || capture.err != nil {
+						t.Fatal(err, capture.err)
+					}
+					return
+				}
+				store.calls = 0
+				g.activateFocus()
+				event.ExecuteDeferred()
+				if pane.pending == nil {
+					t.Fatal("no terminal choice request")
+				}
+				<-pane.pending
+				pane.pending = nil
+				if store.calls != 1 || store.request.Action != action || store.request.ID != target || store.request.Argument != arg {
+					t.Fatal("terminal choice changed during activation")
+				}
 			}
 		}
 	}

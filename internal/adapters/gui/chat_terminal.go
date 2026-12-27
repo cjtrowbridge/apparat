@@ -324,22 +324,25 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 	if t.notice != "" {
 		c.AddChild(g.chatTerminalLabel(a, t, t.notice))
 	}
+	choice := func(label string, activate func()) {
+		g.chatPaneButton(c, g.terminalPaneWidth(a, t), label, activate)
+	}
 	if t.hosts {
 		for _, p := range t.choices {
-			g.projectButton(c, p.Label, func() {
+			choice(p.Label, func() {
 				g.requestChatTerminal(a, t, "bind", "", p.ID)
 			})
 		}
 		return
 	}
 	if a.project == "" && t.host == "" && t.notice != "" {
-		g.projectButton(c, "Choose worker terminal host", func() {
+		choice("Choose worker terminal host", func() {
 			g.requestChatTerminal(a, t, "hosts", "", "")
 		})
 	}
 	if t.chooser {
 		if localHostTerminalAvailable(a, t) {
-			g.projectButton(c, "New local host-account terminal", func() {
+			choice("New local host-account terminal", func() {
 				id, err := domain.NewID(time.Now(), nil)
 				if err == nil {
 					g.requestChatTerminal(a, t, "start", id, "host-account")
@@ -347,7 +350,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 			})
 		}
 		for _, item := range t.choices {
-			g.projectButton(c, item.Label, func() {
+			choice(item.Label, func() {
 				t.chooser = false
 				t.selected, t.screen, t.state, t.environment = item.ID, "", "", ""
 				g.requestChatTerminal(a, t, "screen", item.ID, "select")
@@ -355,7 +358,7 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 			})
 		}
 		if t.cursor != "" {
-			g.projectButton(c, "More sessions", func() {
+			choice("More sessions", func() {
 				g.requestChatTerminal(a, t, "list", "", t.cursor)
 			})
 		}
@@ -364,17 +367,17 @@ func (g *Game) chatTerminalContent(c *widget.Container, a modelAddress, t *chatT
 	if t.readingHistory {
 		g.terminalTranscript(c, terminalOutputID{chat: a, session: t.selected, host: t.host, environment: t.environment, page: "history", cursor: t.historyCursor}, t.history)
 		for _, task := range g.terminalHistoryTasks() {
-			g.projectButton(c, task.Name, task.open)
+			choice(task.Name, task.open)
 		}
 		return
 	}
 	if t.controls {
-		g.projectButton(c, "Back to terminal", func() {
+		choice("Back to terminal", func() {
 			t.controls = false
 			g.layoutDirty = true
 		})
 		for _, key := range g.terminalKeyActions() {
-			g.projectButton(c, key.Name, key.open)
+			choice(key.Name, key.open)
 		}
 		return
 	}

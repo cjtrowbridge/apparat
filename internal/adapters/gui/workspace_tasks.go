@@ -242,7 +242,7 @@ func (g *Game) taskChatScreen(c *widget.Container, w *workspacePanel) {
 			c.AddChild(bubbles)
 		}
 		if w.agentThread && !w.chatDraft {
-			g.projectButton(bubbles, "Refresh conversation", func() {
+			g.chatPaneButton(bubbles, g.chatPaneWidth()-scrollbarGutter, "Refresh conversation", func() {
 				g.workspaceRequest("chat")
 			})
 		}

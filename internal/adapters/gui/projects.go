@@ -207,6 +207,18 @@ func (g *Game) projectButton(c *widget.Container, label string, click func(), op
 	c.AddChild(button)
 	return button
 }
+
+// A split pane can change width while a button has focus. Keep its original
+// caption as the focus label and reserve horizontal padding before wrapping.
+func (g *Game) chatPaneButton(c *widget.Container, width int, label string, activate func()) {
+	padding := *g.theme.ButtonTheme.TextPadding
+	if width < 152 {
+		padding.Left, padding.Right = 4, 4
+	}
+	caption := wrapSelectorLabel(label, *g.theme.ButtonTheme.TextFace, max(1, width-padding.Dx()))
+	g.projectButton(c, caption, activate, widget.ButtonOpts.TextPadding(&padding)).GetWidget().CustomData = label
+}
+
 func (g *Game) projectInput(c *widget.Container, label, initial string, changed func(string)) *widget.TextInput {
 	row := g.formFieldRow(c, label)
 	field := g.editorForLayout(label, func() *widget.TextInput {

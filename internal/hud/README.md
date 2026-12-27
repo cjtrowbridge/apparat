@@ -113,3 +113,5 @@ The Verify row in content.go describes contributor checks requiring a developmen
 The Cluster inference tables keep attempt source and byte counts in the destination cell as read-only text. Progress updates do not add focus stops or command addresses. See TestMatrixAttemptDetails in the GUI adapter.
 
 Short Global conversations retain the session header in a scroll area and reserve the bottom row for the editor, Send and PTT. The existing actions and permission checks still own activation. Review the [controller map](../../docs/controller-map.md) for command review and terminal navigation.
+
+Project and Global split chat preserve complete terminal choices and their status across column changes. The GUI wraps labels for display and keeps the same focus name, action address and selected ID. Verify with TestChatTerminalPicker and the shared directional navigation checks.

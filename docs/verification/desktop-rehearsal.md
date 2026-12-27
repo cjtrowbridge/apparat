@@ -32,6 +32,14 @@ The [script guide](../../scripts/README.md) describes inspection, signed staging
 
 The current offline selector does not migrate schemas, drain a running worker, prove access to OS secrets, authorize an automatic rollback or attest external dependencies. Complete these gates before production adoption.
 
+### Model progress after a checkpoint
+
+The recovery tool excludes the node's cache and logs. It preserves transfer records in SQLite. The completed byte count describes the previous attempt. A restored node can show that count even when none of the partial file is available. Preserve the existing cache and provider volumes during an in-place update. Budget for a full transfer if the cache is lost.
+
+1. Use a disposable worker on an isolated network. Record the device fingerprint, active and cancelled setup IDs, revisions, sources, counters and admission receipts. Stop the worker and create a checkpoint. Rehearse the checkpoint offline and check that the database retains the same records while the cache is absent. Keep the restored copy offline.
+2. Set aside only the disposable worker's cache and start the original fixture. Verify that active attempts become Interrupted with a newer revision. Check that the original IDs and counters remain intact, cancelled attempts stay cancelled and the worker starts no replacement transfer.
+3. After another clean restart, compare the records again. A second startup should leave the interrupted revisions unchanged. Refresh the destination and check its installed model and available sources before authorizing another transfer. An interrupted attempt alone cannot establish that a model is installed.
+
 ## Personal session
 
 Use only a disposable test identity. Start the owner from a graphical login with access to its normal desktop prompts. Launch `apparat attach --personal --runtime-dir PATH`. For a signed matching release verify automatic client recognition, key unlock, close and reopen. For the unrecognized development build compare the PID in the terminal with the local approval dialog. Deny a first attempt and check that no personal data appears. Approve only the client you started. Keep private credentials in the daemon's native prompts. Unattended personal login is outside this experiment.

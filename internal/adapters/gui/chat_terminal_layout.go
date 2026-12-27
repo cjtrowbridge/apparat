@@ -272,8 +272,15 @@ func (g *Game) chatOptions(left *widget.Container, a modelAddress, t *chatTermin
 		}
 		g.addContextSizePicker(controls, a)
 		g.addContextMeter(controls, a)
+		// Measure with the final button padding before the row joins the UI.
+		controls.GetWidget().SetTheme(g.theme)
+		controls.Validate()
 		width, _ := controls.PreferredSize()
-		if width+2*pttRadius > g.chatSplitAvailable(a) {
+		available := g.chatSplitAvailable(a)
+		if g.collapsed() {
+			available = g.hudPreferredWidth()
+		}
+		if width+2*pttRadius > available {
 			controls.RemoveChild(g.planning.meter)
 			controlRow(left).AddChild(g.planning.meter)
 		}

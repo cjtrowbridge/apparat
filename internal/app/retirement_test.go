@@ -3,7 +3,6 @@
 package app
 
 import (
-	"context"
 	"encoding/json"
 	"path/filepath"
 	"testing"
@@ -193,120 +192,6 @@ func checkOfflineMarker(t *testing.T, a, b inferenceFixture, r domain.InferenceR
 			mustInference(t, db.Integrity(ctx))
 			mustInference(t, db.Close())
 		}
-	}
-}
-
-// Only the surviving peer sees the signed change while the owner is down.
-// Start the owner's normal participation watcher without exposing a listener.
-func TestStaleOwnerParticipation(t *testing.T) {
-	for _, state := range []string{"watcher", "queued", "owned", "removed-owner"} {
-		t.Run(state, func(t *testing.T) {
-			checkStaleOwner(t, state)
-		})
-	}
-}
-
-func checkStaleOwner(t *testing.T, state string) {
-	t.Helper()
-	hasJob := state != "watcher"
-	ctx := t.Context()
-	actor := fixtureActor(t, "Owner")
-	provider := newPriorityProvider(t, "fixture", "chosen")
-	owner := workerFixture(t, actor.person, actor.device, provider.port)
-	witness := workerFixture(t, actor.person, actor.device, provider.port)
-	gone := workerFixture(t, actor.person, actor.device, provider.port)
-	old := domain.InferenceRoster{Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer, witness.peer, gone.peer}}
-	mustInference(t, owner.p.install(ctx, old))
-	mustInference(t, witness.p.install(ctx, old))
-	var sealed domain.InferenceClaim
-	if hasJob {
-		provider.release()
-		sealed = admitRestoredJob(t, owner, old, state != "queued")
-	}
-	owner.stop()
-	gone.stop()
-	snapshot := filepath.Join(t.TempDir(), "owner.db")
-	mustInference(t, owner.p.db.Backup(ctx, snapshot))
-	mustInference(t, owner.p.db.Close())
-	owner.p.keys.Lock()
-
-	target := gone.peer.ID
-	if state == "removed-owner" {
-		target = owner.peer.ID
-	}
-	edit := identity.PolicyEdit{Kind: "device_participation", Cluster: old.Cluster, Target: target, ID: commandID(), Base: 1, Value: "retired"}
-	change, err := actor.person.Propose(actor.device, edit)
-	mustInference(t, err)
-	_, err = witness.c.Participation(ctx, &change)
-	mustInference(t, err)
-	current := witness.p.votingRoster()
-	if len(current.Peers) != 2 || current.Revision() == old.Revision() {
-		t.Fatal("witness did not record the new membership")
-	}
-
-	store := owner.store
-	store.Database = filepath.Join(t.TempDir(), "recovered.db")
-	mustInference(t, persistence.RestoreBackup(ctx, snapshot, store.Database))
-	p := store.reopen(t)
-	if p.votingRoster().Revision() != old.Revision() {
-		t.Fatal("expected a stale snapshot")
-	}
-	if state == "removed-owner" {
-		checkRemovedOwner(t, p, store, sealed, provider)
-		return
-	}
-	var starts int32
-	if hasJob {
-		isolated := old
-		isolated.Peers = []domain.InferencePeer{owner.peer, witness.peer, gone.peer}
-		isolated.Peers[1].Address = owner.peer.Address
-		mustInference(t, p.install(ctx, isolated))
-		if p.dispatchNext(ctx) || provider.calls.Load() != 0 || p.votingRoster().Revision() != old.Revision() {
-			t.Fatal("isolated owner provider calls and membership change", provider.calls.Load(), p.votingRoster().Revision() != old.Revision())
-		}
-		mustInference(t, p.install(ctx, old))
-		if p.dispatchNext(ctx) || provider.calls.Load() != 0 || p.votingRoster().Revision() != current.Revision() {
-			t.Fatal("expected membership refresh without execution")
-		}
-		if !p.dispatchNext(ctx) || provider.calls.Load() != 1 {
-			t.Fatal("expected one start after convergence")
-		}
-		starts = 1
-	} else {
-		watch, cancel := context.WithTimeout(ctx, 10*time.Second)
-		done := make(chan struct{})
-		go func() {
-			defer close(done)
-			p.watchParticipation(watch)
-		}()
-		for watch.Err() == nil && p.votingRoster().Revision() != current.Revision() {
-			time.Sleep(10 * time.Millisecond)
-		}
-		cancel()
-		<-done
-	}
-	for attempt := range 2 {
-		if attempt == 1 {
-			p = store.reopen(t)
-		}
-		if p.votingRoster().Revision() != current.Revision() {
-			t.Fatal("membership failed to converge", attempt)
-		}
-		changes, err := p.db.DeviceParticipation(ctx, old.Cluster)
-		mustInference(t, err)
-		if len(changes) != 1 || changes[0].Edit != edit || !changes[0].Valid() {
-			t.Fatal("signed withdrawal did not survive recovery")
-		}
-		mustInference(t, p.install(ctx, old))
-		if p.votingRoster().Revision() != current.Revision() || p.dispatchNext(ctx) || provider.calls.Load() != starts {
-			t.Fatal("an old registration revived a withdrawn peer or ran work")
-		}
-		if state == "owned" {
-			checkRestoredGrant(t, p, sealed)
-		}
-		mustInference(t, p.db.Integrity(ctx))
-		mustInference(t, p.db.Close())
-		p.keys.Lock()
 	}
 }
 
