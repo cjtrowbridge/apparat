@@ -327,3 +327,11 @@ Phase 11C and V14 · [Save receipt lifetime after restore](../../journal/2026-12
 Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed delayed and missing replies on the second Linux console.
 
 V03 · [Real display expiry on 0.2.123](../../journal/2026-12-27.md#attached-controls-and-display-lifetime) preserved draft and base on the replacement display, required renewed consent and refused a stale save. The disposable checkout stayed unchanged.
+
+### Phase 11C · V03 · Android runtime save through route loss
+
+- [x] Move the real routed save checks out of the desktop-only test files. Preserve attached Linux coverage. On the Pixel, run the same private owner, relay and client stores through a maximum-size save, loss and restart, a dropped reply after commit with another edit and a delayed acknowledgement after a second conflicting operation. Keep the installed Activity and physical interruption separate.
+
+- [x] Exercise a committed write with an intentionally dropped response between two physical processes. Use a dedicated private fixture socket with an independently exchanged pin. Reopen the editing database, recover the pending operation, then replay it after the owner makes a second edit. Require the original receipt, preservation of the second edit and a clean draft on the client. Run on the Android shell and both Linux devices. Do not infer GUI or automatic relay acceptance from a private forward.
+
+[Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.

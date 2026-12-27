@@ -37,7 +37,7 @@ python3 scripts/build_gate.py -- java -cp .tmp/update-transfer-test com.cjtrowbr
 
 - `build_delivery_test.py`: DownloadTest checks transient errors, retry limits, redaction, refusal and integrity failure using in-memory streams. Exercises the canonical delivery state transitions using a temporary Git remote, including failed qualification, rejected push, interrupted download verification, dirty main, out-of-matrix artifacts, stale input reports, changed artifact bytes and repeated identical runs.
 
-- `discovery_test.py`: FirstStartTest also checks the SQLite change counter across headless startup with saved listener settings. Exercises loopback grant activation, JSON responses, socket shutdown after revocation and the embedded Linux browser under duplicate announcements and withdrawals at capacity. ScheduleTest uses in-memory queues and a fixed lease boundary to detect automatic updates during backlog, late admissions, unsafe manual drains and stale installation flags without invoking an installer.
+- `discovery_test.py`: FirstStartTest also checks the SQLite change counter across headless startup with saved listener settings. Exercises loopback grant activation, JSON responses, socket shutdown after revocation and bootstrap network configuration. ScheduleTest uses in-memory queues and a fixed lease boundary to detect automatic updates during backlog, late admissions, unsafe manual drains and stale installation flags without invoking an installer.
 
 - `ollama_setup_test.py`: Checks fresh standalone GPU host settings, existing-container idempotence and detection of port changes before replacement.
 
@@ -89,3 +89,5 @@ The daemon inventory test requires all eight CL-09 pool records, seven CL-10 que
 python3 scripts/build_gate.py -- javac -d .tmp/key-documents-test android/apparat/src/com/cjtrowbridge/apparat/KeyDocuments.java tests/KeyDocumentsTest.java
 python3 scripts/build_gate.py -- java -cp .tmp/key-documents-test com.cjtrowbridge.apparat.KeyDocumentsTest
 ```
+
+- `discovery_browser_test.py`: Splits BrowserTest from discovery_test.py. Exercises Avahi capacity, both protocol withdrawals, disabled multicast at startup, idle withdrawal, late callbacks and stale indexes. Run Python unittest discovery with the discovery prefix. The bus and mutable network state are simulated. Linux index checks use read-only queries.

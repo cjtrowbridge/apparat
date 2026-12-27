@@ -108,6 +108,7 @@ func TestOverlapLinks(t *testing.T) {
 		ip("link", "set", name, "up")
 		ambiguous()
 	}
+	checkMulticastWithdrawal(t, ctx, ip)
 	// Keep the device, address and route to the worker. A narrower prefix is
 	// still a different network, even when the endpoint remains reachable.
 	watch, stop := context.WithTimeout(ctx, 8*time.Second)
@@ -166,6 +167,47 @@ func TestOverlapLinks(t *testing.T) {
 	address, err = ResolveSaved(ctx, "alpha", previous)
 	if address != "" || err == nil || !strings.Contains(err.Error(), "unavailable") {
 		t.Fatal("stale address after both links went down", err)
+	}
+}
+
+func checkMulticastWithdrawal(t *testing.T, ctx context.Context, ip func(...string)) {
+	t.Helper()
+	watch, stop := context.WithTimeout(ctx, 7*time.Second)
+	defer stop()
+	disabled := false
+	err := Browse(watch, "blue", func(names []string) {
+		if len(names) == 0 {
+			return
+		}
+		if disabled {
+			t.Fatal("candidate after disabling multicast")
+		}
+		ip("link", "set", "dev", "blue", "multicast", "off")
+		disabled = true
+	})
+	if !disabled || err == nil || err.Error() != "selected network changed" {
+		t.Fatal("active browse did not notice multicast withdrawal", disabled, err)
+	}
+	address, err := ResolveWorker(ctx, "blue", "alpha")
+	if address != "" || err == nil || err.Error() != "selected network changed" {
+		t.Fatal("resolved without multicast", address, err)
+	}
+	err = Browse(watch, "blue", func(names []string) {
+		if len(names) != 0 {
+			t.Fatal("fresh browse published a candidate without multicast")
+		}
+	})
+	if err == nil || err.Error() != "selected network changed" {
+		t.Fatal("fresh browse accepted disabled link", err)
+	}
+	address, err = ResolveWorker(ctx, "green", "alpha")
+	if err != nil || address != "192.0.2.6:44572" {
+		t.Fatal("lost independent multicast link", address, err)
+	}
+	ip("link", "set", "dev", "blue", "multicast", "on")
+	address, err = ResolveWorker(ctx, "blue", "alpha")
+	if err != nil || address != "192.0.2.6:44571" {
+		t.Fatal("failed to recover multicast", address, err)
 	}
 }
 

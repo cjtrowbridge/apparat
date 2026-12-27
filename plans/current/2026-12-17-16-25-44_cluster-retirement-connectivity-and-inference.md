@@ -1232,3 +1232,9 @@ Stages 0.1 and 0.3–0.7 · [Linux package energy](../../journal/2026-12-27.md#p
 Stage 0.4–0.8 · [0.2.124 delivery](../../journal/2026-12-27.md#02124-delivery-and-android-status-controls) verified trashcan0 and the locked Pixel. The live R720s still require a coordinated update. The physical endpoint move, provider counts during failover and signed-in foreground checks remain open.
 
 Stage 0.4–0.6 · [ARM64 reader and device recovery](../../journal/2026-12-27.md#emulated-arm64-reader-and-device-recovery) verified both chat handoffs, cancellation, model withdrawal and retry, queue readmission and policy recovery under Linux emulation. Keep these observations separate from physical provider counts.
+
+Stage 0.4–0.8 · Both transit controls passed and all three direct worker paths timed out on Azula. Signed-in foreground recovery remains open. [0.2.125 qualification](../../journal/2026-12-27.md#02125-delivery-and-desktop-continuity)
+
+Stage 0.2 and Phase 10 · On a disposable Linux interface the portable browser republished a candidate after multicast was disabled. Check portable lookup and browse plus the separate Linux Avahi callback path, including loss during idle and a late callback. Preserve unicast worker access, approved profiles and direct connections.
+
+Stage 0.2 and 0.5 · [Multicast withdrawal](../../journal/2026-12-27.md#multicast-withdrawal-on-an-active-link) passed on independent private links and a real Avahi pair. [Physical lookup](../../journal/2026-12-27.md#physical-discovery-with-two-linux-consoles) verified current pins on both Linux consoles. [Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.

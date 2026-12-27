@@ -77,7 +77,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 		now := time.Now().Round(0)
 		// Wall time includes suspend on hosts whose monotonic clock stops during sleep.
 		if !now.Before(next) || next.Sub(now) > 5*time.Second {
-			if !interfaceActive(iface, local, network.Mask) {
+			if iface.Flags&net.FlagMulticast == 0 || !interfaceActive(iface, local, network.Mask) {
 				return errors.New("selected network changed")
 			}
 			_, err = conn.WriteToUDP(data, endpoint)
@@ -116,7 +116,7 @@ func Browse(ctx context.Context, device string, update func([]string)) error {
 
 func interfaceActive(iface *net.Interface, local net.IP, mask net.IPMask) bool {
 	current, err := net.InterfaceByIndex(iface.Index)
-	if err != nil || current.Name != iface.Name || current.Flags&net.FlagUp == 0 {
+	if err != nil || current.Name != iface.Name || current.Flags&net.FlagUp == 0 || current.Flags&net.FlagMulticast != iface.Flags&net.FlagMulticast {
 		return false
 	}
 	addrs, err := current.Addrs()

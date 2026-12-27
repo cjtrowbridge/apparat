@@ -20,24 +20,6 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 )
 
-func meshWorkspace(t *testing.T) (*Runtime, *Runtime, inferenceFixture, string, string, string) {
-	t.Helper()
-	dir := t.TempDir()
-	user := identity.NewPersonal(dir)
-	mustInference(t, user.Create("Fixture", []byte("test password")))
-	key := fixtureDevice(t)
-	provider := newPriorityProvider(t, "fixture", "chosen")
-	owner := workerFixture(t, user, key, provider.port)
-	t.Cleanup(owner.p.runtime.pages.Close)
-	t.Cleanup(owner.p.runtime.terminals.Close)
-	origin, relay := routeFixtureClients(t, user, key, provider.port, &owner)
-	project, err := domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	root := t.TempDir()
-	mustInference(t, owner.p.db.RegisterProject(t.Context(), domain.Project{ID: project, Location: root, Name: "Test checkout"}))
-	return origin, relay, owner, "worker-" + owner.peer.ID + "/" + project, root, dir
-}
-
 func requireMeshTerminal(t *testing.T) {
 	t.Helper()
 	probe := exec.Command("/usr/bin/bwrap", "--unshare-all", "--unshare-user", "--disable-userns", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "/usr/bin/true")

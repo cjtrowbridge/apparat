@@ -101,6 +101,22 @@ def interfaces(db, selection=None):
         print(json.dumps(dict(Revision=version, Available=sorted(available), Selected=active, Transit=sorted(set(active).intersection(transit(db))))))
 
 
+def multicast_active(dev, selected):
+    # SIOCGIFFLAGS in the browser's network namespace. Never bind a listener.
+    import fcntl
+    import struct
+    try:
+        if socket.if_nametoindex(dev) != selected:
+            return False
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            info = fcntl.ioctl(probe, 0x8913, struct.pack("16s24x", os.fsencode(dev)))
+        flags = struct.unpack_from("H", info, 16)[0]
+        required = 0x1 | 0x1000  # IFF_UP and IFF_MULTICAST
+        return flags & required == required
+    except (OSError, ValueError):
+        return False
+
+
 def browse(dev):
     import re
     from dbus.mainloop.glib import DBusGMainLoop
@@ -108,14 +124,35 @@ def browse(dev):
     DBusGMainLoop(set_as_default=True)
     bus, server = avahi()
     selected = socket.if_nametoindex(dev)
+    if not multicast_active(dev, selected):
+        return
     path = server.ServiceBrowserNew(selected, -1, TYPE, "local", 0)
     browser = bus.get_object("org.freedesktop.Avahi", path)
     found = {}
     label = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")
+    loop = GLib.MainLoop()
+    stopped = False
+    def stop(*_):
+        nonlocal stopped
+        if stopped:
+            return
+        stopped = True
+        found.clear()
+        print("[]", flush=True)
+        loop.quit()
+    def active():
+        if stopped:
+            return False
+        if multicast_active(dev, selected):
+            return True
+        stop()
+        return False
     def changed(index, proto, name, kind, domain, flags, add):
         if int(index) != selected or int(proto) not in (0, 1) or int(flags) & 8:
             return
         if kind != TYPE or domain != "local" or not label.fullmatch(str(name)):
+            return
+        if not active():
             return
         key = str(name).lower()
         if add:
@@ -135,7 +172,7 @@ def browse(dev):
         print(json.dumps(sorted(entry[0] for entry in found.values())), flush=True)
     for event, add in (("ItemNew", True), ("ItemRemove", False)):
         browser.connect_to_signal(event, lambda *args, adding=add: changed(*args, adding))
-    loop = GLib.MainLoop()
-    browser.connect_to_signal("Failure", lambda *_: loop.quit())
+    GLib.timeout_add_seconds(1, active)
+    browser.connect_to_signal("Failure", stop)
     print("[]", flush=True)
     loop.run()

@@ -7,13 +7,10 @@ package app
 import (
 	"context"
 	"errors"
-	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
-	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"github.com/cjtrowbridge/apparat/internal/domain"
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -52,147 +49,24 @@ func attachFixture(t *testing.T, n *Runtime, root string) (*localclient.Personal
 }
 
 func TestAttachedMeshSaveRecovery(t *testing.T) {
-	checkMeshWorkspaceSave(t, true)
+	checkMeshWorkspaceSave(t, displayRoot(t), attachWorkspace)
 }
-
-type workspaceCall func(context.Context, domain.WorkspaceRequest) (domain.WorkspaceView, error)
 
 func workspaceConnection(t *testing.T, n *Runtime, attached bool, root string) (workspaceCall, func()) {
 	t.Helper()
 	if !attached {
 		return n.Workspace, func() {}
 	}
+	return attachWorkspace(t, n, root)
+}
+
+func attachWorkspace(t *testing.T, n *Runtime, root string) (workspaceCall, func()) {
+	t.Helper()
 	if n.Personal.Fingerprint() == "" {
 		mustInference(t, n.Personal.Unlock([]byte("test password")))
 	}
 	client, closeClient := attachFixture(t, n, root)
 	return client.Workspace, closeClient
-}
-
-func TestMeshWorkspaceSaveRecovery(t *testing.T) {
-	checkMeshWorkspaceSave(t, false)
-}
-
-func checkMeshWorkspaceSave(t *testing.T, attached bool) {
-	n, relay, owner, id, root, _ := meshWorkspace(t)
-	ctx := t.Context()
-	clientPath := filepath.Join(displayRoot(t), "reader.db")
-	open := func() *Runtime {
-		db, err := persistence.Open(ctx, clientPath)
-		mustInference(t, err)
-		mustInference(t, db.Migrate(ctx))
-		t.Cleanup(func() {
-			_ = db.Close()
-		})
-		client := &Runtime{database: db, Personal: n.Personal, Keys: n.Keys}
-		client.mesh.fixture = n.mesh.fixture
-		return client
-	}
-	n = open()
-	mustInference(t, n.database.SaveWorkerAccess(ctx, "owner", "127.0.0.1:1", owner.peer.ID, owner.c.Access))
-	for peer := range n.mesh.fixture {
-		mustInference(t, n.database.RememberGUIPeer(ctx, n.Personal.Fingerprint(), domain.PoolDevice{ID: peer, Host: "relay"}))
-	}
-	file := filepath.Join(root, "marker")
-	mustInference(t, os.WriteFile(file, []byte("initial"), 0600))
-	read := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
-	workspace, closeClient := workspaceConnection(t, n, attached, filepath.Dir(clientPath))
-	first, err := workspace(ctx, read)
-	mustInference(t, err)
-	if first.Text != "initial" || first.ReadOnly {
-		t.Fatal("wrong initial read")
-	}
-	operation, err := domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	save := domain.WorkspaceRequest{ProjectID: id, Path: read.Path, Base: first.Base, ID: operation, Text: strings.Repeat("&", domain.WorkspaceTextLimit-4) + "🌐", Action: "save"}
-	relay.Keys.Lock()
-	_, err = workspace(ctx, save)
-	if err == nil {
-		t.Fatal("saved without a route")
-	}
-	data, err := os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != "initial" {
-		t.Fatal("failed save mutated owner checkout")
-	}
-	tooLarge := save
-	tooLarge.Text += "x"
-	tooLarge.ID, err = domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	mustInference(t, relay.Keys.Unlock(""))
-	_, err = workspace(ctx, tooLarge)
-	if err == nil {
-		t.Fatal("oversize edit accepted")
-	}
-	data, err = os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != "initial" {
-		t.Fatal("oversize edit changed the checkout")
-	}
-	closeClient()
-	mustInference(t, n.database.Close())
-	n = open()
-	old := workspace
-	workspace, _ = workspaceConnection(t, n, attached, filepath.Dir(clientPath))
-	if attached {
-		_, err = old(ctx, save)
-		if err == nil {
-			t.Fatal("retired desktop session saved pending edit")
-		}
-	}
-	base, body, pending, found, err := n.database.RemoteDraft(ctx, n.Personal.Fingerprint(), id, read.Path)
-	mustInference(t, err)
-	if !found || base != first.Base || body != save.Text || pending != operation {
-		t.Fatal("pending edit changed across rejection and reopen")
-	}
-	draft, err := workspace(ctx, read)
-	mustInference(t, err)
-	if draft.Text != save.Text || !draft.Editing {
-		t.Fatal("lost the local draft")
-	}
-	retry := save
-	retry.ID, err = domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	_, err = workspace(ctx, retry)
-	mustInference(t, err)
-	_, _, _, found, err = n.database.RemoteDraft(ctx, n.Personal.Fingerprint(), id, read.Path)
-	mustInference(t, err)
-	if found {
-		t.Fatal("completed edit remained pending")
-	}
-	data, err = os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != save.Text {
-		t.Fatal("owner did not receive edit")
-	}
-	mustInference(t, os.WriteFile(file, []byte("later"), 0600))
-	_, project, _ := strings.Cut(id, "/")
-	save.ProjectID = project
-	_, err = owner.c.Workspace(ctx, save)
-	mustInference(t, err)
-	save.ID, err = domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	_, err = owner.c.Workspace(ctx, save)
-	if !errors.Is(err, httpapi.ErrWorkspaceConflict) {
-		t.Fatal("new operation with stale base did not conflict")
-	}
-	current, err := workspace(ctx, read)
-	mustInference(t, err)
-	if current.Text != "later" {
-		t.Fatal("retry overwrote later edit or returned stale text")
-	}
-	save.ProjectID = id
-	save.Base = current.Base
-	save.Text = first.Text
-	save.ID, err = domain.NewID(time.Now(), nil)
-	mustInference(t, err)
-	_, err = workspace(ctx, save)
-	mustInference(t, err)
-	data, err = os.ReadFile(file)
-	mustInference(t, err)
-	if string(data) != first.Text {
-		t.Fatal("reversible edit failed")
-	}
 }
 
 // Use the real history and directory methods, not the consent fixture's

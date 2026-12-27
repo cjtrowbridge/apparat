@@ -786,3 +786,7 @@ V04, V08 and V14 · [0.2.123 delivery](../../journal/2026-12-27.md#02123-deliver
 V03, V04 and V20 · [Display controls and consent](../../journal/2026-12-27.md#attached-controls-and-display-lifetime) passed seven cases on both Linux hosts and natural 30-minute expiry on Steam Machine. Both used isolated display owners.
 
 V04, V08 and V14 · [0.2.124 worker continuity](../../journal/2026-12-27.md#02124-delivery-and-android-status-controls) preserved the existing receipts and grants. The older R720s passed both isolated executor cases and candidate startup only.
+
+V01 and V04 · Verified mixed desktop versions, ARM64 terminal interoperability under QEMU and unchanged production worker aggregates. [0.2.125 qualification](../../journal/2026-12-27.md#02125-delivery-and-desktop-continuity)
+
+V03 and V07 · [Lost workspace replies](../../journal/2026-12-27.md#lost-workspace-replies-on-three-devices) passed in the routed Android runtime and on three physical devices over private USB and SSH sockets. Keep the installed editor and automatic physical relay checks separate.
