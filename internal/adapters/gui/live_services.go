@@ -47,6 +47,9 @@ func (game *Game) receiveServices() {
 			game.projects.workspace.clearConversationDrafts()
 			game.layoutDirty = true
 		}
+		if projection.directoryLocked || game.serviceProjection.identity != projection.identity {
+			game.resetDeviceAlerts()
+		}
 		hostChanged := game.serviceProjection.ProjectHostname != projection.ProjectHostname || game.serviceProjection.LocalDevice.Host != projection.LocalDevice.Host
 		nameChanged := game.serviceProjection.ScreenName != projection.ScreenName || game.serviceProjection.Desktop != projection.Desktop
 		for _, tab := range game.shell.Snapshot().Tabs {

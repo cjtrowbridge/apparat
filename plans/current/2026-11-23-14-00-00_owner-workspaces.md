@@ -319,3 +319,9 @@ Phase 11C · V03 · Verify client draft isolation, pending operation retention, 
 - [x] Delay a routed acknowledgement until another edit returns to the same bytes and a second save conflicts. Verify that the second operation survives in the daemon and attached paths. Bind draft cleanup to the acknowledged operation if the first response removes the newer work. Check the durable store on Linux and Android.
 
 Phase 11C, Stage 0.5 and V03 · [Overlapping saves](../../journal/2026-12-26.md#overlapping-save-replies-with-identical-text) preserved the newer operation in runtime and attached Linux tests. Android verified the database predicate separately. Physical phone reply loss remains open.
+
+M1, V03, V14 and Phase 11C · Verify separate client and owner backup recovery across a lost save response. Check registration removal, replay and preservation of a private draft on Linux and Android. Document the observed boundary without introducing a receipt deletion policy.
+
+Phase 11C and V14 · [Save receipt lifetime after restore](../../journal/2026-12-27.md#save-receipt-lifetime-after-restore) passed for independent editing and owner databases on Linux and Android. The registered checkout itself needs separate reconciliation.
+
+Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed delayed and missing replies on the second Linux console.

@@ -392,3 +392,11 @@ Phase 10, V04 · [Permission and progress recovery](../../journal/2026-12-26.md#
 Phase 10 and Stage 0.2 · Extend the two-host identity exchange to the Pixel using ephemeral Android abstract socket names for synthetic fixtures. Verify authenticated receipt, the full expiry and block decisions, and USB mapping cleanup. No live enrollment or production socket changes.
 
 Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.
+
+### Phase 10, Stage 0.2 and 0.7 · Cluster review lifetime
+
+- [x] Render simultaneous requests with the same device name and matching short fingerprint in compact and desktop layouts. Verify disambiguation, request expiry, directory lock and reader replacement while a command choice is visible. Drop stale choices and any old poll when visibility ends. Preserve stable addresses and explicit decisions. Verify the shared action directory, keyboard and controller paths, then use the canonical delivery for any app correction.
+
+Phase 10 and Stage 0.2 and 0.7 · [Cluster review choices](../../journal/2026-12-27.md#cluster-review-choices-across-expiry-and-lock) passed two race rounds and four rendered inspections. Reader replacement, expired choices and matching short keys used synthetic requests.
+
+Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed attached policy withdrawal, signed ordering recovery and device exchange on the second Linux console.

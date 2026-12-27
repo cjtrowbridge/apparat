@@ -219,6 +219,10 @@ The [published device checks](../../journal/2026-12-22.md#0242-delivery-and-phys
 
 Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.
 
+Stage 0.4–0.8 · [0.2.120 delivery and live controls](../../journal/2026-12-27.md#02120-delivery-and-live-controls) verified both bridges from Azula and preserved worker receipts. [Android executor recovery](../../journal/2026-12-27.md#android-executor-loss-and-voter-recovery) counted starts after owner loss, voter loss and a mid-provider crash in synthetic roles. Live provider counts and the changed physical endpoint remain open.
+
+[Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed 12 isolated cases. [Request choices](../../journal/2026-12-27.md#cluster-review-choices-across-expiry-and-lock) were exercised in both HUD layouts, including lock and reader replacement during selection.
+
 ### Stage 0.7a reference review through 0.2.41
 
 | Reference | Evidence and limit |

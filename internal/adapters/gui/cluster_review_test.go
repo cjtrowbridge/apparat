@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/cjtrowbridge/apparat/internal/hud"
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 )
@@ -163,5 +164,98 @@ func TestDeviceNameReviewWithdrawal(t *testing.T) {
 				t.Fatal("demoted review submitted a name", width, page)
 			}
 		}
+	}
+}
+
+func TestDeviceReviewLifetime(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, change := range []string{"paths", "expired", "locked", "switched", "initial-lock", "unrelated"} {
+			t.Run(change, func(t *testing.T) {
+				g := inventoryGame(t, width, 844)
+				defer g.Close()
+				g.runContext = t.Context()
+				src := alertFixture{decisions: make(chan string, 2)}
+				g.runtimeInfo.Queries = src
+				g.serviceProjection.identity = "original"
+				a := &g.cluster.devices
+				deviceReviewFixture(g)
+				second := a.rows[1]
+				g.voiceCommand("open review identity request from office")
+				renderNavigation(g)
+				if len(g.actions.choices) != 2 || len(src.decisions) != 0 {
+					t.Fatal(width, "expected two review choices")
+				}
+				key := g.actions.choices[0].Address
+				if change == "initial-lock" {
+					g.serviceProjection.identity = ""
+				}
+				if change == "unrelated" {
+					g.closeActionScreen()
+					g.actionNotice("Unrelated prompt", nil)
+				}
+				switch change {
+				case "paths":
+					if g.actions.choices[0].Path == g.actions.choices[1].Path {
+						t.Fatal(width, "indistinguishable reviews")
+					}
+					g.voiceCommand("first")
+					if a.selected != key.Target || len(src.decisions) != 0 {
+						t.Fatal("wrong review or unsolicited decision")
+					}
+					return
+				case "expired":
+					a.rows[0].Expires = time.Now().Add(-time.Second).UnixMilli()
+					g.pollDeviceAlerts()
+					if len(a.rows) != 1 || a.rows[0] != second {
+						t.Fatal("expiry removed another device")
+					}
+				default:
+					a.pending = make(chan []domain.DeviceRequest, 1)
+					a.pending <- a.rows
+					next := g.serviceProjection
+					next.identity = "other"
+					if change != "switched" {
+						next.identity, next.directoryLocked = "", true
+					}
+					updates := make(chan ServiceProjection, 1)
+					g.serviceUpdates = updates
+					updates <- next
+					g.receiveServices()
+					g.pollDeviceAlerts()
+					if len(a.rows) != 0 {
+						t.Fatal(width, "previous reader's requests remained")
+					}
+				}
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+				if change == "unrelated" && (g.actions.mode != "choose" || g.actions.background != nil) {
+					t.Fatal("lost unrelated prompt or retained previous background")
+				}
+				if len(g.actions.choices) != 0 || len(src.decisions) != 0 {
+					t.Fatal(width, "withdrawn request remained in clarification")
+				}
+			})
+		}
+	}
+}
+
+func deviceReviewFixture(g *Game) {
+	first := domain.DeviceRequest{ID: "first", Kind: "identity", Host: "office", OS: "linux", Address: "192.0.2.4", Device: strings.Repeat("a", 43), Expires: time.Now().Add(time.Minute).UnixMilli()}
+	second := first
+	second.ID, second.Device = "second", first.Device[:42]+"b"
+	g.cluster.devices = deviceAlerts{rows: []domain.DeviceRequest{first, second}, next: time.Now().Add(time.Minute)}
+	g.detailOpen[hud.TabCluster] = false
+	g.rebuildUI(g.shell.Snapshot())
+	renderNavigation(g)
+}
+
+func captureDeviceReview(g *Game, path string) {
+	if !strings.Contains(path, "device-review") {
+		return
+	}
+	deviceReviewFixture(g)
+	if strings.Contains(path, "choices") {
+		g.voiceCommand("open review identity request from office")
+		renderNavigation(g)
 	}
 }

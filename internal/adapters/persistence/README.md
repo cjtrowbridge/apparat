@@ -63,7 +63,7 @@ workspace.go owns migration 7 and stores project-scoped drafts, local pending me
 - `result_receipt.go`: Signs each completed hash result for its specific creator, pool, task and worker lease. Consumers can verify the receipt and artifact bytes independently.
 - `device_directory.go`: adds platform metadata and revision triggers, stores signed GUI pool assignments and constructs the admission-filtered roster. Worker membership reflects its hash-text service policy. The pinned worker test checks assignment and removal through sync.
 
-- `remote_workspace.go`: Stores per-project host permissions, client drafts and bounded save receipts.
+- `remote_workspace.go`: Stores per-project host permissions, client drafts and save receipts keyed by registration, user and operation. Receipts have no time or count limit. Registration removal cascades to receipts.
 
 - `catalog_page.go`: Pages registered checkouts by insertion order without inspecting their trees.
 
@@ -130,5 +130,5 @@ SaveAlternate compares the reviewed registration, prior alternate and current ad
 
 WorkerSummaries counts the target and other active registrations when checking participation acknowledgements. PendingPause selects only an unacknowledged signed pause for that target. TestPauseOnlyWorker in internal/app checks the single-registration case and a stale retry.
 
-- `remote_workspace_test.go`: Checks draft privacy, pending operation recovery, interrupted and completed save receipts, conflicting retry rejection and late acknowledgement after another edit, including a return to identical text under a new operation ID. TestPendingSaveAfterRestart uses separate disposable client and owner databases on Linux and Android. It covers SQLite recovery independently of transport or display state.
+- `remote_workspace_test.go`: Checks draft privacy, pending operation recovery, interrupted and completed save receipts, conflicting retry rejection and late acknowledgement after another edit, including a return to identical text under a new operation ID. TestSaveReceiptRestore checks separate backups, registration removal and the independent pending client draft. TestPendingSaveAfterRestart uses separate disposable client and owner databases on Linux and Android. It covers SQLite recovery independently of transport or display state.
 - TestOnlyOneOwner and TestLostOrderingDeviceRecovery assign synthetic installation names explicitly so a generic OS hostname does not prevent login before the authorization checks.

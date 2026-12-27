@@ -99,7 +99,7 @@ Starting point for [M0](daemon-migration.md). These are declared entry points. C
 - `chat_terminal_layout.go / terminalActions / "chat-terminal", owner, "sessions", "Terminal sessions", "Chat / Terminal sessions"` → PR-10.terminal AG-02.terminal
 - `chat_terminal_layout.go / terminalActions / "chat-terminal", owner, "new-host-account", "New local host-account terminal", "Chat / Terminal sessions / New local host-account terminal"` → PR-10.terminal AG-02.terminal
 - `chat_terminal_layout.go / terminalActions / "chat-terminal-session", owner, item.ID, item.Label, "Chat / Terminal sessions / "+item.Label` → PR-10.terminal AG-02.terminal
-- `device_alerts.go / deviceAlertActions / "device-request", string(hud.TabCluster), r.ID, title, "Cluster / "+title+" / "+r.Device[:min(8, len(r.Device))]` → CL-05.alert
+- `device_alerts.go / deviceAlertActions / "device-request", string(hud.TabCluster), r.ID, title, "Cluster / "+title+" / "+pin` → CL-05.alert
 - `lan_claim.go / registerClaimStart / "claim-dialog", owner, g.candidateID(name), "Claim "+label, path+" / "+label+" / Claim host"` → CL-05.trust
 - `lan_claim.go / claimActions / "claim-dialog", owner, id, "Check worker identity", path+" / Check worker identity", g.directClaim` → CL-05.manual
 - `lan_claim.go / claimActions / "claim-decision", owner, fmt.Sprintf("claim/%d/%x/%s", c.revision, sha256.Sum256([]byte(q.Message)), choice), choice, path+" / "+g.lan.selected+" / "+choice` → CL-05.trust CL-05.replacement

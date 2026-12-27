@@ -1198,3 +1198,9 @@ Stage 0.2 and 0.4–0.7 · Native Android fixture coverage. Nine runtime cases s
 Stage 0.2–0.7 · [Permission and progress recovery](../../journal/2026-12-26.md#android-runtime-permission-withdrawal-and-cached-progress) and [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) passed 40 distinct runtime tests in the Pixel shell. Two Android worker model cases stopped at disk admission. Both passed under Linux race detection. All roles were fixtures. The live endpoint gate remains open.
 
 Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.
+
+Stage 0.4–0.8 · [0.2.120 delivery and live controls](../../journal/2026-12-27.md#02120-delivery-and-live-controls) verified both bridges from Azula and preserved worker receipts. [Android executor recovery](../../journal/2026-12-27.md#android-executor-loss-and-voter-recovery) counted starts after owner loss, voter loss and a mid-provider crash in synthetic roles. Live provider counts and the changed physical endpoint remain open.
+
+Phase 10 and Stage 0.2 and 0.7 · [Cluster review choices](../../journal/2026-12-27.md#cluster-review-choices-across-expiry-and-lock) passed two race rounds and four rendered inspections. Reader replacement, expired choices and matching short keys used synthetic requests.
+
+Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed all 12 isolated cases, including device-bound listener withdrawal and two transfer observers across worker process death.

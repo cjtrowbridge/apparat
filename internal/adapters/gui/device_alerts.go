@@ -39,10 +39,41 @@ func clusterAlertIcon() *ebiten.Image {
 	}
 	return tabIcons[name]
 }
+
+// Detach old buffered replies and the frozen background of an open prompt.
+func (g *Game) resetDeviceAlerts() {
+	if len(g.cluster.devices.rows) > 0 || g.cluster.devices.notice != "" {
+		g.actions.background = nil
+		g.layoutDirty = true
+	}
+	g.cluster.devices = deviceAlerts{}
+	g.reconcileDeviceChoices()
+}
+
+// Never renumber a spoken choice when one request disappears. Close the
+// affected clarification and require a new lookup against the live inbox.
+func (g *Game) reconcileDeviceChoices() {
+	a := &g.cluster.devices
+	live := func(id string) bool {
+		return slices.ContainsFunc(a.rows, func(r domain.DeviceRequest) bool {
+			return r.ID == id
+		})
+	}
+	if a.selected != "" && !live(a.selected) {
+		a.selected = ""
+	}
+	for _, choice := range g.actions.choices {
+		if choice.Address.Kind == "device-request" && !live(choice.Address.Target) {
+			g.closeActionScreen()
+			return
+		}
+	}
+}
+
 func (g *Game) pollDeviceAlerts() {
 	src, ok := g.runtimeInfo.Queries.(requestSource)
 	a := &g.cluster.devices
-	if !ok || g.runContext == nil || g.runContext.Err() != nil {
+	if !ok || g.serviceProjection.directoryLocked || g.runContext == nil || g.runContext.Err() != nil {
 		return
 	}
 	now := time.Now()
@@ -61,6 +92,12 @@ func (g *Game) pollDeviceAlerts() {
 	case rows := <-a.pending:
 		a.pending = nil
 		if !slices.Equal(rows, a.rows) {
+			for _, old := range a.rows {
+				if !slices.Contains(rows, old) {
+					g.actions.background = nil
+					break
+				}
+			}
 			a.rows = rows
 			g.layoutDirty = true
 		}
@@ -71,8 +108,10 @@ func (g *Game) pollDeviceAlerts() {
 		return r.Expires <= now.UnixMilli()
 	})
 	if before != len(a.rows) {
+		g.actions.background = nil
 		g.layoutDirty = true
 	}
+	g.reconcileDeviceChoices()
 	if a.pending != nil || a.decision != nil || now.Before(a.next) {
 		return
 	}
@@ -102,6 +141,7 @@ func (g *Game) decideDevice(r domain.DeviceRequest, choice string) {
 	a.rows = slices.DeleteFunc(a.rows, func(row domain.DeviceRequest) bool {
 		return row.ID == r.ID
 	})
+	g.reconcileDeviceChoices()
 	g.layoutDirty = true
 	ctx := g.runContext
 	go func() {
@@ -151,12 +191,23 @@ func (g *Game) deviceAlertActions(add registerAction) {
 		if tab.ID() != hud.TabCluster || !tab.Descriptor.Enabled || !tab.Descriptor.Visible {
 			continue
 		}
+		now := time.Now().UnixMilli()
 		for _, r := range g.cluster.devices.rows {
-			if r.Expires <= time.Now().UnixMilli() {
+			if r.Expires <= now {
 				continue
 			}
 			title := "Review " + r.Kind + " request from " + r.Host
-			add("device-request", string(hud.TabCluster), r.ID, title, "Cluster / "+title+" / "+r.Device[:min(8, len(r.Device))], func() {
+			pin := r.Device[:min(8, len(r.Device))]
+			for _, other := range g.cluster.devices.rows {
+				if other.ID == r.ID || other.Expires <= now {
+					continue
+				}
+				if hud.CommandWords(other.Device[:min(8, len(other.Device))]) == hud.CommandWords(pin) {
+					pin = r.Device
+					break
+				}
+			}
+			add("device-request", string(hud.TabCluster), r.ID, title, "Cluster / "+title+" / "+pin, func() {
 				g.selectTab(i, nil)
 				g.detailOpen[hud.TabCluster] = false
 				g.cluster.devices.selected = r.ID

@@ -188,7 +188,7 @@ In Models by Host, navigate to Copy, Download or Cancel setup by keyboard or D-p
 
 ## Device requests
 
-The Cluster tab shows a dot without moving focus. Open the Cluster list or use Review request in command search to inspect the device details. Move through Deny, Approve and Block device with Tab or the D-pad and activate the selected button with the normal accept key. Review commands only navigate. Check both the narrow list and wide left pane with TestClusterDeviceAlerts. Expired or already handled controls must have no effect.
+The Cluster tab shows a dot without moving focus. Open the Cluster list or use Review request in command search to inspect the device details. Move through Deny, Approve and Block device with Tab or the D-pad and activate the selected button with the normal accept key. Review commands only navigate. Check both the narrow list and wide left pane with TestClusterDeviceAlerts. Expired or already handled controls must have no effect. If a listed request disappears, ask again before selecting a number. Review paths use full device keys when short prefixes collide. TestDeviceReviewLifetime covers both widths, including a locked or changed identity while choosing a request.
 
 ### Project conversation on small screens
 

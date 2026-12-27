@@ -86,7 +86,7 @@ Arrows in the [catalog inventory](../verification/desktop-inventory.md#action-pr
 
 ## CL-05.alert · Cluster device requests
 
-The approving device shows both kinds of request inline. The sender’s setup and the separate worker claim flow have different permissions. These observations cover the approving view on 0.2.46.
+The approving device shows both kinds of request inline. The sender’s setup and the separate worker claim flow have different permissions. The original 0.2.46 observations include later checks of the request lifetime and review paths.
 
 | Field | Observation or acceptance check |
 | --- | --- |
@@ -99,7 +99,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 7 | The directory owner must match the pending request. The device key must be unlocked to decide. |
 | 8 | [DeviceRequests](../../internal/app/device_requests.go) prunes expired entries and sorts by expiry. The five-minute deadline belongs to the original request. |
 | 9 | DecideDevice takes the request ID and one decision. Deny ends this request. Block device also persists rejection for that device key. Approve permits the displayed exchange only. |
-| 10 | Poll every two seconds while idle. Drop the old pending read on decision, then refresh. Expire visible rows locally even during a read. |
+| 10 | Poll every two seconds while idle with the directory unlocked. Discard prior reads and decision channels when the directory locks or the reader changes. Drop the old pending read on decision, then refresh. Expire visible rows locally even during a read. |
 | 11 | Show host, OS, purpose, address, local expiry time, device key and block consequences. Identity requests also explain transfer of a password-protected personal key and saved worker directory. |
 | 12 | Deny, Approve, Block device in order. While a decision is pending, disable the other decisions. Opening a request makes no choice. |
 | 13 | No approval popup or code entry. Any receiving device password prompt belongs to that device. |
@@ -113,11 +113,11 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 21 | Traverse the three buttons in display order. Explicit activation invokes the focused decision. |
 | 22 | Use shared navigation. Check physical D-pad traversal and Back without sending a decision. |
 | 23 | Tap a single named control. Verify scrolling over a long key never activates a decision. |
-| 24 | The open action uses kind device-request, owner cluster and target request ID. Voice can navigate to review. It cannot decide. |
+| 24 | The open action uses kind device-request, owner cluster and target request ID. Voice can navigate to review. It cannot decide. Matching short keys expand to full keys. Withdrawing a listed request closes clarification before numbers can change. |
 | 25 | Rendered at 390 and 1280 pixels wide by 844 high. Verify maximum text scale and safe insets on hardware. |
 | 26 | Purpose and expiry are textual. Keep addresses, fingerprints, passwords and identity material out of logs and public captures. |
-| 27 | TestClusterDeviceAlerts, TestDeviceRequestInbox and TestDeviceRequestExchange passed on 0.2.46. |
-| 28 | Cluster and identity owners. [Timed denial and block](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) and [recovery](../../journal/2026-12-22.md#0246-delivery-and-relay-recheck) used private Linux installations. Keep V19 and V21 hardware input and accessibility checks open. |
+| 27 | TestClusterDeviceAlerts, TestDeviceRequestInbox and TestDeviceRequestExchange passed on 0.2.46. [TestDeviceReviewLifetime](../../journal/2026-12-27.md#cluster-review-choices-across-expiry-and-lock) covered six cases at both widths. |
+| 28 | Cluster and identity owners. [Timed denial and block](../../journal/2026-12-22.md#timed-cluster-alert-and-device-block) and [recovery](../../journal/2026-12-22.md#0246-delivery-and-relay-recheck) used private Linux installations. [Android and Linux requests](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) used isolated USB sockets. Keep V19 and V21 hardware input and accessibility checks open. |
 
 ## PR-16.runs · Task history and outputs
 

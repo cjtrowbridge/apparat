@@ -79,6 +79,8 @@ The first private transport experiment uses Linux Unix sockets, both peer UIDs, 
 
 Keep personal and device custody, application signing and release signing separate. Do not trust a signing key supplied by the manifest it authenticates. A production update needs a pinned independently authenticated release key, a minimum reader version and tested forward recovery before enabling cutover.
 
+M1, V03 and V14 · [Restored editor and owner stores](../../journal/2026-12-27.md#save-receipt-lifetime-after-restore) verified the documented [receipt boundary](../../docs/database.md#remote-save-recovery) in isolation. [Android callback restart](../../journal/2026-12-27.md#android-callback-and-binding-recovery) passed twice.
+
 ## Implementation evidence in progress
 
 These tests exercise individual contracts before production conversion. They leave the end-to-end client, live deployment and mobile gates open.

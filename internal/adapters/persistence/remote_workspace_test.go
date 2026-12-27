@@ -84,3 +84,62 @@ func TestPendingSaveAfterRestart(t *testing.T) {
 	draft("reader", "private", "")
 	prepare(true, true)
 }
+
+// Restore independent copies from opposite sides of a lost acknowledgement.
+// Owner registration removal cannot delete a draft on the editing device.
+func TestSaveReceiptRestore(t *testing.T) {
+	ctx := t.Context()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	restore := func(db *DB) *DB {
+		t.Helper()
+		dir := t.TempDir()
+		snapshot := filepath.Join(dir, "snapshot.db")
+		dst := filepath.Join(dir, "restored.db")
+		check(db.Backup(ctx, snapshot))
+		check(db.Close())
+		check(RestoreBackup(ctx, snapshot, dst))
+		reopened, err := Open(ctx, dst)
+		check(err)
+		t.Cleanup(func() {
+			check(reopened.Close())
+		})
+		check(reopened.Migrate(ctx))
+		check(reopened.Integrity(ctx))
+		return reopened
+	}
+	client, owner := serviceDB(t), serviceDB(t)
+	project := domain.Project{ID: "fixture", Name: "Work", Location: t.TempDir()}
+	check(owner.RegisterProject(ctx, project))
+	const full = "worker-owner/fixture"
+	check(client.PutRemoteDraft(ctx, "author", full, "file", "base", "body", "unconfirmed"))
+	client = restore(client)
+	prepare := func(op string, existing, done bool) {
+		t.Helper()
+		seen, completed, err := owner.PrepareRemoteSave(ctx, project.ID, "author", op, "file", "base", "digest")
+		check(err)
+		if seen != existing || completed != done {
+			t.Fatal("unexpected receipt across restore or registration removal")
+		}
+	}
+	prepare("unconfirmed", false, false)
+	check(owner.FinishRemoteSave(ctx, project.ID, "author", "unconfirmed"))
+	prepare("interrupted", false, false)
+	owner = restore(owner)
+	prepare("unconfirmed", true, true)
+	prepare("interrupted", true, false)
+	check(owner.RemoveProject(ctx, project.ID))
+	check(owner.Integrity(ctx))
+	check(owner.RegisterProject(ctx, project))
+	prepare("unconfirmed", false, false)
+	prepare("interrupted", false, false)
+	base, body, op, found, err := client.RemoteDraft(ctx, "author", full, "file")
+	check(err)
+	if !found || base != "base" || body != "body" || op != "unconfirmed" {
+		t.Fatal("lost pending client draft")
+	}
+}

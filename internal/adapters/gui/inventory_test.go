@@ -157,6 +157,7 @@ func TestCaptureInventoryDevice(t *testing.T) {
 	}
 	g := inventoryGame(t, w, h)
 	deviceNameCapture(g, path)
+	captureDeviceReview(g, path)
 	if strings.Contains(path, "hardware") {
 		rate := 12.5
 		g.serviceProjection.Devices[0].Inference = &domain.InferenceStatus{Benchmarks: []domain.WorkerBenchmark{{Model: g.serviceProjection.Devices[0].Inventory.Models[0].Name, Tasks: 5, CompletedMS: time.Now().Add(-time.Minute).UnixMilli(), ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}, {Model: "fixture", Tasks: 5, ModelSpeed: domain.ModelSpeed{Eval: &rate, Prefill: &rate}}}}
