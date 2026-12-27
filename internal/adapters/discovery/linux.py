@@ -312,11 +312,7 @@ def initialize_lan(db, available):
 
 
 def supervise(db, path, *options):
-    if options == ("headless",):
-        with db:
-            put(db, "installing", 0)
-            if value(db, "drain_requested", "0") == "1":
-                put(db, "manual", 1)
+    # The worker recovers update flags before opening the claim socket.
     workers = {}
     try:
         while True:

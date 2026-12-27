@@ -306,4 +306,6 @@ Phase 11C · [Pixel Global clipboard and compact approval](../../journal/2026-12
 
 Phase 11C and V20 · The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-private-checkout-prerequisite) reached the clone assertion on the designated worker. The saved GitHub login failed independently with HTTP 401. Both clone paths still need verification.
 
-Phase 11C · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified rejected saves, retained read-only content, Project terminal withdrawal at demotion and file watch withdrawal at blocking on both Linux clients. The isolated worker used pinned TLS over SSH. Production roles stayed unchanged.
+Phase 11C · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified rejected saves, retained read-only content, Project terminal watch withdrawal at demotion and file watch withdrawal at blocking on both Linux clients. The [Physical repeat](../../journal/2026-12-26.md#two-physical-readers-on-a-running-shell) confirmed command output on both clients before demotion. The isolated worker used pinned TLS over SSH. Production roles stayed unchanged.
+
+Phase 11C · [Natural expiry with a running Project shell](../../journal/2026-12-26.md#natural-expiry-with-a-running-project-shell) restored subscriptions, the file digest and an active shell without replay. The streams ended with TLS read errors at expiry.

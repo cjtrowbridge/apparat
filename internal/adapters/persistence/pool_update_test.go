@@ -178,3 +178,39 @@ func TestHashRecoveryEligibility(t *testing.T) {
 	}
 	check("w", "")
 }
+
+func TestLegacyUpdateRecovery(t *testing.T) {
+	ctx := t.Context()
+	db := serviceDB(t)
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	flags := func(install, drain, manual string) {
+		t.Helper()
+		for key, want := range map[string]string{"installing": install, "drain_requested": drain, "manual": manual} {
+			var got string
+			check(db.sql.QueryRowContext(ctx, "SELECT coalesce((SELECT value FROM local_runtime WHERE key=?),'missing')", "worker_update_"+key).Scan(&got))
+			if got != want {
+				t.Fatalf("%s = %s, expected %s", key, got, want)
+			}
+		}
+	}
+	check(db.ResumeLegacyUpdate(ctx))
+	flags("0", "missing", "missing")
+	_, err := db.sql.ExecContext(ctx, "INSERT OR REPLACE INTO local_runtime VALUES('worker_update_installing','1',0),('worker_update_drain_requested','1',0)")
+	check(err)
+	check(db.ResumeLegacyUpdate(ctx))
+	check(db.ResumeLegacyUpdate(ctx))
+	flags("0", "1", "1")
+	_, err = db.sql.ExecContext(ctx, "UPDATE local_runtime SET value='1' WHERE key='worker_update_installing'")
+	check(err)
+	db.SelectManagedUpdates()
+	if db.ResumeLegacyUpdate(ctx) == nil {
+		t.Fatal("managed worker ran legacy recovery")
+	}
+	check(db.ResumeManagedUpdate(ctx))
+	flags("1", "1", "1")
+}

@@ -254,6 +254,12 @@ func (node *Runtime) Initialize(ctx context.Context) (result error) {
 	}
 	node.inventory = inventory.New(port, node.database.SaveOllamaPort, node.database.CPUBaseline)
 	if runtime.GOOS == "linux" && node.config.WorkerService && node.Keys.State() == "unlocked" {
+		if !node.config.ManagedWorker {
+			result = node.database.ResumeLegacyUpdate(ctx)
+			if result != nil {
+				return result
+			}
+		}
 		node.inference, result = newInferencePool(ctx, node.database, node.Keys, node.inventory)
 		if result != nil {
 			return result

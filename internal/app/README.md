@@ -17,7 +17,7 @@ Every initialized runtime must create or replace `last_run.log` at `config.LastR
 
 ## Source inventory
 
-- `runtime.go`: Initializes and coordinates shared local application runtime resources. Every five seconds the initialized Linux worker supervisor allows three seconds for one local hash recovery attempt outside maintenance. Check hash_recovery_failed if work stalls.
+- `runtime.go`: Initializes and coordinates shared local application runtime resources. On a legacy Linux worker, recover update flags before starting inference and serving claims. A failed recovery prevents startup. Discovery starts later and does not repeat this write. Every five seconds the initialized Linux worker supervisor allows three seconds for one local hash recovery attempt outside maintenance. Check hash_recovery_failed if work stalls.
 - `runtime_test.go`: Checks runtime setup and routed device renames. TestRoutedDeviceRenameRecovery interrupts the relay after form selection and checks the local result, policy revisions and a stale submission using disposable devices.
 
 - `queries.go`: Exposes transport-neutral node and service inspection plus local commands.

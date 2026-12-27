@@ -169,7 +169,9 @@ class FirstStartTest(unittest.TestCase):
         self.assertEqual(discovery.grants(db), [self.lan])
         for rules, enabled in (([self.lan], False), ([], False)):
             discovery.save(db, rules, enabled)
+            before = db.total_changes
             self.run_supervisor(db, [ready], "headless").assert_not_called()
+            self.assertEqual(db.total_changes, before)
             self.assertEqual(discovery.saved(db), rules)
             self.assertFalse(discovery.enabled(db))
 

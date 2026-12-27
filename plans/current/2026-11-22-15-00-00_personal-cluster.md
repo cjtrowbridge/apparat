@@ -368,3 +368,5 @@ Stage 0.4–0.6, V04 and V14 · [Reader ahead of the owner](../../journal/2026-1
 Phase 10 · Outcomes 1, 4 and 5 · [Reverified physical policy signatures](../../journal/2026-12-26.md#reverified-physical-policy-signatures) covered all twelve authority receipts, the original administrator bindings and the current worker snapshots on Steam Machine. Retain the two-reader policy change check.
 
 Phase 10 and 13 · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified role changes and task visibility on existing sessions. [Direct executor on Chromebase](../../journal/2026-12-26.md#direct-executor-on-chromebase) verified signed completion and late-result rejection across two owner restarts. Both used disposable identities over SSH.
+
+Phase 13 · [Direct hash lease across Pause and restart](../../journal/2026-12-26.md#direct-hash-lease-across-pause-and-restart) verified the current and expired attempt on the 0.2.117 package. Signed participation and executor requests used disposable identities.

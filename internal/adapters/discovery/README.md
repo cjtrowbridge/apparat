@@ -1,6 +1,6 @@
 Linux API hosting uses the embedded linux.py helper invoked by linux_helper.go. It needs system Python 3, python-dbus, PyGObject, Avahi, iproute2 and NetworkManager. Settings uses an in-app selection modal with revision-checked interface snapshots. Missing dependencies leave hosting inactive. Grants in local_runtime identify an IPv4 LAN adapter, connection UUID, gateway hardware address and local IP. An unconfigured headless supervisor retries until a default-route profile has a hardware-backed interface and saves that single rule atomically. An existing policy, including an empty one, takes precedence. Run tests/discovery_test.py via unittest discovery to verify initialization and withdrawal. DHCP changes require a new grant. The listener binds to the exact device and address. Browse uses an explicitly selected interface and transient Avahi records. Verify with two devices and a denied interface.
 
-- `linux.py`: Linux network grants and scoped HTTP.
+- `linux.py`: Linux network grants and scoped HTTP. The Linux worker recovers update flags before publishing the claim socket. Starting discovery with an existing interface configuration must leave those flags alone so it cannot compete with the first queue transaction.
 - `linux_helper.go`: Embeds the Linux helper and creates cancellable commands.
 
 - `browse.go`: Interface-selected IPv4 DNS-SD queries with expiring results for Windows and macOS browsers.

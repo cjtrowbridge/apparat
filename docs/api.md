@@ -70,6 +70,8 @@ Encode the UTF-8 pool name (1–128 bytes) as unpadded base64url for queue_id. U
 
 After a lost reply retry an identical submission, successful poll, heartbeat or completion with its original key. An empty poll reserves nothing. Reconnect to the same owner and query the original ID. A cached status is the last confirmed observation only. HTTP 400 indicates malformed input, 401 needs a renewed login, 403 indicates denied or unavailable work, 409 indicates a conflict such as a stale lease or exhausted capacity, and 423 indicates paused user operations. Do not resubmit under a new ID on transport failure.
 
+For direct hash jobs, pausing either the owner or executor makes the executor’s claim, heartbeat and completion unavailable (403). A paused owner also returns 423 on ordinary user requests. If only the executor pauses, an authorized requester can still read the job from the owner. The clock keeps running while paused. After signed rejoin, check the original lease before continuing. An expired attempt can return 409 while its fence is current. After reassignment the old fence no longer identifies the current attempt and an update can return 403. Stop sending the old result in either case. Poll with a new poll ID for the next lease and keep the original job ID.
+
 TestMeshDeviceJobs exercises a disposable relay and executor. TestDeviceJobFencing controls the owner clock across a database restart. TestDirectJobContract checks the JSON shapes. The [broader queue design](#planned-queue-owner-and-worker-pull-semantics) still includes other workload classes, deadlines and long polling. This API adds no shell, model installation or GUI submission control.
 
 ## Endpoint roadmap

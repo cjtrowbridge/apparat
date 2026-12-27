@@ -48,3 +48,17 @@ func (db *DB) ResumeManagedUpdate(ctx context.Context) error {
  AND EXISTS(SELECT 1 FROM local_runtime WHERE key='managed_update' AND value='1')`)
 	return err
 }
+
+// ResumeLegacyUpdate runs before claim listeners and background workers.
+// A second writer in the discovery process can prevent an in-flight
+// policy or queue read transaction from advancing to its first write.
+func (db *DB) ResumeLegacyUpdate(ctx context.Context) error {
+	if db.managed {
+		return errors.New("legacy update recovery requires a legacy worker")
+	}
+	_, err := db.sql.ExecContext(ctx, `INSERT OR REPLACE INTO local_runtime
+ SELECT 'worker_update_installing','0',0
+ UNION ALL SELECT 'worker_update_manual','1',0
+ WHERE EXISTS(SELECT 1 FROM local_runtime WHERE key='worker_update_drain_requested' AND value='1')`)
+	return err
+}

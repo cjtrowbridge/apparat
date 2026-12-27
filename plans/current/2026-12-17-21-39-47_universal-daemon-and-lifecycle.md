@@ -764,3 +764,7 @@ M0 and V01–02 · [Two relay states and local owner recovery](../../journal/202
 M0 and V01–02 · [Two status readers on each unlocked relay](../../journal/2026-12-26.md#two-status-readers-on-each-unlocked-relay) met the local p95 budget. [Surface test execution on 0.2.116](../../journal/2026-12-26.md#surface-test-execution-on-02116) covers the named tests for V19–22. Keep PR-02.private, method traces and physical interactions open.
 
 Stage 0.2 and 0.4 · V05–07 · [Chromebase LAN listener recovery](../../journal/2026-12-26.md#chromebase-lan-listener-recovery) retained the overlay listener through two physical carrier losses. The LAN listener returned on the original address. A worker endpoint change and in-flight recovery require separate evidence.
+
+M0, M3 and V01–04 · Verify legacy worker startup against immediate signed policy and queue requests. Keep managed and legacy update ownership separate. Test the discovery helper with configured networks and check the published package with fresh disposable stores.
+
+V02, V03 and V10 · [Attached history and terminal checks](../../journal/2026-12-26.md#terminal-watch-correction-and-live-shell-proof) passed two shuffled race rounds. [Natural expiry with a running Project shell](../../journal/2026-12-26.md#natural-expiry-with-a-running-project-shell) covered worker credential expiry separately from display timeout.
