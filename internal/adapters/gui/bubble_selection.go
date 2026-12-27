@@ -18,13 +18,14 @@ import (
 var selectionColor = color.RGBA{R: 92, G: 95, B: 174, A: 255}
 
 type selectablePassage struct {
-	view   *widget.Widget
-	layout *mdLayout
-	row    *widget.Container
-	inset  int
-	tap    func()
-	tools  *bubbleTools
-	copy   *widget.Button
+	view    *widget.Widget
+	layout  *mdLayout
+	row     *widget.Container
+	inset   int
+	offsetY int
+	tap     func()
+	tools   *bubbleTools
+	copy    *widget.Button
 }
 
 func (p *selectablePassage) selected() string {
@@ -33,7 +34,7 @@ func (p *selectablePassage) selected() string {
 }
 func (p *selectablePassage) position(x, y int) int {
 	r := p.view.Rect
-	return p.layout.position(float64(x-r.Min.X-p.inset), float64(y-r.Min.Y-p.inset))
+	return p.layout.position(float64(x-r.Min.X-p.inset), float64(y-r.Min.Y-p.inset+p.offsetY))
 }
 
 func (p *selectablePassage) showCopy(show bool) {

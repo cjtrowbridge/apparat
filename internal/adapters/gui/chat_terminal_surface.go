@@ -38,7 +38,12 @@ func (g *Game) newChatTerminalSurface(a modelAddress, t *chatTerminalPane) *chat
 	e.line = terminalLineHeight(size)
 	e.ime.OnNewSession = func() *textinput.SessionOptions {
 		r := e.GetWidget().Rect.Inset(4)
-		return &textinput.SessionOptions{CaretBounds: image.Rect(r.Min.X, r.Min.Y, r.Min.X+2, r.Min.Y+e.line)}
+		// Match the document IME anchor when Android shrinks the canvas.
+		y := r.Min.Y
+		if g.runtimeInfo.CanvasFitsKeyboard {
+			y = 0
+		}
+		return &textinput.SessionOptions{CaretBounds: image.Rect(r.Min.X, y, r.Min.X+2, y+e.line)}
 	}
 	e.ime.OnCommit = func(c *textinput.Commit) {
 		e.enqueue(c.Text())
@@ -115,13 +120,21 @@ func (e *chatTerminalSurface) Render(screen *ebiten.Image) {
 		return
 	}
 	e.output.update(e.t.screen, r.Dx())
-	e.output.passage.layout.paint(dst, r.Inset(4))
-	if e.output.frozen() {
-		return
-	}
+	p := &e.output.passage
 	var col, row int
 	_, err := fmt.Sscanf(e.t.caret, "%d,%d", &col, &row)
-	if err == nil {
+	frozen := e.output.frozen()
+	if !frozen {
+		// The PTY has at least five rows, even above a landscape keyboard.
+		// Keep hit testing and the frozen selection on the same visible rows.
+		p.offsetY = 0
+		if err == nil && row >= 0 && row < 80 {
+			p.offsetY = max(0, row+1-max(1, (r.Dy()-8)/e.line)) * e.line
+		}
+	}
+	r.Min.Y -= p.offsetY
+	p.layout.paint(dst, r.Inset(4))
+	if !frozen && err == nil {
 		vector.FillRect(dst, float32(r.Min.X+4)+float32(float64(col)*e.cell), float32(r.Min.Y+4+(row+1)*e.line-2), float32(e.cell), 2, color.White, false)
 	}
 

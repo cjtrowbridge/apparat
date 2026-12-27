@@ -9,6 +9,7 @@ import (
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"image"
 	"sort"
 	"strings"
 )
@@ -311,4 +312,68 @@ func (g *Game) shortChatComposer(c *widget.Container) *widget.Container {
 	row.AddChild(c)
 	g.chatPTTSlot(row)
 	return row
+}
+
+// Android landscape can leave only 102 logical pixels above the IME.
+// Resolve the editor against the rebuilt body first, so a removed terminal,
+// revoked checkout or replaced draft cannot keep input through a resize.
+func (g *Game) fitChatKeyboard(root *widget.Container, body widget.PreferredSizeLocateableWidget, old widget.Focuser) (*widget.Container, widget.PreferredSizeLocateableWidget) {
+	field, ok := old.(*widget.TextInput)
+	if !ok || !g.runtimeInfo.CanvasFitsKeyboard || g.height >= 280 || g.width <= g.height {
+		return root, body
+	}
+	a, t := g.currentChatTerminal()
+	if t == nil || t.permissionPage || g.modelPageOpen() {
+		return root, body
+	}
+	var targets []focusTarget
+	collectTargets(body, &targets)
+	found := false
+	for _, target := range targets {
+		if target.w.GetWidget() == field.GetWidget() {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return root, body
+	}
+	row := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(
+		widget.GridLayoutOpts.Columns(3),
+		widget.GridLayoutOpts.Stretch([]bool{true, false, false}, []bool{true}),
+		widget.GridLayoutOpts.Spacing(bodyGap, 0),
+		widget.GridLayoutOpts.Padding(&widget.Insets{Left: windowMargin, Right: windowMargin}),
+	)))
+	switch e := field.GetWidget().CustomData.(type) {
+	case *chatTerminalSurface:
+		if t.surface != e || !e.currentInput() {
+			return root, body
+		}
+		g.bubbleText.reset()
+		reattachEditor(field)
+		row.AddChild(e)
+		tools := planningColumn()
+		row.AddChild(tools)
+		e.output = g.bindOutput(t.liveTarget(a), e.GetWidget(), tools, e.output.size, e)
+		g.projectButton(tools, "Paste", e.paste)
+		if g.globalField != nil {
+			g.globalField.GetWidget().Rect = image.Rectangle{}
+		}
+	case *documentSurface:
+		if e.draft != g.composerDraft(a) || !e.currentDraftEditor() || g.planning.composerAction == nil {
+			return root, body
+		}
+		g.bubbleText.reset()
+		reattachEditor(field)
+		row.AddChild(e, g.planning.composerButton)
+	default:
+		return root, body
+	}
+	g.chatPTTSlot(row)
+	g.planning.modelButton = nil
+	g.planning.jumpButton, g.planning.jumpPane = nil, nil
+	g.verticalScrolls, g.divider, g.planning.divider = nil, nil, nil
+	// Keep button identities for a keyboard return to the strip during IME dismissal.
+	g.tabScroll, g.tabButtonCount, g.tabStripContentWidth = nil, 0, 0
+	return row, row
 }

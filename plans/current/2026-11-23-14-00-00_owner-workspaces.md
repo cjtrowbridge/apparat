@@ -299,3 +299,7 @@ Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/202
 - [x] Interrupt a confirmed local task deletion after the history update and before file removal in a disposable owner. Restart with the same store. Keep the deleted history, remove only verified unreferenced bytes and preserve the checkout and any later completed run with identical output. Verify lost replies, repeated startup, expiration and failure before the history commit. Coordinate publication with cleanup without changing permissions, project UI or worker operations. Update recovery guidance and qualification evidence.
 
 [Interrupted removal](../../journal/2026-12-26.md#interrupted-project-task-output-removal) reproduced a stranded output and passed three shuffled race runs after the fix. [0.2.114 candidate checks](../../journal/2026-12-26.md#packaged-output-cleanup-and-release-retry) passed for both Linux workers. [0.2.114 delivery](../../journal/2026-12-26.md#02114-delivery) passed. Physical deletion input remains open.
+
+Phase 11C · V10 and V20 · [Workspace grants after the worker upgrades](../../journal/2026-12-26.md#workspace-grants-after-the-worker-upgrades) confirmed the temporary grant, trial and pending callbacks remained absent on 0.2.115.
+
+Phase 11C · [Pixel Global clipboard and compact approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) verified grant withdrawal. [Pixel landscape keyboard reproduction](../../journal/2026-12-26.md#pixel-landscape-keyboard-reproduction) records final cleanup of all three disposable projects.

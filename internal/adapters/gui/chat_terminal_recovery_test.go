@@ -202,3 +202,81 @@ func (g *Game) composerPTTAligned(draft image.Rectangle, cx, cy int) bool {
 	}
 	return draft.Max.Y <= cy-pttRadius && draft.Max.X <= cx
 }
+
+func TestLandscapeChatKeyboard(t *testing.T) {
+	for _, project := range []string{"", "p"} {
+		for _, view := range []string{"split", "terminal"} {
+			g := renderedChatFixture(t, 736, project)
+			g.runtimeInfo.CanvasFitsKeyboard = true
+			a, pane := g.currentChatTerminal()
+			pane.selected, pane.state, pane.screen, pane.view = "trial", "Running", "one\ntwo\nthree\nfour\n$ echo", view
+			pane.caret = "6,4"
+			draft := g.composerDraft(a)
+			*draft = "separate draft"
+			resize := func(height int) {
+				g.Layout(736, height)
+				g.rebuildUI(g.shell.Snapshot())
+				renderNavigation(g)
+			}
+			resize(336)
+			for _, shell := range []bool{true, false} {
+				field := g.globalField
+				if project != "" {
+					field = g.projects.workspace.composer.TextInput
+				}
+				if shell {
+					field = pane.surface.TextInput
+					y := pane.surface.ime.OnNewSession().CaretBounds.Min.Y
+					if y != 0 {
+						t.Errorf("terminal IME below top at %d", y)
+					}
+				}
+				g.ui.SetFocusedWidget(field)
+				for _, height := range []int{102, 111, 102} {
+					resize(height)
+					r := field.GetWidget().Rect
+					x, _ := g.pttCenter()
+					if g.ui.GetFocusedWidget() != field || !r.In(image.Rect(0, 0, x-pttRadius, height)) || r.Dy() < 72 || r.Dx() < 320 {
+						t.Errorf("project=%q %s shell=%t editor=%v ptt=%d height=%d", project, view, shell, r, x, height)
+					}
+					if shell {
+						e := pane.surface
+						p := &e.output.passage
+						y := r.Min.Y + 4 + 4*e.line - p.offsetY
+						if !e.currentInput() || y+e.line > r.Max.Y || p.position(r.Min.X+4, y+1) != len("one\ntwo\nthree\nfour\n") {
+							t.Fatal("last terminal row is not visible and selectable", y, r)
+						}
+						check := p.copy.GetWidget().Rect
+						if check.Dy() < 44 || check.Min.X < r.Max.X || check.Max.X > x-pttRadius {
+							t.Fatal("copy bounds", check)
+						}
+					}
+					path := os.Getenv("APPARAT_IME_PNG")
+					if path != "" && os.Getenv("APPARAT_IME_SCOPE") == project && os.Getenv("APPARAT_IME_SHELL") == fmt.Sprint(shell) {
+						capture := &inventoryCapture{g: g, path: path}
+						err := ebiten.RunGame(capture)
+						if err != nil || capture.err != nil {
+							t.Fatal(err, capture.err)
+						}
+						return
+					}
+				}
+				if shell {
+					g.runtimeInfo.PasteText = func() (string, error) {
+						return "marker", nil
+					}
+					pane.surface.paste()
+					if pane.queue != "marker" || pane.queueTarget != pane.liveTarget(a) || *draft != "separate draft" {
+						t.Fatal("paste crossed editor boundary")
+					}
+					pane.queue = ""
+				}
+				g.focusStrip()
+				resize(336)
+				if g.tabButtonCount == 0 || *draft != "separate draft" || pane.queue != "" || pane.selected != "trial" {
+					t.Fatal("dismissal changed chat or terminal")
+				}
+			}
+		}
+	}
+}

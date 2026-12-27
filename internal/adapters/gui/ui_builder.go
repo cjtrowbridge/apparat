@@ -114,7 +114,7 @@ func (game *Game) rebuildUI(snapshot hud.Snapshot) {
 	if game.ui != nil {
 		old = game.ui.GetFocusedWidget()
 	}
-	game.nav.body = body
+	root, game.nav.body = game.fitChatKeyboard(root, body, old)
 	changedTab := game.nav.owner != snapshot.ActiveTab().ID()
 	game.nav.owner = snapshot.ActiveTab().ID()
 	game.ui = &ebitenui.UI{

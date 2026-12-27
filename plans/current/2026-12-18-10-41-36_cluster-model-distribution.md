@@ -233,3 +233,5 @@ Phase 12 · Stage 0.5 and 0.7 · V09 and V21 · [Physical transfer restart and c
 ### Phase 12 after delivery checks A–E
 
 - [ ] After Stage 0.8, resolve the remaining transfer contract for simultaneous cold misses, cache retention, permitted routes beyond direct LAN and broader providers. The two checked roadmap rows cover direct peer distribution and installed Ollama packages. Keep the current restrictions on registry acquisition and bulk traffic until separately qualified.
+
+Phase 12 · V09 · [Loaded model allocation](../../journal/2026-12-26.md#loaded-model-allocation-on-trashcan0) confirmed native context and 27 of 34 layers offloaded across both Vulkan devices on trashcan0. This observation covers qwen3.5:4b during a synthetic replay. Other models, hosts and provider volume pressure remain open.

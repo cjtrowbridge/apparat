@@ -265,3 +265,9 @@ V07, V17 and Stage 0.2 · [Pixel screen sleep and locked wake](../../journal/202
 Phase 10 · [Approval through first login](../../journal/2026-12-26.md#approved-transfer-through-first-login) passed with a restored personal identity, distinct installation and transferred worker pin in fixtures. [Concurrent first startup](../../journal/2026-12-26.md#concurrent-first-startup-across-worker-packages) installed one identity per root and refused partial or incorrectly permissioned state. Physical enrollment remains separate.
 
 Stage 0.2 · [Discovery replay](../../journal/2026-12-26.md#discovery-after-the-local-grant-candidate) passed on private overlapping links, the Android registry on Temurin and the Linux display. Keep native platform and changed physical endpoint checks open.
+
+V17 and Stage 0.7 · [Locked Pixel on 0.2.115](../../journal/2026-12-26.md#locked-pixel-on-02115) had no observed sockets in 61 samples. The phone retains its existing identity. Fresh Android setup is still open.
+
+Stage 0.2 and 0.4 · [Chromebase worker identity](../../journal/2026-12-26.md#worker-identity-from-chromebase-on-02115) verified all three worker chains and anonymous inventory denial over TLS 1.3 while transit was unavailable.
+
+Phase 10 · [Reverified physical policy signatures](../../journal/2026-12-26.md#reverified-physical-policy-signatures) checked each worker’s installed public identity against its signed console view, one profile and three approved bindings per worker. No new enrollment was exercised.

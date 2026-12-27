@@ -125,6 +125,8 @@ Read the worker connection, inference availability, route and age separately. **
 
 In planning history, select an Unsent draft by time and ID suffix with the D-pad and confirm. The matching composer opens without sending. Check the same route on the compact history page and in the desktop sidebar. A project page change invalidates Older sessions for the old cursor. After switching sessions, choose the title control again.
 
+On Android, when the landscape keyboard leaves a short strip above it, the focused chat editor uses that strip. Copy and Paste stay beside the live shell. The draft keeps its current Send, Steer or Stop button. Hide the keyboard to restore the tabs and other panes.
+
 In a narrow split chat, move focus through the independently scrolling terminal controls to reach Paste. Project Chat opens the message composer directly and returns to a draft with unsent text or an attachment in the same checkout. Back from the conversation opens its session list. New conversation opens another empty composer. Unsent draft rows appear above saved conversations in the available session list. Use Tab or D-pad to choose the timestamp and short ID, then activate to resume without sending. The command directory offers the same destinations while the list is open. Saved sessions restore unsent text by session ID. These drafts last only in the open workspace and clear on personal lock. A saved repository session exposes the pencil for title edits.
 
 With the global or project message editor focused, Enter or keypad Enter invokes Send. Shift+Enter inserts a newline. A pending turn keeps the next draft editable.
