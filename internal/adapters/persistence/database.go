@@ -72,6 +72,37 @@ func (db *DB) Close() error {
 	return err
 }
 
+// migrationPrefix checks every applied entry before any pending SQL runs.
+// A hole cannot be treated as pending work after later migrations committed.
+func (db *DB) migrationPrefix(ctx context.Context, catalog []Migration) (int, error) {
+	rows, err := db.sql.QueryContext(ctx, "SELECT version, name, checksum FROM schema_migrations ORDER BY version")
+	if err != nil {
+		return 0, err
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	count := 0
+	for rows.Next() {
+		var version int
+		var name, sum string
+		err = rows.Scan(&version, &name, &sum)
+		if err != nil {
+			return 0, err
+		}
+		if count >= len(catalog) || catalog[count].Version != version {
+			return 0, fmt.Errorf("unexpected migration version %d after %d entries", version, count)
+		}
+		expected := catalog[count]
+		if name != expected.Name || sum != checksum(expected.SQL) {
+			return 0, fmt.Errorf("migration %d checksum or name mismatch", version)
+		}
+		count++
+	}
+	return count, rows.Err()
+}
+
+// ApplyMigrations takes the complete ordered catalog including prior versions.
 func (db *DB) ApplyMigrations(ctx context.Context, migrations []Migration) error {
 	{
 		_, err := db.sql.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, applied_at_ms INTEGER NOT NULL)`)
@@ -88,20 +119,12 @@ func (db *DB) ApplyMigrations(ctx context.Context, migrations []Migration) error
 		previous = migration.Version
 		names[migration.Name] = true
 	}
-	for _, migration := range migrations {
+	applied, err := db.migrationPrefix(ctx, migrations)
+	if err != nil {
+		return err
+	}
+	for _, migration := range migrations[applied:] {
 		checksum := checksum(migration.SQL)
-		var existing string
-		var existingName string
-		err := db.sql.QueryRowContext(ctx, `SELECT checksum, name FROM schema_migrations WHERE version = ?`, migration.Version).Scan(&existing, &existingName)
-		if err == nil {
-			if existing != checksum || existingName != migration.Name {
-				return fmt.Errorf("migration %d checksum mismatch", migration.Version)
-			}
-			continue
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
-			return err
-		}
 		tx, err := db.sql.BeginTx(ctx, nil)
 		if err != nil {
 			return err

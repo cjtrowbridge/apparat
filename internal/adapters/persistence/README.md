@@ -17,7 +17,7 @@ Persistence code must expose application-level repositories and must not leak ra
 
 - `cluster_test.go`: Verifies persists cluster device profiles, change records and cursors in SQLite. TestRouteWorkers checks isolation across devices, owners and clusters, participation changes and malformed route versus inventory data.
 
-- `database.go`: Opens and initializes SQLite storage. Closing a handle interrupts all remaining local route watchers after the SQLite close.
+- `database.go`: Opens and initializes SQLite storage. Closing a handle interrupts all remaining local route watchers after the SQLite close. ApplyMigrations requires the complete ordered catalog and checks its existing prefix before running SQL. TestRestoreMigrationHistory checks replay refusal and restore cleanup. TestSupportedSnapshotVersions migrates each accepted historical snapshot twice.
 
 - `database_test.go`: Verifies opens and initializes SQLite storage.
 

@@ -5,6 +5,7 @@ package persistence
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -103,5 +104,104 @@ func TestRestoreWithCommittedWAL(t *testing.T) {
 	err = restored.sql.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key='test_marker'").Scan(&value)
 	if err != nil || value != "verified" {
 		t.Fatal("clean recovery did not preserve the verified snapshot", err)
+	}
+}
+
+func TestRestoreMigrationHistory(t *testing.T) {
+	ctx := t.Context()
+	for _, tc := range []struct{ label, sql string }{
+		{"gap", "DELETE FROM schema_migrations WHERE version=19"},
+		{"future", "INSERT INTO schema_migrations SELECT max(version)+1,'future','unknown',1 FROM schema_migrations"},
+		{"unexpected", "INSERT INTO schema_migrations VALUES(0,'unknown','unknown',1)"},
+		{"renamed", "UPDATE schema_migrations SET name='changed' WHERE version=19"},
+		{"checksum", "UPDATE schema_migrations SET checksum='unknown' WHERE version=19"},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			db := serviceDB(t)
+			db.sql.SetMaxOpenConns(1)
+			_, err := db.sql.ExecContext(ctx, tc.sql)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var before, after int
+			readChanges := func(n *int) {
+				t.Helper()
+				err := db.sql.QueryRowContext(ctx, "SELECT total_changes()").Scan(n)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			readChanges(&before)
+			err = db.Migrate(ctx)
+			if err == nil {
+				t.Fatal("started on incompatible migration history")
+			}
+			readChanges(&after)
+			if before != after {
+				t.Fatal("applied changes before rejecting migration history")
+			}
+			src := filepath.Join(t.TempDir(), "backup.db")
+			err = db.Backup(ctx, src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir := t.TempDir()
+			err = RestoreBackup(ctx, src, filepath.Join(dir, "restore.db"))
+			if err == nil {
+				t.Fatal("restored an incompatible migration history")
+			}
+			entries, err := os.ReadDir(dir)
+			if err != nil || len(entries) != 0 {
+				t.Fatal("failed restore left files", err)
+			}
+		})
+	}
+}
+
+func TestSupportedSnapshotVersions(t *testing.T) {
+	ctx := t.Context()
+	for i, migration := range migrations {
+		if migration.Version < 3 {
+			continue
+		}
+		t.Run(fmt.Sprint(migration.Version), func(t *testing.T) {
+			check := func(err error) {
+				t.Helper()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			dir := t.TempDir()
+			db, err := Open(ctx, filepath.Join(dir, "old.db"))
+			check(err)
+			t.Cleanup(func() {
+				_ = db.Close()
+			})
+			check(db.ApplyMigrations(ctx, migrations[:i+1]))
+			_, err = db.sql.ExecContext(ctx, "INSERT INTO local_runtime VALUES('fixture','preserved',1)")
+			check(err)
+			src, dst := filepath.Join(dir, "backup.db"), filepath.Join(dir, "new.db")
+			check(db.Backup(ctx, src))
+			check(db.Close())
+			check(RestoreBackup(ctx, src, dst))
+			next, err := Open(ctx, dst)
+			check(err)
+			defer func() {
+				check(next.Close())
+			}()
+			applied, err := next.migrationPrefix(ctx, migrations)
+			check(err)
+			if applied != i+1 {
+				t.Fatal("restore changed the migration history")
+			}
+			check(next.Migrate(ctx))
+			check(next.Migrate(ctx))
+			check(next.Integrity(ctx))
+			var value string
+			check(next.sql.QueryRowContext(ctx, "SELECT value FROM local_runtime WHERE key='fixture'").Scan(&value))
+			if value != "preserved" {
+				t.Fatal("lost local runtime marker")
+			}
+		})
 	}
 }

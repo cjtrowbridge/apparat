@@ -1046,6 +1046,8 @@ Run `apparatd updates-status` to see the policy, last attempt, result and next d
 
 Managed Linux installations use a separate [update procedure](internal/app/managed_update.go). A running hash task in any pool defers the switch. Queued hash tasks can remain queued while the worker blocks new submissions and leases. The next exclusive owner releases the managed installation marker. A legacy drain remains in effect across a managed resume.
 
+If startup reports a migration version, name or checksum error, preserve the database and its SQLite recovery files. Check the [migration history and restore instructions](docs/database.md#migration-history-at-startup-and-restore) before trying another release.
+
 `--services` prints safe JSON and exits; `--smoke-test` adds a diagnostic line with root/last-run paths. `--doctor` checks SQLite integrity and local identity status. `--backup /new/path.db` creates a consistent SQLite snapshot plus metadata. `--restore-backup /path.db --runtime-dir /new/root` verifies and restores into a previously absent database and exits. Choose a fresh path for either operation. If SQLite recovery files already exist at the destination, preserve them with their original database and choose a different directory. Identity keys and other runtime files are separate: preserve them in an offline root backup when planning full-node recovery. See [recovery procedures](docs/database.md).
 
 To investigate a queue handoff, match the job ID and attempt in the executor’s [local transport events](docs/api.md#provider-traffic) in `logs/apparat.jsonl` and its rotated files. A request write alone cannot confirm model execution.

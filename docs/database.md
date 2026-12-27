@@ -96,14 +96,20 @@ Use a private, offline destination. Stop any writers before recovery. Both comma
 
 For a full-node backup, stop every GUI/headless/older process and preserve the complete runtime root including encrypted identity files, manifests and application state. A database snapshot alone does not back up keys. Keep the original root and backup untouched during repair. On migration failure do not edit stored checksums or delete rows; retain failure diagnostics and restore a verified compatible snapshot into a new root. Downgrading code against a newer schema is unsupported; rollback means selecting the preserved old root with a matching old binary after all other owners stop. Cross-device/filesystem moves are manual offline recovery when atomic rename is unavailable. Optional database encryption and WAL remain gated on key recovery/platform evidence.
 
-Migration 4 adds singleton preferences and desktop_window records. Updating geometry preserves display settings. Restore accepts snapshots from schema 3 or 4 and startup applies outstanding migrations.
+Migration 4 adds singleton preferences and desktop_window records. Updating geometry preserves display settings.
 
-Migration 5 adds tab placement to the existing preference record. Earlier rows receive the top layout and keep their display, startup and overlay choices. Restore accepts schema versions 3 through 5.
+Migration 5 adds tab placement to the existing preference record. Earlier rows receive the top layout and keep their display, startup and overlay choices.
 
-Migration 6 adds the local project registry and account references. Restore accepts schemas 3 through 6. Checkout files remain at their registered locations and require separate backup.
+Migration 6 adds the local project registry and account references. Checkout files remain at their registered locations and require separate backup.
 
-Migration 7 adds project-scoped drafts and durable entries for pending messages and manual Task runs. Migration 8 adds the node-local spoken action choices preference, initially off for existing and new installations. Restore accepts schemas 3 through 8. Artifact bytes reside in the runtime artifact directory; a database snapshot contains their metadata.
+Migration 7 adds project-scoped drafts and durable entries for pending messages and manual Task runs. Migration 8 adds the node-local spoken action choices preference, initially off for existing and new installations. Artifact bytes reside in the runtime artifact directory; a database snapshot contains their metadata.
 
+
+### Migration history at startup and restore
+
+The release catalog contains migrations 1 through 43. Startup checks every stored version, name and SQL checksum against the beginning of that catalog before running the remaining steps. A newer release may already have written data an older reader cannot use. A missing entry beneath a later version can also make a repeated operation unsafe. Both conditions stop startup. Preserve the database and its recovery files. Use a compatible release or a verified offline snapshot. Never fill a gap by editing the history.
+
+Restore accepts a consistent snapshot from versions 3 through 43 inclusive. It checks the full history on the disposable copy and compares its last entry with the metadata. A failed history check removes that copy. The restore helper preserves the snapshot version. The daemon then runs its normal startup migrations in the new root before reporting success. The offline Linux release selector separately requires an existing complete schema 43. The history check cannot prove that every application record or external artifact is intact.
 
 ### Owner workspace storage
 

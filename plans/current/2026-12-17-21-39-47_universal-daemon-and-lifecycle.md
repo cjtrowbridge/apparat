@@ -794,3 +794,11 @@ V03 and V07 · [Lost workspace replies](../../journal/2026-12-27.md#lost-workspa
 M0 · V20 · PR-01 through PR-03. Separate anonymous and saved-account results for the designated worker fixture. Verify public cloning with the keyring locked and retain the login prerequisite for authenticated access.
 
 [Public clone with a locked worker keyring](../../journal/2026-12-27.md#public-clone-with-a-locked-worker-keyring) passed on trashcan0. Saved-account verification still needs an authenticated worker login.
+
+M5 and M7 · [0.2.127 restart and version changes](../../journal/2026-12-27.md#02127-delivery-and-counted-package-restarts) preserved single dispatch through completed and interrupted submissions on disposable stores. Old workers cannot supply retrospective transport events.
+
+### M1 and M7 · V14 · Migration order at startup and restore
+
+ROADMAP M1 storage and compatibility, M7 recoverable upgrades and README offline backup recovery. The 0.2.127 packaged worker started against a synthetic schema 44 and replayed a missing migration 19 beneath version 43. A renamed entry left a rejected restore occupying the destination. Verify the complete ordered migration history before applying any pending SQL and when restoring a disposable copy. Exercise all supported backup versions, unchanged valid histories, failures without replay, recovery cleanup and installed database compatibility. Preserve existing migration SQL and backup formats.
+
+[Migration history tests](../../journal/2026-12-27.md#refusing-an-incomplete-migration-history) reproduced silent replay on 0.2.127 and passed with all 41 supported synthetic snapshots under Linux race detection and twice in Android shell. Read-only catalog comparison passed on all five Linux installations. Recheck the packaged daemon against the five signed releases.

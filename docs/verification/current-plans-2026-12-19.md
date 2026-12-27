@@ -100,7 +100,9 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-02125"></a>
 
-### Stage 0 audit through 0.2.126
+### Stage 0 audit through 0.2.127
+
+[0.2.127 delivery and counted package restarts](../../journal/2026-12-27.md#02127-delivery-and-counted-package-restarts) verified the published build, both relay controls and one provider request across isolated restarts and version changes. The installed Pixel remains at biometric authentication. Both R720 workers still run 0.2.7. Production counts across a relay interruption and a physical endpoint move remain open.
 
 [Executor traffic during handoff](../../journal/2026-12-27.md#correlating-a-provider-write-with-a-queue-attempt) matched independent counts in isolated Global and Project tests. The installed model ran under a separate private queue. Neither result establishes production counts during bridge loss.
 

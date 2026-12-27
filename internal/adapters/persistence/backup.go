@@ -157,10 +157,10 @@ func RestoreBackup(ctx context.Context, source, destination string) error {
 	}
 	err = db.Integrity(ctx)
 	if err == nil {
-		var schema int
-		err = db.sql.QueryRowContext(ctx, `SELECT MAX(version) FROM schema_migrations`).Scan(&schema)
-		if err == nil && schema != metadata.Schema {
-			err = fmt.Errorf("backup schema mismatch")
+		var applied int
+		applied, err = db.migrationPrefix(ctx, migrations)
+		if err == nil && (applied == 0 || migrations[applied-1].Version != metadata.Schema) {
+			err = errors.New("backup schema mismatch")
 		}
 	}
 	closeErr = db.Close()

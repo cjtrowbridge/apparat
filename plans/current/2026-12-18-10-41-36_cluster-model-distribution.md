@@ -249,3 +249,5 @@ Phase 12 · [Native Android mesh checks](../../journal/2026-12-26.md#native-andr
 Phase 12 · V09 · [R720 hardware and provider check](../../journal/2026-12-27.md#r720-hardware-and-provider-check) measured the same installed qwen3.5:4b digest at 262144 and 16384 tokens on r720-p40-0. Both R720 hosts reported V100 hardware. The second R720 lacked that tag and did not run the replay. Other workloads and the separate resource refusal check remain open.
 
 V09 · [Laya placement on r720-v100-0](../../journal/2026-12-27.md#laya-placement-on-the-second-r720) verified the installed digest, full GPU residency and natural expiry on four synthetic calls. Other model placements remain separate.
+
+V09 and V21 · [Qwen placement on both R720 workers](../../journal/2026-12-27.md#qwen-placement-on-both-r720-workers) verified full GPU residency at 4096 tokens, natural expiry and unchanged digests. The architecture maximum and remaining model placements are separate checks.

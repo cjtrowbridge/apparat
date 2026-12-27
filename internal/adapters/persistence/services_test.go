@@ -146,7 +146,9 @@ func TestSpokenChoicesUpgrade(t *testing.T) {
 func TestMigrationRollbackAndReplayErrors(t *testing.T) {
 	db := serviceDB(t)
 	ctx := context.Background()
-	err := db.ApplyMigrations(ctx, []Migration{{Version: 6, Name: "broken", SQL: "CREATE TABLE rollback_probe(id TEXT); INVALID SQL;"}})
+	broken := Migration{Version: migrations[len(migrations)-1].Version + 1, Name: "broken", SQL: "CREATE TABLE rollback_probe(id TEXT); INVALID SQL;"}
+	catalog := append(migrations[:len(migrations):len(migrations)], broken)
+	err := db.ApplyMigrations(ctx, catalog)
 	if err == nil {
 		t.Fatal("invalid migration accepted")
 	}
