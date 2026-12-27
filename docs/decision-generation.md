@@ -73,9 +73,15 @@ For new text and decision installs with a different default, the worker stages a
 
 When checking a text model, compare the digest and the kind of request as well as the tag. The [Ollama chat adapter](../internal/adapters/chatprovider/ollama.go) uses the selected context for ordinary chat. It requests 16,384 tokens for a tool fork or structured response and 4,096 for a session title. A known smaller model limit still applies. A single conversation can therefore load two different windows for the same digest. Check which step ran before changing an installation. These chat settings do not apply to System One.
 
+Compare the loaded digest, context, provider memory counters and device memory at the same time. In the [two R720 trials](../journal/2026-12-27.md#loaded-windows-and-physical-memory-on-both-r720s) the same Qwen 27B tag used about 11.3 GiB more device memory at 262144 than at 4096. A runner reporting equal size and size_vram can still leave other buffers outside those counters. After expiry the device readings can take longer to settle than the provider list.
+
 ## December 17 qualification
 
 Ollama 0.40.21 reported decision capability for laya:latest and nemotron-3.5-decision:latest. Laya returned a probability, a choice with confidence and distribution, and a fractional score with a zero-based legend. All three single questions and the combined JSON state succeeded. The combined tagged request used 112 input tokens and zero output tokens. The reported architecture and serving windows were 8192 and 512. Nemotron reported 131072 and 130000. The active runner on trashcan0 rejected nvidia-nemotron-decision as an unsupported model type. The preceding flash attention message was informational. Treat this installation as unavailable until the provider supports it. Clef also answered a synthetic request. After staging equivalent manifests, the serving limits on trashcan0 matched the architecture lengths for Laya (8192), Clef (262144) and Nemotron (131072). A metadata change does not resolve the Nemotron startup failure. Run TestDecisionAgreement for duplicate admission, authenticated dispatch, one synthetic receipt and administrator verification.
+
+### December 27 follow-up
+
+On the installed 0.40.21 providers [Laya answered on trashcan0](../journal/2026-12-27.md#six-placement-checks-on-trashcan0) and [on the V100 host](../journal/2026-12-27.md#laya-placement-on-the-second-r720). Nemotron still failed on trashcan0. [Clef failed to allocate memory and Clef-2 had an unknown architecture](../journal/2026-12-27.md#remaining-decision-tags-and-larger-text-windows-on-trashcan0) there. The [Clef test on the V100](../journal/2026-12-27.md#loaded-windows-and-physical-memory-on-both-r720s) reported CUDA allocation failure. These observations apply to the tested host, tag and settings. Check the current runner before relying on the older Clef result.
 
 ## Routed access
 

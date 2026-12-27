@@ -355,3 +355,7 @@ Phase 11C, M2 and V03 · [Local save recovery after two database reopens](../../
 Phase 11C · M2 and V03 · After an attached Save loses its private reply, bind the next explicit attempt to the same owner, document, revision and contents. Keep a changed edit separate. No automatic replay, added write authorization or durable copy of the text. Exercise both widths, cancellation, review and explicit rejection.
 
 Phase 11C, M2 and V03 · [Lost response between the daemon and editor](../../journal/2026-12-27.md#lost-response-between-the-daemon-and-editor) reproduced a new operation ID on retry. Repeated display and socket tests passed after preserving the ID for an explicit retry of an unchanged edit. Check the installed editor separately.
+
+Stage 0.5–0.8 · V03 and V20 · [0.2.134 delivery and worker continuity](../../journal/2026-12-27.md#02134-delivery-and-worker-continuity) verified the release, Pixel local Projects, both relay listeners and three worker histories. Installed authenticated displays remain a separate check.
+
+Phase 11C · V03 and V20 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#native-arm64-daemon-on-xavier) and [Terminal and access recovery on Xavier](../../journal/2026-12-27.md#terminal-and-access-recovery-on-xavier) verified lost responses, two project owners and draft recovery with private stores.

@@ -5,6 +5,7 @@ package app
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"os"
 	"slices"
 	"strings"
@@ -312,5 +313,83 @@ func checkQueuedRouteExpiry(t *testing.T, origin, relay *Runtime, nodes []infere
 		if fresh.sequence <= report.sequence || fresh.hops != 1 || !fresh.until.After(time.Now()) {
 			t.Fatal("fresh authenticated status did not renew the route")
 		}
+	}
+}
+
+// A relay can still return fresh, valid reports after losing the worker.
+func TestMeshLostWorkerAfterAck(t *testing.T) {
+	ctx := t.Context()
+	actor := fixtureActor(t, "Owner")
+	p := newPriorityProvider(t, "fixture", "chosen")
+	worker := workerFixture(t, actor.person, actor.device, p.port)
+	n, healthy := routeFixtureClients(t, actor.person, actor.device, p.port, &worker)
+	bad := workerFixture(t, actor.person, actor.device, p.port)
+	bridge := Runtime{Keys: bad.p.keys, Personal: actor.person, database: bad.p.db}
+	id := bad.peer.ID
+	user := actor.person.Fingerprint()
+	w := domain.ClusterDevice{Cluster: worker.c.Access.Cluster, Fingerprint: worker.peer.ID, Address: "127.0.0.1:1"}
+	mustInference(t, n.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: id, Host: "broken"}))
+	mustInference(t, bridge.database.RememberGUIPeer(ctx, user, domain.PoolDevice{ID: n.DeviceFingerprint(), Host: "sender"}))
+	mustInference(t, bridge.database.SaveWorkerAccess(ctx, "target", worker.peer.Address, w.Fingerprint, worker.c.Access))
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = l.Close()
+	}()
+	drop, err := net.Listen("tcp", "127.0.0.1:0")
+	mustInference(t, err)
+	defer func() {
+		_ = drop.Close()
+	}()
+	bridge.mesh.fixture = map[string]string{w.Fingerprint: drop.Addr().String()}
+	n.mesh.fixture[id] = l.Addr().String()
+	go bridge.acceptMesh(ctx, l)
+	go func() {
+		for {
+			c, e := drop.Accept()
+			if e != nil {
+				return
+			}
+			var hello [1]byte
+			_, _ = c.Read(hello[:])
+			_ = c.Close()
+		}
+	}()
+	key := n.DeviceFingerprint() + "/" + user + "/" + w.Cluster + "/" + w.Fingerprint
+	n.mesh.mu.Lock()
+	clear(n.mesh.observed)
+	n.mesh.mu.Unlock()
+	n.mesh.remember(key, meshHint{}, meshHint{peer: id, until: time.Now().Add(30 * time.Second)})
+	_, err = n.openWorkerPaths(ctx, w)
+	if !domain.ContactInterrupted(err) {
+		t.Fatal("expected interrupted login", err)
+	}
+	client, err := n.openWorkerPaths(ctx, w)
+	mustInference(t, err)
+	who, err := client.WhoAmI(ctx)
+	mustInference(t, err)
+	if who.Device != n.DeviceFingerprint() || client.Worker != w.Fingerprint {
+		t.Fatal("changed login")
+	}
+	checkDistance(t, n, w.Cluster, w.Fingerprint, healthy.DeviceFingerprint(), 1)
+}
+
+func TestMeshLateLoginFailure(t *testing.T) {
+	var m meshState
+	now := time.Now()
+	old := meshHint{peer: "a", until: now.Add(30 * time.Second)}
+	m.remember("scope", meshHint{}, old)
+	p := meshPreference{scope: "scope", hint: old, accepted: now}
+	newer := routeReport{Origin: "a", Hops: 1, Sequence: 2, Expires: old.until.UnixMilli()}
+	m.observeRoute("scope", newer, now, now.Add(time.Millisecond))
+	m.interruptLogin(&p)
+	if m.routes["scope"] != old || m.observed["scope/a"].received.IsZero() {
+		t.Fatal("newer report lost before preference update")
+	}
+	fresh := meshHint{peer: "b", until: old.until}
+	m.remember("scope", old, fresh)
+	m.interruptLogin(&p)
+	if m.routes["scope"] != fresh {
+		t.Fatal("newer relay lost after preference update")
 	}
 }

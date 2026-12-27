@@ -19,9 +19,10 @@ const maxRouteReport = 2048
 
 type reportedStream struct {
 	net.Conn
-	peer  string
-	hops  int
-	stale bool
+	peer       string
+	hops       int
+	stale      bool
+	preference meshPreference
 }
 
 type routeReport struct {
@@ -129,6 +130,10 @@ func (m *meshState) storeObservation(key string, v meshObservation) {
 func (m *meshState) withdrawObservation(scope, id string, start time.Time) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.withdrawLocked(scope, id, start)
+}
+
+func (m *meshState) withdrawLocked(scope, id string, start time.Time) bool {
 	key := scope + "/" + id
 	v := m.observed[key]
 	if !v.received.After(start) && !v.withdrawn.After(start) {
@@ -136,7 +141,9 @@ func (m *meshState) withdrawObservation(scope, id string, start time.Time) {
 		v.withdrawn = start
 		v.until = start.Round(0).Add(30 * time.Second)
 		m.storeObservation(key, v)
+		return true
 	}
+	return false
 }
 
 func (m *meshState) rankNeighbors(scope string, ids []string, now time.Time) {
@@ -157,4 +164,28 @@ func (m *meshState) rankNeighbors(scope string, ids []string, now time.Time) {
 		bh, bc := priority(b)
 		return cmp.Or(cmp.Compare(ah, bh), cmp.Compare(ac, bc))
 	})
+}
+
+// Only an interrupted worker sign-in can displace its own relay acknowledgement.
+// Never retry a request here or replace a newer successful dial.
+type meshPreference struct {
+	scope    string
+	hint     meshHint
+	accepted time.Time
+	hops     int
+}
+
+func (m *meshState) interruptLogin(p *meshPreference) {
+	if p == nil || p.scope == "" {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.routes[p.scope] != p.hint {
+		return
+	}
+	if !m.withdrawLocked(p.scope, p.hint.peer, p.accepted) {
+		return
+	}
+	m.routes[p.scope] = meshHint{after: p.hint.peer, until: time.Now().Round(0).Add(5 * time.Minute)}
 }

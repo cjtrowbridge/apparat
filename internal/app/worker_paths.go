@@ -100,17 +100,16 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 		}
 		// The final login connection can use a different relay than the
 		// challenge. Copy only its reported count after worker approval.
-		var relays atomic.Int32
+		var preference atomic.Pointer[meshPreference]
 		dial := func(call context.Context, _, _ string) (net.Conn, error) {
 			control := w.Paused && w.Admin && (w.Joining || w.ParticipationPending)
 			conn, err := n.meshWorkerDial(call, w.Cluster, w.Fingerprint, control)
-			if err == nil {
-				report, ok := conn.(*reportedStream)
-				if ok && !report.stale {
-					relays.Store(int32(report.hops))
-				} else {
-					relays.Store(0)
-				}
+			report, ok := conn.(*reportedStream)
+			if err == nil && ok && !report.stale {
+				choice := report.preference
+				preference.Store(&choice)
+			} else {
+				preference.Store(nil)
 			}
 			return conn, err
 		}
@@ -120,8 +119,16 @@ func (n *Runtime) openWorkerPaths(ctx context.Context, w domain.ClusterDevice) (
 			if client.Access.Cluster != w.Cluster || client.Access.User != n.Personal.Fingerprint() {
 				return nil, httpapi.ErrDenied
 			}
-			reads.recordPath(client, "Apparat mesh", time.Since(started), int(relays.Load()))
+			relays := 0
+			choice := preference.Load()
+			if choice != nil {
+				relays = choice.hops
+			}
+			reads.recordPath(client, "Apparat mesh", time.Since(started), relays)
 			return client, nil
+		}
+		if ctx.Err() == nil && domain.ContactInterrupted(err) {
+			n.mesh.interruptLogin(preference.Load())
 		}
 		if !errors.Is(err, domain.ErrUnavailable) {
 			return nil, err

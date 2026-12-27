@@ -832,3 +832,15 @@ Stage 0.4–0.8 · M1 and M5 · [0.2.133 delivery and relay controls](../../jour
 Phase 11C, M2 and V03 · [Local save recovery after two database reopens](../../journal/2026-12-27.md#local-save-recovery-after-two-database-reopens) verified interruption, conflict and later edits on Linux and Android with disposable data. Installed editor recovery remains open.
 
 Phase 11C, M2 and V03 · [Lost response between the daemon and editor](../../journal/2026-12-27.md#lost-response-between-the-daemon-and-editor) reproduced a new operation ID on retry. Repeated display and socket tests passed after preserving the ID for an explicit retry of an unchanged edit. Check the installed editor separately.
+
+Stage 0.5–0.8 · V03 and V20 · [0.2.134 delivery and worker continuity](../../journal/2026-12-27.md#02134-delivery-and-worker-continuity) verified the release, Pixel local Projects, both relay listeners and three worker histories. Installed authenticated displays remain a separate check.
+
+M2–M4, V03 and V15 · [Display placement across three published versions](../../journal/2026-12-27.md#display-placement-across-three-published-versions) verified five successful current-display combinations and four older-display failures. Include the client in any approved bridge upgrade.
+
+M0, Phase 12, V09 and V21 · [Loaded windows and physical memory on both R720s](../../journal/2026-12-27.md#loaded-windows-and-physical-memory-on-both-r720s), [Six placement checks on trashcan0](../../journal/2026-12-27.md#six-placement-checks-on-trashcan0), [Remaining decision tags and larger text windows on trashcan0](../../journal/2026-12-27.md#remaining-decision-tags-and-larger-text-windows-on-trashcan0) and [Qwen4 at the architecture limit on both R720s](../../journal/2026-12-27.md#qwen4-at-the-architecture-limit-on-both-r720s) distinguish allocation from inference results. All tested text windows responded. Clef failed on two hosts. Clef-2 and Nemotron were incompatible with the tested runner. The 125B tag remains untested for placement on three hosts.
+
+M0–M3 and V09 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#native-arm64-daemon-on-xavier) passed two private restarts. Xavier and OrangePi6Plus are reachable but neither has a verified Apparat enrollment. The ARM64 GUI requires a newer C library than Xavier provides. OrangePi6Plus remains reserved for operator tests.
+
+Stage 0.2–0.4, V05–07 · [Intermittent Chromebase gateway and VPN reachability](../../journal/2026-12-27.md#intermittent-chromebase-gateway-and-vpn-reachability) affected LAN and VPN while the daemon remained active. Reconfirm listener and path health independently before the next physical test.
+
+M0 V02 · [Missing and incorrect Linux keyring entries](../../journal/2026-12-27.md#missing-and-incorrect-linux-keyring-entries) exercised the actual Linux Secret Service with a disposable desktop. V05–07 · [Worker sign-in lost after relay acknowledgement](../../journal/2026-12-27.md#worker-sign-in-lost-after-relay-acknowledgement) verified recovery on the next login in isolation.

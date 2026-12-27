@@ -272,10 +272,13 @@ func (n *Runtime) meshConnect(ctx context.Context, q meshRequest, d meshDirector
 		cancel()
 		if err == nil {
 			report, ok := c.(*reportedStream)
-			if ok && report.stale {
+			if !ok || report.stale {
 				return c, nil
 			}
-			n.mesh.remember(key, hint, meshHint{peer: hop.id, until: time.Now().Round(0).Add(30 * time.Second)})
+			accepted := time.Now()
+			next := meshHint{peer: hop.id, until: accepted.Round(0).Add(30 * time.Second)}
+			report.preference = meshPreference{scope: key, hint: next, accepted: accepted, hops: report.hops}
+			n.mesh.remember(key, hint, next)
 			return c, nil
 		}
 		if ctx.Err() == nil {

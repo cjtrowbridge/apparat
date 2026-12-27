@@ -957,6 +957,8 @@ releases/<goos>/<goarch>/apparatd/latest[.exe]
 
 The Linux amd64 release host also cross-builds the desktop GUI and headless worker for Linux ARM64. Provision its Debian multiarch dependencies once with `python3 scripts/bootstrap.py --install-linux-arm64`. The ordinary build exercises both ARM64 executables under QEMU before publishing `releases/linux/arm64/apparat/latest` and `releases/linux/arm64/apparatd/latest`.
 
+Check the host C library before deploying the Linux GUI. Both 0.2.134 GUI binaries require GLIBC_2.38 symbols. The ARM64 daemon is statically linked. On [Xavier with glibc 2.31](journal/2026-12-27.md#native-arm64-daemon-on-xavier) that daemon passed isolated startup and restart checks. The same host lacks the library version required by the GUI. A daemon check alone cannot establish desktop compatibility.
+
 The path uses Go `GOOS` and `GOARCH` names such as `linux/amd64`, `linux/arm64`, `windows/amd64`, or `darwin/arm64`. Windows builds use `latest.exe`; other targets use `latest`. `apparat` is the GUI binary and `apparatd` is the headless worker/service binary. Latest artifacts under `releases/` are tracked in Git so other devices can pull the current known-good GUI, headless, and Android APK builds directly. Contributors should rebuild them intentionally when build inputs change.
 
 Android Phase 5 builds the GUI APK only. The canonical Android artifact is:

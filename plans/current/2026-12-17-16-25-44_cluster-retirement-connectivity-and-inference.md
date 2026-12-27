@@ -1294,3 +1294,13 @@ Stage 0.4 · M5 and V07 · Exercise simultaneous forward and return traffic with
 Stage 0.4 · [Withdrawing a relay under simultaneous load](../../journal/2026-12-27.md#withdrawing-a-relay-under-simultaneous-load) passed on Steam Machine and Chromebase with virtual time. Both senders stopped at the first authorization check.
 
 Stage 0.4–0.8 · M1 and M5 · [0.2.133 delivery and relay controls](../../journal/2026-12-27.md#02133-delivery-and-relay-controls) verified the published artifacts, Pixel installation and preserved worker state. Production Linux displays remain on earlier versions.
+
+Stage 0.5–0.8 · V03 and V20 · [0.2.134 delivery and worker continuity](../../journal/2026-12-27.md#02134-delivery-and-worker-continuity) verified the release, Pixel local Projects, both relay listeners and three worker histories. Installed authenticated displays remain a separate check.
+
+Stage 0.2–0.6 · [Native ARM64 daemon on Xavier](../../journal/2026-12-27.md#native-arm64-daemon-on-xavier), [Queue and history recovery on Xavier](../../journal/2026-12-27.md#queue-and-history-recovery-on-xavier) and [Terminal and access recovery on Xavier](../../journal/2026-12-27.md#terminal-and-access-recovery-on-xavier) passed on native hardware with loopback fixtures only. Live roster, physical port changes and provider start counts remain open.
+
+Stage 0.2–0.4, V05–07 · [Intermittent Chromebase gateway and VPN reachability](../../journal/2026-12-27.md#intermittent-chromebase-gateway-and-vpn-reachability) affected LAN and VPN while the daemon remained active. Reconfirm listener and path health independently before the next physical test.
+
+Stage 0.3–0.5 · Phase 10, V05–07 · Test a paired relay that acknowledges a route but loses the worker during pinned sign-in. Check the next explicit read with a second healthy relay. Keep denials, pin checks, concurrent successes and caller cancellation authoritative. Never replay application writes.
+
+Stage 0.3–0.5 · [Worker sign-in lost after relay acknowledgement](../../journal/2026-12-27.md#worker-sign-in-lost-after-relay-acknowledgement) reproduced repeated failed logins and verified alternate selection on Linux and Android. This is separate from physical relay availability.

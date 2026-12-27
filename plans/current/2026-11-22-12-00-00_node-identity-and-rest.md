@@ -319,3 +319,7 @@ ROADMAP first deliverable, browse nearby Apparat hosts. Verify the 30-second max
 - [x] [Discovery expiry after a clock change](../../journal/2026-12-27.md#discovery-expiry-after-a-clock-change) verified the portable browser across sleep, backward samples and overlapping isolated links. Native macOS and Windows listener checks remain open.
 
 Stage 0.2, 0.5 and 0.7 · [0.2.132 delivery and physical controls](../../journal/2026-12-27.md#02132-delivery-and-physical-controls) verified both listeners, worker continuity, the locked Pixel and five packaged handbooks. [Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) passed 288 of 289 named tests. Keep the authenticated editor, physical endpoint move and saved-account clone separate.
+
+Stage 0.2–0.4, V05–07 · [Intermittent Chromebase gateway and VPN reachability](../../journal/2026-12-27.md#intermittent-chromebase-gateway-and-vpn-reachability) affected LAN and VPN while the daemon remained active. Reconfirm listener and path health independently before the next physical test.
+
+Phase 10 · [Missing and incorrect Linux keyring entries](../../journal/2026-12-27.md#missing-and-incorrect-linux-keyring-entries) verified device-only recovery in one running Linux daemon and after restart with an isolated GNOME collection. Native mobile recovery remains open.

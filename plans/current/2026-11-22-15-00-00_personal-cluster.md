@@ -418,3 +418,5 @@ V08, V14 and V15 · [Relay binary compatibility and executor readmission](../../
 Phase 10 · [Cached capacity after directory withdrawal](../../journal/2026-12-27.md#cached-capacity-after-directory-withdrawal) verified that the raw hardware map follows a narrowed directory even when the role stays the same. Both readers removed hidden reports after demotion.
 
 Stage 0.4–0.8 · [0.2.131 delivery and directory verification](../../journal/2026-12-27.md#02131-delivery-and-directory-verification) verified all five artifacts, Pixel Projects and worker continuity. Only Steam Machine answered the post-release relay checks. Authenticated Pixel and live membership changes remain unverified.
+
+Phase 10 and 13 · [Queue and history recovery on Xavier](../../journal/2026-12-27.md#queue-and-history-recovery-on-xavier) verified reader isolation, readmission, queue and ordering recovery on native ARM64 with disposable identities.
