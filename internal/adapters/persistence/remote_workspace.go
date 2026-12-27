@@ -54,8 +54,11 @@ func (db *DB) RemoteDraft(ctx context.Context, user, project, path string) (base
 	}
 	return base, body, operation, err == nil, err
 }
-func (db *DB) ClearRemoteDraft(ctx context.Context, user, project, path, base, body string) error {
-	_, err := db.sql.ExecContext(ctx, "DELETE FROM remote_drafts WHERE user=? AND project=? AND path=? AND base=? AND body=?", user, project, path, base, body)
+
+// Match the operation too. A later edit can return to the same bytes while
+// an earlier acknowledgement is still in flight.
+func (db *DB) ClearRemoteDraft(ctx context.Context, user, project, path, base, body, operation string) error {
+	_, err := db.sql.ExecContext(ctx, "DELETE FROM remote_drafts WHERE user=? AND project=? AND path=? AND base=? AND body=? AND operation=?", user, project, path, base, body, operation)
 	return err
 }
 func (db *DB) PrepareRemoteSave(ctx context.Context, project, user, op, path, base, result string) (existing, done bool, err error) {

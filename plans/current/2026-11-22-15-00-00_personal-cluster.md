@@ -378,3 +378,17 @@ Phase 10 and Phase 13 · [Pixel persistence and identity](../../journal/2026-12-
 Stage 0.4–0.6, V04 and V14. Check a signed direct executor removal at the 64th transition with a one-revision window. Regrant and remove again before a new claim. Require a single expiration, no extra transition for unchanged lease state, preservation of the latest task and a new fence on reassignment. Exercise the public paths over a disposable relay. Keep the default unlimited, preserve policy replay, and leave production grants unchanged.
 
 [Signed withdrawal at the retention boundary](../../journal/2026-12-26.md#signed-withdrawal-at-the-retention-boundary) reproduced both errors and passed the local and Android regression cases after correction. Keep the package replay open through delivery.
+
+- [x] Phase 10 and 13 · [0.2.119 delivery and signed lease withdrawal](../../journal/2026-12-26.md#02119-delivery-and-signed-lease-withdrawal) verified enabled and disabled retention on the released worker with two Linux clients. A storage failure rolled back the grant, lease and history together. Retrying after recovery produced one receipt. The physical administrative matrix remains separate.
+
+### Phase 10 · Two-device request lifetime and first login
+
+Outcome 2 and Stage 0.2–0.4. Use the production join protocol on two Linux hosts with temporary keys and stores. Verify one real five-minute expiry, stale approval rejection, denial, approved encrypted transfer to a distinct device, recovery after reopen, pinned first login and blocking. Reuse existing transfer and worker checks. Use private forwarded test sockets and separate these results from discovery, approved LAN ingress, live cluster enrollment and rendered UI evidence.
+
+- [x] [Real five-minute join](../../journal/2026-12-26.md#real-five-minute-join-between-steam-machine-and-chromebase) verified timed expiry, refusal of a late approval, denial, blocking and an approved transfer through first login on two physical Linux devices. The temporary worker and private SSH sockets keep the live pairing and rendered checks separate.
+
+Phase 10, V04 · [Permission and progress recovery](../../journal/2026-12-26.md#android-runtime-permission-withdrawal-and-cached-progress) confirmed denial, retained login pins and fresh readmission with isolated Android runtime stores.
+
+Phase 10 and Stage 0.2 · Extend the two-host identity exchange to the Pixel using ephemeral Android abstract socket names for synthetic fixtures. Verify authenticated receipt, the full expiry and block decisions, and USB mapping cleanup. No live enrollment or production socket changes.
+
+Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.

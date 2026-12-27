@@ -250,12 +250,14 @@ func TestAttachedTerminalSlowReader(t *testing.T) {
 	call("terminal-stop", "")
 }
 
-// Drop the first response bytes after the fixture file changes. The
+// Drop or delay the first response bytes after the fixture file changes. The
 // connection carries TLS throughout and no request content is inspected.
 type lostSaveReply struct {
 	net.Conn
 	file    string
 	dropped *atomic.Bool
+	hold    chan struct{}
+	resume  chan struct{}
 }
 
 func (c *lostSaveReply) Read(buf []byte) (int, error) {
@@ -263,6 +265,13 @@ func (c *lostSaveReply) Read(buf []byte) (int, error) {
 	if n > 0 {
 		data, e := os.ReadFile(c.file)
 		if e == nil && string(data) == "applied" {
+			if c.hold != nil {
+				if c.dropped.CompareAndSwap(false, true) {
+					close(c.hold)
+					<-c.resume
+				}
+				return n, err
+			}
 			c.dropped.Store(true)
 			_ = c.Close()
 			return 0, net.ErrClosed
@@ -272,23 +281,28 @@ func (c *lostSaveReply) Read(buf []byte) (int, error) {
 }
 
 func TestWorkspaceReplyAfterCommit(t *testing.T) {
-	for _, mode := range []string{"runtime", "attached"} {
+	for _, mode := range []string{"runtime", "attached", "runtime-delay", "attached-delay"} {
 		t.Run(mode, func(t *testing.T) {
 			ctx := t.Context()
 			n, primary, owner, id, checkout, dir := meshWorkspace(t)
 			file := filepath.Join(checkout, "marker")
 			mustInference(t, os.WriteFile(file, []byte("initial"), 0600))
-			call, disconnect := workspaceConnection(t, n, mode == "attached", displayRoot(t))
+			call, disconnect := workspaceConnection(t, n, strings.HasPrefix(mode, "attached"), displayRoot(t))
 			read := domain.WorkspaceRequest{Action: "read", ProjectID: id, Path: "marker"}
 			before, err := call(ctx, read)
 			mustInference(t, err)
 			var dropped atomic.Bool
+			var hold chan struct{}
+			resume := make(chan struct{})
+			if strings.HasSuffix(mode, "-delay") {
+				hold = make(chan struct{})
+			}
 			dial := func(ctx context.Context, _, _ string) (net.Conn, error) {
 				conn, e := n.meshDial(ctx, owner.c.Access.Cluster, owner.peer.ID)
 				if e != nil {
 					return nil, e
 				}
-				return &lostSaveReply{conn, file, &dropped}, nil
+				return &lostSaveReply{conn, file, &dropped, hold, resume}, nil
 			}
 			client, err := httpapi.OpenRoutedWorker(ctx, "127.0.0.1:1", owner.peer.ID, n.Personal, n.Keys, dial)
 			mustInference(t, err)
@@ -305,6 +319,50 @@ func TestWorkspaceReplyAfterCommit(t *testing.T) {
 			save.Action, save.Base, save.Text = "save", before.Base, "applied"
 			save.ID, err = domain.NewID(time.Now(), nil)
 			mustInference(t, err)
+			if hold != nil {
+				defer disconnect()
+				release := sync.OnceFunc(func() {
+					close(resume)
+				})
+				defer release()
+				done := make(chan error, 1)
+				go func() {
+					_, e := call(ctx, save)
+					done <- e
+				}()
+				select {
+				case <-hold:
+				case e := <-done:
+					t.Fatalf("response not held: %v", e)
+				case <-time.After(8 * time.Second):
+					t.Fatal("missing save response")
+				}
+				n.invalidateWorkerClient(client)
+				later := save
+				later.Action, later.Text = "draft", "different"
+				_, err = n.Workspace(ctx, later)
+				mustInference(t, err)
+				later = save
+				later.ID, err = domain.NewID(time.Now(), nil)
+				mustInference(t, err)
+				_, err = n.Workspace(ctx, later)
+				if !errors.Is(err, httpapi.ErrWorkspaceConflict) {
+					t.Fatalf("expected conflict: %v", err)
+				}
+				check := func() {
+					t.Helper()
+					_, body, op, found, e := n.database.RemoteDraft(ctx, client.Access.User, id, read.Path)
+					mustInference(t, e)
+					if !found || op != later.ID || body != later.Text {
+						t.Fatal("missing second pending operation")
+					}
+				}
+				check()
+				release()
+				mustInference(t, <-done)
+				check()
+				return
+			}
 			_, err = call(ctx, save)
 			if err == nil || !dropped.Load() {
 				t.Fatal("expected lost reply after owner write")
@@ -316,7 +374,7 @@ func TestWorkspaceReplyAfterCommit(t *testing.T) {
 			if !found || body != save.Text || op != save.ID {
 				t.Fatal("lost pending save")
 			}
-			retry, closeRetry := workspaceConnection(t, n, mode == "attached", displayRoot(t))
+			retry, closeRetry := workspaceConnection(t, n, strings.HasPrefix(mode, "attached"), displayRoot(t))
 			defer closeRetry()
 			n.invalidateWorkerClient(client)
 			primary.Keys.Lock()

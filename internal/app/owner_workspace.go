@@ -143,7 +143,7 @@ func (n *Runtime) remoteWorkspace(ctx context.Context, q domain.WorkspaceRequest
 	}
 	if q.Action == "draft" {
 		if projectgit.Digest(q.Text) == q.Base {
-			err = n.database.ClearRemoteDraft(ctx, user, full, q.Path, base, body)
+			err = n.database.ClearRemoteDraft(ctx, user, full, q.Path, base, body, op)
 		} else {
 			err = n.database.PutRemoteDraft(ctx, user, full, q.Path, q.Base, q.Text, "")
 		}
@@ -209,7 +209,7 @@ func (n *Runtime) remoteWorkspace(ctx context.Context, q domain.WorkspaceRequest
 	}
 	switch original {
 	case "save":
-		err = n.database.ClearRemoteDraft(ctx, user, full, q.Path, q.Base, draftText)
+		err = n.database.ClearRemoteDraft(ctx, user, full, q.Path, q.Base, draftText, q.ID)
 	case "read":
 		if found && !v.ReadOnly {
 			v.Report = "Recovered local draft"

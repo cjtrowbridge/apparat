@@ -1186,3 +1186,15 @@ Stage 0.2, 0.4 and 0.6 · [Android worker API and session boundaries](../../jour
 Stage 0.2 and 0.6 · [Pixel discovery and inference claims](../../journal/2026-12-26.md#pixel-discovery-domain-and-model-store) passed three rounds. Loopback and synthetic interfaces leave real worker endpoint movement and overlapping physical LANs open.
 
 Stage 0.4–0.6 · Phase 13 and V04 · [Signed withdrawal at the retention boundary](../../journal/2026-12-26.md#signed-withdrawal-at-the-retention-boundary) reproduced excess transitions on the released worker. The candidate passed routed race checks and Android persistence checks. Repeat the same isolated Linux client and executor sequence after publication.
+
+- [x] Stage 0.4–0.6 · V04 and V14 · [0.2.119 delivery and signed lease withdrawal](../../journal/2026-12-26.md#02119-delivery-and-signed-lease-withdrawal) verified both retention settings, failure rollback, duplicate policy delivery, owner restart and fencing. The two Linux devices used a disposable owner over SSH. The live changed endpoint, in-flight provider counts and authenticated phone checks remain open.
+
+Stage 0.2 and 0.4 · [Two-way timed device requests and TCP controls](../../journal/2026-12-26.md#real-five-minute-join-between-steam-machine-and-chromebase) passed in both Linux directions with disposable identities. The Pixel reached both bridges and timed out on each worker from Azula. No physical worker address changed.
+
+Phase 11C, Stage 0.5 and V03 · [Overlapping saves](../../journal/2026-12-26.md#overlapping-save-replies-with-identical-text) preserved the newer operation in runtime and attached Linux tests. Android verified the database predicate separately. Physical phone reply loss remains open.
+
+Stage 0.2 and 0.4–0.7 · Native Android fixture coverage. Nine runtime cases stopped before authentication on the Pixel because Android supplied no suitable system hostname. Use installation names on temporary keys to qualify the shared routes, inventory, role changes, progress and queue recovery under Android. Keep all production keys and device settings unchanged.
+
+Stage 0.2–0.7 · [Permission and progress recovery](../../journal/2026-12-26.md#android-runtime-permission-withdrawal-and-cached-progress) and [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) passed 40 distinct runtime tests in the Pixel shell. Two Android worker model cases stopped at disk admission. Both passed under Linux race detection. All roles were fixtures. The live endpoint gate remains open.
+
+Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.

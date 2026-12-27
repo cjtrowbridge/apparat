@@ -313,3 +313,9 @@ Phase 11C · [Natural expiry with a running Project shell](../../journal/2026-12
 Phase 11C · V03 · Verify client draft isolation, pending operation retention, owner receipt replay after restart and a late acknowledgement after further editing on the Pixel and Linux using disposable SQLite stores. Keep this separate from authenticated UI and physical route interruption.
 
 - [x] Phase 11C · V03 · [Android and Linux persistence](../../journal/2026-12-26.md#native-android-persistence-and-identity-on-02118-sources) preserved a pending save through restart, rejected mismatched replay and kept private drafts across a late acknowledgement. Verify the installed phone UI under actual reply loss separately.
+
+### Phase 11C · V03 · Overlapping saves
+
+- [x] Delay a routed acknowledgement until another edit returns to the same bytes and a second save conflicts. Verify that the second operation survives in the daemon and attached paths. Bind draft cleanup to the acknowledged operation if the first response removes the newer work. Check the durable store on Linux and Android.
+
+Phase 11C, Stage 0.5 and V03 · [Overlapping saves](../../journal/2026-12-26.md#overlapping-save-replies-with-identical-text) preserved the newer operation in runtime and attached Linux tests. Android verified the database predicate separately. Physical phone reply loss remains open.

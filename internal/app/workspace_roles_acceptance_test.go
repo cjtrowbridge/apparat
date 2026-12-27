@@ -39,6 +39,7 @@ type workspaceActor struct {
 func fixtureDevice(t *testing.T) *identity.Session {
 	d := identity.NewSession(t.TempDir())
 	requireWorkspaceOK(t, d.Install(nil, "", "plain", "", "", true))
+	requireWorkspaceOK(t, d.SetHostname("fixture-console"))
 	return d
 }
 func fixtureActor(t *testing.T, name string) workspaceActor {

@@ -130,5 +130,5 @@ SaveAlternate compares the reviewed registration, prior alternate and current ad
 
 WorkerSummaries counts the target and other active registrations when checking participation acknowledgements. PendingPause selects only an unacknowledged signed pause for that target. TestPauseOnlyWorker in internal/app checks the single-registration case and a stale retry.
 
-- `remote_workspace_test.go`: Checks draft privacy, pending operation recovery, interrupted and completed save receipts, conflicting retry rejection and late acknowledgement after another edit. TestPendingSaveAfterRestart uses separate disposable client and owner databases on Linux and Android. It covers SQLite recovery independently of transport or display state.
+- `remote_workspace_test.go`: Checks draft privacy, pending operation recovery, interrupted and completed save receipts, conflicting retry rejection and late acknowledgement after another edit, including a return to identical text under a new operation ID. TestPendingSaveAfterRestart uses separate disposable client and owner databases on Linux and Android. It covers SQLite recovery independently of transport or display state.
 - TestOnlyOneOwner and TestLostOrderingDeviceRecovery assign synthetic installation names explicitly so a generic OS hostname does not prevent login before the authorization checks.

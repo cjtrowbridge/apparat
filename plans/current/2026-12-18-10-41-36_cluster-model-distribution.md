@@ -243,3 +243,5 @@ Phase 12 · Stage 0.5 and V09 · Extend the existing Linux staging test to exerc
 [Native tag publication under pressure](../../journal/2026-12-26.md#native-tag-publication-under-pressure) verified failure before publication, retained uploads, retry and duplicate creation across restarts with a metadata-only fixture. Hardware placement remains separate.
 
 Phase 12 · V09 · [Android store tests](../../journal/2026-12-26.md#pixel-discovery-domain-and-model-store) passed all four cases three times on the Pixel shell using synthetic fixtures. The private Linux Ollama checks remain separate.
+
+Phase 12 · [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) verified the Android subscription migration and Linux transfer recovery with two displays. Android worker disk admission prevented the registry withdrawal and retry checks on the phone.

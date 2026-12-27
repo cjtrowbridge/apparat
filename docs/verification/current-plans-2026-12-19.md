@@ -92,9 +92,11 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-02117"></a>
 
-### Stage 0 audit through 0.2.118
+### Stage 0 audit through 0.2.119
 
-[Executor withdrawal at revision 64](../../journal/2026-12-26.md#signed-withdrawal-at-the-retention-boundary) reproduced a missed compaction and duplicate event on the published worker. The candidate passed the signed mesh test and a two-creator batch crossing the boundary. This corrects policy-driven expiry in the Phase 13 history path. Keep production policy unchanged.
+[Real five-minute join](../../journal/2026-12-26.md#real-five-minute-join-between-steam-machine-and-chromebase) verified denial, transfer, late approval rejection and blocking in both directions between two Linux devices using private test sockets. The restored identity authenticated to the temporary worker under the recipient’s own device key.
+
+[Executor withdrawal at revision 64](../../journal/2026-12-26.md#signed-withdrawal-at-the-retention-boundary) reproduced a missed compaction and duplicate event on the published worker. The routed regression and two-creator batch checks passed. [0.2.119 delivery](../../journal/2026-12-26.md#02119-delivery-and-signed-lease-withdrawal) verified both history settings, rollback on storage failure and exact retry with the published worker. Production grants and task records were preserved.
 
 [Pixel persistence and identity](../../journal/2026-12-26.md#native-android-persistence-and-identity-on-02118-sources) passed 47 database and 12 portable identity tests. [Android worker API](../../journal/2026-12-26.md#android-worker-api-and-session-boundaries) passed 26 top-level tests including signed queue catch-up. Desktop keyring and Git backend checks belong to Linux. These Android tests used a disposable shell directory. Authenticated app recovery and a lost owner save reply in the Pixel UI remain open.
 
@@ -213,6 +215,10 @@ The [0.2.53 Pixel check](../../journal/2026-12-22.md#0253-delivery-and-pixel-tab
 
 The [published device checks](../../journal/2026-12-22.md#0242-delivery-and-physical-controls) confirm the off-LAN control, phone discovery lifetime and primary bridge connectivity. Subsequent [physical handoffs](../../journal/2026-12-25.md#physical-project-pool-handoffs-on-02100) verified the second bridge. The Pixel [read the same result on both networks](../../journal/2026-12-25.md#same-research-result-across-physical-networks) and [recovered inventory after losing both bridges](../../journal/2026-12-25.md#physical-inventory-outage-on-02102). Moving a worker endpoint remains open. [Resource observations](../../journal/2026-12-22.md#stage-01-and-04--resource-comparison) isolate the additional cost of routed reads in the fixture. The direct median was close to the investigation threshold. [Recovery checks](../../journal/2026-12-22.md#v01-and-v11--signed-linux-recovery-on-0242) cover the two service roles and a private GNOME session. The [approved-response interruption](../../journal/2026-12-22.md#phase-10--interrupted-enrollment-replies-after-0242) is a subsequent receiver test.
 
+[Permission and progress recovery](../../journal/2026-12-26.md#android-runtime-permission-withdrawal-and-cached-progress) and [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) verified 40 runtime cases in the Pixel shell. The Android model worker hit disk admission in two cases. Linux passed both and the simultaneous transfer restart fixture. Live Pixel sessions and real worker address changes require independent checks.
+
+Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.
+
 ### Stage 0.7a reference review through 0.2.41
 
 | Reference | Evidence and limit |
@@ -305,7 +311,7 @@ TestMeshPolicyRecovery reproduced receipt starvation and stale administrative da
 
 Phase 11C lines 1973–1999 and M4/M9. The 0.1.75 phone test saved and read back a marker but reported stale visible rows after revocation. The newer [role rules](../../README.md#using-the-local-project-workspace) allow approved members to read and reserve remote saves for administrators. The two-owner API tests passed. Snapshot refresh is checked in the roadmap while the plan also asks for replay across connections.
 
-[Signed demotion during review](../../journal/2026-12-24.md#permission-changes-during-draft-review) denied Save while preserving reads and the draft in isolated direct and routed checks. [Two Linux clients](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified terminal watch denial and directory withdrawal over SSH. The [Physical repeat](../../journal/2026-12-26.md#two-physical-readers-on-a-running-shell) verified output from a running shell before demotion. Check immediate clearing of protected rows, stopped streams and no stale replay after reconnect. Preserve private drafts. Record narrow-screen evidence and measure large catalog, Git status and terminal fan-out. Clarify which streams require cursor replay and which accept a fresh snapshot. Track resumable artifact transfer and its conflict/retry checks separately.
+[Overlapping saves](../../journal/2026-12-26.md#overlapping-save-replies-with-identical-text) preserved the second pending operation after an earlier acknowledgement arrived in both Linux paths. Android covered persistence only. [Signed demotion during review](../../journal/2026-12-24.md#permission-changes-during-draft-review) denied Save while preserving reads and the draft in isolated direct and routed checks. [Two Linux clients](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified terminal watch denial and directory withdrawal over SSH. The [Physical repeat](../../journal/2026-12-26.md#two-physical-readers-on-a-running-shell) verified output from a running shell before demotion. Check immediate clearing of protected rows, stopped streams and no stale replay after reconnect. Preserve private drafts. Record narrow-screen evidence and measure large catalog, Git status and terminal fan-out. Clarify which streams require cursor replay and which accept a fresh snapshot. Track resumable artifact transfer and its conflict/retry checks separately.
 
 ## Targeted validation · avoid repeating successful rollouts
 

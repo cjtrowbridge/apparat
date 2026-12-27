@@ -49,6 +49,7 @@ func workerWithUpdateMode(t *testing.T, owner *identity.Personal, device *identi
 	keyDir := t.TempDir()
 	key := identity.NewSession(keyDir)
 	mustInference(t, key.Install(nil, "", "plain", "", "", true))
+	mustInference(t, key.SetHostname("fixture-worker"))
 	path := filepath.Join(t.TempDir(), "queue.db")
 	db, err := persistence.Open(ctx, path)
 	mustInference(t, err)
@@ -131,8 +132,7 @@ func exerciseAgreement(t *testing.T, routed bool) {
 	ctx := t.Context()
 	user := identity.NewPersonal(t.TempDir())
 	mustInference(t, user.Create("Fixture", []byte("test password")))
-	device := identity.NewSession(t.TempDir())
-	mustInference(t, device.Install(nil, "", "plain", "", "", true))
+	device := fixtureDevice(t)
 	a := workerFixture(t, user, device, port)
 	b := workerFixture(t, user, device, peerPort)
 	var origin, bridge *Runtime

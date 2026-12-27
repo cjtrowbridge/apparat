@@ -21,8 +21,7 @@ func TestMeshReconnect(t *testing.T) {
 	ctx := t.Context()
 	user := identity.NewPersonal(t.TempDir())
 	mustInference(t, user.Create("Fixture", []byte("test password")))
-	key := identity.NewSession(t.TempDir())
-	mustInference(t, key.Install(nil, "", "plain", "", "", true))
+	key := fixtureDevice(t)
 	provider := newPriorityProvider(t, "fixture", "chosen")
 	a := workerFixture(t, user, key, provider.port)
 	b := workerFixture(t, user, key, provider.port)
@@ -166,8 +165,7 @@ func TestMeshReconnect(t *testing.T) {
 	if access.Device != identity.Fingerprint(key.Public()) {
 		t.Fatal("headless relay changed caller")
 	}
-	stranger := identity.NewSession(t.TempDir())
-	mustInference(t, stranger.Install(nil, "", "plain", "", "", true))
+	stranger := fixtureDevice(t)
 	unregistered := Runtime{Keys: stranger, Personal: user, database: n.database}
 	unregistered.mesh.fixture = n.mesh.fixture
 	_, err = unregistered.meshDial(ctx, w.Cluster, c.peer.ID)
@@ -255,8 +253,7 @@ func TestMeshWorkerPortRecovery(t *testing.T) {
 	ctx := t.Context()
 	user := identity.NewPersonal(t.TempDir())
 	mustInference(t, user.Create("Fixture", []byte("test password")))
-	key := identity.NewSession(t.TempDir())
-	mustInference(t, key.Install(nil, "", "plain", "", "", true))
+	key := fixtureDevice(t)
 	provider := newPriorityProvider(t, "fixture", "chosen")
 	other := workerFixture(t, user, key, provider.port)
 	worker := workerFixture(t, user, key, provider.port)

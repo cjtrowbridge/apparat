@@ -102,8 +102,7 @@ func checkGlobalChunks(t *testing.T, writer, peer inferenceFixture, user, id str
 func checkPersonalResume(t *testing.T, writer, replica inferenceFixture, user *identity.Personal, id string, model domain.ModelRef) {
 	t.Helper()
 	ctx := t.Context()
-	key := identity.NewSession(t.TempDir())
-	mustInference(t, key.Install(nil, "", "plain", "", "", true))
+	key := fixtureDevice(t)
 	db, err := persistence.Open(ctx, filepath.Join(t.TempDir(), "phone.db"))
 	mustInference(t, err)
 	defer func() {

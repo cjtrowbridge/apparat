@@ -772,3 +772,7 @@ V02, V03 and V10 · [Attached history and terminal checks](../../journal/2026-12
 M0, M3 and V01–04 · [0.2.118 startup recovery](../../journal/2026-12-26.md#02118-delivery) passed all 64 fast admissions in fresh roots and refused startup when the update flag write failed. The post-recovery login used the same identity.
 
 M0 · V08–V09 · [Interrupted chat turns](../../journal/2026-12-26.md#interrupted-chat-turns-on-02118) recovered through two successive owner crashes in both scopes. [Native provider capacity](../../journal/2026-12-26.md#native-provider-capacity-after-staging) passed in isolation on trashcan0. Physical worker reboot with pending obligations and placement on additional hosts remain open.
+
+Phase 11C, Stage 0.5 and V03 · [Overlapping saves](../../journal/2026-12-26.md#overlapping-save-replies-with-identical-text) preserved the newer operation in runtime and attached Linux tests. Android verified the database predicate separately. Physical phone reply loss remains open.
+
+V04, V06 and V17 · [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) covered routed reads, endpoint refresh, two-console Global history and original voter recovery with loopback roles on the Pixel. This leaves the live physical endpoint and Android activity checks open.

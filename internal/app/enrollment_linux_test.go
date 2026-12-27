@@ -7,9 +7,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/localclient"
@@ -200,6 +203,18 @@ func TestIdentitySaveReceipt(t *testing.T) {
 // key, its local password input and the worker directory carried by the reply.
 func checkApprovedIdentity(t *testing.T, receiver *identity.Session, sender string, raw []byte, worker inferenceFixture) {
 	t.Helper()
+	checkJoinedIdentity(t, receiver, raw, joinFixture{sender, worker.peer, worker.c.Access.User, worker.c.Access.Cluster}, nil)
+}
+
+type joinFixture struct {
+	Sender        string
+	Worker        domain.InferencePeer
+	User, Cluster string
+}
+
+func checkJoinedIdentity(t *testing.T, receiver *identity.Session, raw []byte, want joinFixture, dial httpapi.RouteDial) {
+	t.Helper()
+	sender := want.Sender
 	ctx := t.Context()
 	path, _ := windowFixture(t)
 	db := openWindow(t, path).database
@@ -231,14 +246,150 @@ func checkApprovedIdentity(t *testing.T, receiver *identity.Session, sender stri
 	mustInference(t, person.Unlock(pass))
 	rows, err := db.KnownWorkers(ctx, person.Fingerprint())
 	mustInference(t, err)
-	if len(rows) != 1 || rows[0].Fingerprint != worker.peer.ID || rows[0].Address != worker.peer.Address || person.Fingerprint() != worker.c.Access.User {
+	if len(rows) != 1 || rows[0].Fingerprint != want.Worker.ID || rows[0].Address != want.Worker.Address || person.Fingerprint() != want.User {
 		t.Fatal("approved identity or worker registration missing after reopen")
 	}
-	client, err := httpapi.OpenWorker(ctx, rows[0].Address, rows[0].Fingerprint, person, receiver)
+	client, err := httpapi.OpenRoutedWorker(ctx, rows[0].Address, rows[0].Fingerprint, person, receiver, dial)
 	mustInference(t, err)
 	who, err := client.WhoAmI(ctx)
 	mustInference(t, err)
-	if who.User != worker.c.Access.User || who.Device != device || who.Cluster != worker.c.Access.Cluster {
+	if who.User != want.User || who.Device != device || who.Cluster != want.Cluster {
 		t.Fatal("wrong identity on first authenticated worker read")
+	}
+}
+
+// Optional two-process run. The harness forwards private sockets and exchanges
+// only the disposable fixture pins. Both sides keep their own installation keys.
+func TestTwoHostJoin(t *testing.T) {
+	dir := os.Getenv("APPARAT_TEST_JOIN_DIR")
+	if dir == "" {
+		t.Skip("requires a second fixture process and private socket forwarding")
+	}
+	info, err := os.Lstat(dir)
+	mustInference(t, err)
+	if !info.IsDir() || info.Mode().Perm() != 0700 {
+		t.Fatal("expected a private fixture directory")
+	}
+	socket := filepath.Join(dir, "join.sock")
+	workerSocket := filepath.Join(dir, "worker.sock")
+	if runtime.GOOS == "android" {
+		// Android shell cannot bind filesystem sockets. The harness supplies
+		// a fresh random directory for each pair of abstract socket names.
+		socket = "@" + socket
+		workerSocket = "@" + workerSocket
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 7*time.Minute)
+	defer cancel()
+	switch os.Getenv("APPARAT_TEST_JOIN_ROLE") {
+	case "sender":
+		serveJoinFixture(t, ctx, dir, socket)
+	case "receiver":
+		client := fixtureDevice(t)
+		mustInference(t, client.SetHostname("joining-fixture"))
+		pin := identity.Fingerprint(client.Public())
+		mustInference(t, os.WriteFile(filepath.Join(dir, "receiver"), []byte(pin), 0600))
+		var want joinFixture
+		until := time.Now().Add(time.Minute)
+		for {
+			raw, e := os.ReadFile(filepath.Join(dir, "sender"))
+			if e == nil {
+				mustInference(t, json.Unmarshal(raw, &want))
+				break
+			}
+			if !os.IsNotExist(e) || time.Now().After(until) {
+				t.Fatal("missing sender fixture")
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		dial := func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return new(net.Dialer).DialContext(ctx, "unix", workerSocket)
+		}
+		for _, action := range []string{"deny", "approve", "expire", "block", "blocked"} {
+			conn, e := net.DialTimeout("unix", socket, time.Second)
+			mustInference(t, e)
+			start := time.Now()
+			reply, e := requestDevice(ctx, conn, client, want.Sender, "identity")
+			_ = conn.Close()
+			if action == "approve" {
+				mustInference(t, e)
+				checkJoinedIdentity(t, client, reply.Identity, want, dial)
+				clear(reply.Identity)
+			} else if e == nil || len(reply.Identity) != 0 || reply.Grant != nil {
+				t.Fatal("unexpected transfer", action)
+			}
+			elapsed := time.Since(start)
+			if action == "expire" && (elapsed < 299*time.Second || elapsed > 310*time.Second) {
+				t.Fatal("unexpected request lifetime", elapsed)
+			}
+			t.Log(action, elapsed)
+		}
+	default:
+		t.Fatal("unknown fixture role")
+	}
+}
+
+func serveJoinFixture(t *testing.T, ctx context.Context, dir, socket string) {
+	path, _ := windowFixture(t)
+	n := openWindow(t, path)
+	actor := fixtureActor(t, "Owner")
+	n.Keys, n.Personal = actor.device, actor.person
+	mustInference(t, n.Keys.SetHostname("sender-fixture"))
+	n.config.DesktopService = true
+	worker := workerFixture(t, n.Personal, n.Keys, newPriorityProvider(t, "fixture", "chosen").port)
+	want := joinFixture{identity.Fingerprint(n.Keys.Public()), worker.peer, worker.c.Access.User, worker.c.Access.Cluster}
+	mustInference(t, n.database.SaveWorkerAccess(ctx, "fixture", worker.peer.Address, worker.peer.ID, worker.c.Access))
+	_, err := worker.c.Sync(ctx, n.database)
+	mustInference(t, err)
+	pin, err := os.ReadFile(filepath.Join(dir, "receiver"))
+	mustInference(t, err)
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: socket, Net: "unix"})
+	mustInference(t, err)
+	defer func() {
+		mustInference(t, listener.Close())
+	}()
+	raw, err := json.Marshal(want)
+	mustInference(t, err)
+	mustInference(t, os.WriteFile(filepath.Join(dir, "sender"), raw, 0600))
+	for _, action := range []string{"deny", "approve", "expire", "block", "blocked"} {
+		mustInference(t, listener.SetDeadline(time.Now().Add(time.Minute)))
+		conn, e := listener.Accept()
+		mustInference(t, e)
+		done := make(chan struct{})
+		go func() {
+			n.forwardMesh(ctx, conn)
+			close(done)
+		}()
+		until := time.Now().Add(10 * time.Second)
+		for {
+			rows, e := n.DeviceRequests(ctx)
+			mustInference(t, e)
+			if len(rows) == 1 {
+				r := rows[0]
+				if r.Device != string(pin) || r.Host != "joining-fixture" || r.Kind != "identity" || action == "blocked" {
+					t.Fatal("unexpected request")
+				}
+				if action == "expire" {
+					time.Sleep(time.Until(time.UnixMilli(r.Expires)) + 100*time.Millisecond)
+					if n.DecideDevice(ctx, r.ID, "approve") == nil {
+						t.Fatal("expired request accepted")
+					}
+				} else {
+					mustInference(t, n.DecideDevice(ctx, r.ID, action))
+				}
+				break
+			}
+			if time.Now().After(until) {
+				t.Fatal("no request", action)
+			}
+			if action == "blocked" && !n.database.RequestsAllowed(ctx, string(pin)) {
+				break
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			t.Fatal("request did not end", action)
+		}
 	}
 }

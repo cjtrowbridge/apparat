@@ -285,3 +285,7 @@ Phase 10 · V01 and V04 · The Pixel shell persistence suite exposed two fixture
 Phase 10 and Stage 0.2–0.4 · Apply the same synthetic hostname setup to portable worker claim, workspace session, identity transfer and mesh negotiation tests. Run the complete Android HTTP suite with its API contracts on the authorized phone and Linux under race detection. Preserve normal setup, authentication and transport rules.
 
 - [x] Phase 10 · [Android worker API and session boundaries](../../journal/2026-12-26.md#android-worker-api-and-session-boundaries) passed 26 top-level cases on the Pixel. The desktop Git backend subtest ran separately on Linux. These fixtures used isolated stores and local transports.
+
+Phase 10 · [Real five-minute join](../../journal/2026-12-26.md#real-five-minute-join-between-steam-machine-and-chromebase) verified a distinct receiving device, restored worker pin and authenticated first worker read on Chromebase. Native production credentials and live cluster configuration stayed unchanged.
+
+Phase 10 and Stage 0.2 · [Pixel and Steam Machine in both roles](../../journal/2026-12-27.md#five-minute-requests-between-the-pixel-and-steam-machine) verified real five-minute expiry, denial, block and approval through first login over USB with disposable identities. The graphical and live discovery paths remain separate.
