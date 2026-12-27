@@ -28,3 +28,17 @@ func TestTerminalResponseCompatibility(t *testing.T) {
 		}
 	}
 }
+
+func TestMissingSaveResponse(t *testing.T) {
+	p := Personal{session: t.Context()}
+	q := domain.WorkspaceRequest{Action: "save"}
+	_, err := p.Workspace(t.Context(), q)
+	if err != domain.ErrSaveUnconfirmed {
+		t.Fatal("save with a missing reply reported a definitive outcome", err)
+	}
+	q.Action = "read"
+	_, err = p.Workspace(t.Context(), q)
+	if err != ErrUnavailable {
+		t.Fatal("ordinary read failed with a mutation error")
+	}
+}

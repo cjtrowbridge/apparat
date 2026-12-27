@@ -1292,3 +1292,5 @@ Stage 0.4–0.5 · [Worker withdrawal during a peer read failure](../../journal/
 Stage 0.4 · M5 and V07 · Exercise simultaneous forward and return traffic with both destinations stalled at the next permission check. Verify both rate budgets and release of the blocked readers when transit is withdrawn.
 
 Stage 0.4 · [Withdrawing a relay under simultaneous load](../../journal/2026-12-27.md#withdrawing-a-relay-under-simultaneous-load) passed on Steam Machine and Chromebase with virtual time. Both senders stopped at the first authorization check.
+
+Stage 0.4–0.8 · M1 and M5 · [0.2.133 delivery and relay controls](../../journal/2026-12-27.md#02133-delivery-and-relay-controls) verified the published artifacts, Pixel installation and preserved worker state. Production Linux displays remain on earlier versions.

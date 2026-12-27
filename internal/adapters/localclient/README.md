@@ -36,4 +36,4 @@ directory_linux.go reduces an explicitly denied worker to its saved registration
 
 Workspace replies use the existing Notice field on failure for task_changed and workspace_denied. The server clears the denied workspace view and sends a fixed code. The attached client restores the shared denial error. Other failures retain the generic local error. Older clients may only show unavailable. Exercise TestMeshAttachmentWithdrawal in internal/app with the Linux private socket.
 
-- `terminal_linux_test.go`: TestTerminalResponseCompatibility verifies successful screens, legacy and unknown notices, and suppression of partial views on every failed terminal response. Run the localclient tests on Linux.
+- `terminal_linux_test.go`: TestTerminalResponseCompatibility verifies successful screens, legacy and unknown notices, and suppression of partial views on every failed terminal response. Run the localclient tests on Linux. TestMissingSaveResponse checks that session_linux.go reports a missing response to a file save separately from a failed read. TestAttachedLostSaveReply in internal/app exercises a real socket interruption.

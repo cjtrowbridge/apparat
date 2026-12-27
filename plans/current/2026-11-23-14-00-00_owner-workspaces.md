@@ -347,3 +347,11 @@ Stage 0.5, README owner-qualified remote edits. Exercise clipboard, selection, u
 - [x] [Document toolbar after editor replacement](../../journal/2026-12-27.md#document-toolbar-after-editor-replacement) reproduced a stale selection. The rendered controls passed at both widths, including same-file replacement, denied paste and closed editor checks.
 
 Stage 0.2, 0.5 and 0.7 · [0.2.132 delivery and physical controls](../../journal/2026-12-27.md#02132-delivery-and-physical-controls) verified both listeners, worker continuity, the locked Pixel and five packaged handbooks. [Surface test execution on 0.2.132](../../journal/2026-12-27.md#surface-test-execution-on-02132) passed 288 of 289 named tests. Keep the authenticated editor, physical endpoint move and saved-account clone separate.
+
+Phase 11C, M2 and V03 · Exercise the local owner's pending file save across SQLite restarts. Compare interruption before replacement, applied content, an independent edit and a newer draft. Require the matching receipt or safe conflict on retry and preserve newer edits. Use synthetic files only.
+
+Phase 11C, M2 and V03 · [Local save recovery after two database reopens](../../journal/2026-12-27.md#local-save-recovery-after-two-database-reopens) verified interruption, conflict and later edits on Linux and Android with disposable data. Installed editor recovery remains open.
+
+Phase 11C · M2 and V03 · After an attached Save loses its private reply, bind the next explicit attempt to the same owner, document, revision and contents. Keep a changed edit separate. No automatic replay, added write authorization or durable copy of the text. Exercise both widths, cancellation, review and explicit rejection.
+
+Phase 11C, M2 and V03 · [Lost response between the daemon and editor](../../journal/2026-12-27.md#lost-response-between-the-daemon-and-editor) reproduced a new operation ID on retry. Repeated display and socket tests passed after preserving the ID for an explicit retry of an unchanged edit. Check the installed editor separately.

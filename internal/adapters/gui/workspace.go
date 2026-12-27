@@ -37,6 +37,7 @@ type workspacePanel struct {
 	readIssue                                    string
 	terminalWait                                 *domain.ChatTerminalWait
 	lastChatRequest                              domain.WorkspaceRequest
+	unconfirmed                                  documentSave
 	agentThread, chatDraft                       bool
 	threadTitle, terminalDraft                   string
 	cursor                                       string
@@ -128,7 +129,11 @@ func (g *Game) workspaceRequestWithThinking(action string, level domain.Thinking
 	case "run":
 		q.ID, q.Known = w.runID, w.taskBase
 	case "agent-create", "save", "post", "post-with-run":
-		q.ID, _ = domain.NewID(time.Now(), nil)
+		if action == "save" && w.unconfirmed.matches(q) {
+			q.ID = w.unconfirmed.id
+		} else {
+			q.ID, _ = domain.NewID(time.Now(), nil)
+		}
 	case "artifact", "delete-artifact":
 		q.ID = strings.TrimSpace(w.argument)
 		if action == "delete-artifact" {
@@ -192,6 +197,12 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 		w.readIssue = g.workspaceReadIssue(r.err)
 	}
 	w.chatError = r.err != nil
+	if r.request.Action == "save" {
+		w.unconfirmed = documentSave{}
+		if w.editing && errors.Is(r.err, domain.ErrSaveUnconfirmed) {
+			w.rememberSave(r.request)
+		}
+	}
 	if r.err != nil {
 		if r.request.Action == "list" || r.request.Action == "read" && errors.Is(r.err, httpapi.ErrDenied) {
 			g.stopFolderCheck()
@@ -214,6 +225,9 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 			}
 		}
 		w.report = r.err.Error()
+		if errors.Is(r.err, domain.ErrSaveUnconfirmed) {
+			w.report = "Save unconfirmed. Compare with the saved file or retry the same edit."
+		}
 		if review || r.request.Action == "save" {
 			w.compared = ""
 			if r.request.Action == "rebase" {
@@ -249,6 +263,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 	case "review":
 		w.base = v.Base
 	case "read", "create", "discard":
+		w.unconfirmed = documentSave{}
 		if w.surface != nil {
 			w.surface.ime.Cancel()
 		}
@@ -258,6 +273,7 @@ func (g *Game) applyWorkspace(r *workspaceReply) {
 	case "compare":
 		w.compared = v.ComparedBase
 	case "rebase":
+		w.unconfirmed = documentSave{}
 		w.compared = ""
 		w.base = v.Base
 	case "stage", "stage-deletion", "unstage", "commit", "switch", "resolve", "delete":

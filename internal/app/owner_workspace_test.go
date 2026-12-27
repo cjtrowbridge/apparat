@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
@@ -281,4 +282,82 @@ func checkReadOnlyReview(t *testing.T, actor workspaceActor, client *httpapi.Wor
 	role("admin")
 	checkDraft()
 	role("approved")
+}
+
+func TestPendingLocalFileSave(t *testing.T) {
+	for _, c := range []struct {
+		checkout, draft, state string
+	}{
+		{"opening", "edit", "interrupted"},
+		{"edit", "", "applied"},
+		{"outside", "edit", "conflicted"},
+		{"edit", "later", "applied"},
+	} {
+		t.Run(c.state+"-"+c.draft, func(t *testing.T) {
+			ctx := t.Context()
+			path := filepath.Join(t.TempDir(), "node.db")
+			root := t.TempDir()
+			open := func() *Runtime {
+				db, err := persistence.Open(ctx, path)
+				mustInference(t, err)
+				mustInference(t, db.Migrate(ctx))
+				return &Runtime{database: db}
+			}
+			n := open()
+			defer func() {
+				_ = n.database.Close()
+			}()
+			project, err := domain.NewID(time.Now(), nil)
+			mustInference(t, err)
+			mustInference(t, n.database.RegisterProject(ctx, domain.Project{ID: project, Name: "local", Location: root}))
+			id, err := domain.NewID(time.Now(), nil)
+			mustInference(t, err)
+			save := domain.WorkspaceRequest{Action: "save", ID: id, ProjectID: project, Path: "example", Base: projectgit.Digest("opening"), Text: "edit"}
+			file := filepath.Join(root, save.Path)
+			mustInference(t, os.WriteFile(file, []byte("opening"), 0600))
+			tx := fileTransaction{Path: save.Path, Base: save.Base, Result: projectgit.Digest(save.Text), State: "pending"}
+			raw, err := json.Marshal(tx)
+			mustInference(t, err)
+			mustInference(t, n.database.PrepareWorkspaceSave(ctx, save, string(raw)))
+			if c.draft == "later" {
+				mustInference(t, n.database.SaveDraft(ctx, project, save.Path, save.Base, c.draft))
+			}
+			mustInference(t, n.database.Close())
+			mustInference(t, os.WriteFile(file, []byte(c.checkout), 0600))
+			n = open()
+			read := domain.WorkspaceRequest{Action: "read", ProjectID: project, Path: save.Path}
+			v, err := n.Workspace(ctx, read)
+			mustInference(t, err)
+			if c.draft != "" && (v.Text != c.draft || v.Base != save.Base) {
+				t.Fatal("lost draft or original revision")
+			}
+			mustInference(t, n.database.Close())
+			n = open()
+			kind, record, err := n.database.ProjectEntry(ctx, project, id)
+			mustInference(t, err)
+			var got fileTransaction
+			mustInference(t, json.Unmarshal([]byte(record), &got))
+			if kind != "save" || got.State != c.state || got.Result != tx.Result {
+				t.Fatal("incorrect durable outcome", got.State)
+			}
+			_, err = n.Workspace(ctx, save)
+			if (err != nil) != (c.state == "conflicted") {
+				t.Fatal("incorrect retry outcome", err)
+			}
+			want := save.Text
+			if c.state == "conflicted" {
+				want = c.checkout
+			}
+			data, err := os.ReadFile(file)
+			mustInference(t, err)
+			if string(data) != want {
+				t.Fatal("retry changed an independent edit or failed to apply")
+			}
+			_, body, found, err := n.database.Draft(ctx, project, save.Path)
+			mustInference(t, err)
+			if found != (c.state == "conflicted" || c.draft == "later") || found && body != c.draft {
+				t.Fatal("incorrect retained draft after retry")
+			}
+		})
+	}
 }

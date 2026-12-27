@@ -255,6 +255,9 @@ func (p *Personal) call(ctx context.Context, req personalRequest) (personalResul
 	defer stop()
 	reply, err := p.endpoint.exchange(op, command{Method: "personal", Access: p.grant.Token, Personal: &req})
 	if err != nil || reply.Personal == nil || p.session.Err() != nil {
+		if req.Action == "workspace" && req.Work != nil && req.Work.Action == "save" {
+			return personalResult{}, domain.ErrSaveUnconfirmed
+		}
 		return personalResult{}, ErrUnavailable
 	}
 	if reply.Personal.Failed {

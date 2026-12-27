@@ -10,6 +10,9 @@ import (
 // ErrWorkerDenied allows attached displays to remove protected data without forwarding owner messages.
 var ErrWorkerDenied = errors.New("worker denied current access")
 
+// A lost display response leaves the original save outcome unknown.
+var ErrSaveUnconfirmed = errors.New("save unconfirmed")
+
 var ErrTaskChanged = errors.New("task configuration changed. Reopen Tasks and review the task again")
 
 // CatalogStatus separates transient worker failures from user action notices.

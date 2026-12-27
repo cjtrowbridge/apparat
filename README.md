@@ -203,6 +203,8 @@ To unregister a local project, open **Files → Folder options → Repository de
 
 When workers share a short name, Projects adds a public fingerprint to each matching worker label. Compare it with Cluster Devices before opening or saving a checkout. If a worker connection drops, leave the Projects list open. When all failures are temporary, Apparat retries the list after 10, 20, then 40 seconds and once a minute thereafter. Select **Refresh** for an immediate check. A successful read clears the warning. Resolve permission and identity problems before refreshing. Automatic checks never repeat a project change.
 
+If a Linux editor connected to the daemon shows **Save unconfirmed**, keep the editor open. Choose **Compare with saved file** to inspect the checkout. Pressing **Save** again for the same edit reuses the request ID. If the owner already accepted it, a later change to the file stays intact. [Save recovery](docs/workspaces.md#viewing-and-editing-a-file) explains when a retry becomes a new request.
+
 Projects keeps **➕ New Project** pinned above the checkout list as you scroll.
 
 - **➕ New Project** opens a device search above the repository choices. Filter by device name or the public fingerprint shown beside a repeated name. Select where the checkout should live. This device supports local setup. GitHub cloning requires administrator access on an active, confirmed worker. If access changes, check the worker again and reselect any saved account before retrying. Other GUI devices appear in the selector for planned remote setup.

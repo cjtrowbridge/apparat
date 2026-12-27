@@ -5,9 +5,26 @@
 package gui
 
 import (
-	"github.com/ebitenui/ebitenui/widget"
+	"crypto/sha256"
 	"strings"
+
+	"github.com/cjtrowbridge/apparat/internal/domain"
+	"github.com/ebitenui/ebitenui/widget"
 )
+
+// Retain only the identity of an uncertain save for the current edit.
+type documentSave struct {
+	id, project, path, base string
+	digest                  [32]byte
+}
+
+func (d documentSave) matches(q domain.WorkspaceRequest) bool {
+	return d.id != "" && d.project == q.ProjectID && d.path == q.Path && d.base == q.Base && d.digest == sha256.Sum256([]byte(q.Text))
+}
+
+func (w *workspacePanel) rememberSave(q domain.WorkspaceRequest) {
+	w.unconfirmed = documentSave{q.ID, q.ProjectID, q.Path, q.Base, sha256.Sum256([]byte(q.Text))}
+}
 
 func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 	c.AddChild(g.detailText(w.path))
@@ -111,6 +128,7 @@ func (g *Game) fileDocument(c *widget.Container, w *workspacePanel) {
 }
 
 func (w *workspacePanel) freezeDocument() {
+	w.unconfirmed = documentSave{}
 	w.readOnly = true
 	w.editing = false
 	w.compared = ""
@@ -126,6 +144,7 @@ func (g *Game) beginDocumentEdit(w *workspacePanel) {
 		return
 	}
 	w.originalBase = w.base
+	w.unconfirmed = documentSave{}
 	w.original = strings.Join(w.lines, "\n")
 	w.editing = true
 	w.confirmation = ""
@@ -155,6 +174,7 @@ func (g *Game) cancelDocumentEdit(w *workspacePanel) {
 		}
 	}
 	w.editing = false
+	w.unconfirmed = documentSave{}
 	if w.surface != nil {
 		w.surface.ime.Cancel()
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/cjtrowbridge/apparat/internal/identity"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -271,4 +272,91 @@ func TestAttachedPolicyWithdrawal(t *testing.T) {
 		client, _ := attachFixture(t, n, displayRoot(t))
 		return client
 	})
+}
+
+// Hold the first reply only after the daemon has cleared the pending draft.
+// A client-side disconnect here leaves the editor as the last holder of the ID.
+type delayedSaveDisplay struct {
+	realDisplay
+	saved  chan struct{}
+	resume chan struct{}
+}
+
+func (d delayedSaveDisplay) Workspace(ctx context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+	v, err := d.Runtime.Workspace(ctx, q)
+	if q.Action == "save" && err == nil {
+		select {
+		case d.saved <- struct{}{}:
+			select {
+			case <-d.resume:
+			case <-ctx.Done():
+			}
+		case <-d.resume:
+		case <-ctx.Done():
+		}
+	}
+	return v, err
+}
+
+func TestAttachedLostSaveReply(t *testing.T) {
+	ctx := t.Context()
+	n, _, _, id, root, _ := meshWorkspace(t)
+	file := filepath.Join(root, "marker")
+	mustInference(t, os.WriteFile(file, []byte("base"), 0600))
+	n.config.DesktopService = true
+	n.config.RootDir = displayRoot(t)
+	f := &fixtureConsent{Runtime: n}
+	f.approved.Store(true)
+	d := delayedSaveDisplay{realDisplay{n, f}, make(chan struct{}), make(chan struct{})}
+	server, err := localclient.Publish(ctx, n.config.RootDir, d)
+	mustInference(t, err)
+	defer server.Close()
+	release := sync.OnceFunc(func() {
+		close(d.resume)
+	})
+	defer release()
+	display, err := localclient.Attach(ctx, n.config.RootDir)
+	mustInference(t, err)
+	p, err := display.Unlock(ctx)
+	mustInference(t, err)
+	q := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
+	v, err := p.Workspace(ctx, q)
+	mustInference(t, err)
+	q.Action, q.Base, q.Text = "save", v.Base, "confirmed"
+	q.ID, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	call, cancel := context.WithCancel(ctx)
+	defer cancel()
+	answer := make(chan error, 1)
+	go func() {
+		_, err := p.Workspace(call, q)
+		answer <- err
+	}()
+	select {
+	case <-d.saved:
+	case err := <-answer:
+		t.Fatal("reply escaped before disconnect", err)
+	case <-time.After(15 * time.Second):
+		t.Fatal("save did not reach the daemon")
+	}
+	cancel()
+	if !errors.Is(<-answer, domain.ErrSaveUnconfirmed) {
+		t.Fatal("missing display reply did not preserve uncertainty")
+	}
+	release()
+	_, _, _, found, err := n.database.RemoteDraft(ctx, n.Personal.Fingerprint(), id, q.Path)
+	mustInference(t, err)
+	content, err := os.ReadFile(file)
+	mustInference(t, err)
+	if found || string(content) != q.Text {
+		t.Fatal("save had not completed before losing the display reply")
+	}
+	mustInference(t, os.WriteFile(file, []byte("outside"), 0600))
+	_, err = p.Workspace(ctx, q)
+	mustInference(t, err)
+	content, err = os.ReadFile(file)
+	mustInference(t, err)
+	if string(content) != "outside" {
+		t.Fatal("receipt replay replaced a later edit")
+	}
 }

@@ -826,3 +826,9 @@ M1, M7 and V14 · [Schema 43 cross-architecture recovery](../../journal/2026-12-
 ROADMAP daemon transition, V02–V03, Stage 0.4–0.5. Match the Linux local API catalog to dispatcher entries. Measure which handlers execute, then check missing methods with two scopes on the real private socket. Use disposable settings and synthetic service responses where real requests would require a native dialog, provider, personal account, network change or remote side effect. Verify approval, field forwarding, wrong-user refusal and stale leases. Keep handler coverage distinct from platform and production qualification.
 
 - [x] [Linux private method coverage](../../journal/2026-12-27.md#linux-private-method-coverage-on-02132) matched the 53-operation catalog and exercised all 52 dispatch sites with private fixtures. All 119 adapter functions ran. Native effects and complete failure parity remain open.
+
+Stage 0.4–0.8 · M1 and M5 · [0.2.133 delivery and relay controls](../../journal/2026-12-27.md#02133-delivery-and-relay-controls) verified the published artifacts, Pixel installation and preserved worker state. Production Linux displays remain on earlier versions.
+
+Phase 11C, M2 and V03 · [Local save recovery after two database reopens](../../journal/2026-12-27.md#local-save-recovery-after-two-database-reopens) verified interruption, conflict and later edits on Linux and Android with disposable data. Installed editor recovery remains open.
+
+Phase 11C, M2 and V03 · [Lost response between the daemon and editor](../../journal/2026-12-27.md#lost-response-between-the-daemon-and-editor) reproduced a new operation ID on retry. Repeated display and socket tests passed after preserving the ID for an explicit retry of an unchanged edit. Check the installed editor separately.

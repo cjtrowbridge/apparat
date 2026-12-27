@@ -5914,7 +5914,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 14 | A reused local transaction ID requires identical path, base and result digest. A prior conflict retains its reason. |
 | 15 | Wait for acknowledgement before clearing the editor. |
 | 16 | An empty file can be a deliberate result. Check input length separately from a missing response. |
-| 17 | Inspect the owner's revision after a lost reply. Retry with the same inputs when replaying an existing transaction. |
+| 17 | Inspect the owner's revision after a lost reply. On a missing private reply, retry explicitly from the same editor with identical inputs and verify the operation ID. A changed revision or new edit starts a new request. |
 | 18 | Enforce owner permission again before applying changes. Check lease expiry during the operation. |
 | 19 | Finish a local transaction even after request cancellation. Do not erase unrelated drafts. |
 | 20 | Reload the parent directory after success. A read can reconcile an interrupted transaction. |
@@ -5924,7 +5924,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Naming a project or file must not save it. Verify explicit action eligibility in the command directory. |
 | 25 | Check long owner names, small display heights and large type. |
 | 26 | Record operation outcome and counts without file text or private paths. |
-| 27 | TestDocumentViewEditSave, TestAttachedMeshSaveRecovery and TestMeshWorkspaceSaveRecovery exercise local and routed acknowledgement. |
+| 27 | TestDocumentViewEditSave, TestAttachedMeshSaveRecovery and TestMeshWorkspaceSaveRecovery exercise local and routed acknowledgement. TestDocumentSaveRetry, TestMissingSaveResponse and TestAttachedLostSaveReply cover a lost private response. |
 | 28 | V03 and V20. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) cover one worker setup. Check target release and other owners separately. |
 
 ## PR-12.diff · Compare a draft with its saved file
