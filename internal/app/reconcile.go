@@ -26,6 +26,16 @@ func (n *Runtime) RequestSync() {
 	}
 }
 
+// Coalesce requests at the end of the quiet period. Keep earlier
+// page deadlines and ignore bursts during a failed poll's cooldown.
+func activityDeadline(now, last, next time.Time, failed bool) time.Time {
+	ready := last.Add(5 * time.Second)
+	if ready.Before(next) && (!failed || !now.Before(ready)) {
+		return ready
+	}
+	return next
+}
+
 func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 	type schedule struct {
 		next, last      time.Time
@@ -57,7 +67,11 @@ func (n *Runtime) reconcile(ctx context.Context, db *persistence.DB) {
 					s := peers[key]
 					now := time.Now()
 					transition := s.paused != worker.Paused || s.joining != worker.Joining
-					if transition || !now.Before(s.next) || activity && !worker.Paused && now.Sub(s.last) >= 5*time.Second {
+					if activity && !worker.Paused {
+						s.next = activityDeadline(now, s.last, s.next, s.failures > 0)
+						peers[key] = s
+					}
+					if transition || !now.Before(s.next) {
 						s.paused, s.joining = worker.Paused, worker.Joining
 						request, cancel := context.WithTimeout(ctx, 25*time.Second)
 						delay, err := n.syncOne(request, db, worker, user)

@@ -256,6 +256,9 @@ func checkJoinedIdentity(t *testing.T, receiver *identity.Session, raw []byte, w
 	if who.User != want.User || who.Device != device || who.Cluster != want.Cluster {
 		t.Fatal("wrong identity on first authenticated worker read")
 	}
+	if dial != nil {
+		checkJoinedReader(t, client, person, receiver, db, path)
+	}
 }
 
 // Optional two-process run. The harness forwards private sockets and exchanges
@@ -338,6 +341,7 @@ func serveJoinFixture(t *testing.T, ctx context.Context, dir, socket string) {
 	worker := workerFixture(t, n.Personal, n.Keys, newPriorityProvider(t, "fixture", "chosen").port)
 	want := joinFixture{identity.Fingerprint(n.Keys.Public()), worker.peer, worker.c.Access.User, worker.c.Access.Cluster}
 	mustInference(t, n.database.SaveWorkerAccess(ctx, "fixture", worker.peer.Address, worker.peer.ID, worker.c.Access))
+	seedJoinPolicy(t, n, worker.c)
 	_, err := worker.c.Sync(ctx, n.database)
 	mustInference(t, err)
 	pin, err := os.ReadFile(filepath.Join(dir, "receiver"))
@@ -391,5 +395,6 @@ func serveJoinFixture(t *testing.T, ctx context.Context, dir, socket string) {
 		case <-time.After(10 * time.Second):
 			t.Fatal("request did not end", action)
 		}
+		checkJoiningSender(t, n, worker.c, action)
 	}
 }

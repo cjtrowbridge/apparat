@@ -1204,3 +1204,7 @@ Stage 0.4–0.8 · [0.2.120 delivery and live controls](../../journal/2026-12-27
 Phase 10 and Stage 0.2 and 0.7 · [Cluster review choices](../../journal/2026-12-27.md#cluster-review-choices-across-expiry-and-lock) passed two race rounds and four rendered inspections. Reader replacement, expired choices and matching short keys used synthetic requests.
 
 Stage 0.2–0.7 · [Chromebase desktop and recovery checks](../../journal/2026-12-27.md#chromebase-desktop-and-recovery-checks) passed all 12 isolated cases, including device-bound listener withdrawal and two transfer observers across worker process death.
+
+Stage 0.1, 0.4 and 0.7 · Make the existing direct versus routed inventory test available on Android without the Linux PTY dependencies. Use the same dial counts and silence checks. Compare process CPU time and inner traffic on the authorized phone. Do not infer battery energy from CPU times or USB current.
+
+[Direct and routed refresh cost on Android](../../journal/2026-12-27.md#direct-and-routed-refresh-cost-on-android) measured CPU, memory, dial counts and inner bytes on the physical Pixel running loopback roles. Keep interval energy attribution and end-to-end physical costs separate. [Signed catch-up on the Linux pair](../../journal/2026-12-27.md#signed-catch-up-on-the-linux-pair) and [the Pixel pair](../../journal/2026-12-27.md#signed-changes-after-two-device-approval) passed using private workers. The [recent poll regression](../../journal/2026-12-27.md#refresh-after-a-recent-poll) covers the activity trigger after a routed read.
