@@ -3,6 +3,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"maps"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
@@ -229,4 +231,28 @@ func TestWorkerBehindReader(t *testing.T) {
 		}
 		check()
 	}
+}
+
+// Reconnect with only the model subscriptions running. No inventory poll
+// or ordinary sync can mask a watch that drops the membership denial.
+func checkWatchWithdrawal(t *testing.T, n *Runtime, row func(*Runtime) domain.ClusterDevice) {
+	t.Helper()
+	ctx, stop := context.WithTimeout(t.Context(), 5*time.Second)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		n.watchModelWorkers(ctx)
+	}()
+	defer func() {
+		stop()
+		<-done
+	}()
+	for ctx.Err() == nil {
+		w := row(n)
+		if w.AccessDenied && w.Inventory == nil && w.Inference == nil && w.ReplicaRevision == 0 {
+			return
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	t.Fatal("model reconnect retained denied worker observations before sync")
 }

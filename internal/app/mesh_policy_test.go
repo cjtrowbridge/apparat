@@ -202,6 +202,10 @@ func checkMeshPolicyRecovery(t *testing.T, connect func(*Runtime) policyDirector
 	closed()
 	for _, n := range consoles {
 		checkColdDirectory(t, n, connect, pin, tag, progress.Setups[tag], true)
+		if n == second {
+			checkWatchWithdrawal(t, n, row)
+			checkColdDirectory(t, n, connect, pin, tag, progress.Setups[tag], false)
+		}
 		_, err = n.syncOne(ctx, n.database, row(n), user)
 		if !errors.Is(err, httpapi.ErrDenied) {
 			t.Fatal("expected explicit denial", err)

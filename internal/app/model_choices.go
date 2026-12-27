@@ -192,6 +192,11 @@ func (n *Runtime) syncGlobalModel(ctx context.Context, c *httpapi.WorkerClient) 
 	if err != nil {
 		return domain.ModelDefault{}, err
 	}
+	return n.reconcileGlobalModel(ctx, c, remote)
+}
+
+func (n *Runtime) reconcileGlobalModel(ctx context.Context, c *httpapi.WorkerClient, remote domain.ModelSettings) (domain.ModelDefault, error) {
+	var err error
 	cluster := c.Access.Cluster
 	if remote.Default.Revision > 0 {
 		err = n.cacheGlobalModel(ctx, cluster, remote.Default)

@@ -271,3 +271,7 @@ V17 and Stage 0.7 · [Locked Pixel on 0.2.115](../../journal/2026-12-26.md#locke
 Stage 0.2 and 0.4 · [Chromebase worker identity](../../journal/2026-12-26.md#worker-identity-from-chromebase-on-02115) verified all three worker chains and anonymous inventory denial over TLS 1.3 while transit was unavailable.
 
 Phase 10 · [Reverified physical policy signatures](../../journal/2026-12-26.md#reverified-physical-policy-signatures) checked each worker’s installed public identity against its signed console view, one profile and three approved bindings per worker. No new enrollment was exercised.
+
+Stage 0.2 · V05–07 · [Saved worker discovery on Chromebase](../../journal/2026-12-26.md#saved-worker-discovery-on-chromebase) passed twice per worker from an incorrect previous address using actual LAN discovery and pinned TLS. No production worker moved.
+
+Stage 0.2 and 0.4 · V05–07 · [Chromebase LAN listener recovery](../../journal/2026-12-26.md#chromebase-lan-listener-recovery) retained the overlay listener through two physical carrier losses. The LAN listener returned on the original address. A worker endpoint change and in-flight recovery require separate evidence.

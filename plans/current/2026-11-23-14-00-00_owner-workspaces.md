@@ -303,3 +303,7 @@ Stage 0.4–0.7 · Phase 11C and V20 · [Global shell handoff](../../journal/202
 Phase 11C · V10 and V20 · [Workspace grants after the worker upgrades](../../journal/2026-12-26.md#workspace-grants-after-the-worker-upgrades) confirmed the temporary grant, trial and pending callbacks remained absent on 0.2.115.
 
 Phase 11C · [Pixel Global clipboard and compact approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) verified grant withdrawal. [Pixel landscape keyboard reproduction](../../journal/2026-12-26.md#pixel-landscape-keyboard-reproduction) records final cleanup of all three disposable projects.
+
+Phase 11C and V20 · The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-private-checkout-prerequisite) reached the clone assertion on the designated worker. The saved GitHub login failed independently with HTTP 401. Both clone paths still need verification.
+
+Phase 11C · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) verified rejected saves, retained read-only content, Project terminal withdrawal at demotion and file watch withdrawal at blocking on both Linux clients. The isolated worker used pinned TLS over SSH. Production roles stayed unchanged.

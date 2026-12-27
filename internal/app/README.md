@@ -98,7 +98,7 @@ For a queued provider, Dispatch returns a nil output after acceptance. DeliverCh
 
 - `model_choices.go`: Resolves chat choices at the project owner or from a user's cluster default replica.
 
-- `model_watch.go`: Follows model invalidations on currently accessible workers. Reconcile both subscriptions every ten seconds and replace changed endpoints. TestModelWatchMigration in inference_recovery_test.go checks a live move with the same worker pin.
+- `model_watch.go`: Follows model invalidations on currently accessible workers. Reconcile both subscriptions every ten seconds and replace changed endpoints or admissions. Hold the reader revision from login through status and settings reads. Discard denied observations through syncFailure. Keep merge authorization errors separate from read denial. TestMeshPolicyRecovery and TestAttachedPolicyRecovery use checkWatchWithdrawal in mesh_queue_pages_test.go to reconnect the second reader before ordinary sync and restore the cleared database offline. TestModelWatchMigration in inference_recovery_test.go checks a live move with the same worker pin.
 
 - `workspace_agent_chat.go`: creates and reads project-scoped repository transcripts and accepts model-bound turns through the local and authorized remote workspace command. Filesystem checkouts support these sessions. Legacy threads and document-provider checkouts retain their existing workspace records.
 - `inference_pool.go`: handles authenticated inference commands, worker roster installation, RAM claim checks and durable ownership/result transitions.

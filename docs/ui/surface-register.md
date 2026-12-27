@@ -2,6 +2,8 @@
 
 Use this with the [page requirements](page-hierarchy.md), [28 field definitions](README.md), [declared interfaces](../verification/desktop-inventory.md) and [verification matrix](../verification/daemon-migration.md). Each space-separated child key represents a distinct r1 record. Append it to its family with a dot. Each child inherits the exact family acceptance text and the field rules below. The family remains a separate parent record. Stable child keys are independent of display names. Nested keys include the return path. Instantiate per host fingerprint, project ID, session, provider or other durable entity in the fixture. Never publish real private identifiers.
 
+[Surface test execution on 0.2.116](../../journal/2026-12-26.md#surface-test-execution-on-02116) found passing results for all named tests on 310 of 311 records. The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-private-checkout-prerequisite) failed. Device and interaction requirements remain separate.
+
 ## Field resolution for revision 1
 
 | Fields | Source and required observations |
@@ -280,7 +282,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Test 390 × 844 and 1280 × 844. Inspect safe insets, readable shell details and the denial keyboard on hardware. |
 | 26 | The transcript labels manual, automatic and denied decisions. Keep terminal content and typed replies private. |
 | 27 | TestDenyWithMessage, TestExactCommandApproval, TestTerminalPermissionRefresh and TestAttachedTerminalReconnect cover distinct parts of the flow. |
-| 28 | V10 and V20, planning writer and terminal host. [Pixel approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) crossed to Chromebase with one receipt. [Compact review](../../journal/2026-12-25.md#compact-global-terminal-and-review) used a fixture. [Pixel landscape](../../journal/2026-12-26.md#compact-global-on-pixel) showed both host choosers and the composer. Live compact approval remains open. |
+| 28 | V10 and V20, planning writer and terminal host. [Pixel approval](../../journal/2026-12-25.md#global-shell-handoff-on-02107) crossed to Chromebase with one receipt. [Compact review](../../journal/2026-12-25.md#compact-global-terminal-and-review) used a fixture. [Pixel landscape](../../journal/2026-12-26.md#compact-global-on-pixel) showed both host choosers and the composer. [Pixel Global approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) in landscape produced one receipt and verified grant cleanup. |
 
 ## PR-16.delete · Local output deletion
 
@@ -477,8 +479,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Resolve the terminal-clipboard task against the live address at invocation. Keep focused dictation and command navigation separate. |
 | 25 | Exercise 390 and 1280 pixel widths. Check keyboard insets, large type and button reachability on hardware. |
 | 26 | Announce focus and error text without exposing clipboard content, terminal bytes or session credentials in logs. |
-| 27 | TestChatTerminalHandoff, TestTerminalInputHandoff, TestTerminalOutputClipboard and TestProjectTerminalClipboardViews cover target changes and rendering. |
-| 28 | V10 and V20. [Packaged Linux baseline](../../journal/2026-12-22.md#v20--linux-terminal-clipboard-baseline-on-0255) and [fixture handoff](../../journal/2026-12-22.md#v20--terminal-input-handoff). Physical Pixel relay transitions and native controller checks remain open. |
+| 27 | TestChatTerminalHandoff, TestTerminalInputHandoff, TestTerminalOutputClipboard and TestProjectTerminalClipboardViews cover target changes and rendering. TestLandscapeChatKeyboard covers focused editor bounds. |
+| 28 | V10 and V20. [Packaged Linux baseline](../../journal/2026-12-22.md#v20--linux-terminal-clipboard-baseline-on-0255) and [fixture handoff](../../journal/2026-12-22.md#v20--terminal-input-handoff). [Pixel Project retries](../../journal/2026-12-26.md#pixel-relay-retries-on-02115) confirmed newline execution. [Pixel Global approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) confirmed a paste without a newline stayed at the prompt. Check landscape IME and native controller separately. |
 
 ## PR-05.registration · Local registration removal
 
@@ -2523,8 +2525,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
 | 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
 | 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
-| 27 | TestTerminalHitTestPreservesRows and TestTerminalOutputClipboard. |
-| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+| 27 | TestTerminalHitTestPreservesRows and TestTerminalOutputClipboard. TestLandscapeChatKeyboard covers focused editor bounds. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). [Pixel Global approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) included a one-word touch hold. [Pixel Project retries](../../journal/2026-12-26.md#pixel-relay-retries-on-02115) included a multiline selection. Check landscape IME and native controller separately. |
 
 ## PR-19.copy · Copy terminal text
 
@@ -2556,8 +2558,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
 | 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
 | 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
-| 27 | TestProjectTerminalClipboardViews and TestTerminalOutputClipboard. |
-| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+| 27 | TestProjectTerminalClipboardViews and TestTerminalOutputClipboard. TestLandscapeChatKeyboard covers focused editor bounds. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). [Pixel Global approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) confirmed a single word via native Copy and the pasted result. Check landscape IME and native controller separately. |
 
 ## PR-19.send · Send terminal input
 
@@ -2589,8 +2591,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Check exact and near command matches. Navigation must never dispatch terminal input. |
 | 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
 | 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
-| 27 | TestWorkspaceTerminalTarget and TestChatTerminalHandoff. |
-| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+| 27 | TestWorkspaceTerminalTarget and TestChatTerminalHandoff. TestLandscapeChatKeyboard covers focused editor bounds. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). [Pixel Project retries](../../journal/2026-12-26.md#pixel-relay-retries-on-02115) preserved the pending line after manual reopening. One explicit submission produced one output. Check landscape IME and native controller separately. |
 
 ## PR-19.interrupt · Interrupt a running shell
 
@@ -2623,7 +2625,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Inspect 390 and 1280 pixel views. Repeat with enlarged type and a software keyboard. |
 | 26 | Verify visible focus and readable errors. Keep terminal contents and clipboard bytes out of logs. |
 | 27 | TestTerminalControlTarget and TestTerminalOutputClipboard. |
-| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). Physical relay, native touch and controller acceptance remain open. |
+| 28 | V20. [Local regression evidence](../../journal/2026-12-25.md#pr-19-terminal-handoffs). [Pixel Global approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) included Ctrl+C on a pasted line. Interrupting a running process remains a distinct check. Check landscape IME and native controller separately. |
 
 ## PR-19.navigation · Leave terminal input and navigate
 
@@ -3678,8 +3680,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | A focused field owns dictation. Outside editing, check the available composer action by session. |
 | 25 | Test 390 × 462, 390 × 844 and 1280 × 900. Keep the microphone independent. |
 | 26 | Use synthetic drafts. Verify label changes are announced and avoid recording message text. |
-| 27 | TestProjectChatViewport, TestDirectionalChatEditingSurvivesRefresh and TestRunAttachmentComposer. |
-| 28 | V20 · Projects UI. The [0.2.86 draft](../../journal/2026-12-25.md#packaged-task-and-composer) survived a resize. Verify assistive navigation and physical editing. |
+| 27 | TestProjectChatViewport, TestDirectionalChatEditingSurvivesRefresh and TestRunAttachmentComposer. TestLandscapeChatKeyboard covers focused editor bounds. |
+| 28 | V20. [Landscape fixture](../../journal/2026-12-26.md#landscape-chat-editor-bounds). [Pixel Split](../../journal/2026-12-26.md#pixel-landscape-keyboard-reproduction) retained an independent draft during rotation. Check assistive navigation. Check landscape IME and native controller separately. |
 
 ## PR-08.attachments · Project chat attachment controls
 
@@ -4668,8 +4670,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | A final utterance while editing is text. Check the explicit action after staging. |
 | 25 | Inspect keyboard clearance, prompt bounds and the PTT circle on phone and desktop. |
 | 26 | Use synthetic prompts. Check spoken feedback for the current composer action. |
-| 27 | TestGlobalKeyboardEditsSameVoiceDraft, TestPlanningVoiceStagesOnly and TestPlanningSessionNavigation. |
-| 28 | V20 · Global Planning. [Packaged staging](../../journal/2026-12-25.md#packaged-voice-and-navigation-on-0288) used a virtual monitor. Native IME handoff remains open. |
+| 27 | TestGlobalKeyboardEditsSameVoiceDraft, TestPlanningVoiceStagesOnly and TestPlanningSessionNavigation. TestLandscapeChatKeyboard covers focused editor bounds. |
+| 28 | V20. [Landscape fixture](../../journal/2026-12-26.md#landscape-chat-editor-bounds). [Packaged staging](../../journal/2026-12-25.md#packaged-voice-and-navigation-on-0288) used a virtual monitor. Check landscape IME and native controller separately. |
 
 ## AG-01.conversation · Submit a global turn
 
@@ -7771,7 +7773,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Check 390 and 1280 layouts with long labels and the software keyboard. |
 | 26 | Keep private repository, path and account values out of diagnostics. |
 | 27 | TestLockedKeyringCloneChooser and TestLockedWorkerCloneAccess. |
-| 28 | V20. Repeat with a live host switch and an interrupted device connection. |
+| 28 | V20. The [PR-02 worker check](../../journal/2026-12-26.md#pr-02-private-checkout-prerequisite) passed the chooser but failed the clone assertion. Verify both clone paths with a valid worker login, then repeat with a host switch and interrupted connection. |
 
 ## PR-02.existing · Existing folder
 

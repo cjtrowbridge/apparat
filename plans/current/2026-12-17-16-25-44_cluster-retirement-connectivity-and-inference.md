@@ -1155,3 +1155,18 @@ Stage 0.4–0.6, V04 and V14 · [Reader ahead of the owner](../../journal/2026-1
 Stage 0.7d and V23 · [Installed handbook replay](../../journal/2026-12-26.md#installed-handbook-replay-on-02115) passed 14 of 17 optional cases on 0.2.115. Global missed two required lookups and Project failed the compatibility choice. All four queue recovery cases passed.
 
 Stage 0.4–0.8 · [Pixel relay retries on 0.2.115](../../journal/2026-12-26.md#pixel-relay-retries-on-02115) preserved shell input but exhausted retries under loss even after renewal with identical relay scope. [Pixel Global clipboard and compact approval](../../journal/2026-12-26.md#pixel-global-clipboard-and-compact-approval) passed. Keep [Pixel landscape keyboard reproduction](../../journal/2026-12-26.md#pixel-landscape-keyboard-reproduction) open.
+
+Stage 0.4–0.8 · [0.2.116 delivery](../../journal/2026-12-26.md#02116-delivery) verified both bridge listeners, full matching digests on six synthetic jobs and unchanged worker queue records through trashcan0 replacement. The historical Android power counters did not isolate the new interval.
+
+Stage 0.2 · V05–07 · [Saved worker discovery on Chromebase](../../journal/2026-12-26.md#saved-worker-discovery-on-chromebase) passed twice per worker from an incorrect previous address using actual LAN discovery and pinned TLS. No production worker moved.
+
+Stage 0.2 and 0.4 · V05–07 · [Chromebase LAN listener recovery](../../journal/2026-12-26.md#chromebase-lan-listener-recovery) retained the overlay listener through two physical carrier losses. The LAN listener returned on the original address. A worker endpoint change and in-flight recovery require separate evidence.
+
+Stage 0.4–0.6 · Phase 10, 12 and 13 · V09 · Exercise an explicit membership denial during model watch reconnection before inventory polling or ordinary policy sync runs. Compare direct and attached views of two isolated consoles, persisted progress and readmission. Retain last-known data on transport loss and session expiry.
+
+- [x] V09 · [Model watch denial before polling](../../journal/2026-12-26.md#model-watch-denial-before-polling) cleared the second console and its cold restore before ordinary sync in both direct and attached checks.
+- [x] V04, V09 and V14 · [Two physical readers and a disposable owner](../../journal/2026-12-26.md#two-physical-readers-and-a-disposable-owner) exercised withdrawal on both open terminal and file streams. [Direct executor on Chromebase](../../journal/2026-12-26.md#direct-executor-on-chromebase) checked recovery, replay and cancellation through two isolated owner crashes. SSH carried the pinned connections. Keep live mesh coverage separate.
+
+Stage 0.1–0.7 · [Same topology workload on both Linux consoles](../../journal/2026-12-26.md#same-topology-workload-on-both-linux-consoles) passed 66 isolated checks. Direct and routed medians, payload counts, resource limits and the scope of the measurements are recorded separately from the live endpoint gate.
+
+Stage 0.7d and 0.8 · [Model watch release checks](../../journal/2026-12-26.md#model-watch-release-checks) passed full verification. Two of five selected optional installed-model cases passed. The other three failures remain recorded separately.
