@@ -42,11 +42,16 @@ func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRos
 	}
 	table.Recovered()
 	recheck := map[string]bool{}
+	owners := map[string]bool{}
 	err = p.db.InferenceRecords(ctx, func(row domain.InferenceRecord) error {
 
 		e := table.Admit(row.Job.Packet.Job, domain.InferenceDigest(row.Job))
 		if e != nil {
 			return e
+		}
+		if row.Job.Owner == p.self && (p.table == nil || p.recoveredOwners[row.Job.Packet.Job]) &&
+			(row.State == "queued" || row.State == "owned") {
+			owners[row.Job.Packet.Job] = true
 		}
 		if row.State == "queued" {
 			if !table.Member(row.Job.Owner) {
@@ -69,11 +74,54 @@ func (p *inferencePool) rebuildLocked(ctx context.Context, r domain.InferenceRos
 		return err
 	}
 	p.recheckJobs = recheck
+	p.recoveredOwners = owners
 	p.waitingVotes.Clear()
 	p.roster = r
 	p.table = table
 	p.signal()
 	return nil
+}
+
+// A restored owner can predate its own delivery. Peers can veto a
+// replay, but cannot authorize a start or supply a replacement output.
+func (p *inferencePool) checkOwnerHistory(ctx context.Context, c domain.InferenceClaim) bool {
+	p.mu.RLock()
+	check := p.recoveredOwners[c.Job]
+	roster := p.roster
+	p.mu.RUnlock()
+	if !check {
+		return true
+	}
+	others := roster
+	others.Peers = slices.DeleteFunc(slices.Clone(roster.Peers), func(peer domain.InferencePeer) bool {
+		return peer.ID == p.self
+	})
+	probe := c
+	probe.Executor = p.self
+	probe.Revision = roster.Revision()
+	replies := p.fanout(ctx, others, domain.InferenceCommand{Operation: "inspect", Claim: probe})
+	if len(replies) != len(others.Peers) {
+		return false
+	}
+	// A remote executor with a completed receipt retries delivery using
+	// confirm, own and finish. Only that exact attempt can proceed.
+	executor := replies[c.Executor].Answer
+	for _, v := range replies {
+		switch v.Answer.State {
+		case "", "missing":
+		case "finished":
+			if executor.State != "finished" || executor.Holder != c || v.Answer.Holder != c {
+				return false
+			}
+		case "reserved", "owned":
+			if c.Executor == p.self || v.Answer.Holder != c {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // Only jobs already queued when the table was rebuilt can have lost this

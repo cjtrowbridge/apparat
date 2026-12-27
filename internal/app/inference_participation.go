@@ -267,6 +267,9 @@ func (p *inferencePool) watchParticipation(ctx context.Context) {
 
 // A carried-over sealed attempt can start only with the original voters' durable receipts.
 func (p *inferencePool) resumeOwned(ctx context.Context, active domain.InferenceRoster, row domain.InferenceRecord, model domain.ModelRef, provider domain.ChatProvider) bool {
+	if !p.checkOwnerHistory(ctx, row.Claim) {
+		return false
+	}
 	old, err := p.db.RosterAt(ctx, row.Claim.Revision)
 	if err != nil {
 		return false

@@ -778,3 +778,5 @@ Phase 11C, Stage 0.5 and V03 · [Overlapping saves](../../journal/2026-12-26.md#
 V04, V06 and V17 · [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) covered routed reads, endpoint refresh, two-console Global history and original voter recovery with loopback roles on the Pixel. This leaves the live physical endpoint and Android activity checks open.
 
 M1, V03 and V14 · [Restored editor and owner stores](../../journal/2026-12-27.md#save-receipt-lifetime-after-restore) verified the documented [receipt boundary](../../docs/database.md#remote-save-recovery) in isolation. [Android callback restart](../../journal/2026-12-27.md#android-callback-and-binding-recovery) passed twice.
+
+M0 · V09 and V10 · [R720 hardware and provider check](../../journal/2026-12-27.md#r720-hardware-and-provider-check) confirmed GPU placement on a second host. [Scheduled task recovery](../../journal/2026-12-27.md#scheduled-task-acceptance-dependency) depends on the separate Phase 15 trigger workflow. Manual run recovery does not close that row.

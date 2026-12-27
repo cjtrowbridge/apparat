@@ -339,6 +339,21 @@ func (p *inferencePool) inspectClaim(ctx context.Context, table *domain.ClaimTab
 		p.mu.RUnlock()
 		return v, httpapi.ErrDenied
 	}
+	if q.Operation == "confirm" && p.recoveredOwners[q.Claim.Job] {
+		v.Answer = table.Transition(caller, "inspect", q.Claim)
+		p.mu.RUnlock()
+		if v.Answer.State == "invalid" || v.Answer.State == "withdrawn" {
+			return v, nil
+		}
+		if !p.checkOwnerHistory(ctx, q.Claim) {
+			return domain.InferenceReply{}, domain.ErrUnavailable
+		}
+		p.mu.RLock()
+		if table != p.table || !p.mayVote(caller) {
+			p.mu.RUnlock()
+			return v, httpapi.ErrDenied
+		}
+	}
 	v.Answer = table.Transition(caller, q.Operation, q.Claim)
 	roster := p.roster
 	p.mu.RUnlock()

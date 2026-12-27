@@ -26,6 +26,7 @@ type inferencePool struct {
 	generationCancels sync.Map
 	waitingVotes      sync.Map
 	recheckJobs       map[string]bool
+	recoveredOwners   map[string]bool
 	forkMu            sync.Mutex
 	maintenanceMu     sync.Mutex
 	installing        bool
@@ -356,6 +357,7 @@ func (p *inferencePool) InferencePeer(ctx context.Context, caller string, q doma
 			v.Answer = table.Transition(caller, q.Operation, c)
 			p.waitingVotes.Delete(c.Job)
 			delete(p.recheckJobs, c.Job)
+			delete(p.recoveredOwners, c.Job)
 		}
 	default:
 		return v, httpapi.ErrDenied

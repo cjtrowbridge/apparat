@@ -94,7 +94,13 @@ The review covered 17 plans. Each row tracks the next verifiable result. Complet
 
 <a id="stage-0-audit-through-02119"></a>
 
-### Stage 0 audit through 0.2.121
+<a id="stage-0-audit-through-02121"></a>
+
+### Stage 0 audit through 0.2.122
+
+Stage 0.6 · [Rolled-back queue owners](../../journal/2026-12-27.md#owner-rollback-after-delivery) now check for newer receipts before dispatch. Both Linux consoles and the Pixel passed in isolation. [One counted provider request](../../journal/2026-12-27.md#counted-provider-call-and-recovery-guidance) covered agreement between two private stores using the installed P40 model. The physical failover count remains open. [Repeated compatibility checks](../../journal/2026-12-27.md#rollback-qualification-and-optional-model-comparison) exposed unreliable model answers in both scopes despite the correct handbook read.
+
+[0.2.122 delivery and route controls](../../journal/2026-12-27.md#02122-delivery-and-route-controls) verified the scheduler release, locked phone, unchanged grants and queue evidence, and both relay listeners. The Pixel still needs an authenticated foreground check. The [0.2.122 R720 sample](../../journal/2026-12-27.md#complete-r720-handbook-sample-on-02122) passed 16 of 17 installed-model cases. Project compatibility failed after reading the correct article.
 
 [0.2.121 delivery](../../journal/2026-12-27.md#02121-delivery-and-locked-cluster) verified all five artifacts, locked Cluster and the two relay listeners. The signed-in Pixel check is outstanding.
 

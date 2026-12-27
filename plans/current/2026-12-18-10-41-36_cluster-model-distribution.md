@@ -245,3 +245,5 @@ Phase 12 · Stage 0.5 and V09 · Extend the existing Linux staging test to exerc
 Phase 12 · V09 · [Android store tests](../../journal/2026-12-26.md#pixel-discovery-domain-and-model-store) passed all four cases three times on the Pixel shell using synthetic fixtures. The private Linux Ollama checks remain separate.
 
 Phase 12 · [Native Android mesh checks](../../journal/2026-12-26.md#native-android-mesh-services-and-topology) verified the Android subscription migration and Linux transfer recovery with two displays. Android worker disk admission prevented the registry withdrawal and retry checks on the phone.
+
+Phase 12 · V09 · [R720 hardware and provider check](../../journal/2026-12-27.md#r720-hardware-and-provider-check) measured the same installed qwen3.5:4b digest at 262144 and 16384 tokens on r720-p40-0. Both R720 hosts reported V100 hardware. The second R720 lacked that tag and did not run the replay. Other workloads and the separate resource refusal check remain open.
