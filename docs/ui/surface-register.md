@@ -215,7 +215,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | The workspace destination opens Terminal for the selected project. Dictation in Terminal input must remain text. |
 | 25 | Exercise each screen size in narrow and wide layouts with wrap, long lines and a visible keyboard. |
 | 26 | Keep output inert and out of telemetry. Check readable denial and ended status with a screen reader. |
-| 27 | TestProjectSandboxAvailability, TestSandboxProbeReplacement, TestMeshTerminalFanout, TestMeshTerminalRevocation, TestPersonalSessionBoundary, TestProjectTerminalClipboardViews and TestTerminalHistoryScrollSurvivesRefresh exercise this route. |
+| 27 | TestChatSandboxReport, TestChatSandboxReportScope, TestProjectSandboxAvailability, TestSandboxProbeReplacement, TestMeshTerminalFanout, TestMeshTerminalRevocation, TestPersonalSessionBoundary, TestProjectTerminalClipboardViews and TestTerminalHistoryScrollSurvivesRefresh exercise this route. |
 | 28 | V20, workspace and Linux terminal maintainers. [Project terminal availability on Linux hosts](../../journal/2026-12-27.md#project-terminal-availability-on-linux-hosts) checked missing isolation features and a supported installation. [Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) and isolated fan-out passed. Physical controller and clipboard checks remain separate from both chat approval paths. |
 
 ## PR-10.approve · Terminal decisions in project chat

@@ -258,7 +258,7 @@ Project conversation pages share the global chat bubble and gear renderer. The w
 - `chat_terminal_approval.go`: Presents per-chat permissions and a persistent purple command approval panel immediately above the composer. The buttons recheck the chat, target and request after refresh. Reads, decisions and completion receipts update the associated turn.
 - `chat_terminal_layout.go`: Lays out the resizable chat split with independent mouse and touch ownership and restores the permissions page's parent.
 
-- `chat_terminal_surface.go`: Renders the live terminal grid and forwards focused keyboard, paste and input-method events to the selected session.
+- `chat_terminal_surface.go`: Renders the live terminal grid and forwards focused keyboard, paste and input-method events to the selected session. When a Project sandbox start fails without a recognized denial, cancellation or interrupted transport, requestTerminalView uses the remaining request time for one read of the same chat’s terminal list. Only a successful, nonempty availability report can replace the error. It never retries the start or selects another terminal.
 - `chat_terminal_recovery_test.go`: Exercises temporary route errors and bounded screen recovery with an inert terminal recorder in both chat scopes. Run TestTerminalRouteRecovery with the rendered GUI tests.
 
 - `clipboard.go`: routes focused field shortcuts, validates clipboard text and reports failed transfers without exposing its contents. The pinned widget keeps its selection coordinates private. The adapter reads those two rune indexes and writes through the validated public text setter.
@@ -419,7 +419,7 @@ workspace_review.go also parses the current local history and branch lists for w
 
 - `model_picker_target_test.go`: Holds model controls across selection changes, cancellation, role withdrawal and default revisions. TestModelPickerTarget uses a private write recorder in both chat scopes at compact and desktop widths. A stale write or a missing valid save fails the test.
 
-- `chat_permission_target_test.go`: TestPermissionTarget holds a permission choice across a terminal handoff, modal dismissal and pending read. Both chat scopes use an inert terminal store. A request for a replacement terminal fails the test.
+- `chat_permission_target_test.go`: TestPermissionTarget holds a permission choice across a terminal handoff, modal dismissal and pending read. Both chat scopes use an inert terminal store. A request for a replacement terminal fails the test. TestChatSandboxReport and TestChatSandboxReportScope check the first failure at 390 and 1280 pixels, the scope of the extra read and preservation of errors when a diagnostic fails.
 
 model_labels.go and model_picker.go share the displayed selection for delayed Save actions. A scope default also binds the reviewed default. A retry after changing scope or the expected default gets a separate operation. chat_context_picker.go checks the model, default and latest window limit. chat_thinking.go checks the current model version and fresh levels. TestContextTarget and TestThinkingTarget simulate withdrawn options in both scopes.
 

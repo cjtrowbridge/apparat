@@ -4,6 +4,8 @@
 package gui
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
@@ -225,6 +227,22 @@ type terminalRecovery struct {
 
 const reconnectingTerminal = "Reconnecting to terminal…"
 const terminalUnavailable = "Terminal unavailable. Reopen it from Terminal sessions."
+
+// Older owners and attached clients can reduce a failed start to a generic
+// error. Ask for the same availability report shown in Terminal sessions.
+// Never repeat the start or forward command, approval or session selection.
+func requestTerminalView(ctx context.Context, store chatTerminalStore, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+	view, err := store.ChatTerminal(ctx, q)
+	if err == nil || q.Action != "chat-terminal-start" || q.ProjectID == "" || q.Argument != "" ||
+		ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, domain.ErrWorkerDenied) || domain.TerminalTransportInterrupted(err) {
+		return view, err
+	}
+	list, readErr := store.ChatTerminal(ctx, domain.WorkspaceRequest{ProjectID: q.ProjectID, Thread: q.Thread, Action: "chat-terminal-list"})
+	if readErr == nil && ctx.Err() == nil && list.Report != "" {
+		return domain.WorkspaceView{}, errors.New(list.Report)
+	}
+	return domain.WorkspaceView{}, err
+}
 
 func (t *chatTerminalPane) terminalFailure(a modelAddress, r workspaceReply) {
 	q := r.request

@@ -1350,3 +1350,5 @@ Stage 0.1, 0.4 and 0.7 · [Three-device reconnect and refresh measurements](../.
 Stage 0.7d and V23 · [Handbook comparison on 0.2.141](../../journal/2026-12-27.md#handbook-comparison-on-02141) passed 19/19 against the installed V100 model. Retained the original wording after the edited article missed a Global lease case. Prior reliability gaps and the physical gate remain open.
 
 Phase 11C, Stage 0.5 and V20 · [Project terminal availability on Linux hosts](../../journal/2026-12-27.md#project-terminal-availability-on-linux-hosts) verified early refusal on Xavier with Bubblewrap 0.4.0, Global recovery on ARM64, and both scopes with withdrawal and eight readers on Chromebase. Physical Android remains separate.
+
+Phase 11C and Stage 0.5 · [First Project chat sandbox failure](../../journal/2026-12-27.md#first-project-chat-sandbox-failure) exercised a read-only availability check after a failed start at 390 and 1280 pixels. Check the first notice in the published pair.

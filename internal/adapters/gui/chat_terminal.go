@@ -139,7 +139,7 @@ func (g *Game) requestChatTerminal(a modelAddress, t *chatTerminalPane, action, 
 	g.projects.workers.Go(func() {
 		ctx, cancel := context.WithTimeout(parent, 10*time.Second)
 		defer cancel()
-		v, err := store.ChatTerminal(ctx, q)
+		v, err := requestTerminalView(ctx, store, q)
 		result <- workspaceReply{q, v, err}
 	})
 }
