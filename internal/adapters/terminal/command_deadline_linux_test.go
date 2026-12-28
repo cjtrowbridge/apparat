@@ -105,3 +105,80 @@ func TestCommandDeadlineRecovery(t *testing.T) {
 		t.Fatal("replayed request could restart the original shell")
 	}
 }
+
+func TestProjectSandboxAvailability(t *testing.T) {
+	help, err := exec.Command("/usr/bin/bwrap", "--help").Output()
+	if err != nil {
+		t.Skip("Bubblewrap help unavailable")
+	}
+	if strings.Contains(string(help), "--disable-userns") && strings.Contains(string(help), "--size ") && strings.Contains(string(help), "--clearenv") {
+		for _, dep := range []string{"/usr/bin/bash", "/usr/bin/systemd-run", "/usr/bin/prlimit"} {
+			_, err = exec.LookPath(dep)
+			if err != nil {
+				t.Skip("missing terminal dependencies")
+			}
+		}
+		reason := prerequisite()
+		if reason != "" {
+			t.Fatal(reason)
+		}
+		return
+	}
+	h := Host{}
+	defer h.Close()
+	root, checkout := t.TempDir(), t.TempDir()
+	id, _ := domain.NewID(time.Now(), nil)
+	for _, prefix := range []string{"", "chat-"} {
+		q := domain.WorkspaceRequest{ProjectID: id, ID: id, Thread: id, Action: prefix + "terminal-list"}
+		alive := func() bool {
+			return true
+		}
+		list, err := h.Do(t.Context(), root, checkout, "owner", "device", q, alive)
+		if err != nil || !strings.Contains(list.Report, "Bubblewrap") {
+			t.Fatal("isolated terminal offered without required Bubblewrap support")
+		}
+		q.Action = prefix + "terminal-start"
+		_, err = h.Do(t.Context(), root, checkout, "owner", "device", q, alive)
+		if err == nil || err.Error() != list.Report {
+			t.Fatal("start and list disagree about missing isolation")
+		}
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil || len(entries) != 0 {
+		t.Fatal("unavailable sandbox left a terminal behind")
+	}
+}
+
+func TestSandboxProbeReplacement(t *testing.T) {
+	var probe sandboxProbe
+	dir := t.TempDir()
+	path := filepath.Join(dir, "bwrap")
+	if probe.check(path) == "" {
+		t.Fatal("missing tool accepted")
+	}
+	replace := func(flags string) {
+		t.Helper()
+		next := filepath.Join(dir, "next")
+		err := os.WriteFile(next, []byte("#!/bin/sh\n[ \"$1\" = --help ] || exit 1\necho '"+flags+"'\n"), 0700)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = os.Rename(next, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, missing := range []string{"--disable-userns", "--size", "--clearenv"} {
+		all := "--disable-userns --size BYTES --clearenv"
+		replace(strings.Replace(all, missing, missing+"-other", 1))
+		if !strings.Contains(probe.check(path), missing) {
+			t.Fatal("missing feature not reported", missing)
+		}
+		replace(all)
+		for attempt := range 2 {
+			if probe.check(path) != "" {
+				t.Fatal("installed replacement not recognized", attempt)
+			}
+		}
+	}
+}

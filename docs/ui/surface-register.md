@@ -215,8 +215,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | The workspace destination opens Terminal for the selected project. Dictation in Terminal input must remain text. |
 | 25 | Exercise each screen size in narrow and wide layouts with wrap, long lines and a visible keyboard. |
 | 26 | Keep output inert and out of telemetry. Check readable denial and ended status with a screen reader. |
-| 27 | TestMeshTerminalFanout, TestMeshTerminalRevocation, TestPersonalSessionBoundary, TestProjectTerminalClipboardViews and TestTerminalHistoryScrollSurvivesRefresh exercise this route. |
-| 28 | V20, workspace and Linux terminal maintainers. [Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) and isolated fan-out passed. Physical controller and clipboard checks remain separate from both chat approval paths. |
+| 27 | TestProjectSandboxAvailability, TestSandboxProbeReplacement, TestMeshTerminalFanout, TestMeshTerminalRevocation, TestPersonalSessionBoundary, TestProjectTerminalClipboardViews and TestTerminalHistoryScrollSurvivesRefresh exercise this route. |
+| 28 | V20, workspace and Linux terminal maintainers. [Project terminal availability on Linux hosts](../../journal/2026-12-27.md#project-terminal-availability-on-linux-hosts) checked missing isolation features and a supported installation. [Attached withdrawal](../../journal/2026-12-22.md#v03--attached-withdrawal-after-a-large-screen) and isolated fan-out passed. Physical controller and clipboard checks remain separate from both chat approval paths. |
 
 ## PR-10.approve · Terminal decisions in project chat
 
@@ -579,7 +579,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 25 | Check narrow and wide layouts and long owner names. Keep the second review reachable at large text sizes. |
 | 26 | Explain retry in text. Record only synthetic content and aggregate receipt counts. |
 | 27 | TestAttachedWorkspaceConflict, TestDocumentSaveFailurePlacement, TestDocumentReviewDemotion, TestClusterWorkspaceRoleMatrix, TestDocumentReviewRetry, TestLocalWorkspaceOffline, TestMeshWorkspaceSaveRecovery and TestWorkspaceResizePreservesPresentation exercise the editor and owner. |
-| 28 | V20, Projects and workspace maintainers. [Published editor after a missing private reply](../../journal/2026-12-27.md#published-editor-after-a-missing-private-reply) exercised timeout, retry, two editors and comparison. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [packaged second review](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed separately. Hardware input comparisons and repeated conflict on the updated phone remain open. |
+| 28 | V20, Projects and workspace maintainers. [0.2.141 delivery and competing editors](../../journal/2026-12-27.md#02141-delivery-and-competing-editors) passed on Linux. [Published editor after a missing private reply](../../journal/2026-12-27.md#published-editor-after-a-missing-private-reply) exercised timeout, retry, two editors and comparison. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [packaged second review](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed separately. Hardware input comparisons and repeated conflict on the updated phone remain open. |
 
 ## CL-04.settings · Ordering authority
 

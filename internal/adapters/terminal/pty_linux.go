@@ -5,21 +5,68 @@
 package terminal
 
 import (
-	"github.com/creack/pty"
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/creack/pty"
 )
 
+type sandboxProbe struct {
+	sync.Mutex
+	file   os.FileInfo
+	reason string
+}
+
+var installedSandbox sandboxProbe
+
 func prerequisite() string {
-	for _, p := range []string{"/usr/bin/bwrap", "/usr/bin/prlimit", "/usr/bin/systemd-run"} {
-		_, err := os.Stat(p)
+	for _, path := range []string{"/usr/bin/prlimit", "/usr/bin/systemd-run", "/usr/bin/bash"} {
+		_, err := exec.LookPath(path)
 		if err != nil {
-			return "Linux terminal hosting requires Bubblewrap, a user systemd session and prlimit."
+			return "Linux Project terminals require Bash, prlimit and a user systemd session."
 		}
 	}
-	return ""
+	return installedSandbox.check("/usr/bin/bwrap")
 }
+
+// Share one help check across terminal listings. A package replacement must
+// invalidate the result even if the owner service hasn't restarted.
+func (p *sandboxProbe) check(path string) string {
+	p.Lock()
+	defer p.Unlock()
+	file, err := os.Stat(path)
+	if err != nil || !file.Mode().IsRegular() || file.Mode().Perm()&0111 == 0 {
+		return "Install Bubblewrap on the Linux Project host to start an isolated terminal."
+	}
+	if p.file != nil && os.SameFile(file, p.file) && file.ModTime().Equal(p.file.ModTime()) && file.Mode() == p.file.Mode() && file.Size() == p.file.Size() {
+		return p.reason
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, "--help")
+	cmd.Env = []string{"LC_ALL=C"}
+	help, err := cmd.Output()
+	if err != nil {
+		return "Could not check Bubblewrap on the Linux Project host. Check its installation and retry."
+	}
+	p.file = file
+	p.reason = ""
+	flags := strings.Fields(string(help))
+	for _, flag := range []string{"--disable-userns", "--size", "--clearenv"} {
+		if !slices.Contains(flags, flag) {
+			p.reason = "Update Bubblewrap on the Linux Project host. Isolated terminals require " + flag + "."
+			break
+		}
+	}
+	return p.reason
+}
+
 func start(location, dir string, personal bool) (*os.File, *exec.Cmd, error) {
 	control := filepath.Join(dir, "integration")
 	if personal {

@@ -16,7 +16,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-
 	"sync"
 	"time"
 )
@@ -199,9 +198,11 @@ func (h *Host) Do(ctx context.Context, dir, location, user, device string, q dom
 		if q.Argument == "host-account" && !personal {
 			return v, os.ErrPermission
 		}
-		reason := prerequisite()
-		if reason != "" && !personal {
-			return v, errors.New(reason)
+		if !personal {
+			reason := prerequisite()
+			if reason != "" {
+				return v, errors.New(reason)
+			}
 		}
 		if len(h.sessions) >= 8 {
 			return v, errors.New("active terminal limit reached")

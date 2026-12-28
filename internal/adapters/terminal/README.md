@@ -2,7 +2,7 @@
 
 Global chats open and recover Linux host-account PTYs under a separate device-scoped storage root. Project terminals default to an isolated PTY with a read-only project, private temporary storage and no network. A worker requires explicit per-project terminal grants. One device controls each running session. Private history retains the last screen and up to 256 output chunks of 32 KiB each per session. An ended process can be inspected after restart.
 
-- `pty_linux.go`: Starts the interactive shell inside a private Linux namespace with a read-only checkout.
+- `pty_linux.go`: Starts isolated Project shells in a private Linux namespace with a read-only checkout. Project lists and new isolated sessions check Bash, prlimit, systemd-run and the required Bubblewrap options. A one-second help probe caches recognized options or incompatibility until the executable changes. A failed probe can retry. An available executable does not guarantee a running user manager or permission to create namespaces. An explicit host-account session has its own authorization and does not need Bubblewrap.
 
 - `pty_other.go`: Offers remote terminal clients on targets without qualified local PTY isolation.
 
@@ -22,6 +22,6 @@ Shared command completion uses a private terminal title marker containing the jo
 
 - `maintenance.go`: Refuse updates during a live terminal and prevent new shells while stopping.
 
-- `command_deadline_linux_test.go`: Runs an approved, bounded Bash read in a disposable Bubblewrap session. Requires Linux PTYs and user namespaces. Distinguishes a deadline from process termination and verifies duplicate delivery, stop and reopening from persisted receipts. No network or user checkout is required.
+- `command_deadline_linux_test.go`: Runs an approved, bounded Bash read in a disposable Bubblewrap session. Requires Linux PTYs and user namespaces. Distinguishes a deadline from process termination and verifies duplicate delivery, stop and reopening from persisted receipts. No network or user checkout is required. TestProjectSandboxAvailability compares Project and chat eligibility with the installed tools. TestSandboxProbeReplacement uses temporary executables to check missing flags, lookalike names and in-place package upgrades.
 
 - `scrollback_linux_test.go`: Exercises UTF-8 page and chunk boundaries, invalid cursors and inert control filtering against temporary terminal storage. Run TestTerminalHistoryBoundaries and TestTerminalHistoryLimits under the race detector. TestTerminalFullScreen also requires Vim as vi, Bubblewrap, user namespaces and the systemd user manager. It checks takeover, resize, return to the shell and reopening the final checkpoint against a temporary read-only checkout. Check for skips on hosts without prerequisites.
