@@ -166,8 +166,24 @@ func (g *Game) mergePlanning(v domain.PlanningView, local bool) {
 	for _, s := range p.sessions {
 		known[s.ID] = s
 	}
+	unconfirmed := map[string]*planningSession{}
+	for _, draft := range p.unsent {
+		if draft.retryTurn != "" {
+			unconfirmed[draft.ID] = draft
+		}
+	}
+	if p.current != nil && p.current.retryTurn != "" {
+		unconfirmed[p.current.ID] = p.current
+	}
 	for _, h := range v.Headers {
 		s := known[h.ID]
+		if s == nil && unconfirmed[h.ID] != nil {
+			s = unconfirmed[h.ID]
+			s.loading = true
+			p.sessions = append(p.sessions, s)
+			p.forgetDraft(s)
+			g.layoutDirty = true
+		}
 		if s == nil {
 			s = &planningSession{ChatSession: domain.ChatSession{ChatHeader: h}, scroll: 1, loading: true}
 			p.sessions = append(p.sessions, s)
@@ -183,6 +199,23 @@ func (g *Game) mergePlanning(v domain.PlanningView, local bool) {
 		return a.Started.Compare(b.Started)
 	})
 	if p.current != nil && v.Session != nil && p.current.ID == v.Session.ID {
+		s := p.current
+		if s.retryTurn != "" {
+			for _, turn := range v.Session.Turns {
+				if turn.ID != s.retryTurn || turn.Input != s.retryInput {
+					continue
+				}
+				if g.globalDraft == s.retryInput {
+					g.clearSubmittedDraft(s)
+				}
+				s.retryTurn, s.retryInput, s.retryParent = "", "", ""
+				if p.sync.failedSend {
+					p.sync.failedSend = false
+					p.sync.notice = ""
+				}
+				break
+			}
+		}
 		if !slices.Equal(p.current.checks, v.Checks) {
 			p.current.checks = v.Checks
 			g.layoutDirty = true

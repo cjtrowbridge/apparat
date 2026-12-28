@@ -5,6 +5,7 @@
 package gui
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -178,6 +179,73 @@ func TestPlanningUnsentHistory(t *testing.T) {
 		event.ExecuteDeferred()
 		if g.planning.current == first || g.planning.current == second || g.globalDraft != "" || g.queryActions(title, false).Exact {
 			t.Fatal("draft available after personal lock")
+		}
+	}
+}
+
+type uncertainPlanningStore struct {
+	*planningTestStore
+}
+
+func (s uncertainPlanningStore) SavePlanning(_ context.Context, _, _ string, q domain.GlobalRequest) error {
+	s.saved = q
+	return domain.ErrUnavailable
+}
+
+func TestPlanningLostConfirmation(t *testing.T) {
+	for _, width := range []int{390, 1280} {
+		for _, edited := range []bool{false, true} {
+			g := renderedChatFixture(t, width, "")
+			store := attachPlanningTestStore(g)
+			g.runtimeInfo.Queries = uncertainPlanningStore{store}
+			g.rebuildUI(g.shell.Snapshot())
+			renderNavigation(g)
+			g.globalDraft = "first"
+			g.submitPlanning()
+			q := store.saved
+			if !domain.ValidID(q.Turn) || g.globalDraft != q.Input || !g.planning.sync.failedSend {
+				t.Fatal("failed send lost its draft")
+			}
+			g.submitPlanning()
+			if store.saved.Turn != q.Turn {
+				t.Fatal("retry changed its identity")
+			}
+			want := ""
+			if edited {
+				want = "unrelated next draft"
+				g.globalDraft = want
+			}
+			s := g.planning.current
+			confirmed := s.ChatSession
+			_, err := confirmed.Apply(q.Turn, q.Input, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			view := domain.PlanningView{Headers: []domain.ChatHeader{confirmed.ChatHeader}, Session: &confirmed}
+			if edited {
+				g.newPlanning()
+				g.mergePlanning(domain.PlanningView{Headers: view.Headers}, true)
+				if len(g.planning.sessions) != 1 || g.planning.sessions[0] != s || !s.loading {
+					t.Fatal("history refresh replaced an unconfirmed draft")
+				}
+				g.openPlanning(s)
+			}
+			g.mergePlanning(view, true)
+			g.mergePlanning(view, false)
+			if len(g.planning.sessions) != 1 || g.planning.sessions[0] != s || s.Pending() != q.Turn || s.retryTurn != "" ||
+				g.globalDraft != want || g.planning.sync.notice != "" || g.planning.sync.failedSend {
+				t.Fatal("late confirmation lost the draft or duplicated history")
+			}
+			g.newPlanning()
+			g.globalDraft = "retry"
+			g.submitPlanning()
+			first := store.saved.Turn
+			g.globalDraft = "changed"
+			g.runtimeInfo.Queries = store
+			g.submitPlanning()
+			if first == store.saved.Turn || g.planning.current.Pending() != store.saved.Turn {
+				t.Fatal("edited prompt reused a different turn")
+			}
 		}
 	}
 }

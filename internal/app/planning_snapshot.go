@@ -102,15 +102,19 @@ func (n *Runtime) savedPlanning(ctx context.Context, user, id string, history bo
 				v.Session = &domain.ChatSession{ChatHeader: h}
 			}
 			if entry.Operation == "global-post" {
-				pendingCopy := v.Session.Pending() == g.Turn
-				changed, _ := v.Session.Apply(g.Turn, g.Input, false)
+				changed, applyErr := v.Session.Apply(g.Turn, g.Input, false)
+				if applyErr != nil {
+					continue
+				}
 				if changed {
 					v.Session.Turns[len(v.Session.Turns)-1].Model = g.Model
 					v.Session.Turns[len(v.Session.Turns)-1].ContextSize = g.ContextSize
 					v.Session.Turns[len(v.Session.Turns)-1].Thinking = g.Thinking
 				}
 				if v.Session.Pending() == g.Turn {
-					v.Acknowledged = pendingCopy || entry.Received
+					// An earlier local copy can also have supplied the pending
+					// turn. Preserve only an actual replica or receipt.
+					v.Acknowledged = entry.Received || (!changed && v.Acknowledged)
 					v.SyncReason = reason
 				}
 			}

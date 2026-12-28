@@ -274,28 +274,71 @@ func TestAttachedPolicyWithdrawal(t *testing.T) {
 	})
 }
 
-// Hold the first reply only after the daemon has cleared the pending draft.
-// A client-side disconnect here leaves the editor as the last holder of the ID.
-type delayedSaveDisplay struct {
+// Hold a successful mutation after durable storage and before
+// the attached display receives the reply. Allow all retries after release.
+type delayedMutationDisplay struct {
 	realDisplay
 	saved  chan struct{}
 	resume chan struct{}
 }
 
-func (d delayedSaveDisplay) Workspace(ctx context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
+func (d delayedMutationDisplay) Workspace(ctx context.Context, q domain.WorkspaceRequest) (domain.WorkspaceView, error) {
 	v, err := d.Runtime.Workspace(ctx, q)
-	if q.Action == "save" && err == nil {
+	if (q.Action == "save" || q.Action == "agent-post") && err == nil {
+		d.hold(ctx)
+	}
+	return v, err
+}
+
+func (d delayedMutationDisplay) SavePlanning(ctx context.Context, user, op string, q domain.GlobalRequest) error {
+	err := d.Runtime.SavePlanning(ctx, user, op, q)
+	if op == "global-post" && err == nil {
+		d.hold(ctx)
+	}
+	return err
+}
+
+func (d delayedMutationDisplay) hold(ctx context.Context) {
+	select {
+	case d.saved <- struct{}{}:
 		select {
-		case d.saved <- struct{}{}:
-			select {
-			case <-d.resume:
-			case <-ctx.Done():
-			}
 		case <-d.resume:
 		case <-ctx.Done():
 		}
+	case <-d.resume:
+	case <-ctx.Done():
 	}
-	return v, err
+}
+
+func holdMutationReply(t *testing.T, n *Runtime) (*localclient.Personal, func(<-chan error), func()) {
+	t.Helper()
+	ctx := t.Context()
+	n.config.DesktopService = true
+	n.config.RootDir = displayRoot(t)
+	f := &fixtureConsent{Runtime: n}
+	f.approved.Store(true)
+	d := delayedMutationDisplay{realDisplay{n, f}, make(chan struct{}), make(chan struct{})}
+	server, err := localclient.Publish(ctx, n.config.RootDir, d)
+	mustInference(t, err)
+	t.Cleanup(server.Close)
+	release := sync.OnceFunc(func() {
+		close(d.resume)
+	})
+	t.Cleanup(release)
+	display, err := localclient.Attach(ctx, n.config.RootDir)
+	mustInference(t, err)
+	p, err := display.Unlock(ctx)
+	mustInference(t, err)
+	return p, func(answer <-chan error) {
+		t.Helper()
+		select {
+		case <-d.saved:
+		case err := <-answer:
+			t.Fatal("reply escaped before disconnect", err)
+		case <-time.After(15 * time.Second):
+			t.Fatal("mutation did not reach the daemon")
+		}
+	}, release
 }
 
 func TestAttachedLostSaveReply(t *testing.T) {
@@ -303,22 +346,7 @@ func TestAttachedLostSaveReply(t *testing.T) {
 	n, _, _, id, root, _ := meshWorkspace(t)
 	file := filepath.Join(root, "marker")
 	mustInference(t, os.WriteFile(file, []byte("base"), 0600))
-	n.config.DesktopService = true
-	n.config.RootDir = displayRoot(t)
-	f := &fixtureConsent{Runtime: n}
-	f.approved.Store(true)
-	d := delayedSaveDisplay{realDisplay{n, f}, make(chan struct{}), make(chan struct{})}
-	server, err := localclient.Publish(ctx, n.config.RootDir, d)
-	mustInference(t, err)
-	defer server.Close()
-	release := sync.OnceFunc(func() {
-		close(d.resume)
-	})
-	defer release()
-	display, err := localclient.Attach(ctx, n.config.RootDir)
-	mustInference(t, err)
-	p, err := display.Unlock(ctx)
-	mustInference(t, err)
+	p, wait, release := holdMutationReply(t, n)
 	q := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
 	v, err := p.Workspace(ctx, q)
 	mustInference(t, err)
@@ -332,13 +360,7 @@ func TestAttachedLostSaveReply(t *testing.T) {
 		_, err := p.Workspace(call, q)
 		answer <- err
 	}()
-	select {
-	case <-d.saved:
-	case err := <-answer:
-		t.Fatal("reply escaped before disconnect", err)
-	case <-time.After(15 * time.Second):
-		t.Fatal("save did not reach the daemon")
-	}
+	wait(answer)
 	cancel()
 	if !errors.Is(<-answer, domain.ErrSaveUnconfirmed) {
 		t.Fatal("missing display reply did not preserve uncertainty")

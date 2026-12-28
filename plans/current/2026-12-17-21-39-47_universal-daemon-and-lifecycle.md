@@ -874,3 +874,13 @@ V09, V13–15 and Stage 0.5 · Check the signed updater preview on installed Lin
 Stage 0.5, V09/V13/V15 · [Signed update previews on four installations](../../journal/2026-12-27.md#signed-update-previews-on-four-installations) verified the managed path on Chromebase and refusal on the three standalone layouts. [Model progress without the staging cache](../../journal/2026-12-27.md#model-progress-without-the-staging-cache) verified the stopped snapshots and two private restarts per host.
 
 Phase 11C, Stage 0.5–0.7 and V20 · [Two attached Global terminal displays](../../journal/2026-12-27.md#two-attached-global-terminal-displays-on-02138) verified two-way local shell input, interruption and one display exiting. [Split chat control checks](../../journal/2026-12-27.md#split-chat-control-checks) cover session and worker choices in both layouts. Authenticated Android and the physical gate remain open.
+
+Phase 11C, V20 and Stage 0.5–0.7 · [0.2.139 delivery and two attached shells](../../journal/2026-12-27.md#02139-delivery-and-two-attached-shells) verified both Running labels in the released narrow Split view and preserved an unfinished shell command and an unsent chat draft across display exit. Physical cross-device recovery remains open.
+
+Phase 11C and Phases 10–12, V03/V04, Stage 0.5–0.6 · Interrupt the private display reply after a routed Project agent post commits. Require a replacement display to find the pending turn by ID. An identical replay must leave one owner work item, a changed body must fail and a retry after completion must preserve the answer without requeueing.
+
+V03/V04 and Stage 0.5–0.6 · Exercise the corresponding Global outbox commit with the reply withheld. Verify one unacknowledged local turn after reconnect and retry, one acknowledged answer after worker sync and no second owner turn on replay.
+
+Phase 11C, Stage 0.5–0.7 and V03/V04. The attached Global retry failed after the saved worker was renamed. Preserve the original queued turn and frozen context across inventory refresh, reject conflicting reuse of a pending ID and derive receipt status from the replica or a recorded receipt. Retain the original ID when retrying the same failed Global prompt. Check late replies, changed prompts, existing duplicate rows, concurrent retry and the full release gate. No change to worker grants or protocol.
+
+Stage 0.5–0.7, V03 and V04 · [Global receipt status and interrupted display retries](../../journal/2026-12-27.md#global-receipt-status-and-interrupted-display-retries) verified Project owner replay and Global outbox recovery across a registration rename. Both Linux windows on 0.2.139 displayed a false worker receipt for older duplicates. Repeat the offline check after delivery.

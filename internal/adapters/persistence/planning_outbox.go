@@ -4,8 +4,11 @@ package persistence
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"github.com/cjtrowbridge/apparat/internal/domain"
+	"reflect"
 )
 
 const planningOutboxSchema = `CREATE TABLE planning_outbox(seq INTEGER PRIMARY KEY,user TEXT,body BLOB,UNIQUE(user,body));`
@@ -22,14 +25,49 @@ func (db *DB) SavePlanning(ctx context.Context, user, op string, q domain.Global
 	if err != nil {
 		return err
 	}
+	tx, err := db.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+	if op == "global-post" && q.Session != "" && q.Turn != "" {
+		// The runtime enriches each send from the current inventory. Keep the
+		// first snapshot, bindings and sequence when a display retries.
+		var raw []byte
+		err = tx.QueryRowContext(ctx, `SELECT body FROM planning_outbox
+			WHERE user=? AND json_extract(CAST(body AS TEXT),'$.Operation')='global-post'
+			AND json_extract(CAST(body AS TEXT),'$.Request.Session')=?
+			AND json_extract(CAST(body AS TEXT),'$.Request.Turn')=? ORDER BY seq LIMIT 1`, user, q.Session, q.Turn).Scan(&raw)
+		if err == nil {
+			var previous PlanningEntry
+			err = json.Unmarshal(raw, &previous)
+			if err != nil {
+				return err
+			}
+			q.Knowledge = previous.Request.Knowledge
+			q.TitleModel = previous.Request.TitleModel
+			if !reflect.DeepEqual(previous.Request, q) {
+				return errors.New("pending turn already has different content or settings")
+			}
+			return nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+	}
 	// Replicas can acknowledge the same entry after an earlier reply emptied
 	// the queue. Never give a later send the sequence held by that reply.
 	// Include existing rows from installations predating the durable counter.
-	_, err = db.sql.ExecContext(ctx, `INSERT INTO planning_outbox(seq,user,body)
+	_, err = tx.ExecContext(ctx, `INSERT INTO planning_outbox(seq,user,body)
 		VALUES (1 + max(coalesce((SELECT max(seq) FROM planning_outbox),0),
 		  coalesce((SELECT CAST(value AS INTEGER) FROM local_runtime WHERE key='planning_outbox_seq'),0)),?,?)
 		ON CONFLICT(user,body) DO NOTHING`, user, b)
-	return err
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 func (db *DB) PlanningEntries(ctx context.Context, user string) ([]PlanningEntry, error) {
 	rows, err := db.sql.QueryContext(ctx, "SELECT seq,body,received FROM planning_outbox WHERE user=? ORDER BY seq", user)

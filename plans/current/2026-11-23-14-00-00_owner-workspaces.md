@@ -367,3 +367,5 @@ Phase 11C · V03 and V20 · [Native ARM64 daemon on Xavier](../../journal/2026-1
 Phase 11C, Stage 0.5–0.7 and V20 · [Two Project shells on 0.2.137](../../journal/2026-12-27.md#two-project-shells-on-02137) confirmed independent owners and ended-session recovery. Separate failed reads from terminal output, keep explicit retry and hide bracketed-paste mode switches across retained pages without changing stored bytes.
 
 [0.2.138 delivery and retained terminal output](../../journal/2026-12-27.md#02138-delivery-and-retained-terminal-output). Phase 11C covered interrupted reads, retained text and uncertain input on packaged Linux. Android remains separate.
+
+Stage 0.5–0.7, V03 and V04 · [Global receipt status and interrupted display retries](../../journal/2026-12-27.md#global-receipt-status-and-interrupted-display-retries) verified Project owner replay and Global outbox recovery across a registration rename. Both Linux windows on 0.2.139 displayed a false worker receipt for older duplicates. Repeat the offline check after delivery.

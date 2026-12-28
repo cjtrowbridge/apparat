@@ -250,3 +250,147 @@ func TestAttachedWorkspaceReplyAfterCommit(t *testing.T) {
 		return attachWorkspace(t, n, displayRoot(t))
 	})
 }
+
+func TestAttachedLostProjectPostReply(t *testing.T) {
+	ctx := t.Context()
+	n, _, owner, id, _, _ := meshWorkspace(t)
+	first, wait, release := holdMutationReply(t, n)
+	session, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	post := domain.WorkspaceRequest{Action: "agent-post", ProjectID: id, Path: ".", Thread: session, ID: session,
+		Argument: "Synthetic question", Model: domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}}
+	call, cancel := context.WithCancel(ctx)
+	defer cancel()
+	answer := make(chan error, 1)
+	go func() {
+		_, err := first.Workspace(call, post)
+		answer <- err
+	}()
+	wait(answer)
+	cancel()
+	if <-answer == nil {
+		t.Fatal("cancelled client received confirmation")
+	}
+	release()
+	display, err := localclient.Attach(ctx, n.config.RootDir)
+	mustInference(t, err)
+	second, err := display.Unlock(ctx)
+	mustInference(t, err)
+	read := domain.WorkspaceRequest{Action: "agent-chat", ProjectID: id, Path: ".", Thread: session}
+	check := func(state string) {
+		t.Helper()
+		v, err := second.Workspace(ctx, read)
+		mustInference(t, err)
+		if v.Base != session || len(v.Choices) != 2 || v.Choices[0].State != "user" || v.Choices[0].ID != session ||
+			v.Choices[0].Label != post.Argument || v.Choices[1].State != state || v.Choices[1].ID != session {
+			t.Fatal("display did not recover exactly one original turn")
+		}
+		if state == "assistant" && v.Choices[1].Label != "Synthetic answer" {
+			t.Fatal("replay changed the completed reply")
+		}
+	}
+	check("pending")
+	_, err = second.Workspace(ctx, post)
+	mustInference(t, err)
+	conflict := post
+	conflict.Argument = "Different question"
+	_, err = second.Workspace(ctx, conflict)
+	if err == nil {
+		t.Fatal("accepted changed input under the same turn ID")
+	}
+	check("pending")
+	_, project, _ := strings.Cut(id, "/")
+	work, err := owner.p.db.ChatWork(ctx)
+	mustInference(t, err)
+	if len(work) != 1 || work[0].Project != project || work[0].Session != session || work[0].Turn != session ||
+		work[0].User != n.Personal.Fingerprint() || work[0].Pool != "Project Pool" {
+		t.Fatal("expected one owner work item for the authenticated user")
+	}
+	_, err = owner.p.runtime.CompleteChatTurn(ctx, project, session, session, "Synthetic answer")
+	mustInference(t, err)
+	mustInference(t, owner.p.db.CompleteChatWork(ctx, work[0]))
+	_, err = second.Workspace(ctx, post)
+	mustInference(t, err)
+	check("assistant")
+	work, err = owner.p.db.ChatWork(ctx)
+	mustInference(t, err)
+	if len(work) != 0 {
+		t.Fatal("replay queued a completed turn again")
+	}
+}
+
+func TestAttachedLostGlobalPostReply(t *testing.T) {
+	ctx := t.Context()
+	n, _, owner, _, _, _ := meshWorkspace(t)
+	roster := domain.InferenceRoster{Cluster: owner.c.Access.Cluster, Peers: []domain.InferencePeer{owner.peer}}
+	mustInference(t, owner.p.install(ctx, roster))
+	first, wait, release := holdMutationReply(t, n)
+	user := n.Personal.Fingerprint()
+	session, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	post := domain.GlobalRequest{Session: session, Turn: session, Input: "list projects", Title: "Synthetic history",
+		Model: domain.ModelRef{Provider: "ollama", Name: "fixture", Digest: "chosen"}}
+	call, cancel := context.WithCancel(ctx)
+	defer cancel()
+	answer := make(chan error, 1)
+	go func() {
+		answer <- first.SavePlanning(call, user, "global-post", post)
+	}()
+	wait(answer)
+	cancel()
+	if <-answer == nil {
+		t.Fatal("cancelled display received confirmation")
+	}
+	release()
+	display, err := localclient.Attach(ctx, n.config.RootDir)
+	mustInference(t, err)
+	second, err := display.Unlock(ctx)
+	mustInference(t, err)
+	check := func(ack bool) string {
+		t.Helper()
+		v, err := second.SavedPlanningView(ctx, user, session, true)
+		mustInference(t, err)
+		if v.Acknowledged != ack || len(v.Headers) != 1 || v.Session == nil || len(v.Session.Turns) != 1 {
+			t.Fatal("unexpected local history or acknowledgement", ack)
+		}
+		turn := v.Session.Turns[0]
+		if turn.ID != session || turn.Input != post.Input || (turn.Reply != "") != ack {
+			t.Fatal("unexpected turn or reply")
+		}
+		return turn.Reply
+	}
+	check(false)
+	workers, err := n.database.KnownWorkers(ctx, user)
+	mustInference(t, err)
+	if len(workers) != 1 || workers[0].Fingerprint != owner.peer.ID {
+		t.Fatal("expected the routed registration")
+	}
+	mustInference(t, n.database.SaveWorkerAccess(ctx, "renamed", workers[0].Address, owner.peer.ID, owner.c.Access))
+	mustInference(t, second.SavePlanning(ctx, user, "global-post", post))
+	check(false)
+	entries, err := n.database.PlanningEntries(ctx, user)
+	mustInference(t, err)
+	if len(entries) != 1 || entries[0].Received {
+		t.Fatal("expected one unacknowledged outbox entry")
+	}
+	current, clients, _ := n.planningClients(ctx, user)
+	if clients[owner.peer.ID] == nil {
+		t.Fatal("missing routed owner")
+	}
+	syncPost := func() {
+		n.syncPlanning(ctx, user, entries, current, clients)
+		owner.p.applyReceipts(ctx)
+		n.syncPlanning(ctx, user, entries, current, clients)
+		rows, err := n.database.PlanningEntries(ctx, user)
+		mustInference(t, err)
+		if len(rows) != 0 {
+			t.Fatal("outbox retained the acknowledged entry")
+		}
+	}
+	syncPost()
+	reply := check(true)
+	syncPost()
+	if check(true) != reply {
+		t.Fatal("stale retry changed acknowledged history")
+	}
+}

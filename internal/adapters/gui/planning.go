@@ -17,7 +17,8 @@ import (
 const newPlanningTitle = "New planning session"
 
 type planningSession struct {
-	queuedDecision string
+	queuedDecision                     string
+	retryTurn, retryInput, retryParent string
 	domain.ChatSession
 	checks           []domain.PlanningCheck
 	progress         domain.PlanningProgress
@@ -181,14 +182,19 @@ func (g *Game) submitPlanning() {
 	if len(s.Turns) > 0 {
 		parent = s.Turns[len(s.Turns)-1].ID
 	}
+	if s.retryTurn != "" && s.retryInput == g.globalDraft && s.retryParent == parent {
+		id = s.retryTurn
+	}
 	title := s.Description
 	if parent == "" && title == newPlanningTitle {
 		title = domain.PromptTitle(g.globalDraft, 512)
 	}
 	level := g.chatThinking(modelAddress{session: s.ID}, model)
 	if !g.savePlanningOperation("global-post", domain.GlobalRequest{Parent: &parent, Session: s.ID, Turn: id, Input: g.globalDraft, Title: title, Model: model, Thinking: level, ContextSize: g.chatContextSize(modelAddress{"", s.ID}), ContextOverride: s.ContextOverride, ThinkingOverride: s.ThinkingOverride}) {
+		s.retryTurn, s.retryInput, s.retryParent = id, g.globalDraft, parent
 		return
 	}
+	s.retryTurn, s.retryInput, s.retryParent = "", "", ""
 	s.Description = title
 	s.Status = "working"
 	s.Model = model
@@ -197,17 +203,22 @@ func (g *Game) submitPlanning() {
 		return
 	}
 	s.Turns[len(s.Turns)-1].Thinking = level
-	if len(s.Turns) == 1 {
+	if len(s.Turns) == 1 && !slices.Contains(g.planning.sessions, s) {
 		g.planning.forgetDraft(s)
 		g.planning.sessions = append(g.planning.sessions, s)
 	}
-	g.globalDraft = ""
-	s.draft = ""
+	g.clearSubmittedDraft(s)
 	s.scroll = 1
 	s.progress = domain.PlanningProgress{}
 	s.syncReason = ""
 	s.acknowledged = false
 	g.planning.pane = nil
+	g.layoutDirty = true
+}
+
+func (g *Game) clearSubmittedDraft(s *planningSession) {
+	g.globalDraft = ""
+	s.draft = ""
 	if g.globalField != nil {
 		g.ui.ClearFocus()
 		g.globalField.GetWidget().CustomData.(*documentSurface).load("")

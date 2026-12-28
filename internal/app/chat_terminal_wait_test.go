@@ -3,6 +3,8 @@
 package app
 
 import (
+	"database/sql"
+	"encoding/json"
 	"github.com/cjtrowbridge/apparat/internal/adapters/httpapi"
 	"github.com/cjtrowbridge/apparat/internal/adapters/persistence"
 	"strings"
@@ -236,5 +238,44 @@ func checkTerminalOutboxHome(t *testing.T, nodes []inferenceFixture, home infere
 	mustInference(t, err)
 	if again.Version != saved.Version {
 		t.Fatal("late delivery created another revision")
+	}
+}
+
+// Older outboxes could store one turn twice when the worker list changed.
+// Neither copy is evidence of delivery until a worker actually replies.
+func TestPlanningLegacyDuplicateStatus(t *testing.T) {
+	ctx := t.Context()
+	path := t.TempDir() + "/legacy.db"
+	db, err := persistence.Open(ctx, path)
+	mustInference(t, err)
+	mustInference(t, db.Migrate(ctx))
+	mustInference(t, db.Close())
+	raw, err := sql.Open("sqlite", path)
+	mustInference(t, err)
+	id, err := domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	for _, name := range []string{"first", "renamed"} {
+		q := domain.GlobalRequest{Session: id, Turn: id, Input: "original", Knowledge: &domain.ChatKnowledge{Nodes: []string{name}}}
+		body, err := json.Marshal(persistence.PlanningEntry{Operation: "global-post", Request: q})
+		mustInference(t, err)
+		_, err = raw.ExecContext(ctx, "INSERT INTO planning_outbox(user,body) VALUES ('reader',?)", body)
+		mustInference(t, err)
+	}
+	mustInference(t, raw.Close())
+	db, err = persistence.Open(ctx, path)
+	mustInference(t, err)
+	defer func() {
+		mustInference(t, db.Close())
+	}()
+	n := Runtime{database: db}
+	for _, received := range []bool{false, true} {
+		if received {
+			mustInference(t, db.MarkPlanningReceived(ctx, "reader", 1))
+		}
+		var v domain.PlanningView
+		mustInference(t, n.savedPlanning(ctx, "reader", id, true, "", map[string]domain.ChatHeader{}, &v))
+		if v.Session == nil || len(v.Session.Turns) != 1 || v.Session.Pending() != id || v.Acknowledged != received {
+			t.Fatal("duplicate local copy changed delivery status", received)
+		}
 	}
 }

@@ -242,7 +242,7 @@ In workspace_tasks.go, taskMetadata wraps only oversized words before laying out
 
 Project conversation pages share the global chat bubble and gear renderer. The workspace owns navigation, model selection, run attachments, title edits and pending state. Repo sessions can be refreshed from the owner. Capture narrow and wide examples with the planning screenshot fixture using a filename containing `project-chat`.
 
-- `planning_sync.go`: Saves private planning commands and merges worker session revisions while keeping the active draft.
+- `planning_sync.go`: The session in planning.go retains a failed prompt’s turn ID while its text and parent stay unchanged. Match the returned ID and input before clearing the submitted draft. TestPlanningLostConfirmation in session_history_test.go checks attached history refresh, edited drafts and retry at 390 and 1280 pixels. Saves private planning commands and merges worker session revisions while keeping the active draft.
 
 - `cluster_hardware.go`: Builds the leading Cluster Status hardware scorecard and responsive metric grid. Totals include last known capacity. Mark saved, stale or retrying contributions while keeping devices with no measurements in a separate count. Devices and hardware share the same per-device reports.
 

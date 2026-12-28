@@ -249,3 +249,64 @@ func BenchmarkPlanningHome(b *testing.B) {
 		}
 	})
 }
+
+func TestPlanningOutboxStablePost(t *testing.T) {
+	ctx := t.Context()
+	db, err := Open(ctx, t.TempDir()+"/outbox.db")
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	check(err)
+	defer func() {
+		check(db.Close())
+	}()
+	check(db.Migrate(ctx))
+	q := domain.GlobalRequest{Session: "session", Turn: "turn", Input: "original", Knowledge: &domain.ChatKnowledge{Nodes: []string{"original"}}}
+	check(db.SavePlanning(ctx, "reader", "global-post", q))
+	rows, err := db.PlanningEntries(ctx, "reader")
+	check(err)
+	if len(rows) != 1 {
+		t.Fatal("expected one pending item")
+	}
+	seq := rows[0].Seq
+	check(db.MarkPlanningReceived(ctx, "reader", seq))
+	done := make(chan error, 8)
+	for i := range cap(done) {
+		retry := q
+		retry.Knowledge = &domain.ChatKnowledge{Nodes: []string{strings.Repeat("renamed", i+1)}}
+		go func() {
+			done <- db.SavePlanning(ctx, "reader", "global-post", retry)
+		}()
+	}
+	for range cap(done) {
+		check(<-done)
+	}
+	for _, field := range []string{"input", "terminal", "model"} {
+		conflict := q
+		switch field {
+		case "input":
+			conflict.Input = "new"
+		case "terminal":
+			conflict.Bindings.Terminal = "other"
+		case "model":
+			conflict.Model.Name = "other"
+		}
+		if db.SavePlanning(ctx, "reader", "global-post", conflict) == nil {
+			t.Fatal("accepted conflict", field)
+		}
+	}
+	check(db.SavePlanning(ctx, "second", "global-post", q))
+	rows, err = db.PlanningEntries(ctx, "second")
+	check(err)
+	if len(rows) != 1 || rows[0].Received {
+		t.Fatal("mixed up two identities")
+	}
+	rows, err = db.PlanningEntries(ctx, "reader")
+	check(err)
+	if len(rows) != 1 || rows[0].Seq != seq || !rows[0].Received || rows[0].Request.Knowledge.Nodes[0] != "original" {
+		t.Fatal("retry replaced the snapshot or receipt")
+	}
+}
