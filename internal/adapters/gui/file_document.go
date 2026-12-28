@@ -32,10 +32,10 @@ func documentSaveFailure(project string, err error) string {
 	switch {
 	case errors.Is(err, domain.ErrSaveUnconfirmed):
 		return "Save unconfirmed. Compare with the saved file or retry the same edit."
+	case errors.Is(err, domain.ErrWorkspaceConflict):
+		return "The saved file changed. Compare it with your draft before saving."
 	case !strings.HasPrefix(project, "worker-"), errors.Is(err, httpapi.ErrDenied):
 		return err.Error()
-	case errors.Is(err, httpapi.ErrWorkspaceConflict):
-		return "The saved file changed. Compare it with your draft before saving."
 	default:
 		return "Could not confirm the remote save. Compare with the saved file before retrying."
 	}

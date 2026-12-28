@@ -151,8 +151,11 @@ func Files(location string, q domain.WorkspaceRequest) (v domain.WorkspaceView, 
 		return v, nil
 	}
 	if q.Base == "" || v.Base != q.Base {
-		if q.Action == "save" && content == q.Text {
-			return v, nil
+		if q.Action == "save" {
+			if content == q.Text {
+				return v, nil
+			}
+			return domain.WorkspaceView{}, domain.ErrWorkspaceConflict
 		}
 		return v, errors.New("file changed since opening; your draft is retained")
 	}
@@ -188,8 +191,11 @@ func Files(location string, q domain.WorkspaceRequest) (v domain.WorkspaceView, 
 			return v, closeErr
 		}
 		current, err := readLeaf(parent, name)
-		if err != nil || current != content {
-			return v, errors.New("checkout changed during save")
+		if err != nil {
+			return domain.WorkspaceView{}, err
+		}
+		if current != content {
+			return domain.WorkspaceView{}, domain.ErrWorkspaceConflict
 		}
 		err = parent.Rename(temp, name)
 		v.Text = q.Text

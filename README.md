@@ -203,6 +203,8 @@ To unregister a local project, open **Files → Folder options → Repository de
 
 When workers share a short name, Projects adds a public fingerprint to each matching worker label. Compare it with Cluster Devices before opening or saving a checkout. If a worker connection drops, leave the Projects list open. When all failures are temporary, Apparat retries the list after 10, 20, then 40 seconds and once a minute thereafter. Select **Refresh** for an immediate check. A successful read clears the warning. Resolve permission and identity problems before refreshing. Automatic checks never repeat a project change.
 
+If the editor says **The saved file changed**, choose **Compare with saved file**. Review the owner's version alongside your draft. **Keep draft against reviewed revision** updates the revision your draft is based on. You still choose when to save. If the file changes again, compare again.
+
 If a Linux editor connected to the daemon shows **Save unconfirmed**, keep the editor open. Choose **Compare with saved file** to inspect the checkout. Pressing **Save** again for the same edit reuses the request ID. If the owner already accepted it, a later change to the file stays intact. [Save recovery](docs/workspaces.md#viewing-and-editing-a-file) explains when a retry becomes a new request.
 
 Projects keeps **➕ New Project** pinned above the checkout list as you scroll.

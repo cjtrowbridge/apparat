@@ -10,7 +10,7 @@ workspace_files.go bounds UTF-8 files to 64 KiB and compares draft base digests 
 
 - `workspace_git.go`: Implements local Git actions without launching repository commands or hooks.
 
-- `workspace_files.go`: Exposes bounded working-tree text and directory operations.
+- `workspace_files.go`: Stale saves and changes during staging report a revision conflict. Failed reads retain their own error. TestLocalWorkspaceOffline checks replay after restart. Exposes bounded working-tree text and directory operations.
 
 - `task_config.go`: Validates version 1 project entrypoints and identifies enabled supported Tasks.
 

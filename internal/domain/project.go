@@ -10,6 +10,9 @@ import (
 // ErrWorkerDenied allows attached displays to remove protected data without forwarding owner messages.
 var ErrWorkerDenied = errors.New("worker denied current access")
 
+// ErrWorkspaceConflict confirms that a reviewed file revision no longer matches.
+var ErrWorkspaceConflict = errors.New("checkout changed; compare the saved draft with the current file")
+
 // A lost display response leaves the original save outcome unknown.
 var ErrSaveUnconfirmed = errors.New("save unconfirmed")
 

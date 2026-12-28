@@ -326,3 +326,46 @@ func checkWorkspaceReply(t *testing.T, prefix string, connect func(*testing.T, *
 		})
 	}
 }
+
+func checkWorkspaceConflict(t *testing.T, remote bool, connect workspaceAttach, root string) {
+	ctx := t.Context()
+	n, _, _, id, checkout, _ := meshWorkspace(t)
+	if !remote {
+		_, id, _ = strings.Cut(id, "/")
+		mustInference(t, n.database.RegisterProject(ctx, domain.Project{ID: id, Location: checkout, Name: "Local fixture"}))
+	}
+	file := filepath.Join(checkout, "marker")
+	mustInference(t, os.WriteFile(file, []byte("start"), 0600))
+	call, closeDisplay := connect(t, n, root)
+	defer closeDisplay()
+	q := domain.WorkspaceRequest{ProjectID: id, Path: "marker", Action: "read"}
+	v, err := call(ctx, q)
+	mustInference(t, err)
+	q.Base, q.Text, q.Action = v.Base, "draft", "save"
+	q.ID, err = domain.NewID(time.Now(), nil)
+	mustInference(t, err)
+	mustInference(t, os.WriteFile(file, []byte("winner"), 0600))
+	checkConflict := func() {
+		t.Helper()
+		got, e := call(ctx, q)
+		if !errors.Is(e, httpapi.ErrWorkspaceConflict) || got.Text != "" || got.Report != "" {
+			t.Fatalf("expected a conflict without payload for %s (remote=%t), got %v", q.Action, remote, e)
+		}
+	}
+	checkConflict()
+	checkConflict()
+	q.Action = "compare"
+	v, err = call(ctx, q)
+	mustInference(t, err)
+	if v.Text != "draft" || !strings.Contains(v.Report, "winner") {
+		t.Fatal("comparison lost the saved file or draft")
+	}
+	q.Action, q.Argument = "rebase", v.ComparedBase
+	mustInference(t, os.WriteFile(file, []byte("newer"), 0600))
+	checkConflict()
+	data, err := os.ReadFile(file)
+	mustInference(t, err)
+	if string(data) != "newer" {
+		t.Fatal("stale revision replaced the next edit")
+	}
+}

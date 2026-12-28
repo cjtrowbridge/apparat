@@ -266,6 +266,34 @@ func (p *Personal) call(ctx context.Context, req personalRequest) (personalResul
 	return *reply.Personal, nil
 }
 
+// Keep owner errors and partial file contents out of failed display replies.
+func workspaceFailure(action string, err error) personalResult {
+	switch {
+	case errors.Is(err, domain.ErrWorkerDenied):
+		return personalResult{Notice: "workspace_denied"}
+	case action == "run" && errors.Is(err, domain.ErrTaskChanged):
+		return personalResult{Notice: "task_changed"}
+	case (action == "save" || action == "rebase") && errors.Is(err, domain.ErrWorkspaceConflict):
+		return personalResult{Notice: "base_changed"}
+	}
+	return personalResult{}
+}
+
+func workspaceReply(action string, r personalResult, err error) (domain.WorkspaceView, error) {
+	if err == nil {
+		return r.Workspace, nil
+	}
+	switch {
+	case r.Notice == "workspace_denied":
+		err = domain.ErrWorkerDenied
+	case action == "run" && r.Notice == "task_changed":
+		err = domain.ErrTaskChanged
+	case (action == "save" || action == "rebase") && r.Notice == "base_changed":
+		err = domain.ErrWorkspaceConflict
+	}
+	return domain.WorkspaceView{}, err
+}
+
 // Also discard partial replies from older services that send no notice.
 func terminalReply(r personalResult, err error) (domain.WorkspaceView, error) {
 	if err == nil {

@@ -39,6 +39,7 @@ func TestOwnerWorkspaceLifecycle(t *testing.T) {
 	check(err)
 	device := identity.NewSession(t.TempDir())
 	check(device.Install(nil, "", "plain", "", "", true))
+	check(device.SetHostname("editor-fixture"))
 	person := identity.NewPersonal(t.TempDir())
 	check(person.Create("Test", []byte("test secret")))
 	pin := identity.Fingerprint(worker.Public)
@@ -341,7 +342,7 @@ func TestPendingLocalFileSave(t *testing.T) {
 				t.Fatal("incorrect durable outcome", got.State)
 			}
 			_, err = n.Workspace(ctx, save)
-			if (err != nil) != (c.state == "conflicted") {
+			if (err != nil) != (c.state == "conflicted") || err != nil && !errors.Is(err, domain.ErrWorkspaceConflict) {
 				t.Fatal("incorrect retry outcome", err)
 			}
 			want := save.Text

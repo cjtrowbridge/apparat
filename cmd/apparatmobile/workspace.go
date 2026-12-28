@@ -84,6 +84,9 @@ func (d projectDocuments) WorkspaceFile(ctx context.Context, uri string, q domai
 		return v, nil
 	}
 	if v.Base != q.Base {
+		if q.Action == "save" {
+			return domain.WorkspaceView{}, domain.ErrWorkspaceConflict
+		}
 		return v, errors.New("document changed; recover and compare the draft")
 	}
 	switch q.Action {
@@ -113,8 +116,11 @@ func (d projectDocuments) WorkspaceFile(ctx context.Context, uri string, q domai
 		return v, closeErr
 	}
 	again, err := f.text(q.Path)
-	if err != nil || again != text {
-		return v, errors.New("document changed during save")
+	if err != nil {
+		return domain.WorkspaceView{}, err
+	}
+	if again != text {
+		return domain.WorkspaceView{}, domain.ErrWorkspaceConflict
 	}
 	err = f.replace(temp, q.Path)
 	if err != nil {

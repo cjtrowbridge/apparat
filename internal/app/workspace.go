@@ -176,7 +176,7 @@ func (n *Runtime) Workspace(ctx context.Context, q domain.WorkspaceRequest) (v d
 				return v, nil
 			}
 			if q.Argument == "" || q.Argument != v.Base {
-				return v, errors.New("checkout changed again; review the latest version")
+				return domain.WorkspaceView{}, domain.ErrWorkspaceConflict
 			}
 			q.Base = v.Base
 		}

@@ -102,6 +102,7 @@ func TestDocumentSaveFailurePlacement(t *testing.T) {
 			{"worker-test/project", httpapi.ErrWorkspaceConflict, "The saved file changed. Compare it with your draft before saving."},
 			{"worker-test/project", httpapi.ErrWorkspaceLocked, httpapi.ErrWorkspaceLocked.Error()},
 			{"worker-test/project", domain.ErrWorkerDenied, domain.ErrWorkerDenied.Error()},
+			{"local", domain.ErrWorkspaceConflict, "The saved file changed. Compare it with your draft before saving."},
 			{"local", unavailable, unavailable.Error()},
 		} {
 			w := &g.projects.workspace

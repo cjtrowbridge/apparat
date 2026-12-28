@@ -16,7 +16,7 @@ import (
 
 type OwnerWorkspace func(context.Context, persistence.Access, domain.WorkspaceRequest) (domain.WorkspaceView, error)
 
-var ErrWorkspaceConflict = errors.New("checkout changed; compare the saved draft with the current file")
+var ErrWorkspaceConflict = domain.ErrWorkspaceConflict
 
 func (a *workerAuth) ownerWorkspace(w http.ResponseWriter, r *http.Request, access persistence.Access, worker string) {
 	if r.Method != "POST" {

@@ -368,4 +368,10 @@ Phase 11C, Stage 0.5–0.7 and V20 · [Two Project shells on 0.2.137](../../jour
 
 [0.2.138 delivery and retained terminal output](../../journal/2026-12-27.md#02138-delivery-and-retained-terminal-output). Phase 11C covered interrupted reads, retained text and uncertain input on packaged Linux. Android remains separate.
 
-Stage 0.5–0.7, V03 and V04 · [Global receipt status and interrupted display retries](../../journal/2026-12-27.md#global-receipt-status-and-interrupted-display-retries) verified Project owner replay and Global outbox recovery across a registration rename. Both Linux windows on 0.2.139 displayed a false worker receipt for older duplicates. Repeat the offline check after delivery.
+Stage 0.5–0.7, V03 and V04 · [Global receipt status and interrupted display retries](../../journal/2026-12-27.md#global-receipt-status-and-interrupted-display-retries) verified Project owner replay and Global outbox recovery across a registration rename. Both Linux windows on 0.2.139 displayed a false worker receipt for older duplicates. [0.2.140 delivery and offline receipt replay](../../journal/2026-12-27.md#02140-delivery-and-offline-receipt-replay) confirmed that both released displays wait for a worker receipt. The Pixel install and network checks passed. Authenticated phone recovery remains open.
+
+### Phase 11C and V03 · Keep confirmed conflicts distinct from lost replies
+
+[Published editor after a missing private reply](../../journal/2026-12-27.md#published-editor-after-a-missing-private-reply) verified explicit replay and preservation of a later edit in the Linux GUI. Fix the observed stale-save error by carrying the confirmed revision conflict across the private display boundary for both local and routed projects. Keep the existing HTTP 412, preserve the original draft, omit file contents from failed replies, check unchanged retry and fresh review after another edit, and verify both display sizes. Retain generic failures and separate lost reply and permission handling.
+
+Phase 11C, Stage 0.5, V03 and V20 · [Confirmed revision conflicts](../../journal/2026-12-27.md#confirmed-revision-conflicts-in-attached-editors) verified repeated stale saves and a superseded review on both attached owner paths. The Pixel passed storage and routed fixtures in an Android shell. Verify the signed packages and retain the separate mobile UI requirement.

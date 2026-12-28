@@ -382,3 +382,11 @@ func TestAttachedLostSaveReply(t *testing.T) {
 		t.Fatal("receipt replay replaced a later edit")
 	}
 }
+
+func TestAttachedWorkspaceConflict(t *testing.T) {
+	for _, zone := range []string{"local", "remote"} {
+		t.Run(zone, func(t *testing.T) {
+			checkWorkspaceConflict(t, zone == "remote", attachWorkspace, displayRoot(t))
+		})
+	}
+}

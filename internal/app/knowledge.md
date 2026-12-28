@@ -264,6 +264,7 @@ A saved endpoint, peer visibility, local socket and valid package signature each
 
 ## knowledge/apparat/projects
 Use the checkout owner's current registration and approved working tree.
+If the saved file changed, keep the draft and compare with the owner's current file. Review changes before choosing Keep draft against reviewed revision. Saving is a separate step. Save unconfirmed means the reply was lost and the edit may already have reached the checkout. Check the same file before retrying.
 Select by host and checkout identity. Matching titles do not establish matching files. Refresh the repository list after remote changes. Distinguish local results from failed remote reads. Reconnect to the same owner and verify revision before overwriting an edit. A lost folder grant must be repaired through its OS picker. See knowledge/apparat/terminals for execution context.
 
 ## knowledge/apparat/tasks

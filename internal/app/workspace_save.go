@@ -30,6 +30,11 @@ func (n *Runtime) saveWorkspaceFile(ctx context.Context, location string, q doma
 		case "applied":
 			return domain.WorkspaceView{Report: "Already applied"}, nil
 		case "conflicted":
+			switch previous.Reason {
+			case domain.ErrWorkspaceConflict.Error(), "file changed since opening; your draft is retained",
+				"document changed; recover and compare the draft", "Checkout changed before recovery":
+				return v, domain.ErrWorkspaceConflict
+			}
 			return v, errors.New(previous.Reason)
 		}
 	} else if errors.Is(err, sql.ErrNoRows) {

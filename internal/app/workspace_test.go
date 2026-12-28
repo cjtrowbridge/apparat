@@ -4,6 +4,7 @@ package app_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -70,12 +71,16 @@ func TestLocalWorkspaceOffline(t *testing.T) {
 	requireSuccess(t, err)
 	q.Action = "save"
 	_, err = node.Workspace(ctx, q)
-	if err == nil {
-		t.Fatal("overwrote competing edit")
+	if !errors.Is(err, domain.ErrWorkspaceConflict) {
+		t.Fatal("missing confirmed revision conflict", err)
 	}
 	requireSuccess(t, node.Close())
 	node = nodeFor(t, store, false)
 	requireSuccess(t, node.Initialize(ctx))
+	_, err = node.Workspace(ctx, q)
+	if !errors.Is(err, domain.ErrWorkspaceConflict) {
+		t.Fatal("replayed save lost its conflict after restart", err)
+	}
 	got := do("read")
 	if got.Text != q.Text || !strings.Contains(got.Report, "conflict") {
 		t.Fatal("draft conflict lost")

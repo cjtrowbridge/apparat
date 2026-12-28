@@ -560,7 +560,7 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 6 | Local editing works offline. A remote review needs the current owner. |
 | 7 | The local service holds the draft. A remote save requires an administrator on an admitted device. |
 | 8 | Compare reads the owner revision separately from the draft’s opening revision. |
-| 9 | The first rejected save leaves the document editable and offers comparison. |
+| 9 | A confirmed revision conflict identifies the changed file beside Save, leaves the draft editable and offers comparison. A missing private reply shows Save unconfirmed. |
 | 10 | A rebase checks the reviewed revision. Save is a separate conditional write. Confirm success against owner bytes and the client draft store. |
 | 11 | Show the draft in the editor and the current checkout contents below the editing tools. |
 | 12 | Review is explicit. Changing the draft does not submit or approve a save. |
@@ -578,8 +578,8 @@ The approving device shows both kinds of request inline. The sender’s setup an
 | 24 | Voice entry in the document must remain dictation. Opening the workspace by name must never apply the draft. |
 | 25 | Check narrow and wide layouts and long owner names. Keep the second review reachable at large text sizes. |
 | 26 | Explain retry in text. Record only synthetic content and aggregate receipt counts. |
-| 27 | TestDocumentReviewDemotion, TestClusterWorkspaceRoleMatrix, TestDocumentReviewRetry, TestLocalWorkspaceOffline, TestMeshWorkspaceSaveRecovery and TestWorkspaceResizePreservesPresentation exercise the editor and owner. |
-| 28 | V20, Projects and workspace maintainers. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [packaged second review](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed separately. Hardware input comparisons and repeated conflict on the updated phone remain open. |
+| 27 | TestAttachedWorkspaceConflict, TestDocumentSaveFailurePlacement, TestDocumentReviewDemotion, TestClusterWorkspaceRoleMatrix, TestDocumentReviewRetry, TestLocalWorkspaceOffline, TestMeshWorkspaceSaveRecovery and TestWorkspaceResizePreservesPresentation exercise the editor and owner. |
+| 28 | V20, Projects and workspace maintainers. [Published editor after a missing private reply](../../journal/2026-12-27.md#published-editor-after-a-missing-private-reply) exercised timeout, retry, two editors and comparison. [Physical edits](../../journal/2026-12-24.md#physical-concurrent-edits-and-withdrawal) and [packaged second review](../../journal/2026-12-24.md#0260-delivery-and-packaged-conflict-recovery) passed separately. Hardware input comparisons and repeated conflict on the updated phone remain open. |
 
 ## CL-04.settings · Ordering authority
 
